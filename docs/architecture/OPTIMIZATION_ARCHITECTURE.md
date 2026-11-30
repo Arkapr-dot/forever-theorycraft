@@ -19,7 +19,7 @@ The player defines what a good build does. An objective specifies a metric, unit
 
 ## Search request and feasibility
 
-The request names the editable variables and legal domain. Hard constraints can fix race/class, level, a weapon category, a required talent rank, an ability, encounter or group composition. Verify them before scoring. Keep soft preferences, such as favoring shields, preserving a rotation or valuing mana after a fight, as named penalties, priorities or tie-breakers. Return an infeasible explanation when locked choices contradict the talent graph. List unknown feasibility separately.
+The request names the editable variables and legal domain. Hard constraints can fix race/class, level, a weapon category, a required talent rank, an ability, encounter or group composition. At v0.10.0, candidate generation varies only unlocked choices. Check the original hard constraints before scoring, rank only feasible candidates, and verify each returned build against the player's requirements. Keep soft preferences, such as favoring shields, preserving a rotation or valuing mana after a fight, as named penalties, priorities or tie-breakers. Return an infeasible explanation when locked choices contradict the talent graph. List unknown feasibility separately.
 
 For a player who wants to keep a shield and a particular healing talent while doing damage to undead, lock both choices, set creature type, and expose damage and healing as separate objectives. A lower-damage build with useful healing can remain on the frontier. If the type-specific modifier is unknown, report that gap for the damage objective and keep the character editable. Do not relax a hard lock to manufacture a recommendation.
 

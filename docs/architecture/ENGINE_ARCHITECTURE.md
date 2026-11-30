@@ -16,7 +16,7 @@ Cargo workspaces support shared package membership, lockfile and build configura
 | Module | Input and output |
 | --- | --- |
 | Character and stats | Freeze identity, manual observation mode and contribution layers. Evaluate a dependency graph of stats with units, order and trace. Return observed and calculated values with distinct origins. |
-| Talents | Use stable tree, node and rank IDs from the pack. Check prerequisites, level budget, rank caps and mutually exclusive choices. Return legal cross-tree grants. A spec label is descriptive. |
+| Talents | Resolve stable tree, node and rank IDs from the build-specific pack. Check rank caps and costs, prerequisite ranks, tier investment in each tree, the shared budget at the character's level and applicable exclusions across trees. Return grants for a legal allocation, the failed rule for an illegal allocation, or a coverage gap for a missing rule. A spec label is descriptive. |
 | Abilities and resources | Resolve the learned rank, effect, coefficient basis, school and target. Apply a versioned scaling expression with sourced conditional terms. Track resource capacity, spend, gain, regeneration, waste and time of application. |
 | Auras and triggers | Keep distinct instances by source, effect and target. Define stack, refresh, expiry, exclusivity, triggering event, eligibility and internal cooldown in a versioned rule. Bound trigger chains and explain suppressed effects. |
 | Encounters and combat | Describe targets, creature types, resistances, immunities, incoming attacks, phases, durations and movement. Schedule casts, ticks, damage, absorbs, heals and resource events. Include only mechanics needed by enabled capabilities. |

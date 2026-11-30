@@ -26,11 +26,11 @@ Give a player a durable profile. Start with manual identity and stat entry on Wi
 
 ### v0.2.0 – Game Data & Provenance
 
-Anchor facts to a build. Limit the first pack to one documented race/class/level slice and a small set of joined facts.
+Anchor facts to a build. Name the initial race, class, level and talent trees in the pack manifest. Include the trees needed for the first supported hybrid allocations.
 
 - **Deliverables** · First narrow, rights-reviewed pack with manifest, source ledger, versioned loader, validation and semantic diff.
 - **Dependencies** · v0.1.0 profile identifiers and a lawful source path.
-- **Acceptance criteria** · Reproduce the same pack digest, reject a bad layout or unresolved join, and demonstrate a changed field invalidating its dependents while the previous pack remains usable.
+- **Acceptance criteria** · For the declared scope, verify talent nodes, available ranks and point costs, prerequisite nodes and required ranks, tier unlock requirements, level-based point budgets and all dependencies needed to validate cross-tree allocations. Supply a legal hybrid allocation and invalid variants with expected outcomes traced to those records. Reproduce the same pack digest, reject a bad layout or unresolved join, and show that a changed field invalidates its dependents while the previous pack remains usable.
 - **Exclusions** · Full game database or unlicensed redistribution.
 - **Technical risk** · Hotfix drift, schema mismatch and inaccessible build-specific sources.
 
@@ -38,9 +38,9 @@ Anchor facts to a build. Limit the first pack to one documented race/class/level
 
 Preserve legal, unconventional allocations. Work within one verified talent-tree version, including cross-tree allocations.
 
-- **Deliverables** · One supported build's versioned tree, rank/prerequisite validation and cross-tree allocation UI.
-- **Dependencies** · v0.2.0 talent facts and v0.1.0 profiles.
-- **Acceptance criteria** · Save and replay a legal hybrid allocation. Reject overspend, rank overflow and unmet prerequisites with reasons. Surface unmodeled talent effects.
+- **Deliverables** · A talent calculator and cross-tree allocation UI for the trees covered by the verified pack.
+- **Dependencies** · v0.1.0 profiles and the v0.2.0 talent pack and allocation fixtures for the same build, class and level.
+- **Acceptance criteria** · Save and replay the legal hybrid fixture. Reject variants that exceed the shared point budget or rank cap, miss a prerequisite rank, or spend too few points in the required tree to unlock a tier. Identify the failed rule and surface unmodeled talent effects separately.
 - **Exclusions** · Automatic talent search and numerical effects without evidence.
 - **Technical risk** · Mistaking shared IDs or historical trees for current talent behavior.
 
@@ -92,17 +92,17 @@ Turn a player's intent into an inspectable request. Use the metrics already avai
 
 - **Deliverables** · Opt-in provider adapter, constrained tool calls, results-linked explanation and ordinary offline objective editor.
 - **Dependencies** · v0.4.0–v0.7.0 supported calculations, desktop credential handling.
-- **Acceptance criteria** · Preserve a required hybrid talent. Render numerical claims from engine results, show missing capabilities and recover from a failed API call.
-- **Exclusions** · AI-calculated numbers, sustained simulation metrics and automatic optimal-build claims.
+- **Acceptance criteria** · Preserve locked build choices during intent parsing and validate hard constraints. Compare existing character revisions against the same constraints and identify any violation or unknown. Explain supported results from engine records using only the tools available at v0.8.0. Show missing capabilities and recover from a failed API call.
+- **Exclusions** · AI-calculated numbers, sustained simulation metrics, candidate generation and build-search tools.
 - **Technical risk** · Untrusted text, ambiguous intent and data leakage.
 
 ### v0.9.0 – Combat Simulation Engine
 
-Evaluate time-dependent objectives. Start with a fully specified rotation and encounter, then widen measured coverage.
+Evaluate time-dependent objectives. Select the first supported rotation and encounter based on the availability of eligible live-game evidence for that combination.
 
 - **Deliverables** · Independent local event queue, seeded RNG, resources, auras/procs, one scoped encounter and rotation, per-event trace, sampled weights.
-- **Dependencies** · v0.2.0 provenance and v0.4.0–v0.6.0 verified rules.
-- **Acceptance criteria** · Replay the same seeded run independent of worker count, reconcile costs and outcomes, compare an eligible live trace and report statistical uncertainty plus unsupported events.
+- **Dependencies** · v0.2.0 provenance, v0.4.0–v0.6.0 verified rules, and either a build-identified, rights-cleared combat trace or a controlled in-game experimental capture with documented methodology for the same build and scope.
+- **Acceptance criteria** · Replay the same seeded run across worker counts and reconcile costs and outcomes. Demonstrate that the selected rotation and encounter reproduce the measured events or metrics within predefined tolerances under the capture conditions. Record the evidence ID, statistical uncertainty, unresolved discrepancies and unsupported events. Limit live-game verification claims to the outcomes supported by that comparison.
 - **Exclusions** · External runtime engines and all-class/raid completeness.
 - **Technical risk** · Equal-time ordering, hidden procs, correlated samples and model drift.
 
@@ -112,7 +112,7 @@ Search the player's legal space. Vary only eligible, unlocked choices and show t
 
 - **Deliverables** · Talent and stat allocation search, hard locks, soft preferences, Pareto alternatives and bounded search records.
 - **Dependencies** · v0.3.0 legality, supported objectives and v0.9.0 for combat goals.
-- **Acceptance criteria** · Match an exhaustive small-case oracle, preserve every hard lock and verify finalists on held-out runs when stochastic. Record budgets and approximate status.
+- **Acceptance criteria** · Generate candidates with locked choices fixed. Enforce hard constraints throughout search and ranking, and verify each returned build against the player's original requirements. Match an exhaustive small-case oracle and verify finalists on held-out runs when stochastic. Record budgets and approximate status.
 - **Exclusions** · Global optimality claims for heuristic runs and full item-catalog search.
 - **Technical risk** · Unsound pruning, overfitting seeds and missing hybrid interactions.
 
