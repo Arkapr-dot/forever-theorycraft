@@ -1,0 +1,39 @@
+# Independent Rust engine
+
+The accepted architecture is one locally executable, data-driven engine. The workspace layout below is proposed. Introduce a module when its first supported calculation needs it. The design keeps all arithmetic, support checks and result provenance accessible from Rust tests and a CLI.
+
+| Proposed boundary | Responsibilities | Dependencies |
+| --- | --- | --- |
+| `crates/forever-data` | Game/build identifiers, immutable typed data pack, evidence records, units and manifest validation | Rust libraries selected for local parsing and validation. No UI, AI client or remote service. |
+| `crates/forever-engine` | Character, stat, talent, ability, resource, aura, encounter and event models. Objective evaluation, weights, search and result construction. | `forever-data`. Accept validated in-memory data and explicit inputs. |
+| `crates/forever-cli` | Read local profile/scenario documents, validate, calculate or replay, print structured diagnostics and results | The same data and engine crates as the desktop. Version the request and result formats. |
+| Desktop host and maintainer tools | The host adapts IPC, persistence and cancellation. A later offline ingestion tool prepares eligible packs. | Depend inward on the data/engine APIs. Desktop, SQLite, OpenAI and external simulators have no place in the engine dependency graph. |
+
+Cargo workspaces support shared package membership, lockfile and build configuration while preserving separate dependency graphs. Use modules inside the engine until separate consumers or dependencies justify another crate. No service deployment is needed for a calculation. [Cargo workspace reference](https://github.com/rust-lang/cargo/blob/dbaabd2d3c045323c87087dcb31f05bdef67aaad/doc/book/src/reference/workspaces.md)
+
+## Module contracts
+
+| Module | Input and output |
+| --- | --- |
+| Character and stats | Freeze identity, manual observation mode and contribution layers. Evaluate a dependency graph of stats with units, order and trace. Return observed and calculated values with distinct origins. |
+| Talents | Use stable tree, node and rank IDs from the pack. Check prerequisites, level budget, rank caps and mutually exclusive choices. Return legal cross-tree grants. A spec label is descriptive. |
+| Abilities and resources | Resolve the learned rank, effect, coefficient basis, school and target. Apply a versioned scaling expression with sourced conditional terms. Track resource capacity, spend, gain, regeneration, waste and time of application. |
+| Auras and triggers | Keep distinct instances by source, effect and target. Define stack, refresh, expiry, exclusivity, triggering event, eligibility and internal cooldown in a versioned rule. Bound trigger chains and explain suppressed effects. |
+| Encounters and combat | Describe targets, creature types, resistances, immunities, incoming attacks, phases, durations and movement. Schedule casts, ticks, damage, absorbs, heals and resource events. Include only mechanics needed by enabled capabilities. |
+| Objectives and stat weights | Consume a typed snapshot or an event-series result. Return a unit, direction, support state and contributing values. Compute local analytical or numerical sensitivities at the same snapshot. |
+| Search | Generate legal talent allocations, later eligible gear and raid assignments. Apply hard constraints before scoring, then evaluate with the same objective interface. Record explored candidates, budget and termination. |
+| Results | Bind scenario, data pack, engine revision, formula/evidence IDs, limitations and optional random sample metadata. Output immutable metric records and structured reasons for unavailable metrics. |
+
+Prefer versioned rows for ranks, multipliers, costs and applicability. Use small, typed Rust implementations for behaviors that need event state. Bind each implementation to a formula version and evidence IDs. An unsupported effect kind carries its ID to the caller. Game data cannot supply executable scripts.
+
+## Execution and replay
+
+The caller supplies profile revision, pack hash, requested metrics, observation context and scenario assumptions. For a deterministic sheet or ability request, validate the relevant dependency closure and evaluate once. For a stochastic request, also require iteration count, seed and algorithm version. Distinguish malformed input, a missing fact, a conflicting rule, an unsupported capability and a cancelled job. An unavailable result has no numerical payload.
+
+At v0.9.0 the event queue needs a stable ordering by time, explicit phase/priority and monotonic insertion sequence. A cancelled event has an identity. Represent simulation time in integral ticks with a documented conversion. Keep the ordering decision separate from evidence that the game applies two effects in that order. A materially unresolved tie blocks the affected metric. Ltz-lab's queue and cancellation tests are comparison material. [Scheduler](https://github.com/Ltz-lab/forever-engine/blob/2b9a52954044456861edb12eb584e296fd44e40b/src/core/queue.rs) · [Determinism cases](https://github.com/Ltz-lab/forever-engine/blob/2b9a52954044456861edb12eb584e296fd44e40b/tests/determinism.rs)
+
+Derive an iteration stream from the master seed and iteration index, independently of worker count. Use deterministic reduction order. Record floating-point mode, seeds, formula versions and elapsed-time exclusions in replay metadata. Permit bounded parallel jobs, cancellation at iteration boundaries and progress events without publishing a partial result as complete. Preserve the original revision when a character changes while a job is running.
+
+The CLI should accept a local, versioned request and pack, return machine-readable metrics or named gaps, and expose engine/data identity. A later replay command can compare two recorded outputs under the documented tolerances. The CLI is usable without Tauri, React, an API key or an installed simulator. Unit tests exercise each module, properties exercise invariants, and development-only comparison fixtures record their external ancestry. [Validation specification](MECHANICS_PROVENANCE.md)
+
+**First implementation boundary.** v0.1.0 needs the manual profile and persistence contract. Introduce formula and event modules in their roadmap order. Gate each objective on its actual dependencies, including data rights and method coverage. [Roadmap](../../ROADMAP.md)
