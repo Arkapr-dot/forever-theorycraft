@@ -100,12 +100,16 @@ fn graph(d: &Dataset) -> Result<(Facts, Edges)> {
         uses.push("meta/scope".into());
     }
     if let Some(s) = &d.scope {
-        edges.entry("meta/scope".into()).or_default().extend(
-            [&s.playability, &s.budget, &s.ability_rank]
-                .into_iter()
-                .chain(&s.trees)
-                .map(|r| format!("rec/{r}")),
-        )
+        let scope_inputs = edges.entry("meta/scope".into()).or_default();
+        let scoped = crate::coverage::scoped_ids(d, s);
+        for r in d.records.iter().filter(|r| scoped.contains(&r.id)) {
+            scope_inputs.push(format!("rec/{}", r.id));
+            for name in r.fields.keys() {
+                if r.kind != Kind::Effect || matches!(name.as_str(), "rank" | "kind") {
+                    scope_inputs.push(field(&r.id, name));
+                }
+            }
+        }
     }
     for link in &d.dependencies {
         edges
@@ -140,7 +144,14 @@ pub(crate) fn validate_edges(d: &Dataset) -> Result<()> {
 }
 #[derive(Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
+pub struct RecordChanges {
+    pub added: Vec<String>,
+    pub modified: Vec<String>,
+    pub removed: Vec<String>,
+}
+#[derive(Debug, Serialize)]
 pub struct Diff {
+    pub records: RecordChanges,
     pub added: Vec<String>,
     pub removed: Vec<String>,
     pub modified: Vec<String>,
@@ -185,7 +196,29 @@ pub fn compare(old: &Pack, new: &Pack) -> Result<Diff> {
             queue.extend(reverse.get(&key).into_iter().flatten().cloned())
         }
     }
+    let ids = |paths: &[String]| -> BTreeSet<String> {
+        paths
+            .iter()
+            .filter_map(|path| {
+                path.strip_prefix("rec/")?
+                    .split('/')
+                    .next()
+                    .map(str::to_owned)
+            })
+            .collect()
+    };
+    let add_records = ids(&added);
+    let remove_records = ids(&removed);
+    let records = RecordChanges {
+        modified: ids(&modified)
+            .into_iter()
+            .filter(|id| !add_records.contains(id) && !remove_records.contains(id))
+            .collect(),
+        added: add_records.into_iter().collect(),
+        removed: remove_records.into_iter().collect(),
+    };
     Ok(Diff {
+        records,
         added,
         removed,
         modified,

@@ -386,6 +386,10 @@ pub(crate) fn normalize(d: &mut Dataset) -> Result<()> {
         )?;
     }
     for f in &mut d.fixtures {
+        require(
+            (f.case == Case::FixedTotalRespec) == f.baseline.is_some(),
+            "only the fixed-total witness requires a baseline",
+        )?;
         require(d.scope.is_some(), "fixture has no declared scope")?;
         support(&mut f.evidence, &ev, &d.build)?;
         keys(&mut f.rules, "fixture rule")?;

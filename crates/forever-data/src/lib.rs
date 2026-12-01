@@ -9,7 +9,7 @@ pub mod versions;
 mod wire;
 mod witness;
 pub use coverage::inspect;
-pub use diff::{Diff, compare};
+pub use diff::{Diff, RecordChanges, compare};
 pub use model::*;
 pub use wire::{bytes, decode, sha256};
 

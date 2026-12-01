@@ -115,7 +115,7 @@ fn gap(field: impl Into<String>, status: &str, reason: impl Into<String>) -> Gap
         reason: reason.into(),
     }
 }
-fn scoped_ids(d: &Dataset, s: &Scope) -> BTreeSet<String> {
+pub(crate) fn scoped_ids(d: &Dataset, s: &Scope) -> BTreeSet<String> {
     let records = index(d);
     let mut selected = BTreeSet::from([
         s.playability.clone(),
