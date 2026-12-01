@@ -1,0 +1,30 @@
+{
+  "name": "forever-theorycraft",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=24.11 <25" },
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --port 1420 --strictPort",
+    "typecheck": "tsc --noEmit",
+    "build": "npm run typecheck && vite build",
+    "notices": "node scripts/notices.mjs",
+    "tauri": "tauri",
+    "smoke:windows": "node scripts/windows-smoke.mjs"
+  },
+  "dependencies": {
+    "@fontsource/barlow": "5.3.0",
+    "@fontsource/crimson-pro": "5.3.0",
+    "@tauri-apps/api": "2.13.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "2.13.0",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "playwright-core": "1.65.1",
+    "typescript": "7.0.2",
+    "vite": "8.4.0"
+  }
+}
