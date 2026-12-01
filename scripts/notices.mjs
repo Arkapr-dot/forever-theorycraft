@@ -104,7 +104,7 @@ for (const name of [
   "scheduler",
   "@tauri-apps/api",
   "@fontsource/barlow",
-  "@fontsource/crimson-pro",
+  "@fontsource/crimson-text",
 ]) {
   const root = join("node_modules", name);
   const pkg = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));

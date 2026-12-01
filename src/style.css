@@ -11,7 +11,7 @@
   --quiet: #9da69b;
   --gold: #d3b680;
   --gold-bright: #e1c797;
-  --serif: "Crimson Pro", Georgia, serif;
+  --serif: "Crimson Text", Georgia, serif;
   font:
     16px/1.5 "Barlow",
     "Segoe UI",
@@ -59,7 +59,7 @@ h1,
 h2,
 h3 {
   font-family: var(--serif);
-  font-weight: 500;
+  font-weight: 600;
   line-height: 1.1;
 }
 h1 {
@@ -107,7 +107,7 @@ h3 {
   display: block;
   font-size: 30px;
   color: var(--gold-bright);
-  font-weight: 500;
+  font-weight: 400;
 }
 .nav-caption,
 .column-labels,
@@ -159,7 +159,7 @@ nav {
   padding: 34px 12px 0;
 }
 .side-foot p {
-  font: 500 21px/1.2 var(--serif);
+  font: 400 21px/1.2 var(--serif);
   color: #b7bfaf;
   margin-bottom: 20px;
 }

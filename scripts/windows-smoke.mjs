@@ -119,6 +119,11 @@ try {
     .getByRole("button", { name: "Create character", exact: true })
     .click();
   await page.getByLabel("Character name").fill("Acceptance sheet");
+  await page.getByRole("button", { name: "Cancel", exact: true }).focus();
+  await page.keyboard.press("Enter");
+  await page.getByRole("dialog").waitFor();
+  await page.keyboard.press("Escape");
+  await page.waitForFunction(() => document.activeElement?.textContent?.trim() === "Cancel");
   await page.getByLabel("Race", { exact: true }).fill("Manual ancestry");
   await page.getByLabel("Class", { exact: true }).fill("Hybrid");
   await page.getByLabel("Level", { exact: true }).fill("44");
