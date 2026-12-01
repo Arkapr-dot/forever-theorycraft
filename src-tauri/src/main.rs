@@ -34,6 +34,58 @@ async fn change_character(
     with_db(db, move |s| s.apply(&request)).await
 }
 
+#[tauri::command]
+fn pack_compatibility(build: forever_data::Build, observed: Option<String>) -> &'static str {
+    forever_data::compatibility(&build, observed.as_deref())
+}
+
+const INCLUDED: &[u8] = include_bytes!("../../data/packs/wowf-warlock-71139.json");
+
+#[tauri::command]
+async fn pack_library(db: State<'_, Database>) -> Result<forever_storage::packs::Library, Error> {
+    with_db(db, |s| s.pack_library()).await
+}
+
+#[tauri::command]
+async fn preview_pack(
+    db: State<'_, Database>,
+    content: Option<String>,
+) -> Result<forever_data::Inspection, Error> {
+    with_db(db, move |_| {
+        Store::preview_pack(content.as_deref().map(str::as_bytes).unwrap_or(INCLUDED))
+    })
+    .await
+}
+
+#[tauri::command]
+async fn activate_pack(
+    db: State<'_, Database>,
+    content: Option<String>,
+    digest: String,
+    expected: Option<String>,
+) -> Result<(), Error> {
+    with_db(db, move |s| {
+        s.activate_pack(
+            Some(content.as_deref().map(str::as_bytes).unwrap_or(INCLUDED)),
+            &digest,
+            expected.as_deref(),
+        )
+    })
+    .await
+}
+
+#[tauri::command]
+async fn select_pack(
+    db: State<'_, Database>,
+    digest: String,
+    expected: Option<String>,
+) -> Result<(), Error> {
+    with_db(db, move |s| {
+        s.activate_pack(None, &digest, expected.as_deref())
+    })
+    .await
+}
+
 fn main() {
     tauri::Builder::default()
         .setup(|app| {
@@ -48,7 +100,12 @@ fn main() {
         .invoke_handler(tauri::generate_handler![
             list_characters,
             open_character,
-            change_character
+            change_character,
+            pack_compatibility,
+            pack_library,
+            preview_pack,
+            activate_pack,
+            select_pack
         ])
         .run(tauri::generate_context!())
         .expect("desktop runtime failed");

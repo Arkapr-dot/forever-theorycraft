@@ -12,6 +12,7 @@ import {
   type Profile,
   type Summary,
 } from "./characters";
+import { GameData } from "./GameData";
 import { Editor } from "./Editor";
 import { Button, Confirm, Icon, type IconName, type Prompt } from "./ui";
 
@@ -293,7 +294,7 @@ export default function App() {
             <br />
             <em>Your rules.</em>
           </p>
-          <span>Version 0.1.0</span>
+          <span>Version 0.2.0</span>
         </div>
       </aside>
       <main>
@@ -382,6 +383,7 @@ export default function App() {
               {notice}
             </p>
           )}
+          <GameData characterBuild={edit ? edit.draft.context.gameBuild ?? "" : undefined} />
           {edit ? (
             <div className="editor-layout">
               <Editor

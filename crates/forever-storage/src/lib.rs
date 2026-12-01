@@ -1,3 +1,4 @@
+pub mod packs;
 use forever_engine::Character;
 use rusqlite::{Connection, OptionalExtension, TransactionBehavior, params};
 use serde::{Deserialize, Serialize};

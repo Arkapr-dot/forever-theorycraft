@@ -92,6 +92,12 @@ try {
     $env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS = '--force-renderer-accessibility --disable-background-networking'
 
     Start-Builder
+    Press-Button '^Game data$'
+    Press-Button '^Preview included pack$'
+    $null = Wait-Control ([ControlType]::Text) '^Talent validation unavailable$'
+    Press-Button '^Activate pack$'
+    $null = Wait-Control ([ControlType]::Text) '^wowf 1\.60\.1\.71139'
+    Press-Button '^Game data$'
     Press-Button '^Create character$'
     Set-Field '^Character name' 'Acceptance sheet'
     Set-Field '^Race$' 'Manual ancestry'
@@ -107,7 +113,8 @@ try {
 
     Start-Builder
     Press-Button $openOriginal
-    Check-Field '^Critical strike value$' '0.00'
+    $null = Wait-Control ([ControlType]::Text) '^Character build differs from active pack 1\.60\.1\.71139'
+    Check-Field '^Critical strike value$'  '0.00'
     Check-Field '^Critical strike unit$' '%'
     Check-Field '^Maximum mana value$' ''
     Check-Field '^Game build$' 'observed-test-build'
@@ -141,7 +148,7 @@ try {
         Start-Sleep -Milliseconds 100
     }
     Close-Builder
-    Write-Host 'Verified the installed Windows application through UI Automation with outbound traffic blocked: create, save, close, reopen, edit, duplicate, confirmed deletion and draft handling.'
+    Write-Host 'Verified the installed Windows application through UI Automation with outbound traffic blocked: create, save, close, reopen, edit, duplicate, confirmed deletion draft handling, pack preview, activation and persistent build mismatch.'
 } finally {
     if ($null -ne $script:app -and !$script:app.HasExited) { $script:app.Kill() }
     foreach ($rule in $rules) { Remove-NetFirewallRule -Name $rule }
