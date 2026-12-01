@@ -47,7 +47,24 @@ function Wait-Control([ControlType]$type, [string]$namePattern) {
 
 function Press-Button([string]$pattern) {
     $button = Wait-Control ([ControlType]::Button) $pattern
-    $button.GetCurrentPattern([InvokePattern]::Pattern).Invoke()
+    Write-Host "Activating UI control $pattern"
+    $invoke = $null
+    if ($button.TryGetCurrentPattern([InvokePattern]::Pattern, [ref]$invoke)) {
+        $invoke.Invoke()
+        return
+    }
+    # WebView2 can expose an aria-expanded button through ExpandCollapse instead of Invoke.
+    $toggle = $null
+    if ($button.TryGetCurrentPattern([ExpandCollapsePattern]::Pattern, [ref]$toggle)) {
+        if ($toggle.Current.ExpandCollapseState -eq [ExpandCollapseState]::Expanded) {
+            $toggle.Collapse()
+        } else {
+            $toggle.Expand()
+        }
+        return
+    }
+    $button.SetFocus()
+    [System.Windows.Forms.SendKeys]::SendWait('{ENTER}')
 }
 
 function Set-Field([string]$pattern, [string]$value) {
@@ -96,7 +113,7 @@ try {
     Press-Button '^Preview included pack$'
     $null = Wait-Control ([ControlType]::Text) '^Talent validation unavailable$'
     Press-Button '^Activate pack$'
-    $null = Wait-Control ([ControlType]::Text) '^wowf 1\.60\.1\.71139'
+    $null = Wait-Control ([ControlType]::Text) '^Active pack.*1\.60\.1\.71139'
     Press-Button '^Game data$'
     Press-Button '^Create character$'
     Set-Field '^Character name' 'Acceptance sheet'

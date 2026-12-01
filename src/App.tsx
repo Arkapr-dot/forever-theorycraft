@@ -383,7 +383,11 @@ export default function App() {
               {notice}
             </p>
           )}
-          <GameData characterBuild={edit ? edit.draft.context.gameBuild ?? "" : undefined} />
+          <GameData
+            characterBuild={
+              edit ? (edit.draft.context.gameBuild ?? "") : undefined
+            }
+          />
           {edit ? (
             <div className="editor-layout">
               <Editor
