@@ -879,8 +879,18 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "aa9a19cbb55df58761df49b23516a86d432839add4af60fc256da840f66ed35b"
 
 [[package]]
+name = "forever-data"
+version = "0.2.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+ "tempfile",
+]
+
+[[package]]
 name = "forever-engine"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "serde",
  "serde_json",
@@ -888,8 +898,9 @@ dependencies = [
 
 [[package]]
 name = "forever-storage"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
+ "forever-data",
  "forever-engine",
  "rusqlite",
  "serde",
@@ -901,8 +912,9 @@ dependencies = [
 
 [[package]]
 name = "forever-theorycraft"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
+ "forever-data",
  "forever-storage",
  "tauri",
  "tauri-build",
