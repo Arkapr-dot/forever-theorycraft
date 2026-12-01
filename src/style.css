@@ -815,7 +815,7 @@ dialog .actions {
 }
 
 .game-data {
-  margin-bottom: 16px;
+  margin-top: 16px;
   overflow-wrap: anywhere;
 }
 .pack-toggle {
@@ -874,6 +874,6 @@ dialog .actions {
   max-width: 100%;
 }
 .pack-compat {
-  padding: 0 20px 12px;
+  margin-bottom: 14px;
   color: var(--gold);
 }

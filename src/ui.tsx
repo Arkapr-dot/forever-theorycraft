@@ -1,5 +1,5 @@
 import {
-  useEffect,
+  useLayoutEffect,
   useRef,
   type ButtonHTMLAttributes,
   type ReactNode,
@@ -62,6 +62,7 @@ export function Button({
 }
 export interface Prompt {
   title: string;
+  opener?: HTMLElement;
   body: string;
   confirm: string;
   action: () => void;
@@ -74,9 +75,9 @@ export function Confirm({
   cancel: () => void;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
+  useLayoutEffect(() => {
     const el = dialog.current!;
-    const opener = document.activeElement;
+    const opener = prompt.opener ?? document.activeElement;
     el.showModal();
     return () => {
       el.close();
@@ -84,7 +85,7 @@ export function Confirm({
         opener.focus({ preventScroll: true });
       }
     };
-  }, []);
+  }, [prompt]);
   return (
     <dialog
       ref={dialog}

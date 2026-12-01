@@ -3,7 +3,7 @@ import { invoke } from "@tauri-apps/api/core";
 import { failure } from "./characters";
 import { Button } from "./ui";
 
-type Build = {
+export type Build = {
   product: string;
   version: string;
   region: string;
@@ -177,29 +177,20 @@ function Report({ report }: { report: Inspection }) {
     </div>
   );
 }
-export function GameData({ characterBuild }: { characterBuild?: string }) {
-  const [open, setOpen] = useState(false);
-  const [library, setLibrary] = useState<Library | null>(null);
-  const [preview, setPreview] = useState<{
-    report: Inspection;
-    content: string | null;
-    expected: string | null;
-  } | null>(null);
-  const [error, setError] = useState("");
-  const [busy, setBusy] = useState(false);
+export function PackCompatibility({
+  build,
+  characterBuild,
+}: {
+  build: Build | null;
+  characterBuild: string;
+}) {
   const [match, setMatch] = useState("");
-  const working = useRef(false);
-  const active = library?.active;
-  const refresh = async () => setLibrary(await invoke<Library>("pack_library"));
-  useEffect(() => {
-    void refresh().catch((e) => setError(failure(e).message));
-  }, []);
   useEffect(() => {
     let current = true;
     setMatch("");
-    if (active && characterBuild !== undefined)
+    if (build)
       void invoke<string>("pack_compatibility", {
-        build: active.manifest.build,
+        build,
         observed: characterBuild,
       })
         .then((value) => {
@@ -211,7 +202,41 @@ export function GameData({ characterBuild }: { characterBuild?: string }) {
     return () => {
       current = false;
     };
-  }, [active, characterBuild]);
+  }, [build, characterBuild]);
+  return match ? (
+    <p className="pack-compat" role="status">
+      {match === "buildDiffers"
+        ? "Character build differs from active pack " + build?.version + "."
+        : match === "buildMatches"
+          ? "Character build matches the active pack. Hotfix and character scope require separate evidence."
+          : "Character build compatibility is unknown."}
+    </p>
+  ) : null;
+}
+
+export function GameData({
+  onActiveBuild,
+}: {
+  onActiveBuild: (build: Build | null) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const [library, setLibrary] = useState<Library | null>(null);
+  const [preview, setPreview] = useState<{
+    report: Inspection;
+    content: string | null;
+    expected: string | null;
+  } | null>(null);
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  const working = useRef(false);
+  const active = library?.active;
+  const refresh = async () => setLibrary(await invoke<Library>("pack_library"));
+  useEffect(() => {
+    void refresh().catch((e) => setError(failure(e).message));
+  }, []);
+  useEffect(() => {
+    onActiveBuild(active?.manifest.build ?? null);
+  }, [active, onActiveBuild]);
   async function work(job: () => Promise<void>) {
     if (working.current) return;
     working.current = true;
@@ -253,17 +278,6 @@ export function GameData({ characterBuild }: { characterBuild?: string }) {
       >
         Game data
       </button>
-      {match && (
-        <p className="pack-compat" role="status">
-          {match === "buildDiffers"
-            ? "Character build differs from active pack " +
-              active?.manifest.build.version +
-              "."
-            : match === "buildMatches"
-              ? "Character build matches the active pack. Hotfix and character scope require separate evidence."
-              : "Character build compatibility is unknown."}
-        </p>
-      )}
       {open && (
         <div id="game-data-panel" className="pack-panel">
           <h3>

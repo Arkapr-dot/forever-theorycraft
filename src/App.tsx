@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { isTauri } from "@tauri-apps/api/core";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import {
@@ -12,7 +12,7 @@ import {
   type Profile,
   type Summary,
 } from "./characters";
-import { GameData } from "./GameData";
+import { GameData, PackCompatibility, type Build } from "./GameData";
 import { Editor } from "./Editor";
 import { Button, Confirm, Icon, type IconName, type Prompt } from "./ui";
 
@@ -75,6 +75,7 @@ function EmptyLibrary({ create }: { create: () => void }) {
 export default function App() {
   const [rows, setRows] = useState<Summary[] | null>(null);
   const [edit, setEdit] = useState<Edit | null>(null);
+  const [packBuild, setPackBuild] = useState<Build | null>(null);
   const [notice, setNotice] = useState("");
   const [error, setError] = useState<ReturnType<typeof failure> | null>(null);
   const [prompt, setPrompt] = useState<Prompt | null>(null);
@@ -157,7 +158,7 @@ export default function App() {
     };
   }, []);
 
-  function guard(action: () => void) {
+  function guard(action: () => void, opener?: HTMLElement) {
     if (working.current) return;
     if (!dirty) {
       action();
@@ -165,6 +166,7 @@ export default function App() {
     }
     setPrompt({
       title: "Discard unsaved changes?",
+      opener,
       body: "Your last saved revision will remain available in the character library.",
       confirm: "Discard changes",
       action: () => {
@@ -185,12 +187,12 @@ export default function App() {
     setError(null);
     top();
   }
-  function home() {
+  function home(event: MouseEvent<HTMLButtonElement>) {
     guard(() => {
       setEdit(null);
       top();
       void work(refresh);
-    });
+    }, event.currentTarget);
   }
   function open(id: string) {
     guard(() => void work(async () => begin(await library.open(id))));
@@ -383,11 +385,12 @@ export default function App() {
               {notice}
             </p>
           )}
-          <GameData
-            characterBuild={
-              edit ? (edit.draft.context.gameBuild ?? "") : undefined
-            }
-          />
+          {edit && (
+            <PackCompatibility
+              build={packBuild}
+              characterBuild={edit.draft.context.gameBuild ?? ""}
+            />
+          )}
           {edit ? (
             <div className="editor-layout">
               <Editor
@@ -503,6 +506,7 @@ export default function App() {
               )}
             </section>
           )}
+          <GameData onActiveBuild={setPackBuild} />
           {!edit && (
             <div className="local-foot">
               <Icon name="drive" size={16} /> Stored on this device

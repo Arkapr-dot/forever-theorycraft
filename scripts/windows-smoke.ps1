@@ -78,6 +78,16 @@ function Check-Field([string]$pattern, [string]$expected) {
     if ($actual -cne $expected) { throw "Wrong value for $pattern. Expected '$expected', found '$actual'." }
 }
 
+function Wait-Focus([string]$name) {
+    $until = [DateTime]::UtcNow.AddSeconds(10)
+    do {
+        $current = [AutomationElement]::FocusedElement.Current.Name
+        if ($current -eq $name) { return }
+        Start-Sleep -Milliseconds 100
+    } while ([DateTime]::UtcNow -lt $until)
+    throw "Expected keyboard focus on '$name', found '$current'."
+}
+
 function Close-Builder {
     if (!$script:app.CloseMainWindow() -or !$script:app.WaitForExit(15000)) { throw 'Saved window did not close.' }
     if ($script:app.ExitCode -ne 0) { throw "Unexpected application exit: $($script:app.ExitCode)" }
@@ -131,7 +141,7 @@ try {
     Start-Builder
     Press-Button $openOriginal
     $null = Wait-Control ([ControlType]::Text) '^Character build differs from active pack 1\.60\.1\.71139'
-    Check-Field '^Critical strike value$'  '0.00'
+    Check-Field '^Critical strike value$' '0.00'
     Check-Field '^Critical strike unit$' '%'
     Check-Field '^Maximum mana value$' ''
     Check-Field '^Game build$' 'observed-test-build'
@@ -139,15 +149,15 @@ try {
     Set-Field '^Character name' 'Edited acceptance sheet'
 
     $cancel = Wait-Control ([ControlType]::Button) '^Cancel$'
+    $foreground = New-Object -ComObject WScript.Shell
+    if (!$foreground.AppActivate($script:app.Id)) { throw 'Installed window could not receive keyboard input.' }
     $cancel.SetFocus()
+    Wait-Focus 'Cancel'
     $cancel.GetCurrentPattern([InvokePattern]::Pattern).Invoke()
     $null = Wait-Control ([ControlType]::Button) '^Keep working$'
+    Wait-Focus 'Keep working'
     [System.Windows.Forms.SendKeys]::SendWait('{ESC}')
-    $until = [DateTime]::UtcNow.AddSeconds(5)
-    while ([AutomationElement]::FocusedElement.Current.Name -ne 'Cancel') {
-        if ([DateTime]::UtcNow -ge $until) { throw 'Escape did not restore focus to Cancel.' }
-        Start-Sleep -Milliseconds 100
-    }
+    Wait-Focus 'Cancel'
     if (!$script:app.CloseMainWindow()) { throw 'Could not request a native window close.' }
     Press-Button '^Keep working$'
     Check-Field '^Character name' 'Edited acceptance sheet'
