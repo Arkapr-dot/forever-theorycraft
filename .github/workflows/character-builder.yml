@@ -92,11 +92,6 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
-      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
-        with:
-          node-version: '24.22.3'
-          cache: npm
-      - run: npm ci --ignore-scripts --no-audit --no-fund
       - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
         with:
           name: Forever-Theorycraft-Windows-x64
@@ -133,8 +128,9 @@ jobs:
           $app = Join-Path $dir 'forever-theorycraft.exe'
           if (!(Test-Path $app)) { throw "Installed executable missing at $app." }
           "INSTALLED_APP=$app" >> $env:GITHUB_ENV
-      - name: Exercise the installed application through WebView2 and SQLite
-        run: npm run smoke:windows
+      - name: Exercise the installed application offline through Windows UI Automation
+        shell: powershell
+        run: .\scripts\windows-smoke.ps1
       - name: Uninstall and verify local character data retention
         shell: pwsh
         run: |
