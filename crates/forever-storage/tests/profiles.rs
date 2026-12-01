@@ -165,3 +165,53 @@ fn migrations_refuse_newer_and_unidentified_databases_without_writes() {
         9
     );
 }
+
+#[test]
+fn interrupted_process_recovers_the_last_committed_revision() {
+    const CHILD_DB: &str = "FOREVER_TEST_INTERRUPTED_DB";
+    if let Some(path) = std::env::var_os(CHILD_DB) {
+        let db = Connection::open(path).unwrap();
+        db.execute_batch("BEGIN IMMEDIATE; UPDATE revisions SET document='interrupted write'")
+            .unwrap();
+        db.cache_flush().unwrap();
+        // Bypass destructors to leave the on-disk rollback journal for the next process.
+        std::process::exit(42);
+    }
+    let dir = tempdir().unwrap();
+    let path = dir.path().join("characters.db");
+    let store = Store::new(path.clone());
+    let id = Uuid::new_v4();
+    let first = save(id, None, "Original");
+    store.apply(&first).unwrap();
+    let status = std::process::Command::new(std::env::current_exe().unwrap())
+        .args([
+            "--exact",
+            "interrupted_process_recovers_the_last_committed_revision",
+        ])
+        .env(CHILD_DB, &path)
+        .status()
+        .unwrap();
+    assert_eq!(status.code(), Some(42));
+    assert_eq!(Store::new(path).open(id).unwrap().document.name, "Original");
+}
+
+#[test]
+fn a_damaged_saved_document_remains_available_for_recovery() {
+    let dir = tempdir().unwrap();
+    let path = dir.path().join("characters.db");
+    let store = Store::new(path.clone());
+    let id = Uuid::new_v4();
+    store.apply(&save(id, None, "Original")).unwrap();
+    let db = Connection::open(path).unwrap();
+    db.execute(
+        "UPDATE revisions SET document=replace(document, 'Original', 'Changed')",
+        [],
+    )
+    .unwrap();
+    assert_eq!(store.open(id).unwrap_err().kind, "integrity");
+    assert_eq!(
+        db.query_row("SELECT COUNT(*) FROM revisions", [], |r| r.get::<_, i64>(0))
+            .unwrap(),
+        1
+    );
+}

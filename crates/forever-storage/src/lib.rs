@@ -331,7 +331,7 @@ fn write_revision(
 fn read_revision(db: &Connection, selector: &str, key: &str) -> Result<Profile> {
     // The selector is one of two internal SQL expressions. All caller input is bound.
     let sql = format!(
-        "SELECT p.id, r.id, r.parent, r.copied_from, p.created_ms, r.modified_ms, r.document
+        "SELECT p.id, r.id, r.parent, r.copied_from, p.created_ms, r.modified_ms, r.document, r.document_hash
         FROM revisions r JOIN profiles p ON p.id=r.profile_id WHERE r.id={selector}"
     );
     let row = db
@@ -344,10 +344,17 @@ fn read_revision(db: &Connection, selector: &str, key: &str) -> Result<Profile> 
                 r.get(4)?,
                 r.get(5)?,
                 r.get::<_, String>(6)?,
+                r.get::<_, String>(7)?,
             ))
         })
         .optional()?
         .ok_or_else(Error::missing)?;
+    if hash(row.6.as_bytes()) != row.7 {
+        return Err(Error::new(
+            "integrity",
+            "This saved revision failed its integrity check. Keep a copy of the database and restore a known-good backup.",
+        ));
+    }
     let document: Character = serde_json::from_str(&row.6).map_err(|_| Error::incompatible())?;
     document.validate().map_err(|_| Error::incompatible())?;
     Ok(Profile {
