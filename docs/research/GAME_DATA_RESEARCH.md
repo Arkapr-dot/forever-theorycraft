@@ -1,5 +1,8 @@
 # Game data research
 
+The V02 follow-up pins a newer public Forever build, reviews additional observation rights and records the specific blocker for talent validation. [Build 1.60.1.71139 evidence ledger](V02_SOURCE_VALIDATION.md)
+
+
 The unit of ingestion is a **Forever build, region, locale and hotfix state**. An ID shared with Classic or retail does not establish matching semantics. A client row can establish the value encoded in that row. Applying it to a rank, target or proc can require a second source. F00 inspected schemas, source code, documentation and public pages on 30 November 2026. It did not extract a client or publish a data pack.
 
 ## Sources and access

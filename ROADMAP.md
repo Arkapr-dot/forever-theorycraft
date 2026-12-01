@@ -36,6 +36,8 @@ Anchor facts to a build. Name the initial race, class, level and talent trees in
 - **Exclusions** · Full game database or unlicensed redistribution.
 - **Technical risk** · Hotfix drift, schema mismatch and inaccessible build-specific sources.
 
+**Implementation status** · The data foundation, offline pack management and a narrow observed character and ability pack are implemented. The first hybrid talent scope and its six evidence-backed allocation cases remain blocked. v0.2.0 acceptance and the v0.3.0 data prerequisite remain open. [Evidence and continuation conditions](docs/research/V02_SOURCE_VALIDATION.md#talent-evidence-and-continuation)
+
 ### v0.3.0 – Talent Calculator
 
 Preserve legal, unconventional allocations. Work within one verified talent-tree version, including cross-tree allocations.

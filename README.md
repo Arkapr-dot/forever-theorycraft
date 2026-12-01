@@ -4,9 +4,11 @@
 
 Forever Theorycraft is a Windows desktop application for World of Warcraft Forever. The Character Builder lets you keep local character sheets for conventional and hybrid builds. Future milestones add evidence-backed calculations and optional AI assistance.
 
-**Current development milestone** · v0.1.0 — Desktop Character Builder
+**Current development milestone** · v0.2.0 — Game Data & Provenance (talent evidence outstanding)
 
 Create a character, enter its observed stats, units and buff context, then save it on this device. Reopen it after restarting to continue editing, duplicate it or delete it. Blank values remain unknown. The other four modules are planned. [Windows installer and manual smoke test](docs/DESKTOP_CHARACTER_BUILDER.md)
+
+The offline Game data panel previews and activates local packs. The included snapshot covers a level-28 Troll warlock on Forever build 1.60.1.71139 and a contextual Shadow Bolt rank 2 display. Verified talent allocation data is still needed for the Talent Calculator. [Pack inspection and commands](docs/GAME_DATA_PACKS.md) · [Evidence and rights](docs/research/V02_SOURCE_VALIDATION.md)
 
 ## Product modules
 
