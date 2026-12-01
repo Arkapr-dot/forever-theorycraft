@@ -196,26 +196,26 @@ pub fn compare(old: &Pack, new: &Pack) -> Result<Diff> {
             queue.extend(reverse.get(&key).into_iter().flatten().cloned())
         }
     }
-    let ids = |paths: &[String]| -> BTreeSet<String> {
-        paths
-            .iter()
-            .filter_map(|path| {
-                path.strip_prefix("rec/")?
-                    .split('/')
-                    .next()
-                    .map(str::to_owned)
-            })
-            .collect()
-    };
-    let add_records = ids(&added);
-    let remove_records = ids(&removed);
+    let old_ids: BTreeSet<_> = old.data.records.iter().map(|r| r.id.as_str()).collect();
+    let new_ids: BTreeSet<_> = new.data.records.iter().map(|r| r.id.as_str()).collect();
+    let changed_ids: BTreeSet<_> = added
+        .iter()
+        .chain(&removed)
+        .chain(&modified)
+        .filter_map(|path| path.strip_prefix("rec/")?.split('/').next())
+        .filter(|id| old_ids.contains(id) && new_ids.contains(id))
+        .map(str::to_owned)
+        .collect();
     let records = RecordChanges {
-        modified: ids(&modified)
-            .into_iter()
-            .filter(|id| !add_records.contains(id) && !remove_records.contains(id))
+        added: new_ids
+            .difference(&old_ids)
+            .map(|id| id.to_string())
             .collect(),
-        added: add_records.into_iter().collect(),
-        removed: remove_records.into_iter().collect(),
+        removed: old_ids
+            .difference(&new_ids)
+            .map(|id| id.to_string())
+            .collect(),
+        modified: changed_ids.into_iter().collect(),
     };
     Ok(Diff {
         records,

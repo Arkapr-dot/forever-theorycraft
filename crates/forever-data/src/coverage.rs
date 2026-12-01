@@ -34,6 +34,9 @@ fn index(d: &Dataset) -> Index<'_> {
 pub(crate) fn check_structure(d: &Dataset) -> Result<()> {
     let records = index(d);
     let mut identities = BTreeSet::new();
+    let mut playable_scopes = BTreeSet::new();
+    let mut base_stats = BTreeSet::new();
+    let mut budgets = BTreeSet::new();
     let mut prereqs = BTreeMap::new();
     for r in &d.records {
         let identity = match r.kind {
@@ -49,6 +52,37 @@ pub(crate) fn check_structure(d: &Dataset) -> Result<()> {
                 identities.insert((r.kind, parent, n)),
                 format!("duplicate logical identity {} ({parent}, {n})", r.id),
             )?
+        }
+        match r.kind {
+            Kind::Playability => {
+                if let (Some(race), Some(class), Some(level)) =
+                    (r.text("race"), r.text("class"), r.text("level"))
+                {
+                    require(
+                        playable_scopes.insert((race, class, level)),
+                        "duplicate playable scope",
+                    )?;
+                }
+            }
+            Kind::BaseStat => {
+                if let (Some(scope), Some(stat)) = (r.text("scope"), r.text("stat")) {
+                    require(
+                        base_stats.insert((scope, stat)),
+                        "duplicate base stat for the same scope",
+                    )?;
+                }
+            }
+            Kind::Budget => {
+                if let (Some(class), Some(level), Some(trees)) =
+                    (r.text("class"), r.text("level"), r.refs("trees"))
+                {
+                    require(
+                        budgets.insert((class, level, trees)),
+                        "duplicate budget for the same scope",
+                    )?;
+                }
+            }
+            _ => (),
         }
         if r.kind == Kind::DisplayedRange
             && let (Some(lo), Some(hi)) = (r.num("minimum"), r.num("maximum"))

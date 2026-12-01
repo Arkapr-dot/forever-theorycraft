@@ -217,14 +217,24 @@ pub fn ingest_observations(
     let sheet_claim = "observed-sheet";
     let trainer_claim = "observed-rank";
     let read_claim = "displayed-hit";
-    let evidence=vec![
-        evidence(&recipe,sheet_claim,"sheets","stats[Troll|WARLOCK|28].forms[0]",
-            "One character-sheet reading, unshifted, with auras and spent talents.".into(),"No character, individual capture date, equipment or aura breakdown is published."),
-        evidence(&recipe,trainer_claim,"trainer","trainers[459].services[695]",
-            format!("The snapshot lists a trainer service with the rank label. Trainer last seen {seen}."),"The service has no individual capture date. A trainer list does not establish a player's learned spells."),
-        evidence(&recipe,read_claim,"rank-reader",&format!("readings[{index}].descriptions[695]"),
+    let evidence = vec![
+        evidence(
+            &recipe, sheet_claim, "sheets", "stats[Troll|WARLOCK|28].forms[0]",
+            "One character-sheet reading, unshifted, with auras and spent talents.".into(),
+            "No character, individual capture date, equipment or aura breakdown is published.",
+        ),
+        evidence(
+            &recipe, trainer_claim, "trainer", "trainers[459].services[695]",
+            format!("The snapshot lists a trainer service with the rank label. Trainer last seen {seen}."),
+            "The service has no individual capture date. A trainer list does not establish a player's learned spells.",
+        ),
+        evidence(
+            &recipe, read_claim, "rank-reader", &format!("readings[{index}].descriptions[695]"),
             "enUS WARLOCK level 28, Shadow spell damage 58, 19 points spent. One reading, no reported change of stats during scan.".into(),
-            "Reader race and individual observation date unreported. The display is context-dependent. Actual damage, coefficients and server resolution are unknown.")];
+            concat!("Reader race and individual observation date unreported. The display is context-dependent. ",
+                "Actual damage, coefficients and server resolution are unknown."),
+        ),
+    ];
     let play = "troll-warlock-28";
     let ability = "shadow-bolt";
     let rank_id = "shadow-bolt-id695";
@@ -312,9 +322,43 @@ pub fn ingest_observations(
             ],
         ),
     ];
-    generate(Dataset{schema:SCHEMA,pack_version:recipe.pack_version,build:recipe.build,observed_scope:Some(ObservedScope{playability:play.into(),ability_rank:rank_id.into()}),scope:None,
-        sources,evidence,records,fixtures:vec![],dependencies:vec![],limitations:vec![
+    generate(Dataset {
+        schema: SCHEMA,
+        pack_version: recipe.pack_version,
+        build: recipe.build,
+        observed_scope: Some(ObservedScope{playability:play.into(), ability_rank:rank_id.into()}),
+        scope: None,
+        sources,
+        evidence,
+        records,
+        fixtures: vec![],
+        dependencies: vec![],
+        limitations: vec![
             "No verified talent trees, shared point budget, costs, prerequisites, tier rules, exclusions or allocation witnesses. Talent Calculator readiness is blocked.".into(),
             "The sheet and spell reader share class and level. The source does not link them to the same player, race, region or hotfix snapshot.".into(),
-            "Numeric ranges describe a particular client display. Base stats, actual hits and a damage formula are outside the evidence.".into()]})
+            "Numeric ranges describe a particular client display. Base stats, actual hits and a damage formula are outside the evidence.".into(),
+        ],
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn reading_layout_preserves_only_one_ordered_numeric_range() {
+        assert_eq!(
+            damage_range("Example 0 to 4 Shadow damage.").unwrap(),
+            (0, 4)
+        );
+        for text in [
+            "Example 4 to 0 Shadow damage.",
+            "Example 1 to 3 Fire damage.",
+            "Example 4 to 8 Shadow damage. Extra effect.",
+            "Example 2 events 3 to 5 Shadow damage.",
+        ] {
+            assert!(damage_range(text).is_err());
+        }
+        assert!(upstream(br#"{"context":0.5,"context":2}"#).is_err());
+        assert_eq!(upstream(br#"{"context":0.5}"#).unwrap()["context"], 0.5);
+    }
 }

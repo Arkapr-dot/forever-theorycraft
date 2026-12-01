@@ -80,14 +80,48 @@ pub fn ingest_versions(recipe: Recipe, raw: &[u8]) -> Result<Pack> {
         })
         .collect(),
     };
-    generate(Dataset{schema:SCHEMA,pack_version:recipe.pack_version,build:recipe.build.clone(),scope:None,observed_scope:None,
-        sources:vec![Source{id:source.into(),location:"https://us.version.battle.net/v2/products/wowf/versions".into(),
-            revision:recipe.source_sha256,family:"blizzard-product-index".into(),parents:vec![],rights:Rights{usage:Usage::Distributable,
-                basis:"Original bibliographic record of public product and configuration identifiers. Source bytes, database rows, artwork and game text are excluded.".into(),
-                attribution:"Blizzard Entertainment, public Battle.net wowf product index.".into()}}],
-        evidence:vec![Evidence{id:evidence.into(),source:source.into(),build:Some(recipe.build),locator:format!("versions region={region}, sequence={sequence}"),
-            method:"Matched the product endpoint, region, four-part version and numeric build ID against pinned bytes.".into(),method_version:"battle-net-versions-1".into(),verified_on:recipe.verified_on,
-            conditions:"Public regional version index. Locale-independent advertisement.".into(),limitations:vec!["The version index supplies no character rows or server hotfix identity.".into()],
-            related:vec![],conflicts:vec![],tests:vec!["versions_input_contract".into()],origin:Origin::OfficiallyDocumented{section:"Regional product version advertisement".into()}}],
-        records:vec![record],dependencies:vec![],fixtures:vec![],limitations:vec!["Build identity only. Race/class/level, ability ranks and talent legality have no reviewed records in this pack.".into()]})
+    let index_source = Source {
+        id: source.into(),
+        location: "https://us.version.battle.net/v2/products/wowf/versions".into(),
+        revision: recipe.source_sha256,
+        family: "blizzard-product-index".into(),
+        parents: vec![],
+        rights: Rights {
+            usage: Usage::Distributable,
+            basis: concat!(
+                "Original bibliographic record of public product and configuration identifiers. ",
+                "Source bytes, database rows, artwork and game text are excluded."
+            )
+            .into(),
+            attribution: "Blizzard Entertainment, public Battle.net wowf product index.".into(),
+        },
+    };
+    let advertisement = Evidence {
+        id: evidence.into(),
+        source: source.into(),
+        build: Some(recipe.build.clone()),
+        locator: format!("versions region={region}, sequence={sequence}"),
+        method: "Matched the product endpoint, region, four-part version and numeric build ID against pinned bytes.".into(),
+        method_version: "battle-net-versions-1".into(),
+        verified_on: recipe.verified_on,
+        conditions: "Public regional version index. Locale-independent advertisement.".into(),
+        limitations: vec!["The version index supplies no character rows or server hotfix identity.".into()],
+        related: vec![],
+        conflicts: vec![],
+        tests: vec!["versions_input_contract".into()],
+        origin: Origin::OfficiallyDocumented { section: "Regional product version advertisement".into() },
+    };
+    generate(Dataset {
+        schema: SCHEMA,
+        pack_version: recipe.pack_version,
+        build: recipe.build,
+        scope: None,
+        observed_scope: None,
+        sources: vec![index_source],
+        evidence: vec![advertisement],
+        records: vec![record],
+        dependencies: vec![],
+        fixtures: vec![],
+        limitations: vec!["Build identity only. Race/class/level, ability ranks and talent legality have no reviewed records in this pack.".into()],
+    })
 }

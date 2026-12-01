@@ -437,3 +437,22 @@ fn semantic_patch_reports_transitive_consumers_and_old_edges() {
             .any(|k| k == "rec/budget/points")
     );
 }
+
+#[test]
+fn one_logical_scope_and_record_kind_changes() {
+    for original in ["scope", "budget"] {
+        let mut d = fixture();
+        let mut other = d.records.iter().find(|r| r.id == original).unwrap().clone();
+        other.id = "renamed".into();
+        d.records.push(other);
+        assert!(generate(d).is_err());
+    }
+    let mut d = fixture();
+    d.records
+        .push(record("unused", Kind::Race, json!({"name":"Example"})));
+    let old = generate(d.clone()).unwrap();
+    *d.records.last_mut().unwrap() = record("unused", Kind::Level, json!({"level":11}));
+    let patch = compare(&old, &generate(d).unwrap()).unwrap();
+    assert_eq!(patch.records.modified, ["unused"]);
+    assert!(patch.records.added.is_empty() && patch.records.removed.is_empty());
+}
