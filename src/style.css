@@ -813,3 +813,67 @@ dialog .actions {
     gap: 4px;
   }
 }
+
+.game-data {
+  margin-top: 16px;
+  overflow-wrap: anywhere;
+}
+.pack-toggle {
+  width: 100%;
+  padding: 14px 20px;
+  text-align: left;
+  color: var(--text);
+  background: transparent;
+  border: 0;
+  font-weight: 600;
+}
+.pack-toggle::after {
+  content: "+";
+  float: right;
+  color: var(--gold);
+}
+.pack-toggle[aria-expanded="true"]::after {
+  content: "−";
+}
+.pack-panel,
+.pack-report,
+.pack-actions {
+  display: grid;
+  gap: 10px;
+}
+.pack-panel {
+  padding: 16px 20px;
+  border-top: 1px solid var(--line);
+}
+.pack-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  padding: 10px 0;
+}
+.pack-panel summary {
+  cursor: pointer;
+  color: var(--gold);
+}
+.pack-panel details {
+  padding: 4px 0 4px 9px;
+}
+.pack-panel summary:focus-visible {
+  outline: 2px solid var(--gold);
+}
+.pack-panel ul,
+.pack-panel dl {
+  margin: 3px 0;
+  padding-left: 1.4em;
+}
+.pack-panel dd {
+  margin-left: 1em;
+}
+.pack-panel input[type="file"] {
+  display: block;
+  max-width: 100%;
+}
+.pack-compat {
+  margin-bottom: 14px;
+  color: var(--gold);
+}

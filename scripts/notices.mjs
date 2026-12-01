@@ -124,6 +124,10 @@ addPackage(
 entries.push(
   "The SQLite amalgamation is in the public domain. https://sqlite.org/copyright.html",
 );
+const observedPack = JSON.parse(readFileSync("data/packs/wowf-warlock-71139.json", "utf8"));
+for (const source of observedPack.data.sources) {
+  entries.push([source.rights.attribution, source.location, source.revision, source.rights.basis].join("\n"));
+}
 const dest = "src-tauri/resources";
 mkdirSync(dest, { recursive: true });
 const stdNotice = join(

@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - 'crates/**'
+      - 'data/**'
       - 'src/**'
       - 'src-tauri/**'
       - 'scripts/**'
@@ -41,7 +42,7 @@ jobs:
             target/debug
           key: core-${{ runner.os }}-${{ hashFiles('rust-toolchain.toml', 'Cargo.lock') }}
       - run: cargo fmt --all --check
-      - run: cargo test --locked -p forever-engine -p forever-storage
+      - run: cargo test --locked -p forever-data -p forever-engine -p forever-storage
 
   windows:
     name: Build Windows x64 installer
@@ -140,3 +141,4 @@ jobs:
           if ($p.ExitCode -ne 0 -or (Test-Path $env:INSTALLED_APP)) { throw "Uninstall did not finish." }
           $db = Join-Path $env:LOCALAPPDATA 'com.forevertheorycraft.desktop/characters.sqlite3'
           if (!(Test-Path $db)) { throw "Silent uninstall removed character data." }
+          if (!(Test-Path (Join-Path (Split-Path $db) 'data-packs.sqlite3'))) { throw "Silent uninstall removed the pack library." }

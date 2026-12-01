@@ -4,7 +4,9 @@
 
 **Implemented in v0.1.0.** The Tauri host exposes list, open and change commands to a bundled React/TypeScript editor. The SQLite adapter persists profiles and revisions. The independent Rust library owns the manual character document and validates it headlessly. [Implemented paths and verification](docs/DESKTOP_CHARACTER_BUILDER.md#development)
 
-**Later milestones.** The same engine library will serve a CLI and calculation tools. The diagram includes planned data packs, result history and optional FantasyCraft integration.
+**Implemented for v0.2.0.** The headless `forever-data` crate owns the pack schema, evidence, ingestion, diagnostics and semantic comparison. Its CLI and the Tauri host share the same validation path. The storage adapter keeps immutable packs and an active pointer in a separate SQLite database. V01 character documents keep their own observed build and values. The first pack carries observed character and ability facts. The talent data prerequisite is open. [Pack contract](docs/GAME_DATA_PACKS.md)
+
+**Later milestones.** The diagram also includes proposed calculations, result history and optional FantasyCraft integration.
 
 ```mermaid
 flowchart LR

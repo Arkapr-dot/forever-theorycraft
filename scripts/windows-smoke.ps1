@@ -47,7 +47,24 @@ function Wait-Control([ControlType]$type, [string]$namePattern) {
 
 function Press-Button([string]$pattern) {
     $button = Wait-Control ([ControlType]::Button) $pattern
-    $button.GetCurrentPattern([InvokePattern]::Pattern).Invoke()
+    Write-Host "Activating UI control $pattern"
+    $invoke = $null
+    if ($button.TryGetCurrentPattern([InvokePattern]::Pattern, [ref]$invoke)) {
+        $invoke.Invoke()
+        return
+    }
+    # WebView2 can expose an aria-expanded button through ExpandCollapse instead of Invoke.
+    $toggle = $null
+    if ($button.TryGetCurrentPattern([ExpandCollapsePattern]::Pattern, [ref]$toggle)) {
+        if ($toggle.Current.ExpandCollapseState -eq [ExpandCollapseState]::Expanded) {
+            $toggle.Collapse()
+        } else {
+            $toggle.Expand()
+        }
+        return
+    }
+    $button.SetFocus()
+    [System.Windows.Forms.SendKeys]::SendWait('{ENTER}')
 }
 
 function Set-Field([string]$pattern, [string]$value) {
@@ -59,6 +76,16 @@ function Check-Field([string]$pattern, [string]$expected) {
     $field = Wait-Control ([ControlType]::Edit) $pattern
     $actual = $field.GetCurrentPattern([ValuePattern]::Pattern).Current.Value
     if ($actual -cne $expected) { throw "Wrong value for $pattern. Expected '$expected', found '$actual'." }
+}
+
+function Wait-Focus([string]$name) {
+    $until = [DateTime]::UtcNow.AddSeconds(10)
+    do {
+        $current = [AutomationElement]::FocusedElement.Current.Name
+        if ($current -eq $name) { return }
+        Start-Sleep -Milliseconds 100
+    } while ([DateTime]::UtcNow -lt $until)
+    throw "Expected keyboard focus on '$name', found '$current'."
 }
 
 function Close-Builder {
@@ -92,6 +119,12 @@ try {
     $env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS = '--force-renderer-accessibility --disable-background-networking'
 
     Start-Builder
+    Press-Button '^Game data$'
+    Press-Button '^Preview included pack$'
+    $null = Wait-Control ([ControlType]::Text) '^Talent validation unavailable$'
+    Press-Button '^Activate pack$'
+    $null = Wait-Control ([ControlType]::Text) '^Active pack.*1\.60\.1\.71139'
+    Press-Button '^Game data$'
     Press-Button '^Create character$'
     Set-Field '^Character name' 'Acceptance sheet'
     Set-Field '^Race$' 'Manual ancestry'
@@ -107,6 +140,7 @@ try {
 
     Start-Builder
     Press-Button $openOriginal
+    $null = Wait-Control ([ControlType]::Text) '^Character build differs from active pack 1\.60\.1\.71139'
     Check-Field '^Critical strike value$' '0.00'
     Check-Field '^Critical strike unit$' '%'
     Check-Field '^Maximum mana value$' ''
@@ -115,15 +149,15 @@ try {
     Set-Field '^Character name' 'Edited acceptance sheet'
 
     $cancel = Wait-Control ([ControlType]::Button) '^Cancel$'
+    $foreground = New-Object -ComObject WScript.Shell
+    if (!$foreground.AppActivate($script:app.Id)) { throw 'Installed window could not receive keyboard input.' }
     $cancel.SetFocus()
+    Wait-Focus 'Cancel'
     $cancel.GetCurrentPattern([InvokePattern]::Pattern).Invoke()
     $null = Wait-Control ([ControlType]::Button) '^Keep working$'
+    Wait-Focus 'Keep working'
     [System.Windows.Forms.SendKeys]::SendWait('{ESC}')
-    $until = [DateTime]::UtcNow.AddSeconds(5)
-    while ([AutomationElement]::FocusedElement.Current.Name -ne 'Cancel') {
-        if ([DateTime]::UtcNow -ge $until) { throw 'Escape did not restore focus to Cancel.' }
-        Start-Sleep -Milliseconds 100
-    }
+    Wait-Focus 'Cancel'
     if (!$script:app.CloseMainWindow()) { throw 'Could not request a native window close.' }
     Press-Button '^Keep working$'
     Check-Field '^Character name' 'Edited acceptance sheet'
@@ -141,7 +175,7 @@ try {
         Start-Sleep -Milliseconds 100
     }
     Close-Builder
-    Write-Host 'Verified the installed Windows application through UI Automation with outbound traffic blocked: create, save, close, reopen, edit, duplicate, confirmed deletion and draft handling.'
+    Write-Host 'Verified the installed Windows application through UI Automation with outbound traffic blocked: create, save, close, reopen, edit, duplicate, confirmed deletion draft handling, pack preview, activation and persistent build mismatch.'
 } finally {
     if ($null -ne $script:app -and !$script:app.HasExited) { $script:app.Kill() }
     foreach ($rule in $rules) { Remove-NetFirewallRule -Name $rule }

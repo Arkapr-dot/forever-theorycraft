@@ -16,6 +16,8 @@ A mechanic is a scoped claim, such as which events can trigger a given aura for 
 
 Evidence items retain their own classes. Conflict and unknown are also resolution states of a claim. Independent observations can coexist with a client row and a simulator interpretation. There is no global numeric confidence score that turns three copies of a row into three observations.
 
+The implemented schema-1 loader preserves these classes and resolves each field independently. Coverage diagnostics report unknown, conflicting, unverified and unsupported inputs. A known value in a third-party snapshot can describe a reported display without establishing its server-side effect. The full digest includes evidence and rights. Only the scoped fields needed for allocation validity and their admissible evidence can unlock the witness checks. [Implementation and diagnostics](../GAME_DATA_PACKS.md) · [First observation pack](../research/V02_SOURCE_VALIDATION.md)
+
 ## Record and result contract
 
 | Record | Minimum contents |

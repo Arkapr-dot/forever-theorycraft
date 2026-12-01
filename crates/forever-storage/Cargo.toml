@@ -5,6 +5,7 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
+forever-data.workspace = true
 forever-engine.workspace = true
 rusqlite = { version = "0.43", features = ["bundled"] }
 serde.workspace = true

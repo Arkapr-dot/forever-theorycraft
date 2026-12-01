@@ -215,3 +215,26 @@ fn a_damaged_saved_document_remains_available_for_recovery() {
         1
     );
 }
+
+#[test]
+fn pack_switch_preserves_saved_character_document_and_history() {
+    let dir = tempdir().unwrap();
+    let path = dir.path().join("characters.sqlite3");
+    let store = Store::new(path.clone());
+    let id = Uuid::new_v4();
+    let create = save(id, None, "Earlier observed build");
+    store.apply(&create).unwrap();
+    let revised = store
+        .apply(&save(id, Some(create.request_id), "Current observation"))
+        .unwrap()
+        .unwrap();
+    let before = std::fs::read(&path).unwrap();
+    let pack = include_bytes!("../../../data/packs/wowf-warlock-71139.json");
+    let digest = Store::preview_pack(pack).unwrap().manifest.digest;
+    store.activate_pack(Some(pack), &digest, None).unwrap();
+    assert_eq!(std::fs::read(&path).unwrap(), before);
+    let reopened = Store::new(path).open(id).unwrap();
+    assert_eq!(reopened.revision_id, revised.revision_id);
+    assert_eq!(reopened.parent_revision, revised.parent_revision);
+    assert_eq!(reopened.document, revised.document);
+}

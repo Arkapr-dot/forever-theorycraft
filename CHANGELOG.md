@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### v0.2.0 Game Data & Provenance work
+
+- Added an independent Rust pack format and CLI with field-level evidence, declared source rights, canonical SHA-256 manifests, coverage diagnostics and semantic patch comparisons.
+- Added a rights-reviewed level-28 Troll warlock observation pack and a separate US build-index pack for wowf 1.60.1.71139. The observed rank and display range are usable for inspection. The talent scope and allocation evidence needed for v0.3.0 remain open. [Source ledger](docs/research/V02_SOURCE_VALIDATION.md)
+- Added offline pack preview, local loading, atomic activation, previous-pack selection and character-build diagnostics. Manual character observations retain their original revisions. [Pack guide](docs/GAME_DATA_PACKS.md)
+
 ### v0.1.0 Desktop Character Builder milestone
 
 - Added the offline Windows profile library and manual editor with create, edit, duplicate and confirmed delete. A sheet records its units, displayed precision, game build and observation conditions.
