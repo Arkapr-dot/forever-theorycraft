@@ -24,6 +24,8 @@ Give a player a durable profile. Start with manual identity and stat entry on Wi
 - **Exclusions** · Item lookup, addon import, simulated results and inferred coefficients.
 - **Technical risk** · Ambiguous manual totals, data loss and WebView2 availability.
 
+The Windows installer, verification steps and manual acceptance checklist are in the [Character Builder guide](docs/DESKTOP_CHARACTER_BUILDER.md).
+
 ### v0.2.0 – Game Data & Provenance
 
 Anchor facts to a build. Name the initial race, class, level and talent trees in the pack manifest. Include the trees needed for the first supported hybrid allocations.
@@ -162,4 +164,4 @@ Reduce manual entry. Move selected character observations from a supported game 
 - **Qualify compatibility by target version.** Pawn has a discoverable import grammar. GearQuest's inspected repository exposes generated weights and scoring logic. Track a native GearQuest importer as unresolved until independently demonstrated. [Interoperability findings](docs/research/STAT_WEIGHTS_RESEARCH.md#independent-export-adapter)
 - **Use a narrow evidence-backed slice at each engine milestone.** Change one build, one rule and one affected output in a patch exercise before expanding class coverage. Compare related engines as a shared source family. [Engine research](docs/research/ENGINE_RESEARCH.md) · [Evidence model](docs/architecture/MECHANICS_PROVENANCE.md)
 
-For the **first v0.1.0 implementation task**, build an offline create → save → reopen flow for one manually entered character. Persist a stat's unit, observed/computed mode and buff context, including an unknown field. This tests the highest-impact input and persistence contracts without requiring an item catalog or a simulator.
+The first v0.1.0 implementation exercises offline create → save → reopen for one manually entered character, preserving each stat's observed-final basis, unit, buff context and unknown values. The [manual acceptance checklist](docs/DESKTOP_CHARACTER_BUILDER.md#first-manual-smoke-test) exercises this boundary before game-data work begins.

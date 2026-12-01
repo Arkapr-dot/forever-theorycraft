@@ -1,6 +1,6 @@
 # Windows desktop architecture
 
-Windows desktop, local manual configuration and an independent Rust engine are accepted product decisions. Tauri, React, TypeScript, SQLite, OpenAI API and GitHub Actions are proposed implementation choices. Validate the desktop choices with a small Windows Character Builder before committing to distribution details.
+The v0.1.0 Windows Character Builder implements Tauri, React, TypeScript, SQLite and GitHub Actions around the independent Rust character model. The evaluation below also describes future capabilities. Provider services and calculation jobs remain proposals. [Current desktop implementation and installer](../DESKTOP_CHARACTER_BUILDER.md)
 
 ## Technology evaluation
 

@@ -1,0 +1,142 @@
+name: Desktop Character Builder
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'crates/**'
+      - 'src/**'
+      - 'src-tauri/**'
+      - 'scripts/**'
+      - 'notices/**'
+      - 'Cargo.*'
+      - 'rust-toolchain.toml'
+      - 'package*.json'
+      - 'tsconfig.json'
+      - 'index.html'
+      - '.github/workflows/character-builder.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: character-builder-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  core:
+    name: Headless Rust checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - run: rustup show active-toolchain
+      - uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5
+        with:
+          path: |
+            ~/.cargo/registry
+            target/debug
+          key: core-${{ runner.os }}-${{ hashFiles('rust-toolchain.toml', 'Cargo.lock') }}
+      - run: cargo fmt --all --check
+      - run: cargo test --locked -p forever-engine -p forever-storage
+
+  windows:
+    name: Build Windows x64 installer
+    runs-on: windows-2025
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24.22.3'
+          cache: npm
+      - run: rustup show active-toolchain
+      - uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5
+        with:
+          path: |
+            ~/.cargo/registry
+            target/release
+            !target/release/bundle
+          key: desktop-${{ runner.os }}-${{ hashFiles('rust-toolchain.toml', 'Cargo.lock') }}
+      - run: npm ci --no-audit --no-fund
+      - name: Type-check, bundle local assets and compile the Windows installer
+        run: npm run tauri -- build --ci --bundles nsis -- --locked
+      - name: Stage installer and SHA-256
+        shell: pwsh
+        run: |
+          $files = @(Get-ChildItem target/release/bundle/nsis/*.exe)
+          if ($files.Count -ne 1) { throw "Expected one NSIS installer." }
+          New-Item installer -ItemType Directory | Out-Null
+          Copy-Item $files[0].FullName installer
+          $digest = (Get-FileHash $files[0].FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$digest  $($files[0].Name)" | Set-Content installer/SHA256SUMS.txt -Encoding ascii
+      - name: Upload unsigned installer
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: Forever-Theorycraft-Windows-x64
+          path: installer/
+          if-no-files-found: error
+          retention-days: 14
+
+  installed:
+    name: Verify installed Windows application
+    needs: windows
+    runs-on: windows-2025
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          name: Forever-Theorycraft-Windows-x64
+          path: installer
+      - name: Verify the build checksum and provision the WebView2 prerequisite
+        shell: pwsh
+        run: |
+          $expected = ((Get-Content installer/SHA256SUMS.txt -Raw).Trim() -split '\s+')[0]
+          if ((Get-FileHash (Get-ChildItem installer/*.exe).FullName).Hash -ne $expected) { throw "Installer checksum mismatch." }
+          $locations = @(
+            "${env:ProgramFiles(x86)}\Microsoft\EdgeWebView\Application\*\msedgewebview2.exe",
+            "$env:ProgramFiles\Microsoft\EdgeWebView\Application\*\msedgewebview2.exe",
+            "$env:LOCALAPPDATA\Microsoft\EdgeWebView\Application\*\msedgewebview2.exe"
+          )
+          $runtime = Get-Item $locations -ErrorAction SilentlyContinue | Select-Object -First 1
+          if (!$runtime) {
+            $bootstrap = Join-Path $env:RUNNER_TEMP 'WebView2Setup.exe'
+            Invoke-WebRequest 'https://go.microsoft.com/fwlink/p/?LinkId=2124703' -OutFile $bootstrap
+            $signature = Get-AuthenticodeSignature $bootstrap
+            if ($signature.Status -ne 'Valid' -or $signature.SignerCertificate.Subject -notmatch 'O=Microsoft Corporation') { throw "Unexpected WebView2 installer signature." }
+            $p = Start-Process $bootstrap -ArgumentList '/silent','/install' -PassThru -Wait
+            if ($p.ExitCode -ne 0) { throw "WebView2 setup exit code $($p.ExitCode)." }
+            $runtime = Get-Item $locations -ErrorAction SilentlyContinue | Select-Object -First 1
+          }
+          if (!$runtime) { throw "The WebView2 Runtime executable is unavailable." }
+          Write-Host "WebView2 Runtime $($runtime.VersionInfo.ProductVersion)"
+      - name: Install for the current Windows user
+        shell: pwsh
+        run: |
+          $dir = Join-Path $env:RUNNER_TEMP 'ftc-install'
+          $installer = (Get-ChildItem installer/*.exe).FullName
+          $p = Start-Process $installer -ArgumentList '/S',"/D=$dir" -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "Installer exit code $($p.ExitCode)." }
+          $app = Join-Path $dir 'forever-theorycraft.exe'
+          if (!(Test-Path $app)) { throw "Installed executable missing at $app." }
+          "INSTALLED_APP=$app" >> $env:GITHUB_ENV
+      - name: Exercise the installed application offline through Windows UI Automation
+        shell: powershell
+        run: .\scripts\windows-smoke.ps1
+      - name: Uninstall and verify local character data retention
+        shell: pwsh
+        run: |
+          $dir = Split-Path $env:INSTALLED_APP
+          $uninstaller = Join-Path $dir 'uninstall.exe'
+          $p = Start-Process $uninstaller -ArgumentList '/S',"_?=$dir" -Wait -PassThru
+          if ($p.ExitCode -ne 0 -or (Test-Path $env:INSTALLED_APP)) { throw "Uninstall did not finish." }
+          $db = Join-Path $env:LOCALAPPDATA 'com.forevertheorycraft.desktop/characters.sqlite3'
+          if (!(Test-Path $db)) { throw "Silent uninstall removed character data." }
