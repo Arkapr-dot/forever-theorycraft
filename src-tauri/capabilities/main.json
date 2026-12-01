@@ -1,0 +1,6 @@
+{
+  "identifier": "builder",
+  "description": "Handle close requests for the local character editor.",
+  "windows": ["main"],
+  "permissions": ["core:event:allow-listen", "core:event:allow-unlisten", "core:window:allow-destroy"]
+}
