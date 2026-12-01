@@ -2,7 +2,9 @@
 
 **Accepted foundation.** Forever Theorycraft is a Windows desktop application with its own data-driven Rust theorycrafting engine. Players start by creating a character and entering stats manually. Every numerical answer must be traceable to inputs, a game build and supported mechanics. External simulation engines are research and development references. A shipped calculation works using the local engine and compatible local data.
 
-**Proposed implementation.** A native desktop host runs the Rust application and exposes a small command interface to a React/TypeScript webview. The same engine library serves an independent CLI. SQLite stores user projects and run history. FantasyCraft is an optional client of the calculation tools. The desktop stack and implementation details remain proposals until their milestone checks pass.
+**Implemented in v0.1.0.** The Tauri host exposes list, open and change commands to a bundled React/TypeScript editor. The SQLite adapter persists profiles and revisions. The independent Rust library owns the manual character document and validates it headlessly. [Implemented paths and verification](docs/DESKTOP_CHARACTER_BUILDER.md#development)
+
+**Later milestones.** The same engine library will serve a CLI and calculation tools. The diagram includes planned data packs, result history and optional FantasyCraft integration.
 
 ```mermaid
 flowchart LR
@@ -60,6 +62,6 @@ The [roadmap](ROADMAP.md) defines when each capability becomes eligible. Archite
 | [0003 · Game data provenance](docs/adr/0003-game-data-provenance.md) | Accepted requirement, proposed pack design |
 | [0004 · Manual character configuration first](docs/adr/0004-manual-character-first.md) | Accepted |
 | [0005 · AI and deterministic calculations](docs/adr/0005-ai-and-deterministic-calculations.md) | Accepted responsibilities, proposed interface |
-| [0006 · Desktop technology stack](docs/adr/0006-desktop-stack.md) | Proposed stack within accepted Windows/Rust direction |
+| [0006 · Desktop technology stack](docs/adr/0006-desktop-stack.md) | Adopted for the v0.1.0 Character Builder, future provider and job decisions open |
 | [0007 · Stat weights before the item database](docs/adr/0007-stat-weights-before-item-database.md) | Proposed sequencing |
 | [0008 · Future addon integration](docs/adr/0008-future-addon-integration.md) | Accepted deferral, proposed interchange |

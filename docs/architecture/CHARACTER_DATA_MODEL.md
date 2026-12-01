@@ -2,6 +2,8 @@
 
 A saved character is a local profile with immutable revisions. A revision can contain a useful observation even when the engine cannot yet reconstruct it. This lets a player record a hybrid build before item catalogs, stat conversions or a complete simulator exist.
 
+The v0.1.0 document schema implements manual identity, observation context and final sheet readings. A decimal string retains displayed precision, including a recorded zero such as `0.00`. JSON `null` represents an unknown reading. Each row has an explicit unit and the basis `observedFinal`. Recording an active buff describes the reading and applies no modifier. Component calculations, talents, objectives and pack identifiers in the target design below belong to later schemas. [Rust types and validation](../../crates/forever-engine/src/lib.rs) · [SQLite schema](../../crates/forever-storage/src/schema.sql)
+
 | Group | Proposed fields and meaning |
 | --- | --- |
 | Identity | Local profile ID, revision ID, display name or alias, race ID, class ID, level and optional descriptive build name. Character names are optional for calculations. |

@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### v0.1.0 Desktop Character Builder milestone
+
+- Added the offline Windows profile library and manual editor with create, edit, duplicate and confirmed delete. A sheet records its units, displayed precision, game build and observation conditions.
+- Added the independent Rust character schema and transactional SQLite revision store. Conflicting edits retain the open draft, and retrying an identical write returns its original outcome.
+- Added native Windows installer generation, artifact checksums and an installed-application smoke test in pull request CI. [Installation and acceptance checklist](docs/DESKTOP_CHARACTER_BUILDER.md)
+
 ### v0.0.1 Project Foundation milestone
 
 - Established the Forever Theorycraft product identity, five modules and independent Rust engine direction.

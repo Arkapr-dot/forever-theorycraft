@@ -1,11 +1,11 @@
 # ADR 0006 · Windows desktop technology stack
 
-**Status** · Proposed implementation. Windows desktop, Rust engine and GitHub/Codex cloud-first development are accepted.
+**Status** · Adopted for the v0.1.0 Character Builder. The milestone explicitly selects Tauri, React, TypeScript, Rust, SQLite and GitHub Actions. Provider services, credentials and long-running jobs remain future decisions.
 
 **Context.** The first milestone needs local editing, durable storage and a path to responsive calculations. Maintaining the engine independently of the UI matters more than a short initial setup.
 
-**Proposal.** Use Tauri as the native host, React and TypeScript for the webview, SQLite for profiles and result history, and Windows Credential Manager for optional provider secrets. Evaluate OpenAI API at FantasyCraft's milestone. Use GitHub Actions for scoped checks when implementation exists.
+**Decision.** Use Tauri as the native host, React and TypeScript for the webview, SQLite for local character revisions and GitHub Actions for scoped checks and installer artifacts. Evaluate result history when calculations exist and optional provider credentials at the FantasyCraft milestone.
 
-**Alternatives and decision gate.** Electron bundles a browser, a native Windows UI uses a different skills/tooling stack, and plain files reduce initial storage setup. Validate the proposed combination with an offline save/reopen flow, runtime availability, accessible input, transaction recovery and a responsive long-running job when jobs exist. Record the outcome before treating these technical choices as adopted.
+**Consequences.** The x64 installer requires an installed WebView2 Runtime. Bundled fonts and assets support offline editing. Expected revisions and request receipts guard local saves. CI separates packaging, installation, the native save/reopen workflow and uninstall checks. Verify SmartScreen and accessibility on the owner's Windows installation. Revisit job responsiveness when jobs exist. [Installer and verification guide](../DESKTOP_CHARACTER_BUILDER.md)
 
 [Desktop evaluation and primary sources](../architecture/DESKTOP_ARCHITECTURE.md)

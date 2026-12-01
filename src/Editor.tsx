@@ -84,8 +84,8 @@ export function Editor({ draft, change, busy }: Props) {
           <h2>Sheet observations</h2>
         </header>
         <p className="hint">
-          Enter final values exactly as displayed. A blank value means unknown.
-          Include the unit shown on your sheet.
+          Record final sheet values with their displayed precision and units. Use
+          a decimal point and omit thousands separators. Leave unknown values blank.
         </p>
         {groups.map((group) => (
           <section className="stat-group" key={group}>

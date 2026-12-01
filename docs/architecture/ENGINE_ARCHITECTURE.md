@@ -1,6 +1,6 @@
 # Independent Rust engine
 
-The accepted architecture is one locally executable, data-driven engine. The workspace layout below is proposed. Introduce a module when its first supported calculation needs it. The design keeps all arithmetic, support checks and result provenance accessible from Rust tests and a CLI.
+The accepted architecture is one locally executable, data-driven engine. The v0.1.0 workspace implements the manual character document in `crates/forever-engine`. The SQLite adapter and Tauri host depend inward on it. The table describes the longer-term layout, including the future data pack and CLI crates. Introduce each calculation module when its first supported rule needs it.
 
 | Proposed boundary | Responsibilities | Dependencies |
 | --- | --- | --- |

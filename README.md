@@ -2,9 +2,11 @@
 
 *Your fantasy. Your build. Your rules.*
 
-Forever Theorycraft is a planned Windows desktop application for World of Warcraft Forever. It will use AI to help players build characters around the way they want to play, including unconventional and hybrid builds, without requiring advanced theorycrafting knowledge or manual simulation runs.
+Forever Theorycraft is a Windows desktop application for World of Warcraft Forever. The Character Builder lets you keep local character sheets for conventional and hybrid builds. Future milestones add evidence-backed calculations and optional AI assistance.
 
-**Current milestone:** v0.0.1 — Project Foundation
+**Current development milestone** · v0.1.0 — Desktop Character Builder
+
+Create a character, enter its observed stats, units and buff context, then save it on this device. Reopen it after restarting to continue editing, duplicate it or delete it. Blank values remain unknown. The other four modules are planned. [Windows installer and manual smoke test](docs/DESKTOP_CHARACTER_BUILDER.md)
 
 ## Product modules
 
@@ -26,9 +28,9 @@ Optimization goals include DPS, mana, critical strike, shield absorption, healin
 - Track game versions and data sources. Clearly distinguish client-derived data, live-verified mechanics, simulation models, estimates, and unknown values.
 - Never fabricate game mechanics, scaling coefficients, or simulation results.
 
-## Provisional technology stack
+## Desktop implementation
 
-Windows desktop and Rust are accepted decisions. Tauri, React, TypeScript, SQLite, OpenAI API and GitHub Actions are proposed in the [desktop evaluation](docs/architecture/DESKTOP_ARCHITECTURE.md).
+The React and TypeScript editor communicates with a Tauri host. The independent Rust character model validates manual input, and a separate SQLite adapter stores immutable revisions. GitHub Actions builds the unsigned Windows installer. [Desktop evaluation](docs/architecture/DESKTOP_ARCHITECTURE.md) · [Local development and testing](docs/DESKTOP_CHARACTER_BUILDER.md#development)
 
 ## Project documentation
 
