@@ -1,6 +1,6 @@
 # Player field session · Forever talent evidence
 
-**Start with one existing level-28 Troll warlock on wowf build 71139.** The proposed tabs are Affliction and Destruction. One session on that character can address all six fixture questions. A single legal configuration can serve as the positive control for several questions. The tables below are instructions and candidate inputs. Every game outcome remains open until someone records it. [Why this scope and these APIs](V02_TALENT_ACQUISITION.md)
+**For the remaining live questions, use one existing level-28 Troll warlock on wowf build 71139.** Before requesting play, match any eligible existing captures or authoritative rules to the six cases below. Ask the player only for the missing distinctions. One Affliction/Destruction configuration can serve as the positive control for several cases. The tables give candidate inputs. Record whether each outcome was observed or derived from a cited rule. [Why this scope and these APIs](V02_TALENT_ACQUISITION.md) · [Research character selection](../architecture/MECHANICS_VERIFICATION.md#spend-player-time-on-the-remaining-question)
 
 ## 1. Capture the baseline first
 

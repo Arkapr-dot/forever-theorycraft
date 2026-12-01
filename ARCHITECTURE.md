@@ -47,7 +47,7 @@ flowchart LR
 | --- | --- |
 | How are crates, event processing and CLI boundaries organized? | [Independent engine](docs/architecture/ENGINE_ARCHITECTURE.md) |
 | How can sheet values and calculated modifiers coexist? | [Character data model](docs/architecture/CHARACTER_DATA_MODEL.md) |
-| Which evidence supports a result, and what happens after a patch? | [Mechanics provenance and validation](docs/architecture/MECHANICS_PROVENANCE.md) · [Game data research](docs/research/GAME_DATA_RESEARCH.md) |
+| Which evidence supports a result, and what happens after a patch? | [Mechanics provenance](docs/architecture/MECHANICS_PROVENANCE.md) · [Shared rules and representative verification](docs/architecture/MECHANICS_VERIFICATION.md) · [Game data research](docs/research/GAME_DATA_RESEARCH.md) |
 | Which objectives and search methods can a build request use? | [Optimization](docs/architecture/OPTIMIZATION_ARCHITECTURE.md) · [Custom stat weights](docs/research/STAT_WEIGHTS_RESEARCH.md) |
 | What can the AI request and what data leaves the device? | [FantasyCraft](docs/architecture/AI_AGENT_ARCHITECTURE.md) |
 | How does the Windows application store data and stay responsive? | [Desktop architecture](docs/architecture/DESKTOP_ARCHITECTURE.md) |
@@ -61,7 +61,7 @@ The [roadmap](ROADMAP.md) defines when each capability becomes eligible. Archite
 | --- | --- |
 | [0001 · Independent Rust engine](docs/adr/0001-independent-rust-engine.md) | Accepted |
 | [0002 · External engine reuse and licensing](docs/adr/0002-external-engine-reuse-and-licensing.md) | Accepted boundary, component-specific review |
-| [0003 · Game data provenance](docs/adr/0003-game-data-provenance.md) | Accepted requirement, proposed pack design |
+| [0003 · Game data provenance](docs/adr/0003-game-data-provenance.md) | Accepted requirement, schema 1 implemented |
 | [0004 · Manual character configuration first](docs/adr/0004-manual-character-first.md) | Accepted |
 | [0005 · AI and deterministic calculations](docs/adr/0005-ai-and-deterministic-calculations.md) | Accepted responsibilities, proposed interface |
 | [0006 · Desktop technology stack](docs/adr/0006-desktop-stack.md) | Adopted for the v0.1.0 Character Builder, future provider and job decisions open |
