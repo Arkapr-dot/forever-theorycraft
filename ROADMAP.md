@@ -2,6 +2,12 @@
 
 The milestone sequence is ordered by capability and dependency. Accuracy, maintainability, transparency and engine independence take precedence over speed. A partially supported objective must identify its scope. The F00 documentation PR targets the **v0.0.1 Project Foundation** milestone and creates no release.
 
+## Approved DPS-first implementation strategy
+
+Prioritize damage-dealing builds, including melee, ranged, caster and unconventional hybrids. Select the first ability and character scope by the quality of the available evidence. Start with build-specific talent legality, offensive stats, ability ranks, damage scaling and resource costs that affect that ability. A class can contribute useful talent evidence in any role. The optional Research Toolkit supplies manual observations for this work. [Toolkit and first capture](docs/RESEARCH_TOOLKIT.md)
+
+Implement per-ability damage and deterministic stat sensitivities as their dependencies become available. Sustained damage per second requires a verified rotation, elapsed time, encounter and live validation at v0.9.0. A tooltip range alone cannot establish DPS. Healing throughput, shield absorption, tanking, survivability and threat remain later objectives. Keep the milestone order and the evidence gates for talent allocation and combat simulation. [Mechanics verification](docs/architecture/MECHANICS_VERIFICATION.md)
+
 ## Foundation and deterministic calculations
 
 ### v0.0.1 – Project Foundation

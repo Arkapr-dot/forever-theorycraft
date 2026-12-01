@@ -14,7 +14,7 @@
 /run local s=C_SpecializationInfo; local g=s.GetActiveSpecGroup(); print("group",g,"config",s.GetCombatConfigIDForSpecGroup(g),"active",C_ClassTalents.GetActiveConfigID())
 ```
 
-**Full inventory.** the [optional one-session reader](V02_TALENT_READER.md) takes a numeric snapshot only when the player types `/ft09 LABEL`. Start with `/ft09 BASE`. It reads the whole active class tree, including edges leading outside the proposed pair, then records the client's own rank/cost/availability data. Pair it with a cropped screenshot for intent, stock UI messages and whether Apply was reached. It needs no network service or account identifier. Screenshots alone work for clearly labeled counters and tooltips, but often omit IDs, amount units and pending ranks. Copying queries manually is practical for one ambiguous node. Re-reading every node by hand is unnecessary when an eligible inventory is already available.
+**Full inventory.** Use the packaged Research Toolkit and type `/ftrt BASE`. Use `/ftrt LABEL` for subsequent comparisons. The toolkit reads the active class trees, including visible edges leading outside the proposed pair, and records the client's own rank, cost and availability data. Pair it with a cropped screenshot for intent, stock UI messages and whether Apply was reached. Screenshots alone work for clearly labeled counters and tooltips, but often omit IDs, amount units and pending ranks. Reuse an eligible inventory for repeated comparisons. [Installation and capture file](../RESEARCH_TOOLKIT.md)
 
 **Without the reader**, use these additional read-only chat commands. The first two set temporary Lua variables in this session to shorten subsequent commands. Choose the root containing the two displayed groups; the candidate class tree is 1116. Stop if a value is nil, the API reports an error, or the open frame and config disagree. A missing value stays unknown.
 
@@ -26,7 +26,7 @@
 /run FT09n=105913; local n=C_Traits.GetNodeInfo(FT09c,FT09n); if n then print("node",n.ID,n.activeRank,n.currentRank,n.ranksPurchased,n.maxRanks,n.isAvailable,n.meetsEdgeRequirements); print("entry",n.entryIDs[1]) end
 /run for _,k in ipairs(C_Traits.GetNodeCost(FT09c,FT09n)) do print("cost",k.ID,k.amount) end
 /run local n=C_Traits.GetNodeInfo(FT09c,FT09n); if n and n.entryIDs[1] then print("can purchase",C_Traits.CanPurchaseRank(FT09c,FT09n,n.entryIDs[1])) end
-/run local p,r,s=C_Traits.GetStagedChanges(FT09c); if p and r and s then print("pending purchases/refunds/swaps",#p,#r,#s) end
+/run local ok,p,r,s=pcall(C_Traits.GetStagedChanges,FT09c); if ok and p and r and s then print("purchases/refunds/swaps",#p,#r,#s) elseif ok and not p and not r and not s then print("no pending edits on 71139") else print("pending state unknown") end
 ```
 
 `105913` is the proposed Curse of Exhaustion node. Change `FT09n` to an observed node ID for another reading. A missing entry, a false availability flag and a returned zero cost are different results. Photograph the spellbook entry for Shadow Bolt Rank 2, if present, in the same baseline. This addresses the existing pack's separate spell-ownership gap without requiring a cast.

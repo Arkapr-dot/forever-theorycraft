@@ -1,5 +1,7 @@
 # Optional one-session talent reader
 
+The installable **Forever Theorycraft Research Toolkit** implements this FT09Read recipe for manual cross-class collection. Use `/ftrt BASE` with the packaged addon. It also distinguishes the documented no-pending return on 71139 from a failed read. The prototype below uses its own command and SavedVariables file. [Download and installation instructions](../RESEARCH_TOOLKIT.md)
+
 The stock UI and manual queries in the [field session](V02_TALENT_FIELD_SESSION.md) work without an addon. This original, temporary reader reduces transcription when the owner wants a complete numeric inventory. It writes one local SavedVariables entry per manual command. It has no event hooks, timer, network calls, gameplay actions or connection to Forever Theorycraft. It is a research recipe for build 71139. The Lua API names were checked against this build. Actual game capture still requires a player.
 
 ## Set up and remove
