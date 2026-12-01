@@ -2,6 +2,11 @@
 import assert from "node:assert/strict";
 import { execFileSync, spawn } from "node:child_process";
 import { once } from "node:events";
+import { mkdtempSync, existsSync } from "node:fs";
+import { get } from "node:http";
+import { createServer } from "node:net";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { chromium } from "playwright-core";
 
@@ -13,40 +18,57 @@ if (
   throw Error(
     "Run this smoke test against the installed application on the Windows CI runner.",
   );
-const endpoint = "http://127.0.0.1:9226";
 const remote = new Set();
 const errors = [];
 let child, exited, browser;
 
 async function start() {
+  const listener = createServer();
+  listener.listen(0, "127.0.0.1");
+  await once(listener, "listening");
+  const port = listener.address().port;
+  await new Promise(resolve => listener.close(resolve));
+  const folder = mkdtempSync(join(tmpdir(), "forever-webview-"));
+  const endpoint = "http://127.0.0.1:" + port;
   child = spawn(process.env.INSTALLED_APP, [], {
     env: {
       ...process.env,
+      WEBVIEW2_USER_DATA_FOLDER: folder,
       WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS:
-        "--remote-debugging-address=127.0.0.1 --remote-debugging-port=9226 --disable-background-networking",
+        "--remote-debugging-port=" + port + " --disable-background-networking",
     },
     stdio: "inherit",
   });
   exited = once(child, "exit");
-  let ready = false;
-  for (let i = 0; i < 120; i++) {
+  let socket;
+  for (let i = 0; i < 240 && !socket; i++) {
     if (child.exitCode !== null)
       throw Error(
         "Application exited before opening a window: " + child.exitCode,
       );
-    try {
-      if ((await fetch(endpoint + "/json/version")).ok) {
-        ready = true;
-        break;
-      }
-    } catch {}
-    await delay(250);
+    // Contact loopback directly even when the runner has an HTTP proxy.
+    socket = await new Promise(resolve => {
+      const request = get(endpoint + "/json/version", {agent: false}, res => {
+        let body = "";
+        res.on("data", data => { body += data; });
+        res.on("end", () => {
+          try { resolve(JSON.parse(body).webSocketDebuggerUrl); }
+          catch { resolve(undefined); }
+        });
+      });
+      request.setTimeout(800, () => request.destroy());
+      request.on("error", () => resolve(undefined));
+    });
+    if (!socket) await delay(250);
   }
-  assert(
-    ready,
-    "WebView2 inspection endpoint did not open on the test runner.",
-  );
-  browser = await chromium.connectOverCDP(endpoint);
+  if (!socket) {
+    const info = execFileSync("powershell.exe", ["-NoProfile", "-Command",
+      "Get-Process -Id " + child.pid + " | Select-Object ProcessName,MainWindowTitle,Responding | Format-List; " +
+      "(Get-Process msedgewebview2 -ErrorAction SilentlyContinue | Measure-Object).Count"], {encoding:"utf8"});
+    throw Error("WebView2 never opened its test endpoint. Browser data created: " +
+      existsSync(join(folder,"EBWebView")) + ". Window and WebView2 process count: " + info);
+  }
+  browser = await chromium.connectOverCDP(socket, {timeout: 20000});
   const context = browser.contexts()[0];
   const page = context.pages()[0] ?? (await context.waitForEvent("page"));
   page.setDefaultTimeout(15000);

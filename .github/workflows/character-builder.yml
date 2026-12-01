@@ -44,7 +44,7 @@ jobs:
       - run: cargo test --locked -p forever-engine -p forever-storage
 
   windows:
-    name: Windows x64 installer and desktop smoke test
+    name: Build Windows x64 installer
     runs-on: windows-2025
     timeout-minutes: 40
     steps:
@@ -61,6 +61,7 @@ jobs:
           path: |
             ~/.cargo/registry
             target/release
+            !target/release/bundle
           key: desktop-${{ runner.os }}-${{ hashFiles('rust-toolchain.toml', 'Cargo.lock') }}
       - run: npm ci --no-audit --no-fund
       - name: Type-check, bundle local assets and compile the Windows installer
@@ -81,6 +82,47 @@ jobs:
           path: installer/
           if-no-files-found: error
           retention-days: 14
+
+  installed:
+    name: Verify installed Windows application
+    needs: windows
+    runs-on: windows-2025
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24.22.3'
+          cache: npm
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          name: Forever-Theorycraft-Windows-x64
+          path: installer
+      - name: Verify the build checksum and provision the WebView2 prerequisite
+        shell: pwsh
+        run: |
+          $expected = ((Get-Content installer/SHA256SUMS.txt -Raw).Trim() -split '\s+')[0]
+          if ((Get-FileHash (Get-ChildItem installer/*.exe).FullName).Hash -ne $expected) { throw "Installer checksum mismatch." }
+          $locations = @(
+            "${env:ProgramFiles(x86)}\Microsoft\EdgeWebView\Application\*\msedgewebview2.exe",
+            "$env:ProgramFiles\Microsoft\EdgeWebView\Application\*\msedgewebview2.exe",
+            "$env:LOCALAPPDATA\Microsoft\EdgeWebView\Application\*\msedgewebview2.exe"
+          )
+          $runtime = Get-Item $locations -ErrorAction SilentlyContinue | Select-Object -First 1
+          if (!$runtime) {
+            $bootstrap = Join-Path $env:RUNNER_TEMP 'WebView2Setup.exe'
+            Invoke-WebRequest 'https://go.microsoft.com/fwlink/p/?LinkId=2124703' -OutFile $bootstrap
+            $signature = Get-AuthenticodeSignature $bootstrap
+            if ($signature.Status -ne 'Valid' -or $signature.SignerCertificate.Subject -notmatch 'O=Microsoft Corporation') { throw "Unexpected WebView2 installer signature." }
+            $p = Start-Process $bootstrap -ArgumentList '/silent','/install' -PassThru -Wait
+            if ($p.ExitCode -ne 0) { throw "WebView2 setup exit code $($p.ExitCode)." }
+            $runtime = Get-Item $locations -ErrorAction SilentlyContinue | Select-Object -First 1
+          }
+          if (!$runtime) { throw "The WebView2 Runtime executable is unavailable." }
+          Write-Host "WebView2 Runtime $($runtime.VersionInfo.ProductVersion)"
       - name: Install for the current Windows user
         shell: pwsh
         run: |
