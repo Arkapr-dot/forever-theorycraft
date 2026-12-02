@@ -10,6 +10,8 @@ Create a character, enter its observed stats, units and buff context, then save 
 
 The offline Game data panel previews and activates local packs. The included snapshot covers a level-28 Troll warlock on Forever build 1.60.1.71139 and a contextual Shadow Bolt rank 2 display. Verified talent allocation data is still needed for the Talent Calculator. [Pack inspection and commands](docs/GAME_DATA_PACKS.md) · [Evidence and rights](docs/research/V02_SOURCE_VALIDATION.md)
 
+The optional **Forever Theorycraft Research Toolkit** records talent observations from any class on manual request. The first calculation milestones prioritize damage-dealing builds. [Install the research addon and collect a baseline](docs/RESEARCH_TOOLKIT.md) · [DPS-first implementation sequence](ROADMAP.md#approved-dps-first-implementation-strategy)
+
 ## Product modules
 
 | Module | Planned scope |
@@ -24,7 +26,7 @@ Optimization goals include DPS, mana, critical strike, shield absorption, healin
 
 ## Product principles
 
-- Start with a Windows desktop application and manual character configuration. Item databases and WoW addon integration are outside the initial scope.
+- Start with a Windows desktop application and manual character configuration. Later milestones add the item database and companion-addon profile import.
 - Develop in the cloud with GitHub and Codex. Run the modular, data-driven Rust engine locally on Windows, independently of external simulation engines and AI services.
 - Study existing tools for reference, validation and potential component reuse after licensing review. Prioritize accuracy, maintainability, transparency and independence over development speed.
 - Track game versions and data sources. Clearly distinguish client-derived data, live-verified mechanics, simulation models, estimates, and unknown values.
