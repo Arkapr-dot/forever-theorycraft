@@ -119,6 +119,8 @@ try {
     $env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS = '--force-renderer-accessibility --disable-background-networking'
 
     Start-Builder
+    $version = (Get-Content src-tauri/tauri.conf.json -Raw | ConvertFrom-Json).version
+    $null = Wait-Control ([ControlType]::Text) ('^Version ' + [regex]::Escape($version) + '$')
     Press-Button '^Game data$'
     Press-Button '^Preview included pack$'
     $null = Wait-Control ([ControlType]::Text) '^Talent validation unavailable$'

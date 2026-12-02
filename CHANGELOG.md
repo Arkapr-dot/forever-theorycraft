@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Prepared the first formal desktop release, v0.2.0. Added cached post-merge Rust checks, manual Windows qualification and owner-approved staging of the tested installer with its checksum and source revision. [Release process](docs/RELEASING.md)
+
 ### RCR-002 · Roadmap and acceptance
 
 - Accepted the implemented v0.2.0 Game Data Infrastructure after reviewing the bundled packs, Rust validation and installed Windows checks. The Talent Calculator retains the six outstanding allocation cases at v0.9.0. V03-00 and the initial stat engine can proceed with existing evidence. [Infrastructure acceptance evidence](docs/GAME_DATA_PACKS.md#infrastructure-acceptance-evidence)
