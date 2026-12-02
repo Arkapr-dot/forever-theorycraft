@@ -4,7 +4,7 @@
 
 Forever Theorycraft is a Windows desktop application for World of Warcraft Forever. The Character Builder lets you keep local character sheets for conventional and hybrid builds. Future milestones add evidence-backed calculations and optional AI assistance.
 
-**Development status** · The Character Builder is implemented and the v0.2.0 Game Data Infrastructure is accepted. V03-00, Engine Component Evaluation & Reuse, is next. It can start with the checked-in packs, fixtures and research. The desktop package version is `0.2.0`. There was no tagged or published application release at the RCR-002 review. [Authoritative roadmap and acceptance criteria](ROADMAP.md) · [Release history](https://github.com/Arkapr-dot/forever-theorycraft/releases)
+**Development status** · The Character Builder is implemented and the v0.2.0 Game Data Infrastructure is accepted. V03-00, Engine Component Evaluation & Reuse, is next. It can start with the checked-in packs, fixtures and research. The desktop package version is `0.2.0`. The Product Owner completed manual testing of v0.2.0. Tagged Windows installers and their SHA-256 checksums are distributed through GitHub Releases after qualification and approval. [Roadmap](ROADMAP.md) · [Release process](docs/RELEASING.md) · [Release downloads](https://github.com/Arkapr-dot/forever-theorycraft/releases)
 
 Create a character, enter its observed stats, units and buff context, then save it on this device. Reopen it after restarting to continue editing, duplicate it or delete it. Blank values remain unknown. The other four modules are planned. [Windows installer and manual smoke test](docs/DESKTOP_CHARACTER_BUILDER.md)
 

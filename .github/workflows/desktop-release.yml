@@ -1,0 +1,39 @@
+name: Stage desktop release
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Approved version tag (for example v0.2.0)
+        type: string
+        required: true
+      artifact_id:
+        description: Qualified artifact ID from the installed Windows job summary
+        type: string
+        required: true
+
+permissions: {}
+
+concurrency:
+  group: desktop-release-${{ inputs.tag }}
+  cancel-in-progress: false
+
+jobs:
+  stage:
+    name: Create the approved tag and stage a draft
+    if: github.ref == 'refs/heads/main' && github.actor == github.repository_owner && github.triggering_actor == github.repository_owner
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Verify the qualification and stage the tested bytes for publication
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.tag }}
+          CANDIDATE_ID: ${{ inputs.artifact_id }}
+        run: bash scripts/stage-desktop-release.sh

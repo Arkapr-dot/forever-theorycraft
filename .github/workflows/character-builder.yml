@@ -3,7 +3,7 @@ name: Desktop Character Builder
 on:
   pull_request:
     branches: [main]
-    paths:
+    paths: &desktop_paths
       - 'crates/**'
       - 'data/**'
       - 'src/**'
@@ -16,13 +16,25 @@ on:
       - 'tsconfig.json'
       - 'index.html'
       - '.github/workflows/character-builder.yml'
+      - '.github/workflows/desktop-release.yml'
+      - '!**/*.md'
+  push:
+    branches: [main]
+    paths: *desktop_paths
   workflow_dispatch:
+    inputs:
+      windows:
+        description: Windows validation level
+        type: choice
+        required: true
+        default: qualify
+        options: [checks, installer, qualify]
 
 permissions:
   contents: read
 
 concurrency:
-  group: character-builder-${{ github.event.pull_request.number || github.ref }}
+  group: character-builder-${{ github.event_name }}-${{ github.event.pull_request.number || (github.event_name == 'workflow_dispatch' && github.run_id) || github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -41,11 +53,18 @@ jobs:
             ~/.cargo/registry
             target/debug
           key: core-${{ runner.os }}-${{ hashFiles('rust-toolchain.toml', 'Cargo.lock') }}
+      - name: Check desktop version and release script syntax
+        run: |
+          python3 scripts/desktop-version.py
+          bash -n scripts/stage-desktop-release.sh
       - run: cargo fmt --all --check
       - run: cargo test --locked -p forever-data -p forever-engine -p forever-storage
 
   windows:
     name: Build Windows x64 installer
+    if: github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && inputs.windows != 'checks')
+    outputs:
+      artifact_id: ${{ steps.upload.outputs.artifact-id }}
     runs-on: windows-2025
     timeout-minutes: 40
     steps:
@@ -72,20 +91,30 @@ jobs:
         run: |
           $files = @(Get-ChildItem target/release/bundle/nsis/*.exe)
           if ($files.Count -ne 1) { throw "Expected one NSIS installer." }
+          $version = python scripts/desktop-version.py
+          if ($LASTEXITCODE -ne 0) { throw 'Desktop version mismatch.' }
+          $exe = $files[0]
+          if ($exe.Name -notlike '*_x64-setup.exe' -or $exe.VersionInfo.ProductVersion -cne $version) {
+            throw "Unexpected NSIS installer $($exe.Name), product version $($exe.VersionInfo.ProductVersion)."
+          }
+          $name = "Forever-Theorycraft-v$version-windows-x64-setup.exe"
           New-Item installer -ItemType Directory | Out-Null
-          Copy-Item $files[0].FullName installer
-          $digest = (Get-FileHash $files[0].FullName -Algorithm SHA256).Hash.ToLowerInvariant()
-          "$digest  $($files[0].Name)" | Set-Content installer/SHA256SUMS.txt -Encoding ascii
+          Copy-Item $exe.FullName "installer/$name"
+          $digest = (Get-FileHash "installer/$name" -Algorithm SHA256).Hash.ToLowerInvariant()
+          [IO.File]::WriteAllText("$PWD/installer/SHA256SUMS.txt", "$digest  $name`n")
       - name: Upload unsigned installer
+        id: upload
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
           name: Forever-Theorycraft-Windows-x64
           path: installer/
+          overwrite: true
           if-no-files-found: error
           retention-days: 14
 
   installed:
     name: Verify installed Windows application
+    if: github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && inputs.windows == 'qualify')
     needs: windows
     runs-on: windows-2025
     timeout-minutes: 12
@@ -95,7 +124,8 @@ jobs:
           persist-credentials: false
       - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
         with:
-          name: Forever-Theorycraft-Windows-x64
+          artifact-ids: ${{ needs.windows.outputs.artifact_id }}
+          merge-multiple: true
           path: installer
       - name: Verify the build checksum and provision the WebView2 prerequisite
         shell: pwsh
@@ -142,3 +172,31 @@ jobs:
           $db = Join-Path $env:LOCALAPPDATA 'com.forevertheorycraft.desktop/characters.sqlite3'
           if (!(Test-Path $db)) { throw "Silent uninstall removed character data." }
           if (!(Test-Path (Join-Path (Split-Path $db) 'data-packs.sqlite3'))) { throw "Silent uninstall removed the pack library." }
+      - name: Prepare candidate notes from the tested revision
+        if: github.event_name == 'workflow_dispatch'
+        id: candidate
+        shell: pwsh
+        run: |
+          $version = (Get-Content src-tauri/tauri.conf.json -Raw | ConvertFrom-Json).version
+          $tag = "v$version"
+          $notes = [IO.File]::ReadAllText("$PWD/docs/releases/$tag.md").Replace("`r`n", "`n").TrimEnd()
+          $run = "$env:GITHUB_SERVER_URL/$env:GITHUB_REPOSITORY/actions/runs/$env:GITHUB_RUN_ID/attempts/$env:GITHUB_RUN_ATTEMPT"
+          [IO.File]::WriteAllText("$PWD/installer/RELEASE_NOTES.md", "$notes`n`nSource commit $env:GITHUB_SHA · [Qualification run]($run)`n")
+          "tag=$tag" >> $env:GITHUB_OUTPUT
+      - name: Archive the smoke-tested candidate
+        if: github.event_name == 'workflow_dispatch'
+        id: qualified
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: Qualified-desktop-${{ steps.candidate.outputs.tag }}-attempt-${{ github.run_attempt }}
+          path: installer/
+          if-no-files-found: error
+          retention-days: 14
+      - name: Identify the candidate for owner review
+        if: github.event_name == 'workflow_dispatch'
+        shell: pwsh
+        env:
+          ARTIFACT_ID: ${{ steps.qualified.outputs.artifact-id }}
+        run: |
+          "Candidate artifact $env:ARTIFACT_ID · source $env:GITHUB_SHA" >> $env:GITHUB_STEP_SUMMARY
+          Get-Content installer/SHA256SUMS.txt >> $env:GITHUB_STEP_SUMMARY
