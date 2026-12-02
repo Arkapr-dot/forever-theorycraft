@@ -1,6 +1,6 @@
 # Custom stat weights and addon interoperability
 
-A weight answers a local question. For this character revision, game build, objective and encounter, how much does the objective change with one more unit of a specified stat? A maximum-mana weight can be available from a validated stat formula well before a sustained-combat DPS weight. The first deliverable at v0.6.0 covers deterministic objectives whose prerequisites exist. Sampled weights follow combat simulation at v0.9.0 or later.
+A weight answers a local question. For this character revision, game build, objective and encounter, how much does the objective change with one more unit of a specified stat? A maximum-mana weight can be available from a validated stat formula well before a sustained-combat DPS weight. At v0.7.0 deterministic weights use the supported stat or per-cast formulas. Sampled DPS weights also require a rotation and encounter covered by v0.6.0 Basic DPS Simulation, a paired sampling method and reported uncertainty. [Stat-weight milestone](../../ROADMAP.md#v070--custom-stat-weights)
 
 ## Methods and evidence
 

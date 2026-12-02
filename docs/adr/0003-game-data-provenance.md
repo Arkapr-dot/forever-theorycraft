@@ -12,4 +12,4 @@ Verify shared rules over explicit domains and reuse them for eligible parameter 
 
 [Data research](../research/GAME_DATA_RESEARCH.md) · [Mechanics provenance](../architecture/MECHANICS_PROVENANCE.md)
 
-[Implemented pack contract and remaining data gate](../GAME_DATA_PACKS.md)
+[Accepted infrastructure and outstanding v0.9.0 talent evidence](../GAME_DATA_PACKS.md)

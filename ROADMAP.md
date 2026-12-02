@@ -1,175 +1,152 @@
 # Product roadmap
 
-The milestone sequence is ordered by capability and dependency. Accuracy, maintainability, transparency and engine independence take precedence over speed. A partially supported objective must identify its scope. The F00 documentation PR targets the **v0.0.1 Project Foundation** milestone and creates no release.
+This is the authoritative milestone order and set of acceptance criteria for Forever Theorycraft. RCR-002 records the Product Owner's approved sequence. Foundation and Character Builder are implemented. The v0.2.0 infrastructure is accepted on the evidence below. **V03-00 is the next planned work and can start with the existing packs, fixtures and research.** The version labels identify development milestones. At the RCR-002 review the desktop package metadata read `0.2.0` and the repository had no release tags or published GitHub releases. [Package metadata](src-tauri/tauri.conf.json) · [Release history](https://github.com/Arkapr-dot/forever-theorycraft/releases)
 
 ## Approved DPS-first implementation strategy
 
-Prioritize damage-dealing builds, including melee, ranged, caster and unconventional hybrids. Select the first ability and character scope by the quality of the available evidence. Start with build-specific talent legality, offensive stats, ability ranks, damage scaling and resource costs that affect that ability. A class can contribute useful talent evidence in any role. The optional Research Toolkit supplies manual observations for this work. [Toolkit and first capture](docs/RESEARCH_TOOLKIT.md)
+Start with manual character inputs and one damage calculation whose terms can be inspected. Melee, ranged, caster and hybrid builds are eligible. Represent all stats, including non-DPS stats, with their units and evidence status. Introduce a formula when its inputs and scope are identified. A character sheet that already includes a racial, talent, gear or buff contribution may supply an observed final stat. Applying the same contribution again would count it twice. Healing, shielding, tanking and threat remain in the long-term backlog. [Product principles](README.md#development-principles) · [Character model](docs/architecture/CHARACTER_DATA_MODEL.md)
 
-Implement per-ability damage and deterministic stat sensitivities as their dependencies become available. Sustained damage per second requires a verified rotation, elapsed time, encounter and live validation at v0.9.0. A tooltip range alone cannot establish DPS. Healing throughput, shield absorption, tanking, survivability and threat remain later objectives. Keep the milestone order and the evidence gates for talent allocation and combat simulation. [Mechanics verification](docs/architecture/MECHANICS_VERIFICATION.md)
+A result is **provisional** when it relies on a documented assumption or an externally modeled rule awaiting confirmation. Show the label alongside the value, the applicable Forever build, inputs, formula and source, assumptions, limits and uncertainty. Use estimates only in opt-in exploratory output. A missing required input or unresolved conflict yields a named gap for that metric. Preserve supported independent outputs and keep provisional results out of verified rankings and exports. Software tests can establish reproducibility. A claim of live verification requires an eligible observation for its scope. [Evidence policy](docs/architecture/MECHANICS_PROVENANCE.md)
 
-## Foundation and deterministic calculations
+## Foundation and infrastructure
 
-### v0.0.1 – Project Foundation
+### v0.0.1 — Project Foundation
 
-Establish how the project is built. Cover sources, provenance, architecture, governance and the development sequence.
+- **Scope and dependencies** · Establish the product identity, independent Rust engine direction, rights review, architecture and governance from the approved product brief.
+- **Acceptance** · Required research sources, ancestry, licenses, limitations and decision records are traceable. Product commitments and proposed technical choices are identified.
+- **Boundary and risk** · Foundation documentation confers no distribution rights over an external engine or its data. [Architecture decisions](docs/adr/)
 
-- **Deliverables** · Approved product identity, research and rights register, architecture, ADRs, governance and this roadmap.
-- **Dependencies** · Accepted product README and F00 decisions.
-- **Acceptance criteria** · Named sources have pinned evidence and limitations. All required documents link to their owners and distinguish accepted decisions from proposals.
-- **Exclusions** · Application, dependency installation, product license and release.
-- **Technical risk** · Treating upstream parity or access as proof of a mechanic or a reuse grant.
+### v0.1.0 — Character Builder
 
-### v0.1.0 – Desktop Character Builder
+- **Scope and dependencies** · Deliver an offline Windows character library and manual editor with durable revisions, building on the foundation.
+- **Acceptance** · Create, edit, duplicate, reopen and delete a profile. Preserve race, class, level, observed sheet values, units, precision, buff context and unknown values across restart. Handle interrupted or conflicting edits.
+- **Boundary and risk** · A manual sheet can contain modifiers whose contributions cannot be isolated. Item lookup and addon profile import belong to later work. [Implemented desktop and validation](docs/DESKTOP_CHARACTER_BUILDER.md)
 
-Give a player a durable profile. Start with manual identity and stat entry on Windows.
+### v0.2.0 — Game Data Infrastructure
 
-- **Deliverables** · Windows shell, local profile CRUD, manual race/class/level/stats and observation context, profile revisions and local storage.
-- **Dependencies** · v0.0.1, desktop stack feasibility.
-- **Acceptance criteria** · Create, edit and reopen a manual profile offline after restart. Preserve unknown values, units and observation conditions. Recover cleanly from an interrupted save.
-- **Exclusions** · Item lookup, addon import, simulated results and inferred coefficients.
-- **Technical risk** · Ambiguous manual totals, data loss and WebView2 availability.
+**Accepted.** This milestone owns the versioned data path used by the desktop and independent Rust tools. The acceptance review used the two checked-in Forever packs and the passing checks for the same infrastructure sources now on main. [Acceptance evidence](docs/GAME_DATA_PACKS.md#infrastructure-acceptance-evidence)
 
-The Windows installer, verification steps and manual acceptance checklist are in the [Character Builder guide](docs/DESKTOP_CHARACTER_BUILDER.md).
+| Infrastructure criterion | Verified behavior |
+| --- | --- |
+| Build identity, provenance and rights | Schema 1 binds stable records and source aliases to the product, build context, manifest and digest. Field-level evidence retains lineage, scope, limitations and permitted use. Unknown and conflicting facts remain visible and distinct from zero. |
+| Reproducible ingestion and validation | Normalized inputs regenerate identical bytes. The loader rejects a changed manifest, unsupported schema, duplicate identifier or unresolved join. The reviewed source adapters check input identity and layout. |
+| Semantic change detection | A changed field or evidence record invalidates dependent records and fixtures through old and new dependencies. Unrelated records remain replayable. |
+| Offline management and compatibility | Preview and activate an eligible pack, retain and reselect the older pack, recover after failed or interrupted activation, and report a profile/pack build mismatch while preserving the original character revision. |
+| Limited real data and coverage diagnostics | The regional build-index pack and rights-reviewed character/ability observation pack for wowf 1.60.1.71139 load with matching content digests. Diagnostics identify the uncovered talent scope. Synthetic fixtures exercise the checker and remain ineligible as game evidence. |
 
-### v0.2.0 – Game Data & Provenance
+The initial character pack has eight records, no base-stat row and **zero real allocation witnesses**. Its contextual Shadow Bolt rank 2 tooltip leaves ownership, base damage and coefficient unresolved. The reader’s 19 spent points do not establish the level budget. These gaps limit the calculations that use them. The six talent cases belong to v0.9.0. [Source ledger](docs/research/V02_SOURCE_VALIDATION.md)
 
-Anchor facts to a build. Name the initial race, class, level and talent trees in the pack manifest. Include the trees needed for the first supported hybrid allocations.
+V03-00 and initial engine development can proceed with the existing evidence, without manual game data collection. The optional Research Toolkit is complete as a research utility. Its packaged Lua checks passed and its live-client compatibility remains unverified. [Toolkit validation](https://github.com/Arkapr-dot/forever-theorycraft/actions/runs/46851312421)
 
-- **Deliverables** · First narrow, rights-reviewed pack with manifest, source ledger, versioned loader, validation and semantic diff.
-- **Dependencies** · v0.1.0 profile identifiers and a lawful source path.
-- **Acceptance criteria** · For the declared scope, verify talent nodes, available ranks and point costs, prerequisite nodes and required ranks, tier unlock requirements, level-based point budgets and all dependencies needed to validate cross-tree allocations. Supply a legal hybrid allocation and invalid variants with expected outcomes traced to those records. Reproduce the same pack digest, reject a bad layout or unresolved join, and show that a changed field invalidates its dependents while the previous pack remains usable.
-- **Exclusions** · Full game database or unlicensed redistribution.
-- **Technical risk** · Hotfix drift, schema mismatch and inaccessible build-specific sources.
+## Engine evaluation and damage calculations
 
-**Implementation status** · The data foundation, offline pack management and a narrow observed character and ability pack are implemented. The first hybrid talent scope and its six evidence-backed allocation cases remain blocked. v0.2.0 acceptance and the v0.3.0 data prerequisite remain open. [Evidence and continuation conditions](docs/research/V02_SOURCE_VALIDATION.md#talent-evidence-and-continuation)
+### V03-00 — Engine Component Evaluation & Reuse
 
-### v0.3.0 – Talent Calculator
+- **Scope and dependencies** · Use the accepted infrastructure and existing research to evaluate components relevant to the independent Rust engine. This is an evaluation checkpoint before v0.3.0.
+- **Acceptance** · For each candidate in the initial calculation scope, record the upstream revision/path, ancestry, Forever applicability, code and data rights, dependencies, tests and maintenance cost. Record a disposition of direct reuse, adaptation, independent implementation or reference only, with the reason. Identify the first stat-engine boundary that can be tested locally.
+- **Boundary and risk** · An unclear license precludes copying that component. A port and its parent share evidence. Evaluation can proceed with references, without a complete dataset or a new player observation. [Reuse decision](docs/adr/0002-external-engine-reuse-and-licensing.md) · [Existing engine research](docs/research/ENGINE_RESEARCH.md)
 
-Preserve legal, unconventional allocations. Work within one verified talent-tree version, including cross-tree allocations.
+### v0.3.0 — Character Stat Engine
 
-- **Deliverables** · A talent calculator and cross-tree allocation UI for the trees covered by the verified pack.
-- **Dependencies** · v0.1.0 profiles and the v0.2.0 talent pack and allocation fixtures for the same build, class and level.
-- **Acceptance criteria** · Save and replay the legal hybrid fixture. Reject variants that exceed the shared point budget or rank cap, miss a prerequisite rank, or spend too few points in the required tree to unlock a tier. Identify the failed rule and surface unmodeled talent effects separately.
-- **Exclusions** · Automatic talent search and numerical effects without evidence.
-- **Technical risk** · Mistaking shared IDs or historical trees for current talent behavior.
+- **Scope and dependencies** · Use V03-00 dispositions, manual revisions and the v0.2.0 pack contract to implement local stat composition. Represent every supported input stat, its unit, source and observation basis. Start with the subset of formulas whose dependencies can be supplied.
+- **Acceptance** · CLI and desktop give the same result for a scoped fixture. Trace base and modifier contributions, apply each once and show any discrepancy against a manual sheet. Preserve unknowns. A missing formula affects only its dependent outputs. Exercise both observed-final and calculated-component modes.
+- **Boundary and risk** · Missing talent trees or racial models can limit a derived stat. An observed-final stat remains usable with its context. Full talent legality and future modifier engines are separate capabilities.
 
-### v0.4.0 – Character Stat Engine
+### v0.4.0 — Ability & Damage Engine
 
-Explain displayed stats. Compose a supported subset of stats from explicit sources and preserve accompanying sheet observations.
+- **Scope and dependencies** · Use ranked ability/effect records and v0.3.0 stats to calculate per-cast damage for an explicitly supported damage ability, school and target.
+- **Acceptance** · Trace the rank, base term, coefficient, stat basis, resource cost, units and rounding. Check a scoped cast against independent evidence, a hand calculation and dimensional analysis. Label provisional terms and report the gap for an unsupported rank or effect.
+- **Boundary and risk** · A displayed damage range alone cannot establish server scaling. Direct damage and periodic damage require their own applicability evidence. Sustained DPS comes with a timed simulation.
 
-- **Deliverables** · Independent Rust calculation and CLI, base and contribution layers, resource capacities and a stat trace.
-- **Dependencies** · v0.2.0 verified facts, v0.3.0 grants and manual profile modes.
-- **Acceptance criteria** · CLI and desktop agree on a scoped fixture. Demonstrate buff inclusion exactly once and a visible discrepancy between observed and calculated values.
-- **Exclusions** · Combat rotations and general gear scoring.
-- **Technical risk** · Rounding, order of modifiers and double-counting a sheet total.
+### v0.5.0 — Combat Mechanics Engine
 
-### v0.5.0 – Ability Scaling Engine
+- **Scope and dependencies** · Resolve individual offensive events using v0.3.0 stats and v0.4.0 damage. Introduce the hit, miss, critical strike and mitigation rules needed by the first attack/target scope.
+- **Acceptance** · Hand-check representative outcomes and boundaries. Reconcile their probabilities and damage units under the declared rules. Preserve event order, target conditions and unsupported outcomes in the trace.
+- **Boundary and risk** · Hidden server ordering and resistance behavior may limit individual events. Advanced triggers and proc interactions belong to v0.11.0.
 
-Explain one cast or effect. Start with a named ability, rank and target under a documented set of conditions.
+### v0.6.0 — Basic DPS Simulation
 
-- **Deliverables** · Rank-specific direct, periodic, heal or shield formulas as supported, cost and school/target conditions.
-- **Dependencies** · v0.4.0 stats, v0.2.0 effect evidence.
-- **Acceptance criteria** · Verify a scoped ability against independent evidence and dimensional checks. Trace every term and return a named gap for an unsupported rank or target.
-- **Exclusions** · Sustained DPS/HPS, raid throughput and invented fallback ranks.
-- **Technical risk** · Hidden server coefficients, snapshot timing and downranking.
+- **Scope and dependencies** · Use v0.5.0 combat events in a local timed encounter with one supported rotation, explicit resources, duration and seed policy.
+- **Acceptance** · Replay a seed across worker counts, reconcile costs and individual events, and derive DPS from total damage and elapsed time. Report sample size and uncertainty. Select the first supported rotation/encounter for which a build-identified, rights-cleared combat trace or controlled in-game capture with documented methodology is available. Record the evidence ID, compare the measured events or metrics within predefined tolerances and identify unresolved discrepancies.
+- **Boundary and risk** · A reproducible provisional run may be developed earlier. Live validation applies only to the measured scope. If an unmodeled talent, racial or proc materially affects the comparison, narrow the rotation or leave it provisional. [Validation policy](docs/architecture/MECHANICS_PROVENANCE.md#validation-strategy)
 
-### v0.6.0 – Custom Stat Weights
+### v0.7.0 — Custom Stat Weights
 
-Quantify local stat trade-offs. Measure local changes to deterministic objectives before introducing sampled runs.
+- **Scope and dependencies** · Compute local sensitivities for supported stat or per-ability objectives. Timed DPS weights use the supported v0.6.0 simulation scope.
+- **Acceptance** · Export a neutral weight set with its objective, raw units, direction, baseline, step, normalization and method. Check a hand-derived slope, a one-sided cap and an unstable denominator. Use paired sampling and report uncertainty for stochastic weights.
+- **Boundary and risk** · Nonlinear interactions and breakpoints restrict where a weight applies. A marginal weight alone cannot rank every loadout. [Weight methods](docs/research/STAT_WEIGHTS_RESEARCH.md)
 
-- **Deliverables** · Analytical and finite-difference weights for supported deterministic objectives, normalization, direction and uncertainty/precision metadata.
-- **Dependencies** · v0.4.0/v0.5.0 evaluators as relevant.
-- **Acceptance criteria** · Check a hand-derived slope, a one-sided cap case and an unstable reference denominator. Export neutral, contextual results.
-- **Exclusions** · Simulation-derived weights and blanket BiS rankings.
-- **Technical risk** · Breakpoints, mixed units and misleading linear approximations.
+### v0.8.0 — GearQuest & Pawn Compatibility
 
-## Interoperability, advice and simulation
+- **Scope and dependencies** · Map eligible v0.7.0 weights to version-specific addon stat identifiers, units and formats through independent adapters.
+- **Acceptance** · Round-trip an original Pawn fixture. For GearQuest, demonstrate a supported import or document a usable manual mapping with unsupported fields visible. Disclose normalization and mapping loss.
+- **Boundary and risk** · Both addons are interoperability targets. Version drift, unavailable import contracts and nonlinear effects limit portability.
 
-### v0.7.0 – GearQuest & Pawn Compatibility
+## Talent and advanced combat rules
 
-Make supported weights portable. Cover only addon versions, fields and units that have an evidenced interchange path.
+### v0.9.0 — Talent Calculator & Talent Modifiers
 
-- **Deliverables** · Independent, versioned mapping and export adapter. Pawn scale text and documented GearQuest field/contract findings.
-- **Dependencies** · v0.6.0 weights, addon-specific rights and interchange evidence.
-- **Acceptance criteria** · Round-trip original fixtures for verified fields in a supported Pawn version. For GearQuest demonstrate a supported native import or ship an explicitly labeled manual mapping with unmapped fields and gaps.
-- **Exclusions** · Copying addon code, modifying addon files and representing nonlinear effects as a scale.
-- **Technical risk** · Flavor-specific identifiers, incompatible units, absent public importer.
+- **Scope and dependencies** · Use the v0.2.0 data contract and the stat, damage and combat engines for a named Forever build, class, level and set of trees. Provide a cross-tree editor that saves and reopens legal hybrid allocations. Apply supported talent grants or modifiers once. Unverified numerical effects retain their own gaps.
+- **Open data acceptance** · Establish tree and node inventories, rank caps and per-rank costs, prerequisite nodes and required ranks, tier thresholds and which points count, the shared level budget, cross-tree dependencies and applicable exclusions. Cite eligible evidence for every material rule. Build 71139 Affliction/Destruction remains a research candidate.
+- **Acceptance of the calculator** · Replay all six game-backed cases below against one immutable pack, identify the deciding rule for each and distinguish illegal from unknown. Trace each supported modifier into a stat or damage result. Retain the allocation, baseline where needed, and evidence for the expected outcome. An invalid case may be derived from an independently established applicable rule. Synthetic cases and client previews alone cannot establish server enforcement. [Evidence and limitations](docs/research/V02_SOURCE_VALIDATION.md#talent-evidence-and-continuation)
 
-### v0.8.0 – FantasyCraft AI
+| Outstanding allocation case | Expected result to substantiate |
+| --- | --- |
+| Legal hybrid | Accept a supported allocation spanning both trees. |
+| Shared-budget overflow | Reject spending above the character’s shared level budget. |
+| Rank-cap overflow | Reject one rank beyond a node’s cap. |
+| Missing prerequisite rank | Reject a dependent node when the required predecessor rank is absent. |
+| Locked tier | Reject a node when too few qualifying points have been spent in its tree. |
+| Fixed-total move between trees | Reject a redistribution that preserves total spend but relocks a retained higher-tier talent. |
 
-Turn a player's intent into an inspectable request. Use the metrics already available to translate a player goal and explain a comparison.
+### v0.10.0 — Racial & Advanced Class Modifiers
 
-- **Deliverables** · Opt-in provider adapter, constrained tool calls, results-linked explanation and ordinary offline objective editor.
-- **Dependencies** · v0.4.0–v0.7.0 supported calculations, desktop credential handling.
-- **Acceptance criteria** · Preserve locked build choices during intent parsing and validate hard constraints. Compare existing character revisions against the same constraints and identify any violation or unknown. Explain supported results from engine records using only the tools available at v0.8.0. Show missing capabilities and recover from a failed API call.
-- **Exclusions** · AI-calculated numbers, sustained simulation metrics, candidate generation and build-search tools.
-- **Technical risk** · Untrusted text, ambiguous intent and data leakage.
+- **Scope and dependencies** · Extend the existing stat, damage and combat rules with scoped racial and class behavior and interactions with the v0.9.0 talent modifiers.
+- **Acceptance** · Trace applicability, stacking, order and exclusions. Compare an enabled case with a neighboring control and show that an observed sheet contribution is counted once.
+- **Boundary and risk** · A shared spell ID or class name cannot establish a Forever exception. Surface uncovered combinations individually.
 
-### v0.9.0 – Combat Simulation Engine
+### v0.11.0 — Procs & Advanced Combat Mechanics
 
-Evaluate time-dependent objectives. Select the first supported rotation and encounter based on the availability of eligible live-game evidence for that combination.
+- **Scope and dependencies** · Extend v0.5.0 events and v0.6.0 simulation with supported triggers, aura interactions, internal cooldowns, stacking and refresh behavior.
+- **Acceptance** · Count eligible opportunities, exclusions and outcomes. Replay timing boundaries and a seeded trigger chain. Check rate uncertainty and distinguish sampled behavior from a verified server rule.
+- **Boundary and risk** · Censored logs, correlated events and unknown trigger order can limit a rate estimate or proc-dependent DPS claim.
 
-- **Deliverables** · Independent local event queue, seeded RNG, resources, auras/procs, one scoped encounter and rotation, per-event trace, sampled weights.
-- **Dependencies** · v0.2.0 provenance, v0.4.0–v0.6.0 verified rules, and either a build-identified, rights-cleared combat trace or a controlled in-game experimental capture with documented methodology for the same build and scope.
-- **Acceptance criteria** · Replay the same seeded run across worker counts and reconcile costs and outcomes. Demonstrate that the selected rotation and encounter reproduce the measured events or metrics within predefined tolerances under the capture conditions. Record the evidence ID, statistical uncertainty, unresolved discrepancies and unsupported events. Limit live-game verification claims to the outcomes supported by that comparison.
-- **Exclusions** · External runtime engines and all-class/raid completeness.
-- **Technical risk** · Equal-time ordering, hidden procs, correlated samples and model drift.
+## Player tools and optimization
 
-### v0.10.0 – Automatic Build Optimization
+### v0.12.0 — FantasyCraft AI
 
-Search the player's legal space. Vary only eligible, unlocked choices and show the quality of the search.
+- **Scope and dependencies** · An optional provider interprets intent and explains supported local results. Use the existing calculation capabilities, opt-in credentials and an offline objective editor.
+- **Acceptance** · Preserve locked choices and validate hard constraints while parsing intent and comparing existing character revisions. Explain values using stored calculation records, assumptions and gaps. Handle offline use and provider failure. Advertise only available tools.
+- **Boundary and risk** · Build generation starts at v0.13.0. The independent engine supplies every numerical result. [AI tool contract](docs/architecture/AI_AGENT_ARCHITECTURE.md)
 
-- **Deliverables** · Talent and stat allocation search, hard locks, soft preferences, Pareto alternatives and bounded search records.
-- **Dependencies** · v0.3.0 legality, supported objectives and v0.9.0 for combat goals.
-- **Acceptance criteria** · Generate candidates with locked choices fixed. Enforce hard constraints throughout search and ranking, and verify each returned build against the player's original requirements. Match an exhaustive small-case oracle and verify finalists on held-out runs when stochastic. Record budgets and approximate status.
-- **Exclusions** · Global optimality claims for heuristic runs and full item-catalog search.
-- **Technical risk** · Unsound pruning, overfitting seeds and missing hybrid interactions.
+### v0.13.0 — Automatic Build Optimization
 
-### v0.11.0 – RaidCraft
+- **Scope and dependencies** · Search supported talent and stat choices using v0.9.0 legality, eligible objectives and the player’s soft preferences. Keep the search callable independently of the AI.
+- **Acceptance** · Preserve locked choices during generation, enforce hard constraints before ranking and recheck each returned build against the request. Match exhaustive search on a small case and confirm stochastic finalists on held-out runs. Report the budget, termination, uncertainty and whether the search is approximate.
+- **Boundary and risk** · Unknown legality or a missing hard-constraint metric removes that candidate from verified rankings. Pruning must preserve legal hybrids.
 
-Model encounter and group context. Model one supported group and encounter before generalizing raid composition.
+### v0.14.0 — GearCraft & BiS
 
-- **Deliverables** · Data-backed creature types, phases, group composition, stacking and encounter-specific objectives.
-- **Dependencies** · v0.9.0 combat, v0.10.0 search, verified encounter data.
-- **Acceptance criteria** · Reproduce a scoped encounter and explain how a target type or group buff changes a result. A missing immunity or phase rule blocks the affected ranking.
-- **Exclusions** · Universal boss coverage and undocumented mechanics.
-- **Technical risk** · Sparse observations, overlapping raid effects and target classification.
+- **Scope and dependencies** · Use v0.2.0 ingestion, supported combat/weight models and v0.13.0 search to compare eligible complete loadouts from a rights-reviewed item, enchant and set catalog.
+- **Acceptance** · Enforce availability, weapon, slot and unique-equip constraints. Trace a set or proc interaction, replace overlapping manual equipment totals once and qualify a best-in-slot result by domain and search coverage.
+- **Boundary and risk** · A catalog entry alone does not establish obtainability. Raid-specific rankings that need group or encounter rules depend on v0.15.0.
 
-### v0.12.0 – GearCraft & BiS
+### v0.15.0 — RaidCraft
 
-Compare attainable equipment. Search available loadouts under acquisition, equip and set constraints.
+- **Scope and dependencies** · Extend supported encounter evaluation and search to a defined group composition, buff set and encounter. Use v0.14.0 loadouts where relevant.
+- **Acceptance** · Reproduce a scoped group result and explain the effect of target type, phase or group buff. Apply stacking and exclusivity once. Report a missing immunity or phase rule before ranking.
+- **Boundary and risk** · Keep conclusions within the evidenced encounter and damage-role scope.
 
-- **Deliverables** · Licensed, versioned item/enchants/sets catalog, availability constraints, full-loadout evaluation and bounded BiS search.
-- **Dependencies** · v0.2.0 ingestion, v0.9.0/v0.10.0 evaluation/search, v0.11.0 for raid-specific rankings.
-- **Acceptance criteria** · Enforce slot and availability rules, exercise a set/proc interaction, replace manual equipment totals without duplication and qualify every “best” claim by domain.
-- **Exclusions** · Unlicensed catalogs and hypothetical loot presented as obtainable.
-- **Technical risk** · Redistribution rights, combinatorial search and nonlinear effects.
+## Stable distribution and companion integration
 
-### v1.0.0 – Stable Release
+### v1.0.0 — Stable Release
 
-Establish a dependable Windows product. Qualify the declared feature and build matrix for stable distribution.
+- **Scope and dependencies** · Qualify the declared Windows support matrix, local contracts, migration, packaging, notices and documentation after the planned calculation and player tools.
+- **Acceptance** · Restore a backup, migrate an earlier profile, replay a supported result and audit offline operation, rights, unsupported cases and distribution artifacts. A formal release requires a separate publication decision.
+- **Boundary and risk** · State exactly which Forever builds and mechanics are supported. Schema migration and platform changes can invalidate prior assumptions.
 
-- **Deliverables** · Stable profile/result contracts, supported-build matrix, migrations, packaging/recovery and user documentation.
-- **Dependencies** · Prior milestones within the declared support matrix and a distribution review.
-- **Acceptance criteria** · Restore a backup, migrate an earlier profile, replay a supported result, demonstrate offline operation and audit notices, unsupported cases and release artifacts.
-- **Exclusions** · All future patches or every theoretical build.
-- **Technical risk** · Migration loss, platform regressions and stale data.
+### v1.1.0 — WoW Companion Addon
 
-### v1.1.0 – WoW Companion Addon
-
-Reduce manual entry. Move selected character observations from a supported game client to the desktop on request.
-
-- **Deliverables** · Optional read-only character export and versioned desktop import with preview and deduplication.
-- **Dependencies** · Stable v1.0.0 contract, addon policy/rights review and actual client fields.
-- **Acceptance criteria** · Import a supported fixture twice without double-counting. Preserve the manual profile, reject unknown versions and compare imported sheet values to a controlled capture.
-- **Exclusions** · Mandatory addon, gameplay automation and silent uploads.
-- **Technical risk** · API churn, missing fields and incompatible sheet contexts.
-
-## Research-supported refinements to the baseline
-
-- **Keep weight milestones in place and split calculation methods by prerequisite.** Static slopes can ship at v0.6.0. Rotation-dependent weights require v0.9.0 event semantics and paired sampling. [Weight research](docs/research/STAT_WEIGHTS_RESEARCH.md)
-- **Qualify compatibility by target version.** Pawn has a discoverable import grammar. GearQuest's inspected repository exposes generated weights and scoring logic. Track a native GearQuest importer as unresolved until independently demonstrated. [Interoperability findings](docs/research/STAT_WEIGHTS_RESEARCH.md#independent-export-adapter)
-- **Use a narrow evidence-backed slice at each engine milestone.** Change one build, one rule and one affected output in a patch exercise before expanding class coverage. Compare related engines as a shared source family. [Engine research](docs/research/ENGINE_RESEARCH.md) · [Evidence model](docs/architecture/MECHANICS_PROVENANCE.md)
-
-The first v0.1.0 implementation exercises offline create → save → reopen for one manually entered character, preserving each stat's observed-final basis, unit, buff context and unknown values. The [manual acceptance checklist](docs/DESKTOP_CHARACTER_BUILDER.md#first-manual-smoke-test) exercises this boundary before game-data work begins.
+- **Scope and dependencies** · Add an optional player-facing snapshot export and local import using the stable desktop contract, supported client fields and reviewed rights.
+- **Acceptance** · Preview a supported snapshot, retain the original manual revision, reject unknown formats and import twice without duplicate contributions. Verify build, units and observation context by comparing imported sheet values with a controlled capture.
+- **Boundary and risk** · Client APIs change independently of the desktop. Characters remain usable offline. The earlier Research Toolkit serves private evidence review. [Addon decision](docs/adr/0008-future-addon-integration.md)

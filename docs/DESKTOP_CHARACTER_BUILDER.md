@@ -1,4 +1,4 @@
-# Desktop Character Builder v0.1.0
+# Character Builder · v0.1.0 development milestone
 
 Forever Theorycraft stores manual character sheets on the current Windows account. You can enter an alias, race, class and level, record sheet readings and their conditions, and continue editing after closing the application. Only a name is required. Each saved edit creates a revision of the same character. A duplicate starts a new character with a copy of the selected revision.
 
@@ -45,6 +45,6 @@ Use Node 24 (CI pins 24.22.3), the repository Rust toolchain, Microsoft C++ Buil
 
 The database version and the version inside each character document are independent. Initial migration runs inside a write transaction. An unknown database or document format produces a visible error. Opening a revision checks its stored SHA-256 digest. The storage suite exercises rollback after both a rejected write and an abruptly terminated writer process. The model preserves the displayed decimal and its unit, including trailing zeros. It exposes an observed-final basis for manual sheet values. Component layers and calculated outputs require a later schema and verified rules.
 
-The x64 CI artifact targets owner testing. ARM64, installation on a machine without WebView2, signing, revision-history browsing and crash recovery for unsaved drafts are outside the current support scope. [v0.1.0 scope and acceptance criteria](../ROADMAP.md)
+The x64 CI artifact targets owner testing. ARM64, installation on a machine without WebView2, signing, revision-history browsing and crash recovery for unsaved drafts are outside the current support scope. [v0.1.0 scope and acceptance criteria](../ROADMAP.md#v010--character-builder)
 
 The Game data panel previews and activates a local pack without changing saved character revisions. Its separate database lives in the same application data directory. [Game data pack inspection and backup context](GAME_DATA_PACKS.md)

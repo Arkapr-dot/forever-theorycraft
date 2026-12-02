@@ -2,6 +2,8 @@
 
 **Decision, 2026-12-01.** Keep Troll / WARLOCK / level 28 as the investigation scope. Use Affliction and Destruction for the first controlled comparison. Blizzard's CDN establishes the client identity. A build-matched UI export and runtime API inventory establish which read-only queries to use. The warlock catalog supplies testable hypotheses. No eligible source inspected records a server-confirmed allocation and the controlling legality rules for this scope. The shipped pack still has zero talent witnesses. [Player field session](V02_TALENT_FIELD_SESSION.md) · [Existing pack and rights ledger](V02_SOURCE_VALIDATION.md)
 
+RCR-002 retains these findings for the first supported v0.9.0 talent scope. The accepted data infrastructure and initial engine work are independent of this field investigation. [Talent milestone](../../ROADMAP.md#v090--talent-calculator--talent-modifiers)
+
 ## Independent acquisition
 
 | Route | What was obtained or can be obtained | How to use it |

@@ -20,6 +20,8 @@ Evidence class names the origin. A conclusion also records how it was obtained. 
 
 The implemented schema-1 loader preserves these classes and resolves each field independently. Coverage diagnostics report unknown, conflicting, unverified and unsupported inputs. A known value in a third-party snapshot can describe a reported display without establishing its server-side effect. The full digest includes evidence and rights. Only the scoped fields needed for allocation validity and their admissible evidence can unlock the witness checks. [Implementation and diagnostics](../GAME_DATA_PACKS.md) · [First observation pack](../research/V02_SOURCE_VALIDATION.md)
 
+For a provisional calculation, display its status with the value and carry the applicable Forever build, source, formula, assumptions, uncertainty and limitations through the CLI, desktop and explanations. Exploratory estimates require opt-in. A missing required fact leaves its metric unavailable. Verified rankings and exports use only results whose required evidence is supported.
+
 ## Record and result contract
 
 | Record | Minimum contents |
@@ -34,7 +36,7 @@ For example, WoWSims' Shadow Oil record reports a minimum gap despite a missing 
 
 Group cases by the calculation path they exercise. Use automated checks for representative members, boundaries and exceptions. Spend player time where competing explanations predict measurably different outcomes. [Case selection](MECHANICS_VERIFICATION.md#which-cases-to-run) · [Research character selection](MECHANICS_VERIFICATION.md#spend-player-time-on-the-remaining-question)
 
-Select the first v0.9.0 rotation and encounter only when matching live-game evidence is available. Either a rights-cleared combat trace for the identified build or a controlled in-game experimental capture can qualify. For an experiment, document the build, rotation, target, controls, procedure and measured outcomes so the comparison can be reproduced. For either source, record permission for its intended use and which events or metrics it can resolve. If the build is unknown or the observations cannot distinguish the claimed behavior, keep the claim unverified and narrow or defer the simulation scope.
+Select the first supported v0.6.0 Basic DPS Simulation rotation and encounter for which matching live-game evidence is available. Event development and provisional replay can proceed with declared inputs before a scope qualifies. Either a rights-cleared combat trace for the identified build or a controlled in-game experimental capture can qualify. For an experiment, document the build, rotation, target, controls, procedure and measured outcomes so the comparison can be reproduced. For either source, record permission for its intended use and which events or metrics it can resolve. If the build is unknown or the observations cannot distinguish the claimed behavior, keep the claim unverified and narrow or defer the simulation scope.
 
 | Layer | Test and acceptance evidence |
 | --- | --- |
