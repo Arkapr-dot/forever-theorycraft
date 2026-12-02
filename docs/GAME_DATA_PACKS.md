@@ -1,6 +1,19 @@
 # Game data packs
 
-**Current acceptance.** The offline data infrastructure is implemented. The included observation pack covers **Troll / WARLOCK / level 28**, product **wowf**, build **1.60.1.71139**. It contains eight records, four source entries from one collection family, three external evidence records and zero allocation fixtures. The game pack cannot validate a talent allocation. v0.2.0 data acceptance and the v0.3.0 prerequisite remain open. [Source selection, rights and outstanding evidence](research/V02_SOURCE_VALIDATION.md)
+The v0.2.0 Game Data Infrastructure is accepted for offline ingestion, validation, comparison and pack management. The observation pack covers **Troll / WARLOCK / level 28**, product **wowf**, build **1.60.1.71139**. It contains eight records, four source entries from one collection family, three external evidence records and zero allocation fixtures. The separate US build-index pack contains one regional identity record. The six outstanding game-backed allocation cases are a v0.9.0 talent requirement. [Milestone criteria](../ROADMAP.md#v090--talent-calculator--talent-modifiers) · [Source and rights ledger](research/V02_SOURCE_VALIDATION.md)
+
+## Infrastructure acceptance evidence
+
+The RCR-002 review recomputed the SHA-256 of each checked-in pack’s canonical `data` payload. Both matched their manifests and the digests below. The data, Rust crates, desktop pack paths, smoke script and Character Builder workflow on merged main `2808d5c` match the versions exercised at `cc8cd4c`. All three jobs passed, including installation and offline activation on Windows. [Reviewed CI run](https://github.com/Arkapr-dot/forever-theorycraft/actions/runs/46718839974) · [v0.2.0 criteria](../ROADMAP.md#v020--game-data-infrastructure)
+
+| What was verified | Evidence |
+| --- | --- |
+| Repeatable ingestion and build identity | The CLI round trip checks the shipped observation bytes and preserves a different existing output. The two source adapters check digests and reject incompatible identity or layout. [Pack and CLI checks](../crates/forever-data/tests/packs.rs) |
+| Validation, provenance and limited coverage | Wrong digests, unsupported schemas, duplicate IDs and invalid joins are rejected. Rights, lineage and conflicting claims remain inspectable. Synthetic talent cases exercise coverage diagnostics and cannot activate as real data. [Schema and evidence checks](../crates/forever-data/tests/synthetic.rs) · [Rust CI](https://github.com/Arkapr-dot/forever-theorycraft/actions/runs/46718839974/job/142898334180) |
+| Semantic change detection | A changed field or its evidence invalidates dependent records and fixtures through old and new graph edges. Tests retain unrelated records for replay. [Semantic diff checks](../crates/forever-data/tests/synthetic.rs) |
+| Offline activation and previous-pack retention | Storage checks exercise invalid candidates, stale previews, rollback and recovery after interruption. The installed Windows app previews and activates the bundled pack and reopens a profile with a different build. [Storage checks](../crates/forever-storage/tests/packs.rs) · [Smoke script](../scripts/windows-smoke.ps1) · [Installed Windows CI](https://github.com/Arkapr-dot/forever-theorycraft/actions/runs/46718839974/job/142900860101) |
+
+These checks establish software behavior. The game-backed scope is limited to the facts and sources in each pack. Talent legality and the Shadow Bolt damage formula remain unresolved. Engine evaluation and initial stat work can use the current packs and synthetic software fixtures. The Research Toolkit is optional. [Evidence limits](research/V02_SOURCE_VALIDATION.md#talent-evidence-and-continuation)
 
 ## Inspect and activate on Windows
 

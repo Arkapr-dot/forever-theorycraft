@@ -12,11 +12,11 @@ FantasyCraft converts a player's description into a structured objective and exp
 
 | Proposed operation | First available | Input | Authority and result |
 | --- | --- | --- | --- |
-| Inspect capabilities | v0.8.0 | Build, current pack, objective IDs | Local coverage and missing prerequisites. |
-| Validate intent | v0.8.0 | Typed objective, editable variables, locked choices, hard constraints and soft preferences | A normalized request preserving the locks, or field-level conflicts. |
-| Evaluate or compare | v0.8.0 | Existing local revision IDs, validated constraints, scenario and supported metrics | Read-only engine result IDs and values, with violations or unknowns identified for each revision. |
-| Explain evidence | v0.8.0 | Result/claim IDs | Source attribution, version, method and limitations for claims used by that result. |
-| Search builds | v0.10.0 | Validated objective, locked choices, hard constraints and explicit budget | Baseline and ranked feasible alternatives, with uncertainty and provenance. |
+| Inspect capabilities | v0.12.0 | Build, current pack, objective IDs | Local coverage and missing prerequisites. |
+| Validate intent | v0.12.0 | Typed objective, editable variables, locked choices, hard constraints and soft preferences | A normalized request preserving the locks, or field-level conflicts. |
+| Evaluate or compare | v0.12.0 | Existing local revision IDs, validated constraints, scenario and supported metrics | Read-only engine result IDs and values, with violations or unknowns identified for each revision. |
+| Explain evidence | v0.12.0 | Result/claim IDs | Source attribution, version, method and limitations for claims used by that result. |
+| Search builds | v0.13.0 | Validated objective, locked choices, hard constraints and explicit budget | Baseline and ranked feasible alternatives, with uncertainty and provenance. |
 
 OpenAI's Responses API describes function tools with structured parameters and function outputs. The proposed host can validate every requested operation before dispatch and match every tool response to its request ID. Schema conformance alone cannot establish the truth of an input or permission to run an operation. Keep provider-specific types in the optional desktop adapter. [Function-tool types](https://github.com/openai/openai-node/blob/3ee4d75beda64e704845356bd3537c99682ea56a/src/resources/responses/responses.ts)
 
@@ -26,15 +26,15 @@ A provider conversation requires opt-in. Preview its data categories and send on
 
 Track the model identifier, prompt/tool schema version, request/result linkage and user-approved assumptions locally. Allow history deletion. On timeout, quota exhaustion, offline operation, invalid tool arguments or an unsupported metric, show the saved profile and local results with the reason. Retry only bounded, idempotent reads. An explanation must not fill a missing coefficient, invent a better build or present a plausible estimate as measured.
 
-## v0.8.0 acceptance · Intent and existing revisions
+## v0.12.0 tool checks · Intent and existing revisions
 
 - Parse a required hybrid talent rank as a lock. Compare two saved revisions under that same lock and the player's other hard constraints. Identify the revision that satisfies them and explain any violation or unknown in the other.
-- When the player asks for a new build, report that search is unavailable and explain any supported results for existing revisions. The v0.8.0 tool list omits build search, and the host rejects a search request before dispatch.
-- A “more mana” query before combat simulation uses the supported maximum-mana calculation. A sustained-DPS request at that stage returns its missing capability.
-- A provider invents an extra numeric field, a tool name or a source ID. The host rejects the invalid request or renders only verified engine fields.
+- When the player asks for a new build, report that search is unavailable and explain any supported results for existing revisions. The v0.12.0 tool list omits build search, and the host rejects a search request before dispatch.
+- A “more mana” query can use a supported maximum-mana formula. A sustained-DPS comparison also needs simulation coverage for the requested build, rotation and encounter. Report the missing scope when that comparison is unavailable.
+- A provider invents an extra numeric field, a tool name or a source ID. The host rejects the invalid request or renders the engine’s stored fields with their original evidence status and limitations.
 - Two models describing the same immutable run return the same displayed metrics and evidence links. Disconnecting the network leaves local computation and saved profiles usable.
 
-## v0.10.0 acceptance · Candidate generation and ranking
+## v0.13.0 tool checks · Candidate generation and ranking
 
 - Generate candidates by varying only unlocked choices. Carry the original hard constraints through search and admit only candidates that satisfy them to ranking.
 - Recheck each returned build against the original request and show how it satisfies the locks and hard constraints. If the search finds no feasible build within its budget, report that outcome and retain the player's requirements.

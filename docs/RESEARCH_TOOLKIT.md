@@ -1,6 +1,6 @@
 # Forever Theorycraft Research Toolkit
 
-Use the addon to record what the Forever talent window exposes on your own character. Each capture requires a chat command. It reads the active class configuration, including other displayed trees and choice entries, and stores the result locally. Talent editing stays in the stock game UI.
+The Research Toolkit is a completed optional utility for recording the active class configuration, displayed trees and choice entries on manual request. Captures stay local and talent editing stays in the stock game UI. The packaged addon passed synthetic Lua 5.1 checks. Its live-client compatibility remains unverified. V03-00 and initial engine development can proceed independently of installation or field sessions. [Packaged addon CI](https://github.com/Arkapr-dot/forever-theorycraft/actions/runs/46851312421) · [Roadmap](../ROADMAP.md)
 
 ## Install
 
@@ -22,6 +22,6 @@ The file appends samples under `ForeverTheorycraftResearchDB.samples`. Each samp
 
 On the reviewed build, `staged.status` distinguishes `none`, `pending` and `unknown`. The build's API documents a successful no-return for no pending changes. An unavailable or failed call leaves the state unknown. The addon permits a separate `BASE` on another Forever build exposing interface 16001 and records `reviewedBuild = false`. Use that sample only within its actual build. A conflicting active configuration or incompatible client produces a chat message without appending a sample. A character with no readable tree may supply a partial baseline. [Build-specific API evidence](research/V02_TALENT_ACQUISITION.md#the-interface-on-this-build)
 
-Labels describe the player's intention. A preview or disabled button establishes the client's response. A persisted allocation or identifiable server acknowledgment requires the matching context. The pack still needs admissible rule evidence and six traced fixture outcomes for its initial hybrid scope. [Current evidence gate](research/V02_SOURCE_VALIDATION.md#talent-evidence-and-continuation)
+Labels describe the player's intention. A preview or disabled button establishes the client's response. A persisted allocation or identifiable server acknowledgment requires the matching context. The v0.9.0 calculator needs admissible rule evidence and six traced allocation outcomes for its first supported hybrid scope. [Talent evidence](research/V02_SOURCE_VALIDATION.md#talent-evidence-and-continuation)
 
 To remove the toolkit, close the game and remove its addon folder. Keep the dedicated SavedVariables file and its backup until the observations have been reviewed.

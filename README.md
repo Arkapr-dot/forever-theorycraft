@@ -4,13 +4,13 @@
 
 Forever Theorycraft is a Windows desktop application for World of Warcraft Forever. The Character Builder lets you keep local character sheets for conventional and hybrid builds. Future milestones add evidence-backed calculations and optional AI assistance.
 
-**Current development milestone** · v0.2.0 — Game Data & Provenance (talent evidence outstanding)
+**Development status** · The Character Builder is implemented and the v0.2.0 Game Data Infrastructure is accepted. V03-00, Engine Component Evaluation & Reuse, is next. It can start with the checked-in packs, fixtures and research. The desktop package version is `0.2.0`. There was no tagged or published application release at the RCR-002 review. [Authoritative roadmap and acceptance criteria](ROADMAP.md) · [Release history](https://github.com/Arkapr-dot/forever-theorycraft/releases)
 
 Create a character, enter its observed stats, units and buff context, then save it on this device. Reopen it after restarting to continue editing, duplicate it or delete it. Blank values remain unknown. The other four modules are planned. [Windows installer and manual smoke test](docs/DESKTOP_CHARACTER_BUILDER.md)
 
-The offline Game data panel previews and activates local packs. The included snapshot covers a level-28 Troll warlock on Forever build 1.60.1.71139 and a contextual Shadow Bolt rank 2 display. Verified talent allocation data is still needed for the Talent Calculator. [Pack inspection and commands](docs/GAME_DATA_PACKS.md) · [Evidence and rights](docs/research/V02_SOURCE_VALIDATION.md)
+The offline Game data panel previews and activates local packs. The first observation pack records a level-28 Troll warlock and a separate reader’s Shadow Bolt rank 2 tooltip on Forever build 1.60.1.71139. It contains zero talent allocation witnesses. The six required cases belong to v0.9.0, Talent Calculator & Talent Modifiers. [Pack inspection and commands](docs/GAME_DATA_PACKS.md) · [Evidence and rights](docs/research/V02_SOURCE_VALIDATION.md)
 
-The optional **Forever Theorycraft Research Toolkit** records talent observations from any class on manual request. The first calculation milestones prioritize damage-dealing builds. [Install the research addon and collect a baseline](docs/RESEARCH_TOOLKIT.md) · [DPS-first implementation sequence](ROADMAP.md#approved-dps-first-implementation-strategy)
+The optional **Forever Theorycraft Research Toolkit** is complete. Its packaged read-only capture paths passed synthetic Lua checks. Live-client compatibility remains unverified. Engine development can proceed independently of the toolkit and player sessions. [Research Toolkit](docs/RESEARCH_TOOLKIT.md)
 
 ## Product modules
 
@@ -22,15 +22,23 @@ The optional **Forever Theorycraft Research Toolkit** records talent observation
 | **GearCraft** | Future item database integration and best-in-slot gear optimization. |
 | **RaidCraft** | Future raid and boss optimization that accounts for creature types and encounter mechanics. |
 
-Optimization goals include DPS, mana, critical strike, shield absorption, healing, survivability, threat, and damage from specific abilities or schools against particular creature types. GearQuest and Pawn compatibility is a future goal for custom stat weights. FantasyCraft will interpret player intent and explain results calculated by the project's independent Rust engine.
+Early optimization goals include damage from a specific ability or school, DPS against a stated target, mana and critical strike where their models are supported. GearQuest and Pawn are interoperability targets for custom stat weights. FantasyCraft will interpret player intent and explain results from the local engine.
 
-## Product principles
+## Development principles
 
-- Start with a Windows desktop application and manual character configuration. Later milestones add the item database and companion-addon profile import.
-- Develop in the cloud with GitHub and Codex. Run the modular, data-driven Rust engine locally on Windows, independently of external simulation engines and AI services.
-- Study existing tools for reference, validation and potential component reuse after licensing review. Prioritize accuracy, maintainability, transparency and independence over development speed.
-- Track game versions and data sources. Clearly distinguish client-derived data, live-verified mechanics, simulation models, estimates, and unknown values.
-- Never fabricate game mechanics, scaling coefficients, or simulation results.
+| Principle | How it guides development |
+| --- | --- |
+| **Functionality First** | Deliver a usable calculation for a narrow, declared scope. Missing data limits the outputs that actually depend on it. |
+| **Progressive Verification** | Show a provisional result’s evidence status, build, assumptions and limits alongside its value. Keep estimates opt-in, distinguish an observation from a derived result and identify unknown inputs explicitly. |
+| **Reuse Before Reinvent** | Evaluate existing components, their test coverage, ancestry and separate code and data rights before choosing reuse, adaptation or independent implementation. |
+| **Forever Only** | Bind game facts to an identified WoW Forever build. Other products can suggest methods and comparison cases. |
+| **DPS First** | Prioritize damage-dealing builds, including hybrids. Healing, shielding, tanking and threat remain in the long-term backlog. |
+| **All Stats** | Preserve DPS and non-DPS stats with units, observation context and unknown values. Each derived metric needs its own supported inputs. |
+| **No Double Counting** | Track the basis of each stat. Apply each contribution once and keep a final sheet reading separate from its components. |
+| **Data Driven** | Keep build-specific parameters, applicability and evidence in versioned local packs. Bind each formula to the records it consumes. |
+| **Independent Rust Engine** | Calculate locally through the same engine for the CLI and desktop. External simulators and AI can assist development or interpretation. |
+| **Selective Live Testing** | Reuse evidenced rules and test representative cases. Reserve live comparisons for unresolved server behavior, conflicts, exceptions and relevant regressions. |
+| **Cloud First** | Develop and review through GitHub and Codex. The desktop editor works offline, as must every shipped calculation. |
 
 ## Desktop implementation
 
