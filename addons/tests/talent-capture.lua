@@ -19,7 +19,7 @@ local unapproved, messages, currencies = {}, {}, {}
 local traits = {}
 local client = {
     math = math, type = type, pairs = pairs, ipairs = ipairs, tonumber = tonumber,
-    tostring = tostring, pcall = pcall, SlashCmdList = {},
+    tostring = tostring, pcall = pcall, next = next, table = { sort = table.sort }, SlashCmdList = {},
     print = function(...) messages[#messages + 1] = {...} end,
     WOW_PROJECT_ID = 18, WOW_PROJECT_CAMELOT = 18,
     GetBuildInfo = function()
@@ -55,12 +55,12 @@ function traits.GetStagedChanges() end -- documented no-pending return on 71139
 function traits.GetTreeHash(id) return {0, id} end
 function traits.GetTreeInfo(cfg, id)
     assert(cfg == active)
-    return { ID = id, gates = {{topLeftNodeID = id + 1, conditionID = 8}}, titleText = "PRIVATE" }
+    return { ID = id, cannotRefund = false, gates = {{topLeftNodeID = id + 1, conditionID = 8}}, titleText = "PRIVATE" }
 end
 function traits.GetConditionInfo(cfg, id)
     assert(cfg == active and id == 8)
     conditionReads = conditionReads + 1
-    return { condID = 8, isMet = false, spentAmountRequired = 0 }
+    return { condID = 8, type = 1, isAlwaysMet = false, isMet = false, isGate = true, isSufficient = false, spentAmountRequired = 0 }
 end
 function traits.GetTreeCurrencyInfo(cfg, id, excludeStaged)
     assert(cfg == active)
@@ -68,11 +68,11 @@ function traits.GetTreeCurrencyInfo(cfg, id, excludeStaged)
     return {{traitCurrencyID = 7, quantity = excludeStaged and 0 or 1, spent = 9}}
 end
 function traits.GetGroupDisplayInfoByTreeID(id)
-    return {{groupID = id + 2, orderIndex = 0, displayName = "PRIVATE"}}
+    return {{groupID = id + 2, treeID = id, skillLineID = 3, orderIndex = 0, displayName = "PRIVATE"}}
 end
 function traits.GetGroupCurrencyInfo(cfg, groups)
     assert(cfg == active and #groups == 1)
-    return {{traitNodeGroupID = groups[1], currencyInfos = {{traitCurrencyID = 7, spent = 2}}}}
+    return {{traitNodeGroupID = groups[1], currencyInfos = {{traitCurrencyID = 7, quantity = 0, spent = 2}}}}
 end
 function traits.GetTreeNodes(id)
     seenRoots[#seenRoots + 1] = id
@@ -82,16 +82,18 @@ local entries = {201, 202}
 function traits.GetNodeInfo(cfg, node)
     assert(cfg == active)
     return {
-        ID = node, ranksPurchased = 0, activeRank = 1, maxRanks = 2, isAvailable = false,
+        ID = node, posX = 0, posY = 1, type = 2, flags = 0, ranksPurchased = 0, ranksIncreased = 1,
+        activeRank = 1, currentRank = 1, maxRanks = 2, totalMaxRanks = 2, isAvailable = false,
+        canPurchaseRank = false, canRefundRank = false, isVisible = true, isDisplayError = false, meetsEdgeRequirements = true,
         activeEntry = {entryID = 201, rank = 1}, entryIDs = entries,
         entryIDsWithCommittedRanks = {}, entryIDToRanksIncreased = {[201] = 1, [202] = 0},
-        groupIDs = {node + 1}, conditionIDs = {8}, visibleEdges = {{targetNode = node + 2, type = 3}},
+        groupIDs = {node + 1}, conditionIDs = {8}, visibleEdges = {{targetNode = node + 2, type = 3, visualStyle = 0, isActive = false}},
     }
 end
 function traits.GetNodeCost() return {{ID = 7, amount = 0}} end
 function traits.GetEntryInfo(_, entry)
-    if entry == 202 then return {subTreeID = 22, conditionIDs = {}} end
-    return {definitionID = 31, conditionIDs = {8}, isAvailable = false}
+    if entry == 202 then return {subTreeID = 22, type = 1, maxRanks = 1, conditionIDs = {}, isAvailable = true, isDisplayError = false} end
+    return {definitionID = 31, type = 0, maxRanks = 2, conditionIDs = {8}, isAvailable = false, isDisplayError = false}
 end
 function traits.GetDefinitionInfo(id)
     assert(id == 31)
@@ -199,6 +201,90 @@ traits.GetConfigInfo = function() return nil end
 command("BASE")
 assert(db.samples[8].config == 91 and db.samples[8].staged == nil and db.samples[8].trees == nil)
 
+-- A bad group or currency row must not hide later evidence or poison the active tree.
+traits.GetConfigInfo = function() return {treeIDs = {root}} end
+traits.GetTreeHash = function() return {0} end
+traits.CanPurchaseRank = function() return false end
+local function display(id)
+    return {groupID = id, treeID = root, skillLineID = 5, orderIndex = 0}
+end
+traits.GetGroupDisplayInfoByTreeID = function()
+    return {display(8), display(17), display(19)}
+end
+local function currency(id)
+    return {traitCurrencyID = id, quantity = 0, spent = 2}
+end
+local balanceQueries = 0
+traits.GetGroupCurrencyInfo = function(_, groups)
+    balanceQueries = balanceQueries + 1
+    assert(#groups == 3 and groups[1] == 8 and groups[2] == 17 and groups[3] == 19)
+    return {
+        [1] = {traitNodeGroupID = 17, currencyInfos = {currency(9)}},
+        [2] = "PRIVATE",
+        [4] = {currencyInfos = {currency(10)}},
+        [5] = setmetatable({}, {__index = function() error("PRIVATE") end}),
+        [6] = {traitNodeGroupID = 19, currencyInfos = false},
+        [7] = {traitNodeGroupID = 8, currencyInfos = {
+            [1] = false, [3] = currency(nil), [4] = {traitCurrencyID = 11, quantity = false}, [5] = currency(12),
+        }},
+        [8] = setmetatable({traitNodeGroupID = 19}, {__index = function() error("PRIVATE") end}),
+    }
+end
+command("BASE")
+local observed = assert(db.samples[9], "malformed group currency aborted the snapshot")
+local recovered = observed.trees[1]
+assert(balanceQueries == 1 and recovered.nodes[401] and db.samples[1] == first)
+local balances = recovered.groupCurrency
+assert(balances[1].currencies[1].traitCurrencyID == 9)
+assert(balances[2] == nil and balances[3] == nil and balances[5] == nil)
+assert(balances[4].traitNodeGroupID == nil and balances[4].currencies[1].traitCurrencyID == 10)
+assert(balances[6].traitNodeGroupID == 19 and balances[6].currencies == nil)
+assert(balances[8].traitNodeGroupID == 19 and balances[8].currencies == nil)
+local remaining = balances[7].currencies
+assert(balances[7].traitNodeGroupID == 8 and remaining[1] == nil and remaining[2] == nil)
+assert(remaining[3].traitCurrencyID == nil and remaining[3].quantity == 0)
+assert(remaining[4].traitCurrencyID == 11 and remaining[4].quantity == nil and remaining[4].spent == nil)
+assert(remaining[5].traitCurrencyID == 12 and remaining[5].spent == 2)
+local gaps = {}
+for _, item in ipairs(observed.gaps) do gaps[item.at] = item.reason end
+for _, path in ipairs({
+    "group currency[2]", "group currency[3]", "group currency[4].traitNodeGroupID",
+    "group currency[5]", "group currency[6].currencyInfos", "group currency[7].currencyInfos[1]",
+    "group currency[7].currencyInfos[2]", "group currency[7].currencyInfos[3].traitCurrencyID",
+    "group currency[7].currencyInfos[4].quantity", "group currency[7].currencyInfos[4].spent", "group currency[8]",
+}) do
+    assert(gaps["tree 400 " .. path], "unreported gap at " .. path)
+end
+assert(not gaps["tree 400 group currency[7].currencyInfos[5].maxQuantity"])
+
+-- Send only identified groups, even after a hole. Retain unidentified rows as partial evidence.
+traits.GetGroupDisplayInfoByTreeID = function()
+    return {display(17), [3] = display(nil), [4] = display(false), [5] = display(8), [6] = display(1.5)}
+end
+traits.GetGroupCurrencyInfo = function(_, groups)
+    balanceQueries = balanceQueries + 1
+    assert(#groups == 2 and groups[1] == 8 and groups[2] == 17)
+    return {}
+end
+command("BASE")
+local unanswered = db.samples[10]
+assert(balanceQueries == 2 and next(unanswered.trees[1].groupCurrency) == nil)
+local displayGroups = unanswered.trees[1].displayGroups
+assert(displayGroups[3].groupID == nil and displayGroups[3].orderIndex == 0)
+assert(displayGroups[4].groupID == nil and displayGroups[5].groupID == 8)
+assert(displayGroups[6].groupID == nil and displayGroups[6].treeID == root)
+gaps = {}
+for _, item in ipairs(unanswered.gaps) do gaps[item.at] = item.reason end
+assert(gaps["tree 400 display groups[2]"] and gaps["tree 400 display groups[3].groupID"])
+assert(gaps["tree 400 display groups[4].groupID"] and gaps["tree 400 group currency group 8"])
+assert(gaps["tree 400 display groups[6].groupID"])
+assert(gaps["tree 400 group currency group 17"])
+traits.GetGroupDisplayInfoByTreeID = function() return {display(nil)} end
+command("BASE")
+local unidentified = db.samples[11]
+assert(balanceQueries == 2 and unidentified.trees[1].groupCurrency == nil)
+assert(#unidentified.gaps == 1 and unidentified.gaps[1].at == "tree 400 display groups[1].groupID")
+
 local function inspect(value)
     if type(value) == "table" then
         for key, child in pairs(value) do inspect(key) inspect(child) end
@@ -217,4 +303,4 @@ client.ForeverTheorycraftResearchDB = sparse
 command("BASE")
 assert(sparse.samples[1] == nil and sparse.samples[3] == nil)
 assert(#unapproved == 0, table.concat(unapproved, ", "))
-print("Passed packaged TOC, manual capture, cross-class inventories, privacy, gaps and persistence checks.")
+print("Passed packaged TOC, manual capture, cross-class inventories, sparse and malformed currency rows, required fields, privacy and persistence checks.")
