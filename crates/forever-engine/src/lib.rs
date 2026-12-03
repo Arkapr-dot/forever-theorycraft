@@ -1,6 +1,7 @@
 //! Manual character sheets and independent, evidence-scoped stat calculations.
 use serde::{Deserialize, Serialize};
 
+pub mod calculation;
 pub mod spell_crit;
 pub mod stat_inputs;
 
