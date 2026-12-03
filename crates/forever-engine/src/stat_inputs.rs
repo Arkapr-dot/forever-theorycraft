@@ -23,7 +23,8 @@ pub struct ResolvedSpellCrit<'a> {
     pub calculation: Contribution<'a>,
 }
 
-#[derive(Debug, PartialEq, Eq)]
+#[derive(Debug, PartialEq, Eq, serde::Serialize)]
+#[serde(tag = "code", content = "detail", rename_all = "camelCase")]
 pub enum Gap<'a> {
     MissingRevisionIdentity,
     MissingCharacterScope,
@@ -96,7 +97,16 @@ pub fn resolve_spell_crit<'a>(
         return Err(Gap::IncompatibleBuild);
     }
     let observed_build = revision.observed_build.ok_or(Gap::MissingBuildContext)?;
-    if observed_build.hotfix.is_none() || build.hotfix.is_none() {
+    // Field notes can spell out an unknown identity. Matching two such
+    // annotations cannot establish a hotfix match.
+    let has_hotfix_id = |build: &Build| {
+        build.hotfix.as_deref().map(str::trim).is_some_and(|id| {
+            !id.is_empty()
+                && !id.eq_ignore_ascii_case("unknown")
+                && !id.eq_ignore_ascii_case("unreported")
+        })
+    };
+    if !has_hotfix_id(observed_build) || !has_hotfix_id(build) {
         return Err(Gap::MissingBuildContext);
     }
     if observed_build != build {
@@ -164,7 +174,11 @@ pub fn resolve_spell_crit<'a>(
         Intellect::ObservedFinal(Evidence {
             claim: revision.id,
             scope,
-            support: Support::Provisional,
+            support: if build.product == "synthetic" {
+                Support::Synthetic
+            } else {
+                Support::Provisional
+            },
         }),
         Rule {
             basis_points_per_intellect: Some(Ratio {

@@ -8,64 +8,26 @@ use forever_engine::{
 };
 use serde_json::json;
 
+// The CLI example and resolver tests use the same original synthetic records.
 fn dataset() -> Dataset {
-    // All values and build identifiers are original synthetic test data.
-    let build = json!({
-        "product": "synthetic", "version": "0.0.0.42",
-        "region": "fixture", "locale": "enUS", "hotfix": "fixture-a"
-    });
-    let mut data = json!({
-        "schema": 1, "packVersion": "stat-input-fixture-v1", "build": build,
-        "scope": null, "dependencies": [], "fixtures": [], "limitations": [],
-        "sources": [{
-            "id": "fixture", "location": "crates/forever-engine/tests/stat_inputs.rs",
-            "revision": "v1", "family": "stat-input-fixture", "parents": [],
-            "rights": {"usage": "distributable", "basis": "Original fixture", "attribution": "Forever Theorycraft"}
-        }],
-        "evidence": [], "records": []
-    });
-    let mut rule =
-        json!({"id": "gnome-mage-1-crit", "kind": "statConversion", "external": [], "fields": {}});
-    for (field, value) in [
-        ("inputStat", json!("intellect")),
-        ("outputStat", json!("spellCritChance")),
-        ("race", json!("Gnome")),
-        ("class", json!("Mage")),
-        ("level", json!(1)),
-        ("coefficient", json!({"numerator": 5, "denominator": 2})),
-        ("inputUnit", json!("points")),
-        ("outputUnit", json!("basisPoints")),
-        ("formulaVersion", json!(spell_crit::FORMULA)),
-        ("verification", json!("synthetic")),
-        ("limitations", json!("Original synthetic test values only")),
-    ] {
-        data["evidence"].as_array_mut().unwrap().push(json!({
-            "id": field, "source": "fixture", "build": build, "locator": format!("fixture-v1/{field}"),
-            "method": "Hand-authored fixture", "methodVersion": "1", "verifiedOn": "2026-12-03",
-            "conditions": "Fixture build, level-1 Gnome Mage",
-            "limitations": [], "related": [], "conflicts": [], "tests": [],
-            "origin": {"class": "estimated", "assumption": "Synthetic fixture",
-                       "bounds": "Test only", "expires": "When fixture changes"}
-        }));
-        rule["fields"][field] = json!({"state": "known", "value": value, "evidence": [field]});
-    }
-    data["records"] = json!([rule]);
-    serde_json::from_value(data).unwrap()
+    forever_data::load(include_bytes!(
+        "../../../examples/stat-calculation/pack.json"
+    ))
+    .unwrap()
+    .data
 }
 
 fn sheet() -> Character {
-    serde_json::from_value(json!({
-        "schemaVersion": 1, "name": "Synthetic Gnome Mage", "race": "Gnome", "className": "Mage",
-        "level": 1,
-        "context": {"gameBuild": "0.0.0.42", "buffState": "buffed", "activeBuffs": "Fixture aura"},
-        "observations": [
-            {"label": "Intellect", "group": "attributes", "unit": "points",
-             "value": "17.00", "basis": "observedFinal"},
-            {"label": "Intellect from fixture aura", "group": "attributes", "unit": "points",
-             "value": "5", "basis": "observedFinal"}
-        ]
-    }))
+    #[derive(serde::Deserialize)]
+    struct Profile {
+        document: Character,
+    }
+
+    forever_data::decode::<Profile>(include_bytes!(
+        "../../../examples/stat-calculation/profile.json"
+    ))
     .unwrap()
+    .document
 }
 
 fn validated(data: Dataset) -> ValidatedPack {

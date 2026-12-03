@@ -15,7 +15,8 @@ pub struct Scope<'a> {
 }
 
 /// Ordered by the label a derived result must carry if any input has this status.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, serde::Serialize)]
+#[serde(rename_all = "camelCase")]
 pub enum Support {
     VerifiedInputs,
     Provisional,
@@ -75,7 +76,8 @@ pub struct Contribution<'a> {
     pub support: Support,
 }
 
-#[derive(Debug, PartialEq, Eq)]
+#[derive(Debug, PartialEq, Eq, serde::Serialize)]
+#[serde(tag = "code", content = "detail", rename_all = "camelCase")]
 pub enum Gap<'a> {
     InvalidSheet(String),
     ScopeMismatch,
@@ -89,11 +91,14 @@ pub enum Gap<'a> {
     ContributionOutOfRange,
 }
 
-fn sheet_intellect(character: &Character) -> Result<i32, Gap<'static>> {
-    let row = character.observations.iter().find(|row| {
+pub(crate) fn observed_intellect(character: &Character) -> Option<&crate::Observation> {
+    character.observations.iter().find(|row| {
         row.group == StatGroup::Attributes && row.label.trim().eq_ignore_ascii_case("Intellect")
-    });
-    let row = row.ok_or(Gap::Missing("observed Intellect"))?;
+    })
+}
+
+fn sheet_intellect(character: &Character) -> Result<i32, Gap<'static>> {
+    let row = observed_intellect(character).ok_or(Gap::Missing("observed Intellect"))?;
     let value = row
         .value
         .as_deref()

@@ -34,7 +34,7 @@ The v0.5.0 combat rules resolve individual offensive events. The v0.6.0 Basic DP
 
 Derive an iteration stream from the master seed and iteration index, independently of worker count. Use deterministic reduction order. Record floating-point mode, seeds, formula versions and elapsed-time exclusions in replay metadata. Permit bounded parallel jobs, cancellation at iteration boundaries and progress events without publishing a partial result as complete. Preserve the original revision when a character changes while a job is running.
 
-The CLI should accept a local, versioned request and pack, return machine-readable metrics or named gaps, and expose engine/data identity. A later replay command can compare two recorded outputs under the documented tolerances. The CLI is usable without Tauri, React, an API key or an installed simulator. Unit tests exercise each module, properties exercise invariants, and development-only comparison fixtures record their external ancestry. [Validation specification](MECHANICS_PROVENANCE.md)
+The headless `forever-calc` CLI uses the engine's versioned calculation request and response. Its first statistic exposes the V03-01 resolver and V03-00 formula. Desktop integrations can use the same Rust entry point. A later replay command can compare recorded outputs under the documented tolerances. [Calculation contract and example](../STAT_CALCULATIONS.md) · [Validation specification](MECHANICS_PROVENANCE.md)
 
 ### Stat input resolution
 
