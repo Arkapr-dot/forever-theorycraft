@@ -1,5 +1,7 @@
-//! Manual, versioned inputs to the engine. Game-rule validation starts with a verified data pack.
+//! Manual character sheets and independent, evidence-scoped stat calculations.
 use serde::{Deserialize, Serialize};
+
+pub mod spell_crit;
 
 pub const CHARACTER_SCHEMA: u16 = 1;
 

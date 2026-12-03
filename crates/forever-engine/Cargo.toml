@@ -5,6 +5,7 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
+forever-data.workspace = true
 serde.workspace = true
 
 [dev-dependencies]
