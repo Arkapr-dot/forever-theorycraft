@@ -2,6 +2,7 @@
 use serde::{Deserialize, Serialize};
 
 pub mod spell_crit;
+pub mod stat_inputs;
 
 pub const CHARACTER_SCHEMA: u16 = 1;
 

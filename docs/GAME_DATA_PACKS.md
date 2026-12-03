@@ -30,6 +30,7 @@ The normalized dataset carries `schema`, `packVersion`, `build`, `observedScope`
 | BuildIndex | Regional sequence and two configuration identifiers. |
 | Race, Class, Level, Playability | Stable race/class IDs, numeric level, and the scoped claim that the combination is playable. |
 | BaseStat | Scope, stat, exact decimal string and unit. No real base-stat record is present in the initial pack. |
+| StatConversion | Stable rule ID, input and output stat IDs, exact race/class/level, rational coefficient, input and output units, formula version, verification status and limitations. The rule inherits the full pack build, including region, locale and hotfix. |
 | Ability, AbilityRank | Class association, name, ability ID and positive rank. External spell or trainer identifiers belong to a source namespace. |
 | Effect, DisplayedRange | Parent rank, effect index, kind, value and unit. Separate display endpoints reference an effect. The bundled range is one tooltip reading with known conditions. |
 | Tree, Tier | Class, member-node inventory, tree-relative tier, threshold and counting rule. The witness checker understands spending in lower tiers of the same tree. |
@@ -39,6 +40,12 @@ The normalized dataset carries `schema`, `packVersion`, `build`, `observedScope`
 Each field has a `known` value with evidence IDs, an `unknown` reason, or `conflicting` alternatives with their individual references. A known zero, false or empty exclusion list is an explicit evidence-backed assertion. A known external report can still receive an **unverified** diagnostic. Sources retain revision, URL or path, ancestry, family, rights basis, permitted use and attribution. Evidence retains its class, locator, applicable build, verification date, method/version, conditions, limitations, tests, related and conflicting evidence. The seven origin categories and their intended uses are described in the provenance contract. [Rust types](../crates/forever-data/src/model.rs) · [Field registry](../crates/forever-data/src/schema.rs) · [Provenance contract](architecture/MECHANICS_PROVENANCE.md)
 
 Use stable project record IDs across pack versions. A source alias has the form `@source/table/key`. Ingestion resolves the alias to a typed internal reference, checks actual membership, rejects collisions and verifies prerequisite and declared dependency graphs. Source schemas, duplicate JSON object keys, duplicate identities, bad joins, malformed claims, changed raw hashes, incompatible evidence and non-distributable sources are rejected at their respective boundaries. Unavailable but optional facts can be encoded explicitly. The inspect report counts records by kind and lists field-specific gaps, unsupported scope and verification status. Talent readiness requires applicable primary evidence of all material rules plus the six replayable witnesses. Multiple ports of the same model cannot satisfy the evidence gate. Synthetic input can exercise the checker and remains ineligible for desktop activation.
+
+### Stat conversion rules
+
+The coefficient has an unsigned 64-bit integer `numerator` and a positive 32-bit integer `denominator`. It expresses output units per input unit. For `intellect-spell-crit/v1`, the stat IDs are `intellect` and `spellCritChance` and the units are `points` and `basisPoints`. Race and class claims match the saved sheet strings exactly. Each known field links to applicable build-scoped evidence through the existing claim format. The resolver accepts `verified` claims backed by official documentation or live verification, `provisional` claims, and `synthetic` claims in synthetic packs. Unresolved evidence conflicts block the calculation.
+
+The existing v0.2.0 packs retain their original bytes and digests. They have no conversion rules, so the resolver returns a missing-rule gap. [Resolver contract](architecture/ENGINE_ARCHITECTURE.md#stat-input-resolution)
 
 ## Reproduce the reviewed observations
 

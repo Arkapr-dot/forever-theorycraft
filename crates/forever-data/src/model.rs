@@ -167,6 +167,7 @@ pub enum Kind {
     Level,
     Playability,
     BaseStat,
+    StatConversion,
     Ability,
     AbilityRank,
     Effect,
@@ -282,6 +283,16 @@ pub struct Manifest {
 pub struct Pack {
     pub manifest: Manifest,
     pub data: Dataset,
+}
+
+/// A canonical pack whose manifest and dataset have been checked together.
+#[derive(Debug, Clone)]
+pub struct ValidatedPack(pub(crate) Pack);
+
+impl ValidatedPack {
+    pub fn pack(&self) -> &Pack {
+        &self.0
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
