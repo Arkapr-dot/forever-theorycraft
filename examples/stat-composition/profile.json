@@ -1,0 +1,204 @@
+{
+  "id": "fixture-profile",
+  "revisionId": "fixture-revision-2",
+  "parentRevision": null,
+  "copiedFromRevision": null,
+  "createdMs": 0,
+  "modifiedMs": 0,
+  "document": {
+    "schemaVersion": 1,
+    "name": "Gigglex Manaflex (synthetic fixture)",
+    "race": "Gnome",
+    "className": "Mage",
+    "level": 1,
+    "context": {
+      "gameBuild": "0.0.0.42",
+      "buffState": "buffed",
+      "activeBuffs": "Synthetic fixture effects"
+    },
+    "observations": [
+      {
+        "label": "Strength",
+        "group": "attributes",
+        "unit": "points",
+        "value": "10",
+        "basis": "observedFinal"
+      },
+      {
+        "label": "Agility",
+        "group": "attributes",
+        "unit": "points",
+        "value": "10",
+        "basis": "observedFinal"
+      },
+      {
+        "label": "Stamina",
+        "group": "attributes",
+        "unit": "points",
+        "value": "12",
+        "basis": "observedFinal"
+      },
+      {
+        "label": "Intellect",
+        "group": "attributes",
+        "unit": "points",
+        "value": "17.00",
+        "basis": "observedFinal"
+      },
+      {
+        "label": "Spirit",
+        "group": "attributes",
+        "unit": "points",
+        "value": "10",
+        "basis": "observedFinal"
+      },
+      {
+        "label": "Maximum health",
+        "group": "resources",
+        "unit": "points",
+        "value": "53",
+        "basis": "observedFinal"
+      },
+      {
+        "label": "Maximum mana",
+        "group": "resources",
+        "unit": "points",
+        "value": "76",
+        "basis": "observedFinal"
+      },
+      {
+        "label": "Health regeneration",
+        "group": "resources",
+        "unit": "healthPerSecond",
+        "value": "0.33",
+        "basis": "observedFinal"
+      },
+      {
+        "label": "Mana regeneration",
+        "group": "resources",
+        "unit": "manaPerSecond",
+        "value": "2.00",
+        "basis": "observedFinal"
+      },
+      {
+        "label": "Mana regeneration while casting",
+        "group": "resources",
+        "unit": "manaPerSecond",
+        "value": "0.875",
+        "basis": "observedFinal"
+      },
+      {
+        "label": "Spell critical strike",
+        "group": "offense",
+        "unit": "%",
+        "value": "1.45",
+        "basis": "observedFinal"
+      },
+      {
+        "label": "Spell hit bonus",
+        "group": "offense",
+        "unit": "%",
+        "value": "0.25",
+        "basis": "observedFinal"
+      },
+      {
+        "label": "Spell power",
+        "group": "offense",
+        "unit": "points",
+        "value": "4",
+        "basis": "observedFinal"
+      },
+      {
+        "label": "Arcane spell power",
+        "group": "offense",
+        "unit": "points",
+        "value": "4",
+        "basis": "observedFinal"
+      },
+      {
+        "label": "Arcane resistance",
+        "group": "defense",
+        "unit": "points",
+        "value": "3",
+        "basis": "observedFinal"
+      },
+      {
+        "label": "Fire spell power",
+        "group": "offense",
+        "unit": "points",
+        "value": "6",
+        "basis": "observedFinal"
+      },
+      {
+        "label": "Fire resistance",
+        "group": "defense",
+        "unit": "points",
+        "value": "0",
+        "basis": "observedFinal"
+      },
+      {
+        "label": "Frost spell power",
+        "group": "offense",
+        "unit": "points",
+        "value": "4",
+        "basis": "observedFinal"
+      },
+      {
+        "label": "Frost resistance",
+        "group": "defense",
+        "unit": "points",
+        "value": "0",
+        "basis": "observedFinal"
+      },
+      {
+        "label": "Holy spell power",
+        "group": "offense",
+        "unit": "points",
+        "value": "4",
+        "basis": "observedFinal"
+      },
+      {
+        "label": "Nature spell power",
+        "group": "offense",
+        "unit": "points",
+        "value": "4",
+        "basis": "observedFinal"
+      },
+      {
+        "label": "Nature resistance",
+        "group": "defense",
+        "unit": "points",
+        "value": "0",
+        "basis": "observedFinal"
+      },
+      {
+        "label": "Shadow spell power",
+        "group": "offense",
+        "unit": "points",
+        "value": "4",
+        "basis": "observedFinal"
+      },
+      {
+        "label": "Shadow resistance",
+        "group": "defense",
+        "unit": "points",
+        "value": "0",
+        "basis": "observedFinal"
+      },
+      {
+        "label": "Armor",
+        "group": "defense",
+        "unit": "points",
+        "value": "30",
+        "basis": "observedFinal"
+      },
+      {
+        "label": "Dodge",
+        "group": "defense",
+        "unit": "%",
+        "value": "1.625",
+        "basis": "observedFinal"
+      }
+    ]
+  }
+}

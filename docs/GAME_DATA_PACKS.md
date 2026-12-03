@@ -31,6 +31,7 @@ The normalized dataset carries `schema`, `packVersion`, `build`, `observedScope`
 | Race, Class, Level, Playability | Stable race/class IDs, numeric level, and the scoped claim that the combination is playable. |
 | BaseStat | Scope, stat, exact decimal string and unit. No real base-stat record is present in the initial pack. |
 | StatConversion | Stable rule ID, input and output stat IDs, exact race/class/level, rational coefficient, input and output units, formula version, verification status and limitations. The rule inherits the full pack build, including region, locale and hotfix. |
+| StatFormula | A stat ID, reference to its pre-modifier BaseStat, ordered typed steps, formula version, verification and limitations. The base supplies the unit and exact Playability scope. Each field retains a pack claim. [Operations and fixture](STAT_COMPOSITION.md) |
 | Ability, AbilityRank | Class association, name, ability ID and positive rank. External spell or trainer identifiers belong to a source namespace. |
 | Effect, DisplayedRange | Parent rank, effect index, kind, value and unit. Separate display endpoints reference an effect. The bundled range is one tooltip reading with known conditions. |
 | Tree, Tier | Class, member-node inventory, tree-relative tier, threshold and counting rule. The witness checker understands spending in lower tiers of the same tree. |

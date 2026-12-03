@@ -6,7 +6,7 @@ Forever Theorycraft is a Windows desktop application for World of Warcraft Forev
 
 **Desktop release** · v0.2.0 ships the offline Character Builder and Game Data Infrastructure. The Windows x64 installer and its SHA-256 checksum are available on the release page. [Download v0.2.0](https://github.com/Arkapr-dot/forever-theorycraft/releases/tag/v0.2.0) · [Release process](docs/RELEASING.md)
 
-**Engine development** · The headless Rust CLI calculates Intellect's contribution to spell critical chance from a character revision and a validated data pack. A synthetic level-1 Gnome Mage fixture demonstrates the interface. Gigglex Manaflex is the first reference character. [CLI example and calculation contract](docs/STAT_CALCULATIONS.md) · [Component decisions](docs/research/V03_COMPONENT_EVALUATION.md) · [Roadmap](ROADMAP.md)
+**Engine development** · The headless Rust CLI reads observed final stats or composes a character sheet from a scoped data pack and explicit modifiers. A synthetic level-1 Gnome Mage example covers attributes, resources, caster and defensive stats, with per-stat evidence and gaps. Gigglex Manaflex is the first reference character. [Example totals and CLI](docs/STAT_COMPOSITION.md) · [Component decisions](docs/research/V03_COMPONENT_EVALUATION.md) · [Roadmap](ROADMAP.md)
 
 Create a character, enter its observed stats, units and buff context, then save it on this device. Reopen it after restarting to continue editing, duplicate it or delete it. Blank values remain unknown. The other four modules are planned. [Windows installer and manual smoke test](docs/DESKTOP_CHARACTER_BUILDER.md)
 

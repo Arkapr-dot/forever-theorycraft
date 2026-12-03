@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added observed and component character-stat calculations with exact modifier ordering, dependency traces and comparisons against the sheet. [Synthetic Gnome Mage results and limitations](docs/STAT_COMPOSITION.md)
+
 - Added the v1 stat calculation contract and `forever-calc` CLI, including an exact, replayable synthetic result and structured evidence gaps. [CLI usage and compatibility](docs/STAT_CALCULATIONS.md)
 
 - Added V03-01 stat input resolution from saved character revisions and validated data packs, with exact coefficients and evidence traces. [Resolver contract](docs/architecture/ENGINE_ARCHITECTURE.md#stat-input-resolution)

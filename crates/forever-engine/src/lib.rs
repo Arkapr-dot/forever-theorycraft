@@ -2,6 +2,7 @@
 use serde::{Deserialize, Serialize};
 
 pub mod calculation;
+pub mod composition;
 pub mod spell_crit;
 pub mod stat_inputs;
 
@@ -49,7 +50,7 @@ pub struct Observation {
     pub basis: ObservationBasis,
 }
 
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub enum StatGroup {
     Attributes,
@@ -60,7 +61,7 @@ pub enum StatGroup {
 }
 
 /// A sheet observation already includes the effects present in its context.
-/// Future calculated layers require a separate representation and schema review.
+/// Component inventories are carried separately by the calculation request.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub enum ObservationBasis {
@@ -79,7 +80,7 @@ fn valid_decimal(value: &str) -> bool {
 }
 
 impl Character {
-    pub fn validate(&self) -> Result<(), String> {
+    fn validate_context(&self) -> Result<(), String> {
         if self.schema_version != CHARACTER_SCHEMA {
             return Err("This character format requires a compatible application version.".into());
         }
@@ -92,6 +93,11 @@ impl Character {
         if self.context.buff_state == BuffState::Unbuffed && self.context.active_buffs.is_some() {
             return Err("Change the buff state or clear the active buffs.".into());
         }
+        Ok(())
+    }
+
+    pub fn validate(&self) -> Result<(), String> {
+        self.validate_context()?;
         let mut labels = std::collections::HashSet::new();
         for row in &self.observations {
             let label = row.label.trim();

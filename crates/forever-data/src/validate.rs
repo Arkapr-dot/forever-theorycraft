@@ -207,7 +207,7 @@ fn resolve(
         format!("missing or wrong-kind {k:?} reference {v}"),
     )
 }
-fn decimal(s: &str) -> bool {
+pub(crate) fn decimal(s: &str) -> bool {
     let s = s.strip_prefix(['+', '-']).unwrap_or(s);
     let mut p = s.split('.');
     let a = p.next().unwrap_or("");
@@ -254,6 +254,7 @@ fn value(
                     .as_u64()
                     .is_some_and(|n| n > 0 && u32::try_from(n).is_ok())
         }
+        Steps => composition::valid_steps(v),
         Verification => matches!(v.as_str(), Some("verified" | "provisional" | "synthetic")),
         Decimal => v.as_str().is_some_and(decimal),
         Hash32 => v.as_str().is_some_and(|s| hex(s, 32)),

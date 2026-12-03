@@ -1,4 +1,5 @@
 //! Build-scoped facts, provenance, canonical packs and field-level semantic comparison.
+pub mod composition;
 mod coverage;
 mod diff;
 mod model;
