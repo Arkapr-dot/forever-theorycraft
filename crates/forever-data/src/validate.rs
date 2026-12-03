@@ -247,6 +247,14 @@ fn value(
         Count | Positive => v
             .as_u64()
             .is_some_and(|n| n <= u32::MAX as u64 && (!matches!(form, Positive) || n > 0)),
+        Ratio => {
+            v.as_object().is_some_and(|object| object.len() == 2)
+                && v["numerator"].as_u64().is_some()
+                && v["denominator"]
+                    .as_u64()
+                    .is_some_and(|n| n > 0 && u32::try_from(n).is_ok())
+        }
+        Verification => matches!(v.as_str(), Some("verified" | "provisional" | "synthetic")),
         Decimal => v.as_str().is_some_and(decimal),
         Hash32 => v.as_str().is_some_and(|s| hex(s, 32)),
         DirectKind => matches!(

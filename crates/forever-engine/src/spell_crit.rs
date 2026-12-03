@@ -114,7 +114,11 @@ pub fn calculate<'a>(
 ) -> Result<Contribution<'a>, Gap<'a>> {
     character.validate().map_err(Gap::InvalidSheet)?;
     let scope = rule.evidence.scope;
-    if compatibility(scope.build, character.context.game_build.as_deref()) != "buildMatches"
+    let observed_build = character.context.game_build.as_deref();
+    let synthetic_match = scope.build.product == "synthetic"
+        && rule.evidence.support == Support::Synthetic
+        && observed_build.map(str::trim) == Some(scope.build.version.as_str());
+    if (!synthetic_match && compatibility(scope.build, observed_build) != "buildMatches")
         || scope.race.trim().is_empty()
         || character.race.as_deref() != Some(scope.race)
         || scope.class.trim().is_empty()

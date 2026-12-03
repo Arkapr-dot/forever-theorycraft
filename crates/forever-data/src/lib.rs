@@ -35,13 +35,24 @@ pub fn ingest(input: &[u8]) -> Result<Pack> {
     generate(decode(input)?)
 }
 pub fn load(input: &[u8]) -> Result<Pack> {
-    let claimed: Pack = decode(input)?;
-    let checked = generate(claimed.data)?;
-    validate::require(
-        checked.manifest == claimed.manifest,
-        "manifest identity, counts or SHA-256 mismatch",
-    )?;
-    Ok(checked)
+    Ok(load_validated(input)?.0)
+}
+
+pub fn load_validated(input: &[u8]) -> Result<ValidatedPack> {
+    decode::<Pack>(input)?.try_into()
+}
+
+impl TryFrom<Pack> for ValidatedPack {
+    type Error = String;
+
+    fn try_from(claimed: Pack) -> Result<Self> {
+        let checked = generate(claimed.data)?;
+        validate::require(
+            checked.manifest == claimed.manifest,
+            "manifest identity, counts or SHA-256 mismatch",
+        )?;
+        Ok(Self(checked))
+    }
 }
 pub fn compatibility(build: &Build, observed: Option<&str>) -> &'static str {
     match observed.map(str::trim).filter(|s| !s.is_empty()) {
