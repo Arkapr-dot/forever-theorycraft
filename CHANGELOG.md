@@ -2,7 +2,11 @@
 
 ## Unreleased
 
-- Prepared the first formal desktop release, v0.2.0. Added cached post-merge Rust checks, manual Windows qualification and owner-approved staging of the tested installer with its checksum and source revision. [Release process](docs/RELEASING.md)
+- Added the V03-00 engine prototype for Intellect's contribution to spell critical chance. It traces inputs, units and evidence and can be exercised with a synthetic level-1 Gnome Mage fixture. [Component evaluation](docs/research/V03_COMPONENT_EVALUATION.md)
+
+## v0.2.0 · First desktop release
+
+- Published the qualified Windows x64 Character Builder and Game Data Infrastructure installer with its SHA-256 checksum. Qualification covers a source revision, Rust checks and an installed Windows smoke test. [Release assets and source commit](https://github.com/Arkapr-dot/forever-theorycraft/releases/tag/v0.2.0) · [Release process](docs/RELEASING.md)
 
 ### RCR-002 · Roadmap and acceptance
 

@@ -892,6 +892,7 @@ dependencies = [
 name = "forever-engine"
 version = "0.2.0"
 dependencies = [
+ "forever-data",
  "serde",
  "serde_json",
 ]
