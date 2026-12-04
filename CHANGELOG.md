@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Integrated the character stat engine into the desktop Character Builder, including revision-bound component inputs, observed comparisons, exact traces and an isolated synthetic demonstration. [Desktop walkthrough](docs/DESKTOP_CHARACTER_BUILDER.md#calculated-statistics-in-the-development-build)
+
 - Added observed and component character-stat calculations with exact modifier ordering, dependency traces and comparisons against the sheet. [Synthetic Gnome Mage results and limitations](docs/STAT_COMPOSITION.md)
 
 - Added the v1 stat calculation contract and `forever-calc` CLI, including an exact, replayable synthetic result and structured evidence gaps. [CLI usage and compatibility](docs/STAT_CALCULATIONS.md)

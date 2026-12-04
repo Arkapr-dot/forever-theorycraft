@@ -45,6 +45,18 @@ function Wait-Control([ControlType]$type, [string]$namePattern) {
     throw "Missing $($type.ProgrammaticName) matching $namePattern. Visible to UI Automation: $($names -join ' | ')"
 }
 
+# WebView2 can expose a table cell as a data item or a text node.
+function Wait-Name([string]$name) {
+    $until = [DateTime]::UtcNow.AddSeconds(20)
+    $filter = [PropertyCondition]::new([AutomationElement]::NameProperty, $name)
+    do {
+        $window = [AutomationElement]::FromHandle($script:app.MainWindowHandle)
+        if ($window.FindFirst([TreeScope]::Descendants, $filter)) { return }
+        Start-Sleep -Milliseconds 150
+    } while ([DateTime]::UtcNow -lt $until)
+    throw "Missing accessible content '$name'."
+}
+
 function Press-Button([string]$pattern) {
     $button = Wait-Control ([ControlType]::Button) $pattern
     Write-Host "Activating UI control $pattern"
@@ -121,6 +133,18 @@ try {
     Start-Builder
     $version = (Get-Content src-tauri/tauri.conf.json -Raw | ConvertFrom-Json).version
     $null = Wait-Control ([ControlType]::Text) ('^Version ' + [regex]::Escape($version) + '$')
+    Press-Button '^Synthetic demo$'
+    $null = Wait-Control ([ControlType]::Text) '^Discrepancy$'
+    Press-Button '^Inspect Intellect$'
+    $null = Wait-Control ([ControlType]::Text) '^Intellect trace$'
+    Press-Button '^Resources$'
+    Press-Button '^Inspect Maximum mana$'
+    $null = Wait-Control ([ControlType]::Text) '^Maximum mana trace$'
+    Press-Button '^Observed final$'
+    Wait-Name '17.00'
+    Press-Button '^Offensive Stats$'
+    Wait-Name '85/2'
+    Press-Button '^Character library$'
     Press-Button '^Game data$'
     Press-Button '^Preview included pack$'
     $null = Wait-Control ([ControlType]::Text) '^Talent validation unavailable$'
@@ -133,6 +157,7 @@ try {
     Set-Field '^Class$' 'Hybrid'
     Set-Field '^Level$' '44'
     Set-Field '^Critical strike value$' '0.00'
+    Set-Field '^Intellect value$' '17.00'
     Set-Field '^Game build$' 'observed-test-build'
     Set-Field '^Active buffs$' 'Test observation'
     Press-Button '^Save character$'
@@ -148,6 +173,13 @@ try {
     Check-Field '^Maximum mana value$' ''
     Check-Field '^Game build$' 'observed-test-build'
     Check-Field '^Active buffs$' 'Test observation'
+    Press-Button '^Calculated stats$'
+    Wait-Name '17.00'
+    Press-Button '^Calculated components$'
+    Press-Button '^Inspect Intellect$'
+    $null = Wait-Control ([ControlType]::Text) '^Intellect evidence gap$'
+    Press-Button '^Manual sheet$'
+    Check-Field '^Intellect value$' '17.00'
     Set-Field '^Character name' 'Edited acceptance sheet'
 
     $cancel = Wait-Control ([ControlType]::Button) '^Cancel$'

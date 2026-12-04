@@ -10,7 +10,7 @@ export type Build = {
   locale: string;
   hotfix: string | null;
 };
-interface Manifest {
+export interface Manifest {
   digest: string;
   build: Build;
   packVersion: string;
@@ -44,7 +44,7 @@ type Claim =
       reason: string;
       alternatives: { value: unknown; evidence: string[] }[];
     };
-interface Inspection {
+export interface Inspection {
   manifest: Manifest;
   sources: Source[];
   evidence: Evidence[];
@@ -215,9 +215,9 @@ export function PackCompatibility({
 }
 
 export function GameData({
-  onActiveBuild,
+  onActivePack,
 }: {
-  onActiveBuild: (build: Build | null) => void;
+  onActivePack: (pack: Inspection | null) => void;
 }) {
   const [open, setOpen] = useState(false);
   const [library, setLibrary] = useState<Library | null>(null);
@@ -230,13 +230,31 @@ export function GameData({
   const [busy, setBusy] = useState(false);
   const working = useRef(false);
   const active = library?.active;
-  const refresh = async () => setLibrary(await invoke<Library>("pack_library"));
+  async function refresh() {
+    const next = await invoke<Library>("pack_library");
+    setLibrary(next);
+    onActivePack(next.active);
+  }
   useEffect(() => {
-    void refresh().catch((e) => setError(failure(e).message));
+    let current = true;
+    void invoke<Library>("pack_library")
+      .then((next) => {
+        if (current) {
+          setLibrary(next);
+          onActivePack(next.active);
+        }
+      })
+      .catch((e) => {
+        if (current) {
+          setError(failure(e).message);
+          onActivePack(null);
+        }
+      });
+    return () => {
+      current = false;
+    };
   }, []);
-  useEffect(() => {
-    onActiveBuild(active?.manifest.build ?? null);
-  }, [active, onActiveBuild]);
+
   async function work(job: () => Promise<void>) {
     if (working.current) return;
     working.current = true;
@@ -251,6 +269,7 @@ export function GameData({
         await refresh();
       } catch {
         setLibrary(null);
+        onActivePack(null);
       }
     } finally {
       working.current = false;
@@ -343,6 +362,7 @@ export function GameData({
                 tone="gold"
                 onClick={() =>
                   void work(async () => {
+                    onActivePack(null);
                     await invoke("activate_pack", {
                       content: preview.content,
                       digest: preview.report.manifest.digest,
@@ -371,6 +391,7 @@ export function GameData({
                       disabled={busy}
                       onClick={() =>
                         void work(async () => {
+                          onActivePack(null);
                           await invoke("select_pack", {
                             digest: m.digest,
                             expected: active?.manifest.digest ?? null,

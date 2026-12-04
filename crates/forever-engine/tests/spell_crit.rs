@@ -26,7 +26,11 @@ fn character() -> Character {
         race: Some("Gnome".into()),
         class_name: Some("Mage".into()),
         level: Some(1),
+        components: Default::default(),
         context: ObservationContext {
+            region: None,
+            locale: None,
+            hotfix: None,
             game_build: Some("fixture-v03-00".into()),
             observed_on: None,
             buff_state: BuffState::Unknown,

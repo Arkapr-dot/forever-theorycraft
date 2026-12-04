@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type MouseEvent } from "react";
-import { isTauri } from "@tauri-apps/api/core";
+import { invoke, isTauri } from "@tauri-apps/api/core";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import {
   blankDraft,
@@ -12,7 +12,9 @@ import {
   type Profile,
   type Summary,
 } from "./characters";
-import { GameData, PackCompatibility, type Build } from "./GameData";
+import { GameData, PackCompatibility, type Inspection } from "./GameData";
+import { Statistics, type StatSource } from "./Statistics";
+import type { Stat } from "./statistics";
 import { Editor } from "./Editor";
 import { Button, Confirm, Icon, type IconName, type Prompt } from "./ui";
 
@@ -75,7 +77,10 @@ function EmptyLibrary({ create }: { create: () => void }) {
 export default function App() {
   const [rows, setRows] = useState<Summary[] | null>(null);
   const [edit, setEdit] = useState<Edit | null>(null);
-  const [packBuild, setPackBuild] = useState<Build | null>(null);
+  const [pack, setPack] = useState<Inspection | null>(null);
+  const [statView, setStatView] = useState<"saved" | "demo" | null>(null);
+  const [catalog, setCatalog] = useState<Stat[]>([]);
+  const [packRefresh, setPackRefresh] = useState(0);
   const [notice, setNotice] = useState("");
   const [error, setError] = useState<ReturnType<typeof failure> | null>(null);
   const [prompt, setPrompt] = useState<Prompt | null>(null);
@@ -86,6 +91,22 @@ export default function App() {
   const closeState = useRef({ dirty, busy });
   closeState.current = { dirty, busy };
   const top = () => document.querySelector("main")?.scrollTo(0, 0);
+
+  const needsCatalog = !!edit || !!statView;
+  useEffect(() => {
+    if (!needsCatalog || catalog.length) return;
+    let current = true;
+    void invoke<Stat[]>("stat_catalog")
+      .then((items) => {
+        if (current) setCatalog(items);
+      })
+      .catch((e) => {
+        if (current) setError(failure(e));
+      });
+    return () => {
+      current = false;
+    };
+  }, [needsCatalog, statView, catalog.length]);
 
   async function work(action: () => Promise<void>) {
     if (working.current) return;
@@ -176,6 +197,7 @@ export default function App() {
     });
   }
   function begin(profile: Profile | null = null) {
+    setStatView(null);
     const draft = profile ? toDraft(profile.document) : blankDraft();
     setEdit({
       id: profile?.id ?? crypto.randomUUID(),
@@ -189,6 +211,7 @@ export default function App() {
   }
   function home(event: MouseEvent<HTMLButtonElement>) {
     guard(() => {
+      setStatView(null);
       setEdit(null);
       top();
       void work(refresh);
@@ -254,6 +277,23 @@ export default function App() {
       },
     });
   }
+  function reloadStatInputs() {
+    if (!edit?.profile) return;
+    const id = edit.profile.id;
+    void work(async () => {
+      setPack(null);
+      setPackRefresh((n) => n + 1);
+      const profile = await library.open(id);
+      begin(profile);
+      setStatView("saved");
+    });
+  }
+  const statSource: StatSource | null =
+    statView === "demo"
+      ? { kind: "demo" }
+      : statView === "saved" && edit?.profile
+        ? { kind: "saved", profile: edit.profile, pack }
+        : null;
   const editingTitle = edit?.profile
     ? edit.profile.document.name
     : "New character";
@@ -311,24 +351,68 @@ export default function App() {
           </span>
         </div>
         <div className="content">
-          {edit && (
+          {(edit || statView) && (
             <button className="text-button back" disabled={busy} onClick={home}>
               <Icon name="back" size={15} />
               Character library
             </button>
           )}
-          <header className={edit ? "page-title editor-title" : "page-title"}>
+          <header
+            className={
+              edit || statView ? "page-title editor-title" : "page-title"
+            }
+          >
             <div>
-              <h1>{edit ? editingTitle : "Character Builder"}</h1>
+              <h1>
+                {statView === "demo"
+                  ? "Gigglex Manaflex"
+                  : edit
+                    ? editingTitle
+                    : "Character Builder"}
+              </h1>
               <p>
-                {edit
-                  ? "Manual character sheet"
-                  : "Manage your characters and their observed stats."}
+                {statView === "demo"
+                  ? "Calculated statistics · Level 1 Gnome Mage"
+                  : statView === "saved"
+                    ? "Calculated statistics · Saved character revision"
+                    : edit
+                      ? "Manual character sheet"
+                      : "Manage your characters and their observed stats."}
               </p>
             </div>
             <div className="actions">
-              {edit ? (
+              {statView === "demo" ? (
+                <span className="demo-label">Synthetic demonstration</span>
+              ) : statView === "saved" ? (
+                <Button
+                  icon="pen"
+                  disabled={busy}
+                  onClick={() => {
+                    setStatView(null);
+                    top();
+                  }}
+                >
+                  Manual sheet
+                </Button>
+              ) : edit ? (
                 <>
+                  {edit.profile && (
+                    <Button
+                      icon="theory"
+                      disabled={busy || dirty}
+                      title={
+                        dirty
+                          ? "Save your changes to calculate this revision."
+                          : undefined
+                      }
+                      onClick={() => {
+                        setStatView("saved");
+                        top();
+                      }}
+                    >
+                      Calculated stats
+                    </Button>
+                  )}
                   <Button disabled={busy} onClick={home}>
                     Cancel
                   </Button>
@@ -342,14 +426,28 @@ export default function App() {
                   </Button>
                 </>
               ) : (
-                <Button
-                  tone="gold"
-                  icon="plus"
-                  disabled={busy || rows === null}
-                  onClick={() => begin()}
-                >
-                  New character
-                </Button>
+                <>
+                  <Button
+                    icon="theory"
+                    disabled={busy}
+                    onClick={() => {
+                      setStatView("demo");
+                      setNotice("");
+                      setError(null);
+                      top();
+                    }}
+                  >
+                    Synthetic demo
+                  </Button>
+                  <Button
+                    tone="gold"
+                    icon="plus"
+                    disabled={busy || rows === null}
+                    onClick={() => begin()}
+                  >
+                    New character
+                  </Button>
+                </>
               )}
             </div>
           </header>
@@ -385,15 +483,32 @@ export default function App() {
               {notice}
             </p>
           )}
-          {edit && (
+          {edit && !statView && (
             <PackCompatibility
-              build={packBuild}
+              build={pack?.manifest.build ?? null}
               characterBuild={edit.draft.context.gameBuild ?? ""}
             />
           )}
-          {edit ? (
+          {statSource ? (
+            <Statistics
+              key={
+                statSource.kind === "demo"
+                  ? "demo"
+                  : [
+                      statSource.profile.id,
+                      statSource.profile.revisionId,
+                      statSource.pack?.manifest.digest,
+                      packRefresh,
+                    ].join("/")
+              }
+              source={statSource}
+              catalog={catalog}
+              reload={reloadStatInputs}
+            />
+          ) : edit ? (
             <div className="editor-layout">
               <Editor
+                catalog={catalog}
                 draft={edit.draft}
                 busy={busy}
                 change={(draft) => setEdit({ ...edit, draft })}
@@ -403,6 +518,7 @@ export default function App() {
                 <a href="#identity">Identity</a>
                 <a href="#sheet">Sheet observations</a>
                 <a href="#context">Observation context</a>
+                <a href="#components">Component inventories</a>
                 <hr />
                 <span className="local">
                   <i />
@@ -506,8 +622,10 @@ export default function App() {
               )}
             </section>
           )}
-          <GameData onActiveBuild={setPackBuild} />
-          {!edit && (
+          {statView !== "demo" && (
+            <GameData key={packRefresh} onActivePack={setPack} />
+          )}
+          {!edit && !statView && (
             <div className="local-foot">
               <Icon name="drive" size={16} /> Stored on this device
             </div>

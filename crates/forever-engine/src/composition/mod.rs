@@ -3,16 +3,14 @@ mod catalog;
 mod number;
 mod rules;
 
-use self::{
-    catalog::{STATS, Stat},
-    number::Number,
-};
+use self::number::Number;
 use crate::{
     Character,
     calculation::{Formula, INTELLECT_SPELL_CRIT, Quantity, Request},
     spell_crit::{self, Support},
     stat_inputs,
 };
+pub use catalog::{STATS, Stat};
 use forever_data::{
     Record, ValidatedPack,
     composition::{Layer, Stacking, Step},
@@ -20,7 +18,7 @@ use forever_data::{
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
 
-#[derive(Clone, Debug, Deserialize, Serialize)]
+#[derive(Clone, Debug, PartialEq, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct Inventory {
     /// Attests completeness, including the case of explicitly empty entries.
@@ -35,7 +33,7 @@ pub enum Kind {
     Percent,
 }
 
-#[derive(Clone, Debug, Serialize, Deserialize)]
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Modifier {
     pub id: String,
