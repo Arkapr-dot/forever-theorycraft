@@ -15,7 +15,7 @@ import {
   type Report,
   type Stat,
   type StatResult,
-} from "./statistics";
+} from "./statResults";
 
 const sections = {
   attributes: "Primary Attributes",

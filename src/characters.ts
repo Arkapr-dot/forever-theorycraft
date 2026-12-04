@@ -1,4 +1,4 @@
-import type { Components } from "./statistics";
+import type { Components } from "./statResults";
 import { invoke } from "@tauri-apps/api/core";
 
 export const groups = [

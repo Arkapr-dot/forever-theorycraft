@@ -7,7 +7,7 @@ import {
   type ObservationContext,
 } from "./characters";
 import { ComponentInputs } from "./ComponentInputs";
-import type { Stat } from "./statistics";
+import type { Stat } from "./statResults";
 import { Button, Icon } from "./ui";
 
 interface Props {

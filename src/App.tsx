@@ -14,7 +14,7 @@ import {
 } from "./characters";
 import { GameData, PackCompatibility, type Inspection } from "./GameData";
 import { Statistics, type StatSource } from "./Statistics";
-import type { Stat } from "./statistics";
+import type { Stat } from "./statResults";
 import { Editor } from "./Editor";
 import { Button, Confirm, Icon, type IconName, type Prompt } from "./ui";
 

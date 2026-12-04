@@ -7,7 +7,7 @@ import {
   type Inventory,
   type Modifier,
   type Stat,
-} from "./statistics";
+} from "./statResults";
 
 export function ComponentInputs({
   catalog,
