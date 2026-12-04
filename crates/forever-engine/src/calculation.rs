@@ -21,6 +21,9 @@ pub struct Request {
     pub observed_build: Option<Build>,
     pub statistic: Option<String>,
     pub basis: Option<String>,
+    /// Complete, revision-specific modifier inventories by statistic.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub components: BTreeMap<String, crate::composition::Inventory>,
 }
 
 #[derive(Debug, Serialize)]
@@ -36,6 +39,10 @@ pub struct Response<'a> {
 #[serde(tag = "status", rename_all = "camelCase")]
 pub enum Outcome<'a> {
     Calculated(Metric<'a>),
+    Statistics {
+        statistics: crate::composition::Statistics<'a>,
+        limitations: Vec<Limitation<'a>>,
+    },
     Unavailable {
         gaps: Vec<Gap<'a>>,
         limitations: Vec<Limitation<'a>>,
@@ -79,7 +86,7 @@ impl<'a> Response<'a> {
 }
 
 /// Decimal integer strings preserve the engine's full u64 range in JSON clients.
-#[derive(Debug, Serialize)]
+#[derive(Clone, Debug, Serialize)]
 pub struct Quantity {
     pub numerator: String,
     pub denominator: String,
@@ -96,10 +103,17 @@ impl Quantity {
     }
 }
 
-#[derive(Debug, Serialize)]
+#[derive(Clone, Debug, Serialize)]
 pub struct Formula<'a> {
     pub id: &'a str,
     pub version: &'a str,
+}
+
+impl<'a> Formula<'a> {
+    pub(crate) fn versioned(name: &'a str) -> Self {
+        let (id, version) = name.rsplit_once('/').expect("qualified versioned formula");
+        Self { id, version }
+    }
 }
 
 #[derive(Debug, Serialize)]
@@ -165,10 +179,6 @@ fn spell_crit_metric<'a>(
     pack: &'a ValidatedPack,
 ) -> Metric<'a> {
     let result = resolved.calculation;
-    let (id, version) = result
-        .formula_version
-        .rsplit_once('/')
-        .expect("versioned engine formula");
     let rate = result
         .rule
         .basis_points_per_intellect
@@ -232,7 +242,7 @@ fn spell_crit_metric<'a>(
             result.spell_crit_basis_points.denominator.get(),
             "basisPoints",
         ),
-        formula: Formula { id, version },
+        formula: Formula::versioned(result.formula_version),
         inputs: vec![
             Input {
                 name: "intellect",
@@ -286,32 +296,40 @@ pub fn calculate<'a>(
     if request.pack_digest != *digest {
         return unavailable(Gap::PackDigestMismatch { loaded: digest });
     }
-    let outcome = match request
+    let Some(id) = request
         .statistic
         .as_deref()
         .filter(|s| !s.trim().is_empty())
-    {
-        None => return unavailable(Gap::MissingStatistic),
-        Some(INTELLECT_SPELL_CRIT) => {
-            match request.basis.as_deref().filter(|s| !s.trim().is_empty()) {
-                None => return unavailable(Gap::MissingBasis),
-                Some("observedFinal") => (),
-                Some(_) => return unavailable(Gap::UnsupportedBasis),
-            }
-            let revision = CharacterRevision {
-                id: loaded_revision_id,
-                document: character,
-                observed_build: request.observed_build.as_ref(),
-            };
-            match stat_inputs::resolve_spell_crit(revision, pack) {
-                Ok(resolved) => Outcome::Calculated(spell_crit_metric(resolved, character, pack)),
-                Err(gap) => Outcome::Unavailable {
-                    gaps: vec![Gap::Resolution(gap)],
-                    limitations: pack_limitations(pack),
-                },
-            }
+    else {
+        return unavailable(Gap::MissingStatistic);
+    };
+    if !crate::composition::handles(id) {
+        return unavailable(Gap::UnsupportedStatistic);
+    }
+    let observed = match request.basis.as_deref().filter(|s| !s.trim().is_empty()) {
+        Some("observedFinal") => true,
+        Some("calculatedComponents") => false,
+        None => return unavailable(Gap::MissingBasis),
+        Some(_) => return unavailable(Gap::UnsupportedBasis),
+    };
+    let outcome = if id == INTELLECT_SPELL_CRIT && observed {
+        let revision = CharacterRevision {
+            id: loaded_revision_id,
+            document: character,
+            observed_build: request.observed_build.as_ref(),
+        };
+        match stat_inputs::resolve_spell_crit(revision, pack) {
+            Ok(resolved) => Outcome::Calculated(spell_crit_metric(resolved, character, pack)),
+            Err(gap) => Outcome::Unavailable {
+                gaps: vec![Gap::Resolution(gap)],
+                limitations: pack_limitations(pack),
+            },
         }
-        Some(_) => return unavailable(Gap::UnsupportedStatistic),
+    } else {
+        Outcome::Statistics {
+            statistics: crate::composition::evaluate(id, observed, request, character, pack),
+            limitations: pack_limitations(pack),
+        }
     };
     Response {
         schema_version: SCHEMA_VERSION,

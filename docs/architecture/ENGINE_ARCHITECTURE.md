@@ -34,7 +34,7 @@ The v0.5.0 combat rules resolve individual offensive events. The v0.6.0 Basic DP
 
 Derive an iteration stream from the master seed and iteration index, independently of worker count. Use deterministic reduction order. Record floating-point mode, seeds, formula versions and elapsed-time exclusions in replay metadata. Permit bounded parallel jobs, cancellation at iteration boundaries and progress events without publishing a partial result as complete. Preserve the original revision when a character changes while a job is running.
 
-The headless `forever-calc` CLI uses the engine's versioned calculation request and response. Its first statistic exposes the V03-01 resolver and V03-00 formula. Desktop integrations can use the same Rust entry point. A later replay command can compare recorded outputs under the documented tolerances. [Calculation contract and example](../STAT_CALCULATIONS.md) · [Validation specification](MECHANICS_PROVENANCE.md)
+The headless `forever-calc` CLI uses the engine's versioned calculation request and response. Its first statistic exposes the V03-01 resolver and V03-00 formula. The same entry point now resolves scoped base records and ordered, field-evidenced composition steps. A missing dependency affects only its consumers. The CLI can compare each result with the original sheet revision. [Composition contract](../STAT_COMPOSITION.md) A later replay command can compare recorded outputs under the documented tolerances. [Calculation contract and example](../STAT_CALCULATIONS.md) · [Validation specification](MECHANICS_PROVENANCE.md)
 
 ### Stat input resolution
 

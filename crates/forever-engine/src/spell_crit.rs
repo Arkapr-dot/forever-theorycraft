@@ -76,7 +76,7 @@ pub struct Contribution<'a> {
     pub support: Support,
 }
 
-#[derive(Debug, PartialEq, Eq, serde::Serialize)]
+#[derive(Clone, Debug, PartialEq, Eq, serde::Serialize)]
 #[serde(tag = "code", content = "detail", rename_all = "camelCase")]
 pub enum Gap<'a> {
     InvalidSheet(String),
@@ -97,7 +97,7 @@ pub(crate) fn observed_intellect(character: &Character) -> Option<&crate::Observ
     })
 }
 
-fn sheet_intellect(character: &Character) -> Result<i32, Gap<'static>> {
+pub(crate) fn sheet_intellect(character: &Character) -> Result<i32, Gap<'static>> {
     let row = observed_intellect(character).ok_or(Gap::Missing("observed Intellect"))?;
     let value = row
         .value
@@ -108,6 +108,15 @@ fn sheet_intellect(character: &Character) -> Result<i32, Gap<'static>> {
         return Err(Gap::UnsupportedSheetUnitOrPrecision);
     }
     whole.parse().map_err(|_| Gap::IntellectOutOfRange)
+}
+
+pub(crate) fn scale_intellect(intellect: u32, rate: Ratio) -> Result<Ratio, Gap<'static>> {
+    Ok(Ratio {
+        numerator: u64::from(intellect)
+            .checked_mul(rate.numerator)
+            .ok_or(Gap::ContributionOutOfRange)?,
+        denominator: rate.denominator,
+    })
 }
 
 /// Calculates only the linear Intellect term. A source resolver must qualify
@@ -199,18 +208,13 @@ pub fn calculate<'a>(
         support = support.max(evidence.support);
     }
     let intellect_points = u32::try_from(total).map_err(|_| Gap::IntellectOutOfRange)?;
-    let numerator = u64::from(intellect_points)
-        .checked_mul(rate.numerator)
-        .ok_or(Gap::ContributionOutOfRange)?;
+    let spell_crit_basis_points = scale_intellect(intellect_points, rate)?;
     Ok(Contribution {
         formula_version: FORMULA,
         intellect_terms: terms,
         intellect_points,
         rule,
-        spell_crit_basis_points: Ratio {
-            numerator,
-            denominator: rate.denominator,
-        },
+        spell_crit_basis_points,
         support,
     })
 }

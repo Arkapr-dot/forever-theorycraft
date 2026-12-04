@@ -2,6 +2,7 @@ use forever_data::{MAX_BYTES, bytes, decode, load_validated};
 use forever_engine::{
     Character,
     calculation::{Gap, Outcome, Request, Response, calculate},
+    composition::StatResult,
 };
 use serde::Deserialize;
 use std::{
@@ -73,10 +74,14 @@ fn main() -> ExitCode {
         Err(e) => return invalid(Some(&request), "pack", e),
     };
     let response = calculate(&request, &profile.revision_id, &profile.document, &pack);
-    let code = if matches!(response.outcome, Outcome::Calculated(_)) {
-        0
-    } else {
-        2
+    let code = match &response.outcome {
+        Outcome::Calculated(_) => 0,
+        Outcome::Statistics { statistics, .. } => match request.statistic.as_deref() {
+            Some("characterStats") => 0,
+            Some(id) if matches!(statistics.get(id), Some(StatResult::Available(_))) => 0,
+            _ => 2,
+        },
+        Outcome::Unavailable { .. } => 2,
     };
     emit(&response, code)
 }

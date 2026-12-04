@@ -3,7 +3,7 @@ use crate::{
     Character,
     spell_crit::{self, Contribution, Evidence, Intellect, Ratio, Rule, Scope, Support},
 };
-use forever_data::{Build, Claim, Kind, Origin, Record, ValidatedPack};
+use forever_data::{Build, Claim, Dataset, Kind, Origin, Record, ValidatedPack};
 
 /// Borrow a saved snapshot and its identity. The caller supplies any separately
 /// captured build context for this same revision. Legacy sheets only store a
@@ -23,7 +23,7 @@ pub struct ResolvedSpellCrit<'a> {
     pub calculation: Contribution<'a>,
 }
 
-#[derive(Debug, PartialEq, Eq, serde::Serialize)]
+#[derive(Clone, Debug, PartialEq, Eq, serde::Serialize)]
 #[serde(tag = "code", content = "detail", rename_all = "camelCase")]
 pub enum Gap<'a> {
     MissingRevisionIdentity,
@@ -75,28 +75,15 @@ fn select_rule<'a>(
     }
 }
 
-pub fn resolve_spell_crit<'a>(
-    revision: CharacterRevision<'a, '_>,
-    pack: &'a ValidatedPack,
-) -> Result<ResolvedSpellCrit<'a>, Gap<'a>> {
-    if revision.id.trim().is_empty() {
-        return Err(Gap::MissingRevisionIdentity);
-    }
-    let character = revision.document;
-    let (Some(race), Some(class), Some(level)) = (
-        character.race.as_deref(),
-        character.class_name.as_deref(),
-        character.level,
-    ) else {
-        return Err(Gap::MissingCharacterScope);
-    };
-    let pack = pack.pack();
-    let rule = select_rule(&pack.data.records, race, class, level)?;
-    let build = &pack.manifest.build;
+pub(crate) fn check_build(
+    character: &Character,
+    observed: Option<&Build>,
+    build: &Build,
+) -> Result<(), Gap<'static>> {
     if character.context.game_build.as_deref().map(str::trim) != Some(build.version.as_str()) {
         return Err(Gap::IncompatibleBuild);
     }
-    let observed_build = revision.observed_build.ok_or(Gap::MissingBuildContext)?;
+    let observed_build = observed.ok_or(Gap::MissingBuildContext)?;
     // Field notes can spell out an unknown identity. Matching two such
     // annotations cannot establish a hotfix match.
     let has_hotfix_id = |build: &Build| {
@@ -113,7 +100,10 @@ pub fn resolve_spell_crit<'a>(
         return Err(Gap::IncompatibleBuild);
     }
 
-    // Reject incomplete rules even if the missing field is metadata.
+    Ok(())
+}
+
+pub(crate) fn known_fields(rule: &Record) -> Result<(), Gap<'_>> {
     for (field, claim) in &rule.fields {
         match claim {
             Claim::Unknown { .. } => {
@@ -131,23 +121,29 @@ pub fn resolve_spell_crit<'a>(
             Claim::Known { .. } => (),
         }
     }
-    let value = |field: &str| rule.fields[field].value().expect("known rule fields");
-    if value("inputUnit") != "points" || value("outputUnit") != "basisPoints" {
-        return Err(Gap::UnsupportedUnits);
+    Ok(())
+}
+
+pub(crate) fn rule_support<'a>(build: &Build, rule: &'a Record) -> Result<Support, Gap<'a>> {
+    match (
+        build.product.as_str(),
+        rule.fields["verification"].value().and_then(|v| v.as_str()),
+    ) {
+        ("synthetic", Some("synthetic")) => Ok(Support::Synthetic),
+        ("wowf", Some("provisional")) => Ok(Support::Provisional),
+        ("wowf", Some("verified")) => Ok(Support::VerifiedInputs),
+        _ => Err(Gap::InvalidEvidence(&rule.id)),
     }
-    if value("formulaVersion") != spell_crit::FORMULA {
-        return Err(Gap::UnsupportedFormula);
-    }
-    let support = match (build.product.as_str(), value("verification").as_str()) {
-        ("synthetic", Some("synthetic")) => Support::Synthetic,
-        ("wowf", Some("provisional")) => Support::Provisional,
-        ("wowf", Some("verified")) => Support::VerifiedInputs,
-        _ => return Err(Gap::InvalidEvidence(&rule.id)),
-    };
+}
+
+pub(crate) fn check_evidence<'a>(
+    data: &'a Dataset,
+    rule: &'a Record,
+    support: Support,
+) -> Result<(), Gap<'a>> {
     for claim in rule.fields.values() {
         for id in claim.evidence() {
-            let evidence = &pack.data.evidence[pack
-                .data
+            let evidence = &data.evidence[data
                 .evidence
                 .binary_search_by_key(&id, |e| e.id.as_str())
                 .expect("validated evidence reference")];
@@ -162,6 +158,35 @@ pub fn resolve_spell_crit<'a>(
             }
         }
     }
+    Ok(())
+}
+
+pub(crate) fn spell_crit_rule<'a>(
+    character: &'a Character,
+    observed: Option<&Build>,
+    pack: &'a ValidatedPack,
+) -> Result<(&'a Record, Rule<'a>), Gap<'a>> {
+    let (Some(race), Some(class), Some(level)) = (
+        character.race.as_deref(),
+        character.class_name.as_deref(),
+        character.level,
+    ) else {
+        return Err(Gap::MissingCharacterScope);
+    };
+    let pack = pack.pack();
+    let rule = select_rule(&pack.data.records, race, class, level)?;
+    let build = &pack.manifest.build;
+    check_build(character, observed, build)?;
+    known_fields(rule)?;
+    let value = |field: &str| rule.fields[field].value().expect("known rule fields");
+    if value("inputUnit") != "points" || value("outputUnit") != "basisPoints" {
+        return Err(Gap::UnsupportedUnits);
+    }
+    if value("formulaVersion") != spell_crit::FORMULA {
+        return Err(Gap::UnsupportedFormula);
+    }
+    let support = rule_support(build, rule)?;
+    check_evidence(&pack.data, rule, support)?;
     let coefficient = value("coefficient");
     let scope = Scope {
         build,
@@ -169,17 +194,8 @@ pub fn resolve_spell_crit<'a>(
         class,
         level,
     };
-    let calculation = spell_crit::calculate(
-        character,
-        Intellect::ObservedFinal(Evidence {
-            claim: revision.id,
-            scope,
-            support: if build.product == "synthetic" {
-                Support::Synthetic
-            } else {
-                Support::Provisional
-            },
-        }),
+    Ok((
+        rule,
         Rule {
             basis_points_per_intellect: Some(Ratio {
                 numerator: coefficient["numerator"]
@@ -197,11 +213,34 @@ pub fn resolve_spell_crit<'a>(
                 support,
             },
         },
+    ))
+}
+
+pub fn resolve_spell_crit<'a>(
+    revision: CharacterRevision<'a, '_>,
+    pack: &'a ValidatedPack,
+) -> Result<ResolvedSpellCrit<'a>, Gap<'a>> {
+    if revision.id.trim().is_empty() {
+        return Err(Gap::MissingRevisionIdentity);
+    }
+    let (rule, qualified) = spell_crit_rule(revision.document, revision.observed_build, pack)?;
+    let calculation = spell_crit::calculate(
+        revision.document,
+        Intellect::ObservedFinal(Evidence {
+            claim: revision.id,
+            scope: qualified.evidence.scope,
+            support: if qualified.evidence.scope.build.product == "synthetic" {
+                Support::Synthetic
+            } else {
+                Support::Provisional
+            },
+        }),
+        qualified,
     )
     .map_err(Gap::Calculation)?;
     Ok(ResolvedSpellCrit {
         revision_id: revision.id,
-        pack_digest: &pack.manifest.digest,
+        pack_digest: &pack.pack().manifest.digest,
         rule,
         calculation,
     })

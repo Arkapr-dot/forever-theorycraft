@@ -168,6 +168,7 @@ pub enum Kind {
     Playability,
     BaseStat,
     StatConversion,
+    StatFormula,
     Ability,
     AbilityRank,
     Effect,
