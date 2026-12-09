@@ -40,7 +40,11 @@ function Trace({
 }) {
   if (row.status === "unavailable")
     return (
-      <div className="stat-trace">
+      <div
+        className="stat-trace"
+        role="region"
+        aria-label={stat.label + " evidence gap"}
+      >
         <h3>{stat.label} evidence gap</h3>
         <p>{gapText(row.gap)}</p>
         {row.observed && (
@@ -53,7 +57,11 @@ function Trace({
     );
   const source = observed(row);
   return (
-    <div className="stat-trace">
+    <div
+      className="stat-trace"
+      role="region"
+      aria-label={stat.label + " trace"}
+    >
       <h3>{stat.label} trace</h3>
       <p>
         {label(row.basis)} ·{" "}
@@ -250,6 +258,27 @@ function ResultTable({
                       : undefined;
                   const discrepancy =
                     data?.comparison?.status === "discrepancy";
+                  const observedValue =
+                    reading &&
+                    (reading.displayedUnit === stat.unit
+                      ? reading.displayed
+                      : quantity(reading.value));
+                  const calculatedValue =
+                    data && data.basis !== "observed"
+                      ? quantity(data.value)
+                      : undefined;
+                  const difference = delta && quantity(delta);
+                  const cellName = (
+                    column: string,
+                    value: string | undefined,
+                  ) =>
+                    [
+                      stat.label,
+                      column,
+                      value === undefined
+                        ? "unavailable"
+                        : value + " " + unitName(stat.unit),
+                    ].join(" ");
                   const support = data?.verification ?? reading?.verification;
                   return (
                     <Fragment key={stat.id}>
@@ -271,24 +300,27 @@ function ResultTable({
                           <small>{unitName(stat.unit)}</small>
                         </th>
                         <td
+                          aria-label={cellName("observed", observedValue)}
                           title={
                             reading &&
                             reading.displayed + " " + reading.displayedUnit
                           }
                         >
-                          {reading
-                            ? reading.displayedUnit === stat.unit
-                              ? reading.displayed
-                              : quantity(reading.value)
-                            : "—"}
+                          {observedValue ?? "—"}
                         </td>
-                        <td>
-                          {data && data.basis !== "observed"
-                            ? quantity(data.value)
-                            : "—"}
+                        <td
+                          aria-label={cellName("calculated", calculatedValue)}
+                        >
+                          {calculatedValue ?? "—"}
                         </td>
-                        <td className={discrepancy ? "difference" : undefined}>
-                          {delta ? quantity(delta) : "—"}
+                        <td
+                          aria-label={
+                            cellName("difference", difference) +
+                            (discrepancy ? " (discrepancy)" : "")
+                          }
+                          className={discrepancy ? "difference" : undefined}
+                        >
+                          {difference ?? "—"}
                         </td>
                         <td>
                           {support && (

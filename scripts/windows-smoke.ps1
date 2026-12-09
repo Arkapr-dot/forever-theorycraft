@@ -41,7 +41,7 @@ function Wait-Control([ControlType]$type, [string]$namePattern) {
     } while ([DateTime]::UtcNow -lt $until)
     $window = [AutomationElement]::FromHandle($script:app.MainWindowHandle)
     $names = $window.FindAll([TreeScope]::Descendants, [Condition]::TrueCondition) |
-        ForEach-Object { if ($_.Current.Name) { $_.Current.Name } } | Select-Object -First 35
+        ForEach-Object { if ($_.Current.Name) { $_.Current.Name } } | Select-Object -Last 100
     throw "Missing $($type.ProgrammaticName) matching $namePattern. Visible to UI Automation: $($names -join ' | ')"
 }
 
@@ -54,7 +54,9 @@ function Wait-Name([string]$name) {
         if ($window.FindFirst([TreeScope]::Descendants, $filter)) { return }
         Start-Sleep -Milliseconds 150
     } while ([DateTime]::UtcNow -lt $until)
-    throw "Missing accessible content '$name'."
+    $names = $window.FindAll([TreeScope]::Descendants, [Condition]::TrueCondition) |
+        ForEach-Object { if ($_.Current.Name) { $_.Current.Name } } | Select-Object -Last 100
+    throw "Missing accessible content '$name'. Visible to UI Automation: $($names -join ' | ')"
 }
 
 function Press-Button([string]$pattern) {
@@ -134,16 +136,19 @@ try {
     $version = (Get-Content src-tauri/tauri.conf.json -Raw | ConvertFrom-Json).version
     $null = Wait-Control ([ControlType]::Text) ('^Version ' + [regex]::Escape($version) + '$')
     Press-Button '^Synthetic demo$'
-    $null = Wait-Control ([ControlType]::Text) '^Discrepancy$'
     Press-Button '^Inspect Intellect$'
-    $null = Wait-Control ([ControlType]::Text) '^Intellect trace$'
+    Wait-Name 'Intellect trace'
+    Wait-Name 'Intellect observed 17.00 points'
+    Wait-Name 'Intellect calculated 16 points'
+    Wait-Name 'Intellect difference -1 points (discrepancy)'
     Press-Button '^Resources$'
     Press-Button '^Inspect Maximum mana$'
-    $null = Wait-Control ([ControlType]::Text) '^Maximum mana trace$'
+    Wait-Name 'Maximum mana trace'
+    Wait-Name 'Maximum mana calculated 76 points'
     Press-Button '^Observed final$'
-    Wait-Name '17.00'
+    Wait-Name 'Intellect observed 17.00 points'
     Press-Button '^Offensive Stats$'
-    Wait-Name '85/2'
+    Wait-Name 'Intellect spell crit contribution calculated 85/2 basis points'
     Press-Button '^Character library$'
     Press-Button '^Game data$'
     Press-Button '^Preview included pack$'
@@ -174,10 +179,10 @@ try {
     Check-Field '^Game build$' 'observed-test-build'
     Check-Field '^Active buffs$' 'Test observation'
     Press-Button '^Calculated stats$'
-    Wait-Name '17.00'
+    Wait-Name 'Intellect observed 17.00 points'
     Press-Button '^Calculated components$'
     Press-Button '^Inspect Intellect$'
-    $null = Wait-Control ([ControlType]::Text) '^Intellect evidence gap$'
+    Wait-Name 'Intellect evidence gap'
     Press-Button '^Manual sheet$'
     Check-Field '^Intellect value$' '17.00'
     Set-Field '^Character name' 'Edited acceptance sheet'
