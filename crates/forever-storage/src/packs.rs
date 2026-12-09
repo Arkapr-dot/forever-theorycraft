@@ -1,6 +1,6 @@
 //! Separate database so a pack change cannot rewrite a character revision.
 use super::{Error, Result, Store};
-use forever_data::{Inspection, Manifest, Pack, bytes, inspect, load};
+use forever_data::{Inspection, Manifest, ValidatedPack, bytes, inspect, load_validated};
 use rusqlite::{Connection, OptionalExtension, TransactionBehavior, params};
 use serde::Serialize;
 
@@ -13,11 +13,11 @@ pub struct Library {
 fn invalid(s: impl Into<String>) -> Error {
     Error::new("pack", s)
 }
-fn eligible(input: &[u8]) -> Result<Pack> {
-    let p = load(input).map_err(invalid)?;
-    if p.data.build.product != "wowf" {
+fn eligible(input: &[u8]) -> Result<ValidatedPack> {
+    let p = load_validated(input).map_err(invalid)?;
+    if p.pack().data.build.product != "wowf" {
         return Err(invalid(
-            "Synthetic fixtures are restricted to the CLI and tests.",
+            "Synthetic packs cannot be activated. Open the synthetic demonstration from Character Builder.",
         ));
     }
     Ok(p)
@@ -29,7 +29,7 @@ fn active(db: &Connection) -> Result<Option<String>> {
         })
         .optional()?)
 }
-fn stored(db: &Connection, id: &str) -> Result<Pack> {
+fn stored(db: &Connection, id: &str) -> Result<ValidatedPack> {
     let raw: Vec<u8> = db
         .query_row("SELECT payload FROM packs WHERE digest=?1", [id], |row| {
             row.get(0)
@@ -37,7 +37,7 @@ fn stored(db: &Connection, id: &str) -> Result<Pack> {
         .optional()?
         .ok_or_else(|| invalid("Requested pack is not installed."))?;
     let pack = eligible(&raw)?;
-    if pack.manifest.digest != id {
+    if pack.pack().manifest.digest != id {
         return Err(invalid("Stored pack identity failed verification."));
     }
     Ok(pack)
@@ -79,11 +79,24 @@ impl Store {
         tx.commit()?;
         Ok(db)
     }
+    pub(super) fn active_digest(&self) -> Result<Option<String>> {
+        active(&self.packs_db()?)
+    }
+
+    pub(super) fn selected_pack(&self, expected: &str) -> Result<ValidatedPack> {
+        let mut db = self.packs_db()?;
+        let tx = db.transaction()?;
+        if active(&tx)?.as_deref() != Some(expected) {
+            return Err(Error::selection_changed());
+        }
+        stored(&tx, expected)
+    }
+
     pub fn pack_library(&self) -> Result<Library> {
         let mut db = self.packs_db()?;
         let tx = db.transaction()?;
         let current = active(&tx)?
-            .map(|id| stored(&tx, &id).map(|p| inspect(&p)))
+            .map(|id| stored(&tx, &id).map(|p| inspect(p.pack())))
             .transpose()?;
         let mut query = tx.prepare("SELECT manifest FROM packs ORDER BY digest")?;
         let rows = query.query_map([], |r| r.get::<_, Vec<u8>>(0))?;
@@ -97,7 +110,7 @@ impl Store {
         })
     }
     pub fn preview_pack(input: &[u8]) -> Result<Inspection> {
-        Ok(inspect(&eligible(input)?))
+        Ok(inspect(eligible(input)?.pack()))
     }
     /// A preview digest guards the inspected bytes; the expected active pointer guards competing windows.
     pub fn activate_pack(
@@ -109,7 +122,7 @@ impl Store {
         let incoming = input.map(eligible).transpose()?;
         if incoming
             .as_ref()
-            .is_some_and(|p| p.manifest.digest != digest)
+            .is_some_and(|p| p.pack().manifest.digest != digest)
         {
             return Err(invalid("Pack changed since preview."));
         }
@@ -121,7 +134,8 @@ impl Store {
                 "Active pack changed in another window. Refresh and review again.",
             ));
         }
-        if let Some(p) = incoming {
+        if let Some(ref incoming) = incoming {
+            let p = incoming.pack();
             let identity = bytes(&(&p.data.build, &p.data.pack_version)).map_err(invalid)?;
             let previous: Option<String> = tx
                 .query_row(
@@ -145,7 +159,7 @@ impl Store {
                         digest,
                         identity,
                         bytes(&p.manifest).map_err(invalid)?,
-                        bytes(&p).map_err(invalid)?
+                        bytes(p).map_err(invalid)?
                     ],
                 )?;
             }

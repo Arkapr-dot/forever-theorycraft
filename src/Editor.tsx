@@ -6,14 +6,17 @@ import {
   type Observation,
   type ObservationContext,
 } from "./characters";
+import { ComponentInputs } from "./ComponentInputs";
+import type { Stat } from "./statResults";
 import { Button, Icon } from "./ui";
 
 interface Props {
+  catalog: Stat[];
   draft: Draft;
   change: (d: Draft) => void;
   busy: boolean;
 }
-export function Editor({ draft, change, busy }: Props) {
+export function Editor({ draft, change, busy, catalog }: Props) {
   const set = <K extends keyof Draft>(key: K, value: Draft[K]) =>
     change({ ...draft, [key]: value });
   const context = <K extends keyof ObservationContext>(
@@ -216,7 +219,36 @@ export function Editor({ draft, change, busy }: Props) {
             />
           </label>
         </div>
+        <details className="build-details">
+          <summary>Observed build details</summary>
+          <p className="hint">
+            Use the region, client locale and hotfix observed for this revision.
+            Leave unknown fields blank.
+          </p>
+          <div className="grid">
+            {(["region", "locale", "hotfix"] as const).map((key) => (
+              <label key={key}>
+                {
+                  {
+                    region: "Observed region",
+                    locale: "Observed locale",
+                    hotfix: "Observed hotfix",
+                  }[key]
+                }
+                <input
+                  value={draft.context[key] ?? ""}
+                  onChange={(e) => context(key, e.target.value || null)}
+                />
+              </label>
+            ))}
+          </div>
+        </details>
       </section>
+      <ComponentInputs
+        catalog={catalog}
+        entries={draft.components ?? {}}
+        change={(v) => set("components", v)}
+      />
     </fieldset>
   );
 }

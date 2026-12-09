@@ -1,7 +1,7 @@
 use crate::StatGroup::{self, *};
 
-#[derive(Clone, Copy)]
-pub(super) struct Stat {
+#[derive(Clone, Copy, serde::Serialize)]
+pub struct Stat {
     pub id: &'static str,
     pub label: &'static str,
     pub group: StatGroup,
@@ -12,7 +12,7 @@ pub(super) struct Stat {
 // regeneration can be read when explicitly supplied but have no model here.
 macro_rules! catalog {
     ($(($id:literal, $label:literal, $group:ident, $unit:literal)),+ $(,)?) => {
-        pub(super) const STATS: &[Stat] = &[$(Stat { id:$id, label:$label, group:$group, unit:$unit }),+];
+        pub const STATS: &[Stat] = &[$(Stat { id:$id, label:$label, group:$group, unit:$unit }),+];
     }
 }
 catalog![

@@ -41,8 +41,22 @@ function Wait-Control([ControlType]$type, [string]$namePattern) {
     } while ([DateTime]::UtcNow -lt $until)
     $window = [AutomationElement]::FromHandle($script:app.MainWindowHandle)
     $names = $window.FindAll([TreeScope]::Descendants, [Condition]::TrueCondition) |
-        ForEach-Object { if ($_.Current.Name) { $_.Current.Name } } | Select-Object -First 35
+        ForEach-Object { if ($_.Current.Name) { $_.Current.Name } } | Select-Object -Last 100
     throw "Missing $($type.ProgrammaticName) matching $namePattern. Visible to UI Automation: $($names -join ' | ')"
+}
+
+# WebView2 can expose a table cell as a data item or a text node.
+function Wait-Name([string]$name) {
+    $until = [DateTime]::UtcNow.AddSeconds(20)
+    $filter = [PropertyCondition]::new([AutomationElement]::NameProperty, $name)
+    do {
+        $window = [AutomationElement]::FromHandle($script:app.MainWindowHandle)
+        if ($window.FindFirst([TreeScope]::Descendants, $filter)) { return }
+        Start-Sleep -Milliseconds 150
+    } while ([DateTime]::UtcNow -lt $until)
+    $names = $window.FindAll([TreeScope]::Descendants, [Condition]::TrueCondition) |
+        ForEach-Object { if ($_.Current.Name) { $_.Current.Name } } | Select-Object -Last 100
+    throw "Missing accessible content '$name'. Visible to UI Automation: $($names -join ' | ')"
 }
 
 function Press-Button([string]$pattern) {
@@ -121,6 +135,21 @@ try {
     Start-Builder
     $version = (Get-Content src-tauri/tauri.conf.json -Raw | ConvertFrom-Json).version
     $null = Wait-Control ([ControlType]::Text) ('^Version ' + [regex]::Escape($version) + '$')
+    Press-Button '^Synthetic demo$'
+    Press-Button '^Inspect Intellect$'
+    Wait-Name 'Intellect trace'
+    Wait-Name 'Intellect observed 17.00 points'
+    Wait-Name 'Intellect calculated 16 points'
+    Wait-Name 'Intellect difference -1 points (discrepancy)'
+    Press-Button '^Resources$'
+    Press-Button '^Inspect Maximum mana$'
+    Wait-Name 'Maximum mana trace'
+    Wait-Name 'Maximum mana calculated 76 points'
+    Press-Button '^Observed final$'
+    Wait-Name 'Intellect observed 17.00 points'
+    Press-Button '^Offensive Stats$'
+    Wait-Name 'Intellect spell crit contribution calculated 85/2 basis points'
+    Press-Button '^Character library$'
     Press-Button '^Game data$'
     Press-Button '^Preview included pack$'
     $null = Wait-Control ([ControlType]::Text) '^Talent validation unavailable$'
@@ -133,6 +162,7 @@ try {
     Set-Field '^Class$' 'Hybrid'
     Set-Field '^Level$' '44'
     Set-Field '^Critical strike value$' '0.00'
+    Set-Field '^Intellect value$' '17.00'
     Set-Field '^Game build$' 'observed-test-build'
     Set-Field '^Active buffs$' 'Test observation'
     Press-Button '^Save character$'
@@ -148,6 +178,13 @@ try {
     Check-Field '^Maximum mana value$' ''
     Check-Field '^Game build$' 'observed-test-build'
     Check-Field '^Active buffs$' 'Test observation'
+    Press-Button '^Calculated stats$'
+    Wait-Name 'Intellect observed 17.00 points'
+    Press-Button '^Calculated components$'
+    Press-Button '^Inspect Intellect$'
+    Wait-Name 'Intellect evidence gap'
+    Press-Button '^Manual sheet$'
+    Check-Field '^Intellect value$' '17.00'
     Set-Field '^Character name' 'Edited acceptance sheet'
 
     $cancel = Wait-Control ([ControlType]::Button) '^Cancel$'

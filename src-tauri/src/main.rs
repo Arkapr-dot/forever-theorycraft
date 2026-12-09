@@ -1,6 +1,10 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
-use forever_storage::{ChangeRequest, Error, Profile, Store, Summary};
+use forever_storage::{
+    ChangeRequest, Error, Profile, Store, Summary,
+    calculations::{self, Basis},
+};
+use tauri::ipc::Response;
 use tauri::{Manager, State};
 use uuid::Uuid;
 
@@ -86,6 +90,49 @@ async fn select_pack(
     .await
 }
 
+#[tauri::command]
+fn stat_catalog() -> &'static [forever_engine::composition::Stat] {
+    forever_engine::composition::STATS
+}
+
+#[tauri::command]
+async fn calculate_character_stats(
+    db: State<'_, Database>,
+    id: Uuid,
+    revision: Uuid,
+    digest: String,
+    basis: Basis,
+) -> Result<Response, Error> {
+    with_db(db, move |s| {
+        s.calculate_character_stats(id, revision, &digest, basis)
+    })
+    .await
+    .map(Response::new)
+}
+
+#[tauri::command]
+async fn check_stat_selection(
+    db: State<'_, Database>,
+    id: Uuid,
+    revision: Uuid,
+    digest: String,
+) -> Result<(), Error> {
+    with_db(db, move |s| s.check_stat_selection(id, revision, &digest)).await
+}
+
+#[tauri::command]
+fn stat_demo_pack() -> Result<forever_data::Inspection, Error> {
+    calculations::demo_inspection()
+}
+
+#[tauri::command]
+async fn calculate_stat_demo(basis: Basis) -> Result<Response, Error> {
+    tauri::async_runtime::spawn_blocking(move || calculations::calculate_demo(basis))
+        .await
+        .map_err(|_| Error::unavailable())?
+        .map(Response::new)
+}
+
 fn main() {
     tauri::Builder::default()
         .setup(|app| {
@@ -105,7 +152,12 @@ fn main() {
             pack_library,
             preview_pack,
             activate_pack,
-            select_pack
+            select_pack,
+            stat_catalog,
+            calculate_character_stats,
+            check_stat_selection,
+            calculate_stat_demo,
+            stat_demo_pack
         ])
         .run(tauri::generate_context!())
         .expect("desktop runtime failed");

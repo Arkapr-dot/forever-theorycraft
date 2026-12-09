@@ -1,3 +1,4 @@
+import type { Components } from "./statResults";
 import { invoke } from "@tauri-apps/api/core";
 
 export const groups = [
@@ -24,6 +25,9 @@ export interface Observation {
 }
 export interface ObservationContext {
   gameBuild: string | null;
+  region?: string | null;
+  locale?: string | null;
+  hotfix?: string | null;
   observedOn: string | null;
   buffState: "unknown" | "unbuffed" | "buffed";
   activeBuffs: string | null;
@@ -38,6 +42,7 @@ export interface Character {
   level: number | null;
   context: ObservationContext;
   observations: Observation[];
+  components?: Components;
 }
 export type Draft = Omit<Character, "level"> & { level: string };
 export interface Profile {

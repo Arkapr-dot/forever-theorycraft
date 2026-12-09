@@ -1,3 +1,4 @@
+pub mod calculations;
 pub mod packs;
 use forever_engine::Character;
 use rusqlite::{Connection, OptionalExtension, TransactionBehavior, params};
@@ -92,7 +93,7 @@ pub enum Change {
     },
 }
 
-#[derive(Clone, Debug, Serialize)]
+#[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Profile {
     pub id: String,

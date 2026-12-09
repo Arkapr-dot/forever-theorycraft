@@ -916,6 +916,7 @@ name = "forever-theorycraft"
 version = "0.2.0"
 dependencies = [
  "forever-data",
+ "forever-engine",
  "forever-storage",
  "tauri",
  "tauri-build",

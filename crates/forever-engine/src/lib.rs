@@ -18,12 +18,21 @@ pub struct Character {
     pub level: Option<u32>,
     pub context: ObservationContext,
     pub observations: Vec<Observation>,
+    /// Optional manual effect inventories captured with this immutable revision.
+    #[serde(default, skip_serializing_if = "std::collections::BTreeMap::is_empty")]
+    pub components: std::collections::BTreeMap<String, composition::Inventory>,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct ObservationContext {
     pub game_build: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub region: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub locale: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub hotfix: Option<String>,
     pub observed_on: Option<String>,
     pub buff_state: BuffState,
     pub active_buffs: Option<String>,

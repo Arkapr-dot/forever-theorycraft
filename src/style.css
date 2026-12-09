@@ -877,3 +877,212 @@ dialog .actions {
   margin-bottom: 14px;
   color: var(--gold);
 }
+
+/* Stat inspection shares the manual editor's workspace, panels and type. */
+.stats-view,
+.stat-trace {
+  display: grid;
+  gap: 14px;
+}
+.stats-controls,
+.basis-switch,
+.stat-groups {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.stats-controls {
+  justify-content: space-between;
+  gap: 10px;
+}
+.basis-switch {
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--well);
+}
+.basis-switch button,
+.stat-groups button,
+.stat-table th button {
+  background: transparent;
+  border: 0;
+  color: var(--muted);
+  font: inherit;
+}
+.basis-switch button {
+  padding: 7px 13px;
+  border-radius: 3px;
+}
+.basis-switch button[aria-pressed="true"] {
+  color: var(--text);
+  background: var(--line);
+}
+.basis-help,
+.stat-table small,
+.stat-trace p,
+.trace-steps li > span {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+.demo-label,
+.evidence-state {
+  color: var(--gold-bright);
+  font-size: 0.875rem;
+}
+.demo-label {
+  padding: 4px 11px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+}
+.stat-context,
+.calc-message {
+  padding: 12px 18px;
+  overflow-wrap: anywhere;
+}
+.stat-context summary,
+.stat-trace summary,
+.component-inputs summary,
+.build-details summary {
+  cursor: pointer;
+  color: var(--gold-bright);
+}
+.stat-context dl,
+.evidence-list {
+  margin: 10px 0;
+}
+.stat-context dd,
+.evidence-list dd {
+  margin: 0 0 5px;
+}
+.stat-groups {
+  gap: 6px 16px;
+  border-bottom: 1px solid var(--line);
+}
+.stat-groups button {
+  padding: 7px 0;
+  border-bottom: 2px solid transparent;
+}
+.stat-groups button[aria-pressed="true"] {
+  color: var(--gold-bright);
+  border-color: var(--gold);
+}
+.stats-panel {
+  min-width: 0;
+  overflow: hidden;
+}
+.stat-scroll {
+  overflow-x: auto;
+}
+.stat-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.stat-table th,
+.stat-table td {
+  text-align: left;
+  padding: 8px 12px;
+  border-top: 1px solid var(--line-soft);
+}
+.stat-table thead th {
+  font-size: 0.84rem;
+  color: var(--muted);
+  font-weight: 500;
+  background: var(--well);
+}
+.stat-table tbody th {
+  min-width: 135px;
+}
+.stat-table th button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--text);
+  text-align: left;
+  font-weight: 600;
+  padding: 0;
+}
+.stat-table th button[aria-expanded="true"] svg {
+  transform: rotate(90deg);
+}
+.stat-table small {
+  display: block;
+  font-size: 0.8rem;
+  font-weight: normal;
+}
+.stat-table th small {
+  padding-left: 17px;
+}
+.stat-table .difference {
+  color: #e6b487;
+}
+.stat-table .stat-gap {
+  max-width: 25ch;
+  overflow-wrap: anywhere;
+}
+.stat-table .inspected,
+.trace-cell {
+  background: var(--well);
+}
+.stat-trace {
+  padding: 10px 6px;
+  gap: 6px;
+  overflow-wrap: anywhere;
+}
+.trace-steps {
+  margin: 4px 0;
+  padding-left: 24px;
+}
+.trace-steps > li {
+  padding: 4px 0;
+}
+.trace-steps > li > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+.trace-steps ul {
+  padding-left: 18px;
+  font-size: 0.9rem;
+}
+.trace-after {
+  color: var(--gold-bright);
+}
+.evidence-list > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.component-inputs[open] > *,
+.build-details[open] > * {
+  margin-bottom: 10px;
+}
+.component-inputs > label {
+  display: grid;
+  gap: 3px;
+}
+.component-inputs .modifier {
+  margin: 10px 0;
+  min-width: 0;
+  border: 1px solid var(--line);
+  padding: 10px;
+}
+.modifier .grid {
+  margin-bottom: 8px;
+}
+.build-details {
+  margin-top: 12px;
+}
+@media (max-width: 760px) {
+  .stat-table th,
+  .stat-table td {
+    padding: 7px;
+  }
+  .stats-controls {
+    align-items: start;
+    flex-direction: column;
+  }
+  .stat-table th small {
+    padding-left: 0;
+  }
+}
