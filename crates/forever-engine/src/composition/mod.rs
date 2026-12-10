@@ -1,6 +1,6 @@
 //! Evaluate one revision against the ordered, scoped claims in its selected pack.
 mod catalog;
-mod number;
+pub(crate) mod number;
 mod rules;
 
 use self::number::Number;
@@ -156,7 +156,7 @@ pub struct StatValue<'a> {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub comparison: Option<Comparison<'a>>,
     #[serde(skip)]
-    number: Number,
+    pub(crate) number: Number,
     #[serde(skip)]
     effects: BTreeSet<&'a str>,
     #[serde(skip)]

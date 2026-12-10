@@ -21,6 +21,8 @@ pub struct Request {
     pub observed_build: Option<Build>,
     pub statistic: Option<String>,
     pub basis: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub cast: Option<crate::damage::Cast>,
     /// Complete, revision-specific modifier inventories by statistic.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub components: BTreeMap<String, crate::composition::Inventory>,
@@ -39,6 +41,7 @@ pub struct Response<'a> {
 #[serde(tag = "status", rename_all = "camelCase")]
 pub enum Outcome<'a> {
     Calculated(Metric<'a>),
+    Damage(Box<crate::damage::ResultTrace<'a>>),
     Statistics {
         statistics: crate::composition::Statistics<'a>,
         limitations: Vec<Limitation<'a>>,
@@ -57,6 +60,7 @@ pub enum Gap<'a> {
     UnsupportedStatistic,
     MissingBasis,
     UnsupportedBasis,
+    Damage(crate::damage::Gap<'a>),
     MissingRevisionIdentity,
     RevisionMismatch {
         loaded: &'a str,
@@ -303,7 +307,7 @@ pub fn calculate<'a>(
     else {
         return unavailable(Gap::MissingStatistic);
     };
-    if !crate::composition::handles(id) {
+    if id != crate::damage::SPELL_DAMAGE && !crate::composition::handles(id) {
         return unavailable(Gap::UnsupportedStatistic);
     }
     let observed = match request.basis.as_deref().filter(|s| !s.trim().is_empty()) {
@@ -312,7 +316,17 @@ pub fn calculate<'a>(
         None => return unavailable(Gap::MissingBasis),
         Some(_) => return unavailable(Gap::UnsupportedBasis),
     };
-    let outcome = if id == INTELLECT_SPELL_CRIT && observed {
+    let outcome = if id == crate::damage::SPELL_DAMAGE {
+        match crate::damage::calculate(request, observed, character, pack) {
+            Ok(trace) => Outcome::Damage(Box::new(trace)),
+            Err(gap) => Outcome::Unavailable {
+                gaps: vec![Gap::Damage(gap)],
+                limitations: pack_limitations(pack),
+            },
+        }
+    } else if request.cast.is_some() {
+        return unavailable(Gap::Damage(crate::damage::Gap::UnexpectedCast));
+    } else if id == INTELLECT_SPELL_CRIT && observed {
         let revision = CharacterRevision {
             id: loaded_revision_id,
             document: character,
