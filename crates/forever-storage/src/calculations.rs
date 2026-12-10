@@ -83,6 +83,7 @@ impl Store {
             schema_version: calculation::SCHEMA_VERSION,
             statistic: Some("characterStats".into()),
             basis: Some(basis.id().into()),
+            cast: None,
             character_revision_id: profile.revision_id.clone(),
             pack_digest: pack.pack().manifest.digest.clone(),
             observed_build,

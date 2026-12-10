@@ -3,7 +3,7 @@
 use crate::calculation::Quantity;
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
-pub(super) struct Number {
+pub(crate) struct Number {
     n: i128,
     d: i128,
 }

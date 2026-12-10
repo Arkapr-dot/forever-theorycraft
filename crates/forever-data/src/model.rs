@@ -173,6 +173,7 @@ pub enum Kind {
     AbilityRank,
     Effect,
     DisplayedRange,
+    DamageFormula,
     Tree,
     Tier,
     Node,

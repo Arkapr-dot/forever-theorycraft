@@ -3,6 +3,7 @@ use serde::{Deserialize, Serialize};
 
 pub mod calculation;
 pub mod composition;
+pub mod damage;
 pub mod spell_crit;
 pub mod stat_inputs;
 

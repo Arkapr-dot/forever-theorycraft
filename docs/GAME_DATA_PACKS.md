@@ -34,6 +34,7 @@ The normalized dataset carries `schema`, `packVersion`, `build`, `observedScope`
 | StatFormula | A stat ID, reference to its pre-modifier BaseStat, ordered typed steps, formula version, verification and limitations. The base supplies the unit and exact Playability scope. Each field retains a pack claim. [Operations and fixture](STAT_COMPOSITION.md) |
 | Ability, AbilityRank | Class association, name, ability ID and positive rank. External spell or trainer identifiers belong to a source namespace. |
 | Effect, DisplayedRange | Parent rank, effect index, kind, value and unit. Separate display endpoints reference an effect. The bundled range is one tooltip reading with known conditions. |
+| DamageFormula | Direct-effect and Playability references, target, school, exact coefficient and unit, fixed resource cost and unit, rounding, formula version, verification and limitations. [Cast contract and fixture](SPELL_DAMAGE.md) |
 | Tree, Tier | Class, member-node inventory, tree-relative tier, threshold and counting rule. The witness checker understands spending in lower tiers of the same tree. |
 | Node, TalentRank | Owning tree and tier, cap, prerequisite rank IDs, exclusions, individual rank number and cost. A prerequisite can target a rank in a second tree. |
 | Budget | Class, level, covered trees, point count and whether the pool is shared. |

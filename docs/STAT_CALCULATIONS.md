@@ -7,13 +7,13 @@ cd examples/stat-calculation
 cargo run --locked --quiet -p forever-engine --bin forever-calc -- request.json profile.json pack.json
 ```
 
-`forever-calc REQUEST.json PROFILE.json PACK.json` prints one JSON document. Exit `0` means a scalar result or a completed statistics report, `2` means the request reached the engine and produced a gap, and `1` means an invocation, file or decoding/validation error. Diagnostics identify the first blocking input. [Example files](../examples/stat-calculation/)
+`forever-calc REQUEST.json PROFILE.json PACK.json` prints one JSON document. Exit `0` means a scalar result, a damage result or a completed statistics report, `2` means the request reached the engine and produced a gap, and `1` means an invocation, file or decoding/validation error. Diagnostics identify the first blocking input. [Example files](../examples/stat-calculation/)
 
 ## Contract
 
 The request carries `schemaVersion: 1`, the saved `characterRevisionId`, the selected pack's manifest `packDigest`, and the separately observed `observedBuild` for that revision. Build context includes product, version, region, locale and nullable hotfix. The original scalar request uses `statistic: "intellectSpellCritContribution"` and `basis: "observedFinal"`. Whole-sheet and individual stat requests also accept component inputs. Unknown selectors return explicit gaps. [Stat composition and comparison](STAT_COMPOSITION.md) [Example request](../examples/stat-calculation/request.json)
 
-The profile file supplies its own `revisionId` and the existing schema-1 character `document`. The CLI also accepts the additional metadata on a stored profile. The pack goes through the v0.2.0 manifest and digest validator. A Rust caller passes the request, loaded revision ID, character and validated pack to `forever_engine::calculation::calculate` and can serialize the response in memory. Additional statistics use this same entry point. [Shared interface](../crates/forever-engine/src/calculation.rs)
+The profile file supplies its own `revisionId` and the existing schema-1 character `document`. The CLI also accepts the additional metadata on a stored profile. The pack goes through the v0.2.0 manifest and digest validator. A Rust caller passes the request, loaded revision ID, character and validated pack to `forever_engine::calculation::calculate` and can serialize the response in memory. The per-cast damage request uses the same entry point. [Spell damage request and example](SPELL_DAMAGE.md) [Shared interface](../crates/forever-engine/src/calculation.rs)
 
 The response echoes the request and identifies the response schema. A calculated result carries its unit, formula ID and version, operands, contributions, rule and overall verification, and limitations with source identifiers. Field evidence IDs resolve in the exact pack's `data.evidence`. The original displayed decimal is preserved. Rational numerators and denominators are decimal strings so JSON clients retain every digit. An unavailable result carries `gaps[].code` and any nested `detail`, with no numerical value.
 
