@@ -1,4 +1,5 @@
 //! Exact per-cast damage for one scoped direct effect.
+mod range;
 use crate::{
     Character,
     calculation::{Formula, Quantity, Request},
@@ -11,7 +12,9 @@ use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
 
 pub const SPELL_DAMAGE: &str = "spellDamage";
-const FORMULA: &str = "direct-spell-damage/v1";
+const FIXED_FORMULA: &str = "direct-spell-damage/v1";
+const RANGE_FORMULA: &str = "direct-spell-damage/v2";
+const TIME_UNIT: &str = "secondsPerCast";
 const TARGET: &str = "unmitigatedSingleTarget";
 const DAMAGE_UNIT: &str = "damagePerCast";
 const COEFFICIENT_UNIT: &str = "damagePerCastPerSpellPowerPoint";
@@ -26,7 +29,7 @@ pub struct Cast {
     pub allow_provisional: bool,
 }
 
-#[derive(Debug, Serialize)]
+#[derive(Clone, Debug, Serialize)]
 #[serde(tag = "code", content = "detail", rename_all = "camelCase")]
 pub enum Gap<'a> {
     MissingCast,
@@ -34,12 +37,22 @@ pub enum Gap<'a> {
     UnsupportedRank(&'a str),
     UnsupportedTarget(&'a str),
     UnsupportedScope,
+    InvalidCharacter(String),
     MissingEffect,
     MultipleEffects(Vec<&'a str>),
     UnsupportedEffect(&'a str),
     MissingFormula,
     UnsupportedSchool(&'a str),
     UnsupportedRounding(&'a str),
+    UnsupportedDistribution(&'a str),
+    MissingField {
+        record: &'a str,
+        field: &'static str,
+    },
+    ReversedDamageRange,
+    NonintegerUniformBounds,
+    ZeroManaCost,
+    InstantCast,
     InvalidQuantity(&'static str),
     SpellPower(composition::Failure<'a>),
     ArithmeticRange,
@@ -61,24 +74,64 @@ pub struct ResultTrace<'a> {
     pub ability_rank: &'a str,
     pub rank: u64,
     pub effect: &'a str,
-    pub school: &'a str,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub school: Option<&'a str>,
     pub target: &'a str,
     pub scope: &'a str,
     pub rule: &'a str,
     pub formula: Formula<'a>,
     pub rule_verification: Support,
     pub verification: Support,
-    pub base_damage: Quantity,
+    #[serde(flatten, skip_serializing_if = "Option::is_none")]
+    pub scaling: Option<ScalingTrace<'a>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub rounding: Option<&'a str>,
+    #[serde(flatten)]
+    pub damage: DamageTrace<'a>,
+    pub evidence: BTreeMap<String, Vec<&'a str>>,
+    pub limitations: BTreeSet<&'a str>,
+}
+
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ScalingTrace<'a> {
     pub coefficient: Quantity,
     pub spell_power_statistic: &'static str,
     pub spell_power: StatValue<'a>,
     pub spell_power_damage: Quantity,
-    pub exact_damage: Quantity,
-    pub rounding: &'a str,
-    pub damage: Quantity,
-    pub resource_cost: Quantity,
-    pub evidence: BTreeMap<String, Vec<&'a str>>,
-    pub limitations: BTreeSet<&'a str>,
+}
+
+#[derive(Debug, Serialize)]
+#[serde(untagged, rename_all_fields = "camelCase")]
+pub enum DamageTrace<'a> {
+    Fixed {
+        base_damage: Quantity,
+        exact_damage: Quantity,
+        damage: Quantity,
+        resource_cost: Quantity,
+    },
+    Range {
+        #[serde(skip_serializing_if = "Option::is_none")]
+        distribution: Option<&'a str>,
+        metrics: BTreeMap<&'static str, Metric<'a>>,
+    },
+}
+
+#[derive(Debug, Serialize)]
+#[serde(tag = "status", rename_all = "camelCase")]
+pub enum Metric<'a> {
+    Available(Quantity),
+    Unavailable { gap: Gap<'a> },
+}
+
+impl ResultTrace<'_> {
+    pub fn has_gaps(&self) -> bool {
+        matches!(
+            &self.damage,
+            DamageTrace::Range { metrics, .. }
+                if metrics.values().any(|metric| matches!(metric, Metric::Unavailable { .. }))
+        )
+    }
 }
 
 fn record<'a>(data: &'a Dataset, id: &str) -> Option<&'a Record> {
@@ -109,18 +162,138 @@ fn could_match(claim: &Claim, expected: &str) -> bool {
     }
 }
 
-fn nonnegative_decimal<'a>(
-    row: &Record,
-    field: &'static str,
-    unit_field: &str,
-    unit: &str,
-) -> Result<Number, Gap<'a>> {
-    if text(row, unit_field) != unit {
+struct Claims<'a> {
+    data: &'a Dataset,
+    support: Support,
+}
+
+fn known_claim<'a>(row: &'a Record, field: &'static str) -> Result<&'a Claim, Gap<'a>> {
+    let claim = row.fields.get(field).ok_or(Gap::MissingField {
+        record: &row.id,
+        field,
+    })?;
+    match claim {
+        Claim::Known { .. } => Ok(claim),
+        Claim::Unknown { .. } => Err(stat_inputs::Gap::UnknownClaim {
+            rule: &row.id,
+            field,
+        }
+        .into()),
+        Claim::Conflicting { .. } => Err(stat_inputs::Gap::ConflictingClaim {
+            rule: &row.id,
+            field,
+        }
+        .into()),
+    }
+}
+
+impl<'a> Claims<'a> {
+    fn known(&self, row: &'a Record, field: &'static str) -> Result<&'a Claim, Gap<'a>> {
+        let claim = known_claim(row, field)?;
+        stat_inputs::check_claim_evidence(self.data, claim, self.support)?;
+        Ok(claim)
+    }
+
+    fn text(&self, row: &'a Record, field: &'static str) -> Result<&'a str, Gap<'a>> {
+        self.known(row, field)?;
+        Ok(text(row, field))
+    }
+
+    fn unit(&self, row: &'a Record, field: &'static str, expected: &str) -> Result<(), Gap<'a>> {
+        if self.text(row, field)? != expected {
+            return Err(stat_inputs::Gap::UnsupportedUnits.into());
+        }
+        Ok(())
+    }
+
+    fn decimal(&self, row: &'a Record, field: &'static str) -> Result<Number, Gap<'a>> {
+        Number::decimal(self.text(row, field)?)
+            .filter(|value| !value.negative())
+            .ok_or(Gap::InvalidQuantity(field))
+    }
+}
+
+fn rounding<'a>(claims: &Claims<'a>, rule: &'a Record) -> Result<&'a str, Gap<'a>> {
+    let model = claims.text(rule, "rounding")?;
+    if !matches!(model, "none" | "floorFinal") {
+        return Err(Gap::UnsupportedRounding(model));
+    }
+    Ok(model)
+}
+
+fn scaled_damage<'a>(
+    claims: &Claims<'a>,
+    rule: &'a Record,
+    request: &'a Request,
+    observed: bool,
+    character: &'a Character,
+    pack: &'a ValidatedPack,
+) -> Result<(ScalingTrace<'a>, Number), Gap<'a>> {
+    let school = claims.text(rule, "school")?;
+    let stat = composition::STATS
+        .iter()
+        .find(|stat| stat.id.strip_suffix("SpellPower") == Some(school))
+        .ok_or(Gap::UnsupportedSchool(school))?;
+    claims.unit(rule, "coefficientUnit", COEFFICIENT_UNIT)?;
+    if stat.unit != "points" {
         return Err(stat_inputs::Gap::UnsupportedUnits.into());
     }
-    Number::decimal(text(row, field))
-        .filter(|value| !value.negative())
-        .ok_or(Gap::InvalidQuantity(field))
+    let ratio = claims
+        .known(rule, "coefficient")?
+        .value()
+        .expect("known coefficient");
+    let coefficient = Number::ratio(
+        ratio["numerator"]
+            .as_u64()
+            .expect("validated numerator")
+            .into(),
+        ratio["denominator"]
+            .as_u64()
+            .expect("validated denominator")
+            .into(),
+    )
+    .expect("validated ratio");
+
+    let mut statistics = composition::evaluate(stat.id, observed, request, character, pack);
+    let spell_power = match statistics.remove(stat.id).expect("requested statistic") {
+        StatResult::Available(value) => value,
+        StatResult::Unavailable { gap, .. } => return Err(Gap::SpellPower(gap)),
+    };
+    let verification = claims.support.max(spell_power.verification);
+    if verification == Support::Provisional
+        && !request.cast.as_ref().expect("cast").allow_provisional
+    {
+        return Err(Gap::ProvisionalRequiresOptIn);
+    }
+    let scaled = spell_power
+        .number
+        .mul(coefficient)
+        .ok_or(Gap::ArithmeticRange)?;
+    Ok((
+        ScalingTrace {
+            coefficient: coefficient.quantity(COEFFICIENT_UNIT),
+            spell_power_statistic: stat.id,
+            spell_power,
+            spell_power_damage: scaled.quantity(DAMAGE_UNIT),
+        },
+        scaled,
+    ))
+}
+
+fn add_damage<'a>(base: Number, bonus: Number) -> Result<Number, Gap<'a>> {
+    let exact = base.add(bonus).ok_or(Gap::ArithmeticRange)?;
+    if exact.negative() {
+        return Err(Gap::InvalidQuantity("damage"));
+    }
+    Ok(exact)
+}
+
+fn round(exact: Number, model: &str) -> Number {
+    if model == "floorFinal" {
+        exact.floor()
+    } else {
+        exact
+    }
 }
 
 pub(crate) fn calculate<'a>(
@@ -163,8 +336,6 @@ pub(crate) fn calculate<'a>(
     {
         return Err(Gap::UnsupportedEffect(&effect.id));
     }
-    stat_inputs::known_fields(effect)?;
-
     let formulas: Vec<_> = data
         .records
         .iter()
@@ -184,19 +355,52 @@ pub(crate) fn calculate<'a>(
             .into());
         }
     };
-    stat_inputs::known_fields(rule)?;
+    known_claim(rule, "verification")?;
+    let rule_verification = stat_inputs::rule_support(&data.build, rule)?;
+    let claims = Claims {
+        data,
+        support: rule_verification,
+    };
+    let formula = claims.text(rule, "formulaVersion")?;
+    let fixed = match formula {
+        FIXED_FORMULA => true,
+        RANGE_FORMULA => false,
+        _ => return Err(stat_inputs::Gap::UnsupportedFormula.into()),
+    };
+    if fixed {
+        stat_inputs::known_fields(effect)?;
+        stat_inputs::known_fields(rule)?;
+    } else {
+        character
+            .validate_context()
+            .map_err(Gap::InvalidCharacter)?;
+        if rule_verification == Support::Provisional && !cast.allow_provisional {
+            return Err(Gap::ProvisionalRequiresOptIn);
+        }
+        for field in ["effect", "scope", "target", "verification", "limitations"] {
+            claims.known(rule, field)?;
+        }
+        for field in ["rank", "index", "kind"] {
+            claims.known(effect, field)?;
+        }
+    }
+
     let scope = join(data, rule, "scope");
     stat_inputs::known_fields(scope)?;
     let race = join(data, scope, "race");
     let class = join(data, scope, "class");
     let level = join(data, scope, "level");
     let records = [rank, ability, effect, rule, scope, race, class, level];
-    let rule_verification = stat_inputs::rule_support(&data.build, rule)?;
     for row in [race, class, level] {
         stat_inputs::known_fields(row)?;
     }
-    for row in records {
+    for row in [rank, ability, scope, race, class, level] {
         stat_inputs::check_evidence(data, row, rule_verification)?;
+    }
+    if fixed {
+        for row in [effect, rule] {
+            stat_inputs::check_evidence(data, row, rule_verification)?;
+        }
     }
     if scope.fields["allowed"].value().and_then(|v| v.as_bool()) != Some(true)
         || text(ability, "class") != class.id
@@ -206,66 +410,37 @@ pub(crate) fn calculate<'a>(
     {
         return Err(Gap::UnsupportedScope);
     }
-    if text(rule, "formulaVersion") != FORMULA {
-        return Err(stat_inputs::Gap::UnsupportedFormula.into());
-    }
-
-    let school = text(rule, "school");
-    let stat = composition::STATS
-        .iter()
-        .find(|stat| stat.id.strip_suffix("SpellPower") == Some(school))
-        .ok_or(Gap::UnsupportedSchool(school))?;
-    let rounding = text(rule, "rounding");
-    if !matches!(rounding, "none" | "floorFinal") {
-        return Err(Gap::UnsupportedRounding(rounding));
-    }
-    let base = nonnegative_decimal(effect, "value", "unit", DAMAGE_UNIT)?;
-    let cost = nonnegative_decimal(rule, "resourceCost", "resourceUnit", COST_UNIT)?;
-    if text(rule, "coefficientUnit") != COEFFICIENT_UNIT || stat.unit != "points" {
-        return Err(stat_inputs::Gap::UnsupportedUnits.into());
-    }
-    let ratio = rule.fields["coefficient"]
-        .value()
-        .expect("known coefficient");
-    let coefficient = Number::ratio(
-        ratio["numerator"]
-            .as_u64()
-            .expect("validated numerator")
-            .into(),
-        ratio["denominator"]
-            .as_u64()
-            .expect("validated denominator")
-            .into(),
-    )
-    .expect("validated ratio");
-
-    let mut statistics = composition::evaluate(stat.id, observed, request, character, pack);
-    let spell_power = match statistics.remove(stat.id).expect("requested statistic") {
-        StatResult::Available(value) => value,
-        StatResult::Unavailable { gap, .. } => return Err(Gap::SpellPower(gap)),
-    };
-    let verification = rule_verification.max(spell_power.verification);
-    if verification == Support::Provisional && !cast.allow_provisional {
-        return Err(Gap::ProvisionalRequiresOptIn);
-    }
-    let scaled = spell_power
-        .number
-        .mul(coefficient)
-        .ok_or(Gap::ArithmeticRange)?;
-    let exact = base.add(scaled).ok_or(Gap::ArithmeticRange)?;
-    if exact.negative() {
-        return Err(Gap::InvalidQuantity("damage"));
-    }
-    let rounded = if rounding == "floorFinal" {
-        exact.floor()
+    let rounding = rounding(&claims, rule);
+    let scaling = scaled_damage(&claims, rule, request, observed, character, pack);
+    let cost = claims
+        .unit(rule, "resourceUnit", COST_UNIT)
+        .and_then(|()| claims.decimal(rule, "resourceCost"));
+    let damage = if fixed {
+        claims.unit(effect, "unit", DAMAGE_UNIT)?;
+        let base = claims.decimal(effect, "value")?;
+        let model = rounding.clone()?;
+        let (_, bonus) = scaling.as_ref().map_err(Clone::clone)?;
+        let exact = add_damage(base, *bonus)?;
+        DamageTrace::Fixed {
+            base_damage: base.quantity(DAMAGE_UNIT),
+            exact_damage: exact.quantity(DAMAGE_UNIT),
+            damage: round(exact, model).quantity(DAMAGE_UNIT),
+            resource_cost: cost?.quantity(COST_UNIT),
+        }
     } else {
-        exact
+        range::calculate(&claims, rule, effect, &rounding, &scaling, cost)
     };
+    let scaling = scaling.ok().map(|(trace, _)| trace);
+    let verification = scaling.as_ref().map_or(rule_verification, |trace| {
+        rule_verification.max(trace.spell_power.verification)
+    });
 
     let mut evidence = BTreeMap::new();
     let mut limitations: BTreeSet<_> = data.limitations.iter().map(String::as_str).collect();
     limitations.insert(text(rule, "limitations"));
-    limitations.extend(spell_power.limitations.iter().copied());
+    if let Some(trace) = &scaling {
+        limitations.extend(trace.spell_power.limitations.iter().copied());
+    }
     for row in records {
         for (field, claim) in &row.fields {
             let ids = claim.evidence();
@@ -288,22 +463,16 @@ pub(crate) fn calculate<'a>(
             .and_then(|v| v.as_u64())
             .expect("validated rank"),
         effect: &effect.id,
-        school,
+        school: claims.text(rule, "school").ok(),
         target: text(rule, "target"),
         scope: &scope.id,
         rule: &rule.id,
-        formula: Formula::versioned(FORMULA),
+        formula: Formula::versioned(formula),
         rule_verification,
         verification,
-        base_damage: base.quantity(DAMAGE_UNIT),
-        coefficient: coefficient.quantity(COEFFICIENT_UNIT),
-        spell_power_statistic: stat.id,
-        spell_power,
-        spell_power_damage: scaled.quantity(DAMAGE_UNIT),
-        exact_damage: exact.quantity(DAMAGE_UNIT),
-        rounding,
-        damage: rounded.quantity(DAMAGE_UNIT),
-        resource_cost: cost.quantity(COST_UNIT),
+        scaling,
+        rounding: rounding.ok(),
+        damage,
         evidence,
         limitations,
     })

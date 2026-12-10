@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "characterRevisionId": "fixture-revision-2",
+  "packDigest": "57e0a5f08e6e15997cb0cfd44499e7e1f935c3146ca9aa0827e0211647d4d49f",
+  "observedBuild": {
+    "product": "synthetic",
+    "version": "0.0.0.42",
+    "region": "fixture",
+    "locale": "enUS",
+    "hotfix": "fixture-a"
+  },
+  "statistic": "spellDamage",
+  "basis": "observedFinal",
+  "cast": {
+    "abilityRank": "fixture-flurry-rank-1",
+    "target": "unmitigatedSingleTarget"
+  }
+}

@@ -322,17 +322,21 @@ pub(crate) fn normalize(d: &mut Dataset) -> Result<()> {
     for r in &mut d.records {
         let spec = schema::fields(r.kind);
         require(
-            spec.len() == r.fields.len(),
+            r.fields
+                .keys()
+                .all(|field| spec.iter().any(|(name, _)| name == field)),
             format!(
                 "{} requires exactly the schema fields; encode missing values as unknown",
                 r.id
             ),
         )?;
         for &(name, form) in spec {
-            let claim = r
-                .fields
-                .get_mut(name)
-                .ok_or_else(|| format!("{}.{} missing", r.id, name))?;
+            let Some(claim) = r.fields.get_mut(name) else {
+                if schema::optional(r.kind, name) {
+                    continue;
+                }
+                return Err(format!("{}.{} missing", r.id, name));
+            };
             let check = |v: &mut Value| {
                 value(v, form, &kinds, &aliases).map_err(|e| format!("{}.{}: {e}", r.id, name))
             };

@@ -62,7 +62,9 @@ fn graph(d: &Dataset) -> Result<(Facts, Edges)> {
             .or_default()
             .extend(r.external.iter().map(|k| format!("source/{}", k.source)));
         for &(name, form) in schema::fields(r.kind) {
-            let claim = &r.fields[name];
+            let Some(claim) = r.fields.get(name) else {
+                continue;
+            };
             let key = field(&r.id, name);
             put(&mut facts, key.clone(), claim)?;
             let uses = edges.entry(key).or_default();

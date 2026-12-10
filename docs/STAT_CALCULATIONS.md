@@ -7,7 +7,7 @@ cd examples/stat-calculation
 cargo run --locked --quiet -p forever-engine --bin forever-calc -- request.json profile.json pack.json
 ```
 
-`forever-calc REQUEST.json PROFILE.json PACK.json` prints one JSON document. Exit `0` means a scalar result, a damage result or a completed statistics report, `2` means the request reached the engine and produced a gap, and `1` means an invocation, file or decoding/validation error. Diagnostics identify the first blocking input. [Example files](../examples/stat-calculation/)
+`forever-calc REQUEST.json PROFILE.json PACK.json` prints one JSON document. Exit `0` means a scalar result, a damage result or a completed statistics report, `2` means the request reached the engine and produced a gap, and `1` means an invocation, file or decoding/validation error. A spell range result with one or more metric gaps also exits 2 and preserves its available values. [Example files](../examples/stat-calculation/)
 
 ## Contract
 

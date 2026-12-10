@@ -142,20 +142,29 @@ pub(crate) fn check_evidence<'a>(
     support: Support,
 ) -> Result<(), Gap<'a>> {
     for claim in rule.fields.values() {
-        for id in claim.evidence() {
-            let evidence = &data.evidence[data
-                .evidence
-                .binary_search_by_key(&id, |e| e.id.as_str())
-                .expect("validated evidence reference")];
-            if !evidence.conflicts.is_empty()
-                || support == Support::VerifiedInputs
-                    && !matches!(
-                        evidence.origin,
-                        Origin::LiveGameVerified { .. } | Origin::OfficiallyDocumented { .. }
-                    )
-            {
-                return Err(Gap::InvalidEvidence(id));
-            }
+        check_claim_evidence(data, claim, support)?;
+    }
+    Ok(())
+}
+
+pub(crate) fn check_claim_evidence<'a>(
+    data: &'a Dataset,
+    claim: &'a Claim,
+    support: Support,
+) -> Result<(), Gap<'a>> {
+    for id in claim.evidence() {
+        let evidence = &data.evidence[data
+            .evidence
+            .binary_search_by_key(&id, |e| e.id.as_str())
+            .expect("validated evidence reference")];
+        if !evidence.conflicts.is_empty()
+            || support == Support::VerifiedInputs
+                && !matches!(
+                    evidence.origin,
+                    Origin::LiveGameVerified { .. } | Origin::OfficiallyDocumented { .. }
+                )
+        {
+            return Err(Gap::InvalidEvidence(id));
         }
     }
     Ok(())

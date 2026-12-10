@@ -75,7 +75,14 @@ fn main() -> ExitCode {
     };
     let response = calculate(&request, &profile.revision_id, &profile.document, &pack);
     let code = match &response.outcome {
-        Outcome::Calculated(_) | Outcome::Damage(_) => 0,
+        Outcome::Calculated(_) => 0,
+        Outcome::Damage(trace) => {
+            if trace.has_gaps() {
+                2
+            } else {
+                0
+            }
+        }
         Outcome::Statistics { statistics, .. } => match request.statistic.as_deref() {
             Some("characterStats") => 0,
             Some(id) if matches!(statistics.get(id), Some(StatResult::Available(_))) => 0,

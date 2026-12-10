@@ -74,6 +74,9 @@ impl Number {
             (self.d / h).checked_mul(b.d / g)?,
         )
     }
+    pub fn div(self, b: Self) -> Option<Self> {
+        self.mul(Self::ratio(b.d * b.n.signum(), b.n.abs())?)
+    }
     pub fn percent(self) -> Option<Self> {
         self.mul(Self { n: 1, d: 100 })
     }

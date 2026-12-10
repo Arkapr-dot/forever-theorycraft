@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "characterRevisionId": "fixture-revision-2",
+  "packDigest": "57e0a5f08e6e15997cb0cfd44499e7e1f935c3146ca9aa0827e0211647d4d49f",
+  "observedBuild": {
+    "product": "synthetic",
+    "version": "0.0.0.42",
+    "region": "fixture",
+    "locale": "enUS",
+    "hotfix": "fixture-a"
+  },
+  "statistic": "spellDamage",
+  "basis": "calculatedComponents",
+  "components": {
+    "spellPower": {
+      "claim": "fixture-revision-2/spellPower/inventory",
+      "entries": [
+        {
+          "id": "staff-general",
+          "layer": "equipment",
+          "kind": "flat",
+          "unit": "points",
+          "value": "3",
+          "claim": "fixture-revision-2/effect/staff-general"
+        }
+      ]
+    },
+    "fireSpellPower": {
+      "claim": "fixture-revision-2/fireSpellPower/inventory",
+      "entries": [
+        {
+          "id": "staff-fire-only",
+          "layer": "equipment",
+          "kind": "flat",
+          "unit": "points",
+          "value": "2",
+          "claim": "fixture-revision-2/effect/staff-fire-only"
+        }
+      ]
+    }
+  },
+  "cast": {
+    "abilityRank": "fixture-ember-rank-1",
+    "target": "unmitigatedSingleTarget"
+  }
+}

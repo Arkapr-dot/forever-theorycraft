@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added exact spell damage ranges, distribution-based expectation, cast time and per-cast efficiency with replayable synthetic ranks. [Range examples and hand checks](docs/SPELL_DAMAGE.md#range-and-efficiency)
+
 - Added exact per-cast direct spell damage with ranked pack data, school-specific spell power, rounding and a synthetic level-1 Gnome Mage replay. [CLI example and evidence scope](docs/SPELL_DAMAGE.md)
 
 - Integrated the character stat engine into the desktop Character Builder, including revision-bound component inputs, observed comparisons, exact traces and an isolated synthetic demonstration. [Desktop walkthrough](docs/DESKTOP_CHARACTER_BUILDER.md#calculated-statistics-in-the-development-build)

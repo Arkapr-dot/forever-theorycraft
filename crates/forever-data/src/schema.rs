@@ -78,6 +78,11 @@ pub(crate) fn fields(kind: Kind) -> &'static [(&'static str, Form)] {
             ("coefficientUnit", Text),
             ("resourceCost", Decimal),
             ("resourceUnit", Text),
+            ("baseMinimum", Decimal),
+            ("baseMaximum", Decimal),
+            ("distribution", Text),
+            ("castTime", Decimal),
+            ("castTimeUnit", Text),
             ("formulaVersion", Text),
             ("rounding", Text),
             ("verification", Verification),
@@ -114,6 +119,15 @@ pub(crate) fn fields(kind: Kind) -> &'static [(&'static str, Form)] {
         ],
     }
 }
+// The range formula adds claims without changing the schema-1 fixed-spell packs.
+pub(crate) fn optional(kind: Kind, field: &str) -> bool {
+    kind == DamageFormula
+        && matches!(
+            field,
+            "baseMinimum" | "baseMaximum" | "distribution" | "castTime" | "castTimeUnit"
+        )
+}
+
 pub(crate) fn server_rule(kind: Kind, field: &str) -> bool {
     matches!(
         (kind, field),
