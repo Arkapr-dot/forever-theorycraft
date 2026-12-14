@@ -26,7 +26,7 @@ Event-driven fight timeline with a seeded random generator: Auto Shot, the hit, 
 Shots and cooldowns from the data file (for example Arcane Shot, Multi-Shot, Aimed Shot, Serpent Sting, Rapid Fire, Hunter's Mark, whatever WoW Forever has), mana, global cooldown, Auto Shot clipping and a priority list rotation.
 **Done:** the simulation reports DPS per ability, mana over time and the cast log.
 
-### M4 — Web app ✓ (publishing waits on GitHub Pages being enabled)
+### M4 — Web app ✓
 React page running the Rust engine in the browser (WASM): enter stats, choose the rotation, run, and see DPS, a damage breakdown and the placeholder warnings. Published on GitHub Pages as a public demo.
 **Done:** the hosted page simulates a Lone Wolf hunter end to end.
 

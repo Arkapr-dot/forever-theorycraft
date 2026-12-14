@@ -1,8 +1,9 @@
 name: Publish web app
 
-# Manual until GitHub Pages is enabled for the repository
-# (Settings > Pages > Source: GitHub Actions). Then add `push: branches: [main]`.
+# Needs GitHub Pages enabled with Source: GitHub Actions.
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
