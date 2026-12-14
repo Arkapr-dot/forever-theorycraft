@@ -4,3 +4,4 @@
 *.tsbuildinfo
 /web/node_modules/
 /web/dist/
+/weights.csv

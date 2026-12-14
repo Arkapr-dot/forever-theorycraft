@@ -18,11 +18,11 @@ Remove what the new plan does not use: the evidence and provenance machinery, th
 A hunter data file (base stats, agility to ranged attack power and crit, hit, weapon and ammo, quiver haste, target level) and a character input with gear stat totals. The engine derives ranged attack power, crit, hit and attack speed.
 **Done:** `forever-sim stats examples/lone-wolf-hunter.json` prints the derived stats and lists the placeholders used.
 
-### M2 — Auto Shot simulation
+### M2 — Auto Shot simulation ✓
 Event-driven fight timeline with a seeded random generator: Auto Shot, the hit, miss and crit table against the target level, and Lone Wolf (+15% damage with no active pet).
 **Done:** the CLI simulates a fight of chosen length and prints DPS, the hit, miss and crit counts, and identical results for the same seed.
 
-### M3 — Hunter rotation
+### M3 — Hunter rotation ✓
 Shots and cooldowns from the data file (for example Arcane Shot, Multi-Shot, Aimed Shot, Serpent Sting, Rapid Fire, Hunter's Mark, whatever WoW Forever has), mana, global cooldown, Auto Shot clipping and a priority list rotation.
 **Done:** the simulation reports DPS per ability, mana over time and the cast log.
 
