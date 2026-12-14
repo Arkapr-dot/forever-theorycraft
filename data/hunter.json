@@ -1,0 +1,34 @@
+{
+  "class": "hunter",
+  "game_build": "WoW Forever, build not yet recorded",
+  "values": {
+    "rap_per_level": {
+      "value": 2.0, "status": "placeholder",
+      "note": "Ranged attack power per character level (Classic hunter rule)."
+    },
+    "rap_per_agility": {
+      "value": 2.0, "status": "placeholder",
+      "note": "Ranged attack power per point of agility (Classic hunter rule)."
+    },
+    "rap_offset": {
+      "value": -10.0, "status": "placeholder",
+      "note": "Constant added to ranged attack power (Classic hunter rule)."
+    },
+    "agility_per_crit_percent": {
+      "value": 53.0, "status": "placeholder",
+      "note": "Agility for 1% ranged crit at level 60 in Classic. The real ratio depends on level."
+    },
+    "base_crit_percent": {
+      "value": 0.0, "status": "placeholder",
+      "note": "Ranged crit before agility and gear."
+    },
+    "miss_percent_by_level_diff": {
+      "value": [5.0, 5.5, 6.0, 9.0], "status": "placeholder",
+      "note": "Ranged miss chance against a target 0 to 3 levels above the hunter, with maximum weapon skill (Classic). Hit suppression against +3 targets is not modelled."
+    },
+    "lone_wolf_damage_percent": {
+      "value": 15.0, "status": "verified",
+      "note": "Lone Wolf tooltip: 15% increased damage with all attacks while no pet is active. Used from M2."
+    }
+  }
+}

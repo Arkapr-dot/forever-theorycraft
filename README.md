@@ -14,6 +14,6 @@ Every game number lives in a data file under [`data/`](data/README.md) and is ma
 
 ```bash
 cargo test
-cargo run -q --bin forever-sim
+cargo run -q --bin forever-sim -- stats examples/lone-wolf-hunter.json
 cd web && npm install && npm run dev
 ```

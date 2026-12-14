@@ -14,9 +14,9 @@ Reset in December 2026. Goal: a working DPS simulator first, accuracy improves a
 Remove what the new plan does not use: the evidence and provenance machinery, the research toolkit, the Tauri shell and the outdated docs (all kept in Git history). Keep a Rust `engine` crate, a `web` app and the docs README, ROADMAP, ARCHITECTURE (one page) and CHANGELOG.
 **Done:** `cargo test` and the web build pass on a clean, much smaller repo.
 
-### M1 — Hunter stats
+### M1 — Hunter stats ✓
 A hunter data file (base stats, agility to ranged attack power and crit, hit, weapon and ammo, quiver haste, target level) and a character input with gear stat totals. The engine derives ranged attack power, crit, hit and attack speed.
-**Done:** `forever-sim stats hunter.json` prints the derived stats and lists the placeholders used.
+**Done:** `forever-sim stats examples/lone-wolf-hunter.json` prints the derived stats and lists the placeholders used.
 
 ### M2 — Auto Shot simulation
 Event-driven fight timeline with a seeded random generator: Auto Shot, the hit, miss and crit table against the target level, and Lone Wolf (+15% damage with no active pet).
