@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Redesigned the web app: results update live as you type, three preset hunters, characters saved in the browser, a DPS-first layout with grouped inputs, a drag-and-drop rotation, an out-of-mana warning, collapsible placeholder list and a phone-friendly layout.
 - Added the web app (M4, M5): the Rust engine compiled to WebAssembly runs in the browser; enter a hunter, edit the rotation, simulate, see DPS, damage by source, mana and stat weights with a CSV download, and every placeholder used with its note. A manual GitHub Pages workflow is ready.
 - Added the combat simulation (M2, M3) and stat weights engine (M5): seeded, event-driven fights with Auto Shot, a priority rotation of six placeholder hunter abilities, cast and Auto Shot clipping, global cooldown, mana, damage over time, buffs, armor and Lone Wolf. `forever-sim sim` prints DPS, a per-ability breakdown, mana and an optional cast log; `forever-sim weights` prints DPS per stat point with 95% intervals and exports CSV.
 - Added hunter stat derivation (M1): `data/hunter.json` with tagged values, a character file, and `forever-sim stats` printing ranged attack power, crit, miss chance, Auto Shot interval and the placeholders used. [Example character](examples/lone-wolf-hunter.json)
