@@ -10,7 +10,7 @@ Reset in December 2026. Goal: a working DPS simulator first, accuracy improves a
 
 ## Milestones
 
-### M0 — Reset
+### M0 — Reset ✓
 Remove what the new plan does not use: the evidence and provenance machinery, the research toolkit, the Tauri shell and the outdated docs (all kept in Git history). Keep a Rust `engine` crate, a `web` app and the docs README, ROADMAP, ARCHITECTURE (one page) and CHANGELOG.
 **Done:** `cargo test` and the web build pass on a clean, much smaller repo.
 

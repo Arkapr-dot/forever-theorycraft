@@ -1,0 +1,9 @@
+[package]
+name = "forever-engine"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "forever-sim"
+path = "src/bin/forever-sim.rs"
