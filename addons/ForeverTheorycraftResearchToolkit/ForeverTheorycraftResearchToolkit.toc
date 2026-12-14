@@ -1,8 +1,0 @@
-## Interface: 16001
-## Title: Forever Theorycraft Research Toolkit
-## Notes: Manually record local, read-only Forever talent observations with /ftrt BASE.
-## Version: 0.1.0
-## SavedVariables: ForeverTheorycraftResearchDB
-
-Talents.lua
-Commands.lua

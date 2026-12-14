@@ -1,9 +1,0 @@
-{
-  "build": {"product":"wowf","version":"1.60.1.71139","region":"unreported","locale":"enUS","hotfix":null},
-  "packVersion": "1",
-  "verifiedOn": "2026-12-01",
-  "revision": "1fbd6d34ae32d6aa9489f33cd96384c10f67f929",
-  "sheetsSha256": "96c03238984b009f07c3c26aabe8d1f4d998b6bb35f86edf41aa0857bd81d53d",
-  "ranksSha256": "f3195da3635603d625521acf92e25817ed4818a6ff9bb3faa834b401f3104ae8",
-  "trainersSha256": "a39835044966141bee260620dfc2287d65c8f62c40f8dbed340f8995dfa4cf9f"
-}

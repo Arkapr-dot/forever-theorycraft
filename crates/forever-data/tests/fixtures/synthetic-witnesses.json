@@ -1,8 +1,0 @@
-[
-  {"id":"two-trees","case":"legalHybrid","allocation":{"alpha-base":2,"alpha-upper":1,"beta-base":1},"baseline":null,"evidence":["fixture-spec"],"rules":["rec/budget/shared"]},
-  {"id":"too-many-points","case":"overBudget","allocation":{"alpha-base":3,"beta-base":3},"baseline":null,"evidence":["fixture-spec"],"rules":["rec/budget/points"]},
-  {"id":"too-many-ranks","case":"overRank","allocation":{"alpha-base":4},"baseline":null,"evidence":["fixture-spec"],"rules":["rec/alpha-base/maxRank"]},
-  {"id":"missing-beta-rank","case":"missingPrerequisite","allocation":{"alpha-base":2,"alpha-upper":1},"baseline":null,"evidence":["fixture-spec"],"rules":["rec/alpha-upper/requiresRanks"]},
-  {"id":"too-few-lower-points","case":"lockedTier","allocation":{"alpha-base":1,"alpha-upper":1,"beta-base":1},"baseline":null,"evidence":["fixture-spec"],"rules":["rec/alpha-high/pointsInTree"]},
-  {"id":"move-one-point","case":"fixedTotalRespec","allocation":{"alpha-base":1,"alpha-upper":1,"beta-base":2},"baseline":{"alpha-base":2,"alpha-upper":1,"beta-base":1},"evidence":["fixture-spec"],"rules":["rec/alpha-high/pointsInTree"]}
-]

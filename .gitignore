@@ -1,8 +1,6 @@
 /node_modules/
 /target/
 /dist/
-/src-tauri/gen/
-/src-tauri/resources/*.txt
-/src-tauri/resources/*.html
-/test-results/
 *.tsbuildinfo
+/web/node_modules/
+/web/dist/
