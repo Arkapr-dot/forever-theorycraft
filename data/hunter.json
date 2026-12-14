@@ -21,7 +21,7 @@
     "armor_constant_per_level": {"value": 85.0, "status": "placeholder", "note": "See armor_constant_base."},
     "gcd_seconds": {"value": 1.5, "status": "placeholder", "note": "Global cooldown (Classic)."},
     "mana_tick_seconds": {"value": 2.0, "status": "placeholder", "note": "Mana regeneration tick; spirit regeneration is not modelled."},
-    "lone_wolf_damage_percent": {"value": 15.0, "status": "conflict", "source": "user; fh-wiki, gamerguides, wowgg say 20", "note": "Owner's tooltip says 15%, three public sources say 20%. Re-check the tooltip."}
+    "lone_wolf_damage_percent": {"value": 15.0, "status": "verified", "source": "user tooltip; fc-site build 1.60.1.71427", "note": "15% increased damage with all attacks while no pet is active (Marksmanship talent). The wiki and two guides say 20%, from older patches."}
   },
   "abilities": {
     "hunters_mark": {"value": {"cast_time": 0.0, "cooldown": 0.0, "mana_cost": 60.0, "buff": {"duration": 120.0, "rap_bonus": 110.0}}, "status": "placeholder", "note": "Classic rank 4 values; the wiki says Improved Hunter's Mark became baseline but gives no numbers."},

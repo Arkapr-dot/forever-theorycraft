@@ -20,13 +20,13 @@ Goal: a Forever theorycrafting tool that simulates DPS, lets you pick talents, i
 ## Next
 
 ### M6 · Accuracy, ongoing
-Close gaps by research: the remaining placeholders (mana costs, Multi-Shot bonus damage, Hunter's Mark, attack power per level) and the Lone Wolf conflict (15% tooltip vs 20% in three sources). Then the combat-log import: turn real logs into a dataset and compare it with the simulation. **Done:** gap list shrinks; one real fight compared with the sim.
+Close gaps by research: the remaining placeholders (mana costs, Multi-Shot bonus damage, Hunter's Mark, attack power per level), starting with the current ForeverChanges pages. Then the combat-log import: turn real logs into a dataset and compare it with the simulation. **Done:** gap list shrinks; one real fight compared with the sim.
 
 ### M7 · Talent tree
-The hunter talent trees (including the milestone talents such as Sniper Shot at 31 points and Lone Wolf) as data, a clickable tree in the app, and talent effects as modifiers in the simulation. Lone Wolf becomes a talent, not a fixed bonus. **Needs:** talent data source (Forever talent calculator, Wowhead Forever or the client tables) and permission for the session to reach it. **Done:** change a talent and see DPS change.
+The hunter talent trees (including the milestone talents such as Sniper Shot at 31 points and Lone Wolf) as data, a clickable tree in the app, and talent effects as modifiers in the simulation. Lone Wolf becomes a talent, not a fixed bonus. **Source:** ForeverChanges talents pages (allowed in this session). **Done:** change a talent and see DPS change.
 
 ### M8 · Items
-An item database for the Forever build and an item picker: slots, stats, weapon speed and damage, ammo, quivers, sets and enchants. Gear stat totals are computed from the selection, replacing the manual gear fields. **Needs:** item data source (Wago Tools tables or Wowhead Forever) and permission for the session to reach it, or an export from you. **Done:** pick a full gear set from a list and simulate it.
+An item database for the Forever build and an item picker: slots, stats, weapon speed and damage, ammo, quivers, sets and enchants. Gear stat totals are computed from the selection, replacing the manual gear fields. **Source:** ForeverChanges items, sets and BiS pages (allowed in this session). **Done:** pick a full gear set from a list and simulate it.
 
 ### M9 · Raid and boss benchmark
 Selectable raid and boss with their stats (level, armor, resistances, fight length, adds, phases where they matter), so DPS and stat weights are measured against a chosen encounter and optimised for it. **Done:** pick a boss, see DPS and stat weights for that boss.
