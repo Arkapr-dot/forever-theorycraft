@@ -1,0 +1,32 @@
+{
+  "name": "Example Lone Wolf hunter",
+  "level": 60,
+  "agility": 300,
+  "gear_ranged_attack_power": 200,
+  "gear_crit_percent": 3.0,
+  "gear_hit_percent": 3.0,
+  "weapon": {
+    "min_damage": 80,
+    "max_damage": 150,
+    "speed": 3.0
+  },
+  "ammo_dps": 17.5,
+  "quiver_haste_percent": 15.0,
+  "target_level_diff": 3,
+  "mana": 4500,
+  "mp5": 20,
+  "rotation": [
+    "hunters_mark",
+    "rapid_fire",
+    "serpent_sting",
+    "aimed_shot",
+    "multi_shot",
+    "arcane_shot"
+  ],
+  "fight": {
+    "duration_seconds": 180,
+    "target_armor": 3731,
+    "iterations": 1000,
+    "seed": 1
+  }
+}

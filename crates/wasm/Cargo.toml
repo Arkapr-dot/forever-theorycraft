@@ -1,0 +1,13 @@
+[package]
+name = "forever-wasm"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+forever-engine = { path = "../engine" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"

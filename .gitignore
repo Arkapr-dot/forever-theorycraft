@@ -4,3 +4,5 @@
 *.tsbuildinfo
 /web/node_modules/
 /web/dist/
+/weights.csv
+/web/public/engine.wasm

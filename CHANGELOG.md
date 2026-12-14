@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Added the web app (M4, M5): the Rust engine compiled to WebAssembly runs in the browser; enter a hunter, edit the rotation, simulate, see DPS, damage by source, mana and stat weights with a CSV download, and every placeholder used with its note. A manual GitHub Pages workflow is ready.
+- Added the combat simulation (M2, M3) and stat weights engine (M5): seeded, event-driven fights with Auto Shot, a priority rotation of six placeholder hunter abilities, cast and Auto Shot clipping, global cooldown, mana, damage over time, buffs, armor and Lone Wolf. `forever-sim sim` prints DPS, a per-ability breakdown, mana and an optional cast log; `forever-sim weights` prints DPS per stat point with 95% intervals and exports CSV.
+- Added hunter stat derivation (M1): `data/hunter.json` with tagged values, a character file, and `forever-sim stats` printing ranged attack power, crit, miss chance, Auto Shot interval and the placeholders used. [Example character](examples/lone-wolf-hunter.json)
 - Reset the project around a hunter DPS simulator: a new roadmap, short agent rules, a minimal Rust engine crate with the `forever-sim` CLI, a React web skeleton and one CI workflow. Removed the desktop app, evidence and data-pack system, storage, research toolkit and old documentation. [Roadmap](ROADMAP.md)
 - Added Claude Code project setup: `CLAUDE.md`, a command allowlist and a `formula-verifier` agent.
 

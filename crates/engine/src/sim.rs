@@ -1,0 +1,578 @@
+//! Event-driven combat simulation (M2 Auto Shot, M3 rotation).
+
+use crate::data::{Ability, HunterData, Usage};
+use crate::stats::{Character, HunterStats, derive_hunter_stats};
+use serde::{Deserialize, Serialize};
+
+const EPS: f64 = 1e-9;
+const LOG_LIMIT: usize = 300;
+const MANA_SAMPLE_SECONDS: f64 = 5.0;
+
+/// Fight settings, read from the character file.
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(deny_unknown_fields, default)]
+pub struct Fight {
+    pub duration_seconds: f64,
+    pub target_armor: f64,
+    pub iterations: u32,
+    pub seed: u64,
+}
+
+impl Default for Fight {
+    fn default() -> Self {
+        Self {
+            duration_seconds: 180.0,
+            target_armor: 0.0,
+            iterations: 1000,
+            seed: 1,
+        }
+    }
+}
+
+/// Averaged results of all simulated fights.
+#[derive(Debug, Clone, Serialize)]
+pub struct SimResult {
+    pub iterations: u32,
+    pub duration_seconds: f64,
+    pub dps_mean: f64,
+    pub dps_std_dev: f64,
+    pub stats: HunterStats,
+    /// Damage sources, Auto Shot first, then the rotation in priority order.
+    pub sources: Vec<SourceResult>,
+    pub placeholders: Vec<String>,
+    /// Events of the first fight, capped at 300 entries.
+    pub log: Vec<LogEntry>,
+    /// Mana of the first fight every 5 seconds.
+    pub mana: Vec<ManaPoint>,
+}
+
+/// Per-fight averages for one damage source.
+#[derive(Debug, Clone, Default, Serialize)]
+pub struct SourceResult {
+    pub name: String,
+    pub damage: f64,
+    pub dps: f64,
+    pub share_percent: f64,
+    pub casts: f64,
+    pub hits: f64,
+    pub crits: f64,
+    pub misses: f64,
+    pub ticks: f64,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct LogEntry {
+    pub time: f64,
+    pub source: String,
+    pub event: String,
+    pub damage: f64,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct ManaPoint {
+    pub time: f64,
+    pub mana: f64,
+}
+
+/// Simulates `fight.iterations` fights and averages them.
+pub fn simulate(data: &HunterData, c: &Character) -> Result<SimResult, String> {
+    let model = Model::new(data, c)?;
+    let runs = model.run_all();
+    let n = runs.len() as f64;
+    let d = c.fight.duration_seconds;
+    let dps: Vec<f64> = runs.iter().map(|r| r.total / d).collect();
+    let (dps_mean, dps_std_dev) = mean_sd(&dps);
+
+    let mut sources: Vec<SourceResult> = model
+        .source_names()
+        .into_iter()
+        .map(|name| SourceResult {
+            name,
+            ..Default::default()
+        })
+        .collect();
+    for r in &runs {
+        for (s, t) in sources.iter_mut().zip(&r.tally) {
+            s.damage += t.damage / n;
+            s.casts += t.casts / n;
+            s.hits += t.hits / n;
+            s.crits += t.crits / n;
+            s.misses += t.misses / n;
+            s.ticks += t.ticks / n;
+        }
+    }
+    let total: f64 = sources.iter().map(|s| s.damage).sum();
+    for s in &mut sources {
+        s.dps = s.damage / d;
+        s.share_percent = if total > 0.0 {
+            100.0 * s.damage / total
+        } else {
+            0.0
+        };
+    }
+
+    let first = model.run(model.fight.seed, true);
+    Ok(SimResult {
+        iterations: model.fight.iterations,
+        duration_seconds: d,
+        dps_mean,
+        dps_std_dev,
+        stats: model.stats.clone(),
+        sources,
+        placeholders: model.placeholders.clone(),
+        log: first.log,
+        mana: first.mana,
+    })
+}
+
+pub(crate) fn mean_sd(xs: &[f64]) -> (f64, f64) {
+    let n = xs.len() as f64;
+    if n == 0.0 {
+        return (0.0, 0.0);
+    }
+    let mean = xs.iter().sum::<f64>() / n;
+    let var = if n > 1.0 {
+        xs.iter().map(|x| (x - mean).powi(2)).sum::<f64>() / (n - 1.0)
+    } else {
+        0.0
+    };
+    (mean, var.sqrt())
+}
+
+/// SplitMix64: small, fast and identical on every platform.
+struct Rng(u64);
+
+impl Rng {
+    fn next_u64(&mut self) -> u64 {
+        self.0 = self.0.wrapping_add(0x9E37_79B9_7F4A_7C15);
+        let mut z = self.0;
+        z = (z ^ (z >> 30)).wrapping_mul(0xBF58_476D_1CE4_E5B9);
+        z = (z ^ (z >> 27)).wrapping_mul(0x94D0_49BB_1331_11EB);
+        z ^ (z >> 31)
+    }
+
+    /// Uniform in [0, 1).
+    fn unit(&mut self) -> f64 {
+        (self.next_u64() >> 11) as f64 / (1u64 << 53) as f64
+    }
+}
+
+#[derive(Clone, Copy, PartialEq)]
+enum Outcome {
+    Miss,
+    Hit,
+    Crit,
+}
+
+#[derive(Default, Clone)]
+struct Tally {
+    damage: f64,
+    casts: f64,
+    hits: f64,
+    crits: f64,
+    misses: f64,
+    ticks: f64,
+}
+
+struct DotState {
+    next_tick: f64,
+    ticks_left: u32,
+    tick_damage: f64,
+}
+
+pub(crate) struct RunOut {
+    pub(crate) total: f64,
+    tally: Vec<Tally>,
+    log: Vec<LogEntry>,
+    mana: Vec<ManaPoint>,
+}
+
+/// Everything fixed for one character and data file.
+pub(crate) struct Model<'a> {
+    c: &'a Character,
+    fight: &'a Fight,
+    stats: HunterStats,
+    abilities: Vec<(String, &'a Ability)>,
+    crit_mult: f64,
+    lone_wolf: f64,
+    armor_mult: f64,
+    rap_divisor: f64,
+    gcd: f64,
+    mana_tick: f64,
+    placeholders: Vec<String>,
+}
+
+impl<'a> Model<'a> {
+    pub(crate) fn new(data: &'a HunterData, c: &'a Character) -> Result<Self, String> {
+        let f = &c.fight;
+        if !(f.duration_seconds > 0.0) {
+            return Err("fight duration must be above 0".into());
+        }
+        if f.iterations == 0 {
+            return Err("iterations must be at least 1".into());
+        }
+        let stats = derive_hunter_stats(data, c)?;
+        let v = &data.values;
+        let mut used = Usage::default();
+        used.add(&stats.placeholders);
+
+        let mut abilities = Vec::new();
+        for name in &c.rotation {
+            let tagged = data
+                .abilities
+                .get(name)
+                .ok_or_else(|| format!("unknown ability in rotation: {name}"))?;
+            let a = used.read(&format!("ability:{name}"), tagged);
+            if a.cooldown <= 0.0 && !a.on_gcd && a.cast_time <= 0.0 {
+                return Err(format!(
+                    "{name} needs a cooldown, a cast time or the global cooldown"
+                ));
+            }
+            if let Some(d) = &a.dot {
+                if d.tick_interval <= 0.0 || d.duration < d.tick_interval {
+                    return Err(format!("{name} has an invalid damage-over-time"));
+                }
+            }
+            abilities.push((name.clone(), a));
+        }
+
+        let armor_mult = if f.target_armor > 0.0 {
+            let k = used.read("armor_constant_base", &v.armor_constant_base)
+                + used.read("armor_constant_per_level", &v.armor_constant_per_level)
+                    * c.level as f64;
+            1.0 - (f.target_armor / (f.target_armor + k)).clamp(0.0, 0.75)
+        } else {
+            1.0
+        };
+        let lone_wolf =
+            1.0 + used.read("lone_wolf_damage_percent", &v.lone_wolf_damage_percent) / 100.0;
+        let crit_mult = *used.read("crit_damage_multiplier", &v.crit_damage_multiplier);
+        let rap_divisor = *used.read("rap_damage_divisor", &v.rap_damage_divisor);
+        let gcd = if abilities.iter().any(|(_, a)| a.on_gcd) {
+            *used.read("gcd_seconds", &v.gcd_seconds)
+        } else {
+            0.0
+        };
+        let mana_tick = if c.mp5 > 0.0 {
+            *used.read("mana_tick_seconds", &v.mana_tick_seconds)
+        } else {
+            f64::INFINITY
+        };
+        Ok(Self {
+            c,
+            fight: f,
+            stats,
+            abilities,
+            crit_mult,
+            lone_wolf,
+            armor_mult,
+            rap_divisor,
+            gcd,
+            mana_tick,
+            placeholders: used.into_placeholders(),
+        })
+    }
+
+    pub(crate) fn placeholders(&self) -> &[String] {
+        &self.placeholders
+    }
+
+    fn source_names(&self) -> Vec<String> {
+        std::iter::once("auto_shot".to_string())
+            .chain(self.abilities.iter().map(|(n, _)| n.clone()))
+            .collect()
+    }
+
+    pub(crate) fn run_all(&self) -> Vec<RunOut> {
+        (0..self.fight.iterations as u64)
+            .map(|i| self.run(self.fight.seed.wrapping_add(i), false))
+            .collect()
+    }
+
+    fn roll(&self, rng: &mut Rng, can_crit: bool) -> Outcome {
+        let u = rng.unit() * 100.0;
+        if u < self.stats.miss_percent {
+            Outcome::Miss
+        } else if can_crit && u < self.stats.miss_percent + self.stats.crit_percent {
+            Outcome::Crit
+        } else {
+            Outcome::Hit
+        }
+    }
+
+    /// Weapon roll, ammo and attack power for one shot.
+    fn weapon_hit(&self, rng: &mut Rng, rap: f64) -> f64 {
+        let w = &self.c.weapon;
+        w.min_damage
+            + rng.unit() * (w.max_damage - w.min_damage)
+            + self.c.ammo_dps * w.speed
+            + rap / self.rap_divisor * w.speed
+    }
+
+    pub(crate) fn run(&self, seed: u64, record: bool) -> RunOut {
+        let n = self.abilities.len();
+        let end = self.fight.duration_seconds;
+        let mut rng = Rng(seed);
+        let mut out = RunOut {
+            total: 0.0,
+            tally: vec![Tally::default(); n + 1],
+            log: Vec::new(),
+            mana: Vec::new(),
+        };
+        let mut t = 0.0;
+        let mut next_auto = 0.0;
+        let mut casting: Option<(f64, usize)> = None;
+        let mut gcd_ready = 0.0;
+        let mut cd_ready = vec![0.0; n];
+        let mut buff_until = vec![f64::NEG_INFINITY; n];
+        let mut dots: Vec<Option<DotState>> = (0..n).map(|_| None).collect();
+        let mut mana = self.c.mana;
+        let mut next_mana_tick = self.mana_tick;
+        let mut next_sample = 0.0;
+
+        let log = |out: &mut RunOut, t: f64, src: usize, event: &str, damage: f64| {
+            if record && out.log.len() < LOG_LIMIT {
+                let source = if src == 0 {
+                    "auto_shot".to_string()
+                } else {
+                    self.abilities[src - 1].0.clone()
+                };
+                out.log.push(LogEntry {
+                    time: t,
+                    source,
+                    event: event.into(),
+                    damage,
+                });
+            }
+        };
+
+        loop {
+            let rap = self.stats.ranged_attack_power
+                + (0..n)
+                    .filter(|&i| buff_until[i] > t + EPS)
+                    .filter_map(|i| self.abilities[i].1.buff.as_ref())
+                    .map(|b| b.rap_bonus)
+                    .sum::<f64>();
+            let haste: f64 = (0..n)
+                .filter(|&i| buff_until[i] > t + EPS)
+                .filter_map(|i| self.abilities[i].1.buff.as_ref())
+                .map(|b| 1.0 + b.haste_percent / 100.0)
+                .product();
+            let interval = self.stats.attack_interval / haste;
+
+            // Finish a cast.
+            if let Some((cast_end, i)) = casting {
+                if cast_end <= t + EPS {
+                    casting = None;
+                    let dealt = self.resolve(
+                        i,
+                        t,
+                        rap,
+                        &mut rng,
+                        &mut out,
+                        &mut dots,
+                        &mut buff_until,
+                        &log,
+                    );
+                    out.total += dealt;
+                    if self.abilities[i].1.resets_auto_shot {
+                        next_auto = t + interval;
+                    }
+                }
+            }
+
+            // Auto Shot cannot fire during a cast.
+            if casting.is_none() && next_auto <= t + EPS {
+                let o = self.roll(&mut rng, true);
+                let tl = &mut out.tally[0];
+                tl.casts += 1.0;
+                let dmg = match o {
+                    Outcome::Miss => {
+                        tl.misses += 1.0;
+                        0.0
+                    }
+                    Outcome::Hit | Outcome::Crit => {
+                        let crit = if o == Outcome::Crit {
+                            tl.crits += 1.0;
+                            self.crit_mult
+                        } else {
+                            tl.hits += 1.0;
+                            1.0
+                        };
+                        self.weapon_hit(&mut rng, rap) * self.lone_wolf * self.armor_mult * crit
+                    }
+                };
+                out.tally[0].damage += dmg;
+                out.total += dmg;
+                log(&mut out, t, 0, outcome_name(o), dmg);
+                next_auto = t + interval;
+            }
+
+            // Damage over time ticks.
+            for i in 0..n {
+                if let Some(d) = &mut dots[i] {
+                    if d.next_tick <= t + EPS {
+                        let dmg = d.tick_damage;
+                        d.ticks_left -= 1;
+                        d.next_tick += self.abilities[i]
+                            .1
+                            .dot
+                            .as_ref()
+                            .map_or(0.0, |x| x.tick_interval);
+                        if d.ticks_left == 0 {
+                            dots[i] = None;
+                        }
+                        out.tally[i + 1].damage += dmg;
+                        out.tally[i + 1].ticks += 1.0;
+                        out.total += dmg;
+                        log(&mut out, t, i + 1, "tick", dmg);
+                    }
+                }
+            }
+
+            // Mana regeneration.
+            if next_mana_tick <= t + EPS {
+                mana = (mana + self.c.mp5 * self.mana_tick / 5.0).min(self.c.mana);
+                next_mana_tick += self.mana_tick;
+            }
+            if record {
+                while next_sample <= t + EPS {
+                    out.mana.push(ManaPoint {
+                        time: next_sample,
+                        mana,
+                    });
+                    next_sample += MANA_SAMPLE_SECONDS;
+                }
+            }
+
+            // Rotation: first usable ability in priority order.
+            while casting.is_none() {
+                let pick = (0..n).find(|&i| {
+                    let a = self.abilities[i].1;
+                    cd_ready[i] <= t + EPS
+                        && mana + EPS >= a.mana_cost
+                        && !(a.on_gcd && gcd_ready > t + EPS)
+                        && !(a.buff.is_some() && buff_until[i] > t + EPS)
+                        && !(a.dot.is_some() && dots[i].is_some())
+                });
+                let Some(i) = pick else { break };
+                let a = self.abilities[i].1;
+                mana -= a.mana_cost;
+                cd_ready[i] = t + a.cooldown;
+                if a.on_gcd {
+                    gcd_ready = t + self.gcd;
+                }
+                out.tally[i + 1].casts += 1.0;
+                if a.cast_time > 0.0 {
+                    casting = Some((t + a.cast_time, i));
+                    log(&mut out, t, i + 1, "cast start", 0.0);
+                } else {
+                    let dealt = self.resolve(
+                        i,
+                        t,
+                        rap,
+                        &mut rng,
+                        &mut out,
+                        &mut dots,
+                        &mut buff_until,
+                        &log,
+                    );
+                    out.total += dealt;
+                }
+            }
+
+            // Advance to the next event.
+            let mut next = f64::INFINITY;
+            match casting {
+                Some((e, _)) => next = next.min(e),
+                None => next = next.min(next_auto),
+            }
+            let later = |x: f64| if x > t + EPS { x } else { f64::INFINITY };
+            next = next.min(later(gcd_ready)).min(next_mana_tick);
+            for i in 0..n {
+                next = next.min(later(cd_ready[i])).min(later(buff_until[i]));
+                if let Some(d) = &dots[i] {
+                    next = next.min(d.next_tick);
+                }
+            }
+            if next > end + EPS {
+                break;
+            }
+            t = next;
+        }
+        out
+    }
+
+    /// Applies ability `i` at time `t`; returns its direct damage.
+    #[allow(clippy::too_many_arguments)]
+    fn resolve(
+        &self,
+        i: usize,
+        t: f64,
+        rap: f64,
+        rng: &mut Rng,
+        out: &mut RunOut,
+        dots: &mut [Option<DotState>],
+        buff_until: &mut [f64],
+        log: &impl Fn(&mut RunOut, f64, usize, &str, f64),
+    ) -> f64 {
+        let a = self.abilities[i].1;
+        if let Some(b) = &a.buff {
+            buff_until[i] = t + b.duration;
+        }
+        if !a.deals_direct_damage() && a.dot.is_none() {
+            log(out, t, i + 1, "buff", 0.0);
+            return 0.0;
+        }
+        let o = self.roll(rng, a.can_crit);
+        let tl = &mut out.tally[i + 1];
+        let mut dmg = 0.0;
+        match o {
+            Outcome::Miss => tl.misses += 1.0,
+            Outcome::Hit => tl.hits += 1.0,
+            Outcome::Crit => tl.crits += 1.0,
+        }
+        if o != Outcome::Miss {
+            let armor = if a.armor_applies {
+                self.armor_mult
+            } else {
+                1.0
+            };
+            if a.deals_direct_damage() {
+                let weapon = if a.weapon_damage {
+                    self.weapon_hit(rng, rap)
+                } else {
+                    0.0
+                };
+                let crit = if o == Outcome::Crit {
+                    self.crit_mult
+                } else {
+                    1.0
+                };
+                dmg = (weapon + a.flat_damage + a.rap_coefficient * rap)
+                    * self.lone_wolf
+                    * armor
+                    * crit;
+            }
+            if let Some(d) = &a.dot {
+                let ticks = (d.duration / d.tick_interval).round().max(1.0) as u32;
+                dots[i] = Some(DotState {
+                    next_tick: t + d.tick_interval,
+                    ticks_left: ticks,
+                    tick_damage: d.total_damage / ticks as f64 * self.lone_wolf * armor,
+                });
+            }
+        }
+        out.tally[i + 1].damage += dmg;
+        log(out, t, i + 1, outcome_name(o), dmg);
+        dmg
+    }
+}
+
+fn outcome_name(o: Outcome) -> &'static str {
+    match o {
+        Outcome::Miss => "miss",
+        Outcome::Hit => "hit",
+        Outcome::Crit => "crit",
+    }
+}

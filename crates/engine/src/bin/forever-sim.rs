@@ -1,4 +1,114 @@
-fn main() {
-    println!("forever-sim {}", forever_engine::VERSION);
-    println!("No commands yet. Hunter stats arrive in M1.");
+use forever_engine::{
+    Character, HunterData, derive_hunter_stats, simulate, stat_weights, weights_csv,
+};
+use std::process::ExitCode;
+
+const USAGE: &str = "usage:
+  forever-sim stats   <character.json> [--data <hunter.json>]
+  forever-sim sim     <character.json> [--data <hunter.json>] [--log]
+  forever-sim weights <character.json> [--data <hunter.json>] [--csv <out.csv>]";
+
+fn main() -> ExitCode {
+    match run(std::env::args().skip(1).collect()) {
+        Ok(()) => ExitCode::SUCCESS,
+        Err(e) => {
+            eprintln!("error: {e}");
+            ExitCode::FAILURE
+        }
+    }
+}
+
+fn run(args: Vec<String>) -> Result<(), String> {
+    let [cmd, character_path, rest @ ..] = args.as_slice() else {
+        return Err(USAGE.into());
+    };
+    let mut data_path = "data/hunter.json".to_string();
+    let mut csv_path = None;
+    let mut show_log = false;
+    let mut it = rest.iter();
+    while let Some(a) = it.next() {
+        match a.as_str() {
+            "--data" => data_path = it.next().ok_or(USAGE)?.clone(),
+            "--csv" => csv_path = Some(it.next().ok_or(USAGE)?.clone()),
+            "--log" => show_log = true,
+            _ => return Err(USAGE.into()),
+        }
+    }
+    let read = |p: &str| std::fs::read_to_string(p).map_err(|e| format!("cannot read {p}: {e}"));
+    let data = HunterData::from_json(&read(&data_path)?)?;
+    let c = Character::from_json(&read(character_path)?)?;
+    println!("{} (level {} {})", c.name, c.level, data.class);
+
+    let placeholders = match cmd.as_str() {
+        "stats" => {
+            let s = derive_hunter_stats(&data, &c)?;
+            println!("  Ranged attack power  {:.0}", s.ranged_attack_power);
+            println!("  Crit chance          {:.2}%", s.crit_percent);
+            println!(
+                "  Miss chance          {:.2}% (target +{} levels)",
+                s.miss_percent, c.target_level_diff
+            );
+            println!("  Auto Shot interval   {:.3} s", s.attack_interval);
+            s.placeholders
+        }
+        "sim" => {
+            let r = simulate(&data, &c)?;
+            println!(
+                "DPS {:.1} ± {:.1} (std dev, {} fights of {} s)",
+                r.dps_mean, r.dps_std_dev, r.iterations, r.duration_seconds
+            );
+            println!(
+                "  {:<14} {:>8} {:>6} {:>6} {:>6} {:>6} {:>6}",
+                "source", "dps", "share", "casts", "crits", "miss", "ticks"
+            );
+            for s in &r.sources {
+                println!(
+                    "  {:<14} {:>8.1} {:>5.1}% {:>6.1} {:>6.1} {:>6.1} {:>6.1}",
+                    s.name, s.dps, s.share_percent, s.casts, s.crits, s.misses, s.ticks
+                );
+            }
+            let m: Vec<String> = r
+                .mana
+                .iter()
+                .step_by(6)
+                .map(|p| format!("{:.0}s:{:.0}", p.time, p.mana))
+                .collect();
+            println!("Mana (first fight): {}", m.join("  "));
+            if show_log {
+                for e in &r.log {
+                    println!(
+                        "  {:>7.2}s {:<14} {:<10} {:.0}",
+                        e.time, e.source, e.event, e.damage
+                    );
+                }
+            }
+            r.placeholders
+        }
+        "weights" => {
+            let w = stat_weights(&data, &c)?;
+            println!(
+                "Base DPS {:.1} ({} paired fights per stat)",
+                w.base_dps, w.iterations
+            );
+            for x in &w.weights {
+                println!(
+                    "  {:<20} {:>7.3} DPS/point ± {:.3}  ({:.2} × agility)",
+                    x.stat, x.dps_per_point, x.ci95, x.relative_to_agility
+                );
+            }
+            if let Some(p) = csv_path {
+                std::fs::write(&p, weights_csv(&w))
+                    .map_err(|e| format!("cannot write {p}: {e}"))?;
+                println!("Wrote {p}");
+            }
+            w.placeholders
+        }
+        _ => return Err(USAGE.into()),
+    };
+    if placeholders.is_empty() {
+        println!("All values verified.");
+    } else {
+        println!("Placeholders used: {}", placeholders.join(", "));
+    }
+    Ok(())
 }
