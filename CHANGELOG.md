@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added Claude Code project setup: a `CLAUDE.md` that imports the shared agent rules, a test and read-only command allowlist, and a `formula-verifier` agent for independent checks of numerical rules. [Agent rules](AGENTS.md)
+
 - Added exact per-cast direct spell damage with ranked pack data, school-specific spell power, rounding and a synthetic level-1 Gnome Mage replay. [CLI example and evidence scope](docs/SPELL_DAMAGE.md)
 
 - Integrated the character stat engine into the desktop Character Builder, including revision-bound component inputs, observed comparisons, exact traces and an isolated synthetic demonstration. [Desktop walkthrough](docs/DESKTOP_CHARACTER_BUILDER.md#calculated-statistics-in-the-development-build)
