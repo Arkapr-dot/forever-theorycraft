@@ -1,6 +1,6 @@
 //! Hunter stat derivation (M1).
 
-use crate::data::{HunterData, Usage};
+use crate::data::{Gap, HunterData, Usage};
 use crate::sim::Fight;
 use serde::{Deserialize, Serialize};
 
@@ -20,13 +20,16 @@ pub struct Character {
     pub gear_crit_percent: f64,
     #[serde(default)]
     pub gear_hit_percent: f64,
+    /// Ranged weapon skill; 300 is the cap for a level 60 character.
+    #[serde(default = "default_skill")]
+    pub weapon_skill: f64,
     pub weapon: Weapon,
     #[serde(default)]
     pub ammo_dps: f64,
     #[serde(default)]
     pub quiver_haste_percent: f64,
     #[serde(default)]
-    pub target_level_diff: usize,
+    pub target_level_diff: u32,
     #[serde(default)]
     pub mana: f64,
     #[serde(default)]
@@ -36,6 +39,10 @@ pub struct Character {
     pub rotation: Vec<String>,
     #[serde(default)]
     pub fight: Fight,
+}
+
+fn default_skill() -> f64 {
+    300.0
 }
 
 #[derive(Debug, Clone, Deserialize, Serialize)]
@@ -57,12 +64,16 @@ impl Character {
 #[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct HunterStats {
     pub ranged_attack_power: f64,
+    /// Crit chance against the chosen target, after level suppression.
     pub crit_percent: f64,
+    /// Miss chance against the chosen target, after hit.
     pub miss_percent: f64,
+    /// Hit needed to reach 0% miss against the chosen target.
+    pub hit_cap_percent: f64,
     /// Seconds between Auto Shots after quiver haste.
     pub attack_interval: f64,
-    /// Names of the placeholder values this result used.
-    pub placeholders: Vec<String>,
+    /// Non-verified values this result used.
+    pub gaps: Vec<Gap>,
 }
 
 pub fn derive_hunter_stats(data: &HunterData, c: &Character) -> Result<HunterStats, String> {
@@ -78,25 +89,41 @@ pub fn derive_hunter_stats(data: &HunterData, c: &Character) -> Result<HunterSta
 
     let v = &data.values;
     let mut used = Usage::default();
+    let diff = c.target_level_diff as f64;
 
     let ranged_attack_power = used.read("rap_per_level", &v.rap_per_level) * c.level as f64
         + used.read("rap_per_agility", &v.rap_per_agility) * c.agility
         + used.read("rap_offset", &v.rap_offset)
         + c.gear_ranged_attack_power;
 
-    let crit_percent = used.read("base_crit_percent", &v.base_crit_percent)
+    // Level suppression: all crit loses 1% per level, crit from gear loses extra.
+    let gear_crit = (c.gear_crit_percent
+        - used.read(
+            "crit_gear_suppression_per_level",
+            &v.crit_gear_suppression_per_level,
+        ) * diff)
+        .max(0.0);
+    let crit_percent = (used.read("base_crit_percent", &v.base_crit_percent)
         + c.agility / used.read("agility_per_crit_percent", &v.agility_per_crit_percent)
-        + c.gear_crit_percent;
+        + gear_crit
+        - used.read("crit_suppression_per_level", &v.crit_suppression_per_level) * diff)
+        .max(0.0);
 
-    let miss_table = used.read("miss_percent_by_level_diff", &v.miss_percent_by_level_diff);
-    let base_miss = *miss_table.get(c.target_level_diff).ok_or_else(|| {
-        format!(
-            "target_level_diff {} is outside the miss table (0 to {})",
-            c.target_level_diff,
-            miss_table.len().saturating_sub(1)
-        )
-    })?;
-    let miss_percent = (base_miss - c.gear_hit_percent).max(0.0);
+    // Attack table: defense is 5 per target level; skill closes the gap.
+    let defense = (c.level as f64 + diff) * 5.0;
+    let gap = defense - c.weapon_skill;
+    let per_point = if gap <= *used.read("hit_suppression_gap", &v.hit_suppression_gap) {
+        *used.read("miss_per_skill_gap_near", &v.miss_per_skill_gap_near)
+    } else {
+        *used.read("miss_per_skill_gap_far", &v.miss_per_skill_gap_far)
+    };
+    let base_miss =
+        (used.read("base_miss_percent", &v.base_miss_percent) + gap * per_point).max(0.0);
+    let suppression = ((gap - v.hit_suppression_gap.value)
+        * used.read("hit_suppression_per_skill", &v.hit_suppression_per_skill))
+    .max(0.0);
+    let hit_cap_percent = base_miss + suppression;
+    let miss_percent = (base_miss - (c.gear_hit_percent - suppression).max(0.0)).max(0.0);
 
     let attack_interval = c.weapon.speed / (1.0 + c.quiver_haste_percent / 100.0);
 
@@ -104,7 +131,8 @@ pub fn derive_hunter_stats(data: &HunterData, c: &Character) -> Result<HunterSta
         ranged_attack_power,
         crit_percent,
         miss_percent,
+        hit_cap_percent,
         attack_interval,
-        placeholders: used.into_placeholders(),
+        gaps: used.into_gaps(),
     })
 }

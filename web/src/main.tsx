@@ -1,7 +1,7 @@
 import { StrictMode, useEffect, useMemo, useState } from "react";
 import { createRoot } from "react-dom/client";
 import hunterJson from "../../data/hunter.json";
-import { call, type Character, type HunterData, type SimResult, type WeightsResult } from "./engine";
+import { call, type Character, type Gap, type HunterData, type SimResult, type WeightsResult } from "./engine";
 import { presets } from "./presets";
 import "./style.css";
 
@@ -27,6 +27,7 @@ const sections: { title: string; open?: boolean; fields: Field[] }[] = [
     f("Attack power", (c) => c.gear_ranged_attack_power, (c, v) => (c.gear_ranged_attack_power = v), "from gear"),
     f("Crit", (c) => c.gear_crit_percent, (c, v) => (c.gear_crit_percent = v), "% from gear", 0.1),
     f("Hit", (c) => c.gear_hit_percent, (c, v) => (c.gear_hit_percent = v), "% from gear", 0.1),
+    f("Weapon skill", (c) => c.weapon_skill, (c, v) => (c.weapon_skill = v), "300 at level 60"),
     f("Mana", (c) => c.mana, (c, v) => (c.mana = v)),
     f("Mana per 5 s", (c) => c.mp5, (c, v) => (c.mp5 = v)),
   ] },
@@ -72,7 +73,8 @@ function App() {
   }, [c]);
 
   const manaOut = useMemo(() => sim?.mana.find((p) => p.mana < 250)?.time, [sim]);
-  const gaps = sim?.placeholders ?? [];
+  const gaps = sim?.gaps ?? [];
+  const toCheck = gaps.filter((g) => g.status === "placeholder" || g.status === "conflict").length;
 
   const move = (from: number, to: number) => update((n) => {
     if (to < 0 || to >= n.rotation.length) return;
@@ -149,14 +151,14 @@ function App() {
                 <div className="chips">
                   <Chip k="Attack power" v={sim.stats.ranged_attack_power.toFixed(0)} />
                   <Chip k="Crit" v={`${sim.stats.crit_percent.toFixed(2)}%`} />
-                  <Chip k="Miss" v={`${sim.stats.miss_percent.toFixed(2)}%`} />
+                  <Chip k="Miss" v={`${sim.stats.miss_percent.toFixed(2)}% (cap ${sim.stats.hit_cap_percent.toFixed(1)}% hit)`} />
                   <Chip k="Auto Shot" v={`${sim.stats.attack_interval.toFixed(2)} s`} />
                 </div>
                 {manaOut !== undefined && <p className="note">⚠ Out of mana after about {manaOut.toFixed(0)} s. Remove expensive shots or add mana regeneration.</p>}
                 <button type="button" className={`gaps ${gaps.length ? "" : "ok"}`} onClick={() => setShowGaps((x) => !x)} aria-expanded={showGaps}>
-                  {gaps.length ? `⚠ Estimate: ${gaps.length} placeholder values used` : "✓ All values verified"}
+                  {gaps.length ? `⚠ ${toCheck} values to check in game · ${gaps.length - toCheck} from public sources` : "✓ All values verified"}
                 </button>
-                {showGaps && <Placeholders names={gaps} />}
+                {showGaps && <Placeholders gaps={gaps} />}
               </section>
 
               <section className="panel">
@@ -221,12 +223,30 @@ function download(w: WeightsResult) {
   a.click();
 }
 
-function Placeholders({ names }: { names: string[] }) {
-  const note = (n: string) => (n.startsWith("ability:") ? data.abilities[n.slice(8)]?.note : data.values[n]?.note);
+const groups: { status: Gap["status"]; title: string }[] = [
+  { status: "conflict", title: "Sources disagree: check in game" },
+  { status: "placeholder", title: "No source found: check in game" },
+  { status: "sourced", title: "From a public source, not yet checked in game" },
+];
+
+function Placeholders({ gaps }: { gaps: Gap[] }) {
+  const info = (g: Gap) => (g.name.startsWith("ability:") ? data.abilities[g.name.slice(8)] : data.values[g.name]);
   return (
-    <ul className="gaplist">
-      {names.map((n) => <li key={n}><b>{label(n.replace("ability:", ""))}</b> {note(n)}</li>)}
-    </ul>
+    <div className="gaplist">
+      {groups.map(({ status, title }) => {
+        const list = gaps.filter((g) => g.status === status);
+        return list.length === 0 ? null : (
+          <section key={status}>
+            <h3>{title}</h3>
+            <ul>
+              {list.map((g) => (
+                <li key={g.name}><b>{label(g.name.replace("ability:", ""))}</b> {info(g)?.note}{g.source && <small> ({g.source})</small>}</li>
+              ))}
+            </ul>
+          </section>
+        );
+      })}
+    </div>
   );
 }
 

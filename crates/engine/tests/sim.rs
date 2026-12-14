@@ -13,7 +13,7 @@ fn plain() -> Character {
     let mut c = example();
     c.agility = 0.0;
     c.gear_crit_percent = 0.0;
-    c.gear_hit_percent = 9.0;
+    c.gear_hit_percent = 9.0; // caps a +3 target (8% miss + 1% suppression)
     c.gear_ranged_attack_power = 0.0;
     c.weapon.min_damage = 100.0;
     c.weapon.max_damage = 100.0;
@@ -55,7 +55,7 @@ fn same_seed_same_result_golden() {
     assert!((a.dps_mean - GOLDEN_DPS).abs() < 1e-6, "dps {}", a.dps_mean);
 }
 
-const GOLDEN_DPS: f64 = 141.814_495_399_717_97;
+const GOLDEN_DPS: f64 = 147.081_805_932_116_37;
 
 #[test]
 fn no_mana_means_no_abilities_with_cost() {
@@ -67,27 +67,82 @@ fn no_mana_means_no_abilities_with_cost() {
     assert!(r.sources[0].casts > 0.0);
 }
 
-#[test]
-fn aimed_shot_blocks_and_resets_auto_shot() {
+/// One ability alone, no randomness: no miss, no crit, fixed weapon damage.
+fn solo(ability: &str, seconds: f64) -> Character {
     let mut c = plain();
-    c.mana = 10_000.0;
-    c.rotation = vec!["aimed_shot".into()];
+    c.mana = 100_000.0;
+    c.rotation = vec![ability.into()];
+    c.fight.duration_seconds = seconds;
+    c
+}
+
+fn source<'a>(
+    r: &'a forever_engine::SimResult,
+    name: &str,
+) -> &'a forever_engine::sim::SourceResult {
+    r.sources.iter().find(|s| s.name == name).unwrap()
+}
+
+#[test]
+fn aimed_shot_uses_normalized_speed_hand_calculated() {
+    // Weapon speed is 3.0, but attack power scales with 2.8 for Aimed Shot.
+    // (100 weapon + 110 / 14 * 2.8 + 166 bonus) * 1.15 Lone Wolf, cast at 0, lands at 2.0.
+    let r = simulate(&data(), &solo("aimed_shot", 2.5)).unwrap();
+    let expected = (100.0 + 110.0 / 14.0 * 2.8 + 166.0) * 1.15;
+    assert!((source(&r, "aimed_shot").damage - expected).abs() < 1e-9);
+}
+
+#[test]
+fn auto_shot_keeps_firing_during_an_aimed_shot_cast() {
+    let mut c = solo("aimed_shot", 8.0);
+    c.weapon.speed = 1.0; // shots at 0, 1, 2 s: one must land inside the first cast
     let r = simulate(&data(), &c).unwrap();
-    // Auto Shot never fires during a 3 s Aimed Shot cast.
-    let casts: Vec<(f64, f64)> = r
+    let cast_start = r
         .log
         .iter()
-        .filter(|e| e.source == "aimed_shot" && e.event == "cast start")
-        .map(|e| (e.time, e.time + 3.0))
+        .find(|e| e.source == "aimed_shot" && e.event == "cast start")
+        .unwrap()
+        .time;
+    assert!(
+        r.log.iter().any(|e| e.source == "auto_shot"
+            && e.time > cast_start + 1e-9
+            && e.time < cast_start + 2.0 - 1e-9),
+        "no Auto Shot inside the 2 s cast"
+    );
+}
+
+#[test]
+fn aimed_and_multi_share_one_cooldown() {
+    let mut c = solo("aimed_shot", 12.0);
+    c.rotation = vec!["aimed_shot".into(), "multi_shot".into()];
+    let r = simulate(&data(), &c).unwrap();
+    let starts: Vec<f64> = r
+        .log
+        .iter()
+        .filter(|e| {
+            (e.source == "aimed_shot" || e.source == "multi_shot") && e.event == "cast start"
+        })
+        .map(|e| e.time)
         .collect();
-    assert!(!casts.is_empty());
-    for e in r.log.iter().filter(|e| e.source == "auto_shot") {
-        assert!(
-            casts
-                .iter()
-                .all(|(s, f)| e.time <= *s + 1e-9 || e.time >= *f - 1e-9)
-        );
-    }
+    // Aimed Shot at 0, then the next shot only after the shared 6 s cooldown.
+    assert!(starts[0].abs() < 1e-9);
+    assert!(starts[1] >= 6.0 - 1e-9, "second shot at {}", starts[1]);
+}
+
+#[test]
+fn serpent_sting_scales_with_attack_power_hand_calculated() {
+    // 5 ticks of (555 / 5 + 0.15 / 5 * 110 RAP) * 1.15 Lone Wolf; no armor, no crit.
+    let r = simulate(&data(), &solo("serpent_sting", 16.0)).unwrap();
+    let expected = 5.0 * (555.0 / 5.0 + 0.15 / 5.0 * 110.0) * 1.15;
+    assert!((source(&r, "serpent_sting").damage - expected).abs() < 1e-9);
+    assert_eq!(source(&r, "serpent_sting").ticks, 5.0);
+}
+
+#[test]
+fn arcane_shot_adds_ten_percent_attack_power() {
+    let r = simulate(&data(), &solo("arcane_shot", 1.0)).unwrap();
+    let expected = (217.0 + 0.10 * 110.0) * 1.15;
+    assert!((source(&r, "arcane_shot").damage - expected).abs() < 1e-9);
 }
 
 #[test]

@@ -1,42 +1,44 @@
 # Roadmap
 
-Reset in December 2026. Goal: a working DPS simulator first, accuracy improves afterwards. The previous evidence-first roadmap lives in Git history (`ca060c0`).
+Goal: a Forever theorycrafting tool that simulates DPS, lets you pick talents, items and a raid boss, and has an AI that builds characters for a goal. The engine runs in the browser and the CLI. Earlier evidence-first roadmap: Git history, `ca060c0`.
 
 ## Rules for every milestone
 
-- **Done means it runs.** Each milestone ends with something you can run and see.
-- **Numbers live in data, not code.** Every game number sits in a data file, marked `verified` (from WoW Forever tooltips, logs or tests) or `placeholder` (a reasonable guess). The UI and CLI show which placeholders affected a result.
-- **Lean tests.** Hand-calculated unit tests for formulas, one fixed-seed golden test per simulation feature, and CI that runs `cargo test` and the web build. Nothing more unless a bug calls for it.
+- **Done means it runs.** Each milestone ends with something you can use.
+- **Research before asking.** Numbers come from public sources first (see [data/SOURCES.md](data/SOURCES.md)). Only what no trustworthy source covers, or where sources disagree, becomes a request to check in game.
+- **Numbers live in data.** Status per value: `verified`, `sourced`, `conflict`, `placeholder`. Results show every non-verified value they used.
+- **Lean tests.** Hand-calculated cases for formulas, one fixed-seed golden test per simulation feature, CI on every PR.
 
-## Milestones
+## Done
 
-### M0 — Reset ✓
-Remove what the new plan does not use: the evidence and provenance machinery, the research toolkit, the Tauri shell and the outdated docs (all kept in Git history). Keep a Rust `engine` crate, a `web` app and the docs README, ROADMAP, ARCHITECTURE (one page) and CHANGELOG.
-**Done:** `cargo test` and the web build pass on a clean, much smaller repo.
+- **M0 Reset** · small repo, one CI workflow.
+- **M1 Hunter stats** · attack power, crit, miss, Auto Shot speed. Attack table follows the Forever hunter wiki (weapon skill, hit and crit suppression).
+- **M2, M3 Simulation** · seeded fights, Auto Shot, rotation priority list, shared cooldowns, Aimed Shot and Multi-Shot normalized attack power, Serpent Sting that crits and follows attack power, mana, GCD, armor, Lone Wolf. Auto Shot fires during casts, as in Forever.
+- **M4 Web app** · live results, presets, saved character, public demo on GitHub Pages.
+- **M5 Stat weights** · DPS per stat point with 95% intervals and CSV.
 
-### M1 — Hunter stats ✓
-A hunter data file (base stats, agility to ranged attack power and crit, hit, weapon and ammo, quiver haste, target level) and a character input with gear stat totals. The engine derives ranged attack power, crit, hit and attack speed.
-**Done:** `forever-sim stats examples/lone-wolf-hunter.json` prints the derived stats and lists the placeholders used.
+## Next
 
-### M2 — Auto Shot simulation ✓
-Event-driven fight timeline with a seeded random generator: Auto Shot, the hit, miss and crit table against the target level, and Lone Wolf (+15% damage with no active pet).
-**Done:** the CLI simulates a fight of chosen length and prints DPS, the hit, miss and crit counts, and identical results for the same seed.
+### M6 · Accuracy, ongoing
+Close gaps by research: the remaining placeholders (mana costs, Multi-Shot bonus damage, Hunter's Mark, attack power per level) and the Lone Wolf conflict (15% tooltip vs 20% in three sources). Then the combat-log import: turn real logs into a dataset and compare it with the simulation. **Done:** gap list shrinks; one real fight compared with the sim.
 
-### M3 — Hunter rotation ✓
-Shots and cooldowns from the data file (for example Arcane Shot, Multi-Shot, Aimed Shot, Serpent Sting, Rapid Fire, Hunter's Mark, whatever WoW Forever has), mana, global cooldown, Auto Shot clipping and a priority list rotation.
-**Done:** the simulation reports DPS per ability, mana over time and the cast log.
+### M7 · Talent tree
+The hunter talent trees (including the milestone talents such as Sniper Shot at 31 points and Lone Wolf) as data, a clickable tree in the app, and talent effects as modifiers in the simulation. Lone Wolf becomes a talent, not a fixed bonus. **Needs:** talent data source (Forever talent calculator, Wowhead Forever or the client tables) and permission for the session to reach it. **Done:** change a talent and see DPS change.
 
-### M4 — Web app ✓
-React page running the Rust engine in the browser (WASM): enter stats, choose the rotation, run, and see DPS, a damage breakdown and the placeholder warnings. Published on GitHub Pages as a public demo.
-**Done:** the hosted page simulates a Lone Wolf hunter end to end.
+### M8 · Items
+An item database for the Forever build and an item picker: slots, stats, weapon speed and damage, ammo, quivers, sets and enchants. Gear stat totals are computed from the selection, replacing the manual gear fields. **Needs:** item data source (Wago Tools tables or Wowhead Forever) and permission for the session to reach it, or an export from you. **Done:** pick a full gear set from a list and simulate it.
 
-### M5 — Stat weights ✓
-Run many simulations per stat change and report the DPS value of each stat, with confidence intervals. Export results as CSV.
-**Done:** the web app shows stat weights and a chart for the current character.
+### M9 · Raid and boss benchmark
+Selectable raid and boss with their stats (level, armor, resistances, fight length, adds, phases where they matter), so DPS and stat weights are measured against a chosen encounter and optimised for it. **Done:** pick a boss, see DPS and stat weights for that boss.
 
-### M6 — Forever accuracy
-A test plan for measuring placeholders in game, and a combat-log import that turns logs into a dataset and compares real damage with the simulation. Replace placeholders with verified values.
-**Done:** a report of sim vs log for one real fight, and fewer placeholders.
+### M10 · More classes
+Generalise the engine from hunter to any class: spell power, schools, other resources, seals, auras, damage over time. First target: Paladin Holy damage. **Done:** a Paladin simulated from data.
+
+### M11 · Optimizer
+A deterministic search over talents, gear and rotation for a goal and constraints, against the chosen boss, with the same engine as the simulator. **Done:** "best DPS under these rules" returns a build with the reasoning trace.
+
+### M12 · Fantasy builder and AI
+Describe a build in words ("a Paladin that does the highest possible Holy damage per second"). The AI turns it into a goal and constraints, the optimizer finds the build, and the AI explains the result. The AI never calculates numbers; it only requests runs and explains results. **Needs two decisions:** what a fantasy subclass means in Forever's rules, and how the AI is paid for (see questions below). **Done:** type a goal, get a build with an explanation you can inspect.
 
 ### Later
-Hunter talents beyond Lone Wolf, saved characters, more classes and hybrid builds, gear comparison, an AI build assistant, and a desktop wrapper.
+Healing and tanking, saved builds shared by link, desktop wrapper.

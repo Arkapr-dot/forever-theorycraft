@@ -1,15 +1,19 @@
-//! Game data files: every number is tagged `verified` or `placeholder`.
+//! Game data files: every number carries a status and, when known, a source.
 
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 
-/// Where a game number comes from.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+/// How far a game number can be trusted.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, Serialize)]
 #[serde(rename_all = "lowercase")]
 pub enum Status {
-    /// Measured in WoW Forever (tooltip, combat log or test).
+    /// Checked in WoW Forever (tooltip, combat log or test).
     Verified,
-    /// A reasonable guess, to be replaced once measured.
+    /// Taken from a linked public source, not yet checked in game.
+    Sourced,
+    /// Sources disagree; needs a check in game.
+    Conflict,
+    /// A guess, to be replaced once found or measured.
     Placeholder,
 }
 
@@ -19,6 +23,8 @@ pub enum Status {
 pub struct Tagged<T> {
     pub value: T,
     pub status: Status,
+    #[serde(default)]
+    pub source: String,
     #[serde(default)]
     pub note: String,
 }
@@ -42,14 +48,21 @@ pub struct HunterValues {
     pub rap_offset: Tagged<f64>,
     pub agility_per_crit_percent: Tagged<f64>,
     pub base_crit_percent: Tagged<f64>,
-    pub miss_percent_by_level_diff: Tagged<Vec<f64>>,
-    pub lone_wolf_damage_percent: Tagged<f64>,
-    pub crit_damage_multiplier: Tagged<f64>,
     pub rap_damage_divisor: Tagged<f64>,
+    pub rap_normalized_speed: Tagged<f64>,
+    pub crit_damage_multiplier: Tagged<f64>,
+    pub base_miss_percent: Tagged<f64>,
+    pub miss_per_skill_gap_near: Tagged<f64>,
+    pub miss_per_skill_gap_far: Tagged<f64>,
+    pub hit_suppression_gap: Tagged<f64>,
+    pub hit_suppression_per_skill: Tagged<f64>,
+    pub crit_suppression_per_level: Tagged<f64>,
+    pub crit_gear_suppression_per_level: Tagged<f64>,
     pub armor_constant_base: Tagged<f64>,
     pub armor_constant_per_level: Tagged<f64>,
     pub gcd_seconds: Tagged<f64>,
     pub mana_tick_seconds: Tagged<f64>,
+    pub lone_wolf_damage_percent: Tagged<f64>,
 }
 
 /// A hunter ability. Times are seconds; damage is before modifiers.
@@ -67,6 +80,9 @@ pub struct Ability {
     /// Adds a weapon damage roll, ammo and attack power, like Auto Shot.
     #[serde(default)]
     pub weapon_damage: bool,
+    /// Scales attack power with the normalized weapon speed, not the real one.
+    #[serde(default)]
+    pub normalized_speed: bool,
     #[serde(default)]
     pub flat_damage: f64,
     #[serde(default)]
@@ -75,8 +91,14 @@ pub struct Ability {
     pub armor_applies: bool,
     #[serde(default)]
     pub can_crit: bool,
+    /// Casting this stops Auto Shot (false in Forever).
+    #[serde(default)]
+    pub blocks_auto_shot: bool,
     #[serde(default)]
     pub resets_auto_shot: bool,
+    /// Abilities with the same group name share one cooldown.
+    #[serde(default)]
+    pub cooldown_group: Option<String>,
     #[serde(default)]
     pub dot: Option<Dot>,
     #[serde(default)]
@@ -93,6 +115,11 @@ pub struct Dot {
     pub total_damage: f64,
     pub duration: f64,
     pub tick_interval: f64,
+    /// Share of ranged attack power added over the whole duration.
+    #[serde(default)]
+    pub rap_total_coefficient: f64,
+    #[serde(default)]
+    pub can_crit: bool,
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -117,29 +144,41 @@ impl HunterData {
     }
 }
 
-/// Reads tagged values and remembers which placeholders a result used.
+/// One non-verified value a result depends on.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct Gap {
+    pub name: String,
+    pub status: Status,
+    pub source: String,
+}
+
+/// Reads tagged values and remembers which non-verified ones a result used.
 #[derive(Debug, Default)]
 pub struct Usage {
-    placeholders: Vec<String>,
+    gaps: Vec<Gap>,
 }
 
 impl Usage {
     pub fn read<'a, T>(&mut self, name: &str, tagged: &'a Tagged<T>) -> &'a T {
-        if tagged.status == Status::Placeholder && !self.placeholders.iter().any(|p| p == name) {
-            self.placeholders.push(name.to_string());
+        if tagged.status != Status::Verified && !self.gaps.iter().any(|g| g.name == name) {
+            self.gaps.push(Gap {
+                name: name.to_string(),
+                status: tagged.status,
+                source: tagged.source.clone(),
+            });
         }
         &tagged.value
     }
 
-    pub fn add(&mut self, names: &[String]) {
-        for n in names {
-            if !self.placeholders.contains(n) {
-                self.placeholders.push(n.clone());
+    pub fn add(&mut self, gaps: &[Gap]) {
+        for g in gaps {
+            if !self.gaps.iter().any(|x| x.name == g.name) {
+                self.gaps.push(g.clone());
             }
         }
     }
 
-    pub fn into_placeholders(self) -> Vec<String> {
-        self.placeholders
+    pub fn into_gaps(self) -> Vec<Gap> {
+        self.gaps
     }
 }

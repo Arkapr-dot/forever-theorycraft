@@ -1,6 +1,6 @@
 //! Event-driven combat simulation (M2 Auto Shot, M3 rotation).
 
-use crate::data::{Ability, HunterData, Usage};
+use crate::data::{Ability, Gap, HunterData, Usage};
 use crate::stats::{Character, HunterStats, derive_hunter_stats};
 use serde::{Deserialize, Serialize};
 
@@ -39,7 +39,7 @@ pub struct SimResult {
     pub stats: HunterStats,
     /// Damage sources, Auto Shot first, then the rotation in priority order.
     pub sources: Vec<SourceResult>,
-    pub placeholders: Vec<String>,
+    pub gaps: Vec<Gap>,
     /// Events of the first fight, capped at 300 entries.
     pub log: Vec<LogEntry>,
     /// Mana of the first fight every 5 seconds.
@@ -119,7 +119,7 @@ pub fn simulate(data: &HunterData, c: &Character) -> Result<SimResult, String> {
         dps_std_dev,
         stats: model.stats.clone(),
         sources,
-        placeholders: model.placeholders.clone(),
+        gaps: model.gaps.clone(),
         log: first.log,
         mana: first.mana,
     })
@@ -178,6 +178,10 @@ struct DotState {
     next_tick: f64,
     ticks_left: u32,
     tick_damage: f64,
+    rap_per_tick: f64,
+    /// Lone Wolf and armor, fixed when the damage over time is applied.
+    modifier: f64,
+    can_crit: bool,
 }
 
 pub(crate) struct RunOut {
@@ -199,7 +203,8 @@ pub(crate) struct Model<'a> {
     rap_divisor: f64,
     gcd: f64,
     mana_tick: f64,
-    placeholders: Vec<String>,
+    gaps: Vec<Gap>,
+    rap_norm_speed: f64,
 }
 
 impl<'a> Model<'a> {
@@ -214,7 +219,7 @@ impl<'a> Model<'a> {
         let stats = derive_hunter_stats(data, c)?;
         let v = &data.values;
         let mut used = Usage::default();
-        used.add(&stats.placeholders);
+        used.add(&stats.gaps);
 
         let mut abilities = Vec::new();
         for name in &c.rotation {
@@ -269,12 +274,13 @@ impl<'a> Model<'a> {
             rap_divisor,
             gcd,
             mana_tick,
-            placeholders: used.into_placeholders(),
+            rap_norm_speed: *used.read("rap_normalized_speed", &v.rap_normalized_speed),
+            gaps: used.into_gaps(),
         })
     }
 
-    pub(crate) fn placeholders(&self) -> &[String] {
-        &self.placeholders
+    pub(crate) fn gaps(&self) -> &[Gap] {
+        &self.gaps
     }
 
     fn source_names(&self) -> Vec<String> {
@@ -301,12 +307,17 @@ impl<'a> Model<'a> {
     }
 
     /// Weapon roll, ammo and attack power for one shot.
-    fn weapon_hit(&self, rng: &mut Rng, rap: f64) -> f64 {
+    fn weapon_hit(&self, rng: &mut Rng, rap: f64, normalized: bool) -> f64 {
+        let rap_speed = if normalized {
+            self.rap_norm_speed
+        } else {
+            self.c.weapon.speed
+        };
         let w = &self.c.weapon;
         w.min_damage
             + rng.unit() * (w.max_damage - w.min_damage)
             + self.c.ammo_dps * w.speed
-            + rap / self.rap_divisor * w.speed
+            + rap / self.rap_divisor * rap_speed
     }
 
     pub(crate) fn run(&self, seed: u64, record: bool) -> RunOut {
@@ -381,8 +392,9 @@ impl<'a> Model<'a> {
                 }
             }
 
-            // Auto Shot cannot fire during a cast.
-            if casting.is_none() && next_auto <= t + EPS {
+            // Auto Shot fires during casts unless the cast blocks it.
+            let blocked = casting.is_some_and(|(_, i)| self.abilities[i].1.blocks_auto_shot);
+            if !blocked && next_auto <= t + EPS {
                 let o = self.roll(&mut rng, true);
                 let tl = &mut out.tally[0];
                 tl.casts += 1.0;
@@ -399,7 +411,10 @@ impl<'a> Model<'a> {
                             tl.hits += 1.0;
                             1.0
                         };
-                        self.weapon_hit(&mut rng, rap) * self.lone_wolf * self.armor_mult * crit
+                        self.weapon_hit(&mut rng, rap, false)
+                            * self.lone_wolf
+                            * self.armor_mult
+                            * crit
                     }
                 };
                 out.tally[0].damage += dmg;
@@ -412,7 +427,11 @@ impl<'a> Model<'a> {
             for i in 0..n {
                 if let Some(d) = &mut dots[i] {
                     if d.next_tick <= t + EPS {
-                        let dmg = d.tick_damage;
+                        let mut dmg = (d.tick_damage + d.rap_per_tick * rap) * d.modifier;
+                        if d.can_crit && rng.unit() * 100.0 < self.stats.crit_percent {
+                            dmg *= self.crit_mult;
+                            out.tally[i + 1].crits += 1.0;
+                        }
                         d.ticks_left -= 1;
                         d.next_tick += self.abilities[i]
                             .1
@@ -459,6 +478,13 @@ impl<'a> Model<'a> {
                 let a = self.abilities[i].1;
                 mana -= a.mana_cost;
                 cd_ready[i] = t + a.cooldown;
+                if let Some(g) = &a.cooldown_group {
+                    for j in 0..n {
+                        if self.abilities[j].1.cooldown_group.as_ref() == Some(g) {
+                            cd_ready[j] = t + a.cooldown;
+                        }
+                    }
+                }
                 if a.on_gcd {
                     gcd_ready = t + self.gcd;
                 }
@@ -540,7 +566,7 @@ impl<'a> Model<'a> {
             };
             if a.deals_direct_damage() {
                 let weapon = if a.weapon_damage {
-                    self.weapon_hit(rng, rap)
+                    self.weapon_hit(rng, rap, a.normalized_speed)
                 } else {
                     0.0
                 };
@@ -559,7 +585,10 @@ impl<'a> Model<'a> {
                 dots[i] = Some(DotState {
                     next_tick: t + d.tick_interval,
                     ticks_left: ticks,
-                    tick_damage: d.total_damage / ticks as f64 * self.lone_wolf * armor,
+                    tick_damage: d.total_damage / ticks as f64,
+                    rap_per_tick: d.rap_total_coefficient / ticks as f64,
+                    modifier: self.lone_wolf * armor,
+                    can_crit: d.can_crit,
                 });
             }
         }

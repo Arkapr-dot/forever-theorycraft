@@ -49,7 +49,9 @@ summary { cursor: pointer; font-weight: 600; padding: 0.2rem 0; }
 .note { color: var(--warn); margin: 0.4rem 0; font-size: 0.9rem; }
 .gaps { border-color: var(--warn); color: var(--warn); font-size: 0.85rem; }
 .gaps.ok { border-color: var(--accent); color: var(--accent); }
-.gaplist { margin: 0.6rem 0 0; padding-left: 1.1rem; color: var(--text-2); font-size: 0.85rem; }
+.gaplist { margin-top: 0.6rem; color: var(--text-2); font-size: 0.85rem; }
+.gaplist h3 { font-size: 0.85rem; margin: 0.8rem 0 0.2rem; color: var(--text); }
+.gaplist ul { margin: 0; padding-left: 1.1rem; }
 .gaplist li { margin: 0.3rem 0; }
 .gaplist b { color: var(--text); }
 table { border-collapse: collapse; width: 100%; font-size: 0.9rem; }
