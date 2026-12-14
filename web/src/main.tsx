@@ -1,165 +1,215 @@
-import { StrictMode, useMemo, useState } from "react";
+import { StrictMode, useEffect, useMemo, useState } from "react";
 import { createRoot } from "react-dom/client";
 import hunterJson from "../../data/hunter.json";
-import exampleJson from "../../examples/lone-wolf-hunter.json";
 import { call, type Character, type HunterData, type SimResult, type WeightsResult } from "./engine";
+import { presets } from "./presets";
 import "./style.css";
 
 const data = hunterJson as unknown as HunterData;
+const STORAGE_KEY = "forever-theorycraft:character";
 const label = (s: string) => s.replace(/_/g, " ").replace(/^\w/, (c) => c.toUpperCase());
 
-type Field = [string, (c: Character) => number, (c: Character, v: number) => void, number?];
-const groups: [string, Field[]][] = [
-  ["Character", [
-    ["Level", (c) => c.level, (c, v) => (c.level = v)],
-    ["Agility (sheet total)", (c) => c.agility, (c, v) => (c.agility = v)],
-    ["Mana", (c) => c.mana, (c, v) => (c.mana = v)],
-    ["Mana per 5 s", (c) => c.mp5, (c, v) => (c.mp5 = v)],
-  ]],
-  ["Gear bonuses", [
-    ["Ranged attack power", (c) => c.gear_ranged_attack_power, (c, v) => (c.gear_ranged_attack_power = v)],
-    ["Crit %", (c) => c.gear_crit_percent, (c, v) => (c.gear_crit_percent = v), 0.1],
-    ["Hit %", (c) => c.gear_hit_percent, (c, v) => (c.gear_hit_percent = v), 0.1],
-  ]],
-  ["Weapon", [
-    ["Min damage", (c) => c.weapon.min_damage, (c, v) => (c.weapon.min_damage = v)],
-    ["Max damage", (c) => c.weapon.max_damage, (c, v) => (c.weapon.max_damage = v)],
-    ["Speed (s)", (c) => c.weapon.speed, (c, v) => (c.weapon.speed = v), 0.1],
-    ["Ammo DPS", (c) => c.ammo_dps, (c, v) => (c.ammo_dps = v), 0.1],
-    ["Quiver haste %", (c) => c.quiver_haste_percent, (c, v) => (c.quiver_haste_percent = v)],
-  ]],
-  ["Fight", [
-    ["Target levels above you (0–3)", (c) => c.target_level_diff, (c, v) => (c.target_level_diff = v)],
-    ["Target armor", (c) => c.fight.target_armor, (c, v) => (c.fight.target_armor = v)],
-    ["Duration (s)", (c) => c.fight.duration_seconds, (c, v) => (c.fight.duration_seconds = v)],
-    ["Fights to average", (c) => c.fight.iterations, (c, v) => (c.fight.iterations = v)],
-    ["Seed", (c) => c.fight.seed, (c, v) => (c.fight.seed = v)],
-  ]],
+function loadCharacter(): Character {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) return JSON.parse(saved) as Character;
+  } catch { /* ignore a corrupt save */ }
+  return structuredClone(presets[0].character);
+}
+
+type Field = { name: string; hint?: string; get: (c: Character) => number; set: (c: Character, v: number) => void; step?: number };
+const f = (name: string, get: Field["get"], set: Field["set"], hint?: string, step?: number): Field => ({ name, get, set, hint, step });
+
+const sections: { title: string; open?: boolean; fields: Field[] }[] = [
+  { title: "Stats", open: true, fields: [
+    f("Level", (c) => c.level, (c, v) => (c.level = v)),
+    f("Agility", (c) => c.agility, (c, v) => (c.agility = v), "sheet total"),
+    f("Attack power", (c) => c.gear_ranged_attack_power, (c, v) => (c.gear_ranged_attack_power = v), "from gear"),
+    f("Crit", (c) => c.gear_crit_percent, (c, v) => (c.gear_crit_percent = v), "% from gear", 0.1),
+    f("Hit", (c) => c.gear_hit_percent, (c, v) => (c.gear_hit_percent = v), "% from gear", 0.1),
+    f("Mana", (c) => c.mana, (c, v) => (c.mana = v)),
+    f("Mana per 5 s", (c) => c.mp5, (c, v) => (c.mp5 = v)),
+  ] },
+  { title: "Weapon & ammo", fields: [
+    f("Min damage", (c) => c.weapon.min_damage, (c, v) => (c.weapon.min_damage = v)),
+    f("Max damage", (c) => c.weapon.max_damage, (c, v) => (c.weapon.max_damage = v)),
+    f("Speed", (c) => c.weapon.speed, (c, v) => (c.weapon.speed = v), "seconds", 0.1),
+    f("Ammo DPS", (c) => c.ammo_dps, (c, v) => (c.ammo_dps = v), undefined, 0.1),
+    f("Quiver haste", (c) => c.quiver_haste_percent, (c, v) => (c.quiver_haste_percent = v), "%"),
+  ] },
+  { title: "Fight", fields: [
+    f("Target levels above you", (c) => c.target_level_diff, (c, v) => (c.target_level_diff = Math.max(0, Math.min(3, Math.round(v)))), "0 to 3"),
+    f("Target armor", (c) => c.fight.target_armor, (c, v) => (c.fight.target_armor = v)),
+    f("Duration", (c) => c.fight.duration_seconds, (c, v) => (c.fight.duration_seconds = v), "seconds"),
+    f("Fights to average", (c) => c.fight.iterations, (c, v) => (c.fight.iterations = Math.max(1, Math.round(v)))),
+    f("Random seed", (c) => c.fight.seed, (c, v) => (c.fight.seed = Math.round(v))),
+  ] },
 ];
 
 function App() {
-  const [c, setC] = useState<Character>(() => structuredClone(exampleJson as Character));
+  const [c, setC] = useState<Character>(loadCharacter);
   const [sim, setSim] = useState<SimResult>();
   const [weights, setWeights] = useState<WeightsResult>();
   const [error, setError] = useState<string>();
-  const [busy, setBusy] = useState(false);
+  const [showGaps, setShowGaps] = useState(false);
+  const [dragFrom, setDragFrom] = useState<number>();
   const abilities = Object.keys(data.abilities);
 
-  const update = (f: (c: Character) => void) => setC((old) => { const n = structuredClone(old); f(n); return n; });
+  const update = (fn: (c: Character) => void) => setC((old) => { const n = structuredClone(old); fn(n); return n; });
 
-  async function run(kind: "sim" | "weights") {
-    setBusy(true); setError(undefined);
-    try {
-      if (kind === "sim") setSim(await call<SimResult>("sim", data, c));
-      else setWeights(await call<WeightsResult>("weights", data, c));
-    } catch (e) { setError(String(e)); }
-    setBusy(false);
-  }
+  // The engine takes about 10 ms, so results follow every edit.
+  useEffect(() => {
+    let cancelled = false;
+    const t = setTimeout(async () => {
+      try {
+        const [s, w] = await Promise.all([call<SimResult>("sim", data, c), call<WeightsResult>("weights", data, c)]);
+        if (cancelled) return;
+        setSim(s); setWeights(w); setError(undefined);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(c));
+      } catch (e) { if (!cancelled) setError(String(e).replace(/^Error: /, "")); }
+    }, 120);
+    return () => { cancelled = true; clearTimeout(t); };
+  }, [c]);
 
-  const placeholders = [...new Set([...(sim?.placeholders ?? []), ...(weights?.placeholders ?? [])])];
+  const manaOut = useMemo(() => sim?.mana.find((p) => p.mana < 250)?.time, [sim]);
+  const gaps = sim?.placeholders ?? [];
+
+  const move = (from: number, to: number) => update((n) => {
+    if (to < 0 || to >= n.rotation.length) return;
+    const [x] = n.rotation.splice(from, 1);
+    n.rotation.splice(to, 0, x);
+  });
 
   return (
     <div className="page">
-      <header>
-        <h1>Forever Theorycraft</h1>
-        <p>Lone Wolf hunter DPS simulator for WoW Forever · engine v0.3 running in your browser</p>
+      <header className="top">
+        <div>
+          <h1>Forever Theorycraft</h1>
+          <p>Lone Wolf hunter DPS simulator for WoW Forever</p>
+        </div>
+        <a href="https://github.com/Arkapr-dot/forever-theorycraft">GitHub</a>
       </header>
-      <div className="layout">
-        <form onSubmit={(e) => { e.preventDefault(); run("sim"); }}>
-          {groups.map(([title, fields]) => (
-            <fieldset key={title}>
-              <legend>{title}</legend>
-              {fields.map(([name, get, set, step]) => (
-                <label key={name}>{name}
-                  <input type="number" step={step ?? 1} value={get(c)}
-                    onChange={(e) => update((n) => set(n, Number(e.target.value)))} />
-                </label>
-              ))}
-            </fieldset>
-          ))}
-          <fieldset>
-            <legend>Rotation (priority order)</legend>
-            {c.rotation.map((a, i) => (
-              <div className="rot" key={a}>
-                <span>{i + 1}. {label(a)}</span>
-                <button type="button" aria-label={`Move ${label(a)} up`} disabled={i === 0}
-                  onClick={() => update((n) => { [n.rotation[i - 1], n.rotation[i]] = [n.rotation[i], n.rotation[i - 1]]; })}>↑</button>
-                <button type="button" aria-label={`Remove ${label(a)}`}
-                  onClick={() => update((n) => { n.rotation.splice(i, 1); })}>✕</button>
-              </div>
-            ))}
-            {abilities.filter((a) => !c.rotation.includes(a)).map((a) => (
-              <button type="button" className="add" key={a} onClick={() => update((n) => { n.rotation.push(a); })}>+ {label(a)}</button>
-            ))}
-          </fieldset>
-          <div className="actions">
-            <button type="submit" disabled={busy}>Simulate</button>
-            <button type="button" disabled={busy} onClick={() => run("weights")}>Stat weights</button>
-          </div>
-        </form>
 
-        <section className="results">
-          {error && <p className="error">⚠ {error}</p>}
-          {!sim && !weights && !error && <p className="muted">Enter your hunter and press Simulate.</p>}
-          {sim && <SimView r={sim} />}
-          {weights && <WeightsView w={weights} />}
-          {placeholders.length > 0 && <Placeholders names={placeholders} />}
-        </section>
+      <div className="layout">
+        <aside className="panel inputs">
+          <div className="presets" role="group" aria-label="Presets">
+            {presets.map((p) => (
+              <button key={p.label} type="button" onClick={() => setC(structuredClone(p.character))}>{p.label}</button>
+            ))}
+          </div>
+          <input className="name" aria-label="Character name" value={c.name} onChange={(e) => update((n) => (n.name = e.target.value))} />
+
+          {sections.map((s) => (
+            <details key={s.title} open={s.open}>
+              <summary>{s.title}</summary>
+              <div className="fields">
+                {s.fields.map((fd) => (
+                  <label key={fd.name}>
+                    <span>{fd.name}{fd.hint && <small> {fd.hint}</small>}</span>
+                    <input type="number" inputMode="decimal" step={fd.step ?? 1} value={fd.get(c)}
+                      onChange={(e) => update((n) => fd.set(n, Number(e.target.value) || 0))} />
+                  </label>
+                ))}
+              </div>
+            </details>
+          ))}
+
+          <details open>
+            <summary>Rotation <small>first usable ability wins</small></summary>
+            <ul className="rotation">
+              {c.rotation.map((a, i) => (
+                <li key={a} draggable title={String(data.abilities[a]?.note ?? "")}
+                  onDragStart={() => setDragFrom(i)} onDragOver={(e) => e.preventDefault()}
+                  onDrop={() => { if (dragFrom !== undefined) move(dragFrom, i); setDragFrom(undefined); }}>
+                  <span className="grip" aria-hidden>⋮⋮</span>
+                  <span className="rank">{i + 1}</span>
+                  <span className="abname">{label(a)}</span>
+                  <button type="button" aria-label={`Move ${label(a)} up`} disabled={i === 0} onClick={() => move(i, i - 1)}>↑</button>
+                  <button type="button" aria-label={`Move ${label(a)} down`} disabled={i === c.rotation.length - 1} onClick={() => move(i, i + 1)}>↓</button>
+                  <button type="button" aria-label={`Remove ${label(a)}`} onClick={() => update((n) => { n.rotation.splice(i, 1); })}>✕</button>
+                </li>
+              ))}
+            </ul>
+            <div className="adds">
+              {abilities.filter((a) => !c.rotation.includes(a)).map((a) => (
+                <button type="button" key={a} onClick={() => update((n) => { n.rotation.push(a); })}>+ {label(a)}</button>
+              ))}
+            </div>
+          </details>
+        </aside>
+
+        <main className="results">
+          {error && <p className="error" role="alert">⚠ {error}</p>}
+          {!sim && !error && <p className="muted">Running the simulation…</p>}
+          {sim && (
+            <>
+              <section className="panel hero">
+                <div className="dps"><span className="big">{sim.dps_mean.toFixed(1)}</span><span className="unit">DPS</span></div>
+                <p className="muted">± {sim.dps_std_dev.toFixed(1)} between fights · average of {sim.iterations} fights of {sim.duration_seconds} s</p>
+                <div className="chips">
+                  <Chip k="Attack power" v={sim.stats.ranged_attack_power.toFixed(0)} />
+                  <Chip k="Crit" v={`${sim.stats.crit_percent.toFixed(2)}%`} />
+                  <Chip k="Miss" v={`${sim.stats.miss_percent.toFixed(2)}%`} />
+                  <Chip k="Auto Shot" v={`${sim.stats.attack_interval.toFixed(2)} s`} />
+                </div>
+                {manaOut !== undefined && <p className="note">⚠ Out of mana after about {manaOut.toFixed(0)} s. Remove expensive shots or add mana regeneration.</p>}
+                <button type="button" className={`gaps ${gaps.length ? "" : "ok"}`} onClick={() => setShowGaps((x) => !x)} aria-expanded={showGaps}>
+                  {gaps.length ? `⚠ Estimate: ${gaps.length} placeholder values used` : "✓ All values verified"}
+                </button>
+                {showGaps && <Placeholders names={gaps} />}
+              </section>
+
+              <section className="panel">
+                <h2>Damage by source</h2>
+                <table>
+                  <thead><tr><th>Source</th><th>DPS</th><th className="barcol">Share</th><th className="hide-s">Casts</th><th className="hide-s">Crits</th><th className="hide-s">Misses</th></tr></thead>
+                  <tbody>
+                    {sim.sources.map((s) => (
+                      <tr key={s.name}>
+                        <td>{label(s.name)}</td><td>{s.dps.toFixed(1)}</td>
+                        <td className="barcol"><Bar value={s.share_percent} max={100} text={`${s.share_percent.toFixed(1)}%`} title={`${label(s.name)}: ${s.share_percent.toFixed(1)}% of damage`} /></td>
+                        <td className="hide-s">{s.casts.toFixed(1)}</td><td className="hide-s">{s.crits.toFixed(1)}</td><td className="hide-s">{s.misses.toFixed(1)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </section>
+
+              <section className="panel">
+                <h2>Mana, first fight</h2>
+                <Sparkline points={sim.mana.map((p) => [p.time, p.mana])} />
+              </section>
+            </>
+          )}
+
+          {weights && (
+            <section className="panel">
+              <h2>What is a stat worth?</h2>
+              <p className="muted">DPS gained per point, compared with 1 agility. The ± is the 95% interval of the simulation noise.</p>
+              <table>
+                <thead><tr><th>Stat</th><th>DPS per point</th><th className="barcol">Worth in agility</th></tr></thead>
+                <tbody>
+                  {weights.weights.map((x) => (
+                    <tr key={x.stat}>
+                      <td>{label(x.stat)}</td>
+                      <td>{x.dps_per_point.toFixed(3)} <small>± {x.ci95.toFixed(3)}</small></td>
+                      <td className="barcol"><Bar value={x.relative_to_agility} max={Math.max(...weights.weights.map((w) => w.relative_to_agility), 1)} text={x.relative_to_agility.toFixed(2)} title={`1 ${label(x.stat)} ≈ ${x.relative_to_agility.toFixed(2)} agility`} /></td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              <button type="button" className="link" onClick={() => download(weights)}>Download CSV</button>
+            </section>
+          )}
+        </main>
       </div>
+      <footer className="muted">Every number comes from <code>data/hunter.json</code> and is marked verified or placeholder. Results are estimates until the placeholders are measured in WoW Forever.</footer>
     </div>
   );
 }
 
-function SimView({ r }: { r: SimResult }) {
-  return (
-    <>
-      <div className="hero">
-        <span className="big">{r.dps_mean.toFixed(1)}</span> DPS
-        <span className="muted"> ± {r.dps_std_dev.toFixed(1)} std dev · {r.iterations} fights of {r.duration_seconds} s</span>
-      </div>
-      <p className="muted">
-        Attack power {r.stats.ranged_attack_power.toFixed(0)} · crit {r.stats.crit_percent.toFixed(2)}% · miss {r.stats.miss_percent.toFixed(2)}% · Auto Shot every {r.stats.attack_interval.toFixed(2)} s
-      </p>
-      <h2>Damage by source</h2>
-      <table>
-        <thead><tr><th>Source</th><th>DPS</th><th className="barcol">Share</th><th>Casts</th><th>Crits</th><th>Misses</th></tr></thead>
-        <tbody>
-          {r.sources.map((s) => (
-            <tr key={s.name}>
-              <td>{label(s.name)}</td><td>{s.dps.toFixed(1)}</td>
-              <td className="barcol"><Bar value={s.share_percent} max={100} text={`${s.share_percent.toFixed(1)}%`} title={`${label(s.name)}: ${s.share_percent.toFixed(1)}% of damage`} /></td>
-              <td>{s.casts.toFixed(1)}</td><td>{s.crits.toFixed(1)}</td><td>{s.misses.toFixed(1)}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-      <h2>Mana, first fight</h2>
-      <Sparkline points={r.mana.map((p) => [p.time, p.mana])} />
-    </>
-  );
-}
-
-function WeightsView({ w }: { w: WeightsResult }) {
-  const max = Math.max(...w.weights.map((x) => x.relative_to_agility), 1);
-  return (
-    <>
-      <h2>Stat weights</h2>
-      <p className="muted">Base {w.base_dps.toFixed(1)} DPS · {w.iterations} paired fights per stat · ± is the 95% interval</p>
-      <table>
-        <thead><tr><th>Stat</th><th>DPS per point</th><th className="barcol">Value vs 1 agility</th></tr></thead>
-        <tbody>
-          {w.weights.map((x) => (
-            <tr key={x.stat}>
-              <td>{label(x.stat)}</td>
-              <td>{x.dps_per_point.toFixed(3)} ± {x.ci95.toFixed(3)}</td>
-              <td className="barcol"><Bar value={x.relative_to_agility} max={max} text={x.relative_to_agility.toFixed(2)} title={`1 ${label(x.stat)} ≈ ${x.relative_to_agility.toFixed(2)} agility`} /></td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-      <button type="button" onClick={() => download(w)}>Download CSV</button>
-    </>
-  );
+function Chip({ k, v }: { k: string; v: string }) {
+  return <div className="chip"><span>{k}</span><b>{v}</b></div>;
 }
 
 function download(w: WeightsResult) {
@@ -172,13 +222,11 @@ function download(w: WeightsResult) {
 }
 
 function Placeholders({ names }: { names: string[] }) {
-  const note = (n: string) =>
-    n.startsWith("ability:") ? data.abilities[n.slice(8)]?.note : data.values[n]?.note;
+  const note = (n: string) => (n.startsWith("ability:") ? data.abilities[n.slice(8)]?.note : data.values[n]?.note);
   return (
-    <details className="warn" open>
-      <summary>⚠ {names.length} placeholder values used: results are estimates until these are measured in WoW Forever</summary>
-      <ul>{names.map((n) => <li key={n}><b>{label(n.replace("ability:", ""))}</b> — {note(n)}</li>)}</ul>
-    </details>
+    <ul className="gaplist">
+      {names.map((n) => <li key={n}><b>{label(n.replace("ability:", ""))}</b> {note(n)}</li>)}
+    </ul>
   );
 }
 
@@ -186,7 +234,7 @@ function Bar({ value, max, text, title }: { value: number; max: number; text: st
   const pct = max > 0 ? Math.max(0, Math.min(100, (100 * value) / max)) : 0;
   return (
     <div className="bar" title={title}>
-      <div className="fill" style={{ width: `${pct}%` }} />
+      <div className="track"><div className="fill" style={{ width: `${pct}%` }} /></div>
       <span>{text}</span>
     </div>
   );
