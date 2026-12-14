@@ -4,6 +4,8 @@
 
 A DPS simulator for World of Warcraft Forever. It starts with a petless hunter using Lone Wolf, and runs a Rust engine through a command line and a browser app.
 
+**Live demo:** https://arkapr-dot.github.io/forever-theorycraft/
+
 **Status:** reset in December 2026 (M0). The simulator is being built milestone by milestone. [Roadmap](ROADMAP.md) · [Architecture](ARCHITECTURE.md) · [Changelog](CHANGELOG.md)
 
 ## How numbers work
