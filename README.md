@@ -16,5 +16,5 @@ Every game number lives in a data file under [`data/`](data/README.md) and is ma
 cargo test
 cargo run -q --bin forever-sim -- sim examples/lone-wolf-hunter.json
 cargo run -q --bin forever-sim -- weights examples/lone-wolf-hunter.json --csv weights.csv
-cd web && npm install && npm run dev
+cd web && npm install && npm run dev   # builds the engine to WebAssembly, then serves the app
 ```

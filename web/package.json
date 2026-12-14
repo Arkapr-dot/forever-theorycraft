@@ -4,9 +4,11 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "vite --host 127.0.0.1",
+    "wasm": "cargo build --release -p forever-wasm --target wasm32-unknown-unknown && mkdir -p public && cp ../target/wasm32-unknown-unknown/release/forever_wasm.wasm public/engine.wasm",
+    "dev": "npm run wasm && vite --host 127.0.0.1",
     "typecheck": "tsc --noEmit",
-    "build": "npm run typecheck && vite build"
+    "build": "npm run wasm && npm run typecheck && vite build",
+    "preview": "vite preview --host 127.0.0.1"
   },
   "dependencies": {
     "react": "19.3.1",
