@@ -38,7 +38,7 @@ Generalise the engine from hunter to any class: spell power, schools, other reso
 A deterministic search over talents, gear and rotation for a goal and constraints, against the chosen boss, with the same engine as the simulator. **Done:** "best DPS under these rules" returns a build with the reasoning trace.
 
 ### M12 · Fantasy builder and AI
-Describe a build in words ("a Paladin that does the highest possible Holy damage per second"). The AI turns it into a goal and constraints, the optimizer finds the build, and the AI explains the result. The AI never calculates numbers; it only requests runs and explains results. **Needs two decisions:** what a fantasy subclass means in Forever's rules, and how the AI is paid for (see questions below). **Done:** type a goal, get a build with an explanation you can inspect.
+Describe a build in words ("a Paladin that does the highest possible Holy damage per second"). The AI turns it into a goal and constraints, the optimizer finds the build, and the AI explains the result. The AI never calculates numbers; it only requests runs and explains results. **Decided:** a fantasy build is an unusual but legal build within the character's own class trees (for example a petless hunter or a Holy-damage Paladin). **Open:** how the AI is paid for (visitor's own key, or a hosted proxy); decided when M12 starts. **Done:** type a goal, get a build with an explanation you can inspect.
 
 ### Later
 Healing and tanking, saved builds shared by link, desktop wrapper.
