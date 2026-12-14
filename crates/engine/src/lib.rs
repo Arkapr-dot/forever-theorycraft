@@ -4,6 +4,7 @@
 //! the same way. See ROADMAP.md for the milestones that fill it in.
 
 pub mod data;
+pub mod sim;
 pub mod stats;
 
 pub use data::{HunterData, Status, Tagged};

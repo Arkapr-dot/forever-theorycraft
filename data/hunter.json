@@ -3,32 +3,155 @@
   "game_build": "WoW Forever, build not yet recorded",
   "values": {
     "rap_per_level": {
-      "value": 2.0, "status": "placeholder",
+      "value": 2.0,
+      "status": "placeholder",
       "note": "Ranged attack power per character level (Classic hunter rule)."
     },
     "rap_per_agility": {
-      "value": 2.0, "status": "placeholder",
+      "value": 2.0,
+      "status": "placeholder",
       "note": "Ranged attack power per point of agility (Classic hunter rule)."
     },
     "rap_offset": {
-      "value": -10.0, "status": "placeholder",
+      "value": -10.0,
+      "status": "placeholder",
       "note": "Constant added to ranged attack power (Classic hunter rule)."
     },
     "agility_per_crit_percent": {
-      "value": 53.0, "status": "placeholder",
+      "value": 53.0,
+      "status": "placeholder",
       "note": "Agility for 1% ranged crit at level 60 in Classic. The real ratio depends on level."
     },
     "base_crit_percent": {
-      "value": 0.0, "status": "placeholder",
+      "value": 0.0,
+      "status": "placeholder",
       "note": "Ranged crit before agility and gear."
     },
     "miss_percent_by_level_diff": {
-      "value": [5.0, 5.5, 6.0, 9.0], "status": "placeholder",
+      "value": [
+        5.0,
+        5.5,
+        6.0,
+        9.0
+      ],
+      "status": "placeholder",
       "note": "Ranged miss chance against a target 0 to 3 levels above the hunter, with maximum weapon skill (Classic). Hit suppression against +3 targets is not modelled."
     },
     "lone_wolf_damage_percent": {
-      "value": 15.0, "status": "verified",
+      "value": 15.0,
+      "status": "verified",
       "note": "Lone Wolf tooltip: 15% increased damage with all attacks while no pet is active. Used from M2."
+    },
+    "crit_damage_multiplier": {
+      "value": 2.0,
+      "status": "placeholder",
+      "note": "Ranged crits deal this multiple of normal damage (Classic, without talents)."
+    },
+    "rap_damage_divisor": {
+      "value": 14.0,
+      "status": "placeholder",
+      "note": "Each point of ranged attack power adds 1/14 damage per second of weapon speed (Classic)."
+    },
+    "armor_constant_base": {
+      "value": 400.0,
+      "status": "placeholder",
+      "note": "Armor reduction = armor / (armor + base + per_level * attacker level) (Classic)."
+    },
+    "armor_constant_per_level": {
+      "value": 85.0,
+      "status": "placeholder",
+      "note": "See armor_constant_base."
+    },
+    "gcd_seconds": {
+      "value": 1.5,
+      "status": "placeholder",
+      "note": "Global cooldown for hunter abilities, not affected by haste (Classic)."
+    },
+    "mana_tick_seconds": {
+      "value": 2.0,
+      "status": "placeholder",
+      "note": "Mana regenerates in ticks; each tick restores mp5 * tick / 5. Spirit regeneration is not modelled."
+    }
+  },
+  "abilities": {
+    "hunters_mark": {
+      "value": {
+        "cast_time": 0.0,
+        "cooldown": 0.0,
+        "mana_cost": 60.0,
+        "buff": {
+          "duration": 120.0,
+          "rap_bonus": 110.0
+        }
+      },
+      "status": "placeholder",
+      "note": "Classic rank 4: +110 ranged attack power against the target for 2 minutes."
+    },
+    "rapid_fire": {
+      "value": {
+        "cast_time": 0.0,
+        "cooldown": 300.0,
+        "mana_cost": 100.0,
+        "on_gcd": false,
+        "buff": {
+          "duration": 15.0,
+          "haste_percent": 40.0
+        }
+      },
+      "status": "placeholder",
+      "note": "Classic: 40% ranged attack speed for 15 s, 5 minute cooldown."
+    },
+    "serpent_sting": {
+      "value": {
+        "cast_time": 0.0,
+        "cooldown": 0.0,
+        "mana_cost": 250.0,
+        "dot": {
+          "total_damage": 555.0,
+          "duration": 15.0,
+          "tick_interval": 3.0
+        }
+      },
+      "status": "placeholder",
+      "note": "Classic rank 9: 555 nature damage over 15 s in 5 ticks. No crit, no armor."
+    },
+    "aimed_shot": {
+      "value": {
+        "cast_time": 3.0,
+        "cooldown": 6.0,
+        "mana_cost": 310.0,
+        "weapon_damage": true,
+        "flat_damage": 600.0,
+        "armor_applies": true,
+        "can_crit": true,
+        "resets_auto_shot": true
+      },
+      "status": "placeholder",
+      "note": "Classic rank 6: weapon damage + 600, 3 s cast, 6 s cooldown, resets the Auto Shot timer."
+    },
+    "multi_shot": {
+      "value": {
+        "cast_time": 0.0,
+        "cooldown": 10.0,
+        "mana_cost": 230.0,
+        "weapon_damage": true,
+        "flat_damage": 150.0,
+        "armor_applies": true,
+        "can_crit": true
+      },
+      "status": "placeholder",
+      "note": "Classic rank 5: weapon damage + 150 to the primary target, 10 s cooldown."
+    },
+    "arcane_shot": {
+      "value": {
+        "cast_time": 0.0,
+        "cooldown": 6.0,
+        "mana_cost": 230.0,
+        "flat_damage": 183.0,
+        "can_crit": true
+      },
+      "status": "placeholder",
+      "note": "Classic rank 8: 183 arcane damage, 6 s cooldown, ignores armor."
     }
   }
 }

@@ -1,13 +1,14 @@
 //! Hunter stat derivation (M1).
 
 use crate::data::{HunterData, Usage};
-use serde::Deserialize;
+use crate::sim::Fight;
+use serde::{Deserialize, Serialize};
 
 /// A character as read from its character sheet and gear.
 ///
 /// `agility` is the sheet total. The `gear_*` fields are bonuses from gear
 /// and buffs only, so no contribution is counted twice.
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct Character {
     pub name: String,
@@ -26,9 +27,18 @@ pub struct Character {
     pub quiver_haste_percent: f64,
     #[serde(default)]
     pub target_level_diff: usize,
+    #[serde(default)]
+    pub mana: f64,
+    #[serde(default)]
+    pub mp5: f64,
+    /// Ability names in priority order.
+    #[serde(default)]
+    pub rotation: Vec<String>,
+    #[serde(default)]
+    pub fight: Fight,
 }
 
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct Weapon {
     pub min_damage: f64,
@@ -44,7 +54,7 @@ impl Character {
 }
 
 /// Derived ranged stats. Percentages are 0 to 100.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct HunterStats {
     pub ranged_attack_power: f64,
     pub crit_percent: f64,
