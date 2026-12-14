@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Reset the roadmap around a working hunter DPS simulator and a web app, with game numbers marked verified or placeholder, and shortened the agent rules. [Roadmap](ROADMAP.md)
+
 - Added Claude Code project setup: a `CLAUDE.md` that imports the shared agent rules, a test and read-only command allowlist, and a `formula-verifier` agent for independent checks of numerical rules. [Agent rules](AGENTS.md)
 
 - Added exact per-cast direct spell damage with ranked pack data, school-specific spell power, rounding and a synthetic level-1 Gnome Mage replay. [CLI example and evidence scope](docs/SPELL_DAMAGE.md)
