@@ -1,0 +1,855 @@
+{
+ "source": "foreverchanges.pro/talents/shaman",
+ "build": "1.60.1.71427",
+ "note": "client_data = read from the game client by the site; not yet checked in game",
+ "talents": [
+  {
+   "id": "convection",
+   "name": "Convection",
+   "tree": "Elemental Combat",
+   "tier": 0,
+   "col": 1,
+   "requires": null,
+   "icon": "spell_nature_wispsplode",
+   "max_rank": 5,
+   "rank_texts": {
+    "1": "Reduces the mana cost of your Shock, Lightning Bolt, and Chain Lightning spells by 2%.",
+    "2": "Reduces the mana cost of your Shock, Lightning Bolt, and Chain Lightning spells by 4%.",
+    "3": "Reduces the mana cost of your Shock, Lightning Bolt, and Chain Lightning spells by 6%.",
+    "4": "Reduces the mana cost of your Shock, Lightning Bolt, and Chain Lightning spells by 8%.",
+    "5": "Reduces the mana cost of your Shock, Lightning Bolt, and Chain Lightning spells by 10%."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "concussion",
+   "name": "Concussion",
+   "tree": "Elemental Combat",
+   "tier": 0,
+   "col": 2,
+   "requires": null,
+   "icon": "spell_nature_earthshock",
+   "max_rank": 5,
+   "rank_texts": {
+    "1": "Increases the damage done by your Lightning Bolt, Chain Lightning, and Earth Shock spells by 1%.",
+    "2": "Increases the damage done by your Lightning Bolt, Chain Lightning, and Earth Shock spells by 2%.",
+    "3": "Increases the damage done by your Lightning Bolt, Chain Lightning, and Earth Shock spells by 3%.",
+    "4": "Increases the damage done by your Lightning Bolt, Chain Lightning, and Earth Shock spells by 4%.",
+    "5": "Increases the damage done by your Lightning Bolt, Chain Lightning, and Earth Shock spells by 5%."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "elemental_devastation",
+   "name": "Elemental Devastation",
+   "tree": "Elemental Combat",
+   "tier": 1,
+   "col": 0,
+   "requires": null,
+   "icon": "spell_fire_elementaldevastation",
+   "max_rank": 3,
+   "rank_texts": {
+    "1": "Your Critical Strikes with direct damage spells increase your chance to get a Critical Strike with melee attacks by 3% for 10 sec.",
+    "2": "Your Critical Strikes with direct damage spells increase your chance to get a Critical Strike with melee attacks by 6% for 10 sec.",
+    "3": "Your Critical Strikes with direct damage spells increase your chance to get a Critical Strike with melee attacks by 9% for 10 sec."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "reverberation",
+   "name": "Reverberation",
+   "tree": "Elemental Combat",
+   "tier": 1,
+   "col": 1,
+   "requires": null,
+   "icon": "spell_frost_frostward",
+   "max_rank": 5,
+   "rank_texts": {
+    "1": "Reduces the cooldown of your Shock spells by 0.2 sec.",
+    "2": "Reduces the cooldown of your Shock spells by 0.4 sec.",
+    "3": "Reduces the cooldown of your Shock spells by 0.6 sec.",
+    "4": "Reduces the cooldown of your Shock spells by 0.8 sec.",
+    "5": "Reduces the cooldown of your Shock spells by 1.0 sec."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "elemental_alacrity",
+   "name": "Elemental Alacrity",
+   "tree": "Elemental Combat",
+   "tier": 1,
+   "col": 2,
+   "requires": null,
+   "icon": "spell_lightning_lightningbolt01",
+   "max_rank": 3,
+   "rank_texts": {
+    "1": "Reduces the cast time of your Lightning Bolt and Chain Lightning spells by 0.17 sec.",
+    "2": "Reduces the cast time of your Lightning Bolt and Chain Lightning spells by 0.33 sec.",
+    "3": "Reduces the cast time of your Lightning Bolt and Chain Lightning spells by 0.50 sec."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "call_of_flame",
+   "name": "Call of Flame",
+   "tree": "Elemental Combat",
+   "tier": 1,
+   "col": 3,
+   "requires": null,
+   "icon": "spell_fire_immolation",
+   "max_rank": 3,
+   "rank_texts": {
+    "1": "Increases the damage done by your Fire Totems and by your Flame Shock and Fire Nova spells by 5%, as well as increases the duration of your Flame Shock spell by 3 sec.",
+    "2": "Increases the damage done by your Fire Totems and by your Flame Shock and Fire Nova spells by 10%, as well as increases the duration of your Flame Shock spell by 6 sec.",
+    "3": "Increases the damage done by your Fire Totems and by your Flame Shock and Fire Nova spells by 15%, as well as increases the duration of your Flame Shock spell by 9 sec."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "elemental_focus",
+   "name": "Elemental Focus",
+   "tree": "Elemental Combat",
+   "tier": 2,
+   "col": 0,
+   "requires": null,
+   "icon": "spell_shadow_manaburn",
+   "max_rank": 1,
+   "rank_texts": {
+    "1": "Gives you a 10% chance to enter a Clearcasting state after casting any Fire, Frost, or Nature damage spell. The Clearcasting state reduces the mana cost of your next damage spell by 100%."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "elemental_warding",
+   "name": "Elemental Warding",
+   "tree": "Elemental Combat",
+   "tier": 2,
+   "col": 1,
+   "requires": null,
+   "icon": "spell_nature_spiritarmor",
+   "max_rank": 3,
+   "rank_texts": {
+    "1": "Reduces damage taken from Fire, Frost, and Nature effects by 3%.",
+    "2": "Reduces damage taken from Fire, Frost, and Nature effects by 7%.",
+    "3": "Reduces damage taken from Fire, Frost, and Nature effects by 10%."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "trial_by_fire",
+   "name": "Trial by Fire",
+   "tree": "Elemental Combat",
+   "tier": 3,
+   "col": 0,
+   "requires": null,
+   "icon": "spell_fire_sealoffire",
+   "max_rank": 2,
+   "rank_texts": {
+    "1": "Increases the damage done by your Fire Nova spell by 10% and reduces its cooldown by 2 sec, and increases the duration of your Magma Totem by 10 sec.",
+    "2": "Increases the damage done by your Fire Nova spell by 20% and reduces its cooldown by 4 sec, and increases the duration of your Magma Totem by 20 sec."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "eye_of_the_storm",
+   "name": "Eye of the Storm",
+   "tree": "Elemental Combat",
+   "tier": 3,
+   "col": 1,
+   "requires": null,
+   "icon": "spell_nature_eyeofthestorm",
+   "max_rank": 3,
+   "rank_texts": {
+    "1": "Gives your Lightning Bolt and Chain Lightning spells a 23% chance to not lose casting time when you take damage.",
+    "2": "Gives your Lightning Bolt and Chain Lightning spells a 47% chance to not lose casting time when you take damage.",
+    "3": "Gives your Lightning Bolt and Chain Lightning spells a 70% chance to not lose casting time when you take damage."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "earthbound",
+   "name": "Earthbound",
+   "tree": "Elemental Combat",
+   "tier": 3,
+   "col": 3,
+   "requires": null,
+   "icon": "spell_nature_stranglevines",
+   "max_rank": 1,
+   "rank_texts": {
+    "1": "Your Earthbind Totem Immobilizes nearby targets for 5 sec when cast."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "elemental_reach",
+   "name": "Elemental Reach",
+   "tree": "Elemental Combat",
+   "tier": 4,
+   "col": 0,
+   "requires": null,
+   "icon": "spell_nature_stormreach",
+   "max_rank": 2,
+   "rank_texts": {
+    "1": "Increases the range of your Lightning Bolt, Chain Lightning, and Fire Nova spells by 3 yards.",
+    "2": "Increases the range of your Lightning Bolt, Chain Lightning, and Fire Nova spells by 6 yards."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "call_of_thunder",
+   "name": "Call of Thunder",
+   "tree": "Elemental Combat",
+   "tier": 4,
+   "col": 1,
+   "requires": null,
+   "icon": "spell_nature_callstorm",
+   "max_rank": 1,
+   "rank_texts": {
+    "1": "Increases the critical strike chance of your Lightning Bolt and Chain Lightning spells by 5% and reduces their Mana cost by 50%."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "lightning_overload",
+   "name": "Lightning Overload",
+   "tree": "Elemental Combat",
+   "tier": 4,
+   "col": 2,
+   "requires": "elemental_alacrity",
+   "icon": "spell_nature_lightningoverload",
+   "max_rank": 3,
+   "rank_texts": {
+    "1": "Gives your Lightning Bolt and Chain Lightning spells a 10% chance to cast a second, similar spell on the same target at no additional cost that causes half damage and no threat.",
+    "2": "Gives your Lightning Bolt and Chain Lightning spells a 20% chance to cast a second, similar spell on the same target at no additional cost that causes half damage and no threat.",
+    "3": "Gives your Lightning Bolt and Chain Lightning spells a 30% chance to cast a second, similar spell on the same target at no additional cost that causes half damage and no threat."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "elemental_fury",
+   "name": "Elemental Fury",
+   "tree": "Elemental Combat",
+   "tier": 5,
+   "col": 2,
+   "requires": "lightning_overload",
+   "icon": "spell_fire_volcano",
+   "max_rank": 5,
+   "rank_texts": {
+    "1": "Increases the critical strike damage bonus of your Searing and Magma Totems and your Fire, Frost, and Nature spells by 20%.",
+    "2": "Increases the critical strike damage bonus of your Searing and Magma Totems and your Fire, Frost, and Nature spells by 40%.",
+    "3": "Increases the critical strike damage bonus of your Searing and Magma Totems and your Fire, Frost, and Nature spells by 60%.",
+    "4": "Increases the critical strike damage bonus of your Searing and Magma Totems and your Fire, Frost, and Nature spells by 80%.",
+    "5": "Increases the critical strike damage bonus of your Searing and Magma Totems and your Fire, Frost, and Nature spells by 100%."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "lightning_mastery",
+   "name": "Lightning Mastery",
+   "tree": "Elemental Combat",
+   "tier": 6,
+   "col": 1,
+   "requires": "call_of_thunder",
+   "icon": "spell_nature_unrelentingstorm",
+   "max_rank": 1,
+   "rank_texts": {
+    "1": "Gain mastery over Lightning, reducing the cast time of your Lightning Bolt spell by 0.5 sec, and removing the cooldown from your Chain Lightning spell. Lasts 15 sec."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "earth_s_grasp",
+   "name": "Earth's Grasp",
+   "tree": "Enhancement",
+   "tier": 0,
+   "col": 0,
+   "requires": null,
+   "icon": "spell_nature_stoneclawtotem",
+   "max_rank": 2,
+   "rank_texts": {
+    "1": "Increases the health of your Stoneclaw Totem by 25% and the radius of your Earthbind Totem by 10%.",
+    "2": "Increases the health of your Stoneclaw Totem by 50% and the radius of your Earthbind Totem by 20%."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "thundering_strikes",
+   "name": "Thundering Strikes",
+   "tree": "Enhancement",
+   "tier": 0,
+   "col": 1,
+   "requires": null,
+   "icon": "ability_thunderbolt",
+   "max_rank": 5,
+   "rank_texts": {
+    "1": "Improves your chance to get a critical strike with all spells and attacks by 1%.",
+    "2": "Improves your chance to get a critical strike with all spells and attacks by 2%.",
+    "3": "Improves your chance to get a critical strike with all spells and attacks by 3%.",
+    "4": "Improves your chance to get a critical strike with all spells and attacks by 4%.",
+    "5": "Improves your chance to get a critical strike with all spells and attacks by 5%."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "ancestral_knowledge",
+   "name": "Ancestral Knowledge",
+   "tree": "Enhancement",
+   "tier": 0,
+   "col": 2,
+   "requires": null,
+   "icon": "spell_shadow_grimward",
+   "max_rank": 5,
+   "rank_texts": {
+    "1": "Increases your Intellect by 2%.",
+    "2": "Increases your Intellect by 4%.",
+    "3": "Increases your Intellect by 6%.",
+    "4": "Increases your Intellect by 8%.",
+    "5": "Increases your Intellect by 10%."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "guardian_totems",
+   "name": "Guardian Totems",
+   "tree": "Enhancement",
+   "tier": 1,
+   "col": 0,
+   "requires": null,
+   "icon": "spell_nature_stoneskintotem",
+   "max_rank": 2,
+   "rank_texts": {
+    "1": "Increases the amount of damage reduced by your Stoneskin Totem and Windwall Totem by 10% and reduces the cooldown of your Grounding Totem by 1 sec.",
+    "2": "Increases the amount of damage reduced by your Stoneskin Totem and Windwall Totem by 20% and reduces the cooldown of your Grounding Totem by 2 sec."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "mental_dexterity",
+   "name": "Mental Dexterity",
+   "tree": "Enhancement",
+   "tier": 1,
+   "col": 1,
+   "requires": null,
+   "icon": "spell_nature_mentalquickness",
+   "max_rank": 3,
+   "rank_texts": {
+    "1": "Increases your Attack Power by an amount equal to 33% of your Intellect.",
+    "2": "Increases your Attack Power by an amount equal to 66% of your Intellect.",
+    "3": "Increases your Attack Power by an amount equal to 100% of your Intellect."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "improved_lightning_shield",
+   "name": "Improved Lightning Shield",
+   "tree": "Enhancement",
+   "tier": 1,
+   "col": 2,
+   "requires": null,
+   "icon": "spell_nature_lightningshield",
+   "max_rank": 3,
+   "rank_texts": {
+    "1": "Increases the damage done by your Lightning Shield orbs by 5%.",
+    "2": "Increases the damage done by your Lightning Shield orbs by 10%.",
+    "3": "Increases the damage done by your Lightning Shield orbs by 15%."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "elemental_weapons",
+   "name": "Elemental Weapons",
+   "tree": "Enhancement",
+   "tier": 2,
+   "col": 0,
+   "requires": null,
+   "icon": "spell_fire_flametounge",
+   "max_rank": 3,
+   "rank_texts": {
+    "1": "Increases the melee attack power bonus of your Rockbiter Weapon by 7%, your Windfury Weapon effect by 13% and increases the damage caused by your Flametongue Weapon and Frostbrand Weapon by 5%.",
+    "2": "Increases the melee attack power bonus of your Rockbiter Weapon by 13%, your Windfury Weapon effect by 27% and increases the damage caused by your Flametongue Weapon and Frostbrand Weapon by 10%.",
+    "3": "Increases the melee attack power bonus of your Rockbiter Weapon by 20%, your Windfury Weapon effect by 40% and increases the damage caused by your Flametongue Weapon and Frostbrand Weapon by 15%."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "shamanistic_focus",
+   "name": "Shamanistic Focus",
+   "tree": "Enhancement",
+   "tier": 2,
+   "col": 2,
+   "requires": null,
+   "icon": "spell_nature_elementalabsorption",
+   "max_rank": 1,
+   "rank_texts": {
+    "1": "Reduces the mana cost of your Shock and Lightning Shield spells by 45%."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "anticipation",
+   "name": "Anticipation",
+   "tree": "Enhancement",
+   "tier": 2,
+   "col": 3,
+   "requires": null,
+   "icon": "spell_nature_mirrorimage",
+   "max_rank": 3,
+   "rank_texts": {
+    "1": "Increases your chance to dodge by an additional 2%.",
+    "2": "Increases your chance to dodge by an additional 4%.",
+    "3": "Increases your chance to dodge by an additional 6%."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "toughness",
+   "name": "Toughness",
+   "tree": "Enhancement",
+   "tier": 3,
+   "col": 0,
+   "requires": null,
+   "icon": "spell_holy_devotion",
+   "max_rank": 5,
+   "rank_texts": {
+    "1": "Increases your Stamina by 2%.",
+    "2": "Increases your Stamina by 4%.",
+    "3": "Increases your Stamina by 6%.",
+    "4": "Increases your Stamina by 8%.",
+    "5": "Increases your Stamina by 10%."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "flurry",
+   "name": "Flurry",
+   "tree": "Enhancement",
+   "tier": 3,
+   "col": 1,
+   "requires": "mental_dexterity",
+   "icon": "ability_ghoulfrenzy",
+   "max_rank": 5,
+   "rank_texts": {
+    "1": "Increases your attack speed by 6% for your next 3 swings after dealing a melee critical strike.",
+    "2": "Increases your attack speed by 12% for your next 3 swings after dealing a melee critical strike.",
+    "3": "Increases your attack speed by 18% for your next 3 swings after dealing a melee critical strike.",
+    "4": "Increases your attack speed by 24% for your next 3 swings after dealing a melee critical strike.",
+    "5": "Increases your attack speed by 30% for your next 3 swings after dealing a melee critical strike."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "stormstrike",
+   "name": "Stormstrike",
+   "tree": "Enhancement",
+   "tier": 3,
+   "col": 2,
+   "requires": null,
+   "icon": "ability_shaman_stormstrike",
+   "max_rank": 1,
+   "rank_texts": {
+    "1": "Instantly strike for 100% weapon damage and increase the damage you deal to the target with your next Lightning Bolt, Chain Lightning, or Earth Shock spell by 20% for 12 sec."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "improved_ghost_wolf",
+   "name": "Improved Ghost Wolf",
+   "tree": "Enhancement",
+   "tier": 3,
+   "col": 3,
+   "requires": null,
+   "icon": "spell_nature_spiritwolf",
+   "max_rank": 2,
+   "rank_texts": {
+    "1": "Reduces the cast time of your Ghost Wolf spell by 1.0 sec, and Ghost Wolf may be used indoors.",
+    "2": "Reduces the cast time of your Ghost Wolf spell by 3.0 sec, and Ghost Wolf may be used indoors."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "spirit_weapons",
+   "name": "Spirit Weapons",
+   "tree": "Enhancement",
+   "tier": 4,
+   "col": 0,
+   "requires": null,
+   "icon": "ability_parry",
+   "max_rank": 1,
+   "rank_texts": {
+    "1": "Gives a chance to parry enemy melee attacks, reduces all threat generated by your attacks by 30% while Rockbiter Weapon is not active, and increases all threat generated by 30% while Rockbiter Weapon is active."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "mental_quickness",
+   "name": "Mental Quickness",
+   "tree": "Enhancement",
+   "tier": 4,
+   "col": 1,
+   "requires": null,
+   "icon": "spell_nature_sleep",
+   "max_rank": 2,
+   "rank_texts": {
+    "1": "Increases your spell damage and healing by up to 15% of your Intellect.",
+    "2": "Increases your spell damage and healing by up to 30% of your Intellect."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "improved_stormstrike",
+   "name": "Improved Stormstrike",
+   "tree": "Enhancement",
+   "tier": 4,
+   "col": 2,
+   "requires": "stormstrike",
+   "icon": "spell_shaman_improvedstormstrike",
+   "max_rank": 2,
+   "rank_texts": {
+    "1": "When you Stormstrike, you have a 50% chance to gain 50% mana regeneration while casting spells for 15 sec, and Stormstrike's cooldown has a 50% chance to reset each time you Dodge or Parry.",
+    "2": "When you Stormstrike, you have a 100% chance to gain 50% mana regeneration while casting spells for 15 sec, and Stormstrike's cooldown has a 100% chance to reset each time you Dodge or Parry."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "maelstrom_weapon",
+   "name": "Maelstrom Weapon",
+   "tree": "Enhancement",
+   "tier": 5,
+   "col": 2,
+   "requires": null,
+   "icon": "spell_shaman_maelstromweapon",
+   "max_rank": 5,
+   "rank_texts": {
+    "1": "Increases your chance to hit with spells by 1% and when you deal damage with a melee attack, you have a chance (based on weapon speed) to reduce the cast time and Mana cost of your next Lightning Bolt spell by 20% and to increase its damage by 3%. Stacks up to 5 times. Lasts 30 sec. Activates about 6 times per minute.",
+    "2": "Increases your chance to hit with spells by 3% and when you deal damage with a melee attack, you have a chance (based on weapon speed) to reduce the cast time and Mana cost of your next Lightning Bolt spell by 20% and to increase its damage by 6%. Stacks up to 5 times. Lasts 30 sec. Activates about 7 times per minute.",
+    "3": "Increases your chance to hit with spells by 5% and when you deal damage with a melee attack, you have a chance (based on weapon speed) to reduce the cast time and Mana cost of your next Lightning Bolt spell by 20% and to increase its damage by 9%. Stacks up to 5 times. Lasts 30 sec. Activates about 8 times per minute.",
+    "4": "Increases your chance to hit with spells by 7% and when you deal damage with a melee attack, you have a chance (based on weapon speed) to reduce the cast time and Mana cost of your next Lightning Bolt spell by 20% and to increase its damage by 12%. Stacks up to 5 times. Lasts 30 sec. Activates about 9 times per minute.",
+    "5": "Increases your chance to hit with spells by 9% and when you deal damage with a melee attack, you have a chance (based on weapon speed) to reduce the cast time and Mana cost of your next Lightning Bolt spell by 20% and to increase its damage by 15%. Stacks up to 5 times. Lasts 30 sec. Activates about 10 times per minute."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "rage_of_the_farseer",
+   "name": "Rage of the Farseer",
+   "tree": "Enhancement",
+   "tier": 6,
+   "col": 1,
+   "requires": "mental_quickness",
+   "icon": "spell_nature_bloodlust",
+   "max_rank": 1,
+   "rank_texts": {
+    "1": "Increases your attack speed by 30% for 25 sec."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "improved_healing_wave",
+   "name": "Improved Healing Wave",
+   "tree": "Restoration",
+   "tier": 0,
+   "col": 1,
+   "requires": null,
+   "icon": "spell_nature_magicimmunity",
+   "max_rank": 5,
+   "rank_texts": {
+    "1": "Reduces the casting time of your Healing Wave spell by 0.1 sec.",
+    "2": "Reduces the casting time of your Healing Wave spell by 0.2 sec.",
+    "3": "Reduces the casting time of your Healing Wave spell by 0.3 sec.",
+    "4": "Reduces the casting time of your Healing Wave spell by 0.4 sec.",
+    "5": "Reduces the casting time of your Healing Wave spell by 0.5 sec."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "tidal_focus",
+   "name": "Tidal Focus",
+   "tree": "Restoration",
+   "tier": 0,
+   "col": 2,
+   "requires": null,
+   "icon": "spell_frost_manarecharge",
+   "max_rank": 5,
+   "rank_texts": {
+    "1": "Reduces the Mana cost of your healing spells by 1% and improves your chance to hit by 1%.",
+    "2": "Reduces the Mana cost of your healing spells by 2% and improves your chance to hit by 2%.",
+    "3": "Reduces the Mana cost of your healing spells by 3% and improves your chance to hit by 3%.",
+    "4": "Reduces the Mana cost of your healing spells by 4% and improves your chance to hit by 4%.",
+    "5": "Reduces the Mana cost of your healing spells by 5% and improves your chance to hit by 5%."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "mindfulness",
+   "name": "Mindfulness",
+   "tree": "Restoration",
+   "tier": 1,
+   "col": 0,
+   "requires": null,
+   "icon": "spell_nature_sleep",
+   "max_rank": 3,
+   "rank_texts": {
+    "1": "Allows 17% of your Mana regeneration to continue while casting.",
+    "2": "Allows 33% of your Mana regeneration to continue while casting.",
+    "3": "Allows 50% of your Mana regeneration to continue while casting."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "natural_grace",
+   "name": "Natural Grace",
+   "tree": "Restoration",
+   "tier": 1,
+   "col": 1,
+   "requires": null,
+   "icon": "spell_nature_healingtouch",
+   "max_rank": 3,
+   "rank_texts": {
+    "1": "Reduces the threat generated by your spells by 5%.",
+    "2": "Reduces the threat generated by your spells by 10%.",
+    "3": "Reduces the threat generated by your spells by 15%."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "totemic_focus",
+   "name": "Totemic Focus",
+   "tree": "Restoration",
+   "tier": 1,
+   "col": 2,
+   "requires": null,
+   "icon": "spell_nature_moonglow",
+   "max_rank": 5,
+   "rank_texts": {
+    "1": "Reduces the Mana cost of your totems and any spells that summon or move them by 5%.",
+    "2": "Reduces the Mana cost of your totems and any spells that summon or move them by 10%.",
+    "3": "Reduces the Mana cost of your totems and any spells that summon or move them by 15%.",
+    "4": "Reduces the Mana cost of your totems and any spells that summon or move them by 20%.",
+    "5": "Reduces the Mana cost of your totems and any spells that summon or move them by 25%."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "improved_reincarnation",
+   "name": "Improved Reincarnation",
+   "tree": "Restoration",
+   "tier": 1,
+   "col": 3,
+   "requires": null,
+   "icon": "spell_nature_reincarnation",
+   "max_rank": 2,
+   "rank_texts": {
+    "1": "Reduces the cooldown of your Reincarnation spell by 10 min, increases your maximum health by 2%, and increases the amount of health and Mana you reincarnate with by an additional 10%.",
+    "2": "Reduces the cooldown of your Reincarnation spell by 20 min, increases your maximum health by 4%, and increases the amount of health and Mana you reincarnate with by an additional 20%."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "ancestral_healing",
+   "name": "Ancestral Healing",
+   "tree": "Restoration",
+   "tier": 2,
+   "col": 0,
+   "requires": null,
+   "icon": "spell_nature_undyingstrength",
+   "max_rank": 3,
+   "rank_texts": {
+    "1": "Increases your target's armor value by 8% for 15 sec after getting a critical effect from one of your healing spells.",
+    "2": "Increases your target's armor value by 17% for 15 sec after getting a critical effect from one of your healing spells.",
+    "3": "Increases your target's armor value by 25% for 15 sec after getting a critical effect from one of your healing spells."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "healing_focus",
+   "name": "Healing Focus",
+   "tree": "Restoration",
+   "tier": 2,
+   "col": 1,
+   "requires": null,
+   "icon": "spell_nature_healingwavelesser",
+   "max_rank": 3,
+   "rank_texts": {
+    "1": "Gives your healing spells a 23% chance to not lose casting time when you take damage.",
+    "2": "Gives your healing spells a 47% chance to not lose casting time when you take damage.",
+    "3": "Gives your healing spells a 70% chance to not lose casting time when you take damage."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "water_shield",
+   "name": "Water Shield",
+   "tree": "Restoration",
+   "tier": 2,
+   "col": 2,
+   "requires": null,
+   "icon": "ability_shaman_watershield",
+   "max_rank": 1,
+   "rank_texts": {
+    "1": "The caster is surrounded by 3 globes of water. When a spell, melee, or ranged attack hits the caster or when one of the caster's spells gets a critical result, 2% of maximum mana is restored to the caster, expending one water globe. Only one globe will activate every few seconds. Lasts 10 min.\n\nOnly one Elemental Shield can be active on the Shaman at any one time."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "tidal_mastery",
+   "name": "Tidal Mastery",
+   "tree": "Restoration",
+   "tier": 3,
+   "col": 0,
+   "requires": null,
+   "icon": "spell_nature_tranquility",
+   "max_rank": 5,
+   "rank_texts": {
+    "1": "Increases the critical effect chance of your healing spells by 1%.",
+    "2": "Increases the critical effect chance of your healing spells by 2%.",
+    "3": "Increases the critical effect chance of your healing spells by 3%.",
+    "4": "Increases the critical effect chance of your healing spells by 4%.",
+    "5": "Increases the critical effect chance of your healing spells by 5%."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "restorative_totems",
+   "name": "Restorative Totems",
+   "tree": "Restoration",
+   "tier": 3,
+   "col": 1,
+   "requires": null,
+   "icon": "spell_nature_manaregentotem",
+   "max_rank": 5,
+   "rank_texts": {
+    "1": "Increases the effect of your Mana Spring Totem by 5% and increases the effect of your Healing Stream Totem by 10%.",
+    "2": "Increases the effect of your Mana Spring Totem by 10% and increases the effect of your Healing Stream Totem by 20%.",
+    "3": "Increases the effect of your Mana Spring Totem by 15% and increases the effect of your Healing Stream Totem by 30%.",
+    "4": "Increases the effect of your Mana Spring Totem by 20% and increases the effect of your Healing Stream Totem by 40%.",
+    "5": "Increases the effect of your Mana Spring Totem by 25% and increases the effect of your Healing Stream Totem by 50%."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "mana_tide_totem",
+   "name": "Mana Tide Totem",
+   "tree": "Restoration",
+   "tier": 3,
+   "col": 2,
+   "requires": null,
+   "icon": "spell_frost_summonwaterelemental",
+   "max_rank": 1,
+   "rank_texts": {
+    "1": "Summons a Mana Tide Totem with 5 health at the feet of the caster for 12 sec that restores 88 mana every 3 seconds to group members within 30 yards."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "healing_way",
+   "name": "Healing Way",
+   "tree": "Restoration",
+   "tier": 4,
+   "col": 1,
+   "requires": null,
+   "icon": "spell_nature_healingway",
+   "max_rank": 3,
+   "rank_texts": {
+    "1": "Increases the amount healed by your Healing Wave spell by 8%.",
+    "2": "Increases the amount healed by your Healing Wave spell by 17%.",
+    "3": "Increases the amount healed by your Healing Wave spell by 25%."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "nature_s_swiftness",
+   "name": "Nature's Swiftness",
+   "tree": "Restoration",
+   "tier": 4,
+   "col": 2,
+   "requires": null,
+   "icon": "spell_nature_ravenform",
+   "max_rank": 1,
+   "rank_texts": {
+    "1": "When activated, your next Nature spell with a casting time less than 10 sec. becomes an instant cast spell."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "purification",
+   "name": "Purification",
+   "tree": "Restoration",
+   "tier": 5,
+   "col": 2,
+   "requires": null,
+   "icon": "spell_frost_wizardmark",
+   "max_rank": 5,
+   "rank_texts": {
+    "1": "Increases the effectiveness of your healing spells by 2%.",
+    "2": "Increases the effectiveness of your healing spells by 4%.",
+    "3": "Increases the effectiveness of your healing spells by 6%.",
+    "4": "Increases the effectiveness of your healing spells by 8%.",
+    "5": "Increases the effectiveness of your healing spells by 10%."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "riptide",
+   "name": "Riptide",
+   "tree": "Restoration",
+   "tier": 6,
+   "col": 1,
+   "requires": "healing_way",
+   "icon": "spell_nature_riptide",
+   "max_rank": 1,
+   "rank_texts": {
+    "1": "Heals a friendly target for 445 over 15 sec, and increases the effectiveness of your Chain Heal casts directly on that target by 25%."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  }
+ ]
+}

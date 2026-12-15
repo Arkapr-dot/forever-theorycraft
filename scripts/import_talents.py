@@ -28,14 +28,16 @@ payload = "".join(json.loads('"' + p + '"') for p in parts)
 
 def short(o):
     tree = re.sub(r"[^a-z]+", "-", o["tree_name"].lower()).strip("-")
-    return o["id"].removeprefix(f"calc-{cls}-{tree}-").replace("-", "_")
+    i = o["id"]
+    i = i.removeprefix(f"calc-{cls}-{tree}-") if i.startswith("calc-") else i.removeprefix(f"{cls}-")
+    return i.replace("-", "_")
 
 old = {}
 if os.path.exists(sys.argv[2]):
     old = {x["id"]: x for x in json.load(open(sys.argv[2]))["talents"]}
 
 talents, seen = [], set()
-for m in re.finditer(rf'\{{"id":"(calc-{cls}-[a-z0-9-]+)","name"', payload):
+for m in re.finditer(rf'\{{"id":"((?:calc-)?{cls}-[a-z0-9-]+)","name"', payload):
     if m.group(1) in seen: continue
     seen.add(m.group(1))
     o = json.loads(balanced(payload, m.start()))

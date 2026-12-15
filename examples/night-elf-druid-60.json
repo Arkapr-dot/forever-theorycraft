@@ -1,0 +1,15 @@
+{
+  "class": "druid",
+  "name": "Night Elf druid",
+  "race": "night_elf",
+  "level": 60,
+  "strength": 80,
+  "agility": 60,
+  "intellect": 120,
+  "gear_attack_power": 100,
+  "gear_crit_percent": 2,
+  "gear_hit_percent": 4,
+  "target_level_diff": 3,
+  "talents": {},
+  "rotation": []
+}

@@ -1,0 +1,13 @@
+{
+  "class": "paladin",
+  "name": "Human paladin",
+  "race": "human",
+  "level": 60,
+  "target_level_diff": 3,
+  "fight": {
+    "duration_seconds": 180,
+    "target_armor": 3731,
+    "iterations": 1000,
+    "seed": 1
+  }
+}

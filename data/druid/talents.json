@@ -1,0 +1,879 @@
+{
+ "source": "foreverchanges.pro/talents/druid",
+ "build": "1.60.1.71427",
+ "note": "client_data = read from the game client by the site; not yet checked in game",
+ "talents": [
+  {
+   "id": "starlight_wrath",
+   "name": "Starlight Wrath",
+   "tree": "Balance",
+   "tier": 0,
+   "col": 1,
+   "requires": null,
+   "icon": "spell_nature_abolishmagic",
+   "max_rank": 5,
+   "rank_texts": {
+    "1": "Reduces the cast time of your Wrath and Starfire spells by 0.1 sec and the Mana cost of your Wrath spell by 10%.",
+    "2": "Reduces the cast time of your Wrath and Starfire spells by 0.2 sec and the Mana cost of your Wrath spell by 20%.",
+    "3": "Reduces the cast time of your Wrath and Starfire spells by 0.3 sec and the Mana cost of your Wrath spell by 30%.",
+    "4": "Reduces the cast time of your Wrath and Starfire spells by 0.4 sec and the Mana cost of your Wrath spell by 40%.",
+    "5": "Reduces the cast time of your Wrath and Starfire spells by 0.5 sec and the Mana cost of your Wrath spell by 50%."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "genesis",
+   "name": "Genesis",
+   "tree": "Balance",
+   "tier": 0,
+   "col": 2,
+   "requires": null,
+   "icon": "spell_arcane_arcane03",
+   "max_rank": 5,
+   "rank_texts": {
+    "1": "Increases the periodic damage and healing done by your spells and abilities by 2%.",
+    "2": "Increases the periodic damage and healing done by your spells and abilities by 4%.",
+    "3": "Increases the periodic damage and healing done by your spells and abilities by 6%.",
+    "4": "Increases the periodic damage and healing done by your spells and abilities by 8%.",
+    "5": "Increases the periodic damage and healing done by your spells and abilities by 10%."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "moonglow",
+   "name": "Moonglow",
+   "tree": "Balance",
+   "tier": 1,
+   "col": 0,
+   "requires": null,
+   "icon": "spell_nature_sentinal",
+   "max_rank": 3,
+   "rank_texts": {
+    "1": "Reduces the Mana cost of your damaging spells by 8%.",
+    "2": "Reduces the Mana cost of your damaging spells by 17%.",
+    "3": "Reduces the Mana cost of your damaging spells by 25%."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "moon_and_stars",
+   "name": "Moon and Stars",
+   "tree": "Balance",
+   "tier": 1,
+   "col": 1,
+   "requires": null,
+   "icon": "spell_nature_starfall",
+   "max_rank": 2,
+   "rank_texts": {
+    "1": "Increases the damage and critical strike chance of your Moonfire spell by 5% and gives your Starfire spell a 50% chance not to lose casting time from taking damage.",
+    "2": "Increases the damage and critical strike chance of your Moonfire spell by 10% and gives your Starfire spell a 100% chance not to lose casting time from taking damage."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "nature_s_majesty",
+   "name": "Nature's Majesty",
+   "tree": "Balance",
+   "tier": 1,
+   "col": 2,
+   "requires": null,
+   "icon": "inv_staff_01",
+   "max_rank": 2,
+   "rank_texts": {
+    "1": "Increases your critical strike chance with spells and melee attacks by 2%.",
+    "2": "Increases your critical strike chance with spells and melee attacks by 4%."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "nature_s_reach",
+   "name": "Nature's Reach",
+   "tree": "Balance",
+   "tier": 1,
+   "col": 3,
+   "requires": null,
+   "icon": "spell_nature_naturetouchgrow",
+   "max_rank": 2,
+   "rank_texts": {
+    "1": "Increases the range of your offensive Balance spells by 10% and improves your chance to hit by 2%.",
+    "2": "Increases the range of your offensive Balance spells by 20% and improves your chance to hit by 4%."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "improved_entangling_roots",
+   "name": "Improved Entangling Roots",
+   "tree": "Balance",
+   "tier": 2,
+   "col": 0,
+   "requires": null,
+   "icon": "spell_nature_stranglevines",
+   "max_rank": 3,
+   "rank_texts": {
+    "1": "Increases the damage done by your Entangling Roots spell by 25%, and its victims can take up to 25% more damage without interrupting the effect.",
+    "2": "Increases the damage done by your Entangling Roots spell by 50%, and its victims can take up to 50% more damage without interrupting the effect.",
+    "3": "Increases the damage done by your Entangling Roots spell by 75%, and its victims can take up to 75% more damage without interrupting the effect."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "nature_s_splendor",
+   "name": "Nature's Splendor",
+   "tree": "Balance",
+   "tier": 2,
+   "col": 2,
+   "requires": "nature_s_majesty",
+   "icon": "spell_nature_natureresistancetotem",
+   "max_rank": 1,
+   "rank_texts": {
+    "1": "Increases the duration of your Moonfire and Rejuvenation spells by 3 sec, your Regrowth spell by 6 sec, and your Insect Swarm spell by 2 sec."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "insect_swarm",
+   "name": "Insect Swarm",
+   "tree": "Balance",
+   "tier": 3,
+   "col": 0,
+   "requires": null,
+   "icon": "spell_nature_insectswarm",
+   "max_rank": 1,
+   "rank_texts": {
+    "1": "The enemy target is swarmed by insects, decreasing their chance to hit with attacks by 2% and causing 48 Nature damage over 12 sec."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "vengeance",
+   "name": "Vengeance",
+   "tree": "Balance",
+   "tier": 3,
+   "col": 1,
+   "requires": "moon_and_stars",
+   "icon": "spell_nature_purge",
+   "max_rank": 5,
+   "rank_texts": {
+    "1": "Increases the critical strike damage bonus of your Arcane and Nature spells by 20%.",
+    "2": "Increases the critical strike damage bonus of your Arcane and Nature spells by 40%.",
+    "3": "Increases the critical strike damage bonus of your Arcane and Nature spells by 60%.",
+    "4": "Increases the critical strike damage bonus of your Arcane and Nature spells by 80%.",
+    "5": "Increases the critical strike damage bonus of your Arcane and Nature spells by 100%."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "improved_starfire",
+   "name": "Improved Starfire",
+   "tree": "Balance",
+   "tier": 3,
+   "col": 2,
+   "requires": null,
+   "icon": "spell_arcane_starfire",
+   "max_rank": 2,
+   "rank_texts": {
+    "1": "Your Starfire spell has a 8% chance to stun its target for 3 sec.",
+    "2": "Your Starfire spell has a 15% chance to stun its target for 3 sec."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "overgrowth",
+   "name": "Overgrowth",
+   "tree": "Balance",
+   "tier": 4,
+   "col": 0,
+   "requires": null,
+   "icon": "inv_misc_herb_15",
+   "max_rank": 2,
+   "rank_texts": {
+    "1": "Increases the maximum number of targets you may have affected by Entangling Roots by 1.",
+    "2": "Increases the maximum number of targets you may have affected by Entangling Roots by 2."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "nature_s_grace",
+   "name": "Nature's Grace",
+   "tree": "Balance",
+   "tier": 4,
+   "col": 1,
+   "requires": null,
+   "icon": "spell_nature_naturesblessing",
+   "max_rank": 1,
+   "rank_texts": {
+    "1": "All non-periodic spell criticals grace you with a blessing of nature, increasing your spellcasting speed and reducing your global cooldown by 10% for 3 sec."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "eclipse",
+   "name": "Eclipse",
+   "tree": "Balance",
+   "tier": 4,
+   "col": 2,
+   "requires": null,
+   "icon": "ability_druid_eclipse",
+   "max_rank": 3,
+   "rank_texts": {
+    "1": "Increases the critical strike chance of your Wrath spell by 7%, and your Wrath spell reduces the cast time of your next 2 Starfire spells by 0.17 sec. Stores up to 4 charges. Lasts 15 sec.",
+    "2": "Increases the critical strike chance of your Wrath spell by 13%, and your Wrath spell reduces the cast time of your next 2 Starfire spells by 0.33 sec. Stores up to 4 charges. Lasts 15 sec.",
+    "3": "Increases the critical strike chance of your Wrath spell by 20%, and your Wrath spell reduces the cast time of your next 2 Starfire spells by 0.50 sec. Stores up to 4 charges. Lasts 15 sec."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "dreamstate",
+   "name": "Dreamstate",
+   "tree": "Balance",
+   "tier": 5,
+   "col": 1,
+   "requires": null,
+   "icon": "ability_druid_dreamstate",
+   "max_rank": 5,
+   "rank_texts": {
+    "1": "When you cast Innervate on a target other than yourself, you gain 20% of the effect as well.",
+    "2": "When you cast Innervate on a target other than yourself, you gain 40% of the effect as well.",
+    "3": "When you cast Innervate on a target other than yourself, you gain 60% of the effect as well.",
+    "4": "When you cast Innervate on a target other than yourself, you gain 80% of the effect as well.",
+    "5": "When you cast Innervate on a target other than yourself, you gain 100% of the effect as well."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "moonkin_form",
+   "name": "Moonkin Form",
+   "tree": "Balance",
+   "tier": 6,
+   "col": 1,
+   "requires": null,
+   "icon": "spell_nature_forceofnature",
+   "max_rank": 1,
+   "rank_texts": {
+    "1": "Shapeshift into Moonkin Form, increasing Arcane and Nature damage done by 10%, Omen of Clarity's chance to trigger by 100%, Armor contribution from items by 360%, and all party or raid members within 45 yards have their Critical Strike chance increased by 3%. Also protects the caster from Polymorph effects and prevents the use of healing spells.\n\nThe act of shapeshifting frees the caster of Polymorph and Movement Impairing effects."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "ferocity",
+   "name": "Ferocity",
+   "tree": "Feral Combat",
+   "tier": 0,
+   "col": 1,
+   "requires": null,
+   "icon": "ability_hunter_pet_hyena",
+   "max_rank": 5,
+   "rank_texts": {
+    "1": "Reduces the cost of your Maul, Primal Bite, Swipe, Claw, and Rake abilities by 1 Rage or Energy.",
+    "2": "Reduces the cost of your Maul, Primal Bite, Swipe, Claw, and Rake abilities by 2 Rage or Energy.",
+    "3": "Reduces the cost of your Maul, Primal Bite, Swipe, Claw, and Rake abilities by 3 Rage or Energy.",
+    "4": "Reduces the cost of your Maul, Primal Bite, Swipe, Claw, and Rake abilities by 4 Rage or Energy.",
+    "5": "Reduces the cost of your Maul, Primal Bite, Swipe, Claw, and Rake abilities by 5 Rage or Energy."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "calc_druid_restoration_furor",
+   "name": "Furor",
+   "tree": "Feral Combat",
+   "tier": 0,
+   "col": 2,
+   "requires": null,
+   "icon": "spell_holy_blessingofstamina",
+   "max_rank": 5,
+   "rank_texts": {
+    "1": "Gives you a 20% chance to gain 10 Rage when shapeshifting into Bear Form or Dire Bear Form. Shapeshifting into Cat Form restores 20% of the Energy you had when last in Cat Form, plus 2 Energy per second spent outside Bear Form or Dire Bear Form, up to 20 Energy.",
+    "2": "Gives you a 40% chance to gain 10 Rage when shapeshifting into Bear Form or Dire Bear Form. Shapeshifting into Cat Form restores 40% of the Energy you had when last in Cat Form, plus 4 Energy per second spent outside Bear Form or Dire Bear Form, up to 40 Energy.",
+    "3": "Gives you a 60% chance to gain 10 Rage when shapeshifting into Bear Form or Dire Bear Form. Shapeshifting into Cat Form restores 60% of the Energy you had when last in Cat Form, plus 6 Energy per second spent outside Bear Form or Dire Bear Form, up to 60 Energy.",
+    "4": "Gives you a 80% chance to gain 10 Rage when shapeshifting into Bear Form or Dire Bear Form. Shapeshifting into Cat Form restores 80% of the Energy you had when last in Cat Form, plus 8 Energy per second spent outside Bear Form or Dire Bear Form, up to 80 Energy.",
+    "5": "Gives you a 100% chance to gain 10 Rage when shapeshifting into Bear Form or Dire Bear Form. Shapeshifting into Cat Form restores 100% of the Energy you had when last in Cat Form, plus 10 Energy per second spent outside Bear Form or Dire Bear Form, up to 100 Energy."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "feral_swiftness",
+   "name": "Feral Swiftness",
+   "tree": "Feral Combat",
+   "tier": 1,
+   "col": 0,
+   "requires": null,
+   "icon": "spell_nature_spiritwolf",
+   "max_rank": 2,
+   "rank_texts": {
+    "1": "Increases your movement speed while in Cat Form by 15%, and increases your chance to Dodge by 2%.",
+    "2": "Increases your movement speed while in Cat Form by 30%, and increases your chance to Dodge by 4%."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "feral_instinct",
+   "name": "Feral Instinct",
+   "tree": "Feral Combat",
+   "tier": 1,
+   "col": 1,
+   "requires": null,
+   "icon": "ability_ambush",
+   "max_rank": 3,
+   "rank_texts": {
+    "1": "Increases damage done by your Swipe ability by 10% and reduces the chance enemies have to detect you while Prowling as if you were 1 level higher.",
+    "2": "Increases damage done by your Swipe ability by 20% and reduces the chance enemies have to detect you while Prowling as if you were 2 levels higher.",
+    "3": "Increases damage done by your Swipe ability by 30% and reduces the chance enemies have to detect you while Prowling as if you were 3 levels higher."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "brutal_impact",
+   "name": "Brutal Impact",
+   "tree": "Feral Combat",
+   "tier": 1,
+   "col": 2,
+   "requires": null,
+   "icon": "ability_druid_bash",
+   "max_rank": 2,
+   "rank_texts": {
+    "1": "Increases the stun duration of your Bash and Pounce abilities by 0.5 sec and reduces the cooldown of Bash by 15 sec.",
+    "2": "Increases the stun duration of your Bash and Pounce abilities by 1 sec and reduces the cooldown of Bash by 30 sec."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "thick_hide",
+   "name": "Thick Hide",
+   "tree": "Feral Combat",
+   "tier": 1,
+   "col": 3,
+   "requires": null,
+   "icon": "inv_misc_pelt_bear_03",
+   "max_rank": 3,
+   "rank_texts": {
+    "1": "While in Bear Form, Cat Form, Dire Bear Form, or Moonkin Form, you gain 178 additional base Armor per level and another 1.00 base Armor for each point of defense skill beyond five times your level. This amount can be further increased by multipliers from those forms.",
+    "2": "While in Bear Form, Cat Form, Dire Bear Form, or Moonkin Form, you gain 179 additional base Armor per level and another 2.00 base Armor for each point of defense skill beyond five times your level. This amount can be further increased by multipliers from those forms.",
+    "3": "While in Bear Form, Cat Form, Dire Bear Form, or Moonkin Form, you gain 180 additional base Armor per level and another 3.00 base Armor for each point of defense skill beyond five times your level. This amount can be further increased by multipliers from those forms."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "shredding_attacks",
+   "name": "Shredding Attacks",
+   "tree": "Feral Combat",
+   "tier": 2,
+   "col": 0,
+   "requires": null,
+   "icon": "spell_shadow_vampiricaura",
+   "max_rank": 3,
+   "rank_texts": {
+    "1": "Reduces the Energy cost of your Shred ability by 6 and reduces the Rage cost of your Lacerate ability by 1.",
+    "2": "Reduces the Energy cost of your Shred ability by 12 and reduces the Rage cost of your Lacerate ability by 2.",
+    "3": "Reduces the Energy cost of your Shred ability by 18 and reduces the Rage cost of your Lacerate ability by 3."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "savage_fury",
+   "name": "Savage Fury",
+   "tree": "Feral Combat",
+   "tier": 2,
+   "col": 1,
+   "requires": null,
+   "icon": "ability_druid_ravage",
+   "max_rank": 2,
+   "rank_texts": {
+    "1": "Increases the damage caused by your Claw, Rake, Shred, Maul, and Swipe abilities by 5%.",
+    "2": "Increases the damage caused by your Claw, Rake, Shred, Maul, and Swipe abilities by 10%."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "feral_charge",
+   "name": "Feral Charge",
+   "tree": "Feral Combat",
+   "tier": 2,
+   "col": 2,
+   "requires": null,
+   "icon": "ability_hunter_pet_bear",
+   "max_rank": 1,
+   "rank_texts": {
+    "1": "Requires Bear Form, Dire Bear Form\nCharge an enemy, immobilizing them and interrupting any spell they are casting for 4 sec.\n\nLeap behind an enemy."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "sharpened_claws",
+   "name": "Sharpened Claws",
+   "tree": "Feral Combat",
+   "tier": 2,
+   "col": 3,
+   "requires": null,
+   "icon": "inv_misc_monsterclaw_04",
+   "max_rank": 2,
+   "rank_texts": {
+    "1": "Increases your critical strike chance while in Bear Form, Dire Bear Form, or Cat Form by 3%.",
+    "2": "Increases your critical strike chance while in Bear Form, Dire Bear Form, or Cat Form by 6%."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "predatory_strikes",
+   "name": "Predatory Strikes",
+   "tree": "Feral Combat",
+   "tier": 3,
+   "col": 0,
+   "requires": null,
+   "icon": "ability_hunter_pet_cat",
+   "max_rank": 3,
+   "rank_texts": {
+    "1": "Increases your melee Attack Power in Cat Form, Bear Form, and Dire Bear Form by 50% of your level.",
+    "2": "Increases your melee Attack Power in Cat Form, Bear Form, and Dire Bear Form by 100% of your level.",
+    "3": "Increases your melee Attack Power in Cat Form, Bear Form, and Dire Bear Form by 150% of your level."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "lacerate",
+   "name": "Lacerate",
+   "tree": "Feral Combat",
+   "tier": 3,
+   "col": 1,
+   "requires": "savage_fury",
+   "icon": "ability_druid_lacerate",
+   "max_rank": 1,
+   "rank_texts": {
+    "1": "Lacerates the enemy target, making them bleed for 20 damage over 15 sec plus 20% weapon damage per existing application of Lacerate on the target. Causes a high amount of threat. This effect stacks up to 5 times on the same target. Its threat multiplier is now 1.5 on its weapon damage and 2.3 on its bleed (both were 3.33)."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "predatory_discipline",
+   "name": "Predatory Discipline",
+   "tree": "Feral Combat",
+   "tier": 3,
+   "col": 2,
+   "requires": null,
+   "icon": "spell_druid_savagery",
+   "max_rank": 1,
+   "rank_texts": {
+    "1": "Your Ferocious Bite ability no longer converts extra Energy into damage, but still deals extra damage based on your excess Energy."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "blood_frenzy",
+   "name": "Blood Frenzy",
+   "tree": "Feral Combat",
+   "tier": 3,
+   "col": 3,
+   "requires": "sharpened_claws",
+   "icon": "ability_ghoulfrenzy",
+   "max_rank": 2,
+   "rank_texts": {
+    "1": "Gives you a 50% chance to gain an additional 5 Rage any time you get a critical strike while in Bear Form or Dire Bear Form. In addition, your non-periodic critical strikes from Cat Form abilities that generate Combo Points have a 50% chance to add an additional Combo Point.",
+    "2": "Gives you a 100% chance to gain an additional 5 Rage any time you get a critical strike while in Bear Form or Dire Bear Form. In addition, your non-periodic critical strikes from Cat Form abilities that generate Combo Points have a 100% chance to add an additional Combo Point."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "leader_of_the_pack",
+   "name": "Leader of the Pack",
+   "tree": "Feral Combat",
+   "tier": 4,
+   "col": 1,
+   "requires": null,
+   "icon": "spell_nature_unyeildingstamina",
+   "max_rank": 1,
+   "rank_texts": {
+    "1": "While in Cat Form, Bear Form, or Dire Bear Form, the Leader of the Pack increases the Critical Strike chance of all party or raid members within 45 yards by 3%."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "natural_instinct",
+   "name": "Natural Instinct",
+   "tree": "Feral Combat",
+   "tier": 4,
+   "col": 3,
+   "requires": null,
+   "icon": "ability_druid_predatoryinstincts",
+   "max_rank": 2,
+   "rank_texts": {
+    "1": "Increases the critical strike damage bonus of your melee abilities by 10% and increases your spell healing by 12% of your Intellect.",
+    "2": "Increases the critical strike damage bonus of your melee abilities by 20% and increases your spell healing by 25% of your Intellect."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "rend_and_tear",
+   "name": "Rend and Tear",
+   "tree": "Feral Combat",
+   "tier": 5,
+   "col": 0,
+   "requires": "predatory_strikes",
+   "icon": "ability_druid_primalagression",
+   "max_rank": 5,
+   "rank_texts": {
+    "1": "Increases damage done by your melee abilities on Bleeding targets by 3%.",
+    "2": "Increases damage done by your melee abilities on Bleeding targets by 6%.",
+    "3": "Increases damage done by your melee abilities on Bleeding targets by 9%.",
+    "4": "Increases damage done by your melee abilities on Bleeding targets by 12%.",
+    "5": "Increases damage done by your melee abilities on Bleeding targets by 15%."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "natural_reaction",
+   "name": "Natural Reaction",
+   "tree": "Feral Combat",
+   "tier": 5,
+   "col": 3,
+   "requires": null,
+   "icon": "ability_bullrush",
+   "max_rank": 5,
+   "rank_texts": {
+    "1": "Increases your dodge chance by 2%, and gives you a 20% chance to gain 5 Rage each time you dodge.",
+    "2": "Increases your dodge chance by 4%, and gives you a 40% chance to gain 5 Rage each time you dodge.",
+    "3": "Increases your dodge chance by 6%, and gives you a 60% chance to gain 5 Rage each time you dodge.",
+    "4": "Increases your dodge chance by 8%, and gives you a 80% chance to gain 5 Rage each time you dodge.",
+    "5": "Increases your dodge chance by 10%, and gives you a 100% chance to gain 5 Rage each time you dodge."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "primal_bite",
+   "name": "Primal Bite",
+   "tree": "Feral Combat",
+   "tier": 6,
+   "col": 1,
+   "requires": "leader_of_the_pack",
+   "icon": "ability_racial_cannibalize",
+   "max_rank": 1,
+   "rank_texts": {
+    "1": "Bite the target, dealing 100% normal damage plus 42 and generating a high amount of threat. Its threat multiplier is now 2.1 (was 3)."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "shifting_power",
+   "name": "Shifting Power",
+   "tree": "Feral Combat",
+   "tier": 6,
+   "col": 2,
+   "requires": "predatory_discipline",
+   "icon": "spell_druid_displacement",
+   "max_rank": 1,
+   "rank_texts": {
+    "1": "Instantly convert 55% of base Mana into 40 Energy. Shifting Power's cost is reduced by effects that reduce the cost of Shapeshifting."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "nature_s_focus",
+   "name": "Nature's Focus",
+   "tree": "Restoration",
+   "tier": 0,
+   "col": 1,
+   "requires": null,
+   "icon": "spell_nature_healingwavegreater",
+   "max_rank": 5,
+   "rank_texts": {
+    "1": "Gives your Arcane and Nature spells a 14% chance to not lose casting time when you take damage.",
+    "2": "Gives your Arcane and Nature spells a 28% chance to not lose casting time when you take damage.",
+    "3": "Gives your Arcane and Nature spells a 42% chance to not lose casting time when you take damage.",
+    "4": "Gives your Arcane and Nature spells a 56% chance to not lose casting time when you take damage.",
+    "5": "Gives your Arcane and Nature spells a 70% chance to not lose casting time when you take damage."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "calc_druid_feral_combat_heart_of_the_wild",
+   "name": "Heart of the Wild",
+   "tree": "Restoration",
+   "tier": 0,
+   "col": 2,
+   "requires": null,
+   "icon": "spell_holy_blessingofagility",
+   "max_rank": 5,
+   "rank_texts": {
+    "1": "Increases your Intellect by 2%. In addition, while in Bear Form or Dire Bear Form your Stamina is increased by 4% and while in Cat Form your Strength is increased by 2%.",
+    "2": "Increases your Intellect by 4%. In addition, while in Bear Form or Dire Bear Form your Stamina is increased by 8% and while in Cat Form your Strength is increased by 4%.",
+    "3": "Increases your Intellect by 6%. In addition, while in Bear Form or Dire Bear Form your Stamina is increased by 12% and while in Cat Form your Strength is increased by 6%.",
+    "4": "Increases your Intellect by 8%. In addition, while in Bear Form or Dire Bear Form your Stamina is increased by 16% and while in Cat Form your Strength is increased by 8%.",
+    "5": "Increases your Intellect by 10%. In addition, while in Bear Form or Dire Bear Form your Stamina is increased by 20% and while in Cat Form your Strength is increased by 10%."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "naturalist",
+   "name": "Naturalist",
+   "tree": "Restoration",
+   "tier": 1,
+   "col": 0,
+   "requires": null,
+   "icon": "spell_nature_healingtouch",
+   "max_rank": 5,
+   "rank_texts": {
+    "1": "Reduces the cast time of your Healing Touch and Wild Growth spells by 0.1 sec and increases all damage you deal by 2%.",
+    "2": "Reduces the cast time of your Healing Touch and Wild Growth spells by 0.2 sec and increases all damage you deal by 4%.",
+    "3": "Reduces the cast time of your Healing Touch and Wild Growth spells by 0.3 sec and increases all damage you deal by 6%.",
+    "4": "Reduces the cast time of your Healing Touch and Wild Growth spells by 0.4 sec and increases all damage you deal by 8%.",
+    "5": "Reduces the cast time of your Healing Touch and Wild Growth spells by 0.5 sec and increases all damage you deal by 10%."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "reflection",
+   "name": "Reflection",
+   "tree": "Restoration",
+   "tier": 1,
+   "col": 1,
+   "requires": null,
+   "icon": "spell_frost_windwalkon",
+   "max_rank": 3,
+   "rank_texts": {
+    "1": "Allows 17% of your Mana regeneration to continue while casting.",
+    "2": "Allows 33% of your Mana regeneration to continue while casting.",
+    "3": "Allows 50% of your Mana regeneration to continue while casting."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "natural_shapeshifter",
+   "name": "Natural Shapeshifter",
+   "tree": "Restoration",
+   "tier": 1,
+   "col": 2,
+   "requires": null,
+   "icon": "spell_nature_wispsplode",
+   "max_rank": 3,
+   "rank_texts": {
+    "1": "Reduces the mana cost of all shapeshifting by 10%.",
+    "2": "Reduces the mana cost of all shapeshifting by 20%.",
+    "3": "Reduces the mana cost of all shapeshifting by 30%."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "subtlety",
+   "name": "Subtlety",
+   "tree": "Restoration",
+   "tier": 2,
+   "col": 1,
+   "requires": null,
+   "icon": "ability_eyeoftheowl",
+   "max_rank": 3,
+   "rank_texts": {
+    "1": "Reduces the threat generated by your Nature and Arcane spells by 10%.",
+    "2": "Reduces the threat generated by your Nature and Arcane spells by 20%.",
+    "3": "Reduces the threat generated by your Nature and Arcane spells by 30%."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "gift_of_nature",
+   "name": "Gift of Nature",
+   "tree": "Restoration",
+   "tier": 2,
+   "col": 2,
+   "requires": null,
+   "icon": "spell_nature_protectionformnature",
+   "max_rank": 5,
+   "rank_texts": {
+    "1": "Increases the effect of all your healing spells by 2%.",
+    "2": "Increases the effect of all your healing spells by 4%.",
+    "3": "Increases the effect of all your healing spells by 6%.",
+    "4": "Increases the effect of all your healing spells by 8%.",
+    "5": "Increases the effect of all your healing spells by 10%."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "bloom",
+   "name": "Bloom",
+   "tree": "Restoration",
+   "tier": 2,
+   "col": 3,
+   "requires": null,
+   "icon": "inv_misc_herb_felblossom",
+   "max_rank": 1,
+   "rank_texts": {
+    "1": "When your Rejuvenation or Regrowth spell expires due to its duration, the target is instantly healed for an amount equal to 100% of your Spirit. If either spell expires due to being dispelled, the target is healed for 50% of your Spirit instead."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "tranquil_spirit",
+   "name": "Tranquil Spirit",
+   "tree": "Restoration",
+   "tier": 3,
+   "col": 1,
+   "requires": null,
+   "icon": "spell_holy_elunesgrace",
+   "max_rank": 5,
+   "rank_texts": {
+    "1": "Reduces the mana cost of your Healing Touch and Tranquility spells by 2%.",
+    "2": "Reduces the mana cost of your Healing Touch and Tranquility spells by 4%.",
+    "3": "Reduces the mana cost of your Healing Touch and Tranquility spells by 6%.",
+    "4": "Reduces the mana cost of your Healing Touch and Tranquility spells by 8%.",
+    "5": "Reduces the mana cost of your Healing Touch and Tranquility spells by 10%."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "improved_rejuvenation",
+   "name": "Improved Rejuvenation",
+   "tree": "Restoration",
+   "tier": 3,
+   "col": 2,
+   "requires": null,
+   "icon": "spell_nature_rejuvenation",
+   "max_rank": 3,
+   "rank_texts": {
+    "1": "Increases the effect of your Rejuvenation spell by 5%.",
+    "2": "Increases the effect of your Rejuvenation spell by 10%.",
+    "3": "Increases the effect of your Rejuvenation spell by 15%."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "swiftmend",
+   "name": "Swiftmend",
+   "tree": "Restoration",
+   "tier": 3,
+   "col": 3,
+   "requires": null,
+   "icon": "inv_relics_idolofrejuvenation",
+   "max_rank": 1,
+   "rank_texts": {
+    "1": "Instantly heals a target with your active Rejuvenation or Regrowth effect for an amount equal to the full duration of the periodic effect."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "nature_s_swiftness",
+   "name": "Nature's Swiftness",
+   "tree": "Restoration",
+   "tier": 4,
+   "col": 0,
+   "requires": "naturalist",
+   "icon": "spell_nature_ravenform",
+   "max_rank": 1,
+   "rank_texts": {
+    "1": "When activated, your next Nature spell becomes an instant cast spell."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "living_spirit",
+   "name": "Living Spirit",
+   "tree": "Restoration",
+   "tier": 4,
+   "col": 1,
+   "requires": null,
+   "icon": "spell_nature_giftofthewaterspirit",
+   "max_rank": 3,
+   "rank_texts": {
+    "1": "Increases your Spirit by 5%.",
+    "2": "Increases your Spirit by 10%.",
+    "3": "Increases your Spirit by 15%."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "improved_tranquility",
+   "name": "Improved Tranquility",
+   "tree": "Restoration",
+   "tier": 4,
+   "col": 3,
+   "requires": null,
+   "icon": "spell_nature_tranquility",
+   "max_rank": 2,
+   "rank_texts": {
+    "1": "Reduces threat caused by Tranquility by 50% and its cooldown by 30%.",
+    "2": "Reduces threat caused by Tranquility by 100% and its cooldown by 60%."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "improved_regrowth",
+   "name": "Improved Regrowth",
+   "tree": "Restoration",
+   "tier": 5,
+   "col": 2,
+   "requires": "improved_rejuvenation",
+   "icon": "spell_nature_resistnature",
+   "max_rank": 5,
+   "rank_texts": {
+    "1": "Increases the critical effect chance of your Regrowth spell by 10%.",
+    "2": "Increases the critical effect chance of your Regrowth spell by 20%.",
+    "3": "Increases the critical effect chance of your Regrowth spell by 30%.",
+    "4": "Increases the critical effect chance of your Regrowth spell by 40%.",
+    "5": "Increases the critical effect chance of your Regrowth spell by 50%."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "wild_growth",
+   "name": "Wild Growth",
+   "tree": "Restoration",
+   "tier": 6,
+   "col": 1,
+   "requires": "living_spirit",
+   "icon": "ability_druid_flourish",
+   "max_rank": 1,
+   "rank_texts": {
+    "1": "Heals the target and their party for 336 over 7 sec. Party members must be within 43.5 yards of target. The amount healed is applied quickly at first, and slows down as Wild Growth reaches its full duration."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  }
+ ]
+}
