@@ -47,6 +47,8 @@ export interface SimResult {
   log: { time: number; source: string; event: string; damage: number }[];
   mana: { time: number; mana: number }[];
 }
+/** DPS lost without each buff ability: the same fights (same seed) with it taken out of the rotation. */
+export type BuffValues = Record<string, number>;
 export interface WeightsResult {
   base_dps: number; iterations: number; gaps: Gap[];
   weights: { stat: string; step: number; dps_per_point: number; ci95: number; relative_to_agility: number }[];
@@ -83,12 +85,16 @@ export function call<T>(command: "stats" | "sim" | "weights", data: ClassData, c
 /** One simulation job: the result callbacks run only if no newer job arrived meanwhile. */
 export interface Job {
   data: ClassData; character: Character;
-  onSim: (s: SimResult) => void; onWeights: (w: WeightsResult) => void; onError: (e: unknown) => void;
-  /** Share of the whole job done, 0 to 1: the DPS run first, then the stat weights. */
+  onSim: (s: SimResult) => void; onBuffs: (b: BuffValues) => void; onWeights: (w: WeightsResult) => void; onError: (e: unknown) => void;
+  /** Share of the whole job done, 0 to 1: the DPS run, a run without each buff, then the stat weights. */
   onProgress?: (fraction: number) => void;
 }
-/** Stat weights run one copy of the fights per stat plus the base: their share of the job. */
-let weightsShare = 5 / 6;
+/** Rotation abilities that deal no damage of their own, such as Hunter's Mark and Rapid Fire. */
+export const buffsOf = (s: SimResult, rotation: string[]) =>
+  s.sources.filter((x) => x.damage === 0 && x.casts > 0 && rotation.includes(x.name)).map((x) => x.name);
+/** Runs of the fights per job step, from the last job: the buff runs, and the stat weights (one per stat plus the base). */
+let buffRuns = 2;
+let weightRuns = 5;
 let next: Job | undefined;
 let running = false;
 
@@ -104,15 +110,29 @@ async function pump() {
     const j = next;
     next = undefined;
     try {
-      const p = (from: number, share: number) => (done: number, total: number) => {
-        if (!next) j.onProgress?.(from + share * done / total);
+      // Progress counts copies of the fights: 1 for the DPS run, 1 per buff, 1 per weighted stat and the base.
+      let runs = 1 + buffRuns + weightRuns;
+      const p = (from: number, size: number) => (done: number, total: number) => {
+        if (!next) j.onProgress?.((from + size * done / total) / runs);
       };
-      const s = await call<SimResult>("sim", j.data, j.character, p(0, 1 - weightsShare));
+      const s = await call<SimResult>("sim", j.data, j.character, p(0, 1));
       if (next) continue;
       j.onSim(s);
-      const w = await call<WeightsResult>("weights", j.data, j.character, p(1 - weightsShare, weightsShare));
+      const buffs = buffsOf(s, j.character.rotation);
+      buffRuns = buffs.length;
+      runs = 1 + buffRuns + weightRuns;
+      const values: BuffValues = {};
+      for (const [i, name] of buffs.entries()) {
+        const without = { ...j.character, rotation: j.character.rotation.filter((r) => r !== name) };
+        const w = await call<SimResult>("sim", j.data, without, p(1 + i, 1));
+        if (next) break;
+        values[name] = s.dps_mean - w.dps_mean;
+      }
       if (next) continue;
-      weightsShare = (w.weights.length + 1) / (w.weights.length + 2);
+      j.onBuffs(values);
+      const w = await call<WeightsResult>("weights", j.data, j.character, p(1 + buffRuns, weightRuns));
+      if (next) continue;
+      weightRuns = w.weights.length + 1;
       j.onWeights(w);
     } catch (e) {
       if (!next) j.onError(e);

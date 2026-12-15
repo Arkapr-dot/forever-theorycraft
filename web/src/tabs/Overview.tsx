@@ -1,6 +1,6 @@
 // Damage by ability, the opening sequence and the mana warning.
 import { AlertTriangle, ChevronRight } from "lucide-react";
-import type { ClassData, SimResult } from "../engine";
+import type { BuffValues, ClassData, SimResult } from "../engine";
 import { clock, GameIcon, iconOf, label, Meter } from "../ui";
 
 /** The first `n` ability uses of the first fight: cast starts, and instant uses that are not ticks. */
@@ -16,7 +16,7 @@ function opening(data: ClassData, sim: SimResult, n = 8) {
   return out;
 }
 
-export function Overview({ data, sim, manaOut, openRotation }: { data: ClassData; sim?: SimResult; manaOut?: number; openRotation: () => void }) {
+export function Overview({ data, sim, buffs, manaOut, openRotation }: { data: ClassData; sim?: SimResult; buffs?: BuffValues; manaOut?: number; openRotation: () => void }) {
   if (!sim) return <p className="muted pad">No results yet. Set up the character (level, race, talents, rotation, target), then press Simulate.</p>;
   const casts = sim.sources.slice(1).reduce((s, x) => s + x.casts, 0);
   const top = Math.max(...sim.sources.map((s) => s.share_percent), 1);
@@ -30,15 +30,32 @@ export function Overview({ data, sim, manaOut, openRotation }: { data: ClassData
       <div className="damage abil legend" aria-hidden>
         <span>Ability</span><span className="meterslot" /><span>DPS</span><span>Share</span><span>Casts</span>
       </div>
-      {sim.sources.map((s, i) => (
-        <div className="damage abil" key={s.name} title={`${s.crits.toFixed(1)} crits · ${s.misses.toFixed(1)} misses${s.ticks ? ` · ${s.ticks.toFixed(1)} ticks` : ""} per fight`}>
-          <span className="row"><GameIcon icon={iconOf(data, s.name)} name={label(s.name)} size={32} /><b>{label(s.name)}</b></span>
-          <Meter value={s.share_percent} max={top} color={`var(--bar${i % 4})`} />
-          <span className="num strong">{s.dps.toFixed(1)}</span>
-          <span className="num">{s.share_percent.toFixed(1)}%</span>
-          <span className="num">{s.casts.toFixed(0)}</span>
-        </div>
-      ))}
+      {sim.sources.map((s, i) => {
+        const buff = s.damage === 0 && s.casts > 0;
+        const value = buffs?.[s.name];
+        const share = value === undefined ? 0 : (100 * value) / sim.dps_mean;
+        return buff ? (
+          <div className="damage abil buff" key={s.name}
+            title={`${label(s.name)} deals no damage itself. Its value is the DPS lost when it is taken out of the rotation, in the same fights: it raises the damage of other shots, and its GCD and mana go to them instead.`}>
+            <span className="row"><GameIcon icon={iconOf(data, s.name)} name={label(s.name)} size={32} /><b>{label(s.name)}</b><span className="tag">buff</span></span>
+            <Meter value={Math.max(0, share)} max={top} color={`var(--bar${i % 4})`} />
+            <span className="num strong">{value === undefined ? "…" : `${value >= 0 ? "+" : "−"}${Math.abs(value).toFixed(1)}`}</span>
+            <span className="num">{value === undefined ? "" : `${value >= 0 ? "+" : "−"}${Math.abs(share).toFixed(1)}%`}</span>
+            <span className="num">{s.casts.toFixed(0)}</span>
+          </div>
+        ) : (
+          <div className="damage abil" key={s.name} title={`${s.crits.toFixed(1)} crits · ${s.misses.toFixed(1)} misses${s.ticks ? ` · ${s.ticks.toFixed(1)} ticks` : ""} per fight`}>
+            <span className="row"><GameIcon icon={iconOf(data, s.name)} name={label(s.name)} size={32} /><b>{label(s.name)}</b></span>
+            <Meter value={s.share_percent} max={top} color={`var(--bar${i % 4})`} />
+            <span className="num strong">{s.dps.toFixed(1)}</span>
+            <span className="num">{s.share_percent.toFixed(1)}%</span>
+            <span className="num">{s.casts.toFixed(0)}</span>
+          </div>
+        );
+      })}
+      {sim.sources.some((s) => s.damage === 0 && s.casts > 0) && (
+        <p className="muted small buffnote">Buffs show the DPS lost without them (same fights, ability taken out of the rotation). Their share is not part of the 100%: that damage is already in the other rows.</p>
+      )}
 
       {open.length > 0 && (
         <div className="opening">
