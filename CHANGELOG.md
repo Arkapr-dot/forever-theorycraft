@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- EP is calculated on request with a Calculate EP button on the EP tab, not after every simulation, so Simulate finishes sooner. The last EP stays in use, and the Equipment sort keeps using it, until you recalculate; a note marks it when the setup has changed since.
 - Rotation conditions: each entry can wait for energy, combo points or a mana share, refresh its own buff or damage over time before it runs out, and depend on another ability's buff or cooldown, edited under a new button in the Rotation tab. With Slice and Dice refreshed at 2 s left from 2 combo points, its uptime in the default Rogue setup rises from 67.7% to 94.7%. No candidate condition raised DPS in all three Rogue examples, so the class defaults are unchanged.
 - The Overview now names each class's own resources in the buff note (energy and combo points for a Rogue, mana for a Hunter), and suggests removing a buff that lowered DPS, with a link to the rotation.
 - Rogue: Sinister Strike and Backstab, Combat and Seal Fate dagger examples with gear, and simulated Seal Fate, Relentless Strikes, Ruthlessness, Blade Flurry, Adrenaline Rush, Cold Blood, Premeditation, Initiative, Improved Ambush, Puncturing Wounds, Weapon Expertise and Hack and Slash. New engine options: ability-only crit, extra combo points on hit, crit or finisher, energy refunds, an energy-regeneration buff, a sure-crit cooldown and a maximum-energy rotation condition. The Hemorrhage example moves from 164.0 to 169.3 DPS because Initiative now counts.

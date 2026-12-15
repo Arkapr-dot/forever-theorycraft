@@ -121,13 +121,18 @@ export function call<T>(command: "stats" | "sim" | "weights", data: ClassData, c
   });
 }
 
-/** One simulation job: the result callbacks run only if no newer job arrived meanwhile. */
+/** One job for the worker: the result callbacks run only if no newer job arrived meanwhile.
+ * "sim" runs the fights and then one run without each buff; "ep" runs the stat weights (EP). */
 export interface Job {
+  kind: "sim" | "ep";
   data: ClassData; character: Character;
   /** The worn part of the item database, when the character has gear. */
   items?: ItemDb;
-  onSim: (s: SimResult) => void; onBuffs: (b: BuffValues) => void; onWeights: (w: WeightsResult) => void; onError: (e: unknown) => void;
-  /** Share of the whole job done, 0 to 1: the DPS run, a run without each buff, then the stat weights. */
+  onSim?: (s: SimResult) => void; onBuffs?: (b: BuffValues) => void; onWeights?: (w: WeightsResult) => void;
+  /** The whole job finished. */
+  onDone: () => void;
+  onError: (e: unknown) => void;
+  /** Share of the whole job done, 0 to 1. */
   onProgress?: (fraction: number) => void;
 }
 /** Rotation abilities that deal no damage of their own, such as Hunter's Mark and Rapid Fire. */
@@ -135,9 +140,8 @@ export const buffsOf = (s: SimResult, rotation: string[]) =>
   s.sources.filter((x) => isBuff(s, x.name) && x.casts > 0 && rotation.includes(x.name)).map((x) => x.name);
 /** An ability whose effect is a buff on the player (Slice and Dice, Rapid Fire), as the engine reports it. */
 export const isBuff = (s: SimResult, name: string) => s.buffs.some((b) => b.name === name);
-/** Runs of the fights per job step, from the last job: the buff runs, and the stat weights (one per stat plus the base). */
+/** Runs without a buff in the last "sim" job, to size the progress bar of the next one. */
 let buffRuns = 2;
-let weightRuns = 5;
 let next: Job | undefined;
 let running = false;
 
@@ -153,30 +157,37 @@ async function pump() {
     const j = next;
     next = undefined;
     try {
-      // Progress counts copies of the fights: 1 for the DPS run, 1 per buff, 1 per weighted stat and the base.
-      let runs = 1 + buffRuns + weightRuns;
-      const p = (from: number, size: number) => (done: number, total: number) => {
-        if (!next) j.onProgress?.((from + size * done / total) / runs);
+      if (j.kind === "ep") {
+        // Progress counts copies of the fights: one per weighted stat and the base.
+        const w = await call<WeightsResult>("weights", j.data, j.character, (done, total) => {
+          if (!next) j.onProgress?.(done / total);
+        }, j.items);
+        if (next) continue;
+        j.onWeights?.(w);
+        j.onDone();
+        continue;
+      }
+      // Progress counts copies of the fights: 1 for the DPS run and 1 per buff.
+      let runs = 1 + buffRuns;
+      const p = (from: number) => (done: number, total: number) => {
+        if (!next) j.onProgress?.((from + done / total) / runs);
       };
-      const s = await call<SimResult>("sim", j.data, j.character, p(0, 1), j.items);
+      const s = await call<SimResult>("sim", j.data, j.character, p(0), j.items);
       if (next) continue;
-      j.onSim(s);
+      j.onSim?.(s);
       const buffs = buffsOf(s, j.character.rotation);
       buffRuns = buffs.length;
-      runs = 1 + buffRuns + weightRuns;
+      runs = 1 + buffRuns;
       const values: BuffValues = {};
       for (const [i, name] of buffs.entries()) {
         const without = { ...j.character, rotation: j.character.rotation.filter((r) => r !== name) };
-        const w = await call<SimResult>("sim", j.data, without, p(1 + i, 1), j.items);
+        const w = await call<SimResult>("sim", j.data, without, p(1 + i), j.items);
         if (next) break;
         values[name] = s.total_dps_mean - w.total_dps_mean;
       }
       if (next) continue;
-      j.onBuffs(values);
-      const w = await call<WeightsResult>("weights", j.data, j.character, p(1 + buffRuns, weightRuns), j.items);
-      if (next) continue;
-      weightRuns = w.weights.length + 1;
-      j.onWeights(w);
+      j.onBuffs?.(values);
+      j.onDone();
     } catch (e) {
       if (!next) j.onError(e);
     }

@@ -19,7 +19,8 @@ const STORAGE_KEY = "forever-theorycraft:character";
 const TONE_KEY = "forever-theorycraft:tone";
 
 export type Tone = "night" | "day";
-export type Status = { running: boolean; ms?: number };
+/** The worker: running, and which job; `ms` is the time of the last simulation, `epMs` of the last EP run. */
+export type Status = { running: boolean; ms?: number; epMs?: number; kind?: "sim" | "ep" };
 export type Progress = { fraction: number; started: number };
 
 const TABS = [
@@ -55,6 +56,9 @@ export function App() {
   const [buffs, setBuffs] = useState<BuffValues>();
   const [error, setError] = useState<string>();
   const [runs, setRuns] = useState(0);
+  const [epRuns, setEpRuns] = useState(0);
+  /** The character the shown EP belongs to. */
+  const [weighed, setWeighed] = useState<string>();
   const [status, setStatus] = useState<Status>({ running: false });
   /** Stats of the current character, recalculated on every change (cheap, no simulation). */
   const [stats, setStats] = useState<Stats>();
@@ -94,23 +98,32 @@ export function App() {
   }, [c, db]);
 
   // Simulations run only when asked: the Simulate button. The engine runs in a background worker.
-  useEffect(() => {
-    if (runs === 0) return;
+  /** Runs a job in the background worker: the fights and buff values, or EP. */
+  const start = (kind: "sim" | "ep") => {
     const started = performance.now();
     const key = JSON.stringify(c);
-    setStatus((s) => ({ ...s, running: true }));
+    setStatus((s) => ({ ...s, running: true, kind }));
     setProgress(undefined);
+    const done = () => setStatus((s) => kind === "sim"
+      ? { ...s, running: false, ms: performance.now() - started, kind }
+      : { ...s, running: false, epMs: performance.now() - started, kind });
     const items = wearing ? loadItems().then((d) => subset(d, c)) : Promise.resolve(undefined);
     void items.then((items) => runLatest({
-      data, character: c, items,
+      kind, data, character: c, items,
       onProgress: (fraction) => setProgress({ fraction, started }),
-      onSim: (s) => { setSim(s); setError(undefined); setSimulated(key); setBuffs(undefined); setWeights(undefined); },
+      onSim: (s) => { setSim(s); setError(undefined); setSimulated(key); setBuffs(undefined); },
       onBuffs: setBuffs,
-      onWeights: (w) => { setWeights(w); setStatus({ running: false, ms: performance.now() - started }); },
-      onError: (e) => { setError(String(e).replace(/^Error: /, "")); setStatus({ running: false }); },
-    }), (e) => { setError(String(e)); setStatus({ running: false }); });
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- `c` is read when the button is pressed
-  }, [runs]);
+      onWeights: (w) => { setWeights(w); setError(undefined); setWeighed(key); },
+      onDone: done,
+      onError: (e) => { setError(String(e).replace(/^Error: /, "")); setStatus((s) => ({ ...s, running: false })); },
+    }), (e) => { setError(String(e)); setStatus((s) => ({ ...s, running: false })); });
+  };
+  // Simulations run only when asked: the Simulate button, or Calculate EP on the EP tab.
+  // `c` is read when the button is pressed.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => { if (runs > 0) start("sim"); }, [runs]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => { if (epRuns > 0) start("ep"); }, [epRuns]);
   const stale = sim !== undefined && simulated !== JSON.stringify(c);
 
   /** Time the first fight first runs dry: mana below the cheapest shot. */
@@ -139,7 +152,8 @@ export function App() {
                 onChange={(b) => setC((old) => addTalentAbilities({ ...old, talents: b }, data, old.talents))} />}
               {tab === "fight" && <Fight c={c} cls={cls} sim={sim} update={update} />}
               {tab === "rotation" && <Rotation c={c} data={data} update={update} />}
-              {tab === "weights" && <Weights weights={weights} running={status.running} />}
+              {tab === "weights" && <Weights weights={weights} status={status} progress={progress} stale={weights !== undefined && weighed !== JSON.stringify(c)}
+                calculate={() => setEpRuns((x) => x + 1)} />}
             </div>
           </div>
         </div>

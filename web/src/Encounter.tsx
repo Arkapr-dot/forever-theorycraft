@@ -20,7 +20,8 @@ export function Encounter({ c, cls, sim, stale, status, progress, setC, rerun, o
   const found = findBoss(c.boss);
   const boss = found?.boss.ready ? found.boss : undefined;
   const pick = (id: string) => setC((old) => (id === CUSTOM ? { ...old, boss: CUSTOM, fight: { ...old.fight, uptime: [], targets: [] } } : withBoss(old, id, cls.family)));
-  const showBar = status.running && progress && performance.now() - progress.started > 250;
+  const simulating = status.running && status.kind !== "ep";
+  const showBar = simulating && progress && performance.now() - progress.started > 250;
 
   return (
     <section className="report">
@@ -36,10 +37,10 @@ export function Encounter({ c, cls, sim, stale, status, progress, setC, rerun, o
         </div>
         <div className="runbox">
           <button type="button" className={`primary run${!sim || stale ? " pulse" : ""}`} onClick={rerun} disabled={status.running}>
-            <Play size={15} aria-hidden /> {status.running ? "Simulating…" : "Simulate"}
+            <Play size={15} aria-hidden /> {simulating ? "Simulating…" : status.running ? "Calculating EP…" : "Simulate"}
           </button>
           {showBar ? <SimProgress {...progress!} /> : (
-            <small className={stale ? "stalenote" : ""}>{status.running ? "Simulating…"
+            <small className={stale ? "stalenote" : ""}>{simulating ? "Simulating…" : status.running ? "Calculating EP…"
               : !sim ? "Set up your character, then simulate"
               : stale ? "Changed since the last run"
               : status.ms !== undefined ? `${sim.iterations.toLocaleString("en-US")} fights in ${(status.ms / 1000).toFixed(2)} s` : ""}</small>
@@ -56,7 +57,7 @@ export function Encounter({ c, cls, sim, stale, status, progress, setC, rerun, o
             {(!sim || sim.stats.mana > 0) && <button type="button" className={metric === "mana" ? "chosen" : ""} aria-pressed={metric === "mana"} onClick={() => setMetric("mana")}>Mana</button>}
           </div>
         </div>
-        {sim ? <Timeline sim={sim} c={c} metric={sim.stats.mana > 0 ? metric : "dps"} /> : <div className="chart empty">{status.running ? "Simulating…" : "Press Simulate to run the fights."}</div>}
+        {sim ? <Timeline sim={sim} c={c} metric={sim.stats.mana > 0 ? metric : "dps"} /> : <div className="chart empty">{simulating ? "Simulating…" : status.running ? "Calculating EP…" : "Press Simulate to run the fights."}</div>}
       </div>
     </section>
   );
