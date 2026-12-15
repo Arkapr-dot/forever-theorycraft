@@ -1,6 +1,6 @@
 // Damage by ability, the opening sequence and the mana warning.
 import { AlertTriangle, ChevronRight } from "lucide-react";
-import type { BuffValues, ClassData, SimResult } from "../engine";
+import { isBuff, type BuffValues, type ClassData, type SimResult } from "../engine";
 import { clock, GameIcon, iconOf, label, Meter } from "../ui";
 
 /** The first `n` ability uses of the first fight: cast starts, and instant uses that are not ticks. */
@@ -31,7 +31,7 @@ export function Overview({ data, sim, buffs, manaOut, openRotation }: { data: Cl
         <span>Ability</span><span className="meterslot" /><span>DPS</span><span>Share</span><span>Casts</span>
       </div>
       {sim.sources.map((s, i) => {
-        const buff = s.damage === 0 && s.casts > 0;
+        const buff = isBuff(sim, s.name) && s.damage === 0 && s.casts > 0;
         const value = buffs?.[s.name];
         const share = value === undefined ? 0 : (100 * value) / sim.total_dps_mean;
         return buff ? (
@@ -53,8 +53,8 @@ export function Overview({ data, sim, buffs, manaOut, openRotation }: { data: Cl
           </div>
         );
       })}
-      {sim.sources.some((s) => s.damage === 0 && s.casts > 0) && (
-        <p className="muted small buffnote">Buffs show the DPS lost without them (same fights, ability taken out of the rotation). Their share is not part of the 100%: that damage is already in the other rows.</p>
+      {sim.sources.some((s) => isBuff(sim, s.name) && s.damage === 0 && s.casts > 0) && (
+        <p className="muted small buffnote">Buffs show the DPS lost without them (same fights, ability taken out of the rotation). Their share is not part of the 100%: that damage is already in the other rows. A negative value means the fights went better without it: its energy, mana or combo points did more on other abilities.</p>
       )}
 
       {sim.buffs?.length > 0 && (

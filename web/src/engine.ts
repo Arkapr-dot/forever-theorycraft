@@ -118,7 +118,9 @@ export interface Job {
 }
 /** Rotation abilities that deal no damage of their own, such as Hunter's Mark and Rapid Fire. */
 export const buffsOf = (s: SimResult, rotation: string[]) =>
-  s.sources.filter((x) => x.damage === 0 && x.casts > 0 && rotation.includes(x.name)).map((x) => x.name);
+  s.sources.filter((x) => isBuff(s, x.name) && x.casts > 0 && rotation.includes(x.name)).map((x) => x.name);
+/** An ability whose effect is a buff on the player (Slice and Dice, Rapid Fire), as the engine reports it. */
+export const isBuff = (s: SimResult, name: string) => s.buffs.some((b) => b.name === name);
 /** Runs of the fights per job step, from the last job: the buff runs, and the stat weights (one per stat plus the base). */
 let buffRuns = 2;
 let weightRuns = 5;

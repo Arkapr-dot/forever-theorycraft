@@ -1,33 +1,37 @@
-// Stat weights: DPS per point of each stat, compared with agility.
+// EP (effective points): DPS per point of each stat, in points of attack power.
 import { Download } from "lucide-react";
 import type { WeightsResult } from "../engine";
+import { epOf } from "../ep";
 import { label, Meter } from "../ui";
 
 function download(w: WeightsResult) {
-  const rows = ["stat,step,dps_per_point,ci95,relative_to_agility",
-    ...w.weights.map((x) => [x.stat, x.step, x.dps_per_point, x.ci95, x.relative_to_agility].join(","))];
+  const ep = epOf(w);
+  const rows = ["stat,step,dps_per_point,ci95,ep",
+    ...w.weights.map((x) => [x.stat, x.step, x.dps_per_point, x.ci95, ep?.per[x.stat] ?? ""].join(","))];
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([rows.join("\n") + "\n"], { type: "text/csv" }));
-  a.download = "stat-weights.csv";
+  a.download = "ep.csv";
   a.click();
   URL.revokeObjectURL(a.href);
 }
 
 export function Weights({ weights, running }: { weights?: WeightsResult; running: boolean }) {
-  if (!weights) return <p className="muted pad">{running ? "Measuring stat weights…" : "Stat weights are measured after each simulation. Press Simulate."}</p>;
-  const max = Math.max(...weights.weights.map((w) => w.relative_to_agility), 1);
+  if (!weights) return <p className="muted pad">{running ? "Measuring EP…" : "EP is measured after each simulation. Press Simulate."}</p>;
+  const ep = epOf(weights);
+  const value = (stat: string) => ep?.per[stat] ?? 0;
+  const max = Math.max(...weights.weights.map((w) => value(w.stat)), 1);
   return (
     <div className="weights">
       <div className="sectionhead spread">
-        <h2>What is a stat worth?</h2>
+        <h2>EP: what is a stat worth?</h2>
         <button type="button" className="btn" onClick={() => download(weights)}><Download size={15} aria-hidden /> CSV</button>
       </div>
-      <p className="muted small">DPS gained per point, compared with 1 agility. The ± is the 95% interval of the simulation noise. Crit and hit can be worth 0 against a boss: level suppression removes them first.</p>
-      <div className="damage legend weightsrow" aria-hidden><span>Stat</span><span>Worth in agility</span><span>DPS per point</span><span /></div>
+      <p className="muted small">EP (effective points): the DPS one more point of a stat adds to this character as geared now, in points of {label(ep?.base ?? "attack_power").toLowerCase()} (1 {label(ep?.base ?? "attack_power").toLowerCase()} = 1.00 EP). Add up an item's stats times their EP to compare items; the Equipment picker sorts by it. The ± is the 95% interval of the simulation noise. Crit and hit can be worth 0 against a boss: level suppression removes them first.</p>
+      <div className="damage legend weightsrow" aria-hidden><span>Stat</span><span>EP</span><span>DPS per point</span><span /></div>
       {weights.weights.map((x, i) => (
         <div className="damage weightsrow" key={x.stat}>
           <b>{label(x.stat)}</b>
-          <span className="row"><Meter value={x.relative_to_agility} max={max} color={`var(--bar${i % 4})`} /><span className="num">{x.relative_to_agility.toFixed(2)}</span></span>
+          <span className="row"><Meter value={value(x.stat)} max={max} color={`var(--bar${i % 4})`} /><span className="num">{value(x.stat).toFixed(2)}</span></span>
           <span className="num strong">{x.dps_per_point.toFixed(3)}</span>
           <small className="num">± {x.ci95.toFixed(3)}</small>
         </div>

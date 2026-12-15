@@ -29,6 +29,9 @@ BUILD = "1.60.1.71427"
 # (on-use trinkets, procs) are kept; their pages are fetched only for trinkets.
 LEVEL_FLOOR = 50
 TEST_ITEM = re.compile(r"^\d+ (Epic|Rare|Green|Blue) ")
+# Developer items players never obtained in Classic: Ashbringer, Shard of the
+# Defiler, The Twin Blades of Azzinoth. Their tooltips carry bogus stats.
+UNOBTAINABLE = {13262, 17142, 18582}
 ITEM_LEVEL_FLOOR = 50  # the list index gives item level, not required level
 ALWAYS_KEPT_SLOTS = ("Ammo", "Projectile", "Quiver")
 
@@ -557,7 +560,7 @@ def build(cache_dir, out_path):
         if quality is None:
             quality = 1
         # Poor items, and the game's internal test gear ("90 Epic Rogue Neck").
-        if quality == 0 or TEST_ITEM.match((p or {}).get("n") or li.get("name") or (pg or {}).get("name") or ""):
+        if quality == 0 or int(iid) in UNOBTAINABLE or TEST_ITEM.match((p or {}).get("n") or li.get("name") or (pg or {}).get("name") or ""):
             skipped["junk"] += 1
             continue
         slot = t.get("slot") or (p or {}).get("s") or li.get("slot")

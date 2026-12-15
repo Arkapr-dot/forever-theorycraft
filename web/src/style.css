@@ -362,3 +362,5 @@ button.equiprow:hover { background: var(--soft); }
   .sheet dl { grid-template-columns: 1fr; }
 }
 .mechlist { margin: 8px 0 0; padding-left: 18px; color: var(--sub); display: grid; gap: 3px; }
+
+.picklist .ep { margin-left: 8px; font-size: 12px; font-variant-numeric: tabular-nums; color: var(--accent); }
