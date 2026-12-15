@@ -7,3 +7,4 @@
 /weights.csv
 /web/src/generated/
 .claude/worktrees/
+__pycache__/
