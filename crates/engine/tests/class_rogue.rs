@@ -214,7 +214,7 @@ fn rogue_golden() {
     assert!((a.dps_mean - GOLDEN_DPS).abs() < 1e-6, "dps {}", a.dps_mean);
 }
 
-const GOLDEN_DPS: f64 = 162.498_794_263_728_5;
+const GOLDEN_DPS: f64 = 164.044_738_370_617_4;
 
 #[test]
 fn example_build_is_a_legal_51_point_build() {
@@ -292,6 +292,27 @@ fn a_dodged_finisher_keeps_its_combo_points() {
     // Hemorrhage is skipped at 5 points, so the next Eviscerate follows the dodged one directly.
     let next = &events[dodged + 1];
     assert_eq!(next.source, "eviscerate", "{next:?}");
+}
+
+#[test]
+fn a_dodged_rupture_keeps_its_combo_points() {
+    let (mut d, mut c) = certain();
+    set(&mut d, "dodge_base_percent", 50.0);
+    c.rotation = vec!["rupture".into(), "hemorrhage".into()];
+    c.fight.duration_seconds = 120.0;
+    let r = simulate(&d, &c).unwrap();
+    let events: Vec<_> = r
+        .log
+        .iter()
+        .filter(|e| (e.source == "rupture" && e.event != "tick") || e.source == "hemorrhage")
+        .collect();
+    let dodged = events
+        .iter()
+        .position(|e| e.source == "rupture" && e.event == "dodge")
+        .expect("a dodged Rupture in the first fight");
+    // Still at 5 points, so Rupture is tried again before any Hemorrhage.
+    let next = &events[dodged + 1];
+    assert_eq!(next.source, "rupture", "{next:?}");
 }
 
 fn picks(c: &mut Character, list: &[(&str, u32)]) {

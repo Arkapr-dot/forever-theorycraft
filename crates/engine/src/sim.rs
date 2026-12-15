@@ -1378,8 +1378,9 @@ impl<'a> Model<'a> {
         let a = &self.abilities[i].1;
         // A finisher spends every combo point; its effect scales with the points it had.
         let points = *combo;
-        // A finisher that deals damage keeps its points if it misses or is dodged.
-        if a.finisher && !a.deals_direct_damage() {
+        // A finisher that rolls an attack (direct damage or a bleed) keeps its points if
+        // it misses or is dodged; one that rolls none spends them now.
+        if a.finisher && !a.deals_direct_damage() && a.dot.is_none() {
             *combo = 0;
         }
         if let Some(b) = &a.buff {
