@@ -78,10 +78,10 @@ fn gaps_carry_status_and_verified_values_drop_out() {
 #[test]
 fn rejects_invalid_input() {
     let mut c = example();
-    c.weapon.speed = 0.0;
+    c.weapon.as_mut().unwrap().speed = 0.0;
     assert!(derive_stats(&data(), &c).is_err());
     let mut c = example();
-    c.weapon.min_damage = 200.0;
+    c.weapon.as_mut().unwrap().min_damage = 200.0;
     assert!(derive_stats(&data(), &c).is_err());
 }
 
@@ -114,4 +114,52 @@ fn unknown_class_and_missing_value_give_clear_errors() {
     c.class = "mage".into();
     let e = forever_engine::derive_stats(&data(), &c).unwrap_err();
     assert!(e.contains("data file is for hunter"), "{e}");
+}
+
+fn night_elf() -> Character {
+    let mut c =
+        Character::from_json(include_str!("../../../examples/night-elf-hunter-60.json")).unwrap();
+    c.target_level_diff = 0;
+    c
+}
+
+#[test]
+fn night_elf_hunter_60_from_base_stats() {
+    // Classic table, level 60: str 52, agi 130, sta 89, int 65, spi 70, health 1467, mana 1720.
+    let s = forever_engine::derive_stats(&data(), &night_elf()).unwrap();
+    assert_eq!(s.agility, 130.0);
+    assert!((s.attack_power - (2.0 * 60.0 + 2.0 * 130.0 - 10.0)).abs() < 1e-9);
+    assert!((s.crit_percent - 130.0 / 53.0).abs() < 1e-9);
+    assert_eq!(s.mana, 1720.0 + 20.0 + 15.0 * 45.0);
+    assert_eq!(s.health, 1467.0 + 20.0 + 10.0 * 69.0);
+    // Default weapon: 0.55 DPS per level x 60 x 3.0 s = 99 average, +-25%.
+    assert!((s.weapon.min_damage - 74.25).abs() < 1e-9);
+    assert!((s.weapon.max_damage - 123.75).abs() < 1e-9);
+    assert_eq!(s.weapon.speed, 3.0);
+    // A Classic table is a public source, not checked in Forever yet.
+    assert!(
+        s.gaps
+            .iter()
+            .any(|g| g.name == "race:night_elf" && g.status == Status::Sourced)
+    );
+}
+
+#[test]
+fn human_hunter_gets_ruthless_and_is_marked_estimated() {
+    let mut c = night_elf();
+    c.race = Some("human".into());
+    let s = forever_engine::derive_stats(&data(), &c).unwrap();
+    assert!((s.crit_percent - (s.agility / 53.0 + 1.0)).abs() < 1e-9);
+    assert!(
+        s.gaps
+            .iter()
+            .any(|g| g.name == "race:human" && g.status == Status::Placeholder)
+    );
+
+    c.race = Some("gnome".into());
+    let e = forever_engine::derive_stats(&data(), &c).unwrap_err();
+    assert!(e.contains("no base stats for gnome hunters"), "{e}");
+    c.race = Some("night_elf".into());
+    c.level = 61;
+    assert!(forever_engine::derive_stats(&data(), &c).is_err());
 }

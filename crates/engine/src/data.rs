@@ -40,6 +40,34 @@ pub struct ClassData {
     pub values: BTreeMap<String, Tagged<f64>>,
     #[serde(default)]
     pub abilities: BTreeMap<String, Tagged<Ability>>,
+    /// Base attributes per playable race, from `scripts/import_base_stats.py`.
+    #[serde(default)]
+    pub races: BTreeMap<String, RaceData>,
+}
+
+/// Base stats of one race for this class, without gear or talents.
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct RaceData {
+    #[serde(default)]
+    pub racials: Racials,
+    pub status: Status,
+    #[serde(default)]
+    pub source: String,
+    #[serde(default)]
+    pub note: String,
+    /// Index 0 is level 1: strength, agility, stamina, intellect, spirit, base health, base mana.
+    pub levels: Vec<[f64; 7]>,
+}
+
+/// Passive racial bonuses that change stats.
+#[derive(Debug, Clone, Default, Deserialize)]
+#[serde(deny_unknown_fields, default)]
+pub struct Racials {
+    pub crit_percent: f64,
+    pub hit_percent: f64,
+    pub haste_percent: f64,
+    pub spirit_percent: f64,
 }
 
 /// The white-damage attack that runs on its own timer (Auto Shot, melee swings).
@@ -166,6 +194,17 @@ impl Usage {
             });
         }
         &tagged.value
+    }
+
+    /// Records a non-verified fact that is not a single tagged value, such as a race's base stats.
+    pub fn note(&mut self, name: &str, status: Status, source: &str) {
+        if status != Status::Verified && !self.gaps.iter().any(|g| g.name == name) {
+            self.gaps.push(Gap {
+                name: name.to_string(),
+                status,
+                source: source.to_string(),
+            });
+        }
     }
 
     pub fn add(&mut self, gaps: &[Gap]) {

@@ -44,6 +44,17 @@ fn run(args: Vec<String>) -> Result<(), String> {
     let gaps = match cmd.as_str() {
         "stats" => {
             let s = derive_stats(&data, &c)?;
+            if c.race.is_some() {
+                println!(
+                    "  Strength {:.0}  Agility {:.0}  Stamina {:.0}  Intellect {:.0}  Spirit {:.0}",
+                    s.strength, s.agility, s.stamina, s.intellect, s.spirit
+                );
+                println!("  Health {:.0}  Mana {:.0}", s.health, s.mana);
+            }
+            println!(
+                "  Weapon               {:.1}-{:.1}, {:.1} s, ammo {:.1} DPS",
+                s.weapon.min_damage, s.weapon.max_damage, s.weapon.speed, s.ammo_dps
+            );
             println!("  Attack power         {:.0}", s.attack_power);
             println!("  Crit chance          {:.2}%", s.crit_percent);
             println!(

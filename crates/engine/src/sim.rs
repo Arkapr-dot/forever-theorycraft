@@ -312,13 +312,13 @@ impl<'a> Model<'a> {
         let rap_speed = if normalized {
             self.rap_norm_speed
         } else {
-            self.c.weapon.speed
+            self.stats.weapon.speed
         };
-        let w = &self.c.weapon;
+        let w = &self.stats.weapon;
         w.min_damage
             + rng.unit() * (w.max_damage - w.min_damage)
             + if self.auto.uses_ammo {
-                self.c.ammo_dps * w.speed
+                self.stats.ammo_dps * w.speed
             } else {
                 0.0
             }
@@ -342,7 +342,7 @@ impl<'a> Model<'a> {
         let mut cd_ready = vec![0.0; n];
         let mut buff_until = vec![f64::NEG_INFINITY; n];
         let mut dots: Vec<Option<DotState>> = (0..n).map(|_| None).collect();
-        let mut mana = self.c.mana;
+        let mut mana = self.stats.mana;
         let mut next_mana_tick = self.mana_tick;
         let mut next_sample = 0.0;
 
@@ -456,7 +456,7 @@ impl<'a> Model<'a> {
 
             // Mana regeneration.
             if next_mana_tick <= t + EPS {
-                mana = (mana + self.c.mp5 * self.mana_tick / 5.0).min(self.c.mana);
+                mana = (mana + self.c.mp5 * self.mana_tick / 5.0).min(self.stats.mana);
                 next_mana_tick += self.mana_tick;
             }
             if record {

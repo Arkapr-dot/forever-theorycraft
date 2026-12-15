@@ -2,7 +2,7 @@
 
 use super::{Apply, ClassRules};
 use crate::data::{ClassData, Usage};
-use crate::stats::{Character, Stats};
+use crate::stats::{Character, Stats, attributes, weapon};
 
 pub struct Hunter;
 
@@ -13,19 +13,23 @@ impl ClassRules for Hunter {
         c: &Character,
         used: &mut Usage,
     ) -> Result<Stats, String> {
+        let a = attributes(data, c, used)?;
+        let (weapon, ammo_dps) = weapon(data, c, used)?;
         let mut v = |name: &str| data.value(used, name);
         let diff = c.target_level_diff as f64;
 
         let attack_power = v("rap_per_level")? * c.level as f64
-            + v("rap_per_agility")? * c.agility
+            + v("rap_per_agility")? * a.agility
             + v("rap_offset")?
             + c.gear_attack_power;
 
-        // Level suppression: all crit loses 1% per level, crit from gear loses extra.
-        let gear_crit =
-            (c.gear_crit_percent - v("crit_gear_suppression_per_level")? * diff).max(0.0);
+        // Level suppression: all crit loses 1% per level; crit from gear,
+        // talents and racials loses extra.
+        let bonus_crit = (c.gear_crit_percent + a.racials.crit_percent
+            - v("crit_gear_suppression_per_level")? * diff)
+            .max(0.0);
         let crit_percent =
-            (v("base_crit_percent")? + c.agility / v("agility_per_crit_percent")? + gear_crit
+            (v("base_crit_percent")? + a.agility / v("agility_per_crit_percent")? + bonus_crit
                 - v("crit_suppression_per_level")? * diff)
                 .max(0.0);
 
@@ -41,11 +45,23 @@ impl ClassRules for Hunter {
         let base_miss = (v("base_miss_percent")? + gap * per_point).max(0.0);
         let suppression = ((gap - suppression_gap) * v("hit_suppression_per_skill")?).max(0.0);
         let hit_cap_percent = base_miss + suppression;
-        let miss_percent = (base_miss - (c.gear_hit_percent - suppression).max(0.0)).max(0.0);
+        let hit = c.gear_hit_percent + a.racials.hit_percent;
+        let miss_percent = (base_miss - (hit - suppression).max(0.0)).max(0.0);
 
-        let attack_interval = c.weapon.speed / (1.0 + c.quiver_haste_percent / 100.0);
+        let attack_interval = weapon.speed
+            / (1.0 + c.quiver_haste_percent / 100.0)
+            / (1.0 + a.racials.haste_percent / 100.0);
 
         Ok(Stats {
+            strength: a.strength,
+            agility: a.agility,
+            stamina: a.stamina,
+            intellect: a.intellect,
+            spirit: a.spirit,
+            health: a.health,
+            mana: a.mana,
+            weapon,
+            ammo_dps,
             attack_power,
             crit_percent,
             miss_percent,

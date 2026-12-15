@@ -9,16 +9,20 @@ export interface ClassData {
   auto_attack: { name: string; ranged: boolean; uses_ammo: boolean };
   values: Record<string, Tagged<unknown>>;
   abilities: Record<string, Tagged<Record<string, unknown>>>;
+  races?: Record<string, { status: Status; source?: string; note?: string; racials: Record<string, number>; levels: number[][] }>;
 }
 export interface Character {
-  class: string; name: string; level: number; agility: number; strength?: number; intellect?: number; spirit?: number;
+  class: string; name: string; race?: string; level: number; agility: number; strength?: number; intellect?: number; spirit?: number;
   gear_attack_power: number; gear_crit_percent: number; gear_hit_percent: number;
-  weapon: { min_damage: number; max_damage: number; speed: number };
+  weapon?: Weapon;
   weapon_skill: number; ammo_dps: number; quiver_haste_percent: number; target_level_diff: number;
   mana: number; mp5: number; rotation: string[];
   fight: { duration_seconds: number; target_armor: number; iterations: number; seed: number };
 }
+export interface Weapon { min_damage: number; max_damage: number; speed: number }
 export interface Stats {
+  strength: number; agility: number; stamina: number; intellect: number; spirit: number; health: number; mana: number;
+  weapon: Weapon; ammo_dps: number;
   attack_power: number; crit_percent: number; miss_percent: number; hit_cap_percent: number; attack_interval: number;
 }
 export interface SourceResult {

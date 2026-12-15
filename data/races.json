@@ -1,0 +1,181 @@
+{
+ "source": "fc-site: /racials, build 1.60.1.71427",
+ "note": "Playable classes and passive racials in WoW Forever. Racials marked here change stats; active racials come later.",
+ "races": [
+  {
+   "id": "human",
+   "name": "Human",
+   "faction": "alliance",
+   "classes": [
+    "warrior",
+    "paladin",
+    "hunter",
+    "rogue",
+    "priest",
+    "mage",
+    "warlock"
+   ],
+   "racials": {
+    "crit_percent": 1.0,
+    "spirit_percent": 10.0
+   },
+   "status": "sourced",
+   "source": "fc-site: /racials, build 1.60.1.71427",
+   "note": "Ruthless: +1% crit with all spells and attacks. The Human Spirit: +10% spirit."
+  },
+  {
+   "id": "dwarf",
+   "name": "Dwarf",
+   "faction": "alliance",
+   "classes": [
+    "warrior",
+    "paladin",
+    "hunter",
+    "rogue",
+    "priest",
+    "shaman"
+   ],
+   "racials": {
+    "hit_percent": 1.0
+   },
+   "status": "sourced",
+   "source": "fc-site: /racials, build 1.60.1.71427",
+   "note": "Artisan's Precision: +1% hit with spells and attacks."
+  },
+  {
+   "id": "night_elf",
+   "name": "Night Elf",
+   "faction": "alliance",
+   "classes": [
+    "warrior",
+    "hunter",
+    "rogue",
+    "priest",
+    "druid"
+   ],
+   "racials": {},
+   "status": "sourced",
+   "source": "fc-site: /racials, build 1.60.1.71427",
+   "note": "Elune's Light (+10% crit for 15 s) is an active racial, not modelled yet."
+  },
+  {
+   "id": "gnome",
+   "name": "Gnome",
+   "faction": "alliance",
+   "classes": [
+    "warrior",
+    "rogue",
+    "priest",
+    "mage",
+    "warlock"
+   ],
+   "racials": {},
+   "status": "sourced",
+   "source": "fc-site: /racials, build 1.60.1.71427",
+   "note": "Expansive Mind: +5% maximum mana (priest, mage, warlock), not modelled yet."
+  },
+  {
+   "id": "skyborne_high_order",
+   "name": "Skyborne (High Order)",
+   "faction": "alliance",
+   "classes": [
+    "warrior",
+    "hunter",
+    "rogue",
+    "mage",
+    "druid"
+   ],
+   "racials": {
+    "haste_percent": 2.0
+   },
+   "status": "sourced",
+   "source": "fc-site: /racials, build 1.60.1.71427",
+   "note": "Wind Blessed: +2% haste. No base stats found: check in game."
+  },
+  {
+   "id": "orc",
+   "name": "Orc",
+   "faction": "horde",
+   "classes": [
+    "warrior",
+    "hunter",
+    "rogue",
+    "shaman",
+    "mage",
+    "warlock"
+   ],
+   "racials": {},
+   "status": "sourced",
+   "source": "fc-site: /racials, build 1.60.1.71427",
+   "note": "Blood Fury (+10% attack and spell power for 15 s) is an active racial, not modelled yet."
+  },
+  {
+   "id": "undead",
+   "name": "Undead",
+   "faction": "horde",
+   "classes": [
+    "warrior",
+    "paladin",
+    "rogue",
+    "priest",
+    "mage",
+    "warlock"
+   ],
+   "racials": {},
+   "status": "sourced",
+   "source": "fc-site: /racials, build 1.60.1.71427",
+   "note": ""
+  },
+  {
+   "id": "tauren",
+   "name": "Tauren",
+   "faction": "horde",
+   "classes": [
+    "warrior",
+    "hunter",
+    "shaman",
+    "druid"
+   ],
+   "racials": {},
+   "status": "sourced",
+   "source": "fc-site: /racials, build 1.60.1.71427",
+   "note": "Endurance: +5% total health."
+  },
+  {
+   "id": "troll",
+   "name": "Troll",
+   "faction": "horde",
+   "classes": [
+    "warrior",
+    "hunter",
+    "rogue",
+    "priest",
+    "shaman",
+    "mage",
+    "warlock"
+   ],
+   "racials": {},
+   "status": "sourced",
+   "source": "fc-site: /racials, build 1.60.1.71427",
+   "note": "Berserking (+10% casting and attack speed for 15 s) is an active racial, not modelled yet."
+  },
+  {
+   "id": "skyborne_windshaper",
+   "name": "Skyborne (Windshaper)",
+   "faction": "horde",
+   "classes": [
+    "warrior",
+    "hunter",
+    "rogue",
+    "shaman",
+    "druid"
+   ],
+   "racials": {
+    "haste_percent": 2.0
+   },
+   "status": "sourced",
+   "source": "fc-site: /racials, build 1.60.1.71427",
+   "note": "Wind Blessed: +2% haste. No base stats found: check in game."
+  }
+ ]
+}

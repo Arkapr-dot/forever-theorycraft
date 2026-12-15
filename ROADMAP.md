@@ -26,7 +26,7 @@ Close gaps by research: the remaining placeholders (mana costs, Multi-Shot bonus
 The hunter talent trees (including the milestone talents such as Sniper Shot at 31 points and Lone Wolf) as data, a clickable tree in the app, and talent effects as modifiers in the simulation. Lone Wolf becomes a talent, not a fixed bonus. **Source:** ForeverChanges talents pages (allowed in this session). **Done:** change a talent and see DPS change.
 
 ### M8 · Items
-An item database for the Forever build and an item picker: slots, stats, weapon speed and damage, ammo, quivers, sets and enchants. Gear stat totals are computed from the selection, replacing the manual gear fields. **Source:** ForeverChanges items, sets and BiS pages (allowed in this session). **Done:** pick a full gear set from a list and simulate it.
+An item database for the Forever build and an item picker: slots, stats, weapon speed and damage, ammo, quivers, sets and enchants. Gear stat totals are computed from the selection, replacing the stand-in weapon a character without gear uses today. **Source:** ForeverChanges items, sets and BiS pages (allowed in this session). **Done:** pick a full gear set from a list and simulate it.
 
 ### M9 · Raid and boss benchmark
 Selectable raid and boss with their stats (level, armor, resistances, fight length, adds, phases where they matter), so DPS and stat weights are measured against a chosen encounter and optimised for it. **Done:** pick a boss, see DPS and stat weights for that boss.

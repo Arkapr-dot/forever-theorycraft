@@ -1,0 +1,21 @@
+{
+  "class": "hunter",
+  "name": "Night Elf hunter",
+  "race": "night_elf",
+  "level": 60,
+  "target_level_diff": 3,
+  "rotation": [
+    "hunters_mark",
+    "rapid_fire",
+    "serpent_sting",
+    "aimed_shot",
+    "multi_shot",
+    "arcane_shot"
+  ],
+  "fight": {
+    "duration_seconds": 180,
+    "target_armor": 3731,
+    "iterations": 1000,
+    "seed": 1
+  }
+}

@@ -1,6 +1,6 @@
 import { StrictMode, useEffect, useMemo, useState } from "react";
 import { createRoot } from "react-dom/client";
-import { classById, classes, type ClassInfo } from "./classes";
+import { classById, classes, fightFields, newCharacter, type ClassInfo } from "./classes";
 import { call, type Character, type ClassData, type Gap, type SimResult, type WeightsResult } from "./engine";
 import "./style.css";
 
@@ -10,16 +10,13 @@ const label = (s: string) => s.replace(/_/g, " ").replace(/^\w/, (c) => c.toUppe
 function loadCharacter(): Character {
   try {
     const saved = localStorage.getItem(STORAGE_KEY);
-    // Fill fields added since the save was made; drop fields the engine no longer knows.
+    // Older saves had gear and sheet stats; keep only class, race, level, rotation and fight.
     if (saved) {
-      const old = JSON.parse(saved) as Partial<Character> & { gear_ranged_attack_power?: number };
-      const base = structuredClone(classById(old.class).presets[0].character);
-      if (old.gear_ranged_attack_power !== undefined) old.gear_attack_power ??= old.gear_ranged_attack_power;
-      const known = Object.fromEntries(Object.entries(old).filter(([k]) => k in base));
-      return { ...base, ...known, class: base.class, weapon: { ...base.weapon, ...old.weapon }, fight: { ...base.fight, ...old.fight } };
+      const old = JSON.parse(saved) as Partial<Character>;
+      return newCharacter(classById(old.class), old.race, old.level ?? 60, old);
     }
   } catch { /* ignore a corrupt save */ }
-  return structuredClone(classById(undefined).presets[0].character);
+  return newCharacter(classById(undefined));
 }
 
 function App() {
@@ -80,17 +77,31 @@ function App() {
         <aside className="panel inputs">
           <label className="classpick">
             <span>Class</span>
-            <select value={cls.id} onChange={(e) => setC(structuredClone(classById(e.target.value).presets[0].character))}>
+            <select value={cls.id} onChange={(e) => setC((old) => newCharacter(classById(e.target.value), old.race, old.level, old))}>
               {classes.map((k) => (
                 <option key={k.id} value={k.id} disabled={!k.ready}>{k.name}{k.ready ? "" : " (coming soon)"}</option>
               ))}
             </select>
           </label>
-          <div className="presets" role="group" aria-label="Presets">
-            {cls.presets.map((p) => (
-              <button key={p.label} type="button" onClick={() => setC(structuredClone(p.character))}>{p.label}</button>
-            ))}
-          </div>
+          <label className="classpick">
+            <span>Race</span>
+            <select value={c.race ?? ""} onChange={(e) => setC((old) => newCharacter(cls, e.target.value, old.level, old))}>
+              {cls.races.map((r) => (
+                <option key={r.id} value={r.id} disabled={r.status === "missing"} title={r.note}>
+                  {r.name}{r.status === "missing" ? " (no data yet)" : r.status === "placeholder" ? " (estimated)" : ""}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="classpick">
+            <span>Level</span>
+            <span className="levelpick">
+              <input type="range" min={1} max={60} value={c.level} aria-label="Level slider"
+                onChange={(e) => setC((old) => newCharacter(cls, old.race, Number(e.target.value), old))} />
+              <input type="number" min={1} max={60} value={c.level} aria-label="Level"
+                onChange={(e) => setC((old) => newCharacter(cls, old.race, Number(e.target.value) || 1, old))} />
+            </span>
+          </label>
           <div className="runbar">
             <button type="button" className="run" onClick={() => setRuns((x) => x + 1)} disabled={status.running}>
               {status.running ? "Simulating…" : "Simulate again"}
@@ -99,10 +110,10 @@ function App() {
               ? `${c.fight.iterations} fights in ${(status.ms / 1000).toFixed(2)} s · reruns on every change`
               : "reruns on every change"}</small>
           </div>
-          <input className="name" aria-label="Character name" value={c.name} onChange={(e) => update((n) => (n.name = e.target.value))} />
+          {sim && <CharacterSheet s={sim.stats} race={cls.races.find((r) => r.id === c.race)?.status} />}
 
-          {cls.sections.map((s) => (
-            <details key={s.title} open={s.open}>
+          {[{ title: "Fight", fields: fightFields }].map((s) => (
+            <details key={s.title}>
               <summary>{s.title}</summary>
               <div className="fields">
                 {s.fields.map((fd) => (
@@ -207,6 +218,23 @@ function App() {
       </div>
       <footer className="muted">Every number comes from <code>data/{cls.id}/class.json</code> and is marked verified, sourced, conflict or placeholder. Results are estimates until every value is checked in WoW Forever.</footer>
     </div>
+  );
+}
+
+function CharacterSheet({ s, race }: { s: SimResult["stats"]; race?: string }) {
+  const rows: [string, string][] = [
+    ["Strength", s.strength.toFixed(0)], ["Agility", s.agility.toFixed(0)], ["Stamina", s.stamina.toFixed(0)],
+    ["Intellect", s.intellect.toFixed(0)], ["Spirit", s.spirit.toFixed(0)],
+    ["Health", s.health.toFixed(0)], ["Mana", s.mana.toFixed(0)],
+  ];
+  return (
+    <details open className="sheet">
+      <summary>Character <small>no gear{race === "placeholder" ? " · estimated base stats" : ""}</small></summary>
+      <dl>
+        {rows.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}
+      </dl>
+      <p className="muted small">Weapon (stand-in until items exist): {s.weapon.min_damage.toFixed(0)}–{s.weapon.max_damage.toFixed(0)} damage, {s.weapon.speed.toFixed(1)} s{s.ammo_dps > 0 ? `, ammo ${s.ammo_dps.toFixed(1)} DPS` : ""}</p>
+    </details>
   );
 }
 
