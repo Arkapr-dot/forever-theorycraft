@@ -198,7 +198,7 @@ class BuildTests(unittest.TestCase):
         put("/raids/onyxias-lair", fixture("raid_onyxia.html"))
         put("/quests", '<a href="/quests/scholomance">x</a>')
         put("/quests/scholomance", fixture("quests_scholomance.html"))
-        put("/item/15853/windreaper", fixture("item_mace.html"))     # quest reward (page content stands in)
+        put("/item/15853/windreaper", fixture("item_insignia.html"))  # quest reward (an on-use trinket page stands in)
         put("/item/20131/battle-tabard-of-the-defilers", fixture("item_tabard.html"))
         put("/item/13950/detention-strap", fixture("item_hidden.html"))
         put("/professions/enchanting", fixture("prof_enchanting.html"))

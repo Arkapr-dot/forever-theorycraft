@@ -293,6 +293,7 @@ PLAIN_NAMES = {"ranged attack power": "ranged_attack_power", "attack power": "at
                "spell damage": "spell_damage", "damage and healing spells": None,
                "mana per 5 sec": "mp5", "mana every 5 sec": "mp5"}
 EFFECT_PREFIXES = ("Equip:", "Use:", "Chance on hit:", "Chance on")
+USE_OR_PROC = ("Use:", "Chance on")
 
 
 def parse_tooltip(lines):
@@ -564,16 +565,18 @@ def build(cache_dir, out_path):
             skipped["not_equippable"] += 1
             continue
         # From level 50: blue and better gear, and white or green gear with a special effect
-        # (use, proc, non-stat equip line) or in a set. Below 50: only gear with a special
-        # effect. Random-suffix greens ("of the Falcon") show no bonus on the site, so they
-        # fall out too. Ammo and quivers are always kept.
-        special = any(e.startswith(EFFECT_PREFIXES) for e in t.get("effects", []))
+        # (use, proc, non-stat equip line) or in a set. Below 50: only gear with a use or
+        # proc effect, such as an on-use trinket. Random-suffix greens ("of the Falcon") show
+        # no bonus on the site, so they fall out too. Ammo and quivers are always kept.
+        effects = t.get("effects", [])
+        special = any(e.startswith(EFFECT_PREFIXES) for e in effects)
+        use_or_proc = any(e.startswith(USE_OR_PROC) for e in effects)
         req = t.get("required_level", (p or {}).get("r") or 0)
-        if slot not in ALWAYS_KEPT_SLOTS and not special:
-            if req < LEVEL_FLOOR:
+        if slot not in ALWAYS_KEPT_SLOTS:
+            if req < LEVEL_FLOOR and not use_or_proc:
                 skipped["below_level_50"] += 1
                 continue
-            if quality <= 2 and "set" not in t:
+            if quality <= 2 and "set" not in t and not special:
                 skipped["plain_white_or_green"] += 1
                 continue
         if fx:
