@@ -16,11 +16,25 @@ function opening(data: ClassData, sim: SimResult, n = 8) {
   return out;
 }
 
+/** What a rotation ability spends, in words: "global cooldown, energy and combo points" or "global cooldown and mana". */
+function spends(data: ClassData) {
+  const v = Object.values(data.abilities).map((a) => a.value);
+  const parts = [
+    "global cooldown",
+    v.some((x) => x.energy_cost !== undefined) && "energy",
+    v.some((x) => x.mana_cost !== undefined) && "mana",
+    v.some((x) => x.finisher) && "combo points",
+  ].filter(Boolean) as string[];
+  return parts.length > 1 ? `${parts.slice(0, -1).join(", ")} and ${parts[parts.length - 1]}` : parts[0];
+}
+
 export function Overview({ data, sim, buffs, manaOut, openRotation }: { data: ClassData; sim?: SimResult; buffs?: BuffValues; manaOut?: number; openRotation: () => void }) {
   if (!sim) return <p className="muted pad">No results yet. Set up the character (level, race, talents, rotation, target), then press Simulate.</p>;
   const casts = sim.sources.slice(1).reduce((s, x) => s + x.casts, 0);
   const top = Math.max(...sim.sources.map((s) => s.share_percent), 1);
   const open = opening(data, sim);
+  const uses = spends(data);
+  const worse = sim.sources.filter((s) => isBuff(sim, s.name) && s.damage === 0 && s.casts > 0 && (buffs?.[s.name] ?? 0) < -0.05);
   return (
     <div className="overview">
       <div className="sectionhead spread">
@@ -36,7 +50,7 @@ export function Overview({ data, sim, buffs, manaOut, openRotation }: { data: Cl
         const share = value === undefined ? 0 : (100 * value) / sim.total_dps_mean;
         return buff ? (
           <div className="damage abil buff" key={s.name}
-            title={`${label(s.name)} deals no damage itself. Its value is the DPS lost when it is taken out of the rotation, in the same fights: it raises the damage of other shots, and its GCD and mana go to them instead.`}>
+            title={`${label(s.name)} deals no damage itself. Its value is the DPS lost when it is taken out of the rotation, in the same fights: it raises the damage of other abilities, and without it its ${uses} go to them instead.`}>
             <span className="row"><GameIcon icon={iconOf(data, s.name)} name={label(s.name)} size={32} /><b>{label(s.name)}</b><span className="tag">buff</span></span>
             <Meter value={Math.max(0, share)} max={top} color={`var(--bar${i % 4})`} />
             <span className="num strong">{value === undefined ? "…" : `${value >= 0 ? "+" : "−"}${Math.abs(value).toFixed(1)}`}</span>
@@ -54,7 +68,7 @@ export function Overview({ data, sim, buffs, manaOut, openRotation }: { data: Cl
         );
       })}
       {sim.sources.some((s) => isBuff(sim, s.name) && s.damage === 0 && s.casts > 0) && (
-        <p className="muted small buffnote">Buffs show the DPS lost without them (same fights, ability taken out of the rotation). Their share is not part of the 100%: that damage is already in the other rows. A negative value means the fights went better without it: its energy, mana or combo points did more on other abilities.</p>
+        <p className="muted small buffnote">{`Buffs show the DPS lost without them (same fights, ability taken out of the rotation). Their share is not part of the 100%: that damage is already in the other rows. A negative value means the fights went better without it: its ${uses} did more on other abilities.`}</p>
       )}
 
       {sim.buffs?.length > 0 && (
@@ -83,6 +97,13 @@ export function Overview({ data, sim, buffs, manaOut, openRotation }: { data: Cl
           </ol>
         </div>
       )}
+
+      {worse.map((s) => (
+        <button type="button" className="warnline" key={s.name} onClick={openRotation}>
+          <span className="row"><AlertTriangle size={17} aria-hidden /> Taking {label(s.name)} out of the rotation raised DPS by {Math.abs(buffs![s.name]).toFixed(1)} in these fights. Consider removing it.</span>
+          <ChevronRight size={17} aria-hidden />
+        </button>
+      ))}
 
       {manaOut !== undefined && (
         <button type="button" className="warnline" onClick={openRotation}>

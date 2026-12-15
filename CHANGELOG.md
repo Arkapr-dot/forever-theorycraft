@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- The Overview now names each class's own resources in the buff note (energy and combo points for a Rogue, mana for a Hunter), and suggests removing a buff that lowered DPS, with a link to the rotation.
 - Rogue: Sinister Strike and Backstab, Combat and Seal Fate dagger examples with gear, and simulated Seal Fate, Relentless Strikes, Ruthlessness, Blade Flurry, Adrenaline Rush, Cold Blood, Premeditation, Initiative, Improved Ambush, Puncturing Wounds, Weapon Expertise and Hack and Slash. New engine options: ability-only crit, extra combo points on hit, crit or finisher, energy refunds, an energy-regeneration buff, a sure-crit cooldown and a maximum-energy rotation condition. The Hemorrhage example moves from 164.0 to 169.3 DPS because Initiative now counts.
 - EP (effective points): the stat weights tab is now EP, each stat's DPS in points of attack power (1 attack power = 1.00 EP), and the item picker sorts by EP from the last simulation, counting weapon damage as 14 attack power per DPS. Only real buffs (Slice and Dice, Rapid Fire) get a buff row; a negative value means the fights went better without it. Three developer items players never obtained (Ashbringer, Shard of the Defiler, The Twin Blades of Azzinoth) are dropped from the item database.
 - Buff uptime counts only time the boss can be hit, weighted by the phase's damage factor: a melee Rogue's Slice and Dice no longer loses uptime to Onyxia's pull delay, air phase and landing.
