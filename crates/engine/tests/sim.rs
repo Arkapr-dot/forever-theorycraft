@@ -388,3 +388,169 @@ fn precast_waits_for_a_no_damage_opening() {
     assert_eq!(first.source, "aimed_shot");
     assert!((first.time - 11.0).abs() < 1e-9, "landed at {}", first.time);
 }
+
+fn adds(until: f64, extra: u32) -> Vec<forever_engine::TargetWindow> {
+    vec![forever_engine::TargetWindow {
+        until_seconds: until,
+        extra_targets: extra,
+    }]
+}
+
+#[test]
+fn multi_shot_hits_adds_hand_calculated() {
+    // No miss, no crit (plain), fixed weapon damage. Multi-Shot at 0 s with two adds in
+    // reach: the boss and each add take (100 + 100 / 14 * 2.8 + 150) * 1.15.
+    let mut c = solo("multi_shot", 1.0);
+    c.fight.targets = adds(10.0, 2);
+    let r = simulate(&data(), &c).unwrap();
+    let hit = (100.0 + 100.0 / 14.0 * 2.8 + 150.0) * 1.15;
+    let m = source(&r, "multi_shot");
+    assert!((m.damage - hit).abs() < 1e-9, "boss {}", m.damage);
+    assert!(
+        (m.add_damage - 2.0 * hit).abs() < 1e-9,
+        "adds {}",
+        m.add_damage
+    );
+    // Total DPS counts adds, boss DPS does not.
+    assert!((r.total_dps_mean - r.dps_mean - 2.0 * hit / 1.0).abs() < 1e-9);
+}
+
+#[test]
+fn single_target_abilities_ignore_adds_and_no_adds_changes_nothing() {
+    let mut c = solo("aimed_shot", 2.5);
+    c.fight.targets = adds(10.0, 2);
+    let r = simulate(&data(), &c).unwrap();
+    assert_eq!(source(&r, "aimed_shot").add_damage, 0.0);
+    assert_eq!(r.total_dps_mean, r.dps_mean);
+    // Three adds but Multi-Shot reaches only two of them.
+    let mut c = solo("multi_shot", 1.0);
+    c.fight.targets = adds(10.0, 3);
+    let three = simulate(&data(), &c).unwrap();
+    c.fight.targets = adds(10.0, 2);
+    let two = simulate(&data(), &c).unwrap();
+    assert_eq!(three.total_dps_mean, two.total_dps_mean);
+}
+
+#[test]
+fn rotation_conditions_follow_the_target_count() {
+    use forever_engine::stats::RotationCondition;
+    // Adds from 0 to 10 s. Multi-Shot only with 2+ targets, Arcane Shot only alone.
+    let mut c = solo("multi_shot", 20.0);
+    c.rotation = vec!["multi_shot".into(), "arcane_shot".into()];
+    c.fight.targets = adds(10.0, 1);
+    c.rotation_conditions.insert(
+        "multi_shot".into(),
+        RotationCondition {
+            min_targets: Some(2),
+            max_targets: None,
+        },
+    );
+    c.rotation_conditions.insert(
+        "arcane_shot".into(),
+        RotationCondition {
+            min_targets: None,
+            max_targets: Some(1),
+        },
+    );
+    let r = simulate(&data(), &c).unwrap();
+    let casts = |name: &str| -> Vec<f64> {
+        r.log
+            .iter()
+            .filter(|e| e.source == name && (e.event == "cast start" || e.event == "hit"))
+            .map(|e| e.time)
+            .collect()
+    };
+    assert!(
+        casts("multi_shot").iter().all(|&t| t < 10.0),
+        "{:?}",
+        casts("multi_shot")
+    );
+    assert!(!casts("multi_shot").is_empty());
+    assert!(
+        casts("arcane_shot").iter().all(|&t| t >= 10.0 - 1e-9),
+        "{:?}",
+        casts("arcane_shot")
+    );
+    assert!(!casts("arcane_shot").is_empty());
+}
+
+#[test]
+fn night_elf_hunter_60_adds_golden() {
+    // 20 s of two adds every minute of the 180 s fight.
+    let mut c =
+        Character::from_json(include_str!("../../../examples/night-elf-hunter-60.json")).unwrap();
+    c.fight.targets = vec![
+        forever_engine::TargetWindow {
+            until_seconds: 40.0,
+            extra_targets: 0,
+        },
+        forever_engine::TargetWindow {
+            until_seconds: 60.0,
+            extra_targets: 2,
+        },
+        forever_engine::TargetWindow {
+            until_seconds: 100.0,
+            extra_targets: 0,
+        },
+        forever_engine::TargetWindow {
+            until_seconds: 120.0,
+            extra_targets: 2,
+        },
+        forever_engine::TargetWindow {
+            until_seconds: 160.0,
+            extra_targets: 0,
+        },
+        forever_engine::TargetWindow {
+            until_seconds: 180.0,
+            extra_targets: 2,
+        },
+    ];
+    let r = simulate(&data(), &c).unwrap();
+    assert!(r.total_dps_mean > r.dps_mean);
+    // Rolls against adds draw extra random numbers, so boss DPS moves a little.
+    assert!(
+        (r.dps_mean - NIGHT_ELF_ADDS_BOSS_DPS).abs() < 1e-6,
+        "boss {}",
+        r.dps_mean
+    );
+    assert!(
+        (r.total_dps_mean - NIGHT_ELF_ADDS_TOTAL_DPS).abs() < 1e-6,
+        "total {}",
+        r.total_dps_mean
+    );
+}
+
+const NIGHT_ELF_ADDS_BOSS_DPS: f64 = 116.448_491_161_806_79;
+const NIGHT_ELF_ADDS_TOTAL_DPS: f64 = 124.514_073_191_082_47;
+
+#[test]
+fn adds_are_counted_when_the_cast_starts() {
+    // Multi-Shot (0.5 s cast) starts at 0 s with two adds in reach until 0.25 s and lands
+    // at 0.5 s after they left: it still hits them, as the rotation chose it for them.
+    let mut c = solo("multi_shot", 1.0);
+    c.fight.targets = adds(0.25, 2);
+    let r = simulate(&data(), &c).unwrap();
+    let hit = (100.0 + 100.0 / 14.0 * 2.8 + 150.0) * 1.15;
+    assert!((source(&r, "multi_shot").add_damage - 2.0 * hit).abs() < 1e-9);
+}
+
+#[test]
+fn timeline_adds_up_to_total_dps_with_adds() {
+    let mut c =
+        Character::from_json(include_str!("../../../examples/night-elf-hunter-60.json")).unwrap();
+    c.fight.targets = adds(60.0, 2);
+    let r = simulate(&data(), &c).unwrap();
+    let d = c.fight.duration_seconds;
+    let damage: f64 = r
+        .dps_timeline
+        .iter()
+        .enumerate()
+        .map(|(i, x)| x * (d - i as f64 * 5.0).min(5.0))
+        .sum();
+    assert!(
+        (damage / d - r.total_dps_mean).abs() < 1e-6,
+        "{} vs {}",
+        damage / d,
+        r.total_dps_mean
+    );
+}

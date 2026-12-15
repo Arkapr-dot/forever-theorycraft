@@ -30,7 +30,9 @@ export function Fight({ c, cls, sim, update }: { c: Character; cls: ClassInfo; s
           <ul className="small mechlist">
             {b.mechanics.value.map((m, i) => (
               <li key={i}>{mechanicLabel[m.kind] ?? m.kind}: from {typeof m.start === "number" ? clock(m.start) : m.start.startsWith("end-") ? `${m.start.slice(4)} s before the end` : `${m.start} of the fight`}
-                {m.repeat_seconds ? `, every ${m.repeat_seconds} s` : ", once"}, {m.length_seconds} s, {Math.round(m.affected * 100)}% of players</li>
+                {m.repeat_seconds ? `, every ${m.repeat_seconds} s` : ", once"}, {m.length_seconds} s, {m.kind === "adds" && m.count
+                  ? `${m.count} adds${m.cleave ? " in cleave reach (you stay on the boss)" : " away from the boss"}${m.add_status && m.add_status !== "verified" ? ` (${m.add_status})` : ""}`
+                  : `${Math.round(m.affected * 100)}% of players`}</li>
             ))}
           </ul>
         )}
@@ -52,6 +54,8 @@ export function Fight({ c, cls, sim, update }: { c: Character; cls: ClassInfo; s
             <dt>Target armor</dt><dd>Armor reduces physical damage (Auto Shot, Aimed Shot, Multi-Shot, Sniper Shot). Serpent Sting and Arcane Shot ignore it.</dd>
             <dt>Duration</dt><dd>How long the fight lasts. Longer fights depend more on mana.</dd>
           </>}
+          <dt>Total and boss DPS</dt>
+          <dd>When adds stand in reach of the boss, abilities that hit several targets (Multi-Shot: up to 3) also hit them. The big number is then total DPS (boss and adds); boss DPS stands beside it. Each rotation entry's “When” decides whether it is used with adds up, alone, or always.</dd>
           <dt>Precast</dt>
           <dd>How much of your first cast-time ability you start before the pull. At 50%, a 2 s Aimed Shot lands 1 s into the fight, and its cooldown counts from the real start. 0 turns it off; it does nothing for a rotation without cast times.</dd>
           <dt>Fights to average</dt>

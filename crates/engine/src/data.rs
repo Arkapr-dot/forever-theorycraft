@@ -108,6 +108,10 @@ pub struct Ability {
     /// Combo points a hit awards (builders).
     #[serde(default)]
     pub combo_points: u32,
+    /// Targets one use hits, the main target included (Multi-Shot: 3). Extra
+    /// targets are only there while the fight has adds in reach.
+    #[serde(default = "one")]
+    pub max_targets: u32,
     /// Spends all combo points; needs `min_combo_points` of them (default 5).
     #[serde(default)]
     pub finisher: bool,
@@ -366,4 +370,8 @@ impl Usage {
     pub fn into_gaps(self) -> Vec<Gap> {
         self.gaps
     }
+}
+
+fn one() -> u32 {
+    1
 }

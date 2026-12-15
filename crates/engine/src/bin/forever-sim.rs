@@ -99,14 +99,31 @@ fn run(args: Vec<String>) -> Result<(), String> {
                 "DPS {:.1} ± {:.1} (std dev, {} fights of {} s)",
                 r.dps_mean, r.dps_std_dev, r.iterations, r.duration_seconds
             );
+            let adds = r.sources.iter().any(|s| s.add_damage > 0.0);
+            if adds {
+                println!(
+                    "  Total DPS with adds {:.1} (boss {:.1})",
+                    r.total_dps_mean, r.dps_mean
+                );
+            }
             println!("  {:.1} actions per minute (rotation abilities)", r.apm);
+            let extra = |text: String| if adds { text } else { String::new() };
             println!(
-                "  {:<14} {:>8} {:>6} {:>6} {:>6} {:>6} {:>6} {:>6} {:>6}",
-                "source", "dps", "share", "casts", "crits", "miss", "dodge", "glance", "ticks"
+                "  {:<14} {:>8} {:>6} {:>6} {:>6} {:>6} {:>6} {:>6} {:>6}{}",
+                "source",
+                "dps",
+                "share",
+                "casts",
+                "crits",
+                "miss",
+                "dodge",
+                "glance",
+                "ticks",
+                extra(format!(" {:>8}", "add dps"))
             );
             for s in &r.sources {
                 println!(
-                    "  {:<14} {:>8.1} {:>5.1}% {:>6.1} {:>6.1} {:>6.1} {:>6.1} {:>6.1} {:>6.1}",
+                    "  {:<14} {:>8.1} {:>5.1}% {:>6.1} {:>6.1} {:>6.1} {:>6.1} {:>6.1} {:>6.1}{}",
                     s.name,
                     s.dps,
                     s.share_percent,
@@ -115,7 +132,8 @@ fn run(args: Vec<String>) -> Result<(), String> {
                     s.misses,
                     s.dodges,
                     s.glances,
-                    s.ticks
+                    s.ticks,
+                    extra(format!(" {:>8.1}", s.add_damage / r.duration_seconds))
                 );
             }
             let m: Vec<String> = r

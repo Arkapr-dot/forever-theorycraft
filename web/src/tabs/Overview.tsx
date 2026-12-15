@@ -33,7 +33,7 @@ export function Overview({ data, sim, buffs, manaOut, openRotation }: { data: Cl
       {sim.sources.map((s, i) => {
         const buff = s.damage === 0 && s.casts > 0;
         const value = buffs?.[s.name];
-        const share = value === undefined ? 0 : (100 * value) / sim.dps_mean;
+        const share = value === undefined ? 0 : (100 * value) / sim.total_dps_mean;
         return buff ? (
           <div className="damage abil buff" key={s.name}
             title={`${label(s.name)} deals no damage itself. Its value is the DPS lost when it is taken out of the rotation, in the same fights: it raises the damage of other shots, and its GCD and mana go to them instead.`}>
@@ -44,10 +44,10 @@ export function Overview({ data, sim, buffs, manaOut, openRotation }: { data: Cl
             <span className="num">{s.casts.toFixed(0)}</span>
           </div>
         ) : (
-          <div className="damage abil" key={s.name} title={`${s.crits.toFixed(1)} crits · ${s.misses.toFixed(1)} misses${s.ticks ? ` · ${s.ticks.toFixed(1)} ticks` : ""} per fight`}>
+          <div className="damage abil" key={s.name} title={`${s.crits.toFixed(1)} crits · ${s.misses.toFixed(1)} misses${s.ticks ? ` · ${s.ticks.toFixed(1)} ticks` : ""} per fight${s.add_damage > 0 ? ` · ${(s.add_damage / sim.duration_seconds).toFixed(1)} DPS on adds` : ""}`}>
             <span className="row"><GameIcon icon={iconOf(data, s.name)} name={label(s.name)} size={32} /><b>{label(s.name)}</b></span>
             <Meter value={s.share_percent} max={top} color={`var(--bar${i % 4})`} />
-            <span className="num strong">{s.dps.toFixed(1)}</span>
+            <span className="num strong">{((s.damage + s.add_damage) / sim.duration_seconds).toFixed(1)}</span>
             <span className="num">{s.share_percent.toFixed(1)}%</span>
             <span className="num">{s.casts.toFixed(0)}</span>
           </div>

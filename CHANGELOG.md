@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Adds: bosses with adds in reach now give extra targets, Multi-Shot hits up to 3 of them, and the result shows total DPS (boss and adds) first with boss DPS beside it. Each rotation entry has a “When” (always, 2+ targets, single target only). Add counts are placeholders (2 per event) except Onyxia's whelps from the Classic script; the chart marks add windows.
 - Precast: the first cast-time ability (Aimed Shot, Sniper Shot) can start before the pull. The web app precasts 50% by default, so a 2 s Aimed Shot lands 1 s into the fight; the Fight tab sets it, 0 turns it off. After a no-damage opening (Onyxia's first 10 s) the precast lands when damage may start. The 180 s night-elf hunter example gains about 3 DPS (116.5 to 119.4); on the mana-limited Onyxia fight it changes almost nothing.
 - Phones: the page no longer scrolls sideways; the view tabs wrap onto two rows.
 - Warrior, Paladin, Priest, Shaman, Mage, Warlock and Druid load in the engine (`forever-sim stats`) with their ForeverChanges spellbooks and talent trees; they are not simulated or selectable in the web app yet. Their class formulas are Classic stand-ins, marked as placeholders.

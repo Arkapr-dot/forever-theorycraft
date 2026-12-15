@@ -23,15 +23,20 @@ export interface Character {
   off_hand?: Weapon;
   /** Combo points a finisher waits for (5 when not listed). */
   min_combo_points?: Record<string, number>;
+  rotation_conditions?: Record<string, RotationCondition>;
   weapon_skill: number; ammo_dps: number; quiver_haste_percent: number; target_level_diff: number;
   mana: number; mp5: number; rotation: string[];
   /** Talent id to rank. */
   talents?: Record<string, number>;
   /** Raid boss id from data/raids.json, or "custom"; a label, the fight fields carry its numbers. */
   boss?: string;
-  fight: { duration_seconds: number; target_armor: number; iterations: number; seed: number; uptime?: UptimeWindow[]; precast_percent?: number };
+  fight: { duration_seconds: number; target_armor: number; iterations: number; seed: number; uptime?: UptimeWindow[]; precast_percent?: number; targets?: TargetWindow[] };
 }
 export interface UptimeWindow { until_seconds: number; damage_factor: number }
+/** Extra targets (adds in reach) from the previous window's end until `until_seconds`. */
+export interface TargetWindow { until_seconds: number; extra_targets: number }
+/** When a rotation entry may be used, by targets in reach (the boss counts as one). */
+export interface RotationCondition { min_targets?: number; max_targets?: number }
 export interface Weapon { min_damage: number; max_damage: number; speed: number; dagger?: boolean }
 /** Melee attack table and off hand (melee classes); percentages 0 to 100, glance shares 0 to 1. */
 export interface MeleeStats {
@@ -48,9 +53,11 @@ export interface Stats {
 export interface SourceResult {
   name: string; damage: number; dps: number; share_percent: number;
   casts: number; hits: number; crits: number; misses: number; ticks: number; dodges: number; glances: number;
+  /** Damage to adds per fight; `damage` and `dps` are the boss. */
+  add_damage: number;
 }
 export interface SimResult {
-  iterations: number; duration_seconds: number; dps_mean: number; dps_std_dev: number; uptime_percent: number; apm: number;
+  iterations: number; duration_seconds: number; dps_mean: number; dps_std_dev: number; /** Boss and adds per second; equals dps_mean without adds. */ total_dps_mean: number; uptime_percent: number; apm: number;
   /** Mean DPS of all fights per 5 s bucket (the last bucket may be shorter). */
   dps_timeline: number[];
   stats: Stats; sources: SourceResult[]; gaps: Gap[];
@@ -136,7 +143,7 @@ async function pump() {
         const without = { ...j.character, rotation: j.character.rotation.filter((r) => r !== name) };
         const w = await call<SimResult>("sim", j.data, without, p(1 + i, 1));
         if (next) break;
-        values[name] = s.dps_mean - w.dps_mean;
+        values[name] = s.total_dps_mean - w.total_dps_mean;
       }
       if (next) continue;
       j.onBuffs(values);

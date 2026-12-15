@@ -160,6 +160,8 @@ footer { display: flex; justify-content: space-between; gap: 12px; margin: 22px 
 .chart .axis { fill: var(--sub); font-size: 12px; }
 .chart .band { fill: var(--band); }
 .chart .band.bonus { fill: var(--accent); opacity: .14; }
+.chart .addsband { fill: var(--accent); opacity: .55; }
+.rot .when { font-size: 13px; padding: 3px 6px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--ink); max-width: 9.5em; }
 .chart .phaseline { stroke: var(--phase); stroke-dasharray: 2 3; }
 .chart .phaselabel { fill: var(--sub); font-size: 12px; }
 .chart .phaselabel.air { fill: var(--air); }
@@ -321,6 +323,9 @@ footer { display: flex; justify-content: space-between; gap: 12px; margin: 22px 
   .tabs { flex-wrap: wrap; overflow-x: visible; gap: 0 18px; }
   .tabs button { padding: 12px 2px; }
   .axis.odd { display: none; }
+  .rot li { flex-wrap: wrap; row-gap: 6px; }
+  .rot .abname { min-width: 0; }
+  .rot .when { order: 5; flex-basis: 100%; max-width: none; }
   .damage.abil { grid-template-columns: minmax(110px, 1fr) 56px 60px; }
   .damage.abil > :nth-child(2) { display: none; }
   .weightsrow { grid-template-columns: minmax(90px, 1fr) minmax(90px, 1.4fr) 64px; }

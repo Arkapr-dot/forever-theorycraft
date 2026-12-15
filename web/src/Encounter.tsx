@@ -12,11 +12,14 @@ interface Props {
   setC: (f: (old: Character) => Character) => void; rerun: () => void; openAssumptions: () => void;
 }
 
+/** Whether any damage went to adds. */
+export const hasAdds = (sim: SimResult) => sim.total_dps_mean > sim.dps_mean + 1e-9;
+
 export function Encounter({ c, cls, sim, stale, status, progress, setC, rerun, openAssumptions }: Props) {
   const [metric, setMetric] = useState<"dps" | "mana">("dps");
   const found = findBoss(c.boss);
   const boss = found?.boss.ready ? found.boss : undefined;
-  const pick = (id: string) => setC((old) => (id === CUSTOM ? { ...old, boss: CUSTOM, fight: { ...old.fight, uptime: [] } } : withBoss(old, id, cls.family)));
+  const pick = (id: string) => setC((old) => (id === CUSTOM ? { ...old, boss: CUSTOM, fight: { ...old.fight, uptime: [], targets: [] } } : withBoss(old, id, cls.family)));
   const showBar = status.running && progress && performance.now() - progress.started > 250;
 
   return (
@@ -46,8 +49,8 @@ export function Encounter({ c, cls, sim, stale, status, progress, setC, rerun, o
 
       <div className={`plot${stale ? " stale" : ""}`}>
         <div className="summary">
-          <div className="value">{sim ? sim.dps_mean.toFixed(1) : "–"}<span>avg. DPS</span></div>
-          {sim && <small className="spread-note">± {sim.dps_std_dev.toFixed(1)} · <span title="Actions per minute: rotation abilities used, not the automatic attack">{sim.apm.toFixed(1)} APM</span></small>}
+          <div className="value">{sim ? sim.total_dps_mean.toFixed(1) : "–"}<span>{sim && hasAdds(sim) ? "total DPS" : "avg. DPS"}</span></div>
+          {sim && <small className="spread-note">{hasAdds(sim) && <><span title="Damage to the boss alone; the big number adds damage to adds in reach">boss {sim.dps_mean.toFixed(1)}</span> · </>}± {sim.dps_std_dev.toFixed(1)} · <span title="Actions per minute: rotation abilities used, not the automatic attack">{sim.apm.toFixed(1)} APM</span></small>}
           <div className="seg" role="group" aria-label="Chart">
             <button type="button" className={metric === "dps" ? "chosen" : ""} aria-pressed={metric === "dps"} onClick={() => setMetric("dps")}>DPS</button>
             {(!sim || sim.stats.mana > 0) && <button type="button" className={metric === "mana" ? "chosen" : ""} aria-pressed={metric === "mana"} onClick={() => setMetric("mana")}>Mana</button>}
@@ -187,6 +190,15 @@ function Timeline({ sim, c, metric }: { sim: SimResult; c: Character; metric: "d
             return <rect key={i} x={x(a)} y={T} width={Math.max(1, x(b) - x(a))} height={H - T - B} className={w.damage_factor > 1 ? "band bonus" : "band"}>
               <title>{clock(a)}–{clock(b)}: {(w.damage_factor * 100).toFixed(0)}% damage (assumed mechanic)</title>
             </rect>;
+          })}
+          {(c.fight.targets ?? []).map((w, i, all) => {
+            const a = i ? all[i - 1].until_seconds : 0, b = Math.min(w.until_seconds, end);
+            if (b <= a || w.extra_targets === 0) return null;
+            return <g key={`adds${i}`}>
+              <rect x={x(a)} y={H - B - 6} width={Math.max(1, x(b) - x(a))} height={6} className="addsband">
+                <title>{clock(a)}–{clock(b)}: {w.extra_targets} add{w.extra_targets === 1 ? "" : "s"} in reach (multi-target abilities hit them)</title>
+              </rect>
+            </g>;
           })}
           {Array.from({ length: 5 }, (_, i) => i * ystep).map((v) => (
             <g key={v}>

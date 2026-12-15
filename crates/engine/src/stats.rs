@@ -70,8 +70,22 @@ pub struct Character {
     /// Combo points a finisher waits for before it is used (5 when not listed).
     #[serde(default, skip_serializing_if = "std::collections::BTreeMap::is_empty")]
     pub min_combo_points: std::collections::BTreeMap<String, u32>,
+    /// When a rotation entry may be used, by the number of targets in reach.
+    #[serde(default, skip_serializing_if = "std::collections::BTreeMap::is_empty")]
+    pub rotation_conditions: std::collections::BTreeMap<String, RotationCondition>,
     #[serde(default)]
     pub fight: Fight,
+}
+
+/// Limits on a rotation entry: used only with at least `min_targets` and at
+/// most `max_targets` targets in reach (the boss counts as one).
+#[derive(Debug, Clone, Default, PartialEq, Deserialize, Serialize)]
+#[serde(deny_unknown_fields, default)]
+pub struct RotationCondition {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub min_targets: Option<u32>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub max_targets: Option<u32>,
 }
 
 fn default_class() -> String {

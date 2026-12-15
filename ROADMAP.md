@@ -28,7 +28,7 @@ An item database for the Forever build and an item picker: slots, stats, weapon 
 ### M9 · Raid and boss benchmark
 Selectable raid and boss with their stats (level, armor, resistances, fight length, adds, phases where they matter), so DPS and stat weights are measured against a chosen encounter and optimised for it. **Done:** pick a boss, see DPS and stat weights for that boss.
 - **M9a (done):** a boss picker grouped by raid (`data/raids.json`, raids and bosses in ForeverChanges order); Onyxia as the first benchmark: Classic level and armor, the typical full-raid kill time (607 s), and a damage-uptime curve per spec family (flight, landing, fear) applied by the engine.
-- **M9b:** the other bosses. Hyjal Summit and five Barrow Deeps bosses are selectable with kill times, an assumed mechanics model and stand-in level and armor; real level and armor are still missing. Then mechanics only where they stop damage (invulnerability, untargetable phases).
+- **M9b:** the other bosses. Hyjal Summit and five Barrow Deeps bosses are selectable with kill times, an assumed mechanics model and stand-in level and armor; real level and armor are still missing. Then mechanics only where they stop damage (invulnerability, untargetable phases). Adds in reach are extra targets (counts mostly placeholders, Onyxia's whelps from the Classic script).
 
 ### M10 · More classes
 - **M10a (done):** class picker in the web app; one data folder per class (`data/<class>/`); a `ClassRules` module per class for the few formulas that differ. Hunter moved over with no change in numbers.
@@ -36,7 +36,7 @@ Selectable raid and boss with their stats (level, armor, resistances, fight leng
 - **M10c:** the other classes, one `<class>-builder` agent each. Phase 0 (done for all seven): data, spellbook, talent tree and stats in the engine. Next: a spell model (casts, channels, damage over time, spell power, spell hit and crit) and rage, then each class simulated, Paladin Holy damage first.
 
 ### M11 · Optimizer
-A deterministic search over talents, gear and rotation for a goal and constraints, against the chosen boss, with the same engine as the simulator. **Done:** "best DPS under these rules" returns a build with the reasoning trace.
+A deterministic search over talents, gear and rotation for a goal and constraints, against the chosen boss, with the same engine as the simulator. **Done:** "best DPS under these rules" returns a build with the reasoning trace. The rotation search also tunes each entry's “When” (targets in reach), and the goal can be total or boss DPS.
 
 ### M12 · Fantasy builder and AI
 Describe a build in words ("a Paladin that does the highest possible Holy damage per second"). The AI turns it into a goal and constraints, the optimizer finds the build, and the AI explains the result. The AI never calculates numbers; it only requests runs and explains results. **Decided:** a fantasy build is an unusual but legal build within the character's own class trees (for example a petless hunter or a Holy-damage Paladin). **Open:** how the AI is paid for (visitor's own key, or a hosted proxy); decided when M12 starts. **Done:** type a goal, get a build with an explanation you can inspect.
