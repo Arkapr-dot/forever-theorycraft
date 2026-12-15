@@ -532,7 +532,7 @@ def build(cache_dir, out_path):
             with open(os.path.join(cache_dir, fn), encoding="utf-8") as f:
                 pages[int(m.group(1))] = parse_item_page(f.read())
 
-    items, skipped = [], {"no_tooltip": 0, "not_equippable": 0, "junk": 0}
+    items, skipped = [], {"no_tooltip": 0, "not_equippable": 0, "junk": 0, "plain_white_or_green": 0}
     for iid in sorted(set(payload_items) | set(pages) | set(quest_src) | set(listed)):
         p, pg, li = payload_items.get(iid), pages.get(iid), listed.get(iid, {})
         # hidden: the page says so, or the loot table marks the item as missing in Forever
@@ -553,6 +553,16 @@ def build(cache_dir, out_path):
         slot = t.get("slot") or (p or {}).get("s") or li.get("slot")
         if p and p.get("c") in (12,) or not (t.get("slot") or slot in EQUIP_SLOTS):
             skipped["not_equippable"] += 1
+            continue
+        if slot == "Bag":
+            skipped["not_equippable"] += 1
+            continue
+        # White and green gear is kept only with a special effect (use, proc, non-stat equip
+        # line) or as a set piece. Random-suffix greens ("of the Falcon") show no bonus on the
+        # site, so they fall out here too. Ammo and quivers are always kept.
+        special = any(e.startswith(EFFECT_PREFIXES) for e in t.get("effects", []))
+        if quality <= 2 and slot not in ("Ammo", "Projectile", "Quiver") and not special and "set" not in t:
+            skipped["plain_white_or_green"] += 1
             continue
         if fx:
             forever = (p or {}).get("t") or (pg or {}).get("verdict")

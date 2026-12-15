@@ -236,9 +236,9 @@ class BuildTests(unittest.TestCase):
     def test_quest_source(self):
         self.assertEqual(self.items[15853]["sources"], [{"type": "quest", "quest": "Dawn's Gambit"}])
 
-    def test_reputation_source(self):
-        self.assertIn({"type": "reputation", "faction": "The Defilers"}, self.items[20131]["sources"])
-        self.assertTrue(self.items[20131]["unique"])
+    def test_plain_white_or_green_item_is_dropped(self):
+        # The Defilers tabard has no stats and no effect: not worth keeping.
+        self.assertNotIn(20131, self.items)
 
     def test_hidden_item_is_placeholder(self):
         self.assertEqual((self.items[13950]["forever"], self.items[13950]["status"]), ("hidden", "placeholder"))
