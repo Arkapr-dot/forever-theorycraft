@@ -509,9 +509,12 @@ impl<'a> Model<'a> {
 
             // Advance to the next event.
             let mut next = f64::INFINITY;
-            match casting {
-                Some((e, _)) => next = next.min(e),
-                None => next = next.min(next_auto),
+            if let Some((e, _)) = casting {
+                next = next.min(e);
+            }
+            // Auto Shot keeps its own clock unless the current cast blocks it.
+            if !casting.is_some_and(|(_, i)| self.abilities[i].1.blocks_auto_shot) {
+                next = next.min(next_auto);
             }
             let later = |x: f64| if x > t + EPS { x } else { f64::INFINITY };
             next = next.min(later(gcd_ready)).min(next_mana_tick);

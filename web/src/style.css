@@ -78,3 +78,7 @@ code { background: var(--raised); padding: 0.05rem 0.3rem; border-radius: 4px; }
   .hide-s { display: none; }
   .barcol { width: 45%; }
 }
+
+.runbar { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; margin-bottom: 0.75rem; }
+.runbar .run { background: #abd473; color: #111; font-weight: 700; border: 0; border-radius: 6px; padding: 0.5rem 1rem; cursor: pointer; }
+.runbar .run:disabled { opacity: 0.6; cursor: progress; }

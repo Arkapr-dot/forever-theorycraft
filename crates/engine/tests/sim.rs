@@ -55,7 +55,7 @@ fn same_seed_same_result_golden() {
     assert!((a.dps_mean - GOLDEN_DPS).abs() < 1e-6, "dps {}", a.dps_mean);
 }
 
-const GOLDEN_DPS: f64 = 147.081_805_932_116_37;
+const GOLDEN_DPS: f64 = 148.594_532_388_575_12;
 
 #[test]
 fn no_mana_means_no_abilities_with_cost() {
@@ -103,11 +103,12 @@ fn auto_shot_keeps_firing_during_an_aimed_shot_cast() {
         .find(|e| e.source == "aimed_shot" && e.event == "cast start")
         .unwrap()
         .time;
+    // The shot due 1 s into the cast must fire on time, not when the cast or GCD ends.
     assert!(
-        r.log.iter().any(|e| e.source == "auto_shot"
-            && e.time > cast_start + 1e-9
-            && e.time < cast_start + 2.0 - 1e-9),
-        "no Auto Shot inside the 2 s cast"
+        r.log
+            .iter()
+            .any(|e| e.source == "auto_shot" && (e.time - (cast_start + 1.0)).abs() < 1e-9),
+        "Auto Shot inside the 2 s cast was late or missing"
     );
 }
 
