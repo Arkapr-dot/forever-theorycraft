@@ -21,7 +21,13 @@ export interface ItemSet { id: number; name: string; items: number[]; bonuses: {
 export interface Enchant { name: string; profession: string; group: string; slots: string[]; stats: Record<string, number>; effect?: string; status: string }
 export interface ItemDb { items: Item[]; sets: ItemSet[]; enchants: Enchant[] }
 /** Armor and weapon types a class may use, from data/classes.json. */
-export interface Proficiency { armor: Record<string, number>; weapons: string[]; dual_wield_level?: number }
+export interface Proficiency {
+  armor: Record<string, number>;
+  weapons: string[];
+  /** The ranged weapon kinds the class's ranged abilities need (a hunter's shots), when the class has them. */
+  ranged_weapons?: string[];
+  dual_wield_level?: number;
+}
 
 export const LEFT_SLOTS = ["Head", "Neck", "Shoulder", "Back", "Chest", "Wrist", "Main Hand", "Off Hand", "Ranged"];
 export const RIGHT_SLOTS = ["Hands", "Waist", "Legs", "Feet", "Finger 1", "Finger 2", "Trinket 1", "Trinket 2", "Ammo"];
@@ -71,6 +77,8 @@ export function cannotUse(item: Item, slot: string, c: Character, p: Proficiency
     if (from > c.level) return `${n.armor} from level ${from}`;
   }
   if (n.weapon && !p.weapons.includes(n.weapon)) return `cannot use ${n.weapon === "Thrown" ? "thrown weapons" : n.weapon}`;
+  if (slot === "Ranged" && n.weapon && p.ranged_weapons && !p.ranged_weapons.includes(n.weapon))
+    return `${className} shots need a ${p.ranged_weapons.join(", ").toLowerCase().replace(/, ([^,]*)$/, " or $1")}`;
   if (slot === "Off Hand" && item.weapon) {
     if (p.dual_wield_level === undefined) return "cannot dual wield";
     if (p.dual_wield_level > c.level) return `dual wield from level ${p.dual_wield_level}`;

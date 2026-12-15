@@ -140,3 +140,25 @@ fn net_changes_name_each_ability_once_and_match_the_found_rotation() {
     let steps = r.steps.last().map_or(r.search_start_dps, |s| s.dps) - r.search_start_dps;
     assert!((total - steps).abs() < 1e-9, "{total} vs {steps}");
 }
+
+#[test]
+fn entries_the_rotation_never_uses_are_removed() {
+    let (d, mut c) = (rogue(), subtlety());
+    // Hemorrhage comes first and costs less, so Sinister Strike after it is never used.
+    c.rotation
+        .insert(c.rotation.len() - 1, "sinister_strike".into());
+    let r = optimize_rotation(&d, &c).unwrap();
+    let step = r
+        .steps
+        .iter()
+        .position(|s| s.change == "Sinister strike: removed (never used)")
+        .expect("Sinister Strike removed as never used");
+    // The very same fights: DPS does not move.
+    let before = if step == 0 {
+        r.search_start_dps
+    } else {
+        r.steps[step - 1].dps
+    };
+    assert_eq!(r.steps[step].dps, before);
+    assert!(!r.rotation.contains(&"sinister_strike".to_string()));
+}

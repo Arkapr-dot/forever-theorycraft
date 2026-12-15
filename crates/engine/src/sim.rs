@@ -2,7 +2,7 @@
 
 use crate::data::{Ability, AutoAttack, ClassData, Gap, OnHitProc, Status, Usage};
 use crate::stats::{Character, Stats, Weapon, derive_stats};
-use crate::talents::{EffectKind, TriggerEvent, TriggeredEffect, talent_bonuses};
+use crate::talents::{ComboChance, EffectKind, TriggerEvent, TriggeredEffect, talent_bonuses};
 use serde::{Deserialize, Serialize};
 
 const EPS: f64 = 1e-9;
@@ -534,6 +534,8 @@ struct Extra {
     /// A window without the stealth requirement (Ghostly Strike): the ability that
     /// opened it and when it ends.
     stealth_free: Option<(usize, f64)>,
+    /// Energy the next finisher costs less (Boot Knife).
+    finisher_discount: f64,
 }
 
 pub(crate) struct RunOut {
@@ -695,7 +697,7 @@ pub(crate) struct Model<'a> {
     /// energy it may be used at.
     crit_bonus: Vec<f64>,
     combo_on_crit: Vec<f64>,
-    combo_on_hit: Vec<f64>,
+    combo_on_hit: Vec<Vec<ComboChance>>,
     max_energy_use: Vec<f64>,
     gates: Vec<Gate>,
     /// Finishers: chance in percent to add a combo point; per point, chance and energy restored.
@@ -968,13 +970,7 @@ impl<'a> Model<'a> {
             .collect();
         let combo_on_hit = abilities
             .iter()
-            .map(|(n, a)| {
-                if a.combo_points > 0 {
-                    talents.combo_on_hit_percent(n)
-                } else {
-                    0.0
-                }
-            })
+            .map(|(n, _)| talents.combo_on_hit(n))
             .collect();
         let max_energy_use = abilities
             .iter()
@@ -1188,14 +1184,18 @@ impl<'a> Model<'a> {
         }
     }
 
-    /// Energy ability `i` costs; `discounted` while the opener discount (Poised) applies.
-    fn energy_cost(&self, i: usize, discounted: bool) -> f64 {
-        let cost = self.abilities[i].1.energy_cost;
+    /// Energy ability `i` costs; `discounted` while the opener discount (Poised) applies,
+    /// less `finisher_discount` for a finisher (Boot Knife).
+    fn energy_cost(&self, i: usize, discounted: bool, finisher_discount: f64) -> f64 {
+        let a = &self.abilities[i].1;
+        let mut cost = a.energy_cost;
         if discounted && cost > 0.0 {
-            (cost - self.opener_discount).max(0.0)
-        } else {
-            cost
+            cost -= self.opener_discount;
         }
+        if a.finisher {
+            cost -= finisher_discount;
+        }
+        cost.max(0.0)
     }
 
     /// One roll on the melee attack table (see `crate::melee`): miss, dodge,
@@ -1601,7 +1601,7 @@ impl<'a> Model<'a> {
                 let a = &self.abilities[i].1;
                 a.requires_stealth
                     && (dagger || !a.requires_dagger)
-                    && energy + EPS >= self.energy_cost(i, ooc)
+                    && energy + EPS >= self.energy_cost(i, ooc, 0.0)
                     && self.targets_allow(i, 0.0)
             });
         // Swings wait at most a global cooldown per ability that keeps stealth, and one for
@@ -1944,7 +1944,12 @@ impl<'a> Model<'a> {
                     let a = &self.abilities[i].1;
                     cd_ready[i] <= t + EPS
                         && mana + EPS >= a.mana_cost
-                        && energy + EPS >= self.energy_cost(i, ooc && energy + EPS >= self.energy_max)
+                        && energy + EPS
+                            >= self.energy_cost(
+                                i,
+                                ooc && energy + EPS >= self.energy_max,
+                                extra.finisher_discount,
+                            )
                         && a.weapon_proc.is_none()
                         && !(a.requires_stealth && !stealthed && !stealth_free(i, t))
                         && !(a.requires_dagger && !dagger)
@@ -1978,7 +1983,14 @@ impl<'a> Model<'a> {
                 }
                 if a.cast_time <= 0.0 {
                     mana -= a.mana_cost;
-                    energy -= self.energy_cost(i, ooc && energy + EPS >= self.energy_max);
+                    energy -= self.energy_cost(
+                        i,
+                        ooc && energy + EPS >= self.energy_max,
+                        extra.finisher_discount,
+                    );
+                    if a.finisher {
+                        extra.finisher_discount = 0.0;
+                    }
                     if a.mana_cost > 0.0 {
                         last_mana_use = t;
                     }
@@ -2268,15 +2280,24 @@ impl<'a> Model<'a> {
             }
             if a.combo_points > 0 {
                 *combo = (*combo + a.combo_points).min(self.combo_max);
-                // Talents that add a further point: on any hit (Initiative), on a crit (Seal Fate).
-                for (chance, applies) in [
-                    (self.combo_on_hit[i], true),
-                    (self.combo_on_crit[i], o == Outcome::Crit),
-                ] {
-                    if applies && chance > 0.0 && rng.unit() * 100.0 < chance {
-                        *combo = (*combo + 1).min(self.combo_max);
+            }
+            // Points by chance on any landed hit (Initiative; Boot Knife on Shank,
+            // which also makes the next finisher cheaper), then on a crit (Seal Fate).
+            for c in &self.combo_on_hit[i] {
+                if c.percent > 0.0 && rng.unit() * 100.0 < c.percent {
+                    *combo = (*combo + c.points).min(self.combo_max);
+                    if c.finisher_discount > 0.0 {
+                        extra.finisher_discount = c.finisher_discount;
                     }
                 }
+            }
+            let chance = self.combo_on_crit[i];
+            if a.combo_points > 0
+                && o == Outcome::Crit
+                && chance > 0.0
+                && rng.unit() * 100.0 < chance
+            {
+                *combo = (*combo + 1).min(self.combo_max);
             }
             if a.procs_weapon_proc {
                 self.poison_proc(a.off_hand, t, rng, out, trigger_until, log);

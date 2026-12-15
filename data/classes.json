@@ -85,6 +85,12 @@
      "Crossbow",
      "Thrown"
     ],
+    "ranged_weapons": [
+     "Bow",
+     "Gun",
+     "Crossbow"
+    ],
+    "ranged_weapons_note": "sourced (user, 15 Dec 2026): the hunter's shots need a bow, gun or crossbow, so a thrown weapon is not offered",
     "dual_wield_level": 20
    }
   },

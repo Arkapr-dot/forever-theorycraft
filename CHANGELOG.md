@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Boot Knife is simulated: a landed Shank adds 2 combo points by chance and makes the next finisher 10 Energy cheaper. The rotation search removes entries the rotation never uses and tries every place for each entry, not only the neighbouring one. Hunters are no longer offered thrown weapons, which their shots cannot use.
 - Boss phases now limit what can be used instead of scaling damage: while Onyxia flies only ranged attacks reach her, so a melee class shoots its ranged weapon (Shoot, Classic ranged attack power), and nothing is used during the pull, the landing and phase 3 Bellowing Roar fears. The other bosses' mechanics map to "no access" or "ranged only" windows, and every hit that lands is a full hit. Running damage over time keeps ticking in full.
 - Poisons are resisted 3% of the time, as a Forever combat log shows (2 in 75), not the Classic 17%; Vile Poisons and Venom now also raise Deadly Poison ticks. A sharpening stone no longer stacks with poisons on the same weapons, and swings no longer wait forever for an opener that a rotation condition blocks.
 - Deadly Poison stacks up to 5 on the target and ticks every 3 s; with Instant Poison it coats the off hand. Windfury Totem now gives extra main-hand attacks, and Darkmoon Card: Maelstrom and Heart of Wyrmthalak deal their proc damage (rates estimated from a combat log). Item and buff procs show their status in the results.

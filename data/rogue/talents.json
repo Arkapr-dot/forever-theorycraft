@@ -1365,7 +1365,22 @@
    },
    "status": "sourced",
    "evidence": "client_data",
-   "sim_note": "Not simulated: Shank's chance to add 2 combo points and make the next finisher 10 Energy cheaper (a finisher discount is not modelled)."
+   "effects": {
+    "value": [
+     {
+      "kind": "combo_point_chance_percent",
+      "per_rank": 20,
+      "abilities": [
+       "shank"
+      ],
+      "magnitude": 2,
+      "next_finisher_discount": 10
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/rogue (build 1.60.1.71427)",
+    "note": "A landed Shank adds 2 combo points by chance and the next finisher costs 10 Energy less (assumed: the discount lasts until a finisher is used and does not stack)."
+   }
   },
   {
    "id": "death_mark",

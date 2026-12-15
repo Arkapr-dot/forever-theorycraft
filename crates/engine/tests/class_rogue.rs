@@ -1770,3 +1770,58 @@ fn onyxia_access_phases_golden() {
 }
 
 const ONYXIA_ROGUE_DPS: f64 = 99.091_479_586_205_11;
+
+#[test]
+fn boot_knife_shank_adds_two_points_and_a_cheaper_finisher_hand_calculated() {
+    let (mut d, mut c) = certain();
+    set(&mut d, "energy_per_tick", 0.0);
+    c.rotation = vec!["eviscerate".into(), "shank".into(), "hemorrhage".into()];
+    c.rotation_conditions.insert(
+        "eviscerate".into(),
+        forever_engine::stats::RotationCondition {
+            min_combo_points: Some(1),
+            ..Default::default()
+        },
+    );
+    c.fight.duration_seconds = 9.5;
+    let casts = |r: &forever_engine::SimResult| {
+        [
+            source(r, "shank").casts,
+            source(r, "eviscerate").casts,
+            source(r, "hemorrhage").casts,
+        ]
+    };
+    // Without Boot Knife: Shank at 0 s (100 - 5 + 25, capped at 100), Hemorrhage at 1 s
+    // (65, 1 point), Eviscerate at 2 s (30); then nothing costs 35 or less.
+    // 25 Subtlety points that change nothing here, then Boot Knife.
+    let mut base = vec![
+        ("setup", 3),
+        ("master_of_deception", 2),
+        ("camouflage", 3),
+        ("dirty_tricks", 2),
+        ("improved_ambush", 3),
+        ("initiative", 3),
+        ("premeditation", 1),
+        ("elusiveness", 2),
+        ("ghostly_strike", 1),
+        ("quick_getaway", 2),
+        ("heightened_senses", 2),
+        ("preparation", 1),
+    ];
+    picks(&mut c, &base);
+    let plain = simulate(&d, &c).unwrap();
+    assert_eq!(casts(&plain), [1.0, 1.0, 1.0]);
+    // 5/5: Shank adds 2 points at 0 s; Eviscerate at 1 s costs 35 - 10 (75), Hemorrhage
+    // at 2 s (40, 1 point), Eviscerate at 3 s at full cost (5).
+    base.push(("boot_knife", 5));
+    picks(&mut c, &base);
+    let r = simulate(&d, &c).unwrap();
+    assert_eq!(casts(&r), [1.0, 2.0, 1.0]);
+    let evis: Vec<f64> = r
+        .log
+        .iter()
+        .filter(|e| e.source == "eviscerate")
+        .map(|e| e.time)
+        .collect();
+    assert_eq!(evis, vec![1.0, 3.0]);
+}

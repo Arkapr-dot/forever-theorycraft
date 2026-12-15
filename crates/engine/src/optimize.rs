@@ -4,6 +4,7 @@
 //! A greedy coordinate search. Every candidate runs the same fights (the same
 //! seeds), so the paired differences hold little noise; a change is kept only
 //! when it beats the current best by more than two standard errors and 0.1%.
+//! An entry the rotation never uses is removed: taking it out changes no fight.
 
 use crate::data::{Ability, ClassData, Gap};
 use crate::sim::{Model, mean_sd};
@@ -14,7 +15,7 @@ use std::collections::{BTreeMap, BTreeSet};
 /// Fights per candidate during the search.
 pub const SEARCH_FIGHTS: u64 = 200;
 /// Most candidates one search simulates.
-pub const MAX_CANDIDATES: usize = 300;
+pub const MAX_CANDIDATES: usize = 400;
 /// Rounds of all passes, at most.
 const ROUNDS: usize = 3;
 /// The search fights start this far from the character's seed, so the final
@@ -105,15 +106,24 @@ pub fn optimize_rotation_with_progress(
                 let Some(runs) = s.score(&cand, SEARCH_FIGHTS, true)? else {
                     continue;
                 };
-                if better(&runs, &best_runs) {
+                // Removing an entry the rotation never used gives the very same fights.
+                let unused = matches!(pass, Pass::Remove) && runs == best_runs;
+                if unused || better(&runs, &best_runs) {
                     let dps = mean_sd(&runs).0;
                     let gain = dps - mean_sd(&best_runs).0;
                     *gains.entry(id.clone()).or_default() += gain;
-                    if matches!(pass, Pass::Order) {
+                    // A place change, also when an entry comes back after it was removed.
+                    if matches!(pass, Pass::Order)
+                        || matches!(pass, Pass::Add) && start.rotation.contains(&id)
+                    {
                         moved.insert(id);
                     }
                     steps.push(RotationStep {
-                        change: format!("{change} ({gain:+.1} DPS)"),
+                        change: if unused {
+                            format!("{change} (never used)")
+                        } else {
+                            format!("{change} ({gain:+.1} DPS)")
+                        },
                         dps,
                     });
                     best = cand;
@@ -304,14 +314,27 @@ fn candidate(
             }
         }
         Pass::Order => {
-            for i in 0..rot.len().saturating_sub(1) {
-                let mut n = c.clone();
-                n.rotation.swap(i, i + 1);
-                all.push((
-                    n,
-                    rot[i + 1].clone(),
-                    format!("{}: moved above {}", name(&rot[i + 1]), name(&rot[i])),
-                ));
+            // Each entry to every other place; moving `i` just below its neighbour
+            // is the same as moving the neighbour up, so it is left out.
+            let moves = |id: &String| ability(data, id).is_some_and(|a| a.weapon_proc.is_none());
+            for i in 0..rot.len() {
+                if !moves(&rot[i]) {
+                    continue;
+                }
+                for j in 0..rot.len() {
+                    if j == i || j == i + 1 && moves(&rot[j]) {
+                        continue;
+                    }
+                    let mut n = c.clone();
+                    let id = n.rotation.remove(i);
+                    n.rotation.insert(j, id);
+                    let way = if j < i { "above" } else { "below" };
+                    all.push((
+                        n,
+                        rot[i].clone(),
+                        format!("{}: moved {way} {}", name(&rot[i]), name(&rot[j])),
+                    ));
+                }
             }
         }
         Pass::Conditions => {
