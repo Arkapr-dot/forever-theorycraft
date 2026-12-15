@@ -62,6 +62,13 @@ pub struct Effect {
     /// Damage sources (auto attack or ability names) it applies to; none means all.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub abilities: Option<Vec<String>>,
+    /// Applies only with a main-hand weapon of one of these kinds (`dagger`,
+    /// `sword`, `fist_weapon`, ...); none means any weapon.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub main_hand: Option<Vec<String>>,
+    /// A second number the effect needs, such as the energy a chance restores.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub magnitude: Option<f64>,
     /// Makes the effect temporary: it starts when an ability hits or crits.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub trigger: Option<Trigger>,
@@ -133,6 +140,19 @@ pub enum EffectKind {
     /// Energy cost of the first ability out of combat at full energy, in points
     /// (more is cheaper): adds to the class's own opener discount.
     OpenerEnergyDiscount,
+    /// Chance to be dodged, in percentage points (negative is less).
+    DodgePercent,
+    /// Chance in percent that a critical hit of a combo-point ability adds one more combo point.
+    ComboPointOnCritPercent,
+    /// Chance in percent that a landed hit of a combo-point ability adds one more combo point.
+    ComboPointChancePercent,
+    /// Chance in percent that a finisher adds a combo point to the target after it.
+    FinisherComboPointPercent,
+    /// Chance in percent per combo point spent that a finisher restores
+    /// `magnitude` energy.
+    FinisherEnergyPercentPerPoint,
+    /// Chance in percent that a landed melee hit gives an extra main-hand attack.
+    ExtraAttackPercent,
 }
 
 impl Effect {
@@ -170,6 +190,17 @@ pub struct TalentBonuses {
     pub poison_chance_percent: f64,
     pub poison_damage_percent: f64,
     pub opener_energy_discount: f64,
+    pub dodge_percent: f64,
+    pub finisher_combo_percent: f64,
+    pub extra_attack_percent: f64,
+    /// Weapon-kind effects (Hack and Slash) per hand, [main hand, off hand]: each
+    /// hand gets the bonus of the weapon it holds. The main-hand values are also
+    /// in the totals above, which abilities on the main hand use.
+    pub hand_crit_percent: [f64; 2],
+    pub hand_armor_ignore_percent: [f64; 2],
+    pub hand_extra_attack_percent: [f64; 2],
+    /// Finishers: chance per combo point in percent and the energy it restores.
+    pub finisher_energy: Vec<(f64, f64)>,
     /// Temporary effects: the trigger, the amount and the chance (0 to 1).
     pub triggered: Vec<TriggeredEffect>,
     scoped: Vec<(Effect, f64)>,
@@ -201,6 +232,21 @@ impl TalentBonuses {
             .filter(|(e, _)| e.kind == EffectKind::DamagePercent && e.covers(source))
             .map(|(_, v)| 1.0 + v / 100.0)
             .product()
+    }
+
+    /// Crit chance added to `source` only, in percentage points.
+    pub fn crit_bonus_percent(&self, source: &str) -> f64 {
+        self.sum(EffectKind::CritPercent, source)
+    }
+
+    /// Chance in percent that a crit of `source` adds a combo point.
+    pub fn combo_on_crit_percent(&self, source: &str) -> f64 {
+        self.sum(EffectKind::ComboPointOnCritPercent, source)
+    }
+
+    /// Chance in percent that a hit of `source` adds a combo point.
+    pub fn combo_on_hit_percent(&self, source: &str) -> f64 {
+        self.sum(EffectKind::ComboPointChancePercent, source)
     }
 
     pub fn crit_damage_percent(&self, source: &str) -> f64 {
@@ -307,6 +353,26 @@ pub fn talent_bonuses(
         }
         let Some(effects) = &t.effects else { continue };
         for e in used.read(&format!("talent:{id}"), effects) {
+            if let Some(kinds) = &e.main_hand {
+                let holds = |w: &Option<crate::stats::Weapon>| {
+                    w.as_ref()
+                        .is_some_and(|w| kinds.iter().any(|k| k == w.kind_name()))
+                };
+                let v = e.amount(*rank)?;
+                for (h, on) in [(0, holds(&c.weapon)), (1, holds(&c.off_hand))] {
+                    if on {
+                        match e.kind {
+                            EffectKind::CritPercent => out.hand_crit_percent[h] += v,
+                            EffectKind::ArmorIgnorePercent => out.hand_armor_ignore_percent[h] += v,
+                            EffectKind::ExtraAttackPercent => out.hand_extra_attack_percent[h] += v,
+                            _ => {}
+                        }
+                    }
+                }
+                if !holds(&c.weapon) {
+                    continue;
+                }
+            }
             let v = e.amount(*rank)?;
             if let Some(trigger) = &e.trigger {
                 if !matches!(
@@ -334,7 +400,7 @@ pub fn talent_bonuses(
             }
             match e.kind {
                 EffectKind::RegenWhileCastingPercent => out.regen_while_casting_percent += v,
-                EffectKind::CritPercent => out.crit_percent += v,
+                EffectKind::CritPercent if e.abilities.is_none() => out.crit_percent += v,
                 EffectKind::HitPercent => out.hit_percent += v,
                 EffectKind::AgilityPercent => out.agility_percent += v,
                 EffectKind::AttackPower => out.attack_power += v,
@@ -345,6 +411,15 @@ pub fn talent_bonuses(
                 EffectKind::PoisonChancePercent => out.poison_chance_percent += v,
                 EffectKind::PoisonDamagePercent => out.poison_damage_percent += v,
                 EffectKind::OpenerEnergyDiscount => out.opener_energy_discount += v,
+                EffectKind::DodgePercent => out.dodge_percent += v,
+                EffectKind::FinisherComboPointPercent => out.finisher_combo_percent += v,
+                EffectKind::ExtraAttackPercent => out.extra_attack_percent += v,
+                EffectKind::FinisherEnergyPercentPerPoint => {
+                    let energy = e
+                        .magnitude
+                        .ok_or_else(|| format!("{}: the effect needs a magnitude", t.name))?;
+                    out.finisher_energy.push((v, energy));
+                }
                 _ => out.scoped.push((e.clone(), v)),
             }
         }

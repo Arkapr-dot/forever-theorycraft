@@ -44,6 +44,13 @@ impl Stats {
     /// The attack table for auto attacks (`auto`) or special attacks. For auto
     /// attacks, later outcomes shrink first when the earlier ones leave less than 100%.
     pub fn outcomes(&self, auto: bool) -> Option<Outcomes> {
+        self.outcomes_with_crit(auto, 0.0)
+    }
+
+    /// `outcomes` with `crit_bonus` percentage points of extra crit chance (a talent
+    /// or a sure-crit cooldown for one ability).
+    pub fn outcomes_with_crit(&self, auto: bool, crit_bonus: f64) -> Option<Outcomes> {
+        let crit_percent = self.crit_percent + crit_bonus;
         let m = self.melee.as_ref()?;
         let mut left = 100.0_f64;
         let take = |left: &mut f64, chance: f64| {
@@ -64,9 +71,9 @@ impl Stats {
         // Auto attacks roll everything once. A special attack rolls miss and dodge
         // first and crits only on an attack that landed.
         let crit_chance = if auto {
-            self.crit_percent
+            crit_percent
         } else {
-            left * self.crit_percent / 100.0
+            left * crit_percent / 100.0
         };
         let crit = take(&mut left, crit_chance);
         Some(Outcomes {

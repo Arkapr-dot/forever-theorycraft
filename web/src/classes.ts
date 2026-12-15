@@ -77,7 +77,9 @@ const ui: Record<string, Pick<ClassInfo, "subtitle" | "rotation" | "defaultRace"
     },
     defaultRace: "human",
     subtitle: "Subtlety rogue DPS simulator for WoW Forever",
-    rotation: ["ambush", "garrote", "slice_and_dice", "rupture", "eviscerate", "shank", "hemorrhage", "instant_poison"],
+    // Every spec in one list: abilities without their talent or weapon (Backstab needs a dagger) are skipped.
+    rotation: ["ambush", "garrote", "blade_flurry", "adrenaline_rush", "slice_and_dice", "rupture", "cold_blood", "eviscerate",
+      "shank", "hemorrhage", "backstab", "sinister_strike", "instant_poison"],
   },
 };
 
@@ -105,7 +107,8 @@ export const classById = (id: string | undefined) => classes.find((c) => c.id ==
 export const CUSTOM = "custom";
 
 /**
- * Adds abilities granted by talents learned since `before` (such as Sniper Shot) to the end of the rotation.
+ * Adds abilities granted by talents learned since `before` (such as Sniper Shot) to the rotation, at their
+ * place in the class's default order (cooldowns such as Adrenaline Rush near the top), else at the end.
  * The player can still remove or move them; unlearning keeps them, and the engine skips them without the talent.
  */
 export function addTalentAbilities(c: Character, data: ClassData, before: Record<string, number> = {}): Character {
@@ -113,7 +116,15 @@ export function addTalentAbilities(c: Character, data: ClassData, before: Record
   const add = Object.entries(data.abilities)
     .filter(([id, a]) => typeof a.value.talent === "string" && learned(a.value.talent) && !c.rotation.includes(id))
     .map(([id]) => id);
-  return add.length ? { ...c, rotation: [...c.rotation, ...add] } : c;
+  if (!add.length) return c;
+  const order = classById(c.class).rotation;
+  const rotation = [...c.rotation];
+  for (const id of add) {
+    const at = order.indexOf(id);
+    const next = at < 0 ? -1 : rotation.findIndex((r) => { const k = order.indexOf(r); return k > at; });
+    rotation.splice(next < 0 ? rotation.length : next, 0, id);
+  }
+  return { ...c, rotation };
 }
 
 export function newCharacter(cls: ClassInfo, race?: string, level = 60, keep?: Partial<Character>): Character {

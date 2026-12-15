@@ -1,0 +1,82 @@
+{
+  "class": "rogue",
+  "name": "Human Combat swords rogue (Naxxramas gear)",
+  "race": "human",
+  "level": 60,
+  "target_level_diff": 3,
+  "talents": {
+    "malice": 5,
+    "ruthlessness": 3,
+    "improved_slice_and_dice": 3,
+    "lethality": 2,
+    "vigor": 2,
+    "cold_blood": 1,
+    "improved_poisons": 4,
+    "coup_de_grace": 3,
+    "efficient_strikes": 2,
+    "precision": 3,
+    "puncturing_wounds": 3,
+    "improved_sprint": 2,
+    "endurance": 2,
+    "weapon_expertise": 2,
+    "aggression": 3,
+    "flawless_execution": 1,
+    "dual_wield_specialization": 2,
+    "blade_flurry": 1,
+    "hack_and_slash": 5,
+    "flash_of_steel": 1,
+    "adrenaline_rush": 1
+  },
+  "rotation": [
+    "blade_flurry",
+    "adrenaline_rush",
+    "slice_and_dice",
+    "cold_blood",
+    "eviscerate",
+    "sinister_strike",
+    "instant_poison"
+  ],
+  "min_combo_points": {
+    "slice_and_dice": 2,
+    "eviscerate": 5,
+    "cold_blood": 5
+  },
+  "rotation_conditions": {
+    "adrenaline_rush": {
+      "max_energy": 30
+    }
+  },
+  "fight": {
+    "duration_seconds": 180,
+    "target_armor": 3731,
+    "iterations": 1000,
+    "seed": 1
+  },
+  "gear": {
+    "Head": 22478,
+    "Neck": 21664,
+    "Shoulder": 22479,
+    "Back": 278215,
+    "Chest": 22476,
+    "Wrist": 22483,
+    "Hands": 22481,
+    "Waist": 22482,
+    "Legs": 22477,
+    "Feet": 22480,
+    "Finger 1": 23038,
+    "Finger 2": 23060,
+    "Trinket 1": 19406,
+    "Trinket 2": 22954,
+    "Main Hand": 21650,
+    "Off Hand": 21520
+  },
+  "enchants": {
+    "Chest": "Enchant Chest - Greater Stats",
+    "Wrist": "Enchant Bracer - Superior Agility",
+    "Hands": "Enchant Gloves - Superior Agility",
+    "Feet": "Enchant Boots - Greater Agility",
+    "Back": "Enchant Cloak - Agility",
+    "Main Hand": "Enchant Weapon - Agility",
+    "Off Hand": "Enchant Weapon - Agility"
+  }
+}

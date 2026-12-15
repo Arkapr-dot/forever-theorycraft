@@ -39,8 +39,8 @@ export interface UptimeWindow { until_seconds: number; damage_factor: number }
 /** Extra targets (adds in reach) from the previous window's end until `until_seconds`. */
 export interface TargetWindow { until_seconds: number; extra_targets: number }
 /** When a rotation entry may be used, by targets in reach (the boss counts as one). */
-export interface RotationCondition { min_targets?: number; max_targets?: number }
-export interface Weapon { min_damage: number; max_damage: number; speed: number; dagger?: boolean }
+export interface RotationCondition { min_targets?: number; max_targets?: number; /** Used only while Energy is at most this. */ max_energy?: number }
+export interface Weapon { min_damage: number; max_damage: number; speed: number; dagger?: boolean; /** Lower case kind: sword, dagger, fist_weapon, ... */ kind?: string }
 /** Melee attack table and off hand (melee classes); percentages 0 to 100, glance shares 0 to 1. */
 export interface MeleeStats {
   off_hand: Weapon | null; off_hand_interval: number; off_hand_damage_multiplier: number;
@@ -118,7 +118,9 @@ export interface Job {
 }
 /** Rotation abilities that deal no damage of their own, such as Hunter's Mark and Rapid Fire. */
 export const buffsOf = (s: SimResult, rotation: string[]) =>
-  s.sources.filter((x) => x.damage === 0 && x.casts > 0 && rotation.includes(x.name)).map((x) => x.name);
+  s.sources.filter((x) => isBuff(s, x.name) && x.casts > 0 && rotation.includes(x.name)).map((x) => x.name);
+/** An ability whose effect is a buff on the player (Slice and Dice, Rapid Fire), as the engine reports it. */
+export const isBuff = (s: SimResult, name: string) => s.buffs.some((b) => b.name === name);
 /** Runs of the fights per job step, from the last job: the buff runs, and the stat weights (one per stat plus the base). */
 let buffRuns = 2;
 let weightRuns = 5;

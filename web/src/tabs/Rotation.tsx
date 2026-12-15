@@ -43,7 +43,10 @@ export function Rotation({ c, data, update }: { c: Character; data: ClassData; u
                 onChange={(e) => update((n) => {
                   const cond = when.find((w) => w.id === e.target.value)?.cond;
                   const all = { ...(n.rotation_conditions ?? {}) };
-                  if (cond) all[a] = cond; else delete all[a];
+                  // Keep an energy limit set in the character file (Adrenaline Rush).
+                  const keep = all[a]?.max_energy === undefined ? {} : { max_energy: all[a].max_energy };
+                  const next = { ...keep, ...(cond ?? {}) };
+                  if (Object.keys(next).length) all[a] = next; else delete all[a];
                   n.rotation_conditions = all;
                 })}>
                 {when.map((w) => <option key={w.id} value={w.id}>{w.text}</option>)}

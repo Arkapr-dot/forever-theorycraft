@@ -24,7 +24,7 @@ export type Progress = { fraction: number; started: number };
 
 const TABS = [
   ["overview", "Overview"], ["equipment", "Equipment"], ["talents", "Talents"],
-  ["fight", "Fight"], ["rotation", "Rotation"], ["weights", "Stat weights"],
+  ["fight", "Fight"], ["rotation", "Rotation"], ["weights", "EP"],
 ] as const;
 export type Tab = (typeof TABS)[number][0];
 
@@ -134,7 +134,7 @@ export function App() {
             </div>
             <div className="tabpage" role="tabpanel">
               {tab === "overview" && <Overview data={data} sim={sim} buffs={buffs} manaOut={manaOut} openRotation={() => setTab("rotation")} />}
-              {tab === "equipment" && <Equipment c={c} cls={cls} stats={stats} db={db} error={gearError} update={update} />}
+              {tab === "equipment" && <Equipment c={c} cls={cls} stats={stats} db={db} weights={weights} error={gearError} update={update} />}
               {tab === "talents" && data.talents && <TalentPanel tree={data.talents} data={data} level={c.level} build={c.talents ?? {}} defaultBuild={cls.talents}
                 onChange={(b) => setC((old) => addTalentAbilities({ ...old, talents: b }, data, old.talents))} />}
               {tab === "fight" && <Fight c={c} cls={cls} sim={sim} update={update} />}

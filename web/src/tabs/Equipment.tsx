@@ -1,7 +1,8 @@
 // Equipment: a slot list; a slot opens a picker of the items the character can wear there.
 import { useMemo, useState } from "react";
 import { classes, type ClassInfo } from "../classes";
-import type { Character, Stats, Weapon } from "../engine";
+import type { Character, Stats, Weapon, WeightsResult } from "../engine";
+import { epOf, itemEp, type Ep } from "../ep";
 import { LEFT_SLOTS, RIGHT_SLOTS, cannotUse, enchantsFor, fits, sourceText, statText, type Item, type ItemDb } from "../items";
 import { GameIcon, Modal } from "../ui";
 
@@ -9,9 +10,10 @@ const weaponText = (w: Weapon) => `${w.min_damage.toFixed(0)}–${w.max_damage.t
 const itemWeaponText = (i: Item) => i.weapon ? `${i.weapon.min_damage ?? "?"}–${i.weapon.max_damage ?? "?"} damage · speed ${i.weapon.speed.toFixed(2)}` : "";
 const twin: Record<string, string> = { "Finger 1": "Finger 2", "Finger 2": "Finger 1", "Trinket 1": "Trinket 2", "Trinket 2": "Trinket 1", "Main Hand": "Off Hand", "Off Hand": "Main Hand" };
 
-interface Props { c: Character; cls: ClassInfo; stats?: Stats; db?: ItemDb; error?: string; update: (fn: (c: Character) => void) => void }
+interface Props { c: Character; cls: ClassInfo; stats?: Stats; db?: ItemDb; weights?: WeightsResult; error?: string; update: (fn: (c: Character) => void) => void }
 
-export function Equipment({ c, cls, stats: s, db, error, update }: Props) {
+export function Equipment({ c, cls, stats: s, db, weights, error, update }: Props) {
+  const ep = useMemo(() => epOf(weights), [weights]);
   const [picking, setPicking] = useState<string>();
   const ranged = cls.data?.auto_attack.ranged ?? false;
   const byId = useMemo(() => new Map(db?.items.map((i) => [i.id, i]) ?? []), [db]);
@@ -70,15 +72,17 @@ export function Equipment({ c, cls, stats: s, db, error, update }: Props) {
         </div>
       )}
       <Modal open={picking !== undefined} title={picking ?? ""} onClose={() => setPicking(undefined)}>
-        {picking && db && <Picker slot={picking} c={c} cls={cls} db={db} byId={byId} update={update} close={() => setPicking(undefined)} />}
+        {picking && db && <Picker slot={picking} c={c} cls={cls} db={db} byId={byId} ep={ep} update={update} close={() => setPicking(undefined)} />}
       </Modal>
     </div>
   );
 }
 
-function Picker({ slot, c, cls, db, byId, update, close }: {
-  slot: string; c: Character; cls: ClassInfo; db: ItemDb; byId: Map<number, Item>; update: Props["update"]; close: () => void;
+function Picker({ slot, c, cls, db, byId, ep, update, close }: {
+  slot: string; c: Character; cls: ClassInfo; db: ItemDb; byId: Map<number, Item>; ep?: Ep; update: Props["update"]; close: () => void;
 }) {
+  const ranged = cls.data?.auto_attack.ranged ?? false;
+  const dualWield = cls.data?.auto_attack.dual_wield ?? false;
   const [query, setQuery] = useState("");
   const [showAll, setShowAll] = useState(false);
   const current = byId.get(c.gear?.[slot] ?? -1);
@@ -96,11 +100,12 @@ function Picker({ slot, c, cls, db, byId, update, close }: {
           else if (i.unique_category && other.unique_category === i.unique_category && (i.unique_count ?? 1) <= 1) why = `unique (${i.unique_category}): already equipped`;
         }
         if (!why && slot === "Off Hand" && other?.slot === "Two-Hand") why = "a two-handed weapon is equipped";
-        return { i, why };
+        return { i, why, ep: ep ? itemEp(i, slot, ep, ranged, dualWield) : 0 };
       })
       .filter((x) => showAll || !x.why)
-      .sort((a, b) => b.i.item_level - a.i.item_level || b.i.quality - a.i.quality || a.i.name.localeCompare(b.i.name));
-  }, [db, slot, query, showAll, c, cls, other]);
+      // Highest EP first once the simulation has measured it, else highest item level.
+      .sort((a, b) => b.ep - a.ep || b.i.item_level - a.i.item_level || b.i.quality - a.i.quality || a.i.name.localeCompare(b.i.name));
+  }, [db, slot, query, showAll, c, cls, other, ep, ranged, dualWield]);
 
   const equip = (i: Item) => update((n) => {
     n.gear = { ...(n.gear ?? {}), [slot]: i.id };
@@ -140,14 +145,16 @@ function Picker({ slot, c, cls, db, byId, update, close }: {
         <input type="search" placeholder="Search items" value={query} onChange={(e) => setQuery(e.target.value)} autoFocus />
         <label className="small"><input type="checkbox" checked={showAll} onChange={(e) => setShowAll(e.target.checked)} /> Show items I cannot use</label>
       </div>
-      <p className="muted small">{list.length} items{list.length > 200 ? ", the first 200 shown: search to narrow" : ""}.</p>
+      <p className="muted small">{list.length} items{list.length > 200 ? ", the first 200 shown: search to narrow" : ""}. {ep
+        ? "Sorted by EP from your last simulation: stats in attack power points, weapon damage as 14 attack power per DPS (half in the off hand). Use and proc effects and set bonuses are not counted."
+        : "Sorted by item level. Run a simulation to sort by EP (effective points)."}</p>
       <ul className="picklist">
-        {list.slice(0, 200).map(({ i, why }) => (
+        {list.slice(0, 200).map(({ i, why, ep: points }) => (
           <li key={i.id}>
             <button type="button" disabled={!!why} className={i.id === current?.id ? "chosen" : ""} onClick={() => { equip(i); close(); }}>
               {i.icon ? <GameIcon icon={i.icon} name={i.name} size={32} /> : <span className="slotbox" aria-hidden />}
               <span>
-                <b className={`q${i.quality}`}>{i.name}</b>
+                <b className={`q${i.quality}`}>{i.name}</b>{ep && <span className="ep">{points.toFixed(0)} EP</span>}
                 <small>Item level {i.item_level}{i.required_level ? ` · level ${i.required_level}` : ""}{i.type ? ` · ${i.type}` : ""}{i.unique ? " · unique" : ""}</small>
                 {(i.weapon || Object.keys(i.stats).length > 0 || i.ammo_dps) && <small>{[itemWeaponText(i), i.ammo_dps ? `+${i.ammo_dps} damage per second` : "", statText(i.stats)].filter(Boolean).join(" · ")}</small>}
                 {i.effects?.map((e) => <small key={e} className="effect">{e} <em>(not simulated)</em></small>)}

@@ -1,6 +1,6 @@
 // Damage by ability, the opening sequence and the mana warning.
 import { AlertTriangle, ChevronRight } from "lucide-react";
-import type { BuffValues, ClassData, SimResult } from "../engine";
+import { isBuff, type BuffValues, type ClassData, type SimResult } from "../engine";
 import { clock, GameIcon, iconOf, label, Meter } from "../ui";
 
 /** The first `n` ability uses of the first fight: cast starts, and instant uses that are not ticks. */
@@ -31,7 +31,7 @@ export function Overview({ data, sim, buffs, manaOut, openRotation }: { data: Cl
         <span>Ability</span><span className="meterslot" /><span>DPS</span><span>Share</span><span>Casts</span>
       </div>
       {sim.sources.map((s, i) => {
-        const buff = s.damage === 0 && s.casts > 0;
+        const buff = isBuff(sim, s.name) && s.damage === 0 && s.casts > 0;
         const value = buffs?.[s.name];
         const share = value === undefined ? 0 : (100 * value) / sim.total_dps_mean;
         return buff ? (
@@ -53,13 +53,13 @@ export function Overview({ data, sim, buffs, manaOut, openRotation }: { data: Cl
           </div>
         );
       })}
-      {sim.sources.some((s) => s.damage === 0 && s.casts > 0) && (
-        <p className="muted small buffnote">Buffs show the DPS lost without them (same fights, ability taken out of the rotation). Their share is not part of the 100%: that damage is already in the other rows.</p>
+      {sim.sources.some((s) => isBuff(sim, s.name) && s.damage === 0 && s.casts > 0) && (
+        <p className="muted small buffnote">Buffs show the DPS lost without them (same fights, ability taken out of the rotation). Their share is not part of the 100%: that damage is already in the other rows. A negative value means the fights went better without it: its energy, mana or combo points did more on other abilities.</p>
       )}
 
       {sim.buffs?.length > 0 && (
         <div className="uptimes">
-          <div className="sectionhead spread"><h3>Buff uptime</h3><small>Share of the fight each buff is up, average of all fights</small></div>
+          <div className="sectionhead spread"><h3>Buff uptime</h3><small>Share of the time the boss can be hit that each buff is up, average of all fights</small></div>
           {sim.buffs.map((b, i) => (
             <div className="uptime" key={b.name}>
               <span className="row"><GameIcon icon={iconOf(data, b.name)} name={label(b.name)} size={26} /><b>{label(b.name)}</b></span>

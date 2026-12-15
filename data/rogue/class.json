@@ -906,6 +906,173 @@
    "status": "placeholder",
    "source": "fc-site spellbook: foreverchanges.pro/spellbook/rogue, build 1.60.1.71427 (Death Mark, spell ids 1316709, 1325756 to 1325758, rank 4 at level 60)",
    "note": "Numbers are from the tooltip: 25 Energy, 10 s cooldown, 12% of the damage dealt per combo point stored for 6 s (Garrote and Rupture damage at twice the rate), then dealt up to a cap of 601.5 + 367.5 per extra point, plus 6% attack power per point. The rules are guesses: all damage to the target in the window counts (auto attacks, abilities, poisons, bleeds); it cannot miss; the payout ignores armor and crit; the cap grows with the crit chance (the talent page shows the cap 3% higher than the spellbook, read as a crit factor); Coup de Grace raises both the storage rate and the payout."
+  },
+  "sinister_strike": {
+   "value": {
+    "icon": "spell_shadow_ritualofsacrifice",
+    "energy_cost": 45.0,
+    "combo_points": 1,
+    "weapon_damage": true,
+    "normalized_speed": true,
+    "weapon_percent": 100.0,
+    "flat_damage": 68.0,
+    "armor_applies": true,
+    "can_crit": true,
+    "procs_weapon_proc": true,
+    "ranks": [
+     {
+      "level": 1,
+      "flat_damage": 3.0
+     },
+     {
+      "level": 6,
+      "flat_damage": 6.0
+     },
+     {
+      "level": 14,
+      "flat_damage": 10.0
+     },
+     {
+      "level": 22,
+      "flat_damage": 15.0
+     },
+     {
+      "level": 30,
+      "flat_damage": 22.0
+     },
+     {
+      "level": 38,
+      "flat_damage": 33.0
+     },
+     {
+      "level": 46,
+      "flat_damage": 52.0
+     },
+     {
+      "level": 54,
+      "flat_damage": 68.0
+     }
+    ]
+   },
+   "status": "sourced",
+   "source": "fc-site spellbook: foreverchanges.pro/spellbook/rogue, build 1.60.1.71427 (Sinister Strike, spell ids 1752, 1757 to 1760, 8621, 11293, 11294, rank 8: 68 damage in addition to weapon damage, 45 Energy; same as Classic)",
+   "note": "100% weapon damage plus 68 at rank 8 (level 54), 1 combo point. Normalized weapon speed, hitting from behind and poison procs on the main hand are Classic assumptions (as for Hemorrhage)."
+  },
+  "backstab": {
+   "value": {
+    "icon": "ability_backstab",
+    "energy_cost": 60.0,
+    "combo_points": 1,
+    "weapon_damage": true,
+    "normalized_speed": true,
+    "weapon_percent": 150.0,
+    "flat_damage": 225.0,
+    "armor_applies": true,
+    "can_crit": true,
+    "procs_weapon_proc": true,
+    "requires_dagger": true,
+    "ranks": [
+     {
+      "level": 4,
+      "flat_damage": 15.0
+     },
+     {
+      "level": 12,
+      "flat_damage": 30.0
+     },
+     {
+      "level": 20,
+      "flat_damage": 48.0
+     },
+     {
+      "level": 28,
+      "flat_damage": 69.0
+     },
+     {
+      "level": 36,
+      "flat_damage": 90.0
+     },
+     {
+      "level": 44,
+      "flat_damage": 135.0
+     },
+     {
+      "level": 52,
+      "flat_damage": 165.0
+     },
+     {
+      "level": 60,
+      "flat_damage": 210.0
+     },
+     {
+      "level": 60,
+      "flat_damage": 225.0
+     }
+    ]
+   },
+   "status": "sourced",
+   "source": "fc-site spellbook: foreverchanges.pro/spellbook/rogue, build 1.60.1.71427 (Backstab, spell ids 53, 2589 to 2591, 8721, 11279 to 11281, 25300, rank 9: 150% weapon damage plus 150 before the 150%; Classic tooltip 225)",
+   "note": "150% weapon damage plus 225 (Forever's tooltip shows 150 before the 150%, Classic's 225 after it, the same damage; every rank's bonus is the Forever number times 1.5). Needs a dagger in the main hand; the rogue is assumed to be behind the boss. Normalized weapon speed and poison procs are Classic assumptions. Ranks 8 and 9 both train at level 60 here."
+  },
+  "cold_blood": {
+   "value": {
+    "icon": "spell_ice_lament",
+    "cooldown": 180.0,
+    "on_gcd": false,
+    "needs_combo_points": true,
+    "talent": "cold_blood",
+    "next_crit_abilities": [
+     "sinister_strike",
+     "backstab",
+     "ambush",
+     "eviscerate"
+    ]
+   },
+   "status": "sourced",
+   "source": "fc-site: foreverchanges.pro/talents/rogue (Cold Blood: next Sinister Strike, Backstab, Ambush, Eviscerate or Mutilate +100% crit chance, 3 min cooldown), build 1.60.1.71427",
+   "note": "Used at the combo points set for it in the rotation (5 by default), so it lands on the finisher. Assumed: it is off the global cooldown, and it waits without expiring until a listed ability is used. Mutilate is not simulated."
+  },
+  "blade_flurry": {
+   "value": {
+    "icon": "ability_warrior_punishingblow",
+    "energy_cost": 25.0,
+    "cooldown": 120.0,
+    "on_gcd": false,
+    "talent": "blade_flurry",
+    "buff": {
+     "duration": 15.0,
+     "haste_percent": 20.0
+    }
+   },
+   "status": "sourced",
+   "source": "fc-site: foreverchanges.pro/talents/rogue (Blade Flurry: 25 Energy, 2 min cooldown, +20% melee attack speed for 15 s, strikes one more nearby opponent), build 1.60.1.71427",
+   "note": "Single-target haste only: the extra target is not simulated. Assumed: it is off the global cooldown."
+  },
+  "adrenaline_rush": {
+   "value": {
+    "icon": "spell_shadow_shadowworddominate",
+    "cooldown": 300.0,
+    "on_gcd": false,
+    "talent": "adrenaline_rush",
+    "buff": {
+     "duration": 15.0,
+     "energy_regen_percent": 100.0
+    }
+   },
+   "status": "sourced",
+   "source": "fc-site: foreverchanges.pro/talents/rogue (Adrenaline Rush: +100% Energy regeneration for 15 s, 5 min cooldown, requires Blade Flurry), build 1.60.1.71427",
+   "note": "Doubles the 20 Energy gained per tick. Assumed: it is off the global cooldown. Put it in the rotation with a maximum energy (rotation_conditions) so it is not wasted at full Energy."
+  },
+  "premeditation": {
+   "value": {
+    "icon": "spell_shadow_possession",
+    "cooldown": 120.0,
+    "combo_points": 2,
+    "talent": "premeditation"
+   },
+   "status": "sourced",
+   "source": "fc-site: foreverchanges.pro/talents/rogue (Premeditation: adds 2 combo points, 2 min cooldown, no longer needs stealth, 20 s to use them), build 1.60.1.71427",
+   "note": "Assumed: it uses the global cooldown, costs no Energy, and the 20 s limit on the points is not simulated (the rotation spends them soon after)."
   }
  },
  "races": {

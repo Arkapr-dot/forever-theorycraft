@@ -2,7 +2,7 @@
 // used to offer only legal clicks. The engine checks the build again.
 import type { ClassData, Tagged } from "./engine";
 
-export interface Effect { kind: string; per_rank?: number; by_rank?: number[]; abilities?: string[] }
+export interface Effect { kind: string; per_rank?: number; by_rank?: number[]; abilities?: string[]; main_hand?: string[]; magnitude?: number }
 export interface Talent {
   id: string; name: string; tree: string; tier: number; col: number; requires?: string | null; max_rank: number;
   /** Game icon file name, e.g. ability_mount_whitedirewolf. */

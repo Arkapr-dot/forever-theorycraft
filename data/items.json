@@ -8977,29 +8977,6 @@
    "sources": []
   },
   {
-   "id": 13262,
-   "name": "Ashbringer",
-   "quality": 5,
-   "item_level": 76,
-   "required_level": 60,
-   "slot": "Two-Hand",
-   "type": "Sword",
-   "icon": "inv_sword_48",
-   "forever": "changed",
-   "status": "sourced",
-   "stats": {},
-   "weapon": {
-    "min_damage": 179,
-    "max_damage": 269,
-    "speed": 3.0
-   },
-   "effects": [
-    "Chance on hit: Blasts a target for 700 Fire damage."
-   ],
-   "unique": true,
-   "sources": []
-  },
-  {
    "id": 13282,
    "name": "Ogreseer Tower Boots",
    "quality": 3,
@@ -19962,31 +19939,6 @@
    ]
   },
   {
-   "id": 17142,
-   "name": "Shard of the Defiler",
-   "quality": 5,
-   "item_level": 70,
-   "required_level": 60,
-   "slot": "One-Hand",
-   "type": "Dagger",
-   "icon": "inv_sword_01",
-   "forever": "changed",
-   "status": "sourced",
-   "stats": {
-    "crit_percent": 15
-   },
-   "weapon": {
-    "min_damage": 52,
-    "max_damage": 61,
-    "speed": 1.1
-   },
-   "effects": [
-    "Equip: Increases your attack speed and casting speed by 15.0%."
-   ],
-   "unique": true,
-   "sources": []
-  },
-  {
    "id": 17182,
    "name": "Sulfuras, Hand of Ragnaros",
    "quality": 5,
@@ -25118,37 +25070,6 @@
     "spirit": 8,
     "stamina": 11
    },
-   "sources": []
-  },
-  {
-   "id": 18582,
-   "name": "The Twin Blades of Azzinoth",
-   "quality": 6,
-   "item_level": 100,
-   "required_level": 70,
-   "slot": "One-Hand",
-   "type": "Sword",
-   "icon": "spell_arcane_portalstormwind",
-   "forever": "changed",
-   "status": "sourced",
-   "stats": {
-    "agility": 75,
-    "arcane_resistance": 100,
-    "hit_percent": 20,
-    "intellect": 150,
-    "shadow_resistance": 100,
-    "stamina": 100
-   },
-   "weapon": {
-    "min_damage": 162,
-    "max_damage": 169,
-    "speed": 1.5
-   },
-   "effects": [
-    "Equip: Increases your attack speed and casting speed by 30.0%.",
-    "Use: Detaches the twin blades, forming two separate warglaives."
-   ],
-   "unique": true,
    "sources": []
   },
   {

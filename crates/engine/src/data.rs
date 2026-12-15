@@ -131,6 +131,13 @@ pub struct Ability {
     /// Needs a dagger in the main hand.
     #[serde(default)]
     pub requires_dagger: bool,
+    /// Using it makes the next use of one of these abilities a sure crit
+    /// (Cold Blood); it spends nothing but is held back until a finisher is ready.
+    #[serde(default)]
+    pub next_crit_abilities: Vec<String>,
+    /// Usable only with `min_combo_points` on the target, like a finisher, but spends none.
+    #[serde(default)]
+    pub needs_combo_points: bool,
     /// Its damage over time is a bleed: it ignores armor and a `target_debuff` raises it.
     #[serde(default)]
     pub bleed: bool,
@@ -386,6 +393,9 @@ pub struct Buff {
     /// Seconds added per combo point spent (finishers).
     #[serde(default)]
     pub duration_per_combo_point: f64,
+    /// Energy regeneration rate while it lasts, in percent (Adrenaline Rush: 100).
+    #[serde(default)]
+    pub energy_regen_percent: f64,
 }
 
 impl Ability {
