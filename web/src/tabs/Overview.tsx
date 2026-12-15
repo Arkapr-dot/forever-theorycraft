@@ -34,6 +34,10 @@ export function Overview({ data, sim, buffs, manaOut, openRotation }: { data: Cl
   const top = Math.max(...sim.sources.map((s) => s.share_percent), 1);
   const open = opening(data, sim);
   const uses = spends(data);
+  // Most damage first; a buff ranks by the DPS lost without it, and waits at the end until that is known.
+  const isBuffRow = (s: SimResult["sources"][number]) => isBuff(sim, s.name) && s.damage === 0 && s.casts > 0;
+  const rank = (s: SimResult["sources"][number]) => isBuffRow(s) ? buffs?.[s.name] ?? -Infinity : (s.damage + s.add_damage) / sim.duration_seconds;
+  const rows = [...sim.sources].sort((a, b) => rank(b) - rank(a));
   const worse = sim.sources.filter((s) => isBuff(sim, s.name) && s.damage === 0 && s.casts > 0 && (buffs?.[s.name] ?? 0) < -0.05);
   return (
     <div className="overview">
@@ -44,8 +48,8 @@ export function Overview({ data, sim, buffs, manaOut, openRotation }: { data: Cl
       <div className="damage abil legend" aria-hidden>
         <span>Ability</span><span className="meterslot" /><span>DPS</span><span>Share</span><span>Casts</span>
       </div>
-      {sim.sources.map((s, i) => {
-        const buff = isBuff(sim, s.name) && s.damage === 0 && s.casts > 0;
+      {rows.map((s, i) => {
+        const buff = isBuffRow(s);
         const value = buffs?.[s.name];
         const share = value === undefined ? 0 : (100 * value) / sim.total_dps_mean;
         return buff ? (
