@@ -72,6 +72,8 @@ impl ClassRules for Warrior {
             hit_cap_percent,
             attack_interval,
             gaps: Vec::new(),
+            melee: None,
+            energy: None,
         })
     }
 

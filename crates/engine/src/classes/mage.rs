@@ -63,6 +63,8 @@ impl ClassRules for Mage {
             hit_cap_percent: base_miss,
             attack_interval,
             gaps: Vec::new(),
+            melee: None,
+            energy: None,
         })
     }
 

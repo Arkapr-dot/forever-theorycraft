@@ -74,6 +74,8 @@ impl ClassRules for Paladin {
             hit_cap_percent,
             attack_interval,
             gaps: Vec::new(),
+            melee: None,
+            energy: None,
         })
     }
 

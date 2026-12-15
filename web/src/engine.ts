@@ -9,7 +9,7 @@ export interface Gap { name: string; status: Status; source: string }
 export interface ClassData {
   class: string;
   game_build: string;
-  auto_attack: { name: string; ranged: boolean; uses_ammo: boolean; icon?: string };
+  auto_attack: { name: string; ranged: boolean; uses_ammo?: boolean; dual_wield?: boolean; icon?: string };
   values: Record<string, Tagged<unknown>>;
   abilities: Record<string, Tagged<Record<string, unknown>>>;
   races?: Record<string, { status: Status; source?: string; note?: string; racials: Record<string, number>; levels: number[][] }>;
@@ -20,6 +20,9 @@ export interface Character {
   class: string; name: string; race?: string; level: number; agility: number; strength?: number; intellect?: number; spirit?: number;
   gear_attack_power: number; gear_crit_percent: number; gear_hit_percent: number;
   weapon?: Weapon;
+  off_hand?: Weapon;
+  /** Combo points a finisher waits for (5 when not listed). */
+  min_combo_points?: Record<string, number>;
   weapon_skill: number; ammo_dps: number; quiver_haste_percent: number; target_level_diff: number;
   mana: number; mp5: number; rotation: string[];
   /** Talent id to rank. */
@@ -29,15 +32,22 @@ export interface Character {
   fight: { duration_seconds: number; target_armor: number; iterations: number; seed: number; uptime?: UptimeWindow[] };
 }
 export interface UptimeWindow { until_seconds: number; damage_factor: number }
-export interface Weapon { min_damage: number; max_damage: number; speed: number }
+export interface Weapon { min_damage: number; max_damage: number; speed: number; dagger?: boolean }
+/** Melee attack table and off hand (melee classes); percentages 0 to 100, glance shares 0 to 1. */
+export interface MeleeStats {
+  off_hand: Weapon | null; off_hand_interval: number; off_hand_damage_multiplier: number;
+  dodge_percent: number; glance_percent: number; glance_low: number; glance_high: number; auto_miss_percent: number;
+}
+export interface EnergyStats { max: number; per_tick: number; tick_seconds: number }
 export interface Stats {
   strength: number; agility: number; stamina: number; intellect: number; spirit: number; health: number; mana: number;
   weapon: Weapon; ammo_dps: number;
   attack_power: number; crit_percent: number; miss_percent: number; hit_cap_percent: number; attack_interval: number;
+  melee: MeleeStats | null; energy: EnergyStats | null;
 }
 export interface SourceResult {
   name: string; damage: number; dps: number; share_percent: number;
-  casts: number; hits: number; crits: number; misses: number; ticks: number;
+  casts: number; hits: number; crits: number; misses: number; ticks: number; dodges: number; glances: number;
 }
 export interface SimResult {
   iterations: number; duration_seconds: number; dps_mean: number; dps_std_dev: number; uptime_percent: number; apm: number;

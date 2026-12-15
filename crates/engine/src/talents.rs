@@ -112,6 +112,16 @@ pub enum EffectKind {
     /// Share of spirit mana regeneration that continues within five
     /// seconds of spending mana, in percent; shares add up to a cap.
     RegenWhileCastingPercent,
+    /// Damage of the off-hand weapon, in percent of its (halved) damage.
+    OffHandDamagePercent,
+    /// Energy cost, in points (negative is cheaper).
+    EnergyCost,
+    /// Maximum energy, in points.
+    MaxEnergy,
+    /// Duration of an ability's buff or damage over time, in percent.
+    DurationPercent,
+    /// Share of the target's armor attacks ignore, in percent.
+    ArmorIgnorePercent,
 }
 
 impl Effect {
@@ -143,6 +153,9 @@ pub struct TalentBonuses {
     pub attack_power_per_intellect: f64,
     /// Regeneration while casting that is always on, in percent.
     pub regen_while_casting_percent: f64,
+    pub off_hand_damage_percent: f64,
+    pub max_energy: f64,
+    pub armor_ignore_percent: f64,
     /// Temporary effects: the trigger, the amount and the chance (0 to 1).
     pub triggered: Vec<TriggeredEffect>,
     scoped: Vec<(Effect, f64)>,
@@ -184,6 +197,16 @@ impl TalentBonuses {
 
     pub fn cooldown_seconds(&self, source: &str) -> f64 {
         self.sum(EffectKind::CooldownSeconds, source)
+    }
+
+    /// Energy cost change of `source`, in points.
+    pub fn energy_cost(&self, source: &str) -> f64 {
+        self.sum(EffectKind::EnergyCost, source)
+    }
+
+    /// Duration change of `source`, in percent.
+    pub fn duration_percent(&self, source: &str) -> f64 {
+        self.sum(EffectKind::DurationPercent, source)
     }
 }
 
@@ -284,6 +307,9 @@ pub fn talent_bonuses(
                 EffectKind::AgilityPercent => out.agility_percent += v,
                 EffectKind::AttackPower => out.attack_power += v,
                 EffectKind::AttackPowerPerIntellect => out.attack_power_per_intellect += v,
+                EffectKind::OffHandDamagePercent => out.off_hand_damage_percent += v,
+                EffectKind::MaxEnergy => out.max_energy += v,
+                EffectKind::ArmorIgnorePercent => out.armor_ignore_percent += v,
                 _ => out.scoped.push((e.clone(), v)),
             }
         }

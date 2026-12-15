@@ -8,6 +8,7 @@ mod hunter;
 mod mage;
 mod paladin;
 mod priest;
+mod rogue;
 mod shaman;
 mod warlock;
 mod warrior;
@@ -40,11 +41,12 @@ pub fn rules_for(class: &str) -> Result<&'static dyn ClassRules, String> {
         "mage" => Ok(&mage::Mage),
         "paladin" => Ok(&paladin::Paladin),
         "priest" => Ok(&priest::Priest),
+        "rogue" => Ok(&rogue::Rogue),
         "shaman" => Ok(&shaman::Shaman),
         "warlock" => Ok(&warlock::Warlock),
         "warrior" => Ok(&warrior::Warrior),
         other => Err(format!(
-            "no simulation rules for class `{other}` yet; available: druid, hunter, mage, paladin, priest, shaman, warlock, warrior"
+            "no simulation rules for class `{other}` yet; available: druid, hunter, mage, paladin, priest, rogue, shaman, warlock, warrior"
         )),
     }
 }

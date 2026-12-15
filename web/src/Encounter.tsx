@@ -50,10 +50,10 @@ export function Encounter({ c, cls, sim, stale, status, progress, setC, rerun, o
           {sim && <small className="spread-note">± {sim.dps_std_dev.toFixed(1)} · <span title="Actions per minute: rotation abilities used, not the automatic attack">{sim.apm.toFixed(1)} APM</span></small>}
           <div className="seg" role="group" aria-label="Chart">
             <button type="button" className={metric === "dps" ? "chosen" : ""} aria-pressed={metric === "dps"} onClick={() => setMetric("dps")}>DPS</button>
-            <button type="button" className={metric === "mana" ? "chosen" : ""} aria-pressed={metric === "mana"} onClick={() => setMetric("mana")}>Mana</button>
+            {(!sim || sim.stats.mana > 0) && <button type="button" className={metric === "mana" ? "chosen" : ""} aria-pressed={metric === "mana"} onClick={() => setMetric("mana")}>Mana</button>}
           </div>
         </div>
-        {sim ? <Timeline sim={sim} c={c} metric={metric} /> : <div className="chart empty">{status.running ? "Simulating…" : "Press Simulate to run the fights."}</div>}
+        {sim ? <Timeline sim={sim} c={c} metric={sim.stats.mana > 0 ? metric : "dps"} /> : <div className="chart empty">{status.running ? "Simulating…" : "Press Simulate to run the fights."}</div>}
       </div>
     </section>
   );

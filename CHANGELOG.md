@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Warrior, Paladin, Priest, Shaman, Mage, Warlock and Druid load in the engine (`forever-sim stats`) with their ForeverChanges spellbooks and talent trees; they are not simulated or selectable in the web app yet. Their class formulas are Classic stand-ins, marked as placeholders.
+- Rogue: a level 60 Hemorrhage Subtlety rogue (Human, 51 talent points, `examples/human-rogue-60.json`) can be simulated in the CLI and web app: about 141 DPS on a 180 s custom target and 73 against Onyxia. The engine gained a melee attack table (miss, dodge, glancing blows, crit), an off-hand weapon, energy, combo points and weapon poison procs, and Hunter results are unchanged. Many rogue values (energy regeneration, Eviscerate attack power, poison resist) come from Classic server code and are unverified, and talents not simulated are listed with reasons in `data/rogue/talents.json`.
 - All Hyjal Summit bosses and five Barrow Deeps bosses can now be simulated. Each boss uses its typical kill time and the research package's mechanics model: moving, adds, target swaps and a double-damage window lower or raise damage for a few seconds, shown as bands on the chart and listed on the Fight tab. Level (+3) and armor (3731) are Classic stand-ins, and the mechanics are assumed, so all are marked as unverified; the engine now accepts damage factors above 1.
 - The boss picker is a menu of raids that fold open to their bosses (all folded at first), with each boss's kill time.
 - Fixed: learning a talent that grants an ability (Sniper Shot) adds it to the end of the rotation, and saves from before Sniper Shot get it on load.

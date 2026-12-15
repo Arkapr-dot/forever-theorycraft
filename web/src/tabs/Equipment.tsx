@@ -1,14 +1,22 @@
 // Equipment slots. Items arrive with the item database (M8); only the stand-in weapon and ammo exist.
-import type { Stats } from "../engine";
+import type { Stats, Weapon } from "../engine";
 
-const left = ["Head", "Neck", "Shoulders", "Back", "Chest", "Wrists", "Main hand", "Off hand", "Ranged"];
-const right = ["Hands", "Waist", "Legs", "Feet", "Ring I", "Ring II", "Trinket I", "Trinket II", "Ammo"];
+const leftSlots = ["Head", "Neck", "Shoulders", "Back", "Chest", "Wrists", "Main hand", "Off hand", "Ranged"];
+const rightSlots = ["Hands", "Waist", "Legs", "Feet", "Ring I", "Ring II", "Trinket I", "Trinket II", "Ammo"];
 
-export function Equipment({ stats: s }: { stats?: Stats }) {
-  const filled: Record<string, [string, string]> = s ? {
-    Ranged: ["Stand-in weapon", `${s.weapon.min_damage.toFixed(0)}–${s.weapon.max_damage.toFixed(0)} damage · speed ${s.weapon.speed.toFixed(2)}`],
+const weaponText = (w: Weapon) => `${w.min_damage.toFixed(0)}–${w.max_damage.toFixed(0)} damage · speed ${w.speed.toFixed(2)}${w.dagger ? " · dagger" : ""}`;
+
+export function Equipment({ stats: s, ranged }: { stats?: Stats; ranged: boolean }) {
+  // A ranged class wields its stand-in weapon and ammo in the ranged slots; a melee class in the hands.
+  const filled: Record<string, [string, string]> = s ? (ranged ? {
+    Ranged: ["Stand-in weapon", weaponText(s.weapon)],
     ...(s.ammo_dps > 0 ? { Ammo: ["Stand-in ammo", `+${s.ammo_dps.toFixed(1)} damage per second`] } : {}),
-  } : {};
+  } : {
+    "Main hand": ["Stand-in weapon", weaponText(s.weapon)],
+    ...(s.melee?.off_hand ? { "Off hand": ["Stand-in weapon", `${weaponText(s.melee.off_hand)} · ${(s.melee.off_hand_damage_multiplier * 100).toFixed(0)}% damage`] } : {}),
+  }) : {};
+  const left = ranged ? leftSlots : leftSlots.filter((n) => n !== "Ranged");
+  const right = ranged ? rightSlots : rightSlots.filter((n) => n !== "Ammo");
   const slot = (name: string) => {
     const item = filled[name];
     return (

@@ -5,6 +5,7 @@
 
 pub mod classes;
 pub mod data;
+pub mod melee;
 pub mod sim;
 pub mod stats;
 pub mod talents;

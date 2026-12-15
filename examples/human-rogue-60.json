@@ -1,0 +1,25 @@
+{
+  "class": "rogue",
+  "name": "Human Hemorrhage Subtlety rogue",
+  "race": "human",
+  "level": 60,
+  "target_level_diff": 3,
+  "talents": {
+    "setup": 3, "master_of_deception": 3, "opportunity": 1,
+    "dirty_deeds": 2, "camouflage": 3,
+    "serrated_blades": 3, "premeditation": 1, "initiative": 1,
+    "elusiveness": 2, "ghostly_strike": 1, "hemorrhage": 1,
+    "coup_de_grace": 3, "efficient_strikes": 2, "lightning_reflexes": 5,
+    "precision": 3, "improved_sprint": 2,
+    "flawless_execution": 1, "aggression": 3, "weapon_expertise": 2,
+    "dual_wield_specialization": 2,
+    "malice": 5, "improved_slice_and_dice": 2
+  },
+  "rotation": ["slice_and_dice", "eviscerate", "hemorrhage", "instant_poison"],
+  "fight": {
+    "duration_seconds": 180,
+    "target_armor": 3731,
+    "iterations": 1000,
+    "seed": 1
+  }
+}

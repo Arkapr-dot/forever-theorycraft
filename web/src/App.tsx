@@ -101,7 +101,7 @@ export function App() {
   const stale = sim !== undefined && simulated !== JSON.stringify(c);
 
   /** Time the first fight first runs dry: mana below the cheapest shot. */
-  const manaOut = useMemo(() => sim?.mana.find((p) => p.mana < 250)?.time, [sim]);
+  const manaOut = useMemo(() => (sim && sim.stats.mana > 0 ? sim.mana.find((p) => p.mana < 250)?.time : undefined), [sim]);
 
   return (
     <>
@@ -121,7 +121,7 @@ export function App() {
             </div>
             <div className="tabpage" role="tabpanel">
               {tab === "overview" && <Overview data={data} sim={sim} buffs={buffs} manaOut={manaOut} openRotation={() => setTab("rotation")} />}
-              {tab === "equipment" && <Equipment stats={stats} />}
+              {tab === "equipment" && <Equipment stats={stats} ranged={data.auto_attack.ranged} />}
               {tab === "talents" && data.talents && <TalentPanel tree={data.talents} data={data} level={c.level} build={c.talents ?? {}} defaultBuild={cls.talents}
                 onChange={(b) => setC((old) => addTalentAbilities({ ...old, talents: b }, data, old.talents))} />}
               {tab === "fight" && <Fight c={c} cls={cls} sim={sim} update={update} />}

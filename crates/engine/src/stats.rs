@@ -48,6 +48,9 @@ pub struct Character {
     /// The equipped weapon; without one the class's default weapon is used.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub weapon: Option<Weapon>,
+    /// The off-hand weapon of a dual-wielding class; without one the class's default is used.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub off_hand: Option<Weapon>,
     #[serde(default)]
     pub ammo_dps: f64,
     #[serde(default)]
@@ -64,6 +67,9 @@ pub struct Character {
     /// Ability names in priority order.
     #[serde(default)]
     pub rotation: Vec<String>,
+    /// Combo points a finisher waits for before it is used (5 when not listed).
+    #[serde(default, skip_serializing_if = "std::collections::BTreeMap::is_empty")]
+    pub min_combo_points: std::collections::BTreeMap<String, u32>,
     #[serde(default)]
     pub fight: Fight,
 }
@@ -83,6 +89,13 @@ pub struct Weapon {
     pub max_damage: f64,
     /// Seconds between attacks before haste.
     pub speed: f64,
+    /// A dagger: some abilities hit harder and scale attack power with a shorter normalized speed.
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub dagger: bool,
+}
+
+fn is_false(b: &bool) -> bool {
+    !*b
 }
 
 impl Character {
@@ -114,8 +127,20 @@ pub struct Stats {
     pub hit_cap_percent: f64,
     /// Seconds between auto attacks after haste from gear.
     pub attack_interval: f64,
+    /// Melee attack table and off hand, for melee classes.
+    pub melee: Option<crate::melee::MeleeStats>,
+    /// Energy pool and regeneration, for energy classes.
+    pub energy: Option<EnergyStats>,
     /// Non-verified values this result used.
     pub gaps: Vec<Gap>,
+}
+
+/// Energy: a full pool that refills in fixed ticks (no five-second rule).
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct EnergyStats {
+    pub max: f64,
+    pub per_tick: f64,
+    pub tick_seconds: f64,
 }
 
 /// Attributes after race, level, gear and racials.
@@ -175,30 +200,55 @@ pub fn attributes(data: &ClassData, c: &Character, used: &mut Usage) -> Result<A
     })
 }
 
+/// A class's stand-in weapon for the level, from the data values `<prefix>_speed`,
+/// `_dps_base`, `_dps_per_level` and `_spread`. `dagger` follows `<prefix>_dagger` (1 = dagger).
+fn default_weapon(
+    data: &ClassData,
+    level: u32,
+    prefix: &str,
+    used: &mut Usage,
+) -> Result<Weapon, String> {
+    let level = level as f64;
+    let speed = data.value(used, &format!("{prefix}_speed"))?;
+    let average = (data.value(used, &format!("{prefix}_dps_base"))?
+        + data.value(used, &format!("{prefix}_dps_per_level"))? * level)
+        * speed;
+    let spread = data.value(used, &format!("{prefix}_spread"))?;
+    let dagger = data.values.contains_key(&format!("{prefix}_dagger"))
+        && data.value(used, &format!("{prefix}_dagger"))? >= 0.5;
+    Ok(Weapon {
+        min_damage: average * (1.0 - spread),
+        max_damage: average * (1.0 + spread),
+        speed,
+        dagger,
+    })
+}
+
+/// The off-hand weapon: equipped, or the class's stand-in (`default_offhand_*`).
+pub fn off_hand_weapon(
+    data: &ClassData,
+    c: &Character,
+    used: &mut Usage,
+) -> Result<Weapon, String> {
+    match &c.off_hand {
+        Some(w) => Ok(w.clone()),
+        None => default_weapon(data, c.level, "default_offhand", used),
+    }
+}
+
 /// The equipped weapon and ammo, or the class's default ones for the level.
 pub fn weapon(data: &ClassData, c: &Character, used: &mut Usage) -> Result<(Weapon, f64), String> {
     if let Some(w) = &c.weapon {
         return Ok((w.clone(), c.ammo_dps));
     }
     let level = c.level as f64;
-    let speed = data.value(used, "default_weapon_speed")?;
-    let average = (data.value(used, "default_weapon_dps_base")?
-        + data.value(used, "default_weapon_dps_per_level")? * level)
-        * speed;
-    let spread = data.value(used, "default_weapon_spread")?;
+    let w = default_weapon(data, c.level, "default_weapon", used)?;
     let ammo = if data.auto_attack.uses_ammo {
         data.value(used, "default_ammo_dps_per_level")? * level
     } else {
         0.0
     };
-    Ok((
-        Weapon {
-            min_damage: average * (1.0 - spread),
-            max_damage: average * (1.0 + spread),
-            speed,
-        },
-        ammo,
-    ))
+    Ok((w, ammo))
 }
 
 /// Derives stats with the rules of the character's class.
@@ -212,7 +262,7 @@ pub fn derive_stats(data: &ClassData, c: &Character) -> Result<Stats, String> {
     if c.level == 0 {
         return Err("level must be at least 1".into());
     }
-    if let Some(w) = &c.weapon {
+    for w in c.weapon.iter().chain(&c.off_hand) {
         if w.speed <= 0.0 {
             return Err("weapon speed must be above 0".into());
         }

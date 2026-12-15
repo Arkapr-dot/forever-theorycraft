@@ -14,7 +14,7 @@ flowchart LR
 | `forever-sim` | Command line over the engine, for quick runs and tests. |
 | `web/` | React app running the engine as WebAssembly, published on GitHub Pages; the engine runs in a Web Worker. `App.tsx` holds the state, the character card, encounter header and tabs are separate components, and `style.css` defines both themes as CSS variables. `classes.ts` holds each class's input fields; the class picker offers a class once it has data, rules and UI parts. |
 
-**Adding a class:** add `data/<class>/class.json`, a rules module in `crates/engine/src/classes/`, its entry in `rules_for`, UI parts in `web/src/classes.ts`, then set `ready` in `data/classes.json`.
+**Adding a class:** add `data/<class>/class.json`, a rules module in `crates/engine/src/classes/`, its entry in `rules_for`, UI parts in `web/src/classes.ts`, then set `ready` in `data/classes.json`. The lead hands this to the class's agent (`.claude/agents/<class>-builder.md`) and reviews it. Melee classes share `melee.rs` (attack table) and the energy and combo-point options in `sim.rs`; `data/<class>/spellbook.json` holds every ability rank but is not read by the engine yet.
 
 **Results** carry DPS, a per-ability breakdown and the list of placeholders used.
 

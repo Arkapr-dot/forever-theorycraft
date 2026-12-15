@@ -18,7 +18,7 @@
   {
    "id": "rogue",
    "name": "Rogue",
-   "ready": false
+   "ready": true
   },
   {
    "id": "priest",

@@ -58,6 +58,20 @@ const ui: Record<string, Pick<ClassInfo, "subtitle" | "rotation" | "defaultRace"
     subtitle: "Lone Wolf hunter DPS simulator for WoW Forever",
     rotation: ["hunters_mark", "rapid_fire", "serpent_sting", "aimed_shot", "multi_shot", "arcane_shot", "sniper_shot"],
   },
+  rogue: {
+    family: "melee",
+    // 21 Subtlety / 23 Combat / 7 Assassination Hemorrhage build, as in examples/human-rogue-60.json.
+    talents: {
+      setup: 3, master_of_deception: 3, opportunity: 1, dirty_deeds: 2, camouflage: 3,
+      serrated_blades: 3, premeditation: 1, initiative: 1, elusiveness: 2, ghostly_strike: 1, hemorrhage: 1,
+      coup_de_grace: 3, efficient_strikes: 2, lightning_reflexes: 5, precision: 3, improved_sprint: 2,
+      flawless_execution: 1, aggression: 3, weapon_expertise: 2, dual_wield_specialization: 2,
+      malice: 5, improved_slice_and_dice: 2,
+    },
+    defaultRace: "human",
+    subtitle: "Subtlety rogue DPS simulator for WoW Forever",
+    rotation: ["slice_and_dice", "eviscerate", "hemorrhage", "instant_poison"],
+  },
 };
 
 export const classes: ClassInfo[] = classList.classes.map(({ id, name, ready }) => {

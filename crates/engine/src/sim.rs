@@ -135,6 +135,8 @@ pub struct SourceResult {
     pub crits: f64,
     pub misses: f64,
     pub ticks: f64,
+    pub dodges: f64,
+    pub glances: f64,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -185,6 +187,8 @@ pub fn simulate_with_progress(
             s.crits += t.crits / n;
             s.misses += t.misses / n;
             s.ticks += t.ticks / n;
+            s.dodges += t.dodges / n;
+            s.glances += t.glances / n;
         }
     }
     let mut dps_timeline = vec![0.0; runs.first().map_or(0, |r| r.timeline.len())];
@@ -261,6 +265,15 @@ enum Outcome {
     Miss,
     Hit,
     Crit,
+    /// Melee only: the boss dodged.
+    Dodge,
+    /// Melee auto attacks only: a hit for reduced damage.
+    Glance,
+}
+
+/// The attack connected (not a miss or a dodge).
+fn landed(o: Outcome) -> bool {
+    !matches!(o, Outcome::Miss | Outcome::Dodge)
 }
 
 #[derive(Default, Clone)]
@@ -271,6 +284,8 @@ struct Tally {
     crits: f64,
     misses: f64,
     ticks: f64,
+    dodges: f64,
+    glances: f64,
 }
 
 struct DotState {
@@ -330,6 +345,18 @@ pub(crate) struct Model<'a> {
     triggered: Vec<TriggeredEffect>,
     gaps: Vec<Gap>,
     rap_norm_speed: f64,
+    /// Energy classes: maximum, gain per tick and seconds per tick (0 maximum for other classes).
+    energy_max: f64,
+    energy_per_tick: f64,
+    energy_tick: f64,
+    /// Combo points: the most a target holds, and per ability the points a finisher waits for.
+    combo_max: u32,
+    min_combo: Vec<u32>,
+    has_finisher: bool,
+    /// Buff duration multiplier per ability (talents).
+    duration_mult: Vec<f64>,
+    /// Index of the weapon proc (poison) in `abilities`, if the rotation has one.
+    poison: Option<usize>,
 }
 
 impl<'a> Model<'a> {
@@ -369,11 +396,13 @@ impl<'a> Model<'a> {
                     continue; // talent not taken: the rotation skips the ability
                 }
             }
-            let mut a = used.read(&format!("ability:{name}"), tagged).clone();
-            a.flat_damage = a.flat_damage_at(c.level);
+            let mut a = used
+                .read(&format!("ability:{name}"), tagged)
+                .at_level(c.level);
             a.mana_cost = (a.mana_cost * (1.0 + talents.mana_cost_percent(name) / 100.0)).max(0.0);
+            a.energy_cost = (a.energy_cost + talents.energy_cost(name)).max(0.0);
             a.cooldown = (a.cooldown + talents.cooldown_seconds(name)).max(0.0);
-            if a.cooldown <= 0.0 && !a.on_gcd && a.cast_time <= 0.0 {
+            if a.weapon_proc.is_none() && a.cooldown <= 0.0 && !a.on_gcd && a.cast_time <= 0.0 {
                 return Err(format!(
                     "{name} needs a cooldown, a cast time or the global cooldown"
                 ));
@@ -389,7 +418,8 @@ impl<'a> Model<'a> {
         let armor_mult = if f.target_armor > 0.0 {
             let k = data.value(&mut used, "armor_constant_base")?
                 + data.value(&mut used, "armor_constant_per_level")? * c.level as f64;
-            1.0 - (f.target_armor / (f.target_armor + k)).clamp(0.0, 0.75)
+            let armor = f.target_armor * (1.0 - talents.armor_ignore_percent / 100.0);
+            1.0 - (armor / (armor + k)).clamp(0.0, 0.75)
         } else {
             1.0
         };
@@ -411,17 +441,58 @@ impl<'a> Model<'a> {
         } else {
             0.0
         };
-        let mana_tick = data.value(&mut used, "mana_tick_seconds")?;
-        if !(mana_tick > 0.0) {
-            return Err("mana_tick_seconds must be above 0".into());
+        // Classes without mana (energy classes) leave the mana values out.
+        let (mana_tick, spirit_tick, five_second_rule, regen_cap_percent) =
+            if data.values.contains_key("mana_tick_seconds") {
+                let mana_tick = data.value(&mut used, "mana_tick_seconds")?;
+                if !(mana_tick > 0.0) {
+                    return Err("mana_tick_seconds must be above 0".into());
+                }
+                // Classic: spirit gives base + per_spirit x spirit mana every 2 s.
+                let spirit_tick = (data.value(&mut used, "spirit_regen_base")?
+                    + data.value(&mut used, "spirit_regen_per_spirit")? * stats.spirit)
+                    * mana_tick
+                    / 2.0;
+                (
+                    mana_tick,
+                    spirit_tick,
+                    data.value(&mut used, "five_second_rule_seconds")?,
+                    data.value(&mut used, "regen_while_casting_cap_percent")?,
+                )
+            } else {
+                (f64::INFINITY, 0.0, 0.0, 0.0)
+            };
+        let (energy_max, energy_per_tick, energy_tick) = stats
+            .energy
+            .as_ref()
+            .map_or((0.0, 0.0, f64::INFINITY), |e| {
+                (e.max, e.per_tick, e.tick_seconds)
+            });
+        if energy_max > 0.0 && !(energy_tick > 0.0) {
+            return Err("energy_tick_seconds must be above 0".into());
         }
-        // Classic: spirit gives base + per_spirit x spirit mana every 2 s.
-        let spirit_tick = (data.value(&mut used, "spirit_regen_base")?
-            + data.value(&mut used, "spirit_regen_per_spirit")? * stats.spirit)
-            * mana_tick
-            / 2.0;
-        let five_second_rule = data.value(&mut used, "five_second_rule_seconds")?;
-        let regen_cap_percent = data.value(&mut used, "regen_while_casting_cap_percent")?;
+        let combo_max = if data.values.contains_key("combo_points_max") {
+            data.value(&mut used, "combo_points_max")? as u32
+        } else {
+            0
+        };
+        let min_combo = abilities
+            .iter()
+            .map(|(n, _)| {
+                c.min_combo_points
+                    .get(n)
+                    .copied()
+                    .unwrap_or(5)
+                    .clamp(1, combo_max.max(1))
+            })
+            .collect();
+        let has_finisher = abilities.iter().any(|(_, a)| a.finisher);
+        let duration_mult = abilities
+            .iter()
+            .map(|(n, _)| 1.0 + talents.duration_percent(n) / 100.0)
+            .collect();
+        let poison = abilities.iter().position(|(_, a)| a.weapon_proc.is_some());
+        let stats_melee_norm = stats.melee.as_ref().map(|m| m.normalized_speed);
         Ok(Self {
             fight: f,
             stats,
@@ -434,12 +505,27 @@ impl<'a> Model<'a> {
             gcd,
             mana_tick,
             spirit_tick,
-            mp5_tick: c.mp5 * mana_tick / 5.0,
+            mp5_tick: if mana_tick.is_finite() {
+                c.mp5 * mana_tick / 5.0
+            } else {
+                0.0
+            },
             five_second_rule,
             regen_cap_percent,
             regen_while_casting_percent: talents.regen_while_casting_percent,
             triggered: talents.triggered.clone(),
-            rap_norm_speed: data.value(&mut used, "rap_normalized_speed")?,
+            rap_norm_speed: {
+                let v = data.value(&mut used, "rap_normalized_speed")?;
+                stats_melee_norm.unwrap_or(v)
+            },
+            energy_max,
+            energy_per_tick,
+            energy_tick,
+            combo_max,
+            min_combo,
+            has_finisher,
+            duration_mult,
+            poison,
             gaps: used.into_gaps(),
         })
     }
@@ -493,6 +579,132 @@ impl<'a> Model<'a> {
             + rap / self.rap_divisor * rap_speed
     }
 
+    /// One roll on the melee attack table (see `crate::melee`): miss, dodge,
+    /// glancing blow (auto attacks), crit, else hit. An attack that cannot crit
+    /// hits instead.
+    fn roll_table(&self, rng: &mut Rng, auto: bool, can_crit: bool) -> Outcome {
+        let Some(o) = self.stats.outcomes(auto) else {
+            return Outcome::Hit;
+        };
+        let u = rng.unit() * 100.0;
+        let mut edge = o.miss;
+        if u < edge {
+            return Outcome::Miss;
+        }
+        edge += o.dodge;
+        if u < edge {
+            return Outcome::Dodge;
+        }
+        edge += o.glance;
+        if u < edge {
+            return Outcome::Glance;
+        }
+        edge += o.crit;
+        if can_crit && u < edge {
+            Outcome::Crit
+        } else {
+            Outcome::Hit
+        }
+    }
+
+    /// One auto attack swing with the main hand or the off hand.
+    fn swing(
+        &self,
+        off_hand: bool,
+        t: f64,
+        rap: f64,
+        rng: &mut Rng,
+        out: &mut RunOut,
+        log: &impl Fn(&mut RunOut, f64, usize, &str, f64),
+    ) {
+        let m = self
+            .stats
+            .melee
+            .as_ref()
+            .expect("melee swing needs melee stats");
+        let w = if off_hand {
+            m.off_hand.as_ref().unwrap_or(&self.stats.weapon)
+        } else {
+            &self.stats.weapon
+        };
+        let o = self.roll_table(rng, true, true);
+        let tl = &mut out.tally[0];
+        tl.casts += 1.0;
+        let mut dmg = 0.0;
+        match o {
+            Outcome::Miss => tl.misses += 1.0,
+            Outcome::Dodge => tl.dodges += 1.0,
+            Outcome::Glance => tl.glances += 1.0,
+            Outcome::Hit => tl.hits += 1.0,
+            Outcome::Crit => tl.crits += 1.0,
+        }
+        if landed(o) {
+            let base = w.min_damage
+                + rng.unit() * (w.max_damage - w.min_damage)
+                + rap / self.rap_divisor * w.speed;
+            let shape = match o {
+                Outcome::Crit => self.crit_mult[0],
+                Outcome::Glance => m.glance_low + rng.unit() * (m.glance_high - m.glance_low),
+                _ => 1.0,
+            };
+            let hand = if off_hand {
+                m.off_hand_damage_multiplier
+            } else {
+                1.0
+            };
+            dmg = base
+                * hand
+                * self.damage_mult[0]
+                * self.armor_mult
+                * shape
+                * self.fight.damage_factor(t);
+        }
+        out.tally[0].damage += dmg;
+        out.add(t, dmg);
+        log(out, t, 0, outcome_name(o), dmg);
+        if landed(o) {
+            self.poison_proc(t, rng, out, log);
+        }
+    }
+
+    /// A weapon hit may start the character's poison: a chance to proc, a
+    /// chance the target resists it, then nature damage that ignores armor.
+    fn poison_proc(
+        &self,
+        t: f64,
+        rng: &mut Rng,
+        out: &mut RunOut,
+        log: &impl Fn(&mut RunOut, f64, usize, &str, f64),
+    ) {
+        let Some(i) = self.poison else { return };
+        let Some(p) = &self.abilities[i].1.weapon_proc else {
+            return;
+        };
+        if rng.unit() * 100.0 >= p.chance_percent {
+            return;
+        }
+        if rng.unit() * 100.0 < p.resist_percent {
+            out.tally[i + 1].misses += 1.0;
+            log(out, t, i + 1, "resist", 0.0);
+            return;
+        }
+        let mut dmg = p.min_damage + rng.unit() * (p.max_damage - p.min_damage);
+        let crit = rng.unit() * 100.0 < self.stats.crit_percent;
+        if crit {
+            dmg *= p.crit_multiplier;
+        }
+        dmg *= self.damage_mult[i + 1] * self.fight.damage_factor(t);
+        let tl = &mut out.tally[i + 1];
+        if crit {
+            tl.crits += 1.0;
+        } else {
+            tl.hits += 1.0;
+        }
+        tl.damage += dmg;
+        out.add(t, dmg);
+        log(out, t, i + 1, if crit { "crit" } else { "hit" }, dmg);
+    }
+
     pub(crate) fn run(&self, seed: u64, record: bool) -> RunOut {
         let n = self.abilities.len();
         let end = self.fight.duration_seconds;
@@ -516,6 +728,16 @@ impl<'a> Model<'a> {
         let mut trigger_until = vec![f64::NEG_INFINITY; self.triggered.len()];
         let mut next_mana_tick = self.mana_tick;
         let mut next_sample = 0.0;
+        // Melee: the off-hand swing timer, energy, and combo points on the target.
+        let dual_wield = self
+            .stats
+            .melee
+            .as_ref()
+            .is_some_and(|m| m.off_hand.is_some());
+        let mut next_off = 0.0;
+        let mut energy = self.energy_max;
+        let mut next_energy_tick = self.energy_tick;
+        let mut combo: u32 = 0;
 
         let log = |out: &mut RunOut, t: f64, src: usize, event: &str, damage: f64| {
             if record && out.log.len() < LOG_LIMIT {
@@ -572,6 +794,7 @@ impl<'a> Model<'a> {
                     if cost > 0.0 {
                         last_mana_use = t;
                     }
+                    energy -= self.abilities[i].1.energy_cost;
                     let dealt = self.resolve(
                         i,
                         t,
@@ -581,6 +804,7 @@ impl<'a> Model<'a> {
                         &mut dots,
                         &mut buff_until,
                         &mut trigger_until,
+                        &mut combo,
                         &log,
                     );
                     out.add(t, dealt);
@@ -592,12 +816,26 @@ impl<'a> Model<'a> {
 
             // The auto attack fires during casts unless the cast blocks it.
             let blocked = casting.is_some_and(|(_, i)| self.abilities[i].1.blocks_auto_shot);
-            if !blocked && next_auto <= t + EPS {
+            if self.stats.melee.is_some() {
+                if next_auto <= t + EPS {
+                    self.swing(false, t, rap, &mut rng, &mut out, &log);
+                    next_auto = t + interval;
+                }
+                if dual_wield && next_off <= t + EPS {
+                    self.swing(true, t, rap, &mut rng, &mut out, &log);
+                    let off_interval = self
+                        .stats
+                        .melee
+                        .as_ref()
+                        .map_or(0.0, |m| m.off_hand_interval);
+                    next_off = t + off_interval / haste;
+                }
+            } else if !blocked && next_auto <= t + EPS {
                 let o = self.roll(&mut rng, true);
                 let tl = &mut out.tally[0];
                 tl.casts += 1.0;
                 let dmg = match o {
-                    Outcome::Miss => {
+                    Outcome::Miss | Outcome::Dodge | Outcome::Glance => {
                         tl.misses += 1.0;
                         0.0
                     }
@@ -668,12 +906,23 @@ impl<'a> Model<'a> {
                 next_mana_tick += self.mana_tick;
             }
 
+            // Energy regeneration: a fixed gain every tick, no five-second rule.
+            if next_energy_tick <= t + EPS {
+                energy = (energy + self.energy_per_tick).min(self.energy_max);
+                next_energy_tick += self.energy_tick;
+            }
+
             // Rotation: first usable ability in priority order.
             while casting.is_none() {
                 let pick = (0..n).find(|&i| {
                     let a = &self.abilities[i].1;
                     cd_ready[i] <= t + EPS
                         && mana + EPS >= a.mana_cost
+                        && energy + EPS >= a.energy_cost
+                        && a.weapon_proc.is_none()
+                        && !(a.finisher && combo < self.min_combo[i])
+                        // A builder at the combo point cap would waste points: wait for the finisher.
+                        && !(a.combo_points > 0 && self.has_finisher && combo >= self.combo_max)
                         && !(a.on_gcd && gcd_ready > t + EPS)
                         && !(a.buff.is_some() && buff_until[i] > t + EPS)
                         && !(a.dot.is_some() && dots[i].is_some())
@@ -682,6 +931,7 @@ impl<'a> Model<'a> {
                 let a = &self.abilities[i].1;
                 if a.cast_time <= 0.0 {
                     mana -= a.mana_cost;
+                    energy -= a.energy_cost;
                     if a.mana_cost > 0.0 {
                         last_mana_use = t;
                     }
@@ -711,6 +961,7 @@ impl<'a> Model<'a> {
                         &mut dots,
                         &mut buff_until,
                         &mut trigger_until,
+                        &mut combo,
                         &log,
                     );
                     out.add(t, dealt);
@@ -726,6 +977,10 @@ impl<'a> Model<'a> {
             if !casting.is_some_and(|(_, i)| self.abilities[i].1.blocks_auto_shot) {
                 next = next.min(next_auto);
             }
+            if dual_wield {
+                next = next.min(next_off);
+            }
+            next = next.min(next_energy_tick);
             let later = |x: f64| if x > t + EPS { x } else { f64::INFINITY };
             next = next.min(later(gcd_ready)).min(next_mana_tick);
             for i in 0..n {
@@ -757,25 +1012,38 @@ impl<'a> Model<'a> {
         dots: &mut [Option<DotState>],
         buff_until: &mut [f64],
         trigger_until: &mut [f64],
+        combo: &mut u32,
         log: &impl Fn(&mut RunOut, f64, usize, &str, f64),
     ) -> f64 {
         let a = &self.abilities[i].1;
+        // A finisher spends every combo point; its effect scales with the points it had.
+        let points = *combo;
+        if a.finisher {
+            *combo = 0;
+        }
         if let Some(b) = &a.buff {
-            buff_until[i] = t + b.duration;
+            buff_until[i] = t
+                + (b.duration + b.duration_per_combo_point * points as f64) * self.duration_mult[i];
         }
         if !a.deals_direct_damage() && a.dot.is_none() {
             log(out, t, i + 1, "buff", 0.0);
             return 0.0;
         }
-        let o = self.roll(rng, a.can_crit);
+        let o = if self.stats.melee.is_some() {
+            self.roll_table(rng, false, a.can_crit)
+        } else {
+            self.roll(rng, a.can_crit)
+        };
         let tl = &mut out.tally[i + 1];
         let mut dmg = 0.0;
         match o {
             Outcome::Miss => tl.misses += 1.0,
+            Outcome::Dodge => tl.dodges += 1.0,
+            Outcome::Glance => tl.glances += 1.0,
             Outcome::Hit => tl.hits += 1.0,
             Outcome::Crit => tl.crits += 1.0,
         }
-        if o != Outcome::Miss {
+        if landed(o) {
             let armor = if a.armor_applies {
                 self.armor_mult
             } else {
@@ -783,16 +1051,24 @@ impl<'a> Model<'a> {
             };
             if a.deals_direct_damage() {
                 let weapon = if a.weapon_damage {
-                    self.weapon_hit(rng, rap, a.normalized_speed)
+                    let percent = match (self.stats.weapon.dagger, a.dagger_weapon_percent) {
+                        (true, Some(p)) => p,
+                        _ => a.weapon_percent,
+                    };
+                    self.weapon_hit(rng, rap, a.normalized_speed) * (percent / 100.0)
                 } else {
                     0.0
                 };
+                let combo_damage = a.combo_damage.map_or(0.0, |cd| {
+                    let (low, high) = cd.range(points);
+                    low + rng.unit() * (high - low) + cd.ap_per_point * points as f64 * rap
+                });
                 let crit = if o == Outcome::Crit {
                     self.crit_mult[i + 1]
                 } else {
                     1.0
                 };
-                dmg = (weapon + a.flat_damage + a.rap_coefficient * rap)
+                dmg = (weapon + a.flat_damage + a.rap_coefficient * rap + combo_damage)
                     * self.damage_mult[i + 1]
                     * armor
                     * crit
@@ -810,11 +1086,19 @@ impl<'a> Model<'a> {
                 });
             }
         }
+        if landed(o) {
+            if a.combo_points > 0 {
+                *combo = (*combo + a.combo_points).min(self.combo_max);
+            }
+            if a.procs_weapon_proc {
+                self.poison_proc(t, rng, out, log);
+            }
+        }
         // Talent effects started by this ability's hit or crit.
         let name = &self.abilities[i].0;
         for (k, e) in self.triggered.iter().enumerate() {
             let fires = match e.trigger.on {
-                TriggerEvent::Hit => o != Outcome::Miss,
+                TriggerEvent::Hit => landed(o),
                 TriggerEvent::Crit => o == Outcome::Crit,
             };
             if fires
@@ -832,6 +1116,8 @@ impl<'a> Model<'a> {
 
 fn outcome_name(o: Outcome) -> &'static str {
     match o {
+        Outcome::Dodge => "dodge",
+        Outcome::Glance => "glance",
         Outcome::Miss => "miss",
         Outcome::Hit => "hit",
         Outcome::Crit => "crit",
