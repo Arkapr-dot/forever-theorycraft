@@ -1,0 +1,560 @@
+"""Item database importer for foreverchanges.pro (milestone M8, step 1).
+
+Usage (run with `python3 -I`):
+  scripts/import_items.py fetch <cache_dir> [--only dungeons,raids,quests,lists,items] [--limit N]
+      (--limit caps the new item pages fetched in this run)
+  scripts/import_items.py build <cache_dir> data/items.json
+
+`fetch` downloads pages into <cache_dir> (one file per URL, resumable, 1.1 s between requests) and
+never requests /api/, /search, /spell/ or /admin (robots.txt). `build` parses whatever is cached and
+writes the item file; a partial cache works. Only facts are kept, not prose.
+"""
+import html as htmllib
+import json
+import os
+import re
+import sys
+import time
+import urllib.error
+import urllib.request
+
+BASE = "https://foreverchanges.pro"
+UA = "forever-theorycraft item importer"
+DELAY = 1.1
+DISALLOWED = ("/api/", "/search", "/spell/", "/admin")
+GROUPS = ("dungeons", "raids", "quests", "lists", "items")
+BUILD = "1.60.1.71427"
+
+
+# ---------------------------------------------------------------- cache and fetch
+
+def cache_name(path):
+    return re.sub(r"[^A-Za-z0-9._-]", "_", path.strip("/").replace("/", "__") or "index") + ".html"
+
+
+def cache_path(cache_dir, path):
+    return os.path.join(cache_dir, cache_name(path))
+
+
+def read_cached(cache_dir, path):
+    p = cache_path(cache_dir, path)
+    if os.path.exists(p):
+        with open(p, encoding="utf-8") as f:
+            return f.read()
+    return None
+
+
+class Fetcher:
+    def __init__(self, cache_dir):
+        self.dir = cache_dir
+        self.last = 0.0
+        self.requests = 0
+        self.errors = 0
+        os.makedirs(cache_dir, exist_ok=True)
+
+    def log(self, msg):
+        with open(os.path.join(self.dir, "errors.log"), "a", encoding="utf-8") as f:
+            f.write(msg + "\n")
+
+    def get(self, path):
+        """Return the page text, from the cache when present. None on failure."""
+        if path.startswith(DISALLOWED) or path.split("?")[0].rstrip("/") in [d.rstrip("/") for d in DISALLOWED]:
+            raise ValueError("robots.txt disallows " + path)
+        cached = read_cached(self.dir, path)
+        if cached is not None:
+            return cached
+        for attempt, backoff in enumerate((0, 3, 10, 30)):
+            time.sleep(backoff)
+            wait = DELAY - (time.monotonic() - self.last)
+            if wait > 0:
+                time.sleep(wait)
+            self.last = time.monotonic()
+            self.requests += 1
+            try:
+                req = urllib.request.Request(BASE + path, headers={"User-Agent": UA})
+                with urllib.request.urlopen(req, timeout=60) as r:
+                    text = r.read().decode("utf-8")
+                tmp = cache_path(self.dir, path) + ".part"
+                with open(tmp, "w", encoding="utf-8") as f:
+                    f.write(text)
+                os.replace(tmp, cache_path(self.dir, path))
+                return text
+            except urllib.error.HTTPError as e:
+                if e.code == 404:
+                    self.log(f"404 {path}")
+                    self.errors += 1
+                    return None
+                err = f"HTTP {e.code}"
+            except Exception as e:  # network error, timeout
+                err = repr(e)
+        self.log(f"FAILED {path}: {err}")
+        self.errors += 1
+        return None
+
+
+# ---------------------------------------------------------------- page parsing
+
+def next_payload(page):
+    """Join the Next.js flight chunks of a page into one string."""
+    parts = re.findall(r'self\.__next_f\.push\(\[1,"(.*?)"\]\)</script>', page, re.S)
+    return "".join(json.loads('"' + p + '"') for p in parts)
+
+
+def page_title(page):
+    m = re.search(r"<h1[^>]*>(.*?)(?:<!-- -->)?\s*<small", page, re.S)
+    if not m:
+        m = re.search(r"<h1[^>]*>(.*?)</h1>", page, re.S)
+    return htmllib.unescape(re.sub(r"<[^>]+>", "", m.group(1))).strip() if m else None
+
+
+def parse_loot_page(page):
+    """A dungeon or raid page -> (display name, [boss dicts])."""
+    payload = next_payload(page)
+    i = payload.find('"bosses":[')
+    if i < 0:
+        return page_title(page), []
+    bosses, _ = json.JSONDecoder().raw_decode(payload, i + len('"bosses":'))
+    return page_title(page), bosses
+
+
+def links(page, prefix):
+    return sorted(set(re.findall(r'href="(' + re.escape(prefix) + r'[^"#?]+)"', page)))
+
+
+def parse_quest_rows(page):
+    """A /quests/<category> page -> [(quest name, [(item id, slug)])]."""
+    rows = []
+    for seg in page.split('class="il-row qs-row"')[1:]:
+        m = re.search(r'href="/quest/\d+/[^"]*">(.*?)</a>', seg, re.S)
+        if not m:
+            continue
+        name = htmllib.unescape(re.sub(r"<[^>]+>", "", m.group(1))).strip()
+        gets = seg.split('class="qs-gets"', 1)[-1]
+        items = [(int(a), b) for a, b in re.findall(r'href="/item/(\d+)/([^"]*)"', gets)]
+        rows.append((name, items))
+    return rows
+
+
+def parse_list_page(page):
+    """An /items/list/N page -> [{id, slug, name, quality, slot, item_level}]."""
+    out = []
+    for q, iid, slug, name, small in re.findall(
+            r'<li><a class="q(\d)" href="/item/(\d+)/([^"]*)">(.*?)</a><small>(.*?)</small></li>', page, re.S):
+        small = re.sub(r"<em>.*?</em>", "", small)
+        bits = [htmllib.unescape(re.sub(r"<[^>]+>", "", b)).strip() for b in small.split(", ")]
+        ilvl = None
+        if bits and (m := re.fullmatch(r"item level (\d+)", bits[-1])):
+            ilvl = int(m.group(1))
+            bits = bits[:-1]
+        out.append({"id": int(iid), "slug": slug, "name": htmllib.unescape(name), "quality": int(q),
+                    "slot": ", ".join(bits[1:]) or None, "item_level": ilvl})
+    return out
+
+
+def line_text(inner):
+    spans = re.findall(r"<span>(.*?)</span>", inner, re.S)
+    if spans and re.fullmatch(r"(?:<span>.*?</span>)+", inner.strip(), re.S):
+        return "\t".join(htmllib.unescape(re.sub(r"<[^>]+>", "", s)) for s in spans)
+    return htmllib.unescape(re.sub(r"<[^>]+>", "", inner))
+
+
+def parse_item_page(page):
+    """An /item/<id>/<slug> page -> {forever: [...]|None, classic: [...]|None, hidden, verdict, icon}."""
+    res = {"forever": None, "classic": None, "hidden": False, "verdict": None, "icon": None,
+           "name": None, "quality": None, "item_level": None}
+    m = re.search(r'class="it-verdict it-status-(\w+)', page)
+    if m:
+        res["verdict"] = m.group(1)
+    for seg in re.split(r'<div class="it-tip', page)[1:]:
+        label = re.search(r'class="it-label">(.*?)</div>', seg, re.S)
+        label = htmllib.unescape(re.sub(r"<[^>]+>", "", label.group(1))) if label else ""
+        body = seg.split('class="it-body"', 1)
+        lines = []
+        if len(body) == 2:
+            for inner in re.findall(r'<div class="it-line [^"]*">(.*?)</div>', body[1].split("</div></div>")[0] + "</div>", re.S):
+                lines.append(line_text(inner))
+            if not lines:
+                lines = [line_text(x) for x in re.findall(r'<div class="it-line [^"]*">(.*?)</div>', body[1], re.S)]
+        if label.startswith("Classic") and res["classic"] is None:
+            res["classic"] = lines
+            m = re.search(r'class="it-icon" src="/icon/([^"./]+)', seg)
+            if m and not res["icon"]:
+                res["icon"] = m.group(1)
+            m = re.search(r'class="it-name q(\d)">(.*?)</div>', seg, re.S)
+            if m:
+                res["quality"], res["name"] = int(m.group(1)), htmllib.unescape(re.sub(r"<[^>]+>", "", m.group(2)))
+            m = re.search(r'class="it-ilvl">Item level (\d+)', seg)
+            if m:
+                res["item_level"] = int(m.group(1))
+        elif label.startswith("Forever") and res["forever"] is None:
+            res["forever"] = lines
+    if ("Blizzard has not revealed this item in Forever yet" in page or res["verdict"] == "held"
+            or re.search(r'class="it-tip it-labelled rv-hidden', page)):
+        res["hidden"] = True
+        res["forever"] = None
+    return res
+
+
+# ---------------------------------------------------------------- tooltip parsing
+
+STATS = {"strength": "strength", "agility": "agility", "stamina": "stamina", "intellect": "intellect",
+         "spirit": "spirit", "armor": "armor"}
+SCHOOLS = ("Arcane", "Fire", "Frost", "Holy", "Nature", "Shadow")
+EQUIP_SLOTS = {"Head", "Neck", "Shoulder", "Back", "Chest", "Shirt", "Tabard", "Wrist", "Hands", "Waist", "Legs",
+               "Feet", "Finger", "Trinket", "One-Hand", "Two-Hand", "Main Hand", "Off Hand", "Held In Off-hand",
+               "Ranged", "Thrown", "Ammo", "Projectile", "Quiver", "Bag", "Relic", "Shield"}
+REP_RE = re.compile(r"^Requires (.+?) - (Hated|Hostile|Unfriendly|Neutral|Friendly|Honored|Revered|Exalted)$")
+
+
+def snake(s):
+    return re.sub(r"[^a-z0-9]+", "_", s.lower()).strip("_")
+
+
+def singular(word):
+    w = word.lower()
+    if w.endswith("ves"):
+        return w[:-3] + "f"
+    if w.endswith("xes"):
+        return w[:-2]
+    return w[:-1] if w.endswith("s") else w
+
+
+def skill_key(name):
+    parts = snake(name).split("_")
+    parts[-1] = singular(parts[-1])
+    return "skill_" + "_".join(parts)
+
+
+def num(s):
+    f = float(s.replace(",", ""))
+    return int(f) if f == int(f) and "." not in s else f
+
+
+# (regex, stat keys) for "Equip:" lines. The number is group 1 unless a pattern has two groups.
+EQUIP_PATTERNS = [
+    (r"Equip: \+(\d+) ranged Attack Power\.?", ("ranged_attack_power",)),
+    (r"Equip: \+(\d+) Attack Power\.?", ("attack_power",)),
+    (r"Equip: Improves your chance to get a critical strike by (\d+(?:\.\d+)?)%\.?", ("crit_percent",)),
+    (r"Equip: Improves your chance to hit by (\d+(?:\.\d+)?)%\.?", ("hit_percent",)),
+    (r"Equip: Improves your chance to get a critical strike with spells by (\d+(?:\.\d+)?)%\.?", ("spell_crit_percent",)),
+    (r"Equip: Improves your chance to hit with spells by (\d+(?:\.\d+)?)%\.?", ("spell_hit_percent",)),
+    (r"Equip: Increases damage done by magical spells and effects by up to (\d+)\.?", ("spell_damage",)),
+    (r"Equip: Increases healing done by magical spells and effects by up to (\d+)\.?", ("healing",)),
+    (r"Equip: Increases damage and healing done by magical spells and effects by up to (\d+)\.?",
+     ("spell_damage", "healing")),
+    (r"Equip: Increases healing done by spells and effects by up to (\d+)\.?", ("healing",)),
+    (r"Equip: Increases healing done by up to (\d+) and damage done by up to (\d+) for all magical spells and effects\.?",
+     ("healing", "spell_damage")),
+    (r"Equip: Increases damage done by up to (\d+) and healing done by up to (\d+) for all magical spells and effects\.?",
+     ("spell_damage", "healing")),
+    (r"Equip: Restores (\d+) mana per 5 sec\.?", ("mp5",)),
+    (r"Equip: Increased Defense \+(\d+)\.?", ("defense",)),
+    (r"Equip: Increases your chance to dodge an attack by (\d+(?:\.\d+)?)%\.?", ("dodge_percent",)),
+    (r"Equip: Increases your chance to parry an attack by (\d+(?:\.\d+)?)%\.?", ("parry_percent",)),
+    (r"Equip: Increases your chance to block attacks with a shield by (\d+(?:\.\d+)?)%\.?", ("block_percent",)),
+    (r"Equip: Increases the block value of your shield by (\d+)\.?", ("block_value",)),
+]
+EQUIP_PATTERNS = [(re.compile(p + "$", re.I), k) for p, k in EQUIP_PATTERNS]
+WEAPON_SKILLS = {"dagger", "sword", "two_handed_sword", "mace", "two_handed_mace", "axe", "two_handed_axe", "bow",
+                 "crossbow", "gun", "staff", "polearm", "fist_weapon", "thrown", "wand"}
+SKILL_RE = re.compile(r"^Equip: Increased ([A-Za-z' -]+?) \+(\d+)\.?$")
+PLAIN_RE = re.compile(r"^\+(\d+) (.+?)\.?$")
+PLAIN_NAMES = {"ranged attack power": "ranged_attack_power", "attack power": "attack_power",
+               "defense": "defense", "healing": "healing", "healing spells": "healing",
+               "spell damage": "spell_damage", "damage and healing spells": None,
+               "mana per 5 sec": "mp5", "mana every 5 sec": "mp5"}
+EFFECT_PREFIXES = ("Equip:", "Use:", "Chance on hit:", "Chance on")
+
+
+def parse_tooltip(lines):
+    """Forever or Classic tooltip lines -> partial item record (no id, name or sources)."""
+    r = {"stats": {}}
+    stats = r["stats"]
+    effects, extra = [], []
+
+    def add(key, n):
+        n = round(stats.get(key, 0) + n, 4)
+        stats[key] = int(n) if n == int(n) else n
+
+    for raw in lines:
+        line = raw.strip()
+        if not line:
+            continue
+        if m := re.fullmatch(r"Unique(?:-Equipped)?(?:: (.+?))?(?: \((\d+)\))?", line):
+            r["unique"] = True
+            if m.group(1):
+                r["unique_category"] = m.group(1)
+            if m.group(2):
+                r["unique_count"] = int(m.group(2))
+            continue
+        if "\t" in line and not line.startswith("Sell") and "slot" not in r:
+            slot, typ = line.split("\t", 1)
+            if slot in EQUIP_SLOTS:
+                r["slot"], r["type"] = slot, typ.strip()
+                continue
+        if line in EQUIP_SLOTS and "slot" not in r:
+            r["slot"] = line
+            continue
+        if m := re.fullmatch(r"(\d+) Slot .*", line):
+            r["bag_slots"] = int(m.group(1))
+            continue
+        if m := re.fullmatch(r"(\d[\d,]*) Armor", line):
+            add("armor", num(m.group(1)))
+        elif m := re.fullmatch(r"(\d[\d,]*) Block", line):
+            add("block_value", num(m.group(1)))
+        elif m := re.fullmatch(r"(\d+) - (\d+) (?:(" + "|".join(SCHOOLS) + r") )?Damage(?:\tSpeed (\d+\.\d+))?", line):
+            w = r.setdefault("weapon", {})
+            w["min_damage"], w["max_damage"] = int(m.group(1)), int(m.group(2))
+            if m.group(4):
+                w["speed"] = float(m.group(4))
+            if m.group(3):
+                w["school"] = m.group(3)
+        elif m := re.fullmatch(r"\+ ?(\d+) - (\d+) (" + "|".join(SCHOOLS) + r") Damage", line):
+            extra.append({"school": m.group(3), "min": int(m.group(1)), "max": int(m.group(2))})
+        elif m := re.fullmatch(r"(?:Damage set by hand)?\s*Speed (\d+\.\d+)", line.replace("\t", " ")):
+            r.setdefault("weapon", {})["speed"] = float(m.group(1))
+        elif m := re.fullmatch(r"\((\d+(?:\.\d+)?) damage per second\)", line):
+            r["dps"] = float(m.group(1))
+        elif m := re.fullmatch(r"Adds (\d+(?:\.\d+)?) damage per second", line):
+            r["dps"] = float(m.group(1))
+        elif m := re.fullmatch(r"([+-]\d+) (Strength|Agility|Stamina|Intellect|Spirit|Armor)", line):
+            add(STATS[m.group(2).lower()], int(m.group(1)))
+        elif m := re.fullmatch(r"\+(\d+) (" + "|".join(SCHOOLS) + ") Resistance", line):
+            add(m.group(2).lower() + "_resistance", int(m.group(1)))
+        elif m := re.fullmatch(r"\+(\d+) All Resistances?", line):
+            for s in SCHOOLS:
+                add(s.lower() + "_resistance", int(m.group(1)))
+        elif m := re.fullmatch(r"Requires Level (\d+)", line):
+            r["required_level"] = int(m.group(1))
+        elif m := REP_RE.match(line):
+            r.setdefault("reputation", []).append(m.group(1))
+        elif m := re.fullmatch(r"Classes: (.+)", line):
+            r["classes"] = [c.strip() for c in m.group(1).split(",")]
+        elif m := re.fullmatch(r"(.+) \(\d+/\d+\)", line):
+            r["set"] = m.group(1)
+        elif m := re.match(r"Item Level (\d+)$", line):
+            r["item_level"] = int(m.group(1))
+        elif line.startswith(("Sell Price", "Durability", "Binds ", "Races:", "Requires ", "Set:", "(", "\"", "Quest",
+                              "Held In", "Soulbound", "Conjured", "Quest")) or line.endswith("\tQuest"):
+            continue
+        elif line.startswith("Equip:"):
+            for pat, keys in EQUIP_PATTERNS:
+                if m := pat.match(line):
+                    for k, g in zip(keys, m.groups() if len(m.groups()) > 1 else [m.group(1)] * len(keys)):
+                        add(k, float(g))
+                    break
+            else:
+                if (m := SKILL_RE.match(line)) and skill_key(m.group(1))[6:] in WEAPON_SKILLS:
+                    add(skill_key(m.group(1)), int(m.group(2)))
+                else:
+                    effects.append(line)
+        elif line.startswith(EFFECT_PREFIXES):
+            effects.append(line)
+        elif (m := PLAIN_RE.match(line)) and m.group(2).lower() in PLAIN_NAMES and PLAIN_NAMES[m.group(2).lower()]:
+            add(PLAIN_NAMES[m.group(2).lower()], int(m.group(1)))
+        else:
+            effects.append(line)  # unrecognised line: keep the text rather than lose it
+    if extra:
+        r.setdefault("weapon", {})["extra_damage"] = extra
+    if effects:
+        r["effects"] = effects
+    return r
+
+
+# ---------------------------------------------------------------- build
+
+def build(cache_dir, out_path):
+    drops = {}      # item id -> list of source dicts
+    payload_items = {}  # item id -> payload record
+    reg = {}
+    for group, kind, key in (("dungeons", "dungeon", "dungeon"), ("raids", "raid", "raid")):
+        index = read_cached(cache_dir, "/" + group)
+        if index is None:
+            continue
+        for path in links(index, "/" + group + "/"):
+            page = read_cached(cache_dir, path)
+            if page is None:
+                continue
+            name, bosses = parse_loot_page(page)
+            for b in bosses:
+                for it in b.get("items", []):
+                    payload_items.setdefault(it["i"], it)
+                    if b.get("kind") != "boss":
+                        continue
+                    s = {"type": kind, key: name, "boss": b["name"]}
+                    if s not in drops.setdefault(it["i"], []):
+                        drops[it["i"]].append(s)
+    quest_src = {}
+    qindex = read_cached(cache_dir, "/quests")
+    if qindex is not None:
+        for path in links(qindex, "/quests/"):
+            page = read_cached(cache_dir, path)
+            if page is None:
+                continue
+            for qname, items in parse_quest_rows(page):
+                for iid, _ in items:
+                    s = {"type": "quest", "quest": qname}
+                    if s not in quest_src.setdefault(iid, []):
+                        quest_src[iid].append(s)
+    listed = {}
+    for n in range(1, 26):
+        page = read_cached(cache_dir, f"/items/list/{n}")
+        if page:
+            for e in parse_list_page(page):
+                listed[e["id"]] = e
+    pages = {}
+    for fn in os.listdir(cache_dir):
+        if m := re.match(r"item__(\d+)__", fn):
+            with open(os.path.join(cache_dir, fn), encoding="utf-8") as f:
+                pages[int(m.group(1))] = parse_item_page(f.read())
+
+    items, skipped = [], {"no_tooltip": 0, "not_equippable": 0, "junk": 0}
+    for iid in sorted(set(payload_items) | set(pages) | set(quest_src) | set(listed)):
+        p, pg, li = payload_items.get(iid), pages.get(iid), listed.get(iid, {})
+        # hidden: the page says so, or the loot table marks the item as missing in Forever
+        hidden = bool(pg and (pg["hidden"] or pg["verdict"] == "held")) or bool(p and p.get("t") == "missing")
+        fx = None if hidden else ((pg or {}).get("forever") or (p or {}).get("x"))
+        cx = (pg or {}).get("classic") or (p or {}).get("y") or ((p or {}).get("x") if hidden else None)
+        tip = fx or cx
+        if not tip:
+            skipped["no_tooltip"] += 1
+            continue
+        t = parse_tooltip(tip)
+        quality = p["q"] if p else li.get("quality", (pg or {}).get("quality"))
+        if quality is None:
+            quality = 1
+        if quality == 0:
+            skipped["junk"] += 1
+            continue
+        slot = t.get("slot") or (p or {}).get("s") or li.get("slot")
+        if p and p.get("c") in (12,) or not (t.get("slot") or slot in EQUIP_SLOTS):
+            skipped["not_equippable"] += 1
+            continue
+        if fx:
+            forever = (p or {}).get("t") or (pg or {}).get("verdict")
+            if forever not in ("same", "changed", "new"):
+                forever = "same"
+        else:
+            forever = "hidden"
+        rec = {"id": iid, "name": (p or {}).get("n") or li.get("name") or (pg or {}).get("name"), "quality": quality,
+               "item_level": (p or {}).get("l") or li.get("item_level") or (pg or {}).get("item_level") or t.get("item_level"),
+               "required_level": t.get("required_level", (p or {}).get("r") or 0),
+               "slot": slot, "type": t.get("type"),
+               "icon": (p or {}).get("k") or (pg or {}).get("icon"),
+               "forever": forever, "status": "sourced" if fx else "placeholder"}
+        if rec["type"] is None:
+            del rec["type"]
+        if rec["icon"] is None:
+            del rec["icon"]
+        rec["stats"] = dict(sorted(t["stats"].items()))
+        if slot == "Ammo":
+            rec.pop("weapon", None)
+            t.pop("weapon", None)
+            dps = t.get("dps")
+            if dps is None and cx:  # Forever ammo says "Damage set by hand"; Classic gives the figure
+                dps = parse_tooltip(cx).get("dps")
+                if dps is not None:
+                    rec["ammo_dps_source"] = "classic"
+            if dps is not None:
+                rec["ammo_dps"] = dps
+        for k in ("weapon", "bag_slots", "classes", "set", "effects"):
+            if k in t:
+                rec[k] = t[k]
+        for k in ("unique", "unique_count", "unique_category"):
+            if k in t:
+                rec[k] = t[k]
+        src = list(drops.get(iid, [])) + [s for s in quest_src.get(iid, []) if s not in drops.get(iid, [])]
+        for f in t.get("reputation", []):
+            src.append({"type": "reputation", "faction": f})
+        rec["sources"] = src
+        items.append(rec)
+    out = {"source": "foreverchanges.pro", "build": BUILD,
+           "note": "sourced = the Forever tooltip as listed by the site; placeholder = hidden item, Classic stats stand in. "
+                   "Built by scripts/import_items.py; sources come from the site's dungeon, raid and quest pages.",
+           "items": items}
+    with open(out_path, "w", encoding="utf-8") as f:
+        json.dump(out, f, indent=1, ensure_ascii=False)
+        f.write("\n")
+    return items, skipped, len(listed)
+
+
+# ---------------------------------------------------------------- fetch driver
+
+def item_plan(cache_dir):
+    """Item pages to fetch, in priority order: loot without a Forever tooltip, quest rewards, then
+    equippable items of the list index."""
+    plan, seen = [], set()
+
+    def push(iid, slug):
+        if iid not in seen:
+            seen.add(iid)
+            plan.append(f"/item/{iid}/{slug}")
+
+    for group in ("dungeons", "raids"):
+        index = read_cached(cache_dir, "/" + group)
+        for path in links(index or "", "/" + group + "/"):
+            page = read_cached(cache_dir, path)
+            for b in (parse_loot_page(page)[1] if page else []):
+                for it in b.get("items", []):
+                    if not it.get("x") and it.get("c") != 12:
+                        push(it["i"], it["u"])
+    qindex = read_cached(cache_dir, "/quests")
+    for path in links(qindex or "", "/quests/"):
+        page = read_cached(cache_dir, path)
+        for _, items in (parse_quest_rows(page) if page else []):
+            for iid, slug in items:
+                push(iid, slug)
+    for n in range(1, 26):
+        page = read_cached(cache_dir, f"/items/list/{n}")
+        for e in (parse_list_page(page) if page else []):
+            if e["quality"] >= 2 and e["slot"] and e["slot"].split(", ")[0] in EQUIP_SLOTS | {"Back"}:
+                push(e["id"], e["slug"])
+    return plan
+
+
+def fetch(cache_dir, only, limit):
+    f = Fetcher(cache_dir)
+    for group in ("dungeons", "raids", "quests"):
+        if group in only:
+            index = f.get("/" + group)
+            for path in links(index or "", "/" + group + "/"):
+                f.get(path)
+    if "lists" in only:
+        for n in range(1, 26):
+            f.get(f"/items/list/{n}")
+    if "items" in only:
+        todo = [p for p in item_plan(cache_dir) if read_cached(cache_dir, p) is None]
+        if limit is not None:
+            todo = todo[:limit]
+        print(f"{len(todo)} item pages to fetch")
+        for i, path in enumerate(todo, 1):
+            f.get(path)
+            if i % 50 == 0:
+                print(f"  {i}/{len(todo)}", flush=True)
+    print(f"requests: {f.requests}, errors: {f.errors} (see errors.log in the cache dir)")
+
+
+def main(argv):
+    if len(argv) >= 3 and argv[1] == "fetch":
+        only, limit, rest = set(GROUPS), None, argv[3:]
+        while rest:
+            if rest[0] == "--only":
+                only = set(rest[1].split(","))
+                if not only <= set(GROUPS):
+                    sys.exit("--only takes: " + ",".join(GROUPS))
+                rest = rest[2:]
+            elif rest[0] == "--limit":
+                limit = int(rest[1])
+                rest = rest[2:]
+            else:
+                sys.exit(__doc__)
+        fetch(argv[2], only, limit)
+    elif len(argv) == 4 and argv[1] == "build":
+        items, skipped, listed = build(argv[2], argv[3])
+        print(f"{len(items)} items written; skipped {skipped}; {listed} listed in the index")
+    else:
+        sys.exit(__doc__)
+
+
+if __name__ == "__main__":
+    main(sys.argv)

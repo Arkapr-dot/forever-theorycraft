@@ -1,0 +1,209 @@
+"""Tests for import_items.py. Run: python3 -I -m unittest discover -s scripts -p 'test_import_items.py'
+(from the repo root, or `cd scripts && python3 -I -m unittest`). Fixtures are snippets of real pages."""
+import json
+import os
+import sys
+import tempfile
+import unittest
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import import_items as m  # noqa: E402
+
+FIX = os.path.join(os.path.dirname(os.path.abspath(__file__)), "fixtures")
+
+
+def fixture(name):
+    with open(os.path.join(FIX, name), encoding="utf-8") as f:
+        return f.read()
+
+
+def page_tooltip(name):
+    r = m.parse_item_page(fixture(name))
+    return r, m.parse_tooltip(r["forever"] or r["classic"])
+
+
+class TooltipTests(unittest.TestCase):
+    def test_armor_stats_equip_defense_and_set(self):
+        r, t = page_tooltip("item_boots.html")
+        self.assertEqual(r["verdict"], "changed")
+        self.assertEqual(t["stats"], {"armor": 424, "stamina": 20, "strength": 9, "agility": 5, "defense": 2})
+        self.assertEqual((t["slot"], t["type"], t["required_level"], t["set"]), ("Feet", "Plate", 54, "Battlegear of Valor"))
+        self.assertNotIn("effects", t)  # the Equip line is mapped to defense; set bonuses are not stored
+
+    def test_weapon_skill_and_effect(self):
+        _, t = page_tooltip("item_mace.html")
+        self.assertEqual(t["weapon"], {"min_damage": 53, "max_damage": 80, "speed": 2.2})
+        self.assertEqual(t["stats"], {"skill_two_handed_mace": 1})
+        self.assertEqual(t["effects"], ["Equip: Reduces chance to be Dodged or Parried by 1.0%."])
+
+    def test_ranged_attack_power_and_unique(self):
+        _, t = page_tooltip("item_musket.html")
+        self.assertEqual(t["stats"]["ranged_attack_power"], 31)
+        self.assertEqual((t["slot"], t["type"]), ("Ranged", "Gun"))
+        self.assertEqual(t["weapon"]["speed"], 2.6)
+        self.assertTrue(t["unique"])
+
+    def test_reputation_line(self):
+        _, t = page_tooltip("item_tabard.html")
+        self.assertEqual(t["reputation"], ["The Defilers"])
+
+    def test_hidden_item_uses_classic_tooltip(self):
+        r = m.parse_item_page(fixture("item_hidden.html"))
+        self.assertTrue(r["hidden"])
+        self.assertIsNone(r["forever"])
+        t = m.parse_tooltip(r["classic"])
+        self.assertEqual(t["stats"], {"armor": 205, "intellect": 17, "spirit": 11, "stamina": 10})
+
+    def test_classes_and_requirements(self):
+        t = m.parse_tooltip(["Classes: Priest, Mage, Warlock", "Requires Level 60", "Requires Argent Dawn - Honored"])
+        self.assertEqual(t["classes"], ["Priest", "Mage", "Warlock"])
+        self.assertEqual(t["reputation"], ["Argent Dawn"])
+        self.assertEqual(t["required_level"], 60)
+
+    def test_equip_percent_and_spell_lines(self):
+        t = m.parse_tooltip([
+            "Equip: Improves your chance to hit by 1.0%.",
+            "Equip: Improves your chance to get a critical strike by 1.0%.",
+            "Equip: Increases your chance to Dodge an attack by 0.5%.",
+            "Equip: Increases your chance to Parry an attack by 1.2%.",
+            "Equip: Increases your chance to Block attacks with a shield by 1.0%.",
+            "Equip: Increases the Block Value of your shield by 24.",
+            "Equip: Restores 4 Mana per 5 sec.",
+            "Equip: Increases damage and healing done by magical spells and effects by up to 5.",
+            "Equip: Increases healing done by up to 15 and damage done by up to 5 for all magical spells and effects.",
+            "+5 Shadow Resistance", "11 Block", "-20 Intellect"])
+        self.assertEqual(t["stats"], {
+            "hit_percent": 1, "crit_percent": 1, "dodge_percent": 0.5, "parry_percent": 1.2, "block_percent": 1,
+            "block_value": 35, "mp5": 4, "spell_damage": 10, "healing": 20, "shadow_resistance": 5, "intellect": -20})
+
+    def test_attack_power_forms(self):
+        t = m.parse_tooltip(["Equip: +10 Attack Power.", "Equip: +18 Attack Power against Undead.",
+                             "Equip: Increased Skinning +4.", "Equip: Increased Daggers +3."])
+        self.assertEqual(t["stats"], {"attack_power": 10, "skill_dagger": 3})
+        self.assertEqual(len(t["effects"]), 2)
+
+    def test_wand_school_damage_and_extra_damage(self):
+        t = m.parse_tooltip(["Ranged\tWand", "65 - 122 Arcane Damage\tSpeed 1.60", "+ 5 - 10 Fire Damage"])
+        self.assertEqual(t["weapon"]["school"], "Arcane")
+        self.assertEqual(t["weapon"]["speed"], 1.6)
+        self.assertEqual(t["weapon"]["extra_damage"], [{"school": "Fire", "min": 5, "max": 10}])
+
+    def test_ammo_has_no_forever_dps(self):
+        t = m.parse_tooltip(["Ammo\tArrow", "Damage set by hand\tSpeed 3.00"])
+        self.assertNotIn("dps", t)
+        self.assertEqual(m.parse_tooltip(["Ammo\tArrow", "11 - 12 Damage\tSpeed 3.00", "(3.8 damage per second)"])["dps"], 3.8)
+
+    def test_chance_on_hit_and_use_are_effects(self):
+        t = m.parse_tooltip(["Chance on hit: Blasts a target for 105 Frost damage.", "Use: Restores 900 mana."])
+        self.assertEqual(len(t["effects"]), 2)
+        self.assertEqual(t["stats"], {})
+
+
+class UniqueTests(unittest.TestCase):
+    """Forms the site uses (seen on real pages): Unique, Unique-Equipped, Unique (N)."""
+
+    def test_unique(self):
+        t = m.parse_tooltip(["Unique"])
+        self.assertEqual((t["unique"], "unique_count" in t, "unique_category" in t), (True, False, False))
+
+    def test_unique_equipped(self):
+        t = m.parse_tooltip(["Unique-Equipped"])
+        self.assertTrue(t["unique"])
+        self.assertNotIn("unique_count", t)
+
+    def test_unique_counted(self):
+        t = m.parse_tooltip(["Unique (2)"])
+        self.assertEqual((t["unique"], t["unique_count"]), (True, 2))
+
+    def test_unique_category_form_is_supported(self):
+        t = m.parse_tooltip(["Unique-Equipped: Gems (1)"])
+        self.assertEqual((t["unique"], t["unique_count"], t["unique_category"]), (True, 1, "Gems"))
+
+
+class PageTests(unittest.TestCase):
+    def test_loot_page(self):
+        name, bosses = m.parse_loot_page(fixture("dungeon_scholomance.html"))
+        self.assertEqual(name, "Scholomance")
+        kirtonos = [b for b in bosses if b["name"] == "Kirtonos the Herald"][0]
+        self.assertEqual(kirtonos["items"][0]["i"], 16734)
+
+    def test_quest_rows(self):
+        rows = dict(m.parse_quest_rows(fixture("quests_scholomance.html")))
+        self.assertEqual(rows["Dawn's Gambit"], [(15853, "windreaper"), (15854, "dancing-sliver")])
+        self.assertEqual(rows["Krastinov's Bag of Horrors"], [])
+
+    def test_list_page_strips_new_badge(self):
+        entries = m.parse_list_page(fixture("list_1.html"))
+        self.assertEqual(entries[0]["slot"], "Held In Off-hand")
+        self.assertEqual(entries[0]["item_level"], 15)
+        self.assertEqual(entries[-1]["slot"], "Shield")
+        self.assertEqual(entries[-1]["item_level"], 56)
+
+
+class BuildTests(unittest.TestCase):
+    """Each source type, through a small cache made of the fixtures."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.TemporaryDirectory()
+        d = cls.tmp.name
+
+        def put(path, text):
+            with open(m.cache_path(d, path), "w", encoding="utf-8") as f:
+                f.write(text)
+
+        put("/dungeons", '<a href="/dungeons/scholomance">x</a>')
+        put("/dungeons/scholomance", fixture("dungeon_scholomance.html"))
+        put("/raids", '<a href="/raids/onyxias-lair">x</a>')
+        put("/raids/onyxias-lair", fixture("raid_onyxia.html"))
+        put("/quests", '<a href="/quests/scholomance">x</a>')
+        put("/quests/scholomance", fixture("quests_scholomance.html"))
+        put("/item/15853/windreaper", fixture("item_mace.html"))     # quest reward (page content stands in)
+        put("/item/20131/battle-tabard-of-the-defilers", fixture("item_tabard.html"))
+        put("/item/13950/detention-strap", fixture("item_hidden.html"))
+        out = os.path.join(d, "items.json")
+        m.build(d, out)
+        with open(out, encoding="utf-8") as f:
+            cls.items = {i["id"]: i for i in json.load(f)["items"]}
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.tmp.cleanup()
+
+    def test_dungeon_source(self):
+        self.assertEqual(self.items[16734]["sources"], [{"type": "dungeon", "dungeon": "Scholomance", "boss": "Kirtonos the Herald"}])
+        self.assertEqual(self.items[16734]["status"], "sourced")
+
+    def test_raid_source(self):
+        raid = [i for i in self.items.values() if i["sources"] and i["sources"][0]["type"] == "raid"]
+        self.assertTrue(raid)
+        self.assertEqual(raid[0]["sources"][0]["raid"], "Onyxia's Lair")
+        self.assertEqual(raid[0]["sources"][0]["boss"], "Onyxia")
+
+    def test_quest_source(self):
+        self.assertEqual(self.items[15853]["sources"], [{"type": "quest", "quest": "Dawn's Gambit"}])
+
+    def test_reputation_source(self):
+        self.assertIn({"type": "reputation", "faction": "The Defilers"}, self.items[20131]["sources"])
+        self.assertTrue(self.items[20131]["unique"])
+
+    def test_hidden_item_is_placeholder(self):
+        self.assertEqual((self.items[13950]["forever"], self.items[13950]["status"]), ("hidden", "placeholder"))
+        self.assertEqual(self.items[13950]["sources"], [])
+
+    def test_blood_of_innocents_quest_item_dropped(self):
+        self.assertNotIn(13523, self.items)
+
+
+class FetchTests(unittest.TestCase):
+    def test_disallowed_paths(self):
+        with tempfile.TemporaryDirectory() as d:
+            f = m.Fetcher(d)
+            for p in ("/api/items", "/search?q=a", "/spell/1", "/admin"):
+                with self.assertRaises(ValueError):
+                    f.get(p)
+            self.assertEqual(f.requests, 0)
+
+
+if __name__ == "__main__":
+    unittest.main()
