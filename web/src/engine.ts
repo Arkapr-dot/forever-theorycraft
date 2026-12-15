@@ -39,8 +39,8 @@ export interface UptimeWindow { until_seconds: number; damage_factor: number }
 /** Extra targets (adds in reach) from the previous window's end until `until_seconds`. */
 export interface TargetWindow { until_seconds: number; extra_targets: number }
 /** When a rotation entry may be used, by targets in reach (the boss counts as one). */
-export interface RotationCondition { min_targets?: number; max_targets?: number }
-export interface Weapon { min_damage: number; max_damage: number; speed: number; dagger?: boolean }
+export interface RotationCondition { min_targets?: number; max_targets?: number; /** Used only while Energy is at most this. */ max_energy?: number }
+export interface Weapon { min_damage: number; max_damage: number; speed: number; dagger?: boolean; /** Lower case kind: sword, dagger, fist_weapon, ... */ kind?: string }
 /** Melee attack table and off hand (melee classes); percentages 0 to 100, glance shares 0 to 1. */
 export interface MeleeStats {
   off_hand: Weapon | null; off_hand_interval: number; off_hand_damage_multiplier: number;

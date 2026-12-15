@@ -444,6 +444,7 @@ fn rotation_conditions_follow_the_target_count() {
         RotationCondition {
             min_targets: Some(2),
             max_targets: None,
+            ..Default::default()
         },
     );
     c.rotation_conditions.insert(
@@ -451,6 +452,7 @@ fn rotation_conditions_follow_the_target_count() {
         RotationCondition {
             min_targets: None,
             max_targets: Some(1),
+            ..Default::default()
         },
     );
     let r = simulate(&data(), &c).unwrap();

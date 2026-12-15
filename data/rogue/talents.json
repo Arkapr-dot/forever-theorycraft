@@ -36,7 +36,7 @@
    },
    "status": "sourced",
    "evidence": "client_data",
-   "sim_note": "Needs killing blows and a Sinister Strike, Backstab, Ambush, Mutilate or Ghostly Strike in the rotation; not simulated in phase 1."
+   "sim_note": "Needs a killing blow; a single-boss fight has none before the end, so it is not simulated."
   },
   {
    "id": "malice",
@@ -84,7 +84,17 @@
    },
    "status": "sourced",
    "evidence": "client_data",
-   "sim_note": "Chance to add a combo point after a finisher; not simulated in phase 1."
+   "effects": {
+    "value": [
+     {
+      "kind": "finisher_combo_point_percent",
+      "per_rank": 20
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/rogue (build 1.60.1.71427)",
+    "note": "20% per rank to add a combo point after a finisher lands; the point is added after the finisher spends its own."
+   }
   },
   {
    "id": "improved_expose_armor",
@@ -218,13 +228,15 @@
       "kind": "crit_damage_percent",
       "per_rank": 10,
       "abilities": [
-       "hemorrhage"
+       "hemorrhage",
+       "sinister_strike",
+       "backstab"
       ]
      }
     ],
     "status": "sourced",
     "source": "fc-site: /talents/rogue (build 1.60.1.71427)",
-    "note": "Only Hemorrhage of the listed abilities is in the rotation."
+    "note": "Sinister Strike, Backstab and Hemorrhage; Gouge, Mutilate and Ghostly Strike are not simulated."
    }
   },
   {
@@ -274,7 +286,12 @@
    },
    "status": "sourced",
    "evidence": "client_data",
-   "sim_note": "Active cooldown that guarantees a crit; not simulated in phase 1."
+   "effects": {
+    "value": [],
+    "status": "sourced",
+    "source": "data/rogue/class.json: the ability of the same name",
+    "note": "Teaches Cold Blood (data/rogue/class.json): the next Sinister Strike, Backstab, Ambush or Eviscerate crits."
+   }
   },
   {
    "id": "improved_poisons",
@@ -324,7 +341,18 @@
    },
    "status": "sourced",
    "evidence": "client_data",
-   "sim_note": "Chance on a finisher to restore energy; not simulated in phase 1."
+   "effects": {
+    "value": [
+     {
+      "kind": "finisher_energy_percent_per_point",
+      "per_rank": 4,
+      "magnitude": 25
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/rogue (build 1.60.1.71427)",
+    "note": "4% per rank per combo point spent to restore 25 Energy; read as a chance of 4% x points (as in Classic), rolled when a finisher lands (a dodged finisher keeps its points and rolls nothing)."
+   }
   },
   {
    "id": "venom",
@@ -403,7 +431,27 @@
    },
    "status": "sourced",
    "evidence": "client_data",
-   "sim_note": "Chance on crit to add a combo point; not simulated in phase 1."
+   "effects": {
+    "value": [
+     {
+      "kind": "combo_point_on_crit_percent",
+      "by_rank": [
+       33,
+       66,
+       100
+      ],
+      "abilities": [
+       "sinister_strike",
+       "backstab",
+       "hemorrhage",
+       "ambush"
+      ]
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/rogue (build 1.60.1.71427)",
+    "note": "Crits of Sinister Strike, Backstab, Hemorrhage and Ambush; Garrote cannot crit and Shank, Mutilate and Ghostly Strike are not simulated. Tooltip chances 33, 66, 100%."
+   }
   },
   {
    "id": "mutilate",
@@ -419,7 +467,7 @@
    },
    "status": "sourced",
    "evidence": "client_data",
-   "sim_note": "Dagger finisher-builder of Assassination; not in the Subtlety v1 rotation."
+   "sim_note": "Not simulated: the dual-hit builder (100% weapon damage plus 44 per weapon, 50% more against poisoned targets) is not in the engine yet."
   },
   {
    "id": "coup_de_grace",
@@ -477,7 +525,8 @@
      {
       "kind": "energy_cost",
       "abilities": [
-       "hemorrhage"
+       "hemorrhage",
+       "sinister_strike"
       ],
       "by_rank": [
        -3,
@@ -487,7 +536,7 @@
     ],
     "status": "sourced",
     "source": "fc-site: /talents/rogue (build 1.60.1.71427)",
-    "note": "Sinister Strike is not in the rotation. Rank 2 is 5, not 6."
+    "note": "Rank 2 is 5, not 6."
    }
   },
   {
@@ -526,7 +575,27 @@
    },
    "status": "sourced",
    "evidence": "client_data",
-   "sim_note": "Backstab and Mutilate crit; neither is in the rotation."
+   "effects": {
+    "value": [
+     {
+      "kind": "crit_percent",
+      "per_rank": 10,
+      "abilities": [
+       "backstab"
+      ]
+     },
+     {
+      "kind": "combo_point_chance_percent",
+      "per_rank": 15,
+      "abilities": [
+       "backstab"
+      ]
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/rogue (build 1.60.1.71427)",
+    "note": "Backstab +10% crit and a 15% chance of an extra combo point per rank; the Mutilate crit part is not simulated. The crit bonus is added to the ability only and is not suppressed by the target's level (assumed)."
+   }
   },
   {
    "id": "deflection",
@@ -712,7 +781,17 @@
    },
    "status": "sourced",
    "evidence": "client_data",
-   "sim_note": "Dodge and parry reduction is not modelled yet in the attack table."
+   "effects": {
+    "value": [
+     {
+      "kind": "dodge_percent",
+      "per_rank": -1
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/rogue (build 1.60.1.71427)",
+    "note": "Lowers the boss's dodge chance by 1% per rank (never below 0); the parry part is irrelevant from behind."
+   }
   },
   {
    "id": "aggression",
@@ -736,13 +815,14 @@
       "kind": "damage_percent",
       "per_rank": 10,
       "abilities": [
-       "eviscerate"
+       "eviscerate",
+       "sinister_strike"
       ]
      }
     ],
     "status": "sourced",
     "source": "fc-site: /talents/rogue (build 1.60.1.71427)",
-    "note": "Sinister Strike is not in the rotation."
+    "note": ""
    }
   },
   {
@@ -786,7 +866,12 @@
    },
    "status": "sourced",
    "evidence": "client_data",
-   "sim_note": "Active cooldown with cleave; not simulated in phase 1."
+   "effects": {
+    "value": [],
+    "status": "sourced",
+    "source": "data/rogue/class.json: the ability of the same name",
+    "note": "Teaches Blade Flurry (data/rogue/class.json): +20% attack speed for 15 s; the extra target is not simulated."
+   }
   },
   {
    "id": "hack_and_slash",
@@ -806,7 +891,36 @@
    },
    "status": "sourced",
    "evidence": "client_data",
-   "sim_note": "Weapon-type dependent (extra attacks, crit with daggers, armor ignore with maces); not simulated in phase 1."
+   "effects": {
+    "value": [
+     {
+      "kind": "crit_percent",
+      "per_rank": 1,
+      "main_hand": [
+       "dagger",
+       "fist_weapon"
+      ]
+     },
+     {
+      "kind": "armor_ignore_percent",
+      "per_rank": 3,
+      "main_hand": [
+       "mace"
+      ]
+     },
+     {
+      "kind": "extra_attack_percent",
+      "per_rank": 1,
+      "main_hand": [
+       "sword",
+       "axe"
+      ]
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/rogue (build 1.60.1.71427)",
+    "note": "Depends on the main-hand weapon kind: dagger or fist weapon +1% crit per rank, mace ignores 3% armor per rank, sword or axe gives 1% per rank for an extra main-hand swing on a landed white or weapon-damage hit (the extra swing cannot trigger another). Two-handed weapons are not simulated."
+   }
   },
   {
    "id": "flash_of_steel",
@@ -862,7 +976,12 @@
    },
    "status": "sourced",
    "evidence": "client_data",
-   "sim_note": "Active cooldown; not simulated in phase 1."
+   "effects": {
+    "value": [],
+    "status": "sourced",
+    "source": "data/rogue/class.json: the ability of the same name",
+    "note": "Teaches Adrenaline Rush (data/rogue/class.json): +100% Energy regeneration for 15 s."
+   }
   },
   {
    "id": "setup",
@@ -925,13 +1044,14 @@
       "per_rank": 4,
       "abilities": [
        "garrote",
-       "ambush"
+       "ambush",
+       "backstab"
       ]
      }
     ],
     "status": "sourced",
     "source": "fc-site: /talents/rogue (build 1.60.1.71427)",
-    "note": "Backstab and Mutilate are not simulated."
+    "note": "Mutilate is not simulated."
    }
   },
   {
@@ -1001,7 +1121,20 @@
    },
    "status": "sourced",
    "evidence": "client_data",
-   "sim_note": "Not simulated: a crit bonus for one ability is not modelled."
+   "effects": {
+    "value": [
+     {
+      "kind": "crit_percent",
+      "per_rank": 15,
+      "abilities": [
+       "ambush"
+      ]
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/rogue (build 1.60.1.71427)",
+    "note": "Added to Ambush only; not suppressed by the target's level (assumed)."
+   }
   },
   {
    "id": "dirty_tricks",
@@ -1036,7 +1169,25 @@
    },
    "status": "sourced",
    "evidence": "client_data",
-   "sim_note": "Not simulated: the chance of an extra combo point from the opener is not modelled."
+   "effects": {
+    "value": [
+     {
+      "kind": "combo_point_chance_percent",
+      "by_rank": [
+       33,
+       67,
+       100
+      ],
+      "abilities": [
+       "ambush",
+       "garrote"
+      ]
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/rogue (build 1.60.1.71427)",
+    "note": "Chance of an extra combo point when Ambush or Garrote lands; Cheap Shot is not simulated."
+   }
   },
   {
    "id": "premeditation",
@@ -1052,7 +1203,12 @@
    },
    "status": "sourced",
    "evidence": "client_data",
-   "sim_note": "Not simulated: adds 2 combo points at the start with a 20 s timer (not modelled)."
+   "effects": {
+    "value": [],
+    "status": "sourced",
+    "source": "data/rogue/class.json: the ability of the same name",
+    "note": "Teaches Premeditation (data/rogue/class.json): 2 combo points every 2 min."
+   }
   },
   {
    "id": "serrated_blades",

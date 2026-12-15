@@ -94,6 +94,9 @@ pub struct RotationCondition {
     pub min_targets: Option<u32>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub max_targets: Option<u32>,
+    /// Used only while energy is at most this (for cooldowns best spent when low).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub max_energy: Option<f64>,
 }
 
 fn default_class() -> String {
@@ -114,6 +117,22 @@ pub struct Weapon {
     /// A dagger: some abilities hit harder and scale attack power with a shorter normalized speed.
     #[serde(default, skip_serializing_if = "is_false")]
     pub dagger: bool,
+    /// Weapon kind in lower case (`sword`, `fist_weapon`, ...); empty when unknown.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub kind: String,
+}
+
+impl Weapon {
+    /// The weapon's kind: `kind`, or `dagger` for a dagger without one, else empty.
+    pub fn kind_name(&self) -> &str {
+        if !self.kind.is_empty() {
+            &self.kind
+        } else if self.dagger {
+            "dagger"
+        } else {
+            ""
+        }
+    }
 }
 
 fn is_false(b: &bool) -> bool {
@@ -243,6 +262,7 @@ fn default_weapon(
         max_damage: average * (1.0 + spread),
         speed,
         dagger,
+        kind: String::new(),
     })
 }
 

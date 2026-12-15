@@ -422,6 +422,8 @@ struct Extra {
     /// The bleed debuff on the target: until when and by how much in percent.
     bleed_until: f64,
     bleed_percent: f64,
+    /// A sure-crit cooldown (Cold Blood) is waiting: the index of the ability that set it.
+    sure_crit: Option<usize>,
 }
 
 pub(crate) struct RunOut {
@@ -543,6 +545,18 @@ pub(crate) struct Model<'a> {
     poison_damage_bonus: f64,
     /// Normalized weapon speed of the off hand.
     off_hand_norm_speed: f64,
+    /// Per rotation entry: crit chance added by talents (points), the chance in
+    /// percent that a crit or a landed hit adds a combo point, and the most
+    /// energy it may be used at.
+    crit_bonus: Vec<f64>,
+    combo_on_crit: Vec<f64>,
+    combo_on_hit: Vec<f64>,
+    max_energy_use: Vec<f64>,
+    /// Finishers: chance in percent to add a combo point; per point, chance and energy restored.
+    finisher_combo_percent: f64,
+    finisher_energy: Vec<(f64, f64)>,
+    /// Chance in percent that a landed melee hit gives an extra main-hand swing.
+    extra_attack_percent: f64,
 }
 
 impl<'a> Model<'a> {
@@ -746,6 +760,39 @@ impl<'a> Model<'a> {
             } else {
                 data.value(&mut used, "rap_normalized_speed")?
             };
+        let crit_bonus = abilities
+            .iter()
+            .map(|(n, _)| talents.crit_bonus_percent(n))
+            .collect();
+        let combo_on_crit = abilities
+            .iter()
+            .map(|(n, a)| {
+                if a.combo_points > 0 {
+                    talents.combo_on_crit_percent(n)
+                } else {
+                    0.0
+                }
+            })
+            .collect();
+        let combo_on_hit = abilities
+            .iter()
+            .map(|(n, a)| {
+                if a.combo_points > 0 {
+                    talents.combo_on_hit_percent(n)
+                } else {
+                    0.0
+                }
+            })
+            .collect();
+        let max_energy_use = abilities
+            .iter()
+            .map(|(n, _)| {
+                c.rotation_conditions
+                    .get(n)
+                    .and_then(|k| k.max_energy)
+                    .unwrap_or(f64::INFINITY)
+            })
+            .collect();
         let stats_melee_norm = stats.melee.as_ref().map(|m| m.normalized_speed);
         Ok(Self {
             fight: f,
@@ -788,6 +835,13 @@ impl<'a> Model<'a> {
             poison_chance_bonus: talents.poison_chance_percent,
             poison_damage_bonus: talents.poison_damage_percent,
             off_hand_norm_speed,
+            crit_bonus,
+            combo_on_crit,
+            combo_on_hit,
+            max_energy_use,
+            finisher_combo_percent: talents.finisher_combo_percent,
+            finisher_energy: talents.finisher_energy.clone(),
+            extra_attack_percent: talents.extra_attack_percent,
             gaps: used.into_gaps(),
         })
     }
@@ -863,8 +917,8 @@ impl<'a> Model<'a> {
     /// One roll on the melee attack table (see `crate::melee`): miss, dodge,
     /// glancing blow (auto attacks), crit, else hit. An attack that cannot crit
     /// hits instead.
-    fn roll_table(&self, rng: &mut Rng, auto: bool, can_crit: bool) -> Outcome {
-        let Some(o) = self.stats.outcomes(auto) else {
+    fn roll_table(&self, rng: &mut Rng, auto: bool, can_crit: bool, crit_bonus: f64) -> Outcome {
+        let Some(o) = self.stats.outcomes_with_crit(auto, crit_bonus) else {
             return Outcome::Hit;
         };
         let u = rng.unit() * 100.0;
@@ -898,6 +952,7 @@ impl<'a> Model<'a> {
         out: &mut RunOut,
         trigger_until: &[f64],
         log: &impl Fn(&mut RunOut, f64, usize, &str, f64),
+        extra_ok: bool,
     ) {
         let m = self
             .stats
@@ -909,7 +964,7 @@ impl<'a> Model<'a> {
         } else {
             &self.stats.weapon
         };
-        let o = self.roll_table(rng, true, true);
+        let o = self.roll_table(rng, true, true, 0.0);
         let tl = &mut out.tally[0];
         tl.casts += 1.0;
         let mut dmg = 0.0;
@@ -946,6 +1001,37 @@ impl<'a> Model<'a> {
         log(out, t, 0, outcome_name(o), dmg);
         if landed(o) {
             self.poison_proc(t, rng, out, trigger_until, log);
+            if extra_ok {
+                self.extra_attack(t, rap, rng, out, trigger_until, log);
+            }
+        }
+    }
+
+    /// A landed melee hit may give one extra main-hand swing (Hack and Slash); it cannot chain.
+    fn extra_attack(
+        &self,
+        t: f64,
+        rap: f64,
+        rng: &mut Rng,
+        out: &mut RunOut,
+        trigger_until: &[f64],
+        log: &impl Fn(&mut RunOut, f64, usize, &str, f64),
+    ) {
+        if self.extra_attack_percent > 0.0 && rng.unit() * 100.0 < self.extra_attack_percent {
+            self.swing(false, t, rap, rng, out, trigger_until, log, false);
+        }
+    }
+
+    /// A finisher that spent `points` combo points may add a combo point to the
+    /// target (Ruthlessness) and restore energy (Relentless Strikes).
+    fn finisher_perks(&self, points: u32, rng: &mut Rng, combo: &mut u32, extra: &mut Extra) {
+        if self.finisher_combo_percent > 0.0 && rng.unit() * 100.0 < self.finisher_combo_percent {
+            *combo = (*combo + 1).min(self.combo_max);
+        }
+        for &(per_point, energy) in &self.finisher_energy {
+            if rng.unit() * 100.0 < per_point * points as f64 {
+                extra.energy_gain += energy;
+            }
         }
     }
 
@@ -1180,13 +1266,22 @@ impl<'a> Model<'a> {
             let blocked = casting.is_some_and(|(_, i)| self.abilities[i].1.blocks_auto_shot);
             if self.stats.melee.is_some() {
                 if next_auto <= t + EPS && !defer_swings {
-                    self.swing(false, t, rap, &mut rng, &mut out, &trigger_until, &log);
+                    self.swing(
+                        false,
+                        t,
+                        rap,
+                        &mut rng,
+                        &mut out,
+                        &trigger_until,
+                        &log,
+                        true,
+                    );
                     next_auto = t + interval;
                     ooc = false;
                     stealthed = false;
                 }
                 if dual_wield && next_off <= t + EPS && !defer_swings {
-                    self.swing(true, t, rap, &mut rng, &mut out, &trigger_until, &log);
+                    self.swing(true, t, rap, &mut rng, &mut out, &trigger_until, &log, true);
                     let off_interval = self
                         .stats
                         .melee
@@ -1289,7 +1384,14 @@ impl<'a> Model<'a> {
 
             // Energy regeneration: a fixed gain every tick, no five-second rule.
             if next_energy_tick <= t + EPS {
-                energy = (energy + self.energy_per_tick).min(self.energy_max);
+                let regen = 1.0
+                    + (0..n)
+                        .filter(|&i| buff_until[i] > t + EPS)
+                        .filter_map(|i| self.abilities[i].1.buff.as_ref())
+                        .map(|b| b.energy_regen_percent)
+                        .sum::<f64>()
+                        / 100.0;
+                energy = (energy + self.energy_per_tick * regen).min(self.energy_max);
                 next_energy_tick += self.energy_tick;
             }
 
@@ -1303,7 +1405,9 @@ impl<'a> Model<'a> {
                         && a.weapon_proc.is_none()
                         && !(a.requires_stealth && !stealthed)
                         && !(a.requires_dagger && !dagger)
-                        && !(a.finisher && combo < self.min_combo[i])
+                        && !((a.finisher || a.needs_combo_points) && combo < self.min_combo[i])
+                        && energy <= self.max_energy_use[i] + EPS
+                        && !(!a.next_crit_abilities.is_empty() && extra.sure_crit.is_some())
                         && self.targets_allow(i, t)
                         // A builder at the combo point cap would waste points: wait for the finisher.
                         && !(a.combo_points > 0 && self.has_finisher && combo >= self.combo_max)
@@ -1428,6 +1532,7 @@ impl<'a> Model<'a> {
         // it misses or is dodged; one that rolls none spends them now.
         if a.finisher && !a.deals_direct_damage() && a.dot.is_none() {
             *combo = 0;
+            self.finisher_perks(points, rng, combo, extra);
         }
         if let Some(b) = &a.buff {
             let until = t
@@ -1459,13 +1564,40 @@ impl<'a> Model<'a> {
             return 0.0;
         }
         if !a.deals_direct_damage() && a.dot.is_none() {
+            // No attack to roll: combo points it grants (Premeditation) and a sure
+            // crit it arms (Cold Blood) take effect now.
+            if a.combo_points > 0 {
+                *combo = (*combo + a.combo_points).min(self.combo_max);
+            }
+            if !a.next_crit_abilities.is_empty() {
+                extra.sure_crit = Some(i);
+            }
             log(out, t, i + 1, "buff", 0.0);
             return 0.0;
         }
+        // An armed sure crit (Cold Blood) is used up by the next ability it names.
+        let sure = extra.sure_crit.is_some_and(|k| {
+            self.abilities[k]
+                .1
+                .next_crit_abilities
+                .contains(&self.abilities[i].0)
+        });
+        if sure {
+            extra.sure_crit = None;
+        }
+        let bonus = self.crit_bonus[i] + if sure { 100.0 } else { 0.0 };
         let o = if a.cannot_miss {
-            self.roll_sure(rng, a.can_crit)
+            if sure {
+                if a.can_crit {
+                    Outcome::Crit
+                } else {
+                    Outcome::Hit
+                }
+            } else {
+                self.roll_sure(rng, a.can_crit)
+            }
         } else if self.stats.melee.is_some() {
-            self.roll_table(rng, false, a.can_crit)
+            self.roll_table(rng, false, a.can_crit, bonus)
         } else {
             self.roll(rng, a.can_crit)
         };
@@ -1528,9 +1660,19 @@ impl<'a> Model<'a> {
         if landed(o) {
             if a.finisher {
                 *combo = 0;
+                self.finisher_perks(points, rng, combo, extra);
             }
             if a.combo_points > 0 {
                 *combo = (*combo + a.combo_points).min(self.combo_max);
+                // Talents that add a further point: on any hit (Initiative), on a crit (Seal Fate).
+                for (chance, applies) in [
+                    (self.combo_on_hit[i], true),
+                    (self.combo_on_crit[i], o == Outcome::Crit),
+                ] {
+                    if applies && chance > 0.0 && rng.unit() * 100.0 < chance {
+                        *combo = (*combo + 1).min(self.combo_max);
+                    }
+                }
             }
             if a.procs_weapon_proc {
                 self.poison_proc(t, rng, out, trigger_until, log);
@@ -1560,6 +1702,9 @@ impl<'a> Model<'a> {
         }
         out.tally[i + 1].damage += dmg;
         log(out, t, i + 1, outcome_name(o), dmg);
+        if landed(o) && a.weapon_damage {
+            self.extra_attack(t, rap, rng, out, trigger_until, log);
+        }
 
         // Adds in reach (counted when the cast started, as the rotation decided then):
         // each extra target rolls its own attack and damage, at full damage (the
@@ -1568,7 +1713,7 @@ impl<'a> Model<'a> {
             let extra = (a.max_targets - 1).min(adds_in_reach);
             for _ in 0..extra {
                 let o = if self.stats.melee.is_some() {
-                    self.roll_table(rng, false, a.can_crit)
+                    self.roll_table(rng, false, a.can_crit, self.crit_bonus[i])
                 } else {
                     self.roll(rng, a.can_crit)
                 };

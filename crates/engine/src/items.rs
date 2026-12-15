@@ -173,6 +173,10 @@ fn weapon_of(item: &Item, bonus: f64) -> Option<Weapon> {
         max_damage: w.max_damage + bonus,
         speed: w.speed,
         dagger: item.kind.as_deref() == Some("Dagger"),
+        kind: item
+            .kind
+            .as_deref()
+            .map_or_else(String::new, |k| k.to_lowercase().replace(' ', "_")),
     })
 }
 

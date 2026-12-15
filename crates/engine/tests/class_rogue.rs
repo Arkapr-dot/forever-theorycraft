@@ -53,6 +53,7 @@ fn weapon(damage: f64, speed: f64) -> forever_engine::stats::Weapon {
         max_damage: damage,
         speed,
         dagger: true,
+        kind: String::new(),
     }
 }
 
@@ -214,7 +215,7 @@ fn rogue_golden() {
     assert!((a.dps_mean - GOLDEN_DPS).abs() < 1e-6, "dps {}", a.dps_mean);
 }
 
-const GOLDEN_DPS: f64 = 164.044_738_370_617_4;
+const GOLDEN_DPS: f64 = 169.309_660_878_167_73;
 
 #[test]
 fn example_build_is_a_legal_51_point_build() {
@@ -560,7 +561,8 @@ const MARK: &[(&str, u32)] = &[
     ("camouflage", 3),
     ("improved_ambush", 3),
     ("dirty_tricks", 2),
-    ("initiative", 3),
+    ("quick_getaway", 2),
+    ("heightened_senses", 1),
     ("premeditation", 1),
     ("serrated_blades", 3),
     ("elusiveness", 2),
@@ -699,3 +701,391 @@ fn the_opener_waits_for_the_pull() {
     assert_eq!(r.log[1].source, "melee");
     close(r.log[1].time, 10.0);
 }
+
+// ---- Combat and Seal Fate builds: Sinister Strike, Backstab and their talents ----
+
+/// Makes talents available without their tree points: tier 0, no prerequisite.
+fn take(d: &mut ClassData, c: &mut Character, list: &[(&str, u32)]) {
+    for (id, rank) in list {
+        let t = d
+            .talents
+            .as_mut()
+            .unwrap()
+            .talents
+            .iter_mut()
+            .find(|t| t.id == *id)
+            .unwrap();
+        t.tier = 0;
+        t.requires = None;
+        c.talents.insert(id.to_string(), *rank);
+    }
+}
+
+/// Sets every effect amount of a talent to `percent` at every rank.
+fn force(d: &mut ClassData, id: &str, percent: f64) {
+    let t = d
+        .talents
+        .as_mut()
+        .unwrap()
+        .talents
+        .iter_mut()
+        .find(|t| t.id == id)
+        .unwrap();
+    for e in &mut t.effects.as_mut().unwrap().value {
+        if e.per_rank.is_some() {
+            e.per_rank = Some(percent);
+        } else {
+            e.by_rank = Some(vec![percent; 5]);
+        }
+    }
+}
+
+/// Plenty of Energy and every special attack crits: for counting combo points.
+fn crits_and_energy(d: &mut ClassData) {
+    set(d, "energy_max", 1000.0);
+    set(d, "base_crit_percent", 100.0);
+}
+
+fn times(r: &forever_engine::SimResult, name: &str) -> Vec<f64> {
+    r.log
+        .iter()
+        .filter(|e| e.source == name && e.event != "cast start")
+        .map(|e| e.time)
+        .collect()
+}
+
+#[test]
+fn sinister_strike_adds_its_rank_damage_to_the_weapon_hit_hand_calculated() {
+    let (d, mut c) = certain();
+    c.weapon = Some(weapon(100.0, 2.0));
+    c.off_hand = Some(weapon(100.0, 2.0));
+    c.rotation = vec!["sinister_strike".into()];
+    c.fight.duration_seconds = 1.5;
+    let r = simulate(&d, &c).unwrap();
+    // Energy 100: casts at 0 s (45 left) and 1 s (0 left). Weapon 100 and 100 attack power x
+    // 1.7 s / 14 (dagger normalized speed), plus 68 at rank 8, 100% weapon damage.
+    let hit = 100.0 + 100.0 / 14.0 * 1.7 + 68.0;
+    let ss = source(&r, "sinister_strike");
+    assert_eq!(ss.casts, 2.0);
+    close(ss.damage, 2.0 * hit);
+    // Rank 5 (level 30 to 37) adds 22.
+    let a = &d.abilities["sinister_strike"].value;
+    close(a.at_level(30).flat_damage, 22.0);
+    close(a.at_level(60).flat_damage, 68.0);
+}
+
+#[test]
+fn backstab_needs_a_dagger_and_hits_for_150_percent_plus_225_hand_calculated() {
+    let (d, mut c) = certain();
+    c.weapon = Some(weapon(100.0, 2.0));
+    c.off_hand = Some(weapon(100.0, 2.0));
+    c.rotation = vec!["backstab".into()];
+    c.fight.duration_seconds = 1.5;
+    let r = simulate(&d, &c).unwrap();
+    // 60 Energy: one cast at 0 s. 150% of (100 + 100 / 14 x 1.7) plus 225 (rank 9: Forever's 150
+    // before the 150%).
+    let weapon_hit = 100.0 + 100.0 / 14.0 * 1.7;
+    let bs = source(&r, "backstab");
+    assert_eq!(bs.casts, 1.0);
+    close(bs.damage, weapon_hit * 1.5 + 225.0);
+    // Rank 7 (level 52): 110 x 1.5 = 165.
+    close(
+        d.abilities["backstab"].value.at_level(52).flat_damage,
+        165.0,
+    );
+    // With a sword in the main hand it is never used.
+    let mut sword = weapon(100.0, 2.0);
+    sword.dagger = false;
+    c.weapon = Some(sword);
+    let r = simulate(&d, &c).unwrap();
+    assert_eq!(source(&r, "backstab").casts, 0.0);
+}
+
+#[test]
+fn seal_fate_adds_a_combo_point_on_a_crit_hand_calculated() {
+    let (mut d, mut c) = certain();
+    crits_and_energy(&mut d);
+    take(&mut d, &mut c, &[("seal_fate", 3)]);
+    c.weapon = Some(weapon(100.0, 2.0));
+    c.rotation = vec!["eviscerate".into(), "backstab".into()];
+    c.min_combo_points.insert("eviscerate".into(), 4);
+    c.fight.duration_seconds = 5.0;
+    // Rank 3 is 100%: each Backstab crit gives 2 points, so 4 points are there after the
+    // second Backstab (0 and 1 s) and Eviscerate follows at 2 s.
+    let r = simulate(&d, &c).unwrap();
+    close(times(&r, "eviscerate")[0], 2.0);
+    // Without the talent it takes four Backstabs (0 to 3 s).
+    c.talents.clear();
+    let r = simulate(&d, &c).unwrap();
+    close(times(&r, "eviscerate")[0], 4.0);
+}
+
+#[test]
+fn ruthlessness_adds_a_point_after_a_finisher_hand_calculated() {
+    let (mut d, mut c) = certain();
+    crits_and_energy(&mut d);
+    take(&mut d, &mut c, &[("ruthlessness", 1)]);
+    force(&mut d, "ruthlessness", 100.0);
+    c.rotation = vec!["eviscerate".into(), "backstab".into()];
+    c.min_combo_points.insert("eviscerate".into(), 2);
+    c.fight.duration_seconds = 6.0;
+    // Backstab at 0 and 1 s, Eviscerate at 2 s leaves 1 point: Backstab at 3 s, Eviscerate at 4 s.
+    let r = simulate(&d, &c).unwrap();
+    assert_eq!(times(&r, "eviscerate")[..2], [2.0, 4.0]);
+    // Without it: Backstab at 3 and 4 s, Eviscerate at 5 s.
+    c.talents.clear();
+    let r = simulate(&d, &c).unwrap();
+    assert_eq!(times(&r, "eviscerate")[..2], [2.0, 5.0]);
+}
+
+#[test]
+fn relentless_strikes_restores_25_energy_per_chance_hand_calculated() {
+    let (mut d, mut c) = certain();
+    take(&mut d, &mut c, &[("relentless_strikes", 1)]);
+    // 100% per combo point (the data has 4%): a finisher always restores 25 Energy.
+    force(&mut d, "relentless_strikes", 100.0);
+    c.rotation = vec!["eviscerate".into(), "backstab".into()];
+    c.min_combo_points.insert("eviscerate".into(), 1);
+    c.fight.duration_seconds = 7.0;
+    // Backstab at 0 s (40 left), Eviscerate at 1 s (35: 5 left, +25 = 30). Energy is 50 at 2 s
+    // and 70 at 4 s: Backstab at 4 s. Without the restore: 25 at 2 s, 45 at 4 s, 65 at 6 s.
+    let r = simulate(&d, &c).unwrap();
+    close(times(&r, "backstab")[1], 4.0);
+    c.talents.clear();
+    let r = simulate(&d, &c).unwrap();
+    close(times(&r, "backstab")[1], 6.0);
+}
+
+#[test]
+fn relentless_strikes_chance_grows_with_the_points_spent() {
+    let (mut d, mut c) = certain();
+    take(&mut d, &mut c, &[("relentless_strikes", 5)]);
+    let b = talent_bonuses(&d, &c, &mut Default::default()).unwrap();
+    // 5 ranks: 20% per point, 25 Energy each.
+    assert_eq!(b.finisher_energy.len(), 1);
+    close(b.finisher_energy[0].0, 20.0);
+    close(b.finisher_energy[0].1, 25.0);
+}
+
+#[test]
+fn adrenaline_rush_doubles_the_energy_tick_hand_calculated() {
+    let (d, mut c) = certain();
+    c.rotation = vec!["adrenaline_rush".into(), "backstab".into()];
+    c.fight.duration_seconds = 9.0;
+    // Backstab at 0 s (40 left). Doubled ticks of 40: 80 at 2 s (Backstab, 20 left), 60 at 4 s
+    // (Backstab, 0), 40 at 6 s, 80 at 8 s (Backstab).
+    let r = simulate(&d, &c).unwrap();
+    assert_eq!(times(&r, "backstab"), [0.0, 2.0, 4.0, 8.0]);
+    assert_eq!(source(&r, "adrenaline_rush").casts, 1.0);
+    // Without it ticks give 20: Backstab at 0, 2 and 8 s.
+    c.rotation = vec!["backstab".into()];
+    let r = simulate(&d, &c).unwrap();
+    assert_eq!(times(&r, "backstab"), [0.0, 2.0, 8.0]);
+}
+
+#[test]
+fn adrenaline_rush_waits_for_low_energy_with_a_condition() {
+    use forever_engine::stats::RotationCondition;
+    let (d, mut c) = certain();
+    c.rotation = vec!["adrenaline_rush".into(), "backstab".into()];
+    c.rotation_conditions.insert(
+        "adrenaline_rush".into(),
+        RotationCondition {
+            max_energy: Some(50.0),
+            ..Default::default()
+        },
+    );
+    c.fight.duration_seconds = 3.0;
+    // Backstab at 0 s leaves 40 Energy: Adrenaline Rush follows in the same instant.
+    let r = simulate(&d, &c).unwrap();
+    let ar = times(&r, "adrenaline_rush");
+    close(ar[0], 0.0);
+    assert_eq!(times(&r, "backstab")[0], 0.0);
+    assert!(
+        r.log.iter().position(|e| e.source == "backstab")
+            < r.log.iter().position(|e| e.source == "adrenaline_rush")
+    );
+}
+
+#[test]
+fn blade_flurry_hastes_swings_by_20_percent_hand_calculated() {
+    let (d, mut c) = certain();
+    c.weapon = Some(weapon(100.0, 2.0));
+    c.off_hand = Some(weapon(100.0, 2.0));
+    c.rotation = vec!["blade_flurry".into()];
+    c.fight.duration_seconds = 5.4;
+    // Swings at 0 s come before the buff; the next at 2 s, then every 2 / 1.2 s: 2, 3.67, 5.33.
+    // Four swings per hand against three (0, 2, 4 s) without it.
+    let r = simulate(&d, &c).unwrap();
+    assert_eq!(r.sources[0].casts, 8.0);
+    close(source(&r, "blade_flurry").damage, 0.0);
+    c.rotation.clear();
+    let r = simulate(&d, &c).unwrap();
+    assert_eq!(r.sources[0].casts, 6.0);
+}
+
+#[test]
+fn weapon_expertise_lowers_the_boss_dodge_hand_calculated() {
+    let (mut d, mut c) = certain();
+    set(&mut d, "dodge_base_percent", 5.0);
+    c.weapon_skill = 300.0;
+    c.target_level_diff = 3;
+    take(&mut d, &mut c, &[("weapon_expertise", 2)]);
+    // Dodge 5 + 15 x 0.1 = 6.5 against a +3 boss; 2 ranks take 2 off.
+    let s = derive_stats(&d, &c).unwrap();
+    close(s.melee.as_ref().unwrap().dodge_percent, 4.5);
+    let o = s.outcomes(false).unwrap();
+    close(o.dodge, 4.5);
+    // It never goes below 0.
+    set(&mut d, "dodge_base_percent", 0.0);
+    set(&mut d, "dodge_per_skill_gap", 0.0);
+    let s = derive_stats(&d, &c).unwrap();
+    close(s.melee.unwrap().dodge_percent, 0.0);
+}
+
+#[test]
+fn cold_blood_makes_the_next_finisher_a_crit_hand_calculated() {
+    let (mut d, mut c) = certain();
+    take(&mut d, &mut c, &[("cold_blood", 1)]);
+    c.rotation = vec!["cold_blood".into(), "eviscerate".into(), "backstab".into()];
+    c.min_combo_points.insert("cold_blood".into(), 1);
+    c.min_combo_points.insert("eviscerate".into(), 1);
+    c.fight.duration_seconds = 4.0;
+    // Backstab at 0 s; at 1 s Cold Blood (no cost, off the global cooldown) and Eviscerate crit.
+    let r = simulate(&d, &c).unwrap();
+    let e: Vec<_> = r.log.iter().filter(|e| e.source == "eviscerate").collect();
+    close(e[0].time, 1.0);
+    assert_eq!(e[0].event, "crit");
+    assert_eq!(source(&r, "cold_blood").casts, 1.0);
+    // The crit is double the plain hit (min 249 + 3% of 100 attack power at one point).
+    c.talents.clear();
+    c.rotation.remove(0);
+    let plain = simulate(&d, &c).unwrap();
+    let p = plain.log.iter().find(|e| e.source == "eviscerate").unwrap();
+    assert_eq!(p.event, "hit");
+    close(e[0].damage, 2.0 * p.damage);
+}
+
+#[test]
+fn initiative_and_premeditation_add_combo_points_hand_calculated() {
+    let (mut d, mut c) = certain();
+    take(&mut d, &mut c, &[("initiative", 1)]);
+    force(&mut d, "initiative", 100.0);
+    c.rotation = vec!["ambush".into(), "eviscerate".into()];
+    c.min_combo_points.insert("eviscerate".into(), 2);
+    c.fight.duration_seconds = 3.0;
+    // Ambush from stealth gives 1 point and Initiative a second: Eviscerate follows at 1 s.
+    let r = simulate(&d, &c).unwrap();
+    assert_eq!(source(&r, "eviscerate").casts, 1.0);
+    c.talents.clear();
+    let r = simulate(&d, &c).unwrap();
+    assert_eq!(source(&r, "eviscerate").casts, 0.0);
+    // Premeditation gives 2 points at once and is not repeated within its 2 min cooldown.
+    c.rotation = vec!["premeditation".into(), "eviscerate".into()];
+    c.fight.duration_seconds = 10.0;
+    let r = simulate(&d, &c).unwrap();
+    assert_eq!(source(&r, "premeditation").casts, 1.0);
+    close(times(&r, "eviscerate")[0], 1.0);
+}
+
+#[test]
+fn ability_crit_talents_apply_to_their_ability_only_hand_calculated() {
+    let (mut d, mut c) = certain();
+    crits_and_energy(&mut d);
+    set(&mut d, "base_crit_percent", 0.0);
+    take(&mut d, &mut c, &[("puncturing_wounds", 3)]);
+    force(&mut d, "puncturing_wounds", 100.0);
+    c.rotation = vec!["backstab".into(), "sinister_strike".into()];
+    c.fight.duration_seconds = 2.5;
+    let r = simulate(&d, &c).unwrap();
+    // Backstab always crits (+100% crit), Sinister Strike never does (no crit chance).
+    assert!(
+        r.log
+            .iter()
+            .filter(|e| e.source == "backstab")
+            .all(|e| e.event == "crit")
+    );
+    assert!(
+        r.log
+            .iter()
+            .filter(|e| e.source == "sinister_strike")
+            .all(|e| e.event == "hit")
+    );
+    // The talent reaches the character's own crit chance not at all.
+    close(derive_stats(&d, &c).unwrap().crit_percent, 0.0);
+}
+
+#[test]
+fn hack_and_slash_follows_the_main_hand_weapon_hand_calculated() {
+    let (mut d, mut c) = certain();
+    take(&mut d, &mut c, &[("hack_and_slash", 5)]);
+    // A dagger: +5% crit.
+    c.weapon = Some(weapon(100.0, 2.0));
+    close(derive_stats(&d, &c).unwrap().crit_percent, 5.0);
+    // A mace: 15% of the target's armor ignored, no crit.
+    let mut mace = weapon(100.0, 2.0);
+    mace.dagger = false;
+    mace.kind = "mace".into();
+    c.weapon = Some(mace.clone());
+    close(derive_stats(&d, &c).unwrap().crit_percent, 0.0);
+    let b = talent_bonuses(&d, &c, &mut Default::default()).unwrap();
+    close(b.armor_ignore_percent, 15.0);
+    close(b.extra_attack_percent, 0.0);
+    // A sword: 5% extra attacks. At 100% each landed swing of both hands adds a main-hand swing.
+    let mut sword = mace;
+    sword.kind = "sword".into();
+    c.weapon = Some(sword);
+    c.off_hand = Some(weapon(100.0, 2.0));
+    force(&mut d, "hack_and_slash", 100.0);
+    c.fight.duration_seconds = 1.0;
+    let r = simulate(&d, &c).unwrap();
+    // Main hand, its extra swing, off hand and its extra swing; the extras cannot chain.
+    assert_eq!(r.sources[0].casts, 4.0);
+}
+
+// ---- Examples with gear: one golden each ----
+
+fn geared(path: &str) -> (ClassData, Character) {
+    let db =
+        forever_engine::items::ItemDb::from_json(include_str!("../../../data/items.json")).unwrap();
+    let c = Character::from_json(&std::fs::read_to_string(path).unwrap()).unwrap();
+    let (g, _) = forever_engine::items::apply_gear(&data(), &c, &db).unwrap();
+    (data(), g)
+}
+
+const COMBAT: &str = concat!(
+    env!("CARGO_MANIFEST_DIR"),
+    "/../../examples/human-rogue-60-combat.json"
+);
+const DAGGERS: &str = concat!(
+    env!("CARGO_MANIFEST_DIR"),
+    "/../../examples/human-rogue-60-daggers.json"
+);
+
+#[test]
+fn combat_example_is_legal_and_matches_its_golden() {
+    let (d, c) = geared(COMBAT);
+    assert_eq!(c.talents.values().sum::<u32>(), 51);
+    let a = simulate(&d, &c).unwrap();
+    let b = simulate(&d, &c).unwrap();
+    assert_eq!(a.dps_mean, b.dps_mean);
+    assert!((a.dps_mean - COMBAT_DPS).abs() < 1e-6, "dps {}", a.dps_mean);
+}
+
+const COMBAT_DPS: f64 = 386.563_462_116_418_4;
+
+#[test]
+fn dagger_example_is_legal_and_matches_its_golden() {
+    let (d, c) = geared(DAGGERS);
+    assert_eq!(c.talents.values().sum::<u32>(), 51);
+    let a = simulate(&d, &c).unwrap();
+    let b = simulate(&d, &c).unwrap();
+    assert_eq!(a.dps_mean, b.dps_mean);
+    assert!(
+        (a.dps_mean - DAGGERS_DPS).abs() < 1e-6,
+        "dps {}",
+        a.dps_mean
+    );
+}
+
+const DAGGERS_DPS: f64 = 376.229_545_091_325_72;
