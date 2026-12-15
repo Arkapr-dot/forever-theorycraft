@@ -1,6 +1,6 @@
-// Loads the Rust engine (WebAssembly) and calls it with JSON.
-// The ?url import gives the file a content hash, so a cached page and engine never mix versions.
-import engineUrl from "./generated/engine.wasm?url";
+// Calls the Rust engine (WebAssembly) with JSON, in a background worker.
+// The worker imports the engine with ?url, which gives the file a content hash,
+// so a cached page and engine never mix versions.
 import type { TalentTree } from "./talents";
 
 export type Status = "verified" | "sourced" | "conflict" | "placeholder";
@@ -50,30 +50,61 @@ export interface WeightsResult {
   weights: { stat: string; step: number; dps_per_point: number; ci95: number; relative_to_agility: number }[];
 }
 
-interface Exports {
-  memory: WebAssembly.Memory;
-  alloc(len: number): number;
-  run(ptr: number, len: number): number;
-  output_ptr(): number;
-  output_len(): number;
+// The engine runs in a worker (engine.worker.ts); calls are answered in order.
+let worker: Worker | undefined;
+let nextId = 0;
+const waiting = new Map<number, { resolve: (v: unknown) => void; reject: (e: Error) => void }>();
+
+function getWorker(): Worker {
+  if (!worker) {
+    worker = new Worker(new URL("./engine.worker.ts", import.meta.url), { type: "module" });
+    worker.onmessage = (m: MessageEvent<{ id: number; ok: boolean; text: string }>) => {
+      const w = waiting.get(m.data.id);
+      waiting.delete(m.data.id);
+      const out = JSON.parse(m.data.text);
+      if (m.data.ok) w?.resolve(out); else w?.reject(new Error(out.error));
+    };
+  }
+  return worker;
 }
 
-let engine: Promise<Exports> | undefined;
-
-function load(): Promise<Exports> {
-  engine ??= WebAssembly.instantiateStreaming(fetch(engineUrl), {})
-    .then((r) => r.instance.exports as unknown as Exports);
-  return engine;
+export function call<T>(command: "stats" | "sim" | "weights", data: ClassData, character: Character): Promise<T> {
+  const id = nextId++;
+  return new Promise<T>((resolve, reject) => {
+    waiting.set(id, { resolve: resolve as (v: unknown) => void, reject });
+    getWorker().postMessage({ id, request: JSON.stringify({ command, data, character }) });
+  });
 }
 
-export async function call<T>(command: "stats" | "sim" | "weights", data: ClassData, character: Character): Promise<T> {
-  const e = await load();
-  const input = new TextEncoder().encode(JSON.stringify({ command, data, character }));
-  const ptr = e.alloc(input.length);
-  new Uint8Array(e.memory.buffer, ptr, input.length).set(input);
-  const code = e.run(ptr, input.length);
-  const text = new TextDecoder().decode(new Uint8Array(e.memory.buffer, e.output_ptr(), e.output_len()));
-  const out = JSON.parse(text);
-  if (code !== 0) throw new Error(out.error);
-  return out as T;
+/** One simulation job: the result callbacks run only if no newer job arrived meanwhile. */
+export interface Job {
+  data: ClassData; character: Character;
+  onSim: (s: SimResult) => void; onWeights: (w: WeightsResult) => void; onError: (e: unknown) => void;
+}
+let next: Job | undefined;
+let running = false;
+
+/** Runs the newest job only: older jobs still waiting are dropped, and a stale step is skipped. */
+export function runLatest(job: Job) {
+  next = job;
+  if (!running) void pump();
+}
+
+async function pump() {
+  running = true;
+  while (next) {
+    const j = next;
+    next = undefined;
+    try {
+      const s = await call<SimResult>("sim", j.data, j.character);
+      if (next) continue;
+      j.onSim(s);
+      const w = await call<WeightsResult>("weights", j.data, j.character);
+      if (next) continue;
+      j.onWeights(w);
+    } catch (e) {
+      if (!next) j.onError(e);
+    }
+  }
+  running = false;
 }

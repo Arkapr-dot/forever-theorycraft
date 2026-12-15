@@ -4,4 +4,6 @@ import { defineConfig } from "vite";
 export default defineConfig({
   base: "./",
   server: { fs: { allow: [".."] } },
+  // The engine worker (src/engine.worker.ts) is an ES module.
+  worker: { format: "es" },
 });

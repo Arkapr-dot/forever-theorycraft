@@ -2,7 +2,7 @@ import { StrictMode, useEffect, useMemo, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { bossGaps, findBoss, phaseTimes, raids, withBoss } from "./bosses";
 import { CUSTOM, classById, classes, fightFields, newCharacter, type ClassInfo } from "./classes";
-import { call, type Character, type ClassData, type Gap, type SimResult, type WeightsResult } from "./engine";
+import { runLatest, type Character, type ClassData, type Gap, type SimResult, type WeightsResult } from "./engine";
 import { TalentPanel, TalentSummary } from "./TalentPanel";
 import "./style.css";
 
@@ -36,23 +36,19 @@ function App() {
 
   const update = (fn: (c: Character) => void) => setC((old) => { const n = structuredClone(old); fn(n); return n; });
 
-  // The engine takes about 10 ms, so results follow every edit.
+  // The engine runs in a background worker; only the newest character is simulated.
   useEffect(() => {
-    let cancelled = false;
     setStatus((s) => ({ ...s, running: true }));
-    const t = setTimeout(async () => {
+    const t = setTimeout(() => {
       const started = performance.now();
-      try {
-        const [s, w] = await Promise.all([call<SimResult>("sim", data, c), call<WeightsResult>("weights", data, c)]);
-        if (cancelled) return;
-        setSim(s); setWeights(w); setError(undefined);
-        setStatus({ running: false, ms: performance.now() - started });
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(c));
-      } catch (e) {
-        if (!cancelled) { setError(String(e).replace(/^Error: /, "")); setStatus({ running: false }); }
-      }
-    }, 120);
-    return () => { cancelled = true; clearTimeout(t); };
+      runLatest({
+        data, character: c,
+        onSim: (s) => { setSim(s); setError(undefined); localStorage.setItem(STORAGE_KEY, JSON.stringify(c)); },
+        onWeights: (w) => { setWeights(w); setStatus({ running: false, ms: performance.now() - started }); },
+        onError: (e) => { setError(String(e).replace(/^Error: /, "")); setStatus({ running: false }); },
+      });
+    }, 60);
+    return () => clearTimeout(t);
   }, [c, runs]);
 
   const manaOut = useMemo(() => sim?.mana.find((p) => p.mana < 250)?.time, [sim]);
