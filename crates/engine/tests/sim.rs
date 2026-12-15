@@ -699,3 +699,28 @@ fn a_dot_keeps_its_rate_after_the_target_gets_harder_to_reach_hand_calculated() 
     // The tick at 3 s is normal, the four after 5 s double: 9 of 5 tick shares.
     assert!((source(&r, "serpent_sting").damage - 9.0 / 5.0 * full).abs() < 1e-9);
 }
+
+#[test]
+fn min_mana_percent_holds_a_shot_below_the_share_hand_calculated() {
+    use forever_engine::stats::RotationCondition;
+    let mut c = solo("arcane_shot", 1.0);
+    // Full mana is 100% of the maximum: the shot goes at 0 s.
+    let at = |c: &Character, pct: f64| {
+        let mut c = c.clone();
+        c.rotation_conditions.insert(
+            "arcane_shot".into(),
+            RotationCondition {
+                min_mana_percent: Some(pct),
+                ..Default::default()
+            },
+        );
+        source(&simulate(&data(), &c).unwrap(), "arcane_shot").casts
+    };
+    assert_eq!(at(&c, 100.0), 1.0);
+    assert_eq!(at(&c, 100.5), 0.0);
+    c.rotation_conditions.clear();
+    assert_eq!(
+        source(&simulate(&data(), &c).unwrap(), "arcane_shot").casts,
+        1.0
+    );
+}

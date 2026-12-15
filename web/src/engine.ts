@@ -39,7 +39,21 @@ export interface UptimeWindow { until_seconds: number; damage_factor: number }
 /** Extra targets (adds in reach) from the previous window's end until `until_seconds`. */
 export interface TargetWindow { until_seconds: number; extra_targets: number }
 /** When a rotation entry may be used, by targets in reach (the boss counts as one). */
-export interface RotationCondition { min_targets?: number; max_targets?: number; /** Used only while Energy is at most this. */ max_energy?: number }
+export interface RotationCondition {
+  min_targets?: number; max_targets?: number;
+  /** Energy at most / at least this. */
+  max_energy?: number; min_energy?: number;
+  /** Combo points on the target: at least / at most. */
+  min_combo_points?: number; max_combo_points?: number;
+  /** Mana at least this share of the maximum, in percent. */
+  min_mana_percent?: number;
+  /** Its own buff or damage over time may be recast with at most this many seconds left. */
+  refresh_below?: number;
+  /** A rotation ability whose buff or damage over time is up / down. */
+  buff_up?: string; buff_down?: string;
+  /** A rotation ability whose cooldown is ready / not ready. */
+  ready?: string; not_ready?: string;
+}
 export interface Weapon { min_damage: number; max_damage: number; speed: number; dagger?: boolean; /** Lower case kind: sword, dagger, fist_weapon, ... */ kind?: string }
 /** Melee attack table and off hand (melee classes); percentages 0 to 100, glance shares 0 to 1. */
 export interface MeleeStats {

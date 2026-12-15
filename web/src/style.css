@@ -257,6 +257,12 @@ button.equiprow:hover { background: var(--soft); }
 .rot .grip { color: var(--rim); }
 .rot .rank { width: 1.4em; color: var(--sub); text-align: right; }
 .rot .abname { flex: 1; font-weight: 550; }
+.rot li:has(.conds) { flex-wrap: wrap; }
+.rot .condsum { display: block; font-weight: 400; color: var(--accent); font-size: 12px; }
+.rot .iconbtn.on { color: var(--accent); }
+.rot .conds { flex-basis: 100%; display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 8px 12px; padding: 8px 0 2px 2.4em; cursor: default; }
+.rot .cond { display: grid; gap: 3px; font-size: 12px; color: var(--sub); }
+.rot .cond input, .rot .cond select { font-size: 13px; padding: 4px 6px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--ink); min-width: 0; }
 .adds { display: flex; flex-wrap: wrap; gap: 8px; }
 .adds .btn { padding: 6px 12px; font-size: 14px; }
 .weightsrow { grid-template-columns: minmax(110px, 1fr) minmax(140px, 2fr) 90px 80px; }
@@ -355,6 +361,7 @@ button.equiprow:hover { background: var(--soft); }
   .rot li { flex-wrap: wrap; row-gap: 6px; }
   .rot .abname { min-width: 0; }
   .rot .when { order: 5; flex-basis: 100%; max-width: none; }
+  .rot .conds { order: 6; padding-left: 0; }
   .damage.abil { grid-template-columns: minmax(110px, 1fr) 56px 60px; }
   .damage.abil > :nth-child(2) { display: none; }
   .weightsrow { grid-template-columns: minmax(90px, 1fr) minmax(90px, 1.4fr) 64px; }
