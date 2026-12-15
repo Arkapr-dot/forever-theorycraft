@@ -284,7 +284,8 @@ fn weapon_poisons_coat_the_hand_they_are_put_on_hand_calculated() {
         r.proc_damage = Some([100.0, 100.0]);
     }
     c.weapon = Some(weapon(100.0, 20.0));
-    c.off_hand = Some(weapon(100.0, 20.0));
+    // The off hand swings at 0, 5 and 10 s, the main hand once: the hands can't be mixed up.
+    c.off_hand = Some(weapon(100.0, 5.0));
     c.fight.duration_seconds = 12.5;
     // An older file with both poisons in the rotation, and the same coatings on the weapons.
     c.rotation = vec!["instant_poison".into(), "deadly_poison".into()];
@@ -294,16 +295,17 @@ fn weapon_poisons_coat_the_hand_they_are_put_on_hand_calculated() {
     c.weapon_poisons = [Some("instant_poison".into()), Some("deadly_poison".into())];
     let new = simulate(&d, &c).unwrap();
     assert_eq!(old.dps_mean, new.dps_mean);
-    // Swapped hands: Deadly Poison on the main hand, Instant Poison on the off hand,
-    // one swing each at 0 s: 100 instant damage either way.
+    // Instant Poison on the main hand: its one swing at 0 s.
+    close(source(&new, "instant_poison").damage, 100.0);
+    // Swapped hands: Instant Poison on the off hand procs on its three swings.
     c.weapon_poisons = [Some("deadly_poison".into()), Some("instant_poison".into())];
     let r = simulate(&d, &c).unwrap();
-    close(source(&r, "instant_poison").damage, 100.0);
+    close(source(&r, "instant_poison").damage, 300.0);
     assert_eq!(source(&r, "deadly_poison").hits, 1.0);
     // Instant Poison on the off hand only.
     c.weapon_poisons = [None, Some("instant_poison".into())];
     let r = simulate(&d, &c).unwrap();
-    close(source(&r, "instant_poison").damage, 100.0);
+    close(source(&r, "instant_poison").damage, 300.0);
     assert!(r.sources.iter().all(|s| s.name != "deadly_poison"));
     // A poison in the rotation next to coated weapons is an error.
     c.rotation = vec!["instant_poison".into()];
