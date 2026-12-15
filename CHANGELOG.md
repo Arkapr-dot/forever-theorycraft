@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Boss data for Hyjal Summit and the Barrow Deeps (from a research package by the user): health, typical kill time, the two fixed enrage timers and each encounter's NPCs with creature type, all with sources. The bosses stay "soon": their level and armor are still unknown.
 - Fight tab legend: explains fights to average, the random seed and, for a custom target, target level, armor and duration.
 - Talent tooltips: hovering a talent shows its name, rank, unmet requirements in red, this rank and the next, and whether it is simulated, instead of the browser's plain title box.
 - Buff value: Hunter's Mark and Rapid Fire now show the DPS lost without them, measured on the same fights with the ability taken out of the rotation (Hunter's Mark +5.4, Rapid Fire +0.4 against Onyxia). The value counts the freed GCD and mana, and it is not part of the 100% share.

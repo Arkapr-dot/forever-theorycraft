@@ -17,6 +17,10 @@ export interface Boss {
   start_delay_seconds?: Tagged<number>;
   landing_gap_seconds?: Tagged<number>;
   families?: Record<string, Tagged<Family>>;
+  /** Boss health; not used by the simulation yet. */
+  health?: Tagged<number>;
+  /** NPCs in the encounter: the objective and its adds, with creature type for type-specific bonuses (items, later). */
+  targets?: { name: string; npc_id: number | null; creature_type: string | null; role: string; status: Status; source: string; note?: string }[];
 }
 export interface Raid { id: string; name: string; players: number; bosses: Boss[] }
 

@@ -28,7 +28,7 @@ An item database for the Forever build and an item picker: slots, stats, weapon 
 ### M9 · Raid and boss benchmark
 Selectable raid and boss with their stats (level, armor, resistances, fight length, adds, phases where they matter), so DPS and stat weights are measured against a chosen encounter and optimised for it. **Done:** pick a boss, see DPS and stat weights for that boss.
 - **M9a (done):** a boss picker grouped by raid (`data/raids.json`, raids and bosses in ForeverChanges order); Onyxia as the first benchmark: Classic level and armor, the typical full-raid kill time (607 s), and a damage-uptime curve per spec family (flight, landing, fear) applied by the engine.
-- **M9b:** the other bosses once their stats and typical kill times are found; mechanics only where they stop damage (invulnerability, untargetable phases).
+- **M9b:** the other bosses. Health, kill times, enrage timers and NPC types are in for Hyjal Summit and the Barrow Deeps; level and armor are still missing. Then mechanics only where they stop damage (invulnerability, untargetable phases).
 
 ### M10 · More classes
 - **M10a (done):** class picker in the web app; one data folder per class (`data/<class>/`); a `ClassRules` module per class for the few formulas that differ. Hunter moved over with no change in numbers.
