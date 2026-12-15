@@ -33,6 +33,20 @@ export function Fight({ c, cls, sim, update }: { c: Character; cls: ClassInfo; s
           </label>
         ))}
       </section>
+      <section>
+        <h3>What these mean</h3>
+        <dl className="legendlist small">
+          {custom && <>
+            <dt>Target levels above you</dt><dd>Raid bosses are 3 levels above a level 60 player. Each level makes your shots miss more and crit less.</dd>
+            <dt>Target armor</dt><dd>Armor reduces physical damage (Auto Shot, Aimed Shot, Multi-Shot, Sniper Shot). Serpent Sting and Arcane Shot ignore it.</dd>
+            <dt>Duration</dt><dd>How long the fight lasts. Longer fights depend more on mana.</dd>
+          </>}
+          <dt>Fights to average</dt>
+          <dd>The simulator plays the same fight many times. Each fight has its own random hits, crits and misses, and the DPS shown is the average. More fights give a steadier number (a smaller ±) but take longer. 1,000 is enough for most uses; use 10,000 or more to compare two builds that are close.</dd>
+          <dt>Random seed</dt>
+          <dd>The starting number for the dice rolls. The same seed and the same setup always give exactly the same result, so a change you make is not hidden by luck. Change the seed to play a different set of random fights.</dd>
+        </dl>
+      </section>
       {gaps.length > 0 && (
         <section>
           <h3>Boss model values</h3>

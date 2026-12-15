@@ -1,7 +1,7 @@
 // Clickable talent trees. Click adds a rank, right-click (or the − button) removes one.
-import { useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { ClassData } from "./engine";
-import { budget, change, fit, iconUrl, inTree, problem, rankText, resetTree, spent, treeNames, type Build, type Talent, type TalentTree } from "./talents";
+import { budget, change, fit, iconUrl, inTree, problem, rankText, requirements, resetTree, spent, treeNames, type Build, type Talent, type TalentTree } from "./talents";
 
 interface Props {
   tree: TalentTree;
@@ -21,8 +21,50 @@ function TalentIcon({ t }: { t: Talent }) {
   return <img className="icon" src={iconUrl(t.icon)} alt="" loading="lazy" referrerPolicy="no-referrer" onError={() => setFailed(true)} />;
 }
 
+
+interface Tip { x: Talent; box: DOMRect }
+
+/** A game-style tooltip beside the hovered talent: rank, unmet requirements, this and the next rank, and whether it is simulated. */
+function TalentTooltip({ tip, rank, needs }: { tip: Tip; rank: number; needs: { text: string; met: boolean }[] }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [pos, setPos] = useState({ left: -9999, top: 0 });
+  const { x, box } = tip;
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const w = el.offsetWidth, h = el.offsetHeight, gap = 10, pad = 8;
+    const right = box.right + gap + w <= window.innerWidth - pad;
+    const left = right ? box.right + gap : Math.max(pad, box.left - gap - w);
+    const top = Math.min(Math.max(pad, box.top), window.innerHeight - h - pad);
+    setPos({ left, top });
+  }, [box, rank, x]);
+  const unmet = needs.filter((n) => !n.met);
+  return (
+    <div className="talenttip" role="tooltip" ref={ref} style={pos}>
+      <div className="tipname">{x.name}</div>
+      <div className="tiprank">Rank {rank}/{x.max_rank}</div>
+      {unmet.map((n) => <div className="tipneed" key={n.text}>{n.text}</div>)}
+      <p>{rankText(x, rank || 1)}</p>
+      {rank > 0 && rank < x.max_rank && <><div className="tiplabel">Next rank:</div><p>{rankText(x, rank + 1)}</p></>}
+      <div className={x.effects ? "tipsim" : "tipsim no"}>{x.effects ? "Simulated" : `Not simulated: ${x.sim_note ?? ""}`}</div>
+      {(() => {
+        const hint = [rank >= x.max_rank ? "Fully learned" : unmet.length ? "" : "Click to learn", rank > 0 ? "right-click to unlearn" : ""].filter(Boolean).join(" · ");
+        return hint && <div className="tiphint">{hint}</div>;
+      })()}
+    </div>
+  );
+}
+
 export function TalentPanel({ tree, data, level, build, onChange, defaultBuild }: Props) {
   const [selected, setSelected] = useState<string>();
+  const [tip, setTip] = useState<Tip>();
+  const show = (x: Talent, el: HTMLElement) => setTip({ x, box: el.getBoundingClientRect() });
+  useEffect(() => {
+    if (!tip) return;
+    const hide = () => setTip(undefined);
+    window.addEventListener("scroll", hide, { capture: true, passive: true });
+    return () => window.removeEventListener("scroll", hide, { capture: true });
+  }, [tip]);
   const left = budget(data, level) - spent(build);
   const apply = (x: Talent, by: 1 | -1) => {
     setSelected(x.id);
@@ -61,7 +103,10 @@ export function TalentPanel({ tree, data, level, build, onChange, defaultBuild }
                     <button type="button" key={x.id}
                       className={`talent ${state}${x.effects ? "" : " nosim"}${selected === x.id ? " sel" : ""}`}
                       style={{ gridRow: x.tier + 1, gridColumn: x.col + 1 }}
-                      title={`${x.name} ${r}/${x.max_rank}\n${rankText(x, r || 1)}${x.effects ? "" : `\nNot simulated: ${x.sim_note ?? ""}`}`}
+                      onPointerEnter={(e) => { if (e.pointerType === "mouse") show(x, e.currentTarget); }}
+                      onPointerLeave={() => setTip(undefined)}
+                      onFocus={(e) => { if (e.currentTarget.matches(":focus-visible")) show(x, e.currentTarget); }}
+                      onBlur={() => setTip(undefined)}
                       aria-label={`${x.name}, rank ${r} of ${x.max_rank}`}
                       onClick={() => apply(x, 1)}
                       onContextMenu={(e) => { e.preventDefault(); apply(x, -1); }}>
@@ -75,6 +120,7 @@ export function TalentPanel({ tree, data, level, build, onChange, defaultBuild }
           );
         })}
       </div>
+      {tip && <TalentTooltip tip={tip} rank={rank(tip.x)} needs={requirements(tree, data, build, level, tip.x)} />}
       {sel && (
         <div className="talentinfo">
           <div className="head">

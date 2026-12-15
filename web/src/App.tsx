@@ -4,7 +4,7 @@ import { CharacterCard } from "./CharacterCard";
 import { classById, newCharacter, type ClassInfo } from "./classes";
 import { Assumptions, CharacterSheet } from "./Dialogs";
 import { Encounter } from "./Encounter";
-import { call, runLatest, type Character, type ClassData, type SimResult, type Stats, type WeightsResult } from "./engine";
+import { call, runLatest, type Character, type ClassData, type BuffValues, type SimResult, type Stats, type WeightsResult } from "./engine";
 import { Header } from "./Header";
 import { Equipment } from "./tabs/Equipment";
 import { Fight } from "./tabs/Fight";
@@ -49,6 +49,7 @@ export function App() {
   const [c, setC] = useState<Character>(loadCharacter);
   const [sim, setSim] = useState<SimResult>();
   const [weights, setWeights] = useState<WeightsResult>();
+  const [buffs, setBuffs] = useState<BuffValues>();
   const [error, setError] = useState<string>();
   const [runs, setRuns] = useState(0);
   const [status, setStatus] = useState<Status>({ running: false });
@@ -88,7 +89,8 @@ export function App() {
     runLatest({
       data, character: c,
       onProgress: (fraction) => setProgress({ fraction, started }),
-      onSim: (s) => { setSim(s); setError(undefined); setSimulated(key); setWeights(undefined); },
+      onSim: (s) => { setSim(s); setError(undefined); setSimulated(key); setBuffs(undefined); setWeights(undefined); },
+      onBuffs: setBuffs,
       onWeights: (w) => { setWeights(w); setStatus({ running: false, ms: performance.now() - started }); },
       onError: (e) => { setError(String(e).replace(/^Error: /, "")); setStatus({ running: false }); },
     });
@@ -116,7 +118,7 @@ export function App() {
               ))}
             </div>
             <div className="tabpage" role="tabpanel">
-              {tab === "overview" && <Overview data={data} sim={sim} manaOut={manaOut} openRotation={() => setTab("rotation")} />}
+              {tab === "overview" && <Overview data={data} sim={sim} buffs={buffs} manaOut={manaOut} openRotation={() => setTab("rotation")} />}
               {tab === "equipment" && <Equipment stats={stats} />}
               {tab === "talents" && data.talents && <TalentPanel tree={data.talents} data={data} level={c.level} build={c.talents ?? {}} defaultBuild={cls.talents}
                 onChange={(b) => update((n) => { n.talents = b; })} />}

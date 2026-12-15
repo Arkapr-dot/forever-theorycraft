@@ -40,6 +40,22 @@ export function problem(t: TalentTree, d: ClassData, b: Build, level: number): s
   return undefined;
 }
 
+/** What the next rank of `x` needs, each with whether the build meets it, for the tooltip. */
+export function requirements(t: TalentTree, d: ClassData, b: Build, level: number, x: Talent): { text: string; met: boolean }[] {
+  const out: { text: string; met: boolean }[] = [];
+  const need = num(d, "talent_points_per_tier", 5) * x.tier;
+  if (need > 0) out.push({ text: `Requires ${need} points in ${x.tree}`, met: inTree(t, b, x.tree, x.tier) >= need });
+  const req = x.requires && t.talents.find((y) => y.id === x.requires);
+  if (req) {
+    const ranks = num(d, "talent_prerequisite_full_rank", 1) >= 0.5 ? req.max_rank : 1;
+    out.push({ text: `Requires ${ranks} ${ranks === 1 ? "point" : "points"} in ${req.name}`, met: (b[req.id] ?? 0) >= ranks });
+  }
+  const first = num(d, "talent_points_first_level", 10);
+  if ((b[x.id] ?? 0) < x.max_rank && spent(b) >= budget(d, level))
+    out.push({ text: level < first ? `Talent points start at level ${first}` : "No talent points left", met: false });
+  return out;
+}
+
 const clean = (b: Build) => Object.fromEntries(Object.entries(b).filter(([, r]) => r > 0));
 
 export function change(t: TalentTree, d: ClassData, b: Build, level: number, id: string, by: 1 | -1): Build | undefined {
