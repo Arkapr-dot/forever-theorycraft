@@ -87,10 +87,14 @@ fn attack_table_against_a_plus_3_boss_hand_calculated() {
     let special = s.outcomes(false).unwrap();
     close(special.miss, 8.0);
     close(special.glance, 0.0);
+    // A special attack crits only when it lands: (100 - 8 - 6.5)% of attacks, times the crit chance.
+    close(special.dodge, 6.5);
+    close(special.crit, 85.5 * (130.0 / 29.0 - 3.0) / 100.0);
     close(
         special.miss + special.dodge + special.crit + special.hit,
         100.0,
     );
+    close(special.hit, 85.5 - special.crit);
 }
 
 #[test]
@@ -209,7 +213,7 @@ fn rogue_golden() {
     assert!((a.dps_mean - GOLDEN_DPS).abs() < 1e-6, "dps {}", a.dps_mean);
 }
 
-const GOLDEN_DPS: f64 = 140.532_943_172_831_92;
+const GOLDEN_DPS: f64 = 143.400_266_375_021_94;
 
 #[test]
 fn example_build_is_a_legal_51_point_build() {
@@ -245,4 +249,40 @@ fn every_effect_matches_its_tooltip() {
             }
         }
     }
+}
+
+#[test]
+fn white_crit_is_capped_by_the_single_roll_table() {
+    let mut c = example();
+    c.talents.clear();
+    // Gear crit that makes the total 30%: 130/29 agility, 1% Human and the gear, minus 3 and the 1.8 gear suppression.
+    c.gear_crit_percent = 30.0 - (130.0 / 29.0 - 3.0) + 1.8 - 1.0;
+    let s = derive_stats(&data(), &c).unwrap();
+    close(s.crit_percent, 30.0);
+    // Miss 27, dodge 6.5 and glance 40 leave 26.5% for crit and hit.
+    close(s.outcomes(true).unwrap().crit, 26.5);
+    close(s.outcomes(true).unwrap().hit, 0.0);
+    // A special attack is not capped: 85.5% of attacks land and 30% of those crit.
+    close(s.outcomes(false).unwrap().crit, 85.5 * 0.3);
+}
+
+#[test]
+fn a_dodged_finisher_keeps_its_combo_points() {
+    let (mut d, mut c) = certain();
+    set(&mut d, "dodge_base_percent", 50.0);
+    c.rotation = vec!["eviscerate".into(), "hemorrhage".into()];
+    c.fight.duration_seconds = 120.0;
+    let r = simulate(&d, &c).unwrap();
+    let events: Vec<_> = r
+        .log
+        .iter()
+        .filter(|e| e.source == "eviscerate" || e.source == "hemorrhage")
+        .collect();
+    let dodged = events
+        .iter()
+        .position(|e| e.source == "eviscerate" && e.event == "dodge")
+        .expect("a dodged Eviscerate in the first fight");
+    // Hemorrhage is skipped at 5 points, so the next Eviscerate follows the dodged one directly.
+    let next = &events[dodged + 1];
+    assert_eq!(next.source, "eviscerate", "{next:?}");
 }

@@ -1018,7 +1018,8 @@ impl<'a> Model<'a> {
         let a = &self.abilities[i].1;
         // A finisher spends every combo point; its effect scales with the points it had.
         let points = *combo;
-        if a.finisher {
+        // A finisher that deals damage keeps its points if it misses or is dodged.
+        if a.finisher && !a.deals_direct_damage() {
             *combo = 0;
         }
         if let Some(b) = &a.buff {
@@ -1087,6 +1088,9 @@ impl<'a> Model<'a> {
             }
         }
         if landed(o) {
+            if a.finisher {
+                *combo = 0;
+            }
             if a.combo_points > 0 {
                 *combo = (*combo + a.combo_points).min(self.combo_max);
             }

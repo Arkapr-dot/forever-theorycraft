@@ -90,7 +90,7 @@
    "value": 0.2,
    "status": "sourced",
    "source": "fh-wiki: Ranged Attack Table; cmangos mangos-classic: Unit::CalculateEffectiveMissChance",
-   "note": "Part of the miss chance beyond a gap of 10 that hit cannot remove. Total miss 9% against a +3 boss at skill 300, as in Classic."
+   "note": "Part of the miss chance beyond a gap of 10 that hit cannot remove. Hit cap 9% against a +3 boss at skill 300 (miss is 8% at 0 hit, as in Classic)."
   },
   "crit_suppression_per_level": {
    "value": 1.0,

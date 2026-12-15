@@ -41,24 +41,34 @@ pub struct Outcomes {
 }
 
 impl Stats {
-    /// The attack table for auto attacks (`auto`) or special attacks. Later
-    /// outcomes shrink first when the earlier ones leave less than 100%.
+    /// The attack table for auto attacks (`auto`) or special attacks. For auto
+    /// attacks, later outcomes shrink first when the earlier ones leave less than 100%.
     pub fn outcomes(&self, auto: bool) -> Option<Outcomes> {
         let m = self.melee.as_ref()?;
-        let mut left = 100.0;
-        let mut take = |chance: f64| {
-            let share = chance.clamp(0.0, left);
-            left -= share;
+        let mut left = 100.0_f64;
+        let take = |left: &mut f64, chance: f64| {
+            let share = chance.clamp(0.0, *left);
+            *left -= share;
             share
         };
-        let miss = take(if auto {
-            m.auto_miss_percent
+        let miss = take(
+            &mut left,
+            if auto {
+                m.auto_miss_percent
+            } else {
+                self.miss_percent
+            },
+        );
+        let dodge = take(&mut left, m.dodge_percent);
+        let glance = take(&mut left, if auto { m.glance_percent } else { 0.0 });
+        // Auto attacks roll everything once. A special attack rolls miss and dodge
+        // first and crits only on an attack that landed.
+        let crit_chance = if auto {
+            self.crit_percent
         } else {
-            self.miss_percent
-        });
-        let dodge = take(m.dodge_percent);
-        let glance = take(if auto { m.glance_percent } else { 0.0 });
-        let crit = take(self.crit_percent);
+            left * self.crit_percent / 100.0
+        };
+        let crit = take(&mut left, crit_chance);
         Some(Outcomes {
             miss,
             dodge,
