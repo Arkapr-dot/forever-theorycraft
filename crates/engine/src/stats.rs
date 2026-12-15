@@ -23,6 +23,10 @@ pub struct Character {
     /// Race id from `data/races.json`, e.g. `night_elf`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub race: Option<String>,
+    /// Raid boss id from `data/raids.json`. A label only: the fight's numbers
+    /// (armor, duration, uptime) carry the boss into the simulation.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub boss: Option<String>,
     pub level: u32,
     #[serde(default)]
     pub agility: f64,

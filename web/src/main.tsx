@@ -1,6 +1,7 @@
 import { StrictMode, useEffect, useMemo, useState } from "react";
 import { createRoot } from "react-dom/client";
-import { classById, classes, fightFields, newCharacter, type ClassInfo } from "./classes";
+import { bossGaps, findBoss, phaseTimes, raids, withBoss } from "./bosses";
+import { CUSTOM, classById, classes, fightFields, newCharacter, type ClassInfo } from "./classes";
 import { call, type Character, type ClassData, type Gap, type SimResult, type WeightsResult } from "./engine";
 import "./style.css";
 
@@ -112,7 +113,9 @@ function App() {
           </div>
           {sim && <CharacterSheet s={sim.stats} race={cls.races.find((r) => r.id === c.race)?.status} />}
 
-          {[{ title: "Fight", fields: fightFields }].map((s) => (
+          <Benchmark c={c} cls={cls} setC={setC} />
+
+          {[{ title: c.boss === CUSTOM ? "Target" : "Simulation", fields: c.boss === CUSTOM ? fightFields : fightFields.slice(3) }].map((s) => (
             <details key={s.title}>
               <summary>{s.title}</summary>
               <div className="fields">
@@ -158,7 +161,7 @@ function App() {
             <>
               <section className="panel hero">
                 <div className="dps"><span className="big">{sim.dps_mean.toFixed(1)}</span><span className="unit">DPS</span></div>
-                <p className="muted">± {sim.dps_std_dev.toFixed(1)} between fights · average of {sim.iterations} fights of {sim.duration_seconds} s</p>
+                <p className="muted">± {sim.dps_std_dev.toFixed(1)} between fights · average of {sim.iterations} fights of {sim.duration_seconds} s{findBoss(c.boss) ? ` against ${findBoss(c.boss)!.boss.name}` : ""}{sim.uptime_percent < 99.95 ? ` · ${sim.uptime_percent.toFixed(0)}% damage uptime` : ""}</p>
                 <div className="chips">
                   <Chip k="Attack power" v={sim.stats.attack_power.toFixed(0)} />
                   <Chip k="Crit" v={`${sim.stats.crit_percent.toFixed(2)}%`} />
@@ -191,6 +194,7 @@ function App() {
               <section className="panel">
                 <h2>Mana, first fight</h2>
                 <Sparkline points={sim.mana.map((p) => [p.time, p.mana])} />
+                {c.fight.uptime && c.fight.uptime.length > 0 && <PhaseStrip c={c} />}
               </section>
             </>
           )}
@@ -217,6 +221,67 @@ function App() {
         </main>
       </div>
       <footer className="muted">Every number comes from <code>data/{cls.id}/class.json</code> and is marked verified, sourced, conflict or placeholder. Results are estimates until every value is checked in WoW Forever.</footer>
+    </div>
+  );
+}
+
+function Benchmark({ c, cls, setC }: { c: Character; cls: ClassInfo; setC: (f: (old: Character) => Character) => void }) {
+  const current = findBoss(c.boss);
+  const [raidId, setRaidId] = useState(current?.raid.id ?? CUSTOM);
+  const raid = raids.find((r) => r.id === raidId);
+  const pick = (boss: string) => setC((old) => (boss === CUSTOM ? { ...old, boss: CUSTOM, fight: { ...old.fight, uptime: [] } } : withBoss(old, boss, cls.family)));
+  const b = current?.boss;
+  const gaps = b ? bossGaps(b, cls.family) : [];
+  return (
+    <details open>
+      <summary>Benchmark <small>raid boss</small></summary>
+      <label className="classpick">
+        <span>Raid</span>
+        <select value={raidId} onChange={(e) => {
+          const id = e.target.value; setRaidId(id);
+          const first = raids.find((r) => r.id === id)?.bosses.find((x) => x.ready);
+          pick(first ? first.id : CUSTOM);
+        }}>
+          {raids.map((r) => {
+            const ready = r.bosses.some((x) => x.ready);
+            return <option key={r.id} value={r.id} disabled={!ready}>{r.name} ({r.players}){ready ? "" : " (coming soon)"}</option>;
+          })}
+          <option value={CUSTOM}>Custom target</option>
+        </select>
+      </label>
+      {raid && (
+        <label className="classpick">
+          <span>Boss</span>
+          <select value={c.boss} onChange={(e) => pick(e.target.value)}>
+            {raid.bosses.map((x, i) => <option key={x.id} value={x.id} disabled={!x.ready}>{i + 1}. {x.name}{x.ready ? "" : " (coming soon)"}</option>)}
+          </select>
+        </label>
+      )}
+      {b?.ready && (
+        <>
+          <p className="muted small">Level +{b.level_diff!.value} · armor {b.armor!.value} · kill time {b.kill_seconds!.value} s (typical full raid) · enrage {b.enrage_seconds?.value} s</p>
+          {gaps.length > 0 && (
+            <details className="bossgaps">
+              <summary className="small">⚠ {gaps.filter((g) => g.status === "placeholder").length} model guesses · {gaps.filter((g) => g.status !== "placeholder").length} from sources</summary>
+              <ul className="small">{gaps.map((g) => <li key={g.name}><b>{g.name}</b> ({g.status}) {g.note}</li>)}</ul>
+            </details>
+          )}
+        </>
+      )}
+    </details>
+  );
+}
+
+function PhaseStrip({ c }: { c: Character }) {
+  const b = findBoss(c.boss)?.boss;
+  const end = c.fight.duration_seconds;
+  let start = 0;
+  const parts = (c.fight.uptime ?? []).map((w) => { const p = { from: start, to: Math.min(w.until_seconds, end), f: w.damage_factor }; start = p.to; return p; }).filter((p) => p.to > p.from);
+  const [ground, air] = b?.phase_seconds ? phaseTimes(b) : [0, 0];
+  return (
+    <div className="phasestrip" aria-label="Damage uptime over the fight">
+      <div className="bar">{parts.map((p, i) => <span key={i} style={{ width: `${(100 * (p.to - p.from)) / end}%`, opacity: 0.15 + 0.85 * p.f }} title={`${p.from.toFixed(0)}-${p.to.toFixed(0)} s: ${(100 * p.f).toFixed(0)}% damage`} />)}</div>
+      <div className="muted small">Damage uptime{b?.phase_seconds ? `: ground until ${ground.toFixed(0)} s, air until ${air.toFixed(0)} s, then ground` : ""}</div>
     </div>
   );
 }

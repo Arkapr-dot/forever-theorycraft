@@ -19,8 +19,11 @@ export interface Character {
   weapon?: Weapon;
   weapon_skill: number; ammo_dps: number; quiver_haste_percent: number; target_level_diff: number;
   mana: number; mp5: number; rotation: string[];
-  fight: { duration_seconds: number; target_armor: number; iterations: number; seed: number };
+  /** Raid boss id from data/raids.json, or "custom"; a label, the fight fields carry its numbers. */
+  boss?: string;
+  fight: { duration_seconds: number; target_armor: number; iterations: number; seed: number; uptime?: UptimeWindow[] };
 }
+export interface UptimeWindow { until_seconds: number; damage_factor: number }
 export interface Weapon { min_damage: number; max_damage: number; speed: number }
 export interface Stats {
   strength: number; agility: number; stamina: number; intellect: number; spirit: number; health: number; mana: number;
@@ -32,7 +35,7 @@ export interface SourceResult {
   casts: number; hits: number; crits: number; misses: number; ticks: number;
 }
 export interface SimResult {
-  iterations: number; duration_seconds: number; dps_mean: number; dps_std_dev: number;
+  iterations: number; duration_seconds: number; dps_mean: number; dps_std_dev: number; uptime_percent: number;
   stats: Stats; sources: SourceResult[]; gaps: Gap[];
   log: { time: number; source: string; event: string; damage: number }[];
   mana: { time: number; mana: number }[];

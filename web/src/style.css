@@ -89,3 +89,7 @@ code { background: var(--raised); padding: 0.05rem 0.3rem; border-radius: 4px; }
 .sheet dt { color: #9aa3ad; }
 .sheet dd { margin: 0; font-weight: 600; }
 .small { font-size: 0.8rem; }
+.phasestrip { margin-top: 0.5rem; }
+.phasestrip .bar { display: flex; height: 10px; border-radius: 4px; overflow: hidden; background: #2a2f3a; margin-bottom: 0.25rem; }
+.phasestrip .bar span { background: #abd473; border-right: 1px solid #111; }
+.bossgaps ul { margin: 0.25rem 0 0 1rem; padding: 0; }

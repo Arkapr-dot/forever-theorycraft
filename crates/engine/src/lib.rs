@@ -11,7 +11,7 @@ pub mod weights;
 
 pub use classes::{ClassRules, rules_for};
 pub use data::{AutoAttack, ClassData, Gap, Status, Tagged};
-pub use sim::{Fight, SimResult, simulate};
+pub use sim::{Fight, SimResult, UptimeWindow, simulate};
 pub use stats::{Character, Stats, derive_stats};
 pub use weights::{WeightsResult, stat_weights, weights_csv};
 

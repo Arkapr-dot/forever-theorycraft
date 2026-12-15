@@ -17,6 +17,18 @@ pub struct Fight {
     pub target_armor: f64,
     pub iterations: u32,
     pub seed: u64,
+    /// Share of normal damage the character can deal over time, for boss
+    /// phases (an airborne boss, a landing). Empty means always full damage.
+    pub uptime: Vec<UptimeWindow>,
+}
+
+/// From the previous window's end (or 0) until `until_seconds`, damage is
+/// multiplied by `damage_factor`. After the last window the factor is 1.
+#[derive(Debug, Clone, PartialEq, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct UptimeWindow {
+    pub until_seconds: f64,
+    pub damage_factor: f64,
 }
 
 impl Default for Fight {
@@ -26,7 +38,34 @@ impl Default for Fight {
             target_armor: 0.0,
             iterations: 1000,
             seed: 1,
+            uptime: Vec::new(),
         }
+    }
+}
+
+impl Fight {
+    /// Damage factor at time `t`.
+    pub fn damage_factor(&self, t: f64) -> f64 {
+        self.uptime
+            .iter()
+            .find(|w| t < w.until_seconds - EPS)
+            .map_or(1.0, |w| w.damage_factor)
+    }
+
+    /// Time-weighted mean damage factor over the fight, 0 to 1.
+    pub fn mean_damage_factor(&self) -> f64 {
+        let end = self.duration_seconds;
+        let mut start = 0.0;
+        let mut sum = 0.0;
+        for w in &self.uptime {
+            let stop = w.until_seconds.min(end);
+            if stop > start {
+                sum += (stop - start) * w.damage_factor;
+                start = stop;
+            }
+        }
+        sum += (end - start).max(0.0);
+        if end > 0.0 { sum / end } else { 1.0 }
     }
 }
 
@@ -37,6 +76,8 @@ pub struct SimResult {
     pub duration_seconds: f64,
     pub dps_mean: f64,
     pub dps_std_dev: f64,
+    /// Time-weighted share of normal damage the fight allows, in percent.
+    pub uptime_percent: f64,
     pub stats: Stats,
     /// Damage sources, the auto attack first, then the rotation in priority order.
     pub sources: Vec<SourceResult>,
@@ -118,6 +159,7 @@ pub fn simulate(data: &ClassData, c: &Character) -> Result<SimResult, String> {
         duration_seconds: d,
         dps_mean,
         dps_std_dev,
+        uptime_percent: 100.0 * model.fight.mean_damage_factor(),
         stats: model.stats.clone(),
         sources,
         gaps: model.gaps.clone(),
@@ -212,6 +254,18 @@ pub(crate) struct Model<'a> {
 impl<'a> Model<'a> {
     pub(crate) fn new(data: &'a ClassData, c: &'a Character) -> Result<Self, String> {
         let f = &c.fight;
+        if f.uptime
+            .iter()
+            .any(|w| !(0.0..=1.0).contains(&w.damage_factor))
+        {
+            return Err("uptime damage factors must be 0 to 1".into());
+        }
+        if f.uptime
+            .windows(2)
+            .any(|p| p[1].until_seconds < p[0].until_seconds)
+        {
+            return Err("uptime windows must be in time order".into());
+        }
         if !(f.duration_seconds > 0.0) {
             return Err("fight duration must be above 0".into());
         }
@@ -420,6 +474,7 @@ impl<'a> Model<'a> {
                             * self.damage_mult
                             * self.armor_mult
                             * crit
+                            * self.fight.damage_factor(t)
                     }
                 };
                 out.tally[0].damage += dmg;
@@ -432,7 +487,9 @@ impl<'a> Model<'a> {
             for i in 0..n {
                 if let Some(d) = &mut dots[i] {
                     if d.next_tick <= t + EPS {
-                        let mut dmg = (d.tick_damage + d.rap_per_tick * rap) * d.modifier;
+                        let mut dmg = (d.tick_damage + d.rap_per_tick * rap)
+                            * d.modifier
+                            * self.fight.damage_factor(t);
                         if d.can_crit && rng.unit() * 100.0 < self.stats.crit_percent {
                             dmg *= self.crit_mult;
                             out.tally[i + 1].crits += 1.0;
@@ -586,7 +643,8 @@ impl<'a> Model<'a> {
                 dmg = (weapon + a.flat_damage + a.rap_coefficient * rap)
                     * self.damage_mult
                     * armor
-                    * crit;
+                    * crit
+                    * self.fight.damage_factor(t);
             }
             if let Some(d) = &a.dot {
                 let ticks = (d.duration / d.tick_interval).round().max(1.0) as u32;

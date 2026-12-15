@@ -9,7 +9,7 @@ flowchart LR
 
 | Part | Owns |
 | --- | --- |
-| `data/` | `classes.json` lists all classes; `data/<class>/class.json` holds that class's numbers and abilities, `talents.json` its talents. Every value has a status: `verified`, `sourced`, `conflict` or `placeholder`. |
+| `data/` | `classes.json` lists all classes; `data/<class>/class.json` holds that class's numbers and abilities, `talents.json` its talents. `raids.json` lists raids and bosses in order; a boss sets the fight's level, armor, duration and damage-uptime windows. Every value has a status: `verified`, `sourced`, `conflict` or `placeholder`. |
 | `crates/engine` | The event-driven combat simulation, shared by all classes; `classes/<class>.rs` implements `ClassRules` (stat derivation, class damage multiplier, stats to weigh). No UI code; deterministic for a given seed. |
 | `forever-sim` | Command line over the engine, for quick runs and tests. |
 | `web/` | React app running the engine as WebAssembly, published on GitHub Pages. `classes.ts` holds each class's input fields and presets; the class picker offers a class once it has data, rules and UI parts. |
