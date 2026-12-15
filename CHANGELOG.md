@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- The item importer reads the "Where it comes from" block of each item page: vendors, reputation quartermasters and creature drops seen in game now count as sources (Classic-only groups do not), so world drops and vendor gear such as Don Julio's Band are kept: 1974 items. The Equipment tab now labels crafted, vendor and world-drop sources.
 - The item importer no longer drops gear whose Forever tooltip has no level line: a quest reward is kept (the quest holds the level), other gear is judged by its item level. This brings back Darkmantle, Mark of Fordring and other quest rewards, 1790 items in all.
 - The Find best rotation card lists the net change for each ability against your current rotation (for example "Serpent sting: refresh with 3 s left"), not every step of the search, so an ability changed twice shows once and places match the rotation you get on Apply.
 - A new Casts tab shows one sample fight as a lane per ability: casts, crits, misses, damage-over-time ticks and buff uptime bars, with zoom presets and a filterable event list. The character card now shows sheet values (crit before level suppression, hit as `+X%` from gear, race and talents); the boss-side numbers moved to Character details. The Overview damage table is sorted by DPS.

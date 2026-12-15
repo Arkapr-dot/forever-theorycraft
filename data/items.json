@@ -28,6 +28,101 @@
    ]
   },
   {
+   "id": 809,
+   "name": "Bloodrazor",
+   "quality": 4,
+   "item_level": 50,
+   "required_level": 45,
+   "slot": "Main Hand",
+   "type": "Sword",
+   "icon": "inv_sword_28",
+   "forever": "changed",
+   "status": "sourced",
+   "stats": {
+    "attack_power": 20
+   },
+   "weapon": {
+    "min_damage": 70,
+    "max_damage": 130,
+    "speed": 2.7
+   },
+   "effects": [
+    "Chance on hit: Wounds the target causing them to bleed for 155 damage over 15 sec."
+   ],
+   "sources": [
+    {
+     "type": "world",
+     "zone": "Searing Gorge"
+    },
+    {
+     "type": "world",
+     "zone": "Tanaris"
+    }
+   ]
+  },
+  {
+   "id": 810,
+   "name": "Hammer of the Northern Wind",
+   "quality": 4,
+   "item_level": 54,
+   "required_level": 49,
+   "slot": "Main Hand",
+   "type": "Mace",
+   "icon": "inv_hammer_11",
+   "forever": "changed",
+   "status": "sourced",
+   "stats": {},
+   "weapon": {
+    "min_damage": 58,
+    "max_damage": 108,
+    "speed": 2.1
+   },
+   "effects": [
+    "Chance on hit: Launches a bolt of frost at the enemy causing 40 to 60 Frost damage and slowing movement speed by 50% for 5 sec."
+   ],
+   "sources": [
+    {
+     "type": "world",
+     "zone": "Burning Steppes"
+    },
+    {
+     "type": "world",
+     "zone": "Blackrock Depths"
+    }
+   ]
+  },
+  {
+   "id": 811,
+   "name": "Axe of the Deep Woods",
+   "quality": 4,
+   "item_level": 57,
+   "required_level": 52,
+   "slot": "Main Hand",
+   "type": "Axe",
+   "icon": "inv_axe_07",
+   "forever": "changed",
+   "status": "sourced",
+   "stats": {},
+   "weapon": {
+    "min_damage": 78,
+    "max_damage": 146,
+    "speed": 2.7
+   },
+   "effects": [
+    "Chance on hit: Blasts a target for 105 to 147 Nature damage."
+   ],
+   "sources": [
+    {
+     "type": "world",
+     "zone": "Scholomance"
+    },
+    {
+     "type": "world",
+     "zone": "Blackrock Depths"
+    }
+   ]
+  },
+  {
    "id": 872,
    "name": "Rockslicer",
    "quality": 3,
@@ -61,6 +156,39 @@
    ]
   },
   {
+   "id": 944,
+   "name": "Elemental Mage Staff",
+   "quality": 4,
+   "item_level": 61,
+   "required_level": 56,
+   "slot": "Two-Hand",
+   "type": "Staff",
+   "icon": "inv_staff_07",
+   "forever": "changed",
+   "status": "sourced",
+   "stats": {
+    "fire_resistance": 10,
+    "frost_resistance": 10,
+    "intellect": 26
+   },
+   "weapon": {
+    "min_damage": 109,
+    "max_damage": 164,
+    "speed": 3.2
+   },
+   "effects": [
+    "Equip: Your spells pierce 8 Magical Resistance.",
+    "Equip: Increases damage done by Fire spells and effects by up to 100.",
+    "Equip: Increases damage done by Frost spells and effects by up to 100."
+   ],
+   "sources": [
+    {
+     "type": "world",
+     "zone": "Scholomance"
+    }
+   ]
+  },
+  {
    "id": 1131,
    "name": "Totem of Infliction",
    "quality": 2,
@@ -78,6 +206,34 @@
     {
      "type": "quest",
      "quest": "The Totem of Infliction"
+    }
+   ]
+  },
+  {
+   "id": 1168,
+   "name": "Skullflame Shield",
+   "quality": 4,
+   "item_level": 59,
+   "required_level": 54,
+   "slot": "Off Hand",
+   "type": "Shield",
+   "icon": "inv_shield_01",
+   "forever": "changed",
+   "status": "sourced",
+   "stats": {
+    "armor": 2256,
+    "block_value": 39,
+    "fire_resistance": 10,
+    "shadow_resistance": 10
+   },
+   "effects": [
+    "Equip: When struck in melee combat, has a 3% chance of stealing 270 life from target enemy.",
+    "Equip: When struck in combat has a 2% chance of dealing 90 to 140 Fire damage to all targets around you."
+   ],
+   "sources": [
+    {
+     "type": "world",
+     "zone": "Scholomance"
     }
    ]
   },
@@ -110,6 +266,33 @@
    ]
   },
   {
+   "id": 1443,
+   "name": "Jeweled Amulet of Cainwyn",
+   "quality": 4,
+   "item_level": 60,
+   "required_level": 55,
+   "slot": "Neck",
+   "icon": "inv_jewelry_amulet_01",
+   "forever": "changed",
+   "status": "sourced",
+   "stats": {
+    "healing": 18,
+    "intellect": 18,
+    "spell_damage": 6,
+    "spirit": 10
+   },
+   "sources": [
+    {
+     "type": "world",
+     "zone": "Scholomance"
+    },
+    {
+     "type": "world",
+     "zone": "Mount Hyjal"
+    }
+   ]
+  },
+  {
    "id": 1490,
    "name": "Guardian Talisman",
    "quality": 2,
@@ -133,6 +316,38 @@
     {
      "type": "quest",
      "quest": "The Temple of Atal'Hakkar"
+    }
+   ]
+  },
+  {
+   "id": 1713,
+   "name": "Ankh of Life",
+   "quality": 3,
+   "item_level": 45,
+   "required_level": 40,
+   "slot": "Trinket",
+   "icon": "spell_holy_prayerofhealing02",
+   "forever": "changed",
+   "status": "sourced",
+   "stats": {
+    "spirit": 12
+   },
+   "effects": [
+    "Use: Heal your target for 810 to 990. (5 Min Cooldown)"
+   ],
+   "unique": true,
+   "sources": [
+    {
+     "type": "world",
+     "zone": "Zul'Farrak"
+    },
+    {
+     "type": "world",
+     "zone": "Stranglethorn Vale"
+    },
+    {
+     "type": "world",
+     "zone": "Maraudon"
     }
    ]
   },
@@ -219,6 +434,45 @@
    ]
   },
   {
+   "id": 2163,
+   "name": "Shadowblade",
+   "quality": 4,
+   "item_level": 53,
+   "required_level": 48,
+   "slot": "One-Hand",
+   "type": "Dagger",
+   "icon": "inv_sword_12",
+   "forever": "changed",
+   "status": "sourced",
+   "stats": {
+    "agility": 5,
+    "hit_percent": 1
+   },
+   "weapon": {
+    "min_damage": 49,
+    "max_damage": 91,
+    "speed": 1.8
+   },
+   "effects": [
+    "Chance on hit: Sends a shadowy bolt at the enemy causing 110 to 140 Shadow damage."
+   ],
+   "unique": true,
+   "sources": [
+    {
+     "type": "world",
+     "zone": "Blackrock Depths"
+    },
+    {
+     "type": "world",
+     "zone": "Western Plaguelands"
+    },
+    {
+     "type": "world",
+     "zone": "The Hinterlands"
+    }
+   ]
+  },
+  {
    "id": 2231,
    "name": "Inferno Robe",
    "quality": 2,
@@ -239,6 +493,42 @@
     {
      "type": "quest",
      "quest": "WANTED: Baron Vardus"
+    }
+   ]
+  },
+  {
+   "id": 2244,
+   "name": "Krol Blade",
+   "quality": 4,
+   "item_level": 56,
+   "required_level": 51,
+   "slot": "Main Hand",
+   "type": "Sword",
+   "icon": "inv_sword_18",
+   "forever": "changed",
+   "status": "sourced",
+   "stats": {
+    "crit_percent": 1,
+    "stamina": 5,
+    "strength": 7
+   },
+   "weapon": {
+    "min_damage": 80,
+    "max_damage": 149,
+    "speed": 2.8
+   },
+   "sources": [
+    {
+     "type": "world",
+     "zone": "Mount Hyjal"
+    },
+    {
+     "type": "world",
+     "zone": "Felwood"
+    },
+    {
+     "type": "world",
+     "zone": "Azshara"
     }
    ]
   },
@@ -270,6 +560,42 @@
    ]
   },
   {
+   "id": 2802,
+   "name": "Blazing Emblem",
+   "quality": 3,
+   "item_level": 43,
+   "required_level": 38,
+   "slot": "Trinket",
+   "icon": "inv_jewelry_talisman_01",
+   "forever": "changed",
+   "status": "sourced",
+   "stats": {
+    "fire_resistance": 15
+   },
+   "effects": [
+    "Use: Increases Fire resistance by 33 and absorbs 581 Fire damage. Lasts 15 sec. (10 Min Cooldown)"
+   ],
+   "unique": true,
+   "sources": [
+    {
+     "type": "world",
+     "zone": "Zul'Farrak"
+    },
+    {
+     "type": "world",
+     "zone": "Krol'dok Stronghold"
+    },
+    {
+     "type": "world",
+     "zone": "Feralas"
+    },
+    {
+     "type": "world",
+     "zone": "Stranglethorn Vale"
+    }
+   ]
+  },
+  {
    "id": 2820,
    "name": "Nifty Stopwatch",
    "quality": 2,
@@ -288,6 +614,11 @@
     {
      "type": "quest",
      "quest": "This Is Going to Be Hard"
+    },
+    {
+     "type": "vendor",
+     "vendor": "Rix Xizzix",
+     "zone": "Stranglethorn Vale"
     }
    ]
   },
@@ -315,6 +646,40 @@
     {
      "type": "quest",
      "quest": "A Dark Threat Looms"
+    }
+   ]
+  },
+  {
+   "id": 2915,
+   "name": "Taran Icebreaker",
+   "quality": 4,
+   "item_level": 52,
+   "required_level": 47,
+   "slot": "Two-Hand",
+   "type": "Mace",
+   "icon": "inv_hammer_02",
+   "forever": "changed",
+   "status": "sourced",
+   "stats": {
+    "skill_two_handed_mace": 1,
+    "stamina": 14
+   },
+   "weapon": {
+    "min_damage": 151,
+    "max_damage": 227,
+    "speed": 3.8
+   },
+   "effects": [
+    "Chance on hit: Hurls a fiery ball that causes 270 to 330 Fire damage and an additional 100 damage over 8 sec."
+   ],
+   "sources": [
+    {
+     "type": "world",
+     "zone": "Blackrock Depths"
+    },
+    {
+     "type": "world",
+     "zone": "Burning Steppes"
     }
    ]
   },
@@ -683,6 +1048,31 @@
    ]
   },
   {
+   "id": 4696,
+   "name": "Lapidis Tankard of Tidesippe",
+   "quality": 3,
+   "item_level": 59,
+   "required_level": 54,
+   "slot": "Held In Off-hand",
+   "icon": "inv_drink_03",
+   "forever": "changed",
+   "status": "sourced",
+   "stats": {
+    "agility": -15,
+    "intellect": 5,
+    "spirit": 16
+   },
+   "effects": [
+    "Use: Restores 415 mana over 30 sec. Must remain seated while drinking. (10 Min Cooldown)"
+   ],
+   "sources": [
+    {
+     "type": "world",
+     "zone": "Scholomance"
+    }
+   ]
+  },
+  {
    "id": 4960,
    "name": "Flash Pellet",
    "quality": 1,
@@ -723,6 +1113,40 @@
     {
      "type": "quest",
      "quest": "Forbidden Knowledge"
+    },
+    {
+     "type": "vendor",
+     "vendor": "Keeper Bel'dugur",
+     "zone": "Undercity"
+    },
+    {
+     "type": "vendor",
+     "vendor": "Rix Xizzix",
+     "zone": "Stranglethorn Vale"
+    }
+   ]
+  },
+  {
+   "id": 5079,
+   "name": "Cold Basilisk Eye",
+   "quality": 2,
+   "item_level": 40,
+   "required_level": 35,
+   "slot": "Trinket",
+   "icon": "inv_misc_eye_01",
+   "forever": "changed",
+   "status": "sourced",
+   "stats": {
+    "frost_resistance": 9
+   },
+   "effects": [
+    "Use: Increases time between target's attacks by 20% and reduces their movement speed by 40% for 15 sec. (7 Min Cooldown)"
+   ],
+   "unique": true,
+   "sources": [
+    {
+     "type": "world",
+     "zone": "Stranglethorn Vale"
     }
    ]
   },
@@ -1975,6 +2399,28 @@
    ]
   },
   {
+   "id": 7734,
+   "name": "Six Demon Bag",
+   "quality": 3,
+   "item_level": 51,
+   "required_level": 46,
+   "slot": "Trinket",
+   "icon": "inv_misc_bag_01",
+   "forever": "changed",
+   "status": "sourced",
+   "stats": {},
+   "effects": [
+    "Use: Blasts enemies in front of you with the power of wind, fire, all that kind of thing! (30 Min Cooldown)"
+   ],
+   "unique": true,
+   "sources": [
+    {
+     "type": "world",
+     "zone": "Un'Goro Crater"
+    }
+   ]
+  },
+  {
    "id": 7746,
    "name": "Explorers' League Commendation",
    "quality": 3,
@@ -2115,6 +2561,10 @@
      "type": "dungeon",
      "dungeon": "Zul'Farrak",
      "boss": "Antu'sul"
+    },
+    {
+     "type": "world",
+     "zone": "Zul'Farrak"
     }
    ]
   },
@@ -2164,6 +2614,10 @@
      "type": "dungeon",
      "dungeon": "Uldaman",
      "boss": "Baelog"
+    },
+    {
+     "type": "world",
+     "zone": "Uldaman"
     }
    ]
   },
@@ -2423,6 +2877,10 @@
      "type": "dungeon",
      "dungeon": "Zul'Farrak",
      "boss": "Chief Ukorz Sandscalp"
+    },
+    {
+     "type": "world",
+     "zone": "Zul'Farrak"
     }
    ]
   },
@@ -2453,6 +2911,10 @@
      "type": "dungeon",
      "dungeon": "Zul'Farrak",
      "boss": "Chief Ukorz Sandscalp"
+    },
+    {
+     "type": "world",
+     "zone": "Zul'Farrak"
     }
    ]
   },
@@ -2698,6 +3160,10 @@
      "type": "dungeon",
      "dungeon": "Zul'Farrak",
      "boss": "Antu'sul"
+    },
+    {
+     "type": "world",
+     "zone": "Zul'Farrak"
     }
    ]
   },
@@ -2869,6 +3335,33 @@
    "ammo_dps_source": "classic",
    "ammo_dps": 4.8,
    "sources": []
+  },
+  {
+   "id": 10626,
+   "name": "Ragehammer",
+   "quality": 3,
+   "item_level": 50,
+   "required_level": 45,
+   "slot": "Two-Hand",
+   "type": "Mace",
+   "icon": "inv_hammer_06",
+   "forever": "changed",
+   "status": "sourced",
+   "stats": {},
+   "weapon": {
+    "min_damage": 128,
+    "max_damage": 193,
+    "speed": 3.7
+   },
+   "effects": [
+    "Chance on hit: Increases Attack Power by 102 and melee attack speed by 6% for 15 sec."
+   ],
+   "sources": [
+    {
+     "type": "world",
+     "zone": "Sunken Temple"
+    }
+   ]
   },
   {
    "id": 10659,
@@ -3230,6 +3723,10 @@
      "type": "dungeon",
      "dungeon": "Sunken Temple",
      "boss": "Morphaz"
+    },
+    {
+     "type": "world",
+     "zone": "Sunken Temple"
     }
    ]
   },
@@ -3258,6 +3755,10 @@
      "type": "dungeon",
      "dungeon": "Sunken Temple",
      "boss": "Ogom the Wretched"
+    },
+    {
+     "type": "world",
+     "zone": "Sunken Temple"
     }
    ]
   },
@@ -3288,6 +3789,10 @@
      "type": "dungeon",
      "dungeon": "Sunken Temple",
      "boss": "Ogom the Wretched"
+    },
+    {
+     "type": "world",
+     "zone": "Sunken Temple"
     }
    ]
   },
@@ -3319,6 +3824,10 @@
      "type": "dungeon",
      "dungeon": "Sunken Temple",
      "boss": "Ogom the Wretched"
+    },
+    {
+     "type": "world",
+     "zone": "Sunken Temple"
     }
    ]
   },
@@ -3347,6 +3856,10 @@
      "type": "dungeon",
      "dungeon": "Sunken Temple",
      "boss": "Jammal'an the Prophet"
+    },
+    {
+     "type": "world",
+     "zone": "Sunken Temple"
     }
    ]
   },
@@ -3374,6 +3887,10 @@
      "type": "dungeon",
      "dungeon": "Sunken Temple",
      "boss": "Jammal'an the Prophet"
+    },
+    {
+     "type": "world",
+     "zone": "Sunken Temple"
     }
    ]
   },
@@ -3400,6 +3917,10 @@
      "type": "dungeon",
      "dungeon": "Sunken Temple",
      "boss": "Jammal'an the Prophet"
+    },
+    {
+     "type": "world",
+     "zone": "Sunken Temple"
     }
    ]
   },
@@ -3483,6 +4004,10 @@
      "type": "dungeon",
      "dungeon": "Sunken Temple",
      "boss": "Shade of Eranikus"
+    },
+    {
+     "type": "world",
+     "zone": "Sunken Temple"
     }
    ]
   },
@@ -3506,6 +4031,10 @@
      "type": "dungeon",
      "dungeon": "Sunken Temple",
      "boss": "Shade of Eranikus"
+    },
+    {
+     "type": "world",
+     "zone": "Sunken Temple"
     }
    ]
   },
@@ -3532,6 +4061,10 @@
      "type": "dungeon",
      "dungeon": "Sunken Temple",
      "boss": "Shade of Eranikus"
+    },
+    {
+     "type": "world",
+     "zone": "Sunken Temple"
     }
    ]
   },
@@ -3560,6 +4093,10 @@
      "type": "dungeon",
      "dungeon": "Sunken Temple",
      "boss": "Shade of Eranikus"
+    },
+    {
+     "type": "world",
+     "zone": "Sunken Temple"
     }
    ]
   },
@@ -3588,6 +4125,10 @@
      "type": "dungeon",
      "dungeon": "Sunken Temple",
      "boss": "Shade of Eranikus"
+    },
+    {
+     "type": "world",
+     "zone": "Sunken Temple"
     }
    ]
   },
@@ -3619,6 +4160,10 @@
      "type": "dungeon",
      "dungeon": "Sunken Temple",
      "boss": "Shade of Eranikus"
+    },
+    {
+     "type": "world",
+     "zone": "Sunken Temple"
     }
    ]
   },
@@ -3647,6 +4192,10 @@
      "type": "dungeon",
      "dungeon": "Sunken Temple",
      "boss": "Shade of Eranikus"
+    },
+    {
+     "type": "world",
+     "zone": "Sunken Temple"
     }
    ]
   },
@@ -3707,6 +4256,10 @@
      "type": "dungeon",
      "dungeon": "Zul'Farrak",
      "boss": "Chief Ukorz Sandscalp"
+    },
+    {
+     "type": "world",
+     "zone": "Zul'Farrak"
     }
    ]
   },
@@ -3757,6 +4310,11 @@
     {
      "type": "quest",
      "quest": "Gahz'rilla"
+    },
+    {
+     "type": "vendor",
+     "vendor": "Rix Xizzix",
+     "zone": "Stranglethorn Vale"
     }
    ]
   },
@@ -3937,6 +4495,10 @@
      "type": "dungeon",
      "dungeon": "Blackrock Depths",
      "boss": "High Interrogator Gerstahn"
+    },
+    {
+     "type": "world",
+     "zone": "Blackrock Depths"
     }
    ]
   },
@@ -3959,6 +4521,10 @@
      "type": "dungeon",
      "dungeon": "Blackrock Depths",
      "boss": "Lord Roccor"
+    },
+    {
+     "type": "world",
+     "zone": "Blackrock Depths"
     }
    ]
   },
@@ -3988,6 +4554,10 @@
      "type": "dungeon",
      "dungeon": "Blackrock Depths",
      "boss": "Ring of Law: Hedrum the Creeper"
+    },
+    {
+     "type": "world",
+     "zone": "Blackrock Depths"
     }
    ]
   },
@@ -4015,6 +4585,10 @@
      "type": "dungeon",
      "dungeon": "Blackrock Depths",
      "boss": "Golem Lord Argelmach"
+    },
+    {
+     "type": "world",
+     "zone": "Blackrock Depths"
     }
    ]
   },
@@ -4041,6 +4615,10 @@
      "type": "dungeon",
      "dungeon": "Blackrock Depths",
      "boss": "Ring of Law: Anub'shiah"
+    },
+    {
+     "type": "world",
+     "zone": "Blackrock Depths"
     }
    ]
   },
@@ -4065,6 +4643,10 @@
      "type": "dungeon",
      "dungeon": "Blackrock Depths",
      "boss": "Ring of Law: Anub'shiah"
+    },
+    {
+     "type": "world",
+     "zone": "Blackrock Depths"
     }
    ]
   },
@@ -4091,6 +4673,10 @@
      "type": "dungeon",
      "dungeon": "Blackrock Depths",
      "boss": "Ring of Law: Anub'shiah"
+    },
+    {
+     "type": "world",
+     "zone": "Blackrock Depths"
     }
    ]
   },
@@ -4116,6 +4702,10 @@
      "type": "dungeon",
      "dungeon": "Blackrock Depths",
      "boss": "Ring of Law: Eviscerator"
+    },
+    {
+     "type": "world",
+     "zone": "Blackrock Depths"
     }
    ]
   },
@@ -4172,6 +4762,10 @@
      "type": "dungeon",
      "dungeon": "Blackrock Depths",
      "boss": "Ring of Law: Eviscerator"
+    },
+    {
+     "type": "world",
+     "zone": "Blackrock Depths"
     }
    ]
   },
@@ -4198,6 +4792,10 @@
      "type": "dungeon",
      "dungeon": "Blackrock Depths",
      "boss": "Ring of Law: Eviscerator"
+    },
+    {
+     "type": "world",
+     "zone": "Blackrock Depths"
     }
    ]
   },
@@ -4232,6 +4830,10 @@
      "type": "dungeon",
      "dungeon": "Blackrock Depths",
      "boss": "Ring of Law: Grizzle"
+    },
+    {
+     "type": "world",
+     "zone": "Blackrock Depths"
     }
    ]
   },
@@ -4257,6 +4859,10 @@
      "type": "dungeon",
      "dungeon": "Blackrock Depths",
      "boss": "Ring of Law: Grizzle"
+    },
+    {
+     "type": "world",
+     "zone": "Blackrock Depths"
     }
    ]
   },
@@ -4283,6 +4889,10 @@
      "type": "dungeon",
      "dungeon": "Blackrock Depths",
      "boss": "Ring of Law: Grizzle"
+    },
+    {
+     "type": "world",
+     "zone": "Blackrock Depths"
     }
    ]
   },
@@ -4313,6 +4923,10 @@
      "type": "dungeon",
      "dungeon": "Blackrock Depths",
      "boss": "Ring of Law: Gorosh the Dervish"
+    },
+    {
+     "type": "world",
+     "zone": "Blackrock Depths"
     }
    ],
    "set_id": 1
@@ -4343,6 +4957,10 @@
      "type": "dungeon",
      "dungeon": "Blackrock Depths",
      "boss": "Ring of Law: Ok'thor the Breaker"
+    },
+    {
+     "type": "world",
+     "zone": "Blackrock Depths"
     }
    ],
    "set_id": 1
@@ -4370,6 +4988,10 @@
      "type": "dungeon",
      "dungeon": "Blackrock Depths",
      "boss": "Ring of Law: Hedrum the Creeper"
+    },
+    {
+     "type": "world",
+     "zone": "Blackrock Depths"
     }
    ],
    "set_id": 1
@@ -4398,6 +5020,10 @@
      "type": "dungeon",
      "dungeon": "Blackrock Depths",
      "boss": "Ring of Law: Eviscerator"
+    },
+    {
+     "type": "world",
+     "zone": "Blackrock Depths"
     }
    ],
    "set_id": 1
@@ -4425,6 +5051,10 @@
      "type": "dungeon",
      "dungeon": "Blackrock Depths",
      "boss": "Ring of Law: Anub'shiah"
+    },
+    {
+     "type": "world",
+     "zone": "Blackrock Depths"
     }
    ],
    "set_id": 1
@@ -4451,6 +5081,10 @@
      "type": "dungeon",
      "dungeon": "Blackrock Depths",
      "boss": "Guzzler"
+    },
+    {
+     "type": "world",
+     "zone": "Blackrock Depths"
     }
    ]
   },
@@ -4482,6 +5116,10 @@
      "type": "dungeon",
      "dungeon": "Blackrock Depths",
      "boss": "Phalanx"
+    },
+    {
+     "type": "world",
+     "zone": "Blackrock Depths"
     }
    ]
   },
@@ -4510,6 +5148,10 @@
      "type": "dungeon",
      "dungeon": "Blackrock Depths",
      "boss": "Phalanx"
+    },
+    {
+     "type": "world",
+     "zone": "Blackrock Depths"
     }
    ]
   },
@@ -4535,6 +5177,10 @@
      "type": "dungeon",
      "dungeon": "Blackrock Depths",
      "boss": "Magmus"
+    },
+    {
+     "type": "world",
+     "zone": "Blackrock Depths"
     }
    ]
   },
@@ -4559,6 +5205,10 @@
      "type": "dungeon",
      "dungeon": "Blackrock Depths",
      "boss": "Verek"
+    },
+    {
+     "type": "world",
+     "zone": "Blackrock Depths"
     }
    ]
   },
@@ -4582,6 +5232,10 @@
      "type": "dungeon",
      "dungeon": "Blackrock Depths",
      "boss": "Lord Incendius"
+    },
+    {
+     "type": "world",
+     "zone": "Blackrock Depths"
     }
    ]
   },
@@ -4605,6 +5259,10 @@
      "type": "dungeon",
      "dungeon": "Blackrock Depths",
      "boss": "Lord Incendius"
+    },
+    {
+     "type": "world",
+     "zone": "Blackrock Depths"
     }
    ]
   },
@@ -4628,6 +5286,10 @@
      "type": "dungeon",
      "dungeon": "Blackrock Depths",
      "boss": "Lord Incendius"
+    },
+    {
+     "type": "world",
+     "zone": "Blackrock Depths"
     }
    ]
   },
@@ -4651,6 +5313,10 @@
      "type": "dungeon",
      "dungeon": "Blackrock Depths",
      "boss": "Lord Incendius"
+    },
+    {
+     "type": "world",
+     "zone": "Blackrock Depths"
     }
    ]
   },
@@ -4678,6 +5344,10 @@
      "type": "dungeon",
      "dungeon": "Blackrock Depths",
      "boss": "Warder Stilgiss"
+    },
+    {
+     "type": "world",
+     "zone": "Blackrock Depths"
     }
    ]
   },
@@ -4705,6 +5375,85 @@
      "type": "dungeon",
      "dungeon": "Blackrock Depths",
      "boss": "Warder Stilgiss"
+    },
+    {
+     "type": "world",
+     "zone": "Blackrock Depths"
+    }
+   ]
+  },
+  {
+   "id": 11785,
+   "name": "Rock Golem Bulwark",
+   "quality": 3,
+   "item_level": 58,
+   "required_level": 53,
+   "slot": "Off Hand",
+   "type": "Shield",
+   "icon": "inv_shield_06",
+   "forever": "changed",
+   "status": "sourced",
+   "stats": {
+    "arcane_resistance": 10,
+    "armor": 1994,
+    "block_value": 36,
+    "nature_resistance": 10,
+    "stamina": 10
+   },
+   "sources": [
+    {
+     "type": "world",
+     "zone": "Blackrock Depths"
+    }
+   ]
+  },
+  {
+   "id": 11786,
+   "name": "Stone of the Earth",
+   "quality": 3,
+   "item_level": 56,
+   "required_level": 51,
+   "slot": "Two-Hand",
+   "type": "Sword",
+   "icon": "inv_sword_47",
+   "forever": "changed",
+   "status": "sourced",
+   "stats": {
+    "armor": 120,
+    "stamina": 28
+   },
+   "weapon": {
+    "min_damage": 123,
+    "max_damage": 185,
+    "speed": 3.2
+   },
+   "sources": [
+    {
+     "type": "world",
+     "zone": "Blackrock Depths"
+    }
+   ]
+  },
+  {
+   "id": 11787,
+   "name": "Shalehusk Boots",
+   "quality": 3,
+   "item_level": 58,
+   "required_level": 53,
+   "slot": "Feet",
+   "type": "Plate",
+   "icon": "inv_boots_plate_01",
+   "forever": "changed",
+   "status": "sourced",
+   "stats": {
+    "armor": 517,
+    "dodge_percent": 1.5,
+    "stamina": 10
+   },
+   "sources": [
+    {
+     "type": "world",
+     "zone": "Blackrock Depths"
     }
    ]
   },
@@ -4730,6 +5479,10 @@
      "type": "dungeon",
      "dungeon": "Blackrock Depths",
      "boss": "Bael'Gar"
+    },
+    {
+     "type": "world",
+     "zone": "Blackrock Depths"
     }
    ]
   },
@@ -4760,6 +5513,10 @@
      "type": "dungeon",
      "dungeon": "Blackrock Depths",
      "boss": "Bael'Gar"
+    },
+    {
+     "type": "world",
+     "zone": "Blackrock Depths"
     }
    ]
   },
@@ -4788,6 +5545,10 @@
      "type": "dungeon",
      "dungeon": "Blackrock Depths",
      "boss": "Bael'Gar"
+    },
+    {
+     "type": "world",
+     "zone": "Blackrock Depths"
     }
    ]
   },
@@ -4816,6 +5577,10 @@
      "type": "dungeon",
      "dungeon": "Blackrock Depths",
      "boss": "Bael'Gar"
+    },
+    {
+     "type": "world",
+     "zone": "Blackrock Depths"
     }
    ]
   },
@@ -4843,6 +5608,10 @@
      "type": "dungeon",
      "dungeon": "Blackrock Depths",
      "boss": "Ambassador Flamelash"
+    },
+    {
+     "type": "world",
+     "zone": "Blackrock Depths"
     }
    ]
   },
@@ -4874,6 +5643,10 @@
      "type": "dungeon",
      "dungeon": "Blackrock Depths",
      "boss": "Ambassador Flamelash"
+    },
+    {
+     "type": "world",
+     "zone": "Blackrock Depths"
     }
    ]
   },
@@ -4899,6 +5672,10 @@
      "type": "dungeon",
      "dungeon": "Blackrock Depths",
      "boss": "General Angerforge"
+    },
+    {
+     "type": "world",
+     "zone": "Blackrock Depths"
     }
    ]
   },
@@ -4951,6 +5728,10 @@
      "type": "dungeon",
      "dungeon": "Blackrock Depths",
      "boss": "Ambassador Flamelash"
+    },
+    {
+     "type": "world",
+     "zone": "Blackrock Depths"
     }
    ]
   },
@@ -4977,6 +5758,10 @@
      "type": "dungeon",
      "dungeon": "Blackrock Depths",
      "boss": "Ambassador Flamelash"
+    },
+    {
+     "type": "world",
+     "zone": "Blackrock Depths"
     }
    ]
   },
@@ -5002,6 +5787,10 @@
      "type": "dungeon",
      "dungeon": "Blackrock Depths",
      "boss": "Emperor Dagran Thaurissan"
+    },
+    {
+     "type": "world",
+     "zone": "Blackrock Depths"
     }
    ]
   },
@@ -5033,6 +5822,10 @@
      "type": "dungeon",
      "dungeon": "Blackrock Depths",
      "boss": "General Angerforge"
+    },
+    {
+     "type": "world",
+     "zone": "Blackrock Depths"
     }
    ]
   },
@@ -5061,6 +5854,10 @@
      "type": "dungeon",
      "dungeon": "Blackrock Depths",
      "boss": "General Angerforge"
+    },
+    {
+     "type": "world",
+     "zone": "Blackrock Depths"
     }
    ]
   },
@@ -5087,6 +5884,10 @@
      "type": "dungeon",
      "dungeon": "Blackrock Depths",
      "boss": "Golem Lord Argelmach"
+    },
+    {
+     "type": "world",
+     "zone": "Blackrock Depths"
     }
    ]
   },
@@ -5112,6 +5913,10 @@
      "type": "dungeon",
      "dungeon": "Blackrock Depths",
      "boss": "General Angerforge"
+    },
+    {
+     "type": "world",
+     "zone": "Blackrock Depths"
     }
    ]
   },
@@ -5139,6 +5944,10 @@
      "type": "dungeon",
      "dungeon": "Blackrock Depths",
      "boss": "General Angerforge"
+    },
+    {
+     "type": "world",
+     "zone": "Blackrock Depths"
     }
    ]
   },
@@ -5165,6 +5974,10 @@
      "type": "dungeon",
      "dungeon": "Blackrock Depths",
      "boss": "Golem Lord Argelmach"
+    },
+    {
+     "type": "world",
+     "zone": "Blackrock Depths"
     }
    ]
   },
@@ -5192,6 +6005,10 @@
      "type": "dungeon",
      "dungeon": "Blackrock Depths",
      "boss": "Golem Lord Argelmach"
+    },
+    {
+     "type": "world",
+     "zone": "Blackrock Depths"
     }
    ]
   },
@@ -5217,6 +6034,10 @@
      "type": "dungeon",
      "dungeon": "Blackrock Depths",
      "boss": "Ambassador Flamelash"
+    },
+    {
+     "type": "world",
+     "zone": "Blackrock Depths"
     }
    ]
   },
@@ -5243,6 +6064,10 @@
      "type": "dungeon",
      "dungeon": "Blackrock Depths",
      "boss": "Fineous Darkvire"
+    },
+    {
+     "type": "world",
+     "zone": "Blackrock Depths"
     }
    ]
   },
@@ -5275,6 +6100,10 @@
      "type": "dungeon",
      "dungeon": "Blackrock Depths",
      "boss": "General Angerforge"
+    },
+    {
+     "type": "world",
+     "zone": "Blackrock Depths"
     }
    ]
   },
@@ -5301,6 +6130,10 @@
      "type": "dungeon",
      "dungeon": "Blackrock Depths",
      "boss": "Fineous Darkvire"
+    },
+    {
+     "type": "world",
+     "zone": "Blackrock Depths"
     }
    ]
   },
@@ -5377,6 +6210,11 @@
     {
      "type": "quest",
      "quest": "It's Dangerous to Go Alone"
+    },
+    {
+     "type": "vendor",
+     "vendor": "Linken",
+     "zone": "Un'Goro Crater"
     }
    ]
   },
@@ -5398,6 +6236,11 @@
     {
      "type": "quest",
      "quest": "It's Dangerous to Go Alone"
+    },
+    {
+     "type": "vendor",
+     "vendor": "Linken",
+     "zone": "Un'Goro Crater"
     }
    ]
   },
@@ -5420,6 +6263,11 @@
     {
      "type": "quest",
      "quest": "It's Dangerous to Go Alone"
+    },
+    {
+     "type": "vendor",
+     "vendor": "Linken",
+     "zone": "Un'Goro Crater"
     }
    ]
   },
@@ -5634,6 +6482,10 @@
      "type": "dungeon",
      "dungeon": "Blackrock Depths",
      "boss": "Emperor Dagran Thaurissan"
+    },
+    {
+     "type": "world",
+     "zone": "Blackrock Depths"
     }
    ]
   },
@@ -5734,6 +6586,10 @@
      "type": "dungeon",
      "dungeon": "Blackrock Depths",
      "boss": "Emperor Dagran Thaurissan"
+    },
+    {
+     "type": "world",
+     "zone": "Blackrock Depths"
     }
    ]
   },
@@ -5785,6 +6641,10 @@
      "type": "dungeon",
      "dungeon": "Blackrock Depths",
      "boss": "Emperor Dagran Thaurissan"
+    },
+    {
+     "type": "world",
+     "zone": "Blackrock Depths"
     }
    ]
   },
@@ -5815,6 +6675,10 @@
      "type": "dungeon",
      "dungeon": "Blackrock Depths",
      "boss": "Emperor Dagran Thaurissan"
+    },
+    {
+     "type": "world",
+     "zone": "Blackrock Depths"
     }
    ]
   },
@@ -5847,6 +6711,10 @@
      "type": "dungeon",
      "dungeon": "Blackrock Depths",
      "boss": "Emperor Dagran Thaurissan"
+    },
+    {
+     "type": "world",
+     "zone": "Blackrock Depths"
     }
    ]
   },
@@ -5869,6 +6737,10 @@
      "type": "dungeon",
      "dungeon": "Blackrock Depths",
      "boss": "Emperor Dagran Thaurissan"
+    },
+    {
+     "type": "world",
+     "zone": "Blackrock Depths"
     }
    ]
   },
@@ -5891,6 +6763,10 @@
      "type": "dungeon",
      "dungeon": "Blackrock Depths",
      "boss": "Emperor Dagran Thaurissan"
+    },
+    {
+     "type": "world",
+     "zone": "Blackrock Depths"
     }
    ]
   },
@@ -5915,6 +6791,10 @@
      "type": "dungeon",
      "dungeon": "Blackrock Depths",
      "boss": "Magmus"
+    },
+    {
+     "type": "world",
+     "zone": "Blackrock Depths"
     }
    ]
   },
@@ -6293,6 +7173,10 @@
      "type": "dungeon",
      "dungeon": "Sunken Temple",
      "boss": "Morphaz"
+    },
+    {
+     "type": "world",
+     "zone": "Sunken Temple"
     }
    ]
   },
@@ -6488,6 +7372,65 @@
      "type": "dungeon",
      "dungeon": "Sunken Temple",
      "boss": "Morphaz"
+    },
+    {
+     "type": "world",
+     "zone": "Sunken Temple"
+    }
+   ]
+  },
+  {
+   "id": 12528,
+   "name": "The Judge's Gavel",
+   "quality": 3,
+   "item_level": 52,
+   "required_level": 47,
+   "slot": "Two-Hand",
+   "type": "Mace",
+   "icon": "inv_hammer_07",
+   "forever": "changed",
+   "status": "sourced",
+   "stats": {},
+   "weapon": {
+    "min_damage": 122,
+    "max_damage": 184,
+    "speed": 3.4
+   },
+   "effects": [
+    "Chance on hit: Stuns target for 3 sec."
+   ],
+   "sources": [
+    {
+     "type": "world",
+     "zone": "Blackrock Depths"
+    }
+   ]
+  },
+  {
+   "id": 12531,
+   "name": "Searing Needle",
+   "quality": 3,
+   "item_level": 51,
+   "required_level": 46,
+   "slot": "One-Hand",
+   "type": "Dagger",
+   "icon": "inv_weapon_shortblade_03",
+   "forever": "changed",
+   "status": "sourced",
+   "stats": {},
+   "weapon": {
+    "min_damage": 42,
+    "max_damage": 80,
+    "speed": 1.8
+   },
+   "effects": [
+    "Chance on hit: Blasts a target for 56 Fire damage and increases Fire damage done to target by 10 for 30 sec."
+   ],
+   "unique": true,
+   "sources": [
+    {
+     "type": "world",
+     "zone": "Blackrock Depths"
     }
    ]
   },
@@ -6586,6 +7529,30 @@
    ]
   },
   {
+   "id": 12552,
+   "name": "Blisterbane Wrap",
+   "quality": 3,
+   "item_level": 55,
+   "required_level": 50,
+   "slot": "Back",
+   "type": "Cloth",
+   "icon": "inv_misc_cape_18",
+   "forever": "changed",
+   "status": "sourced",
+   "stats": {
+    "agility": 15,
+    "armor": 39,
+    "shadow_resistance": 6,
+    "stamina": 3
+   },
+   "sources": [
+    {
+     "type": "world",
+     "zone": "Blackrock Depths"
+    }
+   ]
+  },
+  {
    "id": 12553,
    "name": "Swiftwalker Boots",
    "quality": 3,
@@ -6607,6 +7574,10 @@
      "type": "dungeon",
      "dungeon": "Blackrock Depths",
      "boss": "Princess Moira Bronzebeard"
+    },
+    {
+     "type": "world",
+     "zone": "Blackrock Depths"
     }
    ]
   },
@@ -6633,6 +7604,34 @@
      "type": "dungeon",
      "dungeon": "Blackrock Depths",
      "boss": "Princess Moira Bronzebeard"
+    },
+    {
+     "type": "world",
+     "zone": "Blackrock Depths"
+    }
+   ]
+  },
+  {
+   "id": 12555,
+   "name": "Battlechaser's Greaves",
+   "quality": 3,
+   "item_level": 55,
+   "required_level": 50,
+   "slot": "Feet",
+   "type": "Plate",
+   "icon": "inv_boots_plate_06",
+   "forever": "changed",
+   "status": "sourced",
+   "stats": {
+    "agility": 13,
+    "armor": 397,
+    "stamina": 8,
+    "strength": 14
+   },
+   "sources": [
+    {
+     "type": "world",
+     "zone": "Blackrock Depths"
     }
    ]
   },
@@ -6660,6 +7659,10 @@
      "type": "dungeon",
      "dungeon": "Blackrock Depths",
      "boss": "Princess Moira Bronzebeard"
+    },
+    {
+     "type": "world",
+     "zone": "Blackrock Depths"
     }
    ]
   },
@@ -6685,6 +7688,10 @@
      "type": "dungeon",
      "dungeon": "Blackrock Depths",
      "boss": "Princess Moira Bronzebeard"
+    },
+    {
+     "type": "world",
+     "zone": "Blackrock Depths"
     }
    ]
   },
@@ -7628,6 +8635,10 @@
      "type": "dungeon",
      "dungeon": "Blackrock Depths",
      "boss": "Guzzler"
+    },
+    {
+     "type": "world",
+     "zone": "Blackrock Depths"
     }
    ]
   },
@@ -7680,6 +8691,10 @@
      "type": "dungeon",
      "dungeon": "Blackrock Depths",
      "boss": "Guzzler"
+    },
+    {
+     "type": "world",
+     "zone": "Blackrock Depths"
     }
    ]
   },
@@ -8320,6 +9335,149 @@
    ]
   },
   {
+   "id": 13015,
+   "name": "Serathil",
+   "quality": 3,
+   "item_level": 61,
+   "required_level": 56,
+   "slot": "One-Hand",
+   "type": "Axe",
+   "icon": "inv_axe_08",
+   "forever": "changed",
+   "status": "sourced",
+   "stats": {
+    "armor": 100,
+    "strength": 9
+   },
+   "weapon": {
+    "min_damage": 53,
+    "max_damage": 99,
+    "speed": 1.9
+   },
+   "sources": [
+    {
+     "type": "world",
+     "zone": "Western Plaguelands"
+    },
+    {
+     "type": "world",
+     "zone": "Feralas"
+    }
+   ]
+  },
+  {
+   "id": 13036,
+   "name": "Assassination Blade",
+   "quality": 3,
+   "item_level": 57,
+   "required_level": 52,
+   "slot": "One-Hand",
+   "type": "Sword",
+   "icon": "inv_sword_42",
+   "forever": "changed",
+   "status": "sourced",
+   "stats": {
+    "crit_percent": 1,
+    "strength": 3
+   },
+   "weapon": {
+    "min_damage": 71,
+    "max_damage": 132,
+    "speed": 2.7
+   },
+   "sources": [
+    {
+     "type": "world",
+     "zone": "Scholomance"
+    },
+    {
+     "type": "world",
+     "zone": "Silithus"
+    }
+   ]
+  },
+  {
+   "id": 13044,
+   "name": "Demonslayer",
+   "quality": 3,
+   "item_level": 57,
+   "required_level": 52,
+   "slot": "Two-Hand",
+   "type": "Sword",
+   "icon": "inv_sword_03",
+   "forever": "changed",
+   "status": "sourced",
+   "stats": {
+    "attack_power": 52
+   },
+   "weapon": {
+    "min_damage": 121,
+    "max_damage": 182,
+    "speed": 3.1
+   },
+   "effects": [
+    "Equip: +48 Attack Power against Demons."
+   ],
+   "sources": [
+    {
+     "type": "world",
+     "zone": "Mount Hyjal"
+    },
+    {
+     "type": "world",
+     "zone": "Azshara"
+    },
+    {
+     "type": "world",
+     "zone": "Burning Steppes"
+    }
+   ]
+  },
+  {
+   "id": 13056,
+   "name": "Frenzied Striker",
+   "quality": 3,
+   "item_level": 56,
+   "required_level": 51,
+   "slot": "Two-Hand",
+   "type": "Polearm",
+   "icon": "inv_spear_07",
+   "forever": "changed",
+   "status": "sourced",
+   "stats": {
+    "hit_percent": 2,
+    "parry_percent": 1,
+    "skill_polearm": 1
+   },
+   "weapon": {
+    "min_damage": 108,
+    "max_damage": 162,
+    "speed": 2.8
+   },
+   "sources": [
+    {
+     "type": "world",
+     "zone": "Mount Hyjal"
+    },
+    {
+     "type": "world",
+     "zone": "Scholomance"
+    },
+    {
+     "type": "world",
+     "zone": "Eastern Plaguelands"
+    },
+    {
+     "type": "world",
+     "zone": "Azshara"
+    },
+    {
+     "type": "world",
+     "zone": "Winterspring"
+    }
+   ]
+  },
+  {
    "id": 13098,
    "name": "Painweaver Band",
    "quality": 3,
@@ -8411,6 +9569,37 @@
      "type": "dungeon",
      "dungeon": "Lower Blackrock Spire",
      "boss": "Overlord Wyrmthalak"
+    }
+   ]
+  },
+  {
+   "id": 13146,
+   "name": "Shell Launcher Shotgun",
+   "quality": 3,
+   "item_level": 58,
+   "required_level": 53,
+   "slot": "Ranged",
+   "type": "Gun",
+   "icon": "inv_weapon_rifle_08",
+   "forever": "changed",
+   "status": "sourced",
+   "stats": {},
+   "weapon": {
+    "min_damage": 48,
+    "max_damage": 89,
+    "speed": 2.3
+   },
+   "effects": [
+    "Chance on hit: Strike the target with a Flaming Shell for 32 to 45 Fire damage."
+   ],
+   "sources": [
+    {
+     "type": "world",
+     "zone": "Scholomance"
+    },
+    {
+     "type": "world",
+     "zone": "Feralas"
     }
    ]
   },
@@ -9355,6 +10544,10 @@
      "type": "dungeon",
      "dungeon": "Scholomance",
      "boss": "Ras Frostwhisper"
+    },
+    {
+     "type": "world",
+     "zone": "Scholomance"
     }
    ]
   },
@@ -10237,6 +11430,10 @@
      "type": "dungeon",
      "dungeon": "Scholomance",
      "boss": "Darkmaster Gandling"
+    },
+    {
+     "type": "world",
+     "zone": "Scholomance"
     }
    ]
   },
@@ -10995,6 +12192,10 @@
      "type": "dungeon",
      "dungeon": "Scholomance",
      "boss": "Darkmaster Gandling"
+    },
+    {
+     "type": "world",
+     "zone": "Scholomance"
     }
    ]
   },
@@ -11025,6 +12226,10 @@
      "type": "dungeon",
      "dungeon": "Scholomance",
      "boss": "Darkmaster Gandling"
+    },
+    {
+     "type": "world",
+     "zone": "Scholomance"
     }
    ]
   },
@@ -11050,6 +12255,10 @@
      "type": "dungeon",
      "dungeon": "Scholomance",
      "boss": "Darkmaster Gandling"
+    },
+    {
+     "type": "world",
+     "zone": "Scholomance"
     }
    ]
   },
@@ -11100,6 +12309,10 @@
      "type": "dungeon",
      "dungeon": "Scholomance",
      "boss": "Darkmaster Gandling"
+    },
+    {
+     "type": "world",
+     "zone": "Scholomance"
     }
    ]
   },
@@ -11129,6 +12342,10 @@
      "type": "dungeon",
      "dungeon": "Scholomance",
      "boss": "Ras Frostwhisper"
+    },
+    {
+     "type": "world",
+     "zone": "Scholomance"
     }
    ]
   },
@@ -11157,6 +12374,10 @@
      "type": "dungeon",
      "dungeon": "Scholomance",
      "boss": "Darkmaster Gandling"
+    },
+    {
+     "type": "world",
+     "zone": "Scholomance"
     }
    ]
   },
@@ -11183,6 +12404,10 @@
      "type": "dungeon",
      "dungeon": "Scholomance",
      "boss": "Kirtonos the Herald"
+    },
+    {
+     "type": "world",
+     "zone": "Scholomance"
     }
    ]
   },
@@ -11208,6 +12433,10 @@
      "type": "dungeon",
      "dungeon": "Scholomance",
      "boss": "Kirtonos the Herald"
+    },
+    {
+     "type": "world",
+     "zone": "Scholomance"
     }
    ]
   },
@@ -11236,6 +12465,10 @@
      "type": "dungeon",
      "dungeon": "Scholomance",
      "boss": "Kirtonos the Herald"
+    },
+    {
+     "type": "world",
+     "zone": "Scholomance"
     }
    ]
   },
@@ -11319,6 +12552,10 @@
      "type": "dungeon",
      "dungeon": "Scholomance",
      "boss": "Kirtonos the Herald"
+    },
+    {
+     "type": "world",
+     "zone": "Scholomance"
     }
    ]
   },
@@ -11409,6 +12646,10 @@
      "type": "dungeon",
      "dungeon": "Scholomance",
      "boss": "Darkmaster Gandling"
+    },
+    {
+     "type": "world",
+     "zone": "Scholomance"
     }
    ]
   },
@@ -11490,6 +12731,10 @@
      "type": "dungeon",
      "dungeon": "Scholomance",
      "boss": "Kirtonos the Herald"
+    },
+    {
+     "type": "world",
+     "zone": "Scholomance"
     }
    ]
   },
@@ -11545,6 +12790,10 @@
      "type": "dungeon",
      "dungeon": "Scholomance",
      "boss": "Kirtonos the Herald"
+    },
+    {
+     "type": "world",
+     "zone": "Scholomance"
     }
    ]
   },
@@ -11600,6 +12849,10 @@
      "type": "dungeon",
      "dungeon": "Scholomance",
      "boss": "Kirtonos the Herald"
+    },
+    {
+     "type": "world",
+     "zone": "Scholomance"
     }
    ]
   },
@@ -11752,6 +13005,10 @@
      "type": "dungeon",
      "dungeon": "Scholomance",
      "boss": "Kirtonos the Herald"
+    },
+    {
+     "type": "world",
+     "zone": "Scholomance"
     }
    ]
   },
@@ -12027,6 +13284,10 @@
      "type": "dungeon",
      "dungeon": "Scholomance",
      "boss": "Ras Frostwhisper"
+    },
+    {
+     "type": "world",
+     "zone": "Scholomance"
     }
    ]
   },
@@ -12055,6 +13316,10 @@
      "type": "dungeon",
      "dungeon": "Scholomance",
      "boss": "Ras Frostwhisper"
+    },
+    {
+     "type": "world",
+     "zone": "Scholomance"
     }
    ]
   },
@@ -12081,6 +13346,10 @@
      "type": "dungeon",
      "dungeon": "Scholomance",
      "boss": "Ras Frostwhisper"
+    },
+    {
+     "type": "world",
+     "zone": "Scholomance"
     }
    ]
   },
@@ -12108,6 +13377,10 @@
      "type": "dungeon",
      "dungeon": "Scholomance",
      "boss": "Ras Frostwhisper"
+    },
+    {
+     "type": "world",
+     "zone": "Scholomance"
     }
    ]
   },
@@ -12135,6 +13408,10 @@
      "type": "dungeon",
      "dungeon": "Scholomance",
      "boss": "Ras Frostwhisper"
+    },
+    {
+     "type": "world",
+     "zone": "Scholomance"
     }
    ]
   },
@@ -12160,6 +13437,10 @@
      "type": "dungeon",
      "dungeon": "Scholomance",
      "boss": "Ras Frostwhisper"
+    },
+    {
+     "type": "world",
+     "zone": "Scholomance"
     }
    ]
   },
@@ -12188,6 +13469,10 @@
      "type": "dungeon",
      "dungeon": "Scholomance",
      "boss": "Rattlegore"
+    },
+    {
+     "type": "world",
+     "zone": "Scholomance"
     }
    ]
   },
@@ -12216,6 +13501,10 @@
      "type": "dungeon",
      "dungeon": "Scholomance",
      "boss": "Rattlegore"
+    },
+    {
+     "type": "world",
+     "zone": "Scholomance"
     }
    ]
   },
@@ -12244,6 +13533,10 @@
      "type": "dungeon",
      "dungeon": "Scholomance",
      "boss": "Rattlegore"
+    },
+    {
+     "type": "world",
+     "zone": "Scholomance"
     }
    ]
   },
@@ -12271,6 +13564,10 @@
      "type": "dungeon",
      "dungeon": "Scholomance",
      "boss": "Rattlegore"
+    },
+    {
+     "type": "world",
+     "zone": "Scholomance"
     }
    ]
   },
@@ -12298,6 +13595,10 @@
      "type": "dungeon",
      "dungeon": "Scholomance",
      "boss": "Rattlegore"
+    },
+    {
+     "type": "world",
+     "zone": "Scholomance"
     }
    ]
   },
@@ -12326,6 +13627,10 @@
      "type": "dungeon",
      "dungeon": "Scholomance",
      "boss": "Jandice Barov"
+    },
+    {
+     "type": "world",
+     "zone": "Scholomance"
     }
    ]
   },
@@ -12380,6 +13685,10 @@
      "type": "dungeon",
      "dungeon": "Scholomance",
      "boss": "Jandice Barov"
+    },
+    {
+     "type": "world",
+     "zone": "Scholomance"
     }
    ]
   },
@@ -12406,6 +13715,35 @@
      "type": "dungeon",
      "dungeon": "Scholomance",
      "boss": "Jandice Barov"
+    },
+    {
+     "type": "world",
+     "zone": "Scholomance"
+    }
+   ]
+  },
+  {
+   "id": 14552,
+   "name": "Stockade Pauldrons",
+   "quality": 4,
+   "item_level": 55,
+   "required_level": 50,
+   "slot": "Shoulder",
+   "type": "Plate",
+   "icon": "inv_shoulder_20",
+   "forever": "changed",
+   "status": "sourced",
+   "stats": {
+    "armor": 472,
+    "defense": 10,
+    "healing": 12,
+    "spell_damage": 12,
+    "stamina": 20
+   },
+   "sources": [
+    {
+     "type": "world",
+     "zone": "Azshara"
     }
    ]
   },
@@ -12435,6 +13773,10 @@
      "type": "dungeon",
      "dungeon": "Scholomance",
      "boss": "Marduk Blackpool"
+    },
+    {
+     "type": "world",
+     "zone": "Scholomance"
     }
    ]
   },
@@ -12462,6 +13804,10 @@
      "type": "dungeon",
      "dungeon": "Scholomance",
      "boss": "Vectus"
+    },
+    {
+     "type": "world",
+     "zone": "Scholomance"
     }
    ]
   },
@@ -12515,6 +13861,10 @@
      "type": "dungeon",
      "dungeon": "Scholomance",
      "boss": "Lady Illucia Barov"
+    },
+    {
+     "type": "world",
+     "zone": "Scholomance"
     }
    ],
    "set_id": 123
@@ -12568,6 +13918,10 @@
      "type": "dungeon",
      "dungeon": "Scholomance",
      "boss": "Lady Illucia Barov"
+    },
+    {
+     "type": "world",
+     "zone": "Scholomance"
     }
    ],
    "set_id": 123
@@ -12621,6 +13975,10 @@
      "type": "dungeon",
      "dungeon": "Scholomance",
      "boss": "Lady Illucia Barov"
+    },
+    {
+     "type": "world",
+     "zone": "Scholomance"
     }
    ],
    "set_id": 123
@@ -12674,6 +14032,10 @@
      "type": "dungeon",
      "dungeon": "Scholomance",
      "boss": "Lady Illucia Barov"
+    },
+    {
+     "type": "world",
+     "zone": "Scholomance"
     }
    ],
    "set_id": 123
@@ -12728,6 +14090,10 @@
      "type": "dungeon",
      "dungeon": "Scholomance",
      "boss": "Lady Illucia Barov"
+    },
+    {
+     "type": "world",
+     "zone": "Scholomance"
     }
    ],
    "set_id": 123
@@ -12780,6 +14146,10 @@
      "type": "dungeon",
      "dungeon": "Scholomance",
      "boss": "Lady Illucia Barov"
+    },
+    {
+     "type": "world",
+     "zone": "Scholomance"
     }
    ],
    "set_id": 124
@@ -12832,6 +14202,10 @@
      "type": "dungeon",
      "dungeon": "Scholomance",
      "boss": "Lady Illucia Barov"
+    },
+    {
+     "type": "world",
+     "zone": "Scholomance"
     }
    ],
    "set_id": 124
@@ -12884,6 +14258,10 @@
      "type": "dungeon",
      "dungeon": "Scholomance",
      "boss": "Lady Illucia Barov"
+    },
+    {
+     "type": "world",
+     "zone": "Scholomance"
     }
    ],
    "set_id": 124
@@ -12936,6 +14314,10 @@
      "type": "dungeon",
      "dungeon": "Scholomance",
      "boss": "Lady Illucia Barov"
+    },
+    {
+     "type": "world",
+     "zone": "Scholomance"
     }
    ],
    "set_id": 124
@@ -12988,6 +14370,10 @@
      "type": "dungeon",
      "dungeon": "Scholomance",
      "boss": "Lady Illucia Barov"
+    },
+    {
+     "type": "world",
+     "zone": "Scholomance"
     }
    ],
    "set_id": 124
@@ -13042,6 +14428,10 @@
      "type": "dungeon",
      "dungeon": "Scholomance",
      "boss": "Lady Illucia Barov"
+    },
+    {
+     "type": "world",
+     "zone": "Scholomance"
     }
    ],
    "set_id": 122
@@ -13096,6 +14486,10 @@
      "type": "dungeon",
      "dungeon": "Scholomance",
      "boss": "Lady Illucia Barov"
+    },
+    {
+     "type": "world",
+     "zone": "Scholomance"
     }
    ],
    "set_id": 122
@@ -13150,6 +14544,10 @@
      "type": "dungeon",
      "dungeon": "Scholomance",
      "boss": "Lady Illucia Barov"
+    },
+    {
+     "type": "world",
+     "zone": "Scholomance"
     }
    ],
    "set_id": 122
@@ -13204,6 +14602,10 @@
      "type": "dungeon",
      "dungeon": "Scholomance",
      "boss": "Lady Illucia Barov"
+    },
+    {
+     "type": "world",
+     "zone": "Scholomance"
     }
    ],
    "set_id": 122
@@ -13258,6 +14660,10 @@
      "type": "dungeon",
      "dungeon": "Scholomance",
      "boss": "Lady Illucia Barov"
+    },
+    {
+     "type": "world",
+     "zone": "Scholomance"
     }
    ],
    "set_id": 122
@@ -13310,6 +14716,10 @@
      "type": "dungeon",
      "dungeon": "Scholomance",
      "boss": "Lady Illucia Barov"
+    },
+    {
+     "type": "world",
+     "zone": "Scholomance"
     }
    ],
    "set_id": 121
@@ -13362,6 +14772,10 @@
      "type": "dungeon",
      "dungeon": "Scholomance",
      "boss": "Lady Illucia Barov"
+    },
+    {
+     "type": "world",
+     "zone": "Scholomance"
     }
    ],
    "set_id": 121
@@ -13414,6 +14828,10 @@
      "type": "dungeon",
      "dungeon": "Scholomance",
      "boss": "Lady Illucia Barov"
+    },
+    {
+     "type": "world",
+     "zone": "Scholomance"
     }
    ],
    "set_id": 121
@@ -13465,6 +14883,10 @@
      "type": "dungeon",
      "dungeon": "Scholomance",
      "boss": "Lady Illucia Barov"
+    },
+    {
+     "type": "world",
+     "zone": "Scholomance"
     }
    ],
    "set_id": 121
@@ -13516,6 +14938,10 @@
      "type": "dungeon",
      "dungeon": "Scholomance",
      "boss": "Lady Illucia Barov"
+    },
+    {
+     "type": "world",
+     "zone": "Scholomance"
     }
    ],
    "set_id": 121
@@ -14896,6 +16322,10 @@
      "type": "dungeon",
      "dungeon": "Scholomance",
      "boss": "Darkmaster Gandling"
+    },
+    {
+     "type": "world",
+     "zone": "Scholomance"
     }
    ],
    "set_id": 187
@@ -14987,6 +16417,35 @@
      "type": "dungeon",
      "dungeon": "Lower Blackrock Spire",
      "boss": "Highlord Omokk"
+    }
+   ],
+   "set_id": 187
+  },
+  {
+   "id": 16671,
+   "name": "Bindings of Elements",
+   "quality": 3,
+   "item_level": 57,
+   "required_level": 52,
+   "slot": "Wrist",
+   "type": "Mail",
+   "icon": "inv_bracer_02",
+   "forever": "changed",
+   "status": "sourced",
+   "stats": {
+    "armor": 148,
+    "healing": 5,
+    "hit_percent": 0.3,
+    "intellect": 8,
+    "spell_damage": 5,
+    "spirit": 10,
+    "stamina": 7
+   },
+   "set": "The Elements",
+   "sources": [
+    {
+     "type": "world",
+     "zone": "Scholomance"
     }
    ],
    "set_id": 187
@@ -15129,6 +16588,10 @@
      "type": "dungeon",
      "dungeon": "Scholomance",
      "boss": "Darkmaster Gandling"
+    },
+    {
+     "type": "world",
+     "zone": "Scholomance"
     }
    ],
    "set_id": 186
@@ -15215,6 +16678,40 @@
      "type": "dungeon",
      "dungeon": "Scholomance",
      "boss": "Doctor Theolen Krastinov"
+    },
+    {
+     "type": "world",
+     "zone": "Scholomance"
+    }
+   ],
+   "set_id": 181
+  },
+  {
+   "id": 16685,
+   "name": "Magister's Belt",
+   "quality": 3,
+   "item_level": 58,
+   "required_level": 53,
+   "slot": "Waist",
+   "type": "Cloth",
+   "icon": "inv_belt_08",
+   "forever": "changed",
+   "status": "sourced",
+   "stats": {
+    "armor": 46,
+    "healing": 7,
+    "intellect": 21,
+    "spell_damage": 7,
+    "stamina": 6
+   },
+   "set": "Magister's Regalia",
+   "effects": [
+    "Equip: Your spells pierce 1 Magical Resistance."
+   ],
+   "sources": [
+    {
+     "type": "world",
+     "zone": "Scholomance"
     }
    ],
    "set_id": 181
@@ -15243,6 +16740,10 @@
      "type": "dungeon",
      "dungeon": "Scholomance",
      "boss": "Darkmaster Gandling"
+    },
+    {
+     "type": "world",
+     "zone": "Scholomance"
     }
    ],
    "set_id": 181
@@ -15330,6 +16831,10 @@
      "type": "dungeon",
      "dungeon": "Scholomance",
      "boss": "Ras Frostwhisper"
+    },
+    {
+     "type": "world",
+     "zone": "Scholomance"
     }
    ],
    "set_id": 181
@@ -15446,6 +16951,10 @@
      "type": "dungeon",
      "dungeon": "Scholomance",
      "boss": "Darkmaster Gandling"
+    },
+    {
+     "type": "world",
+     "zone": "Scholomance"
     }
    ],
    "set_id": 182
@@ -15533,6 +17042,10 @@
      "type": "dungeon",
      "dungeon": "Scholomance",
      "boss": "Darkmaster Gandling"
+    },
+    {
+     "type": "world",
+     "zone": "Scholomance"
     }
    ],
    "set_id": 183
@@ -15620,6 +17133,41 @@
      "type": "dungeon",
      "dungeon": "Scholomance",
      "boss": "Jandice Barov"
+    },
+    {
+     "type": "world",
+     "zone": "Scholomance"
+    }
+   ],
+   "set_id": 183
+  },
+  {
+   "id": 16702,
+   "name": "Dreadmist Belt",
+   "quality": 3,
+   "item_level": 58,
+   "required_level": 53,
+   "slot": "Waist",
+   "type": "Cloth",
+   "icon": "inv_belt_12",
+   "forever": "changed",
+   "status": "sourced",
+   "stats": {
+    "armor": 46,
+    "healing": 9,
+    "intellect": 14,
+    "spell_damage": 9,
+    "spirit": 9,
+    "stamina": 10
+   },
+   "set": "Dreadmist Raiment",
+   "effects": [
+    "Equip: Your spells pierce 1 Magical Resistance."
+   ],
+   "sources": [
+    {
+     "type": "world",
+     "zone": "Scholomance"
     }
    ],
    "set_id": 183
@@ -15677,6 +17225,10 @@
      "type": "dungeon",
      "dungeon": "Scholomance",
      "boss": "Lorekeeper Polkelt"
+    },
+    {
+     "type": "world",
+     "zone": "Scholomance"
     }
    ],
    "set_id": 183
@@ -15734,6 +17286,10 @@
      "type": "dungeon",
      "dungeon": "Scholomance",
      "boss": "Darkmaster Gandling"
+    },
+    {
+     "type": "world",
+     "zone": "Scholomance"
     }
    ],
    "set_id": 184
@@ -15814,6 +17370,10 @@
      "type": "dungeon",
      "dungeon": "Scholomance",
      "boss": "Instructor Malicia"
+    },
+    {
+     "type": "world",
+     "zone": "Scholomance"
     }
    ],
    "set_id": 184
@@ -15841,6 +17401,10 @@
      "type": "dungeon",
      "dungeon": "Scholomance",
      "boss": "Rattlegore"
+    },
+    {
+     "type": "world",
+     "zone": "Scholomance"
     }
    ],
    "set_id": 184
@@ -15872,6 +17436,33 @@
     }
    ],
    "set_id": 184
+  },
+  {
+   "id": 16714,
+   "name": "Wildheart Bracers",
+   "quality": 3,
+   "item_level": 57,
+   "required_level": 52,
+   "slot": "Wrist",
+   "type": "Leather",
+   "icon": "inv_bracer_09",
+   "forever": "changed",
+   "status": "sourced",
+   "stats": {
+    "armor": 71,
+    "healing": 9,
+    "intellect": 15,
+    "spell_damage": 3,
+    "strength": 5
+   },
+   "set": "Wildheart Raiment",
+   "sources": [
+    {
+     "type": "world",
+     "zone": "Scholomance"
+    }
+   ],
+   "set_id": 185
   },
   {
    "id": 16715,
@@ -15927,6 +17518,10 @@
      "type": "dungeon",
      "dungeon": "Scholomance",
      "boss": "The Ravenian"
+    },
+    {
+     "type": "world",
+     "zone": "Scholomance"
     }
    ],
    "set_id": 185
@@ -16044,6 +17639,10 @@
      "type": "dungeon",
      "dungeon": "Scholomance",
      "boss": "Darkmaster Gandling"
+    },
+    {
+     "type": "world",
+     "zone": "Scholomance"
     }
    ],
    "set_id": 185
@@ -16100,6 +17699,10 @@
      "type": "dungeon",
      "dungeon": "Scholomance",
      "boss": "Lord Alexei Barov"
+    },
+    {
+     "type": "world",
+     "zone": "Scholomance"
     }
    ],
    "set_id": 188
@@ -16213,6 +17816,10 @@
      "type": "dungeon",
      "dungeon": "Scholomance",
      "boss": "Darkmaster Gandling"
+    },
+    {
+     "type": "world",
+     "zone": "Scholomance"
     }
    ],
    "set_id": 188
@@ -16329,6 +17936,10 @@
      "type": "dungeon",
      "dungeon": "Scholomance",
      "boss": "Darkmaster Gandling"
+    },
+    {
+     "type": "world",
+     "zone": "Scholomance"
     }
    ],
    "set_id": 189
@@ -16414,6 +18025,10 @@
      "type": "dungeon",
      "dungeon": "Scholomance",
      "boss": "Kirtonos the Herald"
+    },
+    {
+     "type": "world",
+     "zone": "Scholomance"
     }
    ],
    "set_id": 189
@@ -17192,6 +18807,10 @@
      "type": "dungeon",
      "dungeon": "Maraudon",
      "boss": "Rotgrip"
+    },
+    {
+     "type": "world",
+     "zone": "Maraudon"
     }
    ]
   },
@@ -17220,6 +18839,10 @@
      "type": "dungeon",
      "dungeon": "Maraudon",
      "boss": "Celebras the Cursed"
+    },
+    {
+     "type": "world",
+     "zone": "Maraudon"
     }
    ]
   },
@@ -17277,6 +18900,10 @@
      "type": "dungeon",
      "dungeon": "Maraudon",
      "boss": "Noxxion"
+    },
+    {
+     "type": "world",
+     "zone": "Maraudon"
     }
    ]
   },
@@ -17308,6 +18935,10 @@
      "type": "dungeon",
      "dungeon": "Maraudon",
      "boss": "Lord Vyletongue"
+    },
+    {
+     "type": "world",
+     "zone": "Maraudon"
     }
    ]
   },
@@ -17386,6 +19017,10 @@
      "type": "dungeon",
      "dungeon": "Maraudon",
      "boss": "Princess Theradras"
+    },
+    {
+     "type": "world",
+     "zone": "Maraudon"
     }
    ]
   },
@@ -17767,6 +19402,10 @@
      "type": "dungeon",
      "dungeon": "Blackrock Depths",
      "boss": "Guzzler"
+    },
+    {
+     "type": "world",
+     "zone": "Blackrock Depths"
     }
    ]
   },
@@ -17796,6 +19435,10 @@
      "type": "dungeon",
      "dungeon": "Blackrock Depths",
      "boss": "Guzzler"
+    },
+    {
+     "type": "world",
+     "zone": "Blackrock Depths"
     }
    ]
   },
@@ -21512,6 +23155,10 @@
      "type": "dungeon",
      "dungeon": "Scholomance",
      "boss": "Lady Illucia Barov"
+    },
+    {
+     "type": "world",
+     "zone": "Scholomance"
     }
    ]
   },
@@ -21563,6 +23210,10 @@
      "type": "dungeon",
      "dungeon": "Scholomance",
      "boss": "Lady Illucia Barov"
+    },
+    {
+     "type": "world",
+     "zone": "Scholomance"
     }
    ]
   },
@@ -21615,6 +23266,10 @@
      "type": "dungeon",
      "dungeon": "Scholomance",
      "boss": "Lady Illucia Barov"
+    },
+    {
+     "type": "world",
+     "zone": "Scholomance"
     }
    ]
   },
@@ -21668,6 +23323,10 @@
      "type": "dungeon",
      "dungeon": "Scholomance",
      "boss": "Lady Illucia Barov"
+    },
+    {
+     "type": "world",
+     "zone": "Scholomance"
     }
    ]
   },
@@ -21715,6 +23374,10 @@
      "type": "dungeon",
      "dungeon": "Scholomance",
      "boss": "Lady Illucia Barov"
+    },
+    {
+     "type": "world",
+     "zone": "Scholomance"
     }
    ]
   },
@@ -21740,6 +23403,10 @@
      "type": "dungeon",
      "dungeon": "Scholomance",
      "boss": "Rattlegore"
+    },
+    {
+     "type": "world",
+     "zone": "Scholomance"
     }
    ]
   },
@@ -21764,6 +23431,10 @@
      "type": "dungeon",
      "dungeon": "Scholomance",
      "boss": "Jandice Barov"
+    },
+    {
+     "type": "world",
+     "zone": "Scholomance"
     }
    ]
   },
@@ -21788,6 +23459,10 @@
      "type": "dungeon",
      "dungeon": "Scholomance",
      "boss": "Jandice Barov"
+    },
+    {
+     "type": "world",
+     "zone": "Scholomance"
     }
    ]
   },
@@ -21813,6 +23488,10 @@
      "type": "dungeon",
      "dungeon": "Scholomance",
      "boss": "Vectus"
+    },
+    {
+     "type": "world",
+     "zone": "Scholomance"
     }
    ]
   },
@@ -21840,6 +23519,10 @@
      "type": "dungeon",
      "dungeon": "Scholomance",
      "boss": "Marduk Blackpool"
+    },
+    {
+     "type": "world",
+     "zone": "Scholomance"
     }
    ]
   },
@@ -21868,6 +23551,10 @@
      "type": "dungeon",
      "dungeon": "Scholomance",
      "boss": "Ras Frostwhisper"
+    },
+    {
+     "type": "world",
+     "zone": "Scholomance"
     }
    ]
   },
@@ -21896,6 +23583,10 @@
      "type": "dungeon",
      "dungeon": "Scholomance",
      "boss": "Ras Frostwhisper"
+    },
+    {
+     "type": "world",
+     "zone": "Scholomance"
     }
    ]
   },
@@ -21921,6 +23612,10 @@
      "type": "dungeon",
      "dungeon": "Scholomance",
      "boss": "Ras Frostwhisper"
+    },
+    {
+     "type": "world",
+     "zone": "Scholomance"
     }
    ]
   },
@@ -21947,6 +23642,135 @@
      "type": "dungeon",
      "dungeon": "Scholomance",
      "boss": "Ras Frostwhisper"
+    },
+    {
+     "type": "world",
+     "zone": "Scholomance"
+    }
+   ]
+  },
+  {
+   "id": 18697,
+   "name": "Coldstone Slippers",
+   "quality": 3,
+   "item_level": 55,
+   "required_level": 50,
+   "slot": "Feet",
+   "type": "Cloth",
+   "icon": "inv_boots_fabric_01",
+   "forever": "changed",
+   "status": "sourced",
+   "stats": {
+    "armor": 54,
+    "intellect": 14,
+    "mp5": 4,
+    "stamina": 9
+   },
+   "effects": [
+    "Equip: Increases damage done by Frost spells and effects by up to 11."
+   ],
+   "sources": [
+    {
+     "type": "world",
+     "zone": "Scholomance"
+    }
+   ]
+  },
+  {
+   "id": 18698,
+   "name": "Tattered Leather Hood",
+   "quality": 3,
+   "item_level": 56,
+   "required_level": 51,
+   "slot": "Head",
+   "type": "Leather",
+   "icon": "inv_helmet_41",
+   "forever": "changed",
+   "status": "sourced",
+   "stats": {
+    "agility": 10,
+    "armor": 130,
+    "hit_percent": 1,
+    "stamina": 25
+   },
+   "sources": [
+    {
+     "type": "world",
+     "zone": "Scholomance"
+    }
+   ]
+  },
+  {
+   "id": 18699,
+   "name": "Icy Tomb Spaulders",
+   "quality": 3,
+   "item_level": 57,
+   "required_level": 52,
+   "slot": "Shoulder",
+   "type": "Leather",
+   "icon": "inv_shoulder_27",
+   "forever": "changed",
+   "status": "sourced",
+   "stats": {
+    "agility": 11,
+    "armor": 122,
+    "frost_resistance": 10,
+    "shadow_resistance": 10,
+    "stamina": 10
+   },
+   "sources": [
+    {
+     "type": "world",
+     "zone": "Scholomance"
+    }
+   ]
+  },
+  {
+   "id": 18700,
+   "name": "Malefic Bracers",
+   "quality": 3,
+   "item_level": 58,
+   "required_level": 53,
+   "slot": "Wrist",
+   "type": "Leather",
+   "icon": "inv_bracer_07",
+   "forever": "changed",
+   "status": "sourced",
+   "stats": {
+    "agility": 6,
+    "armor": 72,
+    "defense": 2,
+    "stamina": 16
+   },
+   "sources": [
+    {
+     "type": "world",
+     "zone": "Scholomance"
+    }
+   ]
+  },
+  {
+   "id": 18701,
+   "name": "Innervating Band",
+   "quality": 3,
+   "item_level": 59,
+   "required_level": 54,
+   "slot": "Finger",
+   "icon": "inv_jewelry_ring_24",
+   "forever": "changed",
+   "status": "sourced",
+   "stats": {
+    "agility": 15,
+    "stamina": 9
+   },
+   "effects": [
+    "Equip: Restores 6 Health per 5 sec."
+   ],
+   "unique": true,
+   "sources": [
+    {
+     "type": "world",
+     "zone": "Scholomance"
     }
    ]
   },
@@ -22492,6 +24316,10 @@
      "type": "dungeon",
      "dungeon": "Scholomance",
      "boss": "Death Knight Darkreaver"
+    },
+    {
+     "type": "world",
+     "zone": "Scholomance"
     }
    ]
   },
@@ -22520,6 +24348,10 @@
      "type": "dungeon",
      "dungeon": "Scholomance",
      "boss": "Death Knight Darkreaver"
+    },
+    {
+     "type": "world",
+     "zone": "Scholomance"
     }
    ]
   },
@@ -22545,6 +24377,10 @@
      "type": "dungeon",
      "dungeon": "Scholomance",
      "boss": "Death Knight Darkreaver"
+    },
+    {
+     "type": "world",
+     "zone": "Scholomance"
     }
    ]
   },
@@ -22575,6 +24411,10 @@
      "type": "dungeon",
      "dungeon": "Scholomance",
      "boss": "Death Knight Darkreaver"
+    },
+    {
+     "type": "world",
+     "zone": "Scholomance"
     }
    ]
   },
@@ -23010,6 +24850,114 @@
    ]
   },
   {
+   "id": 19096,
+   "name": "Frostwolf Advisor's Pendant",
+   "quality": 3,
+   "item_level": 60,
+   "required_level": 55,
+   "slot": "Neck",
+   "icon": "inv_jewelry_necklace_07",
+   "forever": "changed",
+   "status": "sourced",
+   "stats": {
+    "intellect": 10,
+    "mp5": 4,
+    "stamina": 10
+   },
+   "sources": [
+    {
+     "type": "vendor",
+     "vendor": "Jekyll Flandring",
+     "zone": "Alterac Mountains"
+    }
+   ]
+  },
+  {
+   "id": 19098,
+   "name": "Stormpike Sage's Pendant",
+   "quality": 3,
+   "item_level": 60,
+   "required_level": 55,
+   "slot": "Neck",
+   "icon": "inv_jewelry_necklace_08",
+   "forever": "changed",
+   "status": "sourced",
+   "stats": {
+    "intellect": 10,
+    "mp5": 4,
+    "stamina": 10
+   },
+   "sources": [
+    {
+     "type": "vendor",
+     "vendor": "Thanthaldis Snowgleam",
+     "zone": "Alterac Mountains"
+    }
+   ]
+  },
+  {
+   "id": 19101,
+   "name": "Whiteout Staff",
+   "quality": 3,
+   "item_level": 65,
+   "required_level": 60,
+   "slot": "Two-Hand",
+   "type": "Staff",
+   "icon": "inv_staff_30",
+   "forever": "changed",
+   "status": "sourced",
+   "stats": {
+    "healing": 74,
+    "intellect": 25,
+    "spell_damage": 74,
+    "stamina": 25
+   },
+   "weapon": {
+    "min_damage": 102,
+    "max_damage": 154,
+    "speed": 3.1
+   },
+   "unique": true,
+   "sources": [
+    {
+     "type": "vendor",
+     "vendor": "Jekyll Flandring",
+     "zone": "Alterac Mountains"
+    }
+   ]
+  },
+  {
+   "id": 19102,
+   "name": "Crackling Staff",
+   "quality": 3,
+   "item_level": 65,
+   "required_level": 60,
+   "slot": "Two-Hand",
+   "type": "Staff",
+   "icon": "inv_staff_20",
+   "forever": "changed",
+   "status": "sourced",
+   "stats": {
+    "healing": 74,
+    "intellect": 25,
+    "spell_damage": 74,
+    "stamina": 25
+   },
+   "weapon": {
+    "min_damage": 102,
+    "max_damage": 154,
+    "speed": 3.1
+   },
+   "unique": true,
+   "sources": [
+    {
+     "type": "vendor",
+     "vendor": "Thanthaldis Snowgleam",
+     "zone": "Alterac Mountains"
+    }
+   ]
+  },
+  {
    "id": 19106,
    "name": "Ice Barbed Spear",
    "quality": 3,
@@ -23196,6 +25144,11 @@
     {
      "type": "quest",
      "quest": "Incendosaurs? Whateverosaur is More Like It"
+    },
+    {
+     "type": "vendor",
+     "vendor": "Rix Xizzix",
+     "zone": "Stranglethorn Vale"
     }
    ]
   },
@@ -23494,6 +25447,228 @@
    ]
   },
   {
+   "id": 19302,
+   "name": "Darkmoon Ring",
+   "quality": 3,
+   "item_level": 55,
+   "required_level": 50,
+   "slot": "Finger",
+   "icon": "inv_jewelry_ring_34",
+   "forever": "changed",
+   "status": "sourced",
+   "stats": {
+    "stamina": 14
+   },
+   "effects": [
+    "Equip: Restores 14 Health per 5 sec."
+   ],
+   "sources": [
+    {
+     "type": "vendor",
+     "vendor": "Lhara",
+     "zone": "Elwynn Forest"
+    }
+   ]
+  },
+  {
+   "id": 19303,
+   "name": "Darkmoon Necklace",
+   "quality": 3,
+   "item_level": 55,
+   "required_level": 50,
+   "slot": "Neck",
+   "icon": "inv_jewelry_necklace_11",
+   "forever": "changed",
+   "status": "sourced",
+   "stats": {
+    "intellect": 6,
+    "mp5": 6
+   },
+   "sources": [
+    {
+     "type": "vendor",
+     "vendor": "Lhara",
+     "zone": "Elwynn Forest"
+    }
+   ]
+  },
+  {
+   "id": 19308,
+   "name": "Tome of Arcane Domination",
+   "quality": 4,
+   "item_level": 60,
+   "required_level": 55,
+   "slot": "Held In Off-hand",
+   "icon": "inv_misc_book_01",
+   "forever": "changed",
+   "status": "sourced",
+   "stats": {
+    "mp5": 3
+   },
+   "effects": [
+    "Equip: Increases damage done by Arcane spells and effects by up to 31."
+   ],
+   "unique": true,
+   "sources": [
+    {
+     "type": "vendor",
+     "vendor": "Thanthaldis Snowgleam",
+     "zone": "Alterac Mountains"
+    },
+    {
+     "type": "vendor",
+     "vendor": "Jekyll Flandring",
+     "zone": "Alterac Mountains"
+    }
+   ]
+  },
+  {
+   "id": 19309,
+   "name": "Tome of Shadow Force",
+   "quality": 4,
+   "item_level": 60,
+   "required_level": 55,
+   "slot": "Held In Off-hand",
+   "icon": "inv_misc_book_06",
+   "forever": "changed",
+   "status": "sourced",
+   "stats": {
+    "stamina": 7
+   },
+   "effects": [
+    "Equip: Increases damage done by Shadow spells and effects by up to 31."
+   ],
+   "unique": true,
+   "sources": [
+    {
+     "type": "vendor",
+     "vendor": "Thanthaldis Snowgleam",
+     "zone": "Alterac Mountains"
+    },
+    {
+     "type": "vendor",
+     "vendor": "Jekyll Flandring",
+     "zone": "Alterac Mountains"
+    }
+   ]
+  },
+  {
+   "id": 19310,
+   "name": "Tome of the Ice Lord",
+   "quality": 4,
+   "item_level": 60,
+   "required_level": 55,
+   "slot": "Held In Off-hand",
+   "icon": "inv_misc_book_11",
+   "forever": "changed",
+   "status": "sourced",
+   "stats": {
+    "intellect": 8
+   },
+   "effects": [
+    "Equip: Increases damage done by Frost spells and effects by up to 31."
+   ],
+   "unique": true,
+   "sources": [
+    {
+     "type": "vendor",
+     "vendor": "Thanthaldis Snowgleam",
+     "zone": "Alterac Mountains"
+    },
+    {
+     "type": "vendor",
+     "vendor": "Jekyll Flandring",
+     "zone": "Alterac Mountains"
+    }
+   ]
+  },
+  {
+   "id": 19311,
+   "name": "Tome of Fiery Arcana",
+   "quality": 4,
+   "item_level": 60,
+   "required_level": 55,
+   "slot": "Held In Off-hand",
+   "icon": "inv_misc_book_09",
+   "forever": "changed",
+   "status": "sourced",
+   "stats": {},
+   "effects": [
+    "Equip: Increases damage done by Fire spells and effects by up to 37."
+   ],
+   "unique": true,
+   "sources": [
+    {
+     "type": "vendor",
+     "vendor": "Thanthaldis Snowgleam",
+     "zone": "Alterac Mountains"
+    },
+    {
+     "type": "vendor",
+     "vendor": "Jekyll Flandring",
+     "zone": "Alterac Mountains"
+    }
+   ]
+  },
+  {
+   "id": 19312,
+   "name": "Lei of the Lifegiver",
+   "quality": 4,
+   "item_level": 60,
+   "required_level": 55,
+   "slot": "Held In Off-hand",
+   "icon": "inv_misc_flower_04",
+   "forever": "changed",
+   "status": "sourced",
+   "stats": {
+    "healing": 37,
+    "mp5": 5,
+    "spell_damage": 12,
+    "stamina": 11
+   },
+   "unique": true,
+   "sources": [
+    {
+     "type": "vendor",
+     "vendor": "Thanthaldis Snowgleam",
+     "zone": "Alterac Mountains"
+    },
+    {
+     "type": "vendor",
+     "vendor": "Jekyll Flandring",
+     "zone": "Alterac Mountains"
+    }
+   ]
+  },
+  {
+   "id": 19315,
+   "name": "Therazane's Touch",
+   "quality": 4,
+   "item_level": 60,
+   "required_level": 55,
+   "slot": "Held In Off-hand",
+   "icon": "inv_misc_branch_01",
+   "forever": "changed",
+   "status": "sourced",
+   "stats": {
+    "healing": 29,
+    "spell_damage": 29
+   },
+   "unique": true,
+   "sources": [
+    {
+     "type": "vendor",
+     "vendor": "Thanthaldis Snowgleam",
+     "zone": "Alterac Mountains"
+    },
+    {
+     "type": "vendor",
+     "vendor": "Jekyll Flandring",
+     "zone": "Alterac Mountains"
+    }
+   ]
+  },
+  {
    "id": 19316,
    "name": "Ice Threaded Arrow",
    "quality": 2,
@@ -23507,7 +25682,18 @@
    "stats": {},
    "ammo_dps_source": "classic",
    "ammo_dps": 5.5,
-   "sources": []
+   "sources": [
+    {
+     "type": "vendor",
+     "vendor": "Thanthaldis Snowgleam",
+     "zone": "Alterac Mountains"
+    },
+    {
+     "type": "vendor",
+     "vendor": "Jekyll Flandring",
+     "zone": "Alterac Mountains"
+    }
+   ]
   },
   {
    "id": 19317,
@@ -23523,7 +25709,152 @@
    "stats": {},
    "ammo_dps_source": "classic",
    "ammo_dps": 5.5,
-   "sources": []
+   "sources": [
+    {
+     "type": "vendor",
+     "vendor": "Thanthaldis Snowgleam",
+     "zone": "Alterac Mountains"
+    },
+    {
+     "type": "vendor",
+     "vendor": "Jekyll Flandring",
+     "zone": "Alterac Mountains"
+    }
+   ]
+  },
+  {
+   "id": 19321,
+   "name": "The Immovable Object",
+   "quality": 4,
+   "item_level": 60,
+   "required_level": 60,
+   "slot": "Off Hand",
+   "type": "Shield",
+   "icon": "spell_frost_chillingarmor",
+   "forever": "changed",
+   "status": "sourced",
+   "stats": {
+    "armor": 2291,
+    "block_value": 65,
+    "stamina": 14
+   },
+   "unique": true,
+   "sources": [
+    {
+     "type": "vendor",
+     "vendor": "Thanthaldis Snowgleam",
+     "zone": "Alterac Mountains"
+    },
+    {
+     "type": "vendor",
+     "vendor": "Jekyll Flandring",
+     "zone": "Alterac Mountains"
+    }
+   ]
+  },
+  {
+   "id": 19323,
+   "name": "The Unstoppable Force",
+   "quality": 4,
+   "item_level": 60,
+   "required_level": 55,
+   "slot": "Two-Hand",
+   "type": "Mace",
+   "icon": "inv_hammer_13",
+   "forever": "changed",
+   "status": "sourced",
+   "stats": {
+    "crit_percent": 2,
+    "stamina": 17,
+    "strength": 18
+   },
+   "weapon": {
+    "min_damage": 152,
+    "max_damage": 255,
+    "speed": 3.6
+   },
+   "effects": [
+    "Chance on hit: Stuns target for 1 sec."
+   ],
+   "unique": true,
+   "sources": [
+    {
+     "type": "vendor",
+     "vendor": "Thanthaldis Snowgleam",
+     "zone": "Alterac Mountains"
+    },
+    {
+     "type": "vendor",
+     "vendor": "Jekyll Flandring",
+     "zone": "Alterac Mountains"
+    }
+   ]
+  },
+  {
+   "id": 19324,
+   "name": "The Lobotomizer",
+   "quality": 4,
+   "item_level": 60,
+   "required_level": 55,
+   "slot": "One-Hand",
+   "type": "Dagger",
+   "icon": "inv_sword_29",
+   "forever": "changed",
+   "status": "sourced",
+   "stats": {},
+   "weapon": {
+    "min_damage": 54,
+    "max_damage": 102,
+    "speed": 1.8
+   },
+   "effects": [
+    "Chance on hit: Wounds the target for 200 to 300 damage and increases the casting time of all spells by 25% for 30 sec."
+   ],
+   "unique": true,
+   "sources": [
+    {
+     "type": "vendor",
+     "vendor": "Thanthaldis Snowgleam",
+     "zone": "Alterac Mountains"
+    },
+    {
+     "type": "vendor",
+     "vendor": "Jekyll Flandring",
+     "zone": "Alterac Mountains"
+    }
+   ]
+  },
+  {
+   "id": 19325,
+   "name": "Don Julio's Band",
+   "quality": 4,
+   "item_level": 60,
+   "required_level": 55,
+   "slot": "Finger",
+   "icon": "inv_jewelry_ring_35",
+   "forever": "changed",
+   "status": "sourced",
+   "stats": {
+    "attack_power": 14,
+    "crit_percent": 1,
+    "hit_percent": 1,
+    "stamina": 10
+   },
+   "unique": true,
+   "unique_count": 1,
+   "unique_category": "Band of Don",
+   "sources": [
+    {
+     "type": "vendor",
+     "vendor": "Thanthaldis Snowgleam",
+     "zone": "Alterac Mountains"
+    },
+    {
+     "type": "vendor",
+     "vendor": "Jekyll Flandring",
+     "zone": "Alterac Mountains"
+    }
+   ]
   },
   {
    "id": 19366,
@@ -23636,6 +25967,168 @@
     {
      "type": "quest",
      "quest": "1200 Tickets - Amulet of the Darkmoon"
+    }
+   ]
+  },
+  {
+   "id": 19518,
+   "name": "Advisor's Ring",
+   "quality": 3,
+   "item_level": 63,
+   "required_level": 58,
+   "slot": "Finger",
+   "icon": "inv_jewelry_ring_20",
+   "forever": "changed",
+   "status": "sourced",
+   "stats": {
+    "healing": 14,
+    "mp5": 4,
+    "spell_damage": 14,
+    "stamina": 8
+   },
+   "unique": true,
+   "sources": [
+    {
+     "type": "vendor",
+     "vendor": "Kelm Hargunth",
+     "zone": "The Barrens"
+    }
+   ]
+  },
+  {
+   "id": 19522,
+   "name": "Lorekeeper's Ring",
+   "quality": 3,
+   "item_level": 63,
+   "required_level": 58,
+   "slot": "Finger",
+   "icon": "inv_jewelry_ring_28",
+   "forever": "changed",
+   "status": "sourced",
+   "stats": {
+    "healing": 14,
+    "mp5": 4,
+    "spell_damage": 14,
+    "stamina": 8
+   },
+   "unique": true,
+   "sources": [
+    {
+     "type": "vendor",
+     "vendor": "Vendor",
+     "zone": "Ashenvale"
+    }
+   ]
+  },
+  {
+   "id": 19526,
+   "name": "Battle Healer's Cloak",
+   "quality": 3,
+   "item_level": 63,
+   "required_level": 58,
+   "slot": "Back",
+   "type": "Cloth",
+   "icon": "inv_misc_cape_18",
+   "forever": "changed",
+   "status": "sourced",
+   "stats": {
+    "armor": 45,
+    "healing": 26,
+    "spell_damage": 9,
+    "spirit": 8,
+    "stamina": 11
+   },
+   "unique": true,
+   "sources": [
+    {
+     "type": "vendor",
+     "vendor": "Kelm Hargunth",
+     "zone": "The Barrens"
+    }
+   ]
+  },
+  {
+   "id": 19530,
+   "name": "Caretaker's Cape",
+   "quality": 3,
+   "item_level": 63,
+   "required_level": 58,
+   "slot": "Back",
+   "type": "Cloth",
+   "icon": "inv_misc_cape_13",
+   "forever": "changed",
+   "status": "sourced",
+   "stats": {
+    "armor": 45,
+    "healing": 26,
+    "spell_damage": 9,
+    "spirit": 8,
+    "stamina": 11
+   },
+   "unique": true,
+   "sources": [
+    {
+     "type": "vendor",
+     "vendor": "Vendor",
+     "zone": "Ashenvale"
+    }
+   ]
+  },
+  {
+   "id": 19566,
+   "name": "Advisor's Gnarled Staff",
+   "quality": 3,
+   "item_level": 63,
+   "required_level": 58,
+   "slot": "Two-Hand",
+   "type": "Staff",
+   "icon": "inv_staff_25",
+   "forever": "changed",
+   "status": "sourced",
+   "stats": {
+    "intellect": 13,
+    "mp5": 8,
+    "stamina": 21
+   },
+   "weapon": {
+    "min_damage": 125,
+    "max_damage": 188,
+    "speed": 2.9
+   },
+   "sources": [
+    {
+     "type": "vendor",
+     "vendor": "Kelm Hargunth",
+     "zone": "The Barrens"
+    }
+   ]
+  },
+  {
+   "id": 19570,
+   "name": "Lorekeeper's Staff",
+   "quality": 3,
+   "item_level": 63,
+   "required_level": 58,
+   "slot": "Two-Hand",
+   "type": "Staff",
+   "icon": "inv_staff_28",
+   "forever": "changed",
+   "status": "sourced",
+   "stats": {
+    "intellect": 13,
+    "mp5": 8,
+    "stamina": 21
+   },
+   "weapon": {
+    "min_damage": 125,
+    "max_damage": 188,
+    "speed": 2.9
+   },
+   "sources": [
+    {
+     "type": "vendor",
+     "vendor": "Vendor",
+     "zone": "Ashenvale"
     }
    ]
   },
@@ -25315,6 +27808,11 @@
     {
      "type": "reputation",
      "faction": "The League of Arathor"
+    },
+    {
+     "type": "vendor",
+     "vendor": "Samuel Hawke",
+     "zone": "Arathi Highlands"
     }
    ],
    "set_id": 467
@@ -25343,6 +27841,11 @@
     {
      "type": "reputation",
      "faction": "The League of Arathor"
+    },
+    {
+     "type": "vendor",
+     "vendor": "Samuel Hawke",
+     "zone": "Arathi Highlands"
     }
    ],
    "set_id": 468
@@ -25370,6 +27873,11 @@
     {
      "type": "reputation",
      "faction": "The League of Arathor"
+    },
+    {
+     "type": "vendor",
+     "vendor": "Samuel Hawke",
+     "zone": "Arathi Highlands"
     }
    ],
    "set_id": 469
@@ -25424,6 +27932,11 @@
     {
      "type": "reputation",
      "faction": "The League of Arathor"
+    },
+    {
+     "type": "vendor",
+     "vendor": "Samuel Hawke",
+     "zone": "Arathi Highlands"
     }
    ],
    "set_id": 471
@@ -25451,6 +27964,11 @@
     {
      "type": "reputation",
      "faction": "The League of Arathor"
+    },
+    {
+     "type": "vendor",
+     "vendor": "Samuel Hawke",
+     "zone": "Arathi Highlands"
     }
    ],
    "set_id": 472
@@ -25480,6 +27998,11 @@
     {
      "type": "reputation",
      "faction": "The League of Arathor"
+    },
+    {
+     "type": "vendor",
+     "vendor": "Samuel Hawke",
+     "zone": "Arathi Highlands"
     }
    ],
    "set_id": 473
@@ -25510,6 +28033,11 @@
     {
      "type": "reputation",
      "faction": "The League of Arathor"
+    },
+    {
+     "type": "vendor",
+     "vendor": "Samuel Hawke",
+     "zone": "Arathi Highlands"
     }
    ],
    "set_id": 467
@@ -25541,6 +28069,11 @@
     {
      "type": "reputation",
      "faction": "The League of Arathor"
+    },
+    {
+     "type": "vendor",
+     "vendor": "Samuel Hawke",
+     "zone": "Arathi Highlands"
     }
    ],
    "set_id": 468
@@ -25571,6 +28104,11 @@
     {
      "type": "reputation",
      "faction": "The League of Arathor"
+    },
+    {
+     "type": "vendor",
+     "vendor": "Samuel Hawke",
+     "zone": "Arathi Highlands"
     }
    ],
    "set_id": 469
@@ -25631,6 +28169,11 @@
     {
      "type": "reputation",
      "faction": "The League of Arathor"
+    },
+    {
+     "type": "vendor",
+     "vendor": "Samuel Hawke",
+     "zone": "Arathi Highlands"
     }
    ],
    "set_id": 471
@@ -25662,6 +28205,11 @@
     {
      "type": "reputation",
      "faction": "The League of Arathor"
+    },
+    {
+     "type": "vendor",
+     "vendor": "Samuel Hawke",
+     "zone": "Arathi Highlands"
     }
    ],
    "set_id": 472
@@ -25693,6 +28241,11 @@
     {
      "type": "reputation",
      "faction": "The League of Arathor"
+    },
+    {
+     "type": "vendor",
+     "vendor": "Samuel Hawke",
+     "zone": "Arathi Highlands"
     }
    ],
    "set_id": 473
@@ -25720,6 +28273,11 @@
     {
      "type": "reputation",
      "faction": "The League of Arathor"
+    },
+    {
+     "type": "vendor",
+     "vendor": "Samuel Hawke",
+     "zone": "Arathi Highlands"
     }
    ],
    "set_id": 469
@@ -25776,6 +28334,11 @@
     {
      "type": "reputation",
      "faction": "The League of Arathor"
+    },
+    {
+     "type": "vendor",
+     "vendor": "Samuel Hawke",
+     "zone": "Arathi Highlands"
     }
    ],
    "set_id": 467
@@ -25804,6 +28367,11 @@
     {
      "type": "reputation",
      "faction": "The League of Arathor"
+    },
+    {
+     "type": "vendor",
+     "vendor": "Samuel Hawke",
+     "zone": "Arathi Highlands"
     }
    ],
    "set_id": 468
@@ -25831,6 +28399,11 @@
     {
      "type": "reputation",
      "faction": "The League of Arathor"
+    },
+    {
+     "type": "vendor",
+     "vendor": "Samuel Hawke",
+     "zone": "Arathi Highlands"
     }
    ],
    "set_id": 471
@@ -25859,6 +28432,11 @@
     {
      "type": "reputation",
      "faction": "The League of Arathor"
+    },
+    {
+     "type": "vendor",
+     "vendor": "Samuel Hawke",
+     "zone": "Arathi Highlands"
     }
    ],
    "set_id": 472
@@ -25888,6 +28466,11 @@
     {
      "type": "reputation",
      "faction": "The League of Arathor"
+    },
+    {
+     "type": "vendor",
+     "vendor": "Samuel Hawke",
+     "zone": "Arathi Highlands"
     }
    ],
    "set_id": 473
@@ -25920,6 +28503,11 @@
     {
      "type": "reputation",
      "faction": "The League of Arathor"
+    },
+    {
+     "type": "vendor",
+     "vendor": "Samuel Hawke",
+     "zone": "Arathi Highlands"
     }
    ]
   },
@@ -25950,6 +28538,11 @@
     {
      "type": "reputation",
      "faction": "The League of Arathor"
+    },
+    {
+     "type": "vendor",
+     "vendor": "Samuel Hawke",
+     "zone": "Arathi Highlands"
     }
    ]
   },
@@ -25976,6 +28569,11 @@
     {
      "type": "reputation",
      "faction": "The League of Arathor"
+    },
+    {
+     "type": "vendor",
+     "vendor": "Samuel Hawke",
+     "zone": "Arathi Highlands"
     }
    ]
   },
@@ -26002,6 +28600,11 @@
     {
      "type": "reputation",
      "faction": "The Defilers"
+    },
+    {
+     "type": "vendor",
+     "vendor": "Rutherford Twing",
+     "zone": "Arathi Highlands"
     }
    ]
   },
@@ -26141,6 +28744,11 @@
     {
      "type": "reputation",
      "faction": "The Defilers"
+    },
+    {
+     "type": "vendor",
+     "vendor": "Rutherford Twing",
+     "zone": "Arathi Highlands"
     }
    ],
    "set_id": 483
@@ -26171,6 +28779,11 @@
     {
      "type": "reputation",
      "faction": "The Defilers"
+    },
+    {
+     "type": "vendor",
+     "vendor": "Rutherford Twing",
+     "zone": "Arathi Highlands"
     }
    ],
    "set_id": 483
@@ -26198,6 +28811,11 @@
     {
      "type": "reputation",
      "faction": "The Defilers"
+    },
+    {
+     "type": "vendor",
+     "vendor": "Rutherford Twing",
+     "zone": "Arathi Highlands"
     }
    ],
    "set_id": 483
@@ -26229,6 +28847,11 @@
     {
      "type": "reputation",
      "faction": "The Defilers"
+    },
+    {
+     "type": "vendor",
+     "vendor": "Rutherford Twing",
+     "zone": "Arathi Highlands"
     }
    ],
    "set_id": 485
@@ -26258,6 +28881,11 @@
     {
      "type": "reputation",
      "faction": "The Defilers"
+    },
+    {
+     "type": "vendor",
+     "vendor": "Rutherford Twing",
+     "zone": "Arathi Highlands"
     }
    ],
    "set_id": 485
@@ -26289,6 +28917,11 @@
     {
      "type": "reputation",
      "faction": "The Defilers"
+    },
+    {
+     "type": "vendor",
+     "vendor": "Rutherford Twing",
+     "zone": "Arathi Highlands"
     }
    ],
    "set_id": 488
@@ -26316,6 +28949,11 @@
     {
      "type": "reputation",
      "faction": "The Defilers"
+    },
+    {
+     "type": "vendor",
+     "vendor": "Rutherford Twing",
+     "zone": "Arathi Highlands"
     }
    ],
    "set_id": 488
@@ -26344,6 +28982,11 @@
     {
      "type": "reputation",
      "faction": "The Defilers"
+    },
+    {
+     "type": "vendor",
+     "vendor": "Rutherford Twing",
+     "zone": "Arathi Highlands"
     }
    ],
    "set_id": 488
@@ -26373,6 +29016,11 @@
     {
      "type": "reputation",
      "faction": "The Defilers"
+    },
+    {
+     "type": "vendor",
+     "vendor": "Rutherford Twing",
+     "zone": "Arathi Highlands"
     }
    ],
    "set_id": 485
@@ -26429,6 +29077,11 @@
     {
      "type": "reputation",
      "faction": "The Defilers"
+    },
+    {
+     "type": "vendor",
+     "vendor": "Rutherford Twing",
+     "zone": "Arathi Highlands"
     }
    ],
    "set_id": 486
@@ -26456,6 +29109,11 @@
     {
      "type": "reputation",
      "faction": "The Defilers"
+    },
+    {
+     "type": "vendor",
+     "vendor": "Rutherford Twing",
+     "zone": "Arathi Highlands"
     }
    ],
    "set_id": 486
@@ -26483,6 +29141,11 @@
     {
      "type": "reputation",
      "faction": "The Defilers"
+    },
+    {
+     "type": "vendor",
+     "vendor": "Rutherford Twing",
+     "zone": "Arathi Highlands"
     }
    ],
    "set_id": 486
@@ -26510,6 +29173,11 @@
     {
      "type": "reputation",
      "faction": "The Defilers"
+    },
+    {
+     "type": "vendor",
+     "vendor": "Rutherford Twing",
+     "zone": "Arathi Highlands"
     }
    ],
    "set_id": 484
@@ -26540,6 +29208,11 @@
     {
      "type": "reputation",
      "faction": "The Defilers"
+    },
+    {
+     "type": "vendor",
+     "vendor": "Rutherford Twing",
+     "zone": "Arathi Highlands"
     }
    ],
    "set_id": 484
@@ -26569,6 +29242,11 @@
     {
      "type": "reputation",
      "faction": "The Defilers"
+    },
+    {
+     "type": "vendor",
+     "vendor": "Rutherford Twing",
+     "zone": "Arathi Highlands"
     }
    ],
    "set_id": 484
@@ -26596,6 +29274,11 @@
     {
      "type": "reputation",
      "faction": "The Defilers"
+    },
+    {
+     "type": "vendor",
+     "vendor": "Rutherford Twing",
+     "zone": "Arathi Highlands"
     }
    ],
    "set_id": 487
@@ -26626,6 +29309,11 @@
     {
      "type": "reputation",
      "faction": "The Defilers"
+    },
+    {
+     "type": "vendor",
+     "vendor": "Rutherford Twing",
+     "zone": "Arathi Highlands"
     }
    ],
    "set_id": 487
@@ -26653,6 +29341,11 @@
     {
      "type": "reputation",
      "faction": "The Defilers"
+    },
+    {
+     "type": "vendor",
+     "vendor": "Rutherford Twing",
+     "zone": "Arathi Highlands"
     }
    ],
    "set_id": 487
@@ -26708,6 +29401,11 @@
     {
      "type": "reputation",
      "faction": "The Defilers"
+    },
+    {
+     "type": "vendor",
+     "vendor": "Rutherford Twing",
+     "zone": "Arathi Highlands"
     }
    ]
   },
@@ -26863,6 +29561,11 @@
     {
      "type": "reputation",
      "faction": "The Defilers"
+    },
+    {
+     "type": "vendor",
+     "vendor": "Rutherford Twing",
+     "zone": "Arathi Highlands"
     }
    ]
   },
@@ -27845,6 +30548,11 @@
     {
      "type": "reputation",
      "faction": "The Defilers"
+    },
+    {
+     "type": "vendor",
+     "vendor": "Rutherford Twing",
+     "zone": "Arathi Highlands"
     }
    ]
   },
@@ -27871,6 +30579,11 @@
     {
      "type": "reputation",
      "faction": "The Defilers"
+    },
+    {
+     "type": "vendor",
+     "vendor": "Rutherford Twing",
+     "zone": "Arathi Highlands"
     }
    ]
   },
@@ -27897,6 +30610,11 @@
     {
      "type": "reputation",
      "faction": "The League of Arathor"
+    },
+    {
+     "type": "vendor",
+     "vendor": "Samuel Hawke",
+     "zone": "Arathi Highlands"
     }
    ]
   },
@@ -27923,6 +30641,11 @@
     {
      "type": "reputation",
      "faction": "The League of Arathor"
+    },
+    {
+     "type": "vendor",
+     "vendor": "Samuel Hawke",
+     "zone": "Arathi Highlands"
     }
    ]
   },
@@ -27949,6 +30672,11 @@
     {
      "type": "reputation",
      "faction": "The League of Arathor"
+    },
+    {
+     "type": "vendor",
+     "vendor": "Samuel Hawke",
+     "zone": "Arathi Highlands"
     }
    ]
   },
@@ -27975,6 +30703,11 @@
     {
      "type": "reputation",
      "faction": "The Defilers"
+    },
+    {
+     "type": "vendor",
+     "vendor": "Rutherford Twing",
+     "zone": "Arathi Highlands"
     }
    ]
   },
@@ -28464,6 +31197,39 @@
     {
      "type": "quest",
      "quest": "The Nightmare Manifests"
+    }
+   ]
+  },
+  {
+   "id": 21563,
+   "name": "Don Rodrigo's Band",
+   "quality": 4,
+   "item_level": 60,
+   "required_level": 60,
+   "slot": "Finger",
+   "icon": "inv_jewelry_ring_34",
+   "forever": "changed",
+   "status": "sourced",
+   "stats": {
+    "crit_percent": 1,
+    "stamina": 6
+   },
+   "effects": [
+    "Equip: Your spells pierce 5 Magical Resistance."
+   ],
+   "unique": true,
+   "unique_count": 1,
+   "unique_category": "Band of Don",
+   "sources": [
+    {
+     "type": "vendor",
+     "vendor": "Thanthaldis Snowgleam",
+     "zone": "Alterac Mountains"
+    },
+    {
+     "type": "vendor",
+     "vendor": "Jekyll Flandring",
+     "zone": "Alterac Mountains"
     }
    ]
   },
@@ -30644,6 +33410,10 @@
      "type": "dungeon",
      "dungeon": "Blackrock Depths",
      "boss": "Emperor Dagran Thaurissan"
+    },
+    {
+     "type": "world",
+     "zone": "Blackrock Depths"
     }
    ]
   },
@@ -30702,6 +33472,10 @@
      "type": "dungeon",
      "dungeon": "Blackrock Depths",
      "boss": "Emperor Dagran Thaurissan"
+    },
+    {
+     "type": "world",
+     "zone": "Blackrock Depths"
     }
    ]
   },
@@ -30733,6 +33507,10 @@
      "type": "dungeon",
      "dungeon": "Blackrock Depths",
      "boss": "Magmus"
+    },
+    {
+     "type": "world",
+     "zone": "Blackrock Depths"
     }
    ]
   },
@@ -30758,6 +33536,10 @@
      "type": "dungeon",
      "dungeon": "Blackrock Depths",
      "boss": "Phalanx"
+    },
+    {
+     "type": "world",
+     "zone": "Blackrock Depths"
     }
    ]
   },
@@ -30785,6 +33567,10 @@
      "type": "dungeon",
      "dungeon": "Blackrock Depths",
      "boss": "Fineous Darkvire"
+    },
+    {
+     "type": "world",
+     "zone": "Blackrock Depths"
     }
    ]
   },
@@ -30888,6 +33674,10 @@
      "type": "dungeon",
      "dungeon": "Blackrock Depths",
      "boss": "Warder Stilgiss"
+    },
+    {
+     "type": "world",
+     "zone": "Blackrock Depths"
     }
    ]
   },
@@ -30916,6 +33706,36 @@
      "type": "dungeon",
      "dungeon": "Blackrock Depths",
      "boss": "Verek"
+    },
+    {
+     "type": "world",
+     "zone": "Blackrock Depths"
+    }
+   ]
+  },
+  {
+   "id": 22245,
+   "name": "Soot Encrusted Footwear",
+   "quality": 3,
+   "item_level": 56,
+   "required_level": 51,
+   "slot": "Feet",
+   "type": "Cloth",
+   "icon": "inv_boots_cloth_05",
+   "forever": "changed",
+   "status": "sourced",
+   "stats": {
+    "armor": 55,
+    "healing": 20,
+    "intellect": 9,
+    "spell_damage": 7,
+    "spirit": 14,
+    "stamina": 8
+   },
+   "sources": [
+    {
+     "type": "world",
+     "zone": "Blackrock Depths"
     }
    ]
   },
@@ -31093,6 +33913,10 @@
      "type": "dungeon",
      "dungeon": "Blackrock Depths",
      "boss": "Ring of Law: Gorosh the Dervish"
+    },
+    {
+     "type": "world",
+     "zone": "Blackrock Depths"
     }
    ]
   },
@@ -31124,6 +33948,10 @@
      "type": "dungeon",
      "dungeon": "Blackrock Depths",
      "boss": "Ring of Law: Gorosh the Dervish"
+    },
+    {
+     "type": "world",
+     "zone": "Blackrock Depths"
     }
    ]
   },
@@ -31227,6 +34055,10 @@
      "type": "dungeon",
      "dungeon": "Blackrock Depths",
      "boss": "Ring of Law: Grizzle"
+    },
+    {
+     "type": "world",
+     "zone": "Blackrock Depths"
     }
    ]
   },
@@ -31254,6 +34086,10 @@
      "type": "dungeon",
      "dungeon": "Blackrock Depths",
      "boss": "Ring of Law: Gorosh the Dervish"
+    },
+    {
+     "type": "world",
+     "zone": "Blackrock Depths"
     }
    ]
   },
@@ -31330,8 +34166,43 @@
      "type": "dungeon",
      "dungeon": "Blackrock Depths",
      "boss": "Guzzler"
+    },
+    {
+     "type": "world",
+     "zone": "Blackrock Depths"
     }
    ]
+  },
+  {
+   "id": 22303,
+   "name": "Ironweave Pants",
+   "quality": 3,
+   "item_level": 62,
+   "required_level": 57,
+   "slot": "Legs",
+   "type": "Cloth",
+   "icon": "inv_pants_08",
+   "forever": "changed",
+   "status": "sourced",
+   "stats": {
+    "armor": 147,
+    "hit_percent": 1,
+    "intellect": 15,
+    "stamina": 24
+   },
+   "classes": [
+    "Priest",
+    "Mage",
+    "Warlock"
+   ],
+   "set": "Ironweave Battlesuit",
+   "sources": [
+    {
+     "type": "world",
+     "zone": "Scholomance"
+    }
+   ],
+   "set_id": 520
   },
   {
    "id": 22311,
@@ -31419,6 +34290,112 @@
      "type": "dungeon",
      "dungeon": "Lower Blackrock Spire",
      "boss": "Overlord Wyrmthalak"
+    }
+   ]
+  },
+  {
+   "id": 22326,
+   "name": "Amalgam's Band",
+   "quality": 3,
+   "item_level": 63,
+   "required_level": 58,
+   "slot": "Finger",
+   "icon": "inv_jewelry_ring_19",
+   "forever": "changed",
+   "status": "sourced",
+   "stats": {
+    "crit_percent": 1,
+    "intellect": 6,
+    "mp5": 3,
+    "stamina": 5
+   },
+   "unique": true,
+   "sources": [
+    {
+     "type": "world",
+     "zone": "Scholomance"
+    }
+   ]
+  },
+  {
+   "id": 22331,
+   "name": "Band of the Steadfast Hero",
+   "quality": 3,
+   "item_level": 62,
+   "required_level": 57,
+   "slot": "Finger",
+   "icon": "inv_jewelry_ring_33",
+   "forever": "changed",
+   "status": "sourced",
+   "stats": {
+    "defense": 7,
+    "stamina": 12,
+    "strength": 7
+   },
+   "unique": true,
+   "sources": [
+    {
+     "type": "world",
+     "zone": "Scholomance"
+    }
+   ]
+  },
+  {
+   "id": 22332,
+   "name": "Blade of Necromancy",
+   "quality": 3,
+   "item_level": 62,
+   "required_level": 57,
+   "slot": "Main Hand",
+   "type": "Sword",
+   "icon": "inv_sword_25",
+   "forever": "changed",
+   "status": "sourced",
+   "stats": {
+    "healing": 71,
+    "spell_damage": 71
+   },
+   "weapon": {
+    "min_damage": 28,
+    "max_damage": 53,
+    "speed": 1.5
+   },
+   "effects": [
+    "Equip: Killing a non-trivial enemy has a chance to raise a Skeleton from their corpse for 2 min."
+   ],
+   "sources": [
+    {
+     "type": "world",
+     "zone": "Scholomance"
+    }
+   ]
+  },
+  {
+   "id": 22333,
+   "name": "Hammer of Divine Might",
+   "quality": 3,
+   "item_level": 62,
+   "required_level": 57,
+   "slot": "Two-Hand",
+   "type": "Mace",
+   "icon": "inv_hammer_04",
+   "forever": "changed",
+   "status": "sourced",
+   "stats": {
+    "healing": 132,
+    "intellect": 26,
+    "spell_damage": 44,
+    "stamina": 21
+   },
+   "weapon": {
+    "min_damage": 66,
+    "max_damage": 99,
+    "speed": 2.1
+   },
+   "sources": [
+    {
+     "type": "world",
+     "zone": "Scholomance"
     }
    ]
   },
@@ -31611,6 +34588,10 @@
      "type": "dungeon",
      "dungeon": "Scholomance",
      "boss": "Jandice Barov"
+    },
+    {
+     "type": "world",
+     "zone": "Scholomance"
     }
    ]
   },
@@ -31634,6 +34615,10 @@
      "type": "dungeon",
      "dungeon": "Blackrock Depths",
      "boss": "Magmus"
+    },
+    {
+     "type": "world",
+     "zone": "Blackrock Depths"
     }
    ]
   },
@@ -31657,6 +34642,10 @@
      "type": "dungeon",
      "dungeon": "Blackrock Depths",
      "boss": "Lord Roccor"
+    },
+    {
+     "type": "world",
+     "zone": "Blackrock Depths"
     }
    ]
   },
@@ -31680,6 +34669,10 @@
      "type": "dungeon",
      "dungeon": "Blackrock Depths",
      "boss": "Magmus"
+    },
+    {
+     "type": "world",
+     "zone": "Blackrock Depths"
     }
    ]
   },
@@ -31976,6 +34969,10 @@
      "type": "dungeon",
      "dungeon": "Scholomance",
      "boss": "Darkmaster Gandling"
+    },
+    {
+     "type": "world",
+     "zone": "Scholomance"
     }
    ]
   },
@@ -32145,6 +35142,32 @@
     {
      "type": "quest",
      "quest": "Atiesh, Greatstaff of the Guardian"
+    }
+   ]
+  },
+  {
+   "id": 22651,
+   "name": "Outrider's Plate Legguards",
+   "quality": 4,
+   "item_level": 65,
+   "required_level": 60,
+   "slot": "Legs",
+   "type": "Plate",
+   "icon": "inv_pants_plate_20",
+   "forever": "changed",
+   "status": "sourced",
+   "stats": {
+    "armor": 646,
+    "crit_percent": 1,
+    "hit_percent": 1,
+    "stamina": 27,
+    "strength": 28
+   },
+   "sources": [
+    {
+     "type": "vendor",
+     "vendor": "Kelm Hargunth",
+     "zone": "The Barrens"
     }
    ]
   },
@@ -32367,6 +35390,85 @@
    ]
   },
   {
+   "id": 22672,
+   "name": "Sentinel's Plate Legguards",
+   "quality": 4,
+   "item_level": 65,
+   "required_level": 60,
+   "slot": "Legs",
+   "type": "Plate",
+   "icon": "inv_pants_plate_20",
+   "forever": "changed",
+   "status": "sourced",
+   "stats": {
+    "armor": 646,
+    "crit_percent": 1,
+    "hit_percent": 1,
+    "stamina": 27,
+    "strength": 28
+   },
+   "sources": [
+    {
+     "type": "vendor",
+     "vendor": "Vendor",
+     "zone": "Ashenvale"
+    }
+   ]
+  },
+  {
+   "id": 22673,
+   "name": "Outrider's Chain Leggings",
+   "quality": 4,
+   "item_level": 65,
+   "required_level": 60,
+   "slot": "Legs",
+   "type": "Mail",
+   "icon": "inv_pants_03",
+   "forever": "changed",
+   "status": "sourced",
+   "stats": {
+    "agility": 35,
+    "armor": 364,
+    "crit_percent": 1,
+    "hit_percent": 1,
+    "stamina": 15
+   },
+   "sources": [
+    {
+     "type": "vendor",
+     "vendor": "Kelm Hargunth",
+     "zone": "The Barrens"
+    }
+   ]
+  },
+  {
+   "id": 22676,
+   "name": "Outrider's Mail Leggings",
+   "quality": 4,
+   "item_level": 65,
+   "required_level": 60,
+   "slot": "Legs",
+   "type": "Mail",
+   "icon": "inv_pants_03",
+   "forever": "changed",
+   "status": "sourced",
+   "stats": {
+    "armor": 364,
+    "crit_percent": 1,
+    "intellect": 22,
+    "mp5": 6,
+    "stamina": 22,
+    "strength": 14
+   },
+   "sources": [
+    {
+     "type": "vendor",
+     "vendor": "Kelm Hargunth",
+     "zone": "The Barrens"
+    }
+   ]
+  },
+  {
    "id": 22680,
    "name": "Band of Resolution",
    "quality": 3,
@@ -32498,6 +35600,224 @@
     {
      "type": "quest",
      "quest": "A Humble Offering"
+    }
+   ]
+  },
+  {
+   "id": 22740,
+   "name": "Outrider's Leather Pants",
+   "quality": 4,
+   "item_level": 65,
+   "required_level": 60,
+   "slot": "Legs",
+   "type": "Leather",
+   "icon": "inv_pants_leather_12",
+   "forever": "changed",
+   "status": "sourced",
+   "stats": {
+    "agility": 28,
+    "armor": 233,
+    "crit_percent": 1,
+    "stamina": 27
+   },
+   "sources": [
+    {
+     "type": "vendor",
+     "vendor": "Kelm Hargunth",
+     "zone": "The Barrens"
+    }
+   ]
+  },
+  {
+   "id": 22741,
+   "name": "Outrider's Lizardhide Pants",
+   "quality": 4,
+   "item_level": 65,
+   "required_level": 60,
+   "slot": "Legs",
+   "type": "Leather",
+   "icon": "inv_pants_06",
+   "forever": "changed",
+   "status": "sourced",
+   "stats": {
+    "agility": 10,
+    "armor": 263,
+    "healing": 11,
+    "intellect": 22,
+    "spell_damage": 11,
+    "spirit": 9,
+    "stamina": 22,
+    "strength": 22
+   },
+   "sources": [
+    {
+     "type": "vendor",
+     "vendor": "Kelm Hargunth",
+     "zone": "The Barrens"
+    }
+   ]
+  },
+  {
+   "id": 22747,
+   "name": "Outrider's Silk Leggings",
+   "quality": 4,
+   "item_level": 65,
+   "required_level": 60,
+   "slot": "Legs",
+   "type": "Cloth",
+   "icon": "inv_pants_cloth_05",
+   "forever": "changed",
+   "status": "sourced",
+   "stats": {
+    "armor": 188,
+    "healing": 28,
+    "intellect": 19,
+    "spell_damage": 28,
+    "spirit": 10,
+    "stamina": 23
+   },
+   "unique": true,
+   "sources": [
+    {
+     "type": "vendor",
+     "vendor": "Kelm Hargunth",
+     "zone": "The Barrens"
+    }
+   ]
+  },
+  {
+   "id": 22748,
+   "name": "Sentinel's Chain Leggings",
+   "quality": 4,
+   "item_level": 65,
+   "required_level": 60,
+   "slot": "Legs",
+   "type": "Mail",
+   "icon": "inv_pants_03",
+   "forever": "changed",
+   "status": "sourced",
+   "stats": {
+    "agility": 35,
+    "armor": 364,
+    "crit_percent": 1,
+    "hit_percent": 1,
+    "stamina": 15
+   },
+   "sources": [
+    {
+     "type": "vendor",
+     "vendor": "Vendor",
+     "zone": "Ashenvale"
+    }
+   ]
+  },
+  {
+   "id": 22749,
+   "name": "Sentinel's Leather Pants",
+   "quality": 4,
+   "item_level": 65,
+   "required_level": 60,
+   "slot": "Legs",
+   "type": "Leather",
+   "icon": "inv_pants_leather_12",
+   "forever": "changed",
+   "status": "sourced",
+   "stats": {
+    "agility": 28,
+    "armor": 233,
+    "crit_percent": 1,
+    "stamina": 27
+   },
+   "sources": [
+    {
+     "type": "vendor",
+     "vendor": "Vendor",
+     "zone": "Ashenvale"
+    }
+   ]
+  },
+  {
+   "id": 22750,
+   "name": "Sentinel's Lizardhide Pants",
+   "quality": 4,
+   "item_level": 65,
+   "required_level": 60,
+   "slot": "Legs",
+   "type": "Leather",
+   "icon": "inv_pants_06",
+   "forever": "changed",
+   "status": "sourced",
+   "stats": {
+    "agility": 10,
+    "armor": 263,
+    "healing": 11,
+    "intellect": 22,
+    "spell_damage": 11,
+    "spirit": 9,
+    "stamina": 22,
+    "strength": 22
+   },
+   "sources": [
+    {
+     "type": "vendor",
+     "vendor": "Vendor",
+     "zone": "Ashenvale"
+    }
+   ]
+  },
+  {
+   "id": 22752,
+   "name": "Sentinel's Silk Leggings",
+   "quality": 4,
+   "item_level": 65,
+   "required_level": 60,
+   "slot": "Legs",
+   "type": "Cloth",
+   "icon": "inv_pants_cloth_05",
+   "forever": "changed",
+   "status": "sourced",
+   "stats": {
+    "armor": 188,
+    "healing": 28,
+    "intellect": 19,
+    "spell_damage": 28,
+    "spirit": 10,
+    "stamina": 23
+   },
+   "unique": true,
+   "sources": [
+    {
+     "type": "vendor",
+     "vendor": "Vendor",
+     "zone": "Ashenvale"
+    }
+   ]
+  },
+  {
+   "id": 22753,
+   "name": "Sentinel's Lamellar Legguards",
+   "quality": 4,
+   "item_level": 65,
+   "required_level": 60,
+   "slot": "Legs",
+   "type": "Plate",
+   "icon": "inv_pants_plate_15",
+   "forever": "changed",
+   "status": "sourced",
+   "stats": {
+    "armor": 646,
+    "crit_percent": 1,
+    "healing": 25,
+    "hit_percent": 1,
+    "spell_damage": 25,
+    "stamina": 21,
+    "strength": 21
+   },
+   "sources": [
+    {
+     "type": "vendor",
+     "vendor": "Vendor",
+     "zone": "Ashenvale"
     }
    ]
   },
@@ -32683,6 +36003,10 @@
      "type": "dungeon",
      "dungeon": "Scholomance",
      "boss": "Lady Illucia Barov"
+    },
+    {
+     "type": "world",
+     "zone": "Scholomance"
     }
    ]
   },
@@ -32731,6 +36055,10 @@
      "type": "dungeon",
      "dungeon": "Scholomance",
      "boss": "Lady Illucia Barov"
+    },
+    {
+     "type": "world",
+     "zone": "Scholomance"
     }
    ]
   },
@@ -32754,6 +36082,1875 @@
      "profession": "enchanting"
     }
    ]
+  },
+  {
+   "id": 226772,
+   "name": "Feralheart Sash",
+   "quality": 3,
+   "item_level": 65,
+   "required_level": 0,
+   "slot": "Waist",
+   "type": "Leather",
+   "forever": "new",
+   "status": "sourced",
+   "stats": {
+    "armor": 102,
+    "crit_percent": 1,
+    "healing": 11,
+    "intellect": 14,
+    "spell_damage": 11,
+    "stamina": 10
+   },
+   "classes": [
+    "Druid"
+   ],
+   "set": "Feralheart Raiment",
+   "sources": [
+    {
+     "type": "vendor",
+     "vendor": "Mokvar",
+     "zone": "Orgrimmar"
+    },
+    {
+     "type": "vendor",
+     "vendor": "Deliana",
+     "zone": "Ironforge"
+    }
+   ],
+   "set_id": 1667
+  },
+  {
+   "id": 226773,
+   "name": "Feralheart Cowl",
+   "quality": 4,
+   "item_level": 60,
+   "required_level": 0,
+   "slot": "Head",
+   "type": "Leather",
+   "forever": "new",
+   "status": "sourced",
+   "stats": {
+    "armor": 150,
+    "crit_percent": 1,
+    "healing": 26,
+    "intellect": 18,
+    "spell_damage": 26,
+    "spirit": 12,
+    "stamina": 15
+   },
+   "classes": [
+    "Druid"
+   ],
+   "set": "Feralheart Raiment",
+   "sources": [
+    {
+     "type": "vendor",
+     "vendor": "Mokvar",
+     "zone": "Orgrimmar"
+    }
+   ],
+   "set_id": 1667
+  },
+  {
+   "id": 226774,
+   "name": "Feralheart Galoshes",
+   "quality": 4,
+   "item_level": 60,
+   "required_level": 0,
+   "slot": "Feet",
+   "type": "Leather",
+   "forever": "new",
+   "status": "sourced",
+   "stats": {
+    "armor": 127,
+    "healing": 22,
+    "intellect": 16,
+    "spell_damage": 22,
+    "spirit": 10,
+    "stamina": 11
+   },
+   "classes": [
+    "Druid"
+   ],
+   "set": "Feralheart Raiment",
+   "sources": [
+    {
+     "type": "vendor",
+     "vendor": "Mokvar",
+     "zone": "Orgrimmar"
+    },
+    {
+     "type": "vendor",
+     "vendor": "Deliana",
+     "zone": "Ironforge"
+    }
+   ],
+   "set_id": 1667
+  },
+  {
+   "id": 226775,
+   "name": "Feralheart Wraps",
+   "quality": 3,
+   "item_level": 65,
+   "required_level": 0,
+   "slot": "Wrist",
+   "type": "Leather",
+   "forever": "new",
+   "status": "sourced",
+   "stats": {
+    "armor": 79,
+    "healing": 8,
+    "intellect": 11,
+    "spell_damage": 8,
+    "spirit": 10,
+    "stamina": 8
+   },
+   "classes": [
+    "Druid"
+   ],
+   "set": "Feralheart Raiment",
+   "sources": [
+    {
+     "type": "vendor",
+     "vendor": "Mokvar",
+     "zone": "Orgrimmar"
+    },
+    {
+     "type": "vendor",
+     "vendor": "Deliana",
+     "zone": "Ironforge"
+    }
+   ],
+   "set_id": 1667
+  },
+  {
+   "id": 226776,
+   "name": "Feralheart Vest",
+   "quality": 4,
+   "item_level": 60,
+   "required_level": 0,
+   "slot": "Chest",
+   "type": "Leather",
+   "forever": "new",
+   "status": "sourced",
+   "stats": {
+    "armor": 185,
+    "healing": 26,
+    "intellect": 18,
+    "spell_damage": 26,
+    "stamina": 17
+   },
+   "classes": [
+    "Druid"
+   ],
+   "set": "Feralheart Raiment",
+   "effects": [
+    "Equip: Your spells pierce 6 Magical Resistance."
+   ],
+   "sources": [
+    {
+     "type": "vendor",
+     "vendor": "Mokvar",
+     "zone": "Orgrimmar"
+    }
+   ],
+   "set_id": 1667
+  },
+  {
+   "id": 226777,
+   "name": "Feralheart Hands",
+   "quality": 4,
+   "item_level": 55,
+   "required_level": 0,
+   "slot": "Hands",
+   "type": "Leather",
+   "forever": "new",
+   "status": "sourced",
+   "stats": {
+    "armor": 108,
+    "healing": 19,
+    "intellect": 13,
+    "spell_damage": 19,
+    "spirit": 12,
+    "stamina": 11
+   },
+   "classes": [
+    "Druid"
+   ],
+   "set": "Feralheart Raiment",
+   "sources": [
+    {
+     "type": "vendor",
+     "vendor": "Mokvar",
+     "zone": "Orgrimmar"
+    },
+    {
+     "type": "vendor",
+     "vendor": "Deliana",
+     "zone": "Ironforge"
+    }
+   ],
+   "set_id": 1667
+  },
+  {
+   "id": 226778,
+   "name": "Feralheart Spaulders",
+   "quality": 3,
+   "item_level": 65,
+   "required_level": 0,
+   "slot": "Shoulder",
+   "type": "Leather",
+   "forever": "new",
+   "status": "sourced",
+   "stats": {
+    "armor": 136,
+    "healing": 19,
+    "hit_percent": 1,
+    "intellect": 12,
+    "spell_damage": 19,
+    "stamina": 11
+   },
+   "classes": [
+    "Druid"
+   ],
+   "set": "Feralheart Raiment",
+   "sources": [
+    {
+     "type": "vendor",
+     "vendor": "Mokvar",
+     "zone": "Orgrimmar"
+    },
+    {
+     "type": "vendor",
+     "vendor": "Deliana",
+     "zone": "Ironforge"
+    }
+   ],
+   "set_id": 1667
+  },
+  {
+   "id": 226779,
+   "name": "Feralheart Kilt",
+   "quality": 3,
+   "item_level": 66,
+   "required_level": 0,
+   "slot": "Legs",
+   "type": "Leather",
+   "forever": "new",
+   "status": "sourced",
+   "stats": {
+    "armor": 160,
+    "healing": 25,
+    "intellect": 16,
+    "spell_damage": 25,
+    "spirit": 11,
+    "stamina": 13
+   },
+   "classes": [
+    "Druid"
+   ],
+   "set": "Feralheart Raiment",
+   "sources": [
+    {
+     "type": "vendor",
+     "vendor": "Mokvar",
+     "zone": "Orgrimmar"
+    },
+    {
+     "type": "vendor",
+     "vendor": "Deliana",
+     "zone": "Ironforge"
+    }
+   ],
+   "set_id": 1667
+  },
+  {
+   "id": 226780,
+   "name": "Feralheart Cord",
+   "quality": 3,
+   "item_level": 65,
+   "required_level": 0,
+   "slot": "Waist",
+   "type": "Leather",
+   "forever": "new",
+   "status": "sourced",
+   "stats": {
+    "armor": 102,
+    "healing": 20,
+    "intellect": 13,
+    "mp5": 2,
+    "spell_damage": 7,
+    "spirit": 12,
+    "stamina": 12
+   },
+   "classes": [
+    "Druid"
+   ],
+   "set": "Feralheart Raiment",
+   "sources": [
+    {
+     "type": "vendor",
+     "vendor": "Mokvar",
+     "zone": "Orgrimmar"
+    },
+    {
+     "type": "vendor",
+     "vendor": "Deliana",
+     "zone": "Ironforge"
+    }
+   ],
+   "set_id": 1667
+  },
+  {
+   "id": 226781,
+   "name": "Feralheart Sandals",
+   "quality": 4,
+   "item_level": 60,
+   "required_level": 0,
+   "slot": "Feet",
+   "type": "Leather",
+   "forever": "new",
+   "status": "sourced",
+   "stats": {
+    "armor": 127,
+    "healing": 20,
+    "intellect": 13,
+    "mp5": 2,
+    "spell_damage": 7,
+    "spirit": 20,
+    "stamina": 11
+   },
+   "classes": [
+    "Druid"
+   ],
+   "set": "Feralheart Raiment",
+   "sources": [
+    {
+     "type": "vendor",
+     "vendor": "Mokvar",
+     "zone": "Orgrimmar"
+    },
+    {
+     "type": "vendor",
+     "vendor": "Deliana",
+     "zone": "Ironforge"
+    }
+   ],
+   "set_id": 1667
+  },
+  {
+   "id": 226782,
+   "name": "Feralheart Bindings",
+   "quality": 3,
+   "item_level": 65,
+   "required_level": 0,
+   "slot": "Wrist",
+   "type": "Leather",
+   "forever": "new",
+   "status": "sourced",
+   "stats": {
+    "armor": 79,
+    "healing": 18,
+    "intellect": 9,
+    "spell_damage": 6,
+    "spirit": 11,
+    "stamina": 8
+   },
+   "classes": [
+    "Druid"
+   ],
+   "set": "Feralheart Raiment",
+   "sources": [
+    {
+     "type": "vendor",
+     "vendor": "Mokvar",
+     "zone": "Orgrimmar"
+    },
+    {
+     "type": "vendor",
+     "vendor": "Deliana",
+     "zone": "Ironforge"
+    }
+   ],
+   "set_id": 1667
+  },
+  {
+   "id": 226783,
+   "name": "Feralheart Embrace",
+   "quality": 4,
+   "item_level": 60,
+   "required_level": 0,
+   "slot": "Chest",
+   "type": "Leather",
+   "forever": "new",
+   "status": "sourced",
+   "stats": {
+    "armor": 325,
+    "healing": 37,
+    "intellect": 16,
+    "spell_damage": 12,
+    "spirit": 15,
+    "stamina": 16
+   },
+   "classes": [
+    "Druid"
+   ],
+   "set": "Feralheart Raiment",
+   "sources": [
+    {
+     "type": "vendor",
+     "vendor": "Mokvar",
+     "zone": "Orgrimmar"
+    }
+   ],
+   "set_id": 1667
+  },
+  {
+   "id": 226784,
+   "name": "Feralheart Gauntlets",
+   "quality": 4,
+   "item_level": 55,
+   "required_level": 0,
+   "slot": "Hands",
+   "type": "Leather",
+   "forever": "new",
+   "status": "sourced",
+   "stats": {
+    "armor": 108,
+    "healing": 24,
+    "intellect": 11,
+    "spell_damage": 8,
+    "spirit": 18,
+    "stamina": 10
+   },
+   "classes": [
+    "Druid"
+   ],
+   "set": "Feralheart Raiment",
+   "sources": [
+    {
+     "type": "vendor",
+     "vendor": "Mokvar",
+     "zone": "Orgrimmar"
+    },
+    {
+     "type": "vendor",
+     "vendor": "Deliana",
+     "zone": "Ironforge"
+    }
+   ],
+   "set_id": 1667
+  },
+  {
+   "id": 226785,
+   "name": "Feralheart Mantle",
+   "quality": 3,
+   "item_level": 65,
+   "required_level": 0,
+   "slot": "Shoulder",
+   "type": "Leather",
+   "forever": "new",
+   "status": "sourced",
+   "stats": {
+    "armor": 136,
+    "healing": 22,
+    "intellect": 13,
+    "spell_damage": 7,
+    "spirit": 12,
+    "stamina": 12
+   },
+   "classes": [
+    "Druid"
+   ],
+   "set": "Feralheart Raiment",
+   "sources": [
+    {
+     "type": "vendor",
+     "vendor": "Mokvar",
+     "zone": "Orgrimmar"
+    },
+    {
+     "type": "vendor",
+     "vendor": "Deliana",
+     "zone": "Ironforge"
+    }
+   ],
+   "set_id": 1667
+  },
+  {
+   "id": 226786,
+   "name": "Feralheart Headdress",
+   "quality": 4,
+   "item_level": 60,
+   "required_level": 0,
+   "slot": "Head",
+   "type": "Leather",
+   "forever": "new",
+   "status": "sourced",
+   "stats": {
+    "armor": 150,
+    "crit_percent": 1,
+    "healing": 33,
+    "intellect": 17,
+    "spell_damage": 11,
+    "spirit": 16,
+    "stamina": 16
+   },
+   "classes": [
+    "Druid"
+   ],
+   "set": "Feralheart Raiment",
+   "sources": [
+    {
+     "type": "vendor",
+     "vendor": "Mokvar",
+     "zone": "Orgrimmar"
+    }
+   ],
+   "set_id": 1667
+  },
+  {
+   "id": 226787,
+   "name": "Feralheart Pants",
+   "quality": 3,
+   "item_level": 66,
+   "required_level": 0,
+   "slot": "Legs",
+   "type": "Leather",
+   "forever": "new",
+   "status": "sourced",
+   "stats": {
+    "armor": 160,
+    "healing": 31,
+    "intellect": 16,
+    "spell_damage": 10,
+    "spirit": 18,
+    "stamina": 15
+   },
+   "classes": [
+    "Druid"
+   ],
+   "set": "Feralheart Raiment",
+   "sources": [
+    {
+     "type": "vendor",
+     "vendor": "Mokvar",
+     "zone": "Orgrimmar"
+    },
+    {
+     "type": "vendor",
+     "vendor": "Deliana",
+     "zone": "Ironforge"
+    }
+   ],
+   "set_id": 1667
+  },
+  {
+   "id": 226788,
+   "name": "Feralheart Bands",
+   "quality": 3,
+   "item_level": 65,
+   "required_level": 0,
+   "slot": "Wrist",
+   "type": "Leather",
+   "forever": "new",
+   "status": "sourced",
+   "stats": {
+    "agility": 8,
+    "armor": 79,
+    "intellect": 9,
+    "stamina": 9,
+    "strength": 10
+   },
+   "classes": [
+    "Druid"
+   ],
+   "set": "Feralheart Raiment",
+   "sources": [
+    {
+     "type": "vendor",
+     "vendor": "Mokvar",
+     "zone": "Orgrimmar"
+    },
+    {
+     "type": "vendor",
+     "vendor": "Deliana",
+     "zone": "Ironforge"
+    }
+   ],
+   "set_id": 1667
+  },
+  {
+   "id": 226789,
+   "name": "Feralheart Girdle",
+   "quality": 3,
+   "item_level": 65,
+   "required_level": 0,
+   "slot": "Waist",
+   "type": "Leather",
+   "forever": "new",
+   "status": "sourced",
+   "stats": {
+    "agility": 10,
+    "armor": 102,
+    "hit_percent": 0.7,
+    "intellect": 11,
+    "stamina": 11,
+    "strength": 10
+   },
+   "classes": [
+    "Druid"
+   ],
+   "set": "Feralheart Raiment",
+   "sources": [
+    {
+     "type": "vendor",
+     "vendor": "Mokvar",
+     "zone": "Orgrimmar"
+    },
+    {
+     "type": "vendor",
+     "vendor": "Deliana",
+     "zone": "Ironforge"
+    }
+   ],
+   "set_id": 1667
+  },
+  {
+   "id": 226790,
+   "name": "Feralheart Epaulets",
+   "quality": 3,
+   "item_level": 65,
+   "required_level": 0,
+   "slot": "Shoulder",
+   "type": "Leather",
+   "forever": "new",
+   "status": "sourced",
+   "stats": {
+    "agility": 10,
+    "armor": 136,
+    "crit_percent": 0.5,
+    "intellect": 11,
+    "stamina": 11,
+    "strength": 10
+   },
+   "classes": [
+    "Druid"
+   ],
+   "set": "Feralheart Raiment",
+   "sources": [
+    {
+     "type": "vendor",
+     "vendor": "Mokvar",
+     "zone": "Orgrimmar"
+    },
+    {
+     "type": "vendor",
+     "vendor": "Deliana",
+     "zone": "Ironforge"
+    }
+   ],
+   "set_id": 1667
+  },
+  {
+   "id": 226791,
+   "name": "Feralheart Trousers",
+   "quality": 3,
+   "item_level": 66,
+   "required_level": 0,
+   "slot": "Legs",
+   "type": "Leather",
+   "forever": "new",
+   "status": "sourced",
+   "stats": {
+    "agility": 10,
+    "armor": 160,
+    "intellect": 12,
+    "spirit": 9,
+    "stamina": 17,
+    "strength": 16
+   },
+   "classes": [
+    "Druid"
+   ],
+   "set": "Feralheart Raiment",
+   "sources": [
+    {
+     "type": "vendor",
+     "vendor": "Mokvar",
+     "zone": "Orgrimmar"
+    },
+    {
+     "type": "vendor",
+     "vendor": "Deliana",
+     "zone": "Ironforge"
+    }
+   ],
+   "set_id": 1667
+  },
+  {
+   "id": 226792,
+   "name": "Feralheart Cap",
+   "quality": 4,
+   "item_level": 60,
+   "required_level": 0,
+   "slot": "Head",
+   "type": "Leather",
+   "forever": "new",
+   "status": "sourced",
+   "stats": {
+    "agility": 16,
+    "armor": 150,
+    "crit_percent": 1,
+    "intellect": 14,
+    "stamina": 17,
+    "strength": 17
+   },
+   "classes": [
+    "Druid"
+   ],
+   "set": "Feralheart Raiment",
+   "sources": [
+    {
+     "type": "vendor",
+     "vendor": "Mokvar",
+     "zone": "Orgrimmar"
+    }
+   ],
+   "set_id": 1667
+  },
+  {
+   "id": 226793,
+   "name": "Feralheart Fists",
+   "quality": 4,
+   "item_level": 55,
+   "required_level": 0,
+   "slot": "Hands",
+   "type": "Leather",
+   "forever": "new",
+   "status": "sourced",
+   "stats": {
+    "agility": 12,
+    "armor": 108,
+    "intellect": 10,
+    "spirit": 8,
+    "stamina": 10,
+    "strength": 12
+   },
+   "classes": [
+    "Druid"
+   ],
+   "set": "Feralheart Raiment",
+   "sources": [
+    {
+     "type": "vendor",
+     "vendor": "Mokvar",
+     "zone": "Orgrimmar"
+    },
+    {
+     "type": "vendor",
+     "vendor": "Deliana",
+     "zone": "Ironforge"
+    }
+   ],
+   "set_id": 1667
+  },
+  {
+   "id": 226794,
+   "name": "Feralheart Walkers",
+   "quality": 4,
+   "item_level": 60,
+   "required_level": 0,
+   "slot": "Feet",
+   "type": "Leather",
+   "forever": "new",
+   "status": "sourced",
+   "stats": {
+    "agility": 11,
+    "armor": 127,
+    "intellect": 12,
+    "spirit": 10,
+    "stamina": 13,
+    "strength": 12
+   },
+   "classes": [
+    "Druid"
+   ],
+   "set": "Feralheart Raiment",
+   "sources": [
+    {
+     "type": "vendor",
+     "vendor": "Mokvar",
+     "zone": "Orgrimmar"
+    },
+    {
+     "type": "vendor",
+     "vendor": "Deliana",
+     "zone": "Ironforge"
+    }
+   ],
+   "set_id": 1667
+  },
+  {
+   "id": 226795,
+   "name": "Feralheart Tunic",
+   "quality": 4,
+   "item_level": 60,
+   "required_level": 0,
+   "slot": "Chest",
+   "type": "Leather",
+   "forever": "new",
+   "status": "sourced",
+   "stats": {
+    "agility": 15,
+    "armor": 185,
+    "crit_percent": 1,
+    "intellect": 12,
+    "spirit": 11,
+    "stamina": 17,
+    "strength": 16
+   },
+   "classes": [
+    "Druid"
+   ],
+   "set": "Feralheart Raiment",
+   "sources": [
+    {
+     "type": "vendor",
+     "vendor": "Mokvar",
+     "zone": "Orgrimmar"
+    }
+   ],
+   "set_id": 1667
+  },
+  {
+   "id": 226796,
+   "name": "Feralheart Wristguards",
+   "quality": 3,
+   "item_level": 65,
+   "required_level": 0,
+   "slot": "Wrist",
+   "type": "Leather",
+   "forever": "new",
+   "status": "sourced",
+   "stats": {
+    "agility": 5,
+    "armor": 79,
+    "defense": 3,
+    "stamina": 16,
+    "strength": 8
+   },
+   "classes": [
+    "Druid"
+   ],
+   "set": "Feralheart Raiment",
+   "sources": [
+    {
+     "type": "vendor",
+     "vendor": "Mokvar",
+     "zone": "Orgrimmar"
+    },
+    {
+     "type": "vendor",
+     "vendor": "Deliana",
+     "zone": "Ironforge"
+    }
+   ],
+   "set_id": 1667
+  },
+  {
+   "id": 226797,
+   "name": "Feralheart Waistguard",
+   "quality": 3,
+   "item_level": 65,
+   "required_level": 0,
+   "slot": "Waist",
+   "type": "Leather",
+   "forever": "new",
+   "status": "sourced",
+   "stats": {
+    "agility": 9,
+    "armor": 102,
+    "defense": 7,
+    "stamina": 18,
+    "strength": 11
+   },
+   "classes": [
+    "Druid"
+   ],
+   "set": "Feralheart Raiment",
+   "sources": [
+    {
+     "type": "vendor",
+     "vendor": "Mokvar",
+     "zone": "Orgrimmar"
+    },
+    {
+     "type": "vendor",
+     "vendor": "Deliana",
+     "zone": "Ironforge"
+    }
+   ],
+   "set_id": 1667
+  },
+  {
+   "id": 226798,
+   "name": "Feralheart Pauldrons",
+   "quality": 3,
+   "item_level": 65,
+   "required_level": 0,
+   "slot": "Shoulder",
+   "type": "Leather",
+   "forever": "new",
+   "status": "sourced",
+   "stats": {
+    "agility": 8,
+    "armor": 186,
+    "defense": 5,
+    "stamina": 18,
+    "strength": 12
+   },
+   "classes": [
+    "Druid"
+   ],
+   "set": "Feralheart Raiment",
+   "sources": [
+    {
+     "type": "vendor",
+     "vendor": "Mokvar",
+     "zone": "Orgrimmar"
+    },
+    {
+     "type": "vendor",
+     "vendor": "Deliana",
+     "zone": "Ironforge"
+    }
+   ],
+   "set_id": 1667
+  },
+  {
+   "id": 226799,
+   "name": "Feralheart Legguards",
+   "quality": 3,
+   "item_level": 66,
+   "required_level": 0,
+   "slot": "Legs",
+   "type": "Leather",
+   "forever": "new",
+   "status": "sourced",
+   "stats": {
+    "agility": 9,
+    "armor": 160,
+    "defense": 9,
+    "stamina": 31,
+    "strength": 16
+   },
+   "classes": [
+    "Druid"
+   ],
+   "set": "Feralheart Raiment",
+   "sources": [
+    {
+     "type": "vendor",
+     "vendor": "Mokvar",
+     "zone": "Orgrimmar"
+    },
+    {
+     "type": "vendor",
+     "vendor": "Deliana",
+     "zone": "Ironforge"
+    }
+   ],
+   "set_id": 1667
+  },
+  {
+   "id": 226801,
+   "name": "Feralheart Faceguard",
+   "quality": 4,
+   "item_level": 60,
+   "required_level": 0,
+   "slot": "Head",
+   "type": "Leather",
+   "forever": "new",
+   "status": "sourced",
+   "stats": {
+    "agility": 11,
+    "armor": 220,
+    "defense": 4,
+    "stamina": 30,
+    "strength": 18
+   },
+   "classes": [
+    "Druid"
+   ],
+   "set": "Feralheart Raiment",
+   "sources": [
+    {
+     "type": "vendor",
+     "vendor": "Mokvar",
+     "zone": "Orgrimmar"
+    }
+   ],
+   "set_id": 1667
+  },
+  {
+   "id": 226802,
+   "name": "Feralheart Grips",
+   "quality": 4,
+   "item_level": 55,
+   "required_level": 0,
+   "slot": "Hands",
+   "type": "Leather",
+   "forever": "new",
+   "status": "sourced",
+   "stats": {
+    "agility": 7,
+    "armor": 108,
+    "defense": 7,
+    "dodge_percent": 1,
+    "stamina": 15,
+    "strength": 11
+   },
+   "classes": [
+    "Druid"
+   ],
+   "set": "Feralheart Raiment",
+   "sources": [
+    {
+     "type": "vendor",
+     "vendor": "Mokvar",
+     "zone": "Orgrimmar"
+    },
+    {
+     "type": "vendor",
+     "vendor": "Deliana",
+     "zone": "Ironforge"
+    }
+   ],
+   "set_id": 1667
+  },
+  {
+   "id": 226803,
+   "name": "Feralheart Treads",
+   "quality": 4,
+   "item_level": 60,
+   "required_level": 0,
+   "slot": "Feet",
+   "type": "Leather",
+   "forever": "new",
+   "status": "sourced",
+   "stats": {
+    "agility": 7,
+    "armor": 127,
+    "defense": 3,
+    "stamina": 26,
+    "strength": 12
+   },
+   "classes": [
+    "Druid"
+   ],
+   "set": "Feralheart Raiment",
+   "sources": [
+    {
+     "type": "vendor",
+     "vendor": "Mokvar",
+     "zone": "Orgrimmar"
+    },
+    {
+     "type": "vendor",
+     "vendor": "Deliana",
+     "zone": "Ironforge"
+    }
+   ],
+   "set_id": 1667
+  },
+  {
+   "id": 226804,
+   "name": "Feralheart Armor",
+   "quality": 4,
+   "item_level": 60,
+   "required_level": 0,
+   "slot": "Chest",
+   "type": "Leather",
+   "forever": "new",
+   "status": "sourced",
+   "stats": {
+    "agility": 12,
+    "armor": 305,
+    "defense": 5,
+    "stamina": 29,
+    "strength": 18
+   },
+   "classes": [
+    "Druid"
+   ],
+   "set": "Feralheart Raiment",
+   "sources": [
+    {
+     "type": "vendor",
+     "vendor": "Mokvar",
+     "zone": "Orgrimmar"
+    }
+   ],
+   "set_id": 1667
+  },
+  {
+   "id": 226828,
+   "name": "Darkmantle Grips",
+   "quality": 4,
+   "item_level": 55,
+   "required_level": 0,
+   "slot": "Hands",
+   "type": "Leather",
+   "forever": "new",
+   "status": "sourced",
+   "stats": {
+    "agility": 22,
+    "armor": 108,
+    "spirit": 8,
+    "stamina": 9,
+    "strength": 9
+   },
+   "classes": [
+    "Rogue"
+   ],
+   "set": "Darkmantle Armor",
+   "sources": [
+    {
+     "type": "vendor",
+     "vendor": "Mokvar",
+     "zone": "Orgrimmar"
+    }
+   ],
+   "set_id": 1676
+  },
+  {
+   "id": 226830,
+   "name": "Darkmantle Bracers",
+   "quality": 3,
+   "item_level": 65,
+   "required_level": 0,
+   "slot": "Wrist",
+   "type": "Leather",
+   "forever": "new",
+   "status": "sourced",
+   "stats": {
+    "agility": 15,
+    "armor": 79,
+    "spirit": 4,
+    "stamina": 10
+   },
+   "classes": [
+    "Rogue"
+   ],
+   "set": "Darkmantle Armor",
+   "effects": [
+    "Equip: +1 Weapon Damage."
+   ],
+   "sources": [
+    {
+     "type": "vendor",
+     "vendor": "Mokvar",
+     "zone": "Orgrimmar"
+    },
+    {
+     "type": "vendor",
+     "vendor": "Deliana",
+     "zone": "Ironforge"
+    }
+   ],
+   "set_id": 1676
+  },
+  {
+   "id": 226832,
+   "name": "Darkmantle Belt",
+   "quality": 3,
+   "item_level": 65,
+   "required_level": 0,
+   "slot": "Waist",
+   "type": "Leather",
+   "forever": "new",
+   "status": "sourced",
+   "stats": {
+    "agility": 17,
+    "armor": 102,
+    "spirit": 7,
+    "stamina": 13,
+    "strength": 10
+   },
+   "classes": [
+    "Rogue"
+   ],
+   "set": "Darkmantle Armor",
+   "sources": [
+    {
+     "type": "vendor",
+     "vendor": "Mokvar",
+     "zone": "Orgrimmar"
+    }
+   ],
+   "set_id": 1676
+  },
+  {
+   "id": 226861,
+   "name": "Gauntlets of Heroism",
+   "quality": 4,
+   "item_level": 55,
+   "required_level": 0,
+   "slot": "Hands",
+   "type": "Plate",
+   "forever": "new",
+   "status": "sourced",
+   "stats": {
+    "armor": 393,
+    "crit_percent": 1,
+    "stamina": 14,
+    "strength": 18
+   },
+   "classes": [
+    "Warrior"
+   ],
+   "set": "Battlegear of Heroism",
+   "sources": [
+    {
+     "type": "vendor",
+     "vendor": "Mokvar",
+     "zone": "Orgrimmar"
+    },
+    {
+     "type": "vendor",
+     "vendor": "Deliana",
+     "zone": "Ironforge"
+    }
+   ],
+   "set_id": 1778
+  },
+  {
+   "id": 226863,
+   "name": "Bracers of Heroism",
+   "quality": 3,
+   "item_level": 65,
+   "required_level": 0,
+   "slot": "Wrist",
+   "type": "Plate",
+   "forever": "new",
+   "status": "sourced",
+   "stats": {
+    "agility": 5,
+    "armor": 296,
+    "stamina": 14,
+    "strength": 11
+   },
+   "classes": [
+    "Warrior"
+   ],
+   "set": "Battlegear of Heroism",
+   "effects": [
+    "Equip: Restores 6 Health per 5 sec."
+   ],
+   "sources": [
+    {
+     "type": "vendor",
+     "vendor": "Mokvar",
+     "zone": "Orgrimmar"
+    },
+    {
+     "type": "vendor",
+     "vendor": "Deliana",
+     "zone": "Ironforge"
+    }
+   ],
+   "set_id": 1778
+  },
+  {
+   "id": 226864,
+   "name": "Belt of Heroism",
+   "quality": 3,
+   "item_level": 65,
+   "required_level": 0,
+   "slot": "Waist",
+   "type": "Plate",
+   "forever": "new",
+   "status": "sourced",
+   "stats": {
+    "agility": 10,
+    "armor": 380,
+    "stamina": 14,
+    "strength": 15
+   },
+   "classes": [
+    "Warrior"
+   ],
+   "set": "Battlegear of Heroism",
+   "effects": [
+    "Equip: Restores 14 Health per 5 sec."
+   ],
+   "sources": [
+    {
+     "type": "vendor",
+     "vendor": "Mokvar",
+     "zone": "Orgrimmar"
+    },
+    {
+     "type": "vendor",
+     "vendor": "Deliana",
+     "zone": "Ironforge"
+    }
+   ],
+   "set_id": 1778
+  },
+  {
+   "id": 226865,
+   "name": "Wristguards of Heroism",
+   "quality": 3,
+   "item_level": 65,
+   "required_level": 0,
+   "slot": "Wrist",
+   "type": "Plate",
+   "forever": "new",
+   "status": "sourced",
+   "stats": {
+    "agility": 3,
+    "armor": 296,
+    "defense": 3,
+    "stamina": 16,
+    "strength": 8
+   },
+   "classes": [
+    "Warrior"
+   ],
+   "set": "Battlegear of Heroism",
+   "sources": [
+    {
+     "type": "vendor",
+     "vendor": "Mokvar",
+     "zone": "Orgrimmar"
+    },
+    {
+     "type": "vendor",
+     "vendor": "Deliana",
+     "zone": "Ironforge"
+    }
+   ],
+   "set_id": 1778
+  },
+  {
+   "id": 226866,
+   "name": "Waistguard of Heroism",
+   "quality": 3,
+   "item_level": 65,
+   "required_level": 0,
+   "slot": "Waist",
+   "type": "Plate",
+   "forever": "new",
+   "status": "sourced",
+   "stats": {
+    "agility": 5,
+    "armor": 380,
+    "defense": 7,
+    "stamina": 18,
+    "strength": 13
+   },
+   "classes": [
+    "Warrior"
+   ],
+   "set": "Battlegear of Heroism",
+   "sources": [
+    {
+     "type": "vendor",
+     "vendor": "Mokvar",
+     "zone": "Orgrimmar"
+    },
+    {
+     "type": "vendor",
+     "vendor": "Deliana",
+     "zone": "Ironforge"
+    }
+   ],
+   "set_id": 1778
+  },
+  {
+   "id": 226870,
+   "name": "Handguards of Heroism",
+   "quality": 4,
+   "item_level": 55,
+   "required_level": 0,
+   "slot": "Hands",
+   "type": "Plate",
+   "forever": "new",
+   "status": "sourced",
+   "stats": {
+    "armor": 393,
+    "defense": 5,
+    "dodge_percent": 1,
+    "stamina": 20,
+    "strength": 11
+   },
+   "classes": [
+    "Warrior"
+   ],
+   "set": "Battlegear of Heroism",
+   "sources": [
+    {
+     "type": "vendor",
+     "vendor": "Mokvar",
+     "zone": "Orgrimmar"
+    },
+    {
+     "type": "vendor",
+     "vendor": "Deliana",
+     "zone": "Ironforge"
+    }
+   ],
+   "set_id": 1778
+  },
+  {
+   "id": 226885,
+   "name": "Beastmaster's Bindings",
+   "quality": 3,
+   "item_level": 65,
+   "required_level": 0,
+   "slot": "Wrist",
+   "type": "Mail",
+   "forever": "new",
+   "status": "sourced",
+   "stats": {
+    "agility": 16,
+    "armor": 167,
+    "intellect": 7,
+    "spirit": 5,
+    "stamina": 6
+   },
+   "classes": [
+    "Hunter"
+   ],
+   "set": "Beastmaster Armor",
+   "sources": [
+    {
+     "type": "vendor",
+     "vendor": "Deliana",
+     "zone": "Ironforge"
+    }
+   ],
+   "set_id": 1669
+  },
+  {
+   "id": 226905,
+   "name": "Deathmist Belt",
+   "quality": 3,
+   "item_level": 65,
+   "required_level": 0,
+   "slot": "Waist",
+   "type": "Cloth",
+   "forever": "new",
+   "status": "sourced",
+   "stats": {
+    "armor": 52,
+    "healing": 12,
+    "intellect": 13,
+    "spell_damage": 12,
+    "spirit": 8,
+    "stamina": 13
+   },
+   "classes": [
+    "Warlock"
+   ],
+   "set": "Deathmist Raiment",
+   "effects": [
+    "Equip: Your spells pierce 2 Magical Resistance."
+   ],
+   "sources": [
+    {
+     "type": "vendor",
+     "vendor": "Mokvar",
+     "zone": "Orgrimmar"
+    }
+   ],
+   "set_id": 1681
+  },
+  {
+   "id": 226907,
+   "name": "Deathmist Bracers",
+   "quality": 3,
+   "item_level": 65,
+   "required_level": 0,
+   "slot": "Wrist",
+   "type": "Cloth",
+   "forever": "new",
+   "status": "sourced",
+   "stats": {
+    "armor": 40,
+    "healing": 7,
+    "intellect": 12,
+    "spell_damage": 7,
+    "stamina": 12
+   },
+   "classes": [
+    "Warlock"
+   ],
+   "set": "Deathmist Raiment",
+   "effects": [
+    "Equip: Your spells pierce 1 Magical Resistance."
+   ],
+   "sources": [
+    {
+     "type": "vendor",
+     "vendor": "Mokvar",
+     "zone": "Orgrimmar"
+    }
+   ],
+   "set_id": 1681
+  },
+  {
+   "id": 226911,
+   "name": "Deathmist Wraps",
+   "quality": 4,
+   "item_level": 55,
+   "required_level": 0,
+   "slot": "Hands",
+   "type": "Cloth",
+   "forever": "new",
+   "status": "sourced",
+   "stats": {
+    "armor": 54,
+    "healing": 13,
+    "hit_percent": 1,
+    "intellect": 13,
+    "spell_damage": 13,
+    "stamina": 16
+   },
+   "classes": [
+    "Warlock"
+   ],
+   "set": "Deathmist Raiment",
+   "sources": [
+    {
+     "type": "vendor",
+     "vendor": "Mokvar",
+     "zone": "Orgrimmar"
+    }
+   ],
+   "set_id": 1681
+  },
+  {
+   "id": 226929,
+   "name": "Sorcerer's Bindings",
+   "quality": 3,
+   "item_level": 65,
+   "required_level": 0,
+   "slot": "Wrist",
+   "type": "Cloth",
+   "forever": "new",
+   "status": "sourced",
+   "stats": {
+    "armor": 40,
+    "healing": 7,
+    "intellect": 10,
+    "spell_damage": 7,
+    "stamina": 7
+   },
+   "classes": [
+    "Mage"
+   ],
+   "set": "Sorcerer's Regalia",
+   "effects": [
+    "Equip: Your spells pierce 4 Magical Resistance."
+   ],
+   "sources": [
+    {
+     "type": "vendor",
+     "vendor": "Mokvar",
+     "zone": "Orgrimmar"
+    },
+    {
+     "type": "vendor",
+     "vendor": "Deliana",
+     "zone": "Ironforge"
+    }
+   ],
+   "set_id": 1671
+  },
+  {
+   "id": 226930,
+   "name": "Sorcerer's Gauntlets",
+   "quality": 4,
+   "item_level": 55,
+   "required_level": 0,
+   "slot": "Hands",
+   "type": "Cloth",
+   "forever": "new",
+   "status": "sourced",
+   "stats": {
+    "armor": 54,
+    "healing": 12,
+    "hit_percent": 1,
+    "intellect": 14,
+    "spell_damage": 12,
+    "spirit": 9,
+    "stamina": 12
+   },
+   "classes": [
+    "Mage"
+   ],
+   "set": "Sorcerer's Regalia",
+   "sources": [
+    {
+     "type": "vendor",
+     "vendor": "Mokvar",
+     "zone": "Orgrimmar"
+    }
+   ],
+   "set_id": 1671
+  },
+  {
+   "id": 226934,
+   "name": "Sorcerer's Belt",
+   "quality": 3,
+   "item_level": 65,
+   "required_level": 0,
+   "slot": "Waist",
+   "type": "Cloth",
+   "forever": "new",
+   "status": "sourced",
+   "stats": {
+    "armor": 52,
+    "healing": 11,
+    "intellect": 14,
+    "spell_damage": 11,
+    "stamina": 14
+   },
+   "classes": [
+    "Mage"
+   ],
+   "set": "Sorcerer's Regalia",
+   "effects": [
+    "Equip: Your spells pierce 3 Magical Resistance."
+   ],
+   "sources": [
+    {
+     "type": "vendor",
+     "vendor": "Mokvar",
+     "zone": "Orgrimmar"
+    }
+   ],
+   "set_id": 1671
+  },
+  {
+   "id": 226948,
+   "name": "Virtuous Belt",
+   "quality": 3,
+   "item_level": 65,
+   "required_level": 0,
+   "slot": "Waist",
+   "type": "Cloth",
+   "forever": "new",
+   "status": "sourced",
+   "stats": {
+    "armor": 52,
+    "healing": 20,
+    "intellect": 13,
+    "mp5": 2,
+    "spell_damage": 7,
+    "spirit": 12,
+    "stamina": 12
+   },
+   "classes": [
+    "Priest"
+   ],
+   "set": "Vestments of the Virtuous",
+   "sources": [
+    {
+     "type": "vendor",
+     "vendor": "Mokvar",
+     "zone": "Orgrimmar"
+    },
+    {
+     "type": "vendor",
+     "vendor": "Deliana",
+     "zone": "Ironforge"
+    }
+   ],
+   "set_id": 1675
+  },
+  {
+   "id": 226949,
+   "name": "Virtuous Bracers",
+   "quality": 3,
+   "item_level": 65,
+   "required_level": 0,
+   "slot": "Wrist",
+   "type": "Cloth",
+   "forever": "new",
+   "status": "sourced",
+   "stats": {
+    "armor": 40,
+    "healing": 18,
+    "intellect": 9,
+    "spell_damage": 6,
+    "spirit": 11,
+    "stamina": 8
+   },
+   "classes": [
+    "Priest"
+   ],
+   "set": "Vestments of the Virtuous",
+   "sources": [
+    {
+     "type": "vendor",
+     "vendor": "Mokvar",
+     "zone": "Orgrimmar"
+    },
+    {
+     "type": "vendor",
+     "vendor": "Deliana",
+     "zone": "Ironforge"
+    }
+   ],
+   "set_id": 1675
+  },
+  {
+   "id": 226950,
+   "name": "Virtuous Mitts",
+   "quality": 4,
+   "item_level": 55,
+   "required_level": 0,
+   "slot": "Hands",
+   "type": "Cloth",
+   "forever": "new",
+   "status": "sourced",
+   "stats": {
+    "armor": 54,
+    "healing": 24,
+    "intellect": 11,
+    "spell_damage": 8,
+    "spirit": 18,
+    "stamina": 10
+   },
+   "classes": [
+    "Priest"
+   ],
+   "set": "Vestments of the Virtuous",
+   "sources": [
+    {
+     "type": "vendor",
+     "vendor": "Mokvar",
+     "zone": "Orgrimmar"
+    },
+    {
+     "type": "vendor",
+     "vendor": "Deliana",
+     "zone": "Ironforge"
+    }
+   ],
+   "set_id": 1675
+  },
+  {
+   "id": 226953,
+   "name": "Virtuous Wraps",
+   "quality": 3,
+   "item_level": 65,
+   "required_level": 0,
+   "slot": "Wrist",
+   "type": "Cloth",
+   "forever": "new",
+   "status": "sourced",
+   "stats": {
+    "armor": 40,
+    "healing": 8,
+    "intellect": 11,
+    "spell_damage": 8,
+    "spirit": 10,
+    "stamina": 8
+   },
+   "classes": [
+    "Priest"
+   ],
+   "set": "Vestments of the Virtuous",
+   "sources": [
+    {
+     "type": "vendor",
+     "vendor": "Mokvar",
+     "zone": "Orgrimmar"
+    },
+    {
+     "type": "vendor",
+     "vendor": "Deliana",
+     "zone": "Ironforge"
+    }
+   ],
+   "set_id": 1675
+  },
+  {
+   "id": 226954,
+   "name": "Virtuous Cord",
+   "quality": 3,
+   "item_level": 65,
+   "required_level": 0,
+   "slot": "Waist",
+   "type": "Cloth",
+   "forever": "new",
+   "status": "sourced",
+   "stats": {
+    "armor": 52,
+    "healing": 11,
+    "intellect": 14,
+    "spell_damage": 11,
+    "spirit": 14,
+    "stamina": 10
+   },
+   "classes": [
+    "Priest"
+   ],
+   "set": "Vestments of the Virtuous",
+   "sources": [
+    {
+     "type": "vendor",
+     "vendor": "Mokvar",
+     "zone": "Orgrimmar"
+    },
+    {
+     "type": "vendor",
+     "vendor": "Deliana",
+     "zone": "Ironforge"
+    }
+   ],
+   "set_id": 1675
+  },
+  {
+   "id": 226958,
+   "name": "Virtuous Hands",
+   "quality": 4,
+   "item_level": 55,
+   "required_level": 0,
+   "slot": "Hands",
+   "type": "Cloth",
+   "forever": "new",
+   "status": "sourced",
+   "stats": {
+    "armor": 54,
+    "healing": 19,
+    "intellect": 13,
+    "spell_damage": 19,
+    "spirit": 12,
+    "stamina": 11
+   },
+   "classes": [
+    "Priest"
+   ],
+   "set": "Vestments of the Virtuous",
+   "sources": [
+    {
+     "type": "vendor",
+     "vendor": "Mokvar",
+     "zone": "Orgrimmar"
+    },
+    {
+     "type": "vendor",
+     "vendor": "Deliana",
+     "zone": "Ironforge"
+    }
+   ],
+   "set_id": 1675
   },
   {
    "id": 226970,
@@ -32781,9 +37978,581 @@
     {
      "type": "quest",
      "quest": "An Earnest Proposition"
+    },
+    {
+     "type": "vendor",
+     "vendor": "Mokvar",
+     "zone": "Orgrimmar"
+    },
+    {
+     "type": "vendor",
+     "vendor": "Deliana",
+     "zone": "Ironforge"
     }
    ],
    "set_id": 1673
+  },
+  {
+   "id": 226971,
+   "name": "Soulforge Belt",
+   "quality": 3,
+   "item_level": 65,
+   "required_level": 0,
+   "slot": "Waist",
+   "type": "Plate",
+   "forever": "new",
+   "status": "sourced",
+   "stats": {
+    "armor": 380,
+    "healing": 8,
+    "hit_percent": 1,
+    "intellect": 11,
+    "spell_damage": 8,
+    "stamina": 11,
+    "strength": 10
+   },
+   "classes": [
+    "Paladin"
+   ],
+   "set": "Soulforge Armor",
+   "sources": [
+    {
+     "type": "vendor",
+     "vendor": "Mokvar",
+     "zone": "Orgrimmar"
+    }
+   ],
+   "set_id": 1673
+  },
+  {
+   "id": 226975,
+   "name": "Soulforge Gauntlets",
+   "quality": 4,
+   "item_level": 55,
+   "required_level": 0,
+   "slot": "Hands",
+   "type": "Plate",
+   "forever": "new",
+   "status": "sourced",
+   "stats": {
+    "armor": 393,
+    "crit_percent": 1,
+    "healing": 9,
+    "intellect": 10,
+    "spell_damage": 9,
+    "stamina": 10,
+    "strength": 9
+   },
+   "classes": [
+    "Paladin"
+   ],
+   "set": "Soulforge Armor",
+   "sources": [
+    {
+     "type": "vendor",
+     "vendor": "Mokvar",
+     "zone": "Orgrimmar"
+    }
+   ],
+   "set_id": 1673
+  },
+  {
+   "id": 226977,
+   "name": "Soulforge Bindings",
+   "quality": 3,
+   "item_level": 65,
+   "required_level": 0,
+   "slot": "Wrist",
+   "type": "Plate",
+   "forever": "new",
+   "status": "sourced",
+   "stats": {
+    "armor": 296,
+    "healing": 18,
+    "intellect": 9,
+    "spell_damage": 6,
+    "spirit": 11,
+    "stamina": 8
+   },
+   "classes": [
+    "Paladin"
+   ],
+   "set": "Soulforge Armor",
+   "sources": [
+    {
+     "type": "vendor",
+     "vendor": "Mokvar",
+     "zone": "Orgrimmar"
+    },
+    {
+     "type": "vendor",
+     "vendor": "Deliana",
+     "zone": "Ironforge"
+    }
+   ],
+   "set_id": 1673
+  },
+  {
+   "id": 226978,
+   "name": "Soulforge Cord",
+   "quality": 3,
+   "item_level": 65,
+   "required_level": 0,
+   "slot": "Waist",
+   "type": "Plate",
+   "forever": "new",
+   "status": "sourced",
+   "stats": {
+    "armor": 380,
+    "crit_percent": 0.5,
+    "healing": 18,
+    "intellect": 13,
+    "spell_damage": 6,
+    "spirit": 12,
+    "stamina": 12
+   },
+   "classes": [
+    "Paladin"
+   ],
+   "set": "Soulforge Armor",
+   "sources": [
+    {
+     "type": "vendor",
+     "vendor": "Mokvar",
+     "zone": "Orgrimmar"
+    }
+   ],
+   "set_id": 1673
+  },
+  {
+   "id": 226982,
+   "name": "Soulforge Fists",
+   "quality": 4,
+   "item_level": 55,
+   "required_level": 0,
+   "slot": "Hands",
+   "type": "Plate",
+   "forever": "new",
+   "status": "sourced",
+   "stats": {
+    "armor": 393,
+    "healing": 24,
+    "intellect": 11,
+    "spell_damage": 8,
+    "spirit": 18,
+    "stamina": 10
+   },
+   "classes": [
+    "Paladin"
+   ],
+   "set": "Soulforge Armor",
+   "sources": [
+    {
+     "type": "vendor",
+     "vendor": "Mokvar",
+     "zone": "Orgrimmar"
+    }
+   ],
+   "set_id": 1673
+  },
+  {
+   "id": 226985,
+   "name": "Soulforge Wristguards",
+   "quality": 3,
+   "item_level": 65,
+   "required_level": 0,
+   "slot": "Wrist",
+   "type": "Plate",
+   "forever": "new",
+   "status": "sourced",
+   "stats": {
+    "armor": 296,
+    "defense": 3,
+    "healing": 6,
+    "intellect": 8,
+    "spell_damage": 6,
+    "stamina": 16
+   },
+   "classes": [
+    "Paladin"
+   ],
+   "set": "Soulforge Armor",
+   "sources": [
+    {
+     "type": "vendor",
+     "vendor": "Mokvar",
+     "zone": "Orgrimmar"
+    },
+    {
+     "type": "vendor",
+     "vendor": "Deliana",
+     "zone": "Ironforge"
+    }
+   ],
+   "set_id": 1673
+  },
+  {
+   "id": 226986,
+   "name": "Soulforge Waistguard",
+   "quality": 3,
+   "item_level": 65,
+   "required_level": 0,
+   "slot": "Waist",
+   "type": "Plate",
+   "forever": "new",
+   "status": "sourced",
+   "stats": {
+    "armor": 380,
+    "defense": 3,
+    "healing": 12,
+    "intellect": 13,
+    "spell_damage": 12,
+    "stamina": 18
+   },
+   "classes": [
+    "Paladin"
+   ],
+   "set": "Soulforge Armor",
+   "sources": [
+    {
+     "type": "vendor",
+     "vendor": "Mokvar",
+     "zone": "Orgrimmar"
+    }
+   ],
+   "set_id": 1673
+  },
+  {
+   "id": 226990,
+   "name": "Soulforge Handguards",
+   "quality": 4,
+   "item_level": 55,
+   "required_level": 0,
+   "slot": "Hands",
+   "type": "Plate",
+   "forever": "new",
+   "status": "sourced",
+   "stats": {
+    "armor": 393,
+    "defense": 5,
+    "healing": 12,
+    "intellect": 11,
+    "parry_percent": 0.8,
+    "spell_damage": 12,
+    "stamina": 15
+   },
+   "classes": [
+    "Paladin"
+   ],
+   "set": "Soulforge Armor",
+   "sources": [
+    {
+     "type": "vendor",
+     "vendor": "Mokvar",
+     "zone": "Orgrimmar"
+    }
+   ],
+   "set_id": 1673
+  },
+  {
+   "id": 227001,
+   "name": "Bindings of The Five Thunders",
+   "quality": 3,
+   "item_level": 65,
+   "required_level": 0,
+   "slot": "Wrist",
+   "type": "Mail",
+   "forever": "new",
+   "status": "sourced",
+   "stats": {
+    "armor": 167,
+    "healing": 8,
+    "intellect": 11,
+    "spell_damage": 8,
+    "stamina": 8
+   },
+   "classes": [
+    "Shaman"
+   ],
+   "set": "The Five Thunders",
+   "effects": [
+    "Equip: Your spells pierce 3 Magical Resistance."
+   ],
+   "sources": [
+    {
+     "type": "vendor",
+     "vendor": "Mokvar",
+     "zone": "Orgrimmar"
+    },
+    {
+     "type": "vendor",
+     "vendor": "Deliana",
+     "zone": "Ironforge"
+    }
+   ],
+   "set_id": 1679
+  },
+  {
+   "id": 227006,
+   "name": "Gauntlets of The Five Thunders",
+   "quality": 4,
+   "item_level": 55,
+   "required_level": 0,
+   "slot": "Hands",
+   "type": "Mail",
+   "forever": "new",
+   "status": "sourced",
+   "stats": {
+    "armor": 223,
+    "healing": 12,
+    "hit_percent": 1,
+    "intellect": 14,
+    "spell_damage": 12,
+    "spirit": 9,
+    "stamina": 12
+   },
+   "classes": [
+    "Shaman"
+   ],
+   "set": "The Five Thunders",
+   "sources": [
+    {
+     "type": "vendor",
+     "vendor": "Deliana",
+     "zone": "Ironforge"
+    }
+   ],
+   "set_id": 1679
+  },
+  {
+   "id": 227008,
+   "name": "Cord of The Five Thunders",
+   "quality": 3,
+   "item_level": 65,
+   "required_level": 0,
+   "slot": "Waist",
+   "type": "Mail",
+   "forever": "new",
+   "status": "sourced",
+   "stats": {
+    "armor": 214,
+    "crit_percent": 1,
+    "healing": 11,
+    "intellect": 14,
+    "spell_damage": 11,
+    "stamina": 10
+   },
+   "classes": [
+    "Shaman"
+   ],
+   "set": "The Five Thunders",
+   "sources": [
+    {
+     "type": "vendor",
+     "vendor": "Deliana",
+     "zone": "Ironforge"
+    }
+   ],
+   "set_id": 1679
+  },
+  {
+   "id": 227009,
+   "name": "Bracers of The Five Thunders",
+   "quality": 3,
+   "item_level": 65,
+   "required_level": 0,
+   "slot": "Wrist",
+   "type": "Mail",
+   "forever": "new",
+   "status": "sourced",
+   "stats": {
+    "armor": 167,
+    "healing": 18,
+    "intellect": 9,
+    "spell_damage": 6,
+    "spirit": 11,
+    "stamina": 8
+   },
+   "classes": [
+    "Shaman"
+   ],
+   "set": "The Five Thunders",
+   "sources": [
+    {
+     "type": "vendor",
+     "vendor": "Mokvar",
+     "zone": "Orgrimmar"
+    },
+    {
+     "type": "vendor",
+     "vendor": "Deliana",
+     "zone": "Ironforge"
+    }
+   ],
+   "set_id": 1679
+  },
+  {
+   "id": 227010,
+   "name": "Sash of The Five Thunders",
+   "quality": 3,
+   "item_level": 65,
+   "required_level": 0,
+   "slot": "Waist",
+   "type": "Mail",
+   "forever": "new",
+   "status": "sourced",
+   "stats": {
+    "armor": 214,
+    "crit_percent": 0.5,
+    "healing": 18,
+    "intellect": 13,
+    "spell_damage": 6,
+    "spirit": 12,
+    "stamina": 12
+   },
+   "classes": [
+    "Shaman"
+   ],
+   "set": "The Five Thunders",
+   "sources": [
+    {
+     "type": "vendor",
+     "vendor": "Deliana",
+     "zone": "Ironforge"
+    }
+   ],
+   "set_id": 1679
+  },
+  {
+   "id": 227014,
+   "name": "Grasp of The Five Thunders",
+   "quality": 4,
+   "item_level": 55,
+   "required_level": 0,
+   "slot": "Hands",
+   "type": "Mail",
+   "forever": "new",
+   "status": "sourced",
+   "stats": {
+    "armor": 223,
+    "healing": 24,
+    "intellect": 11,
+    "spell_damage": 8,
+    "spirit": 18,
+    "stamina": 10
+   },
+   "classes": [
+    "Shaman"
+   ],
+   "set": "The Five Thunders",
+   "sources": [
+    {
+     "type": "vendor",
+     "vendor": "Deliana",
+     "zone": "Ironforge"
+    }
+   ],
+   "set_id": 1679
+  },
+  {
+   "id": 227017,
+   "name": "Bands of The Five Thunders",
+   "quality": 3,
+   "item_level": 65,
+   "required_level": 0,
+   "slot": "Wrist",
+   "type": "Mail",
+   "forever": "new",
+   "status": "sourced",
+   "stats": {
+    "armor": 167,
+    "healing": 9,
+    "intellect": 9,
+    "spell_damage": 9,
+    "stamina": 10,
+    "strength": 9
+   },
+   "classes": [
+    "Shaman"
+   ],
+   "set": "The Five Thunders",
+   "sources": [
+    {
+     "type": "vendor",
+     "vendor": "Mokvar",
+     "zone": "Orgrimmar"
+    },
+    {
+     "type": "vendor",
+     "vendor": "Deliana",
+     "zone": "Ironforge"
+    }
+   ],
+   "set_id": 1679
+  },
+  {
+   "id": 227018,
+   "name": "Girdle of The Five Thunders",
+   "quality": 3,
+   "item_level": 65,
+   "required_level": 0,
+   "slot": "Waist",
+   "type": "Mail",
+   "forever": "new",
+   "status": "sourced",
+   "stats": {
+    "armor": 214,
+    "healing": 8,
+    "hit_percent": 1,
+    "intellect": 11,
+    "spell_damage": 8,
+    "stamina": 11,
+    "strength": 10
+   },
+   "classes": [
+    "Shaman"
+   ],
+   "set": "The Five Thunders",
+   "sources": [
+    {
+     "type": "vendor",
+     "vendor": "Deliana",
+     "zone": "Ironforge"
+    }
+   ],
+   "set_id": 1679
+  },
+  {
+   "id": 227022,
+   "name": "Fists of The Five Thunders",
+   "quality": 4,
+   "item_level": 55,
+   "required_level": 0,
+   "slot": "Hands",
+   "type": "Mail",
+   "forever": "new",
+   "status": "sourced",
+   "stats": {
+    "armor": 223,
+    "crit_percent": 1,
+    "healing": 9,
+    "intellect": 10,
+    "spell_damage": 9,
+    "stamina": 10,
+    "strength": 9
+   },
+   "classes": [
+    "Shaman"
+   ],
+   "set": "The Five Thunders",
+   "sources": [
+    {
+     "type": "vendor",
+     "vendor": "Deliana",
+     "zone": "Ironforge"
+    }
+   ],
+   "set_id": 1679
   },
   {
    "id": 228162,
@@ -35856,6 +41625,11 @@
     {
      "type": "reputation",
      "faction": "Theramore Expeditionary Force"
+    },
+    {
+     "type": "vendor",
+     "vendor": "Bryanna Embreeze",
+     "zone": "The Barrens"
     }
    ]
   },
@@ -35877,6 +41651,11 @@
     {
      "type": "reputation",
      "faction": "Theramore Expeditionary Force"
+    },
+    {
+     "type": "vendor",
+     "vendor": "Bryanna Embreeze",
+     "zone": "The Barrens"
     }
    ]
   },
@@ -35898,6 +41677,11 @@
     {
      "type": "reputation",
      "faction": "Theramore Expeditionary Force"
+    },
+    {
+     "type": "vendor",
+     "vendor": "Bryanna Embreeze",
+     "zone": "The Barrens"
     }
    ]
   },
@@ -35918,6 +41702,11 @@
     {
      "type": "reputation",
      "faction": "Theramore Expeditionary Force"
+    },
+    {
+     "type": "vendor",
+     "vendor": "Bryanna Embreeze",
+     "zone": "The Barrens"
     }
    ]
   },
@@ -35944,6 +41733,11 @@
     {
      "type": "reputation",
      "faction": "Theramore Expeditionary Force"
+    },
+    {
+     "type": "vendor",
+     "vendor": "Bryanna Embreeze",
+     "zone": "The Barrens"
     }
    ]
   },
@@ -35973,6 +41767,11 @@
     {
      "type": "reputation",
      "faction": "Theramore Expeditionary Force"
+    },
+    {
+     "type": "vendor",
+     "vendor": "Bryanna Embreeze",
+     "zone": "The Barrens"
     }
    ]
   },
@@ -35995,6 +41794,11 @@
     {
      "type": "reputation",
      "faction": "Theramore Expeditionary Force"
+    },
+    {
+     "type": "vendor",
+     "vendor": "Bryanna Embreeze",
+     "zone": "The Barrens"
     }
    ]
   },
@@ -36021,6 +41825,11 @@
     {
      "type": "reputation",
      "faction": "Theramore Expeditionary Force"
+    },
+    {
+     "type": "vendor",
+     "vendor": "Bryanna Embreeze",
+     "zone": "The Barrens"
     }
    ]
   },
@@ -36044,6 +41853,11 @@
     {
      "type": "reputation",
      "faction": "Theramore Expeditionary Force"
+    },
+    {
+     "type": "vendor",
+     "vendor": "Bryanna Embreeze",
+     "zone": "The Barrens"
     }
    ]
   },
@@ -36067,6 +41881,11 @@
     {
      "type": "reputation",
      "faction": "Theramore Expeditionary Force"
+    },
+    {
+     "type": "vendor",
+     "vendor": "Bryanna Embreeze",
+     "zone": "The Barrens"
     }
    ]
   },
@@ -36091,6 +41910,11 @@
     {
      "type": "reputation",
      "faction": "Theramore Expeditionary Force"
+    },
+    {
+     "type": "vendor",
+     "vendor": "Bryanna Embreeze",
+     "zone": "The Barrens"
     }
    ]
   },
@@ -36115,6 +41939,11 @@
     {
      "type": "reputation",
      "faction": "Theramore Expeditionary Force"
+    },
+    {
+     "type": "vendor",
+     "vendor": "Bryanna Embreeze",
+     "zone": "The Barrens"
     }
    ]
   },
@@ -36138,6 +41967,11 @@
     {
      "type": "reputation",
      "faction": "Theramore Expeditionary Force"
+    },
+    {
+     "type": "vendor",
+     "vendor": "Bryanna Embreeze",
+     "zone": "The Barrens"
     }
    ]
   },
@@ -36161,6 +41995,11 @@
     {
      "type": "reputation",
      "faction": "Theramore Expeditionary Force"
+    },
+    {
+     "type": "vendor",
+     "vendor": "Bryanna Embreeze",
+     "zone": "The Barrens"
     }
    ]
   },
@@ -36185,6 +42024,11 @@
     {
      "type": "reputation",
      "faction": "Theramore Expeditionary Force"
+    },
+    {
+     "type": "vendor",
+     "vendor": "Bryanna Embreeze",
+     "zone": "The Barrens"
     }
    ]
   },
@@ -36209,6 +42053,11 @@
     {
      "type": "reputation",
      "faction": "Theramore Expeditionary Force"
+    },
+    {
+     "type": "vendor",
+     "vendor": "Bryanna Embreeze",
+     "zone": "The Barrens"
     }
    ]
   },
@@ -36233,6 +42082,11 @@
     {
      "type": "reputation",
      "faction": "Theramore Expeditionary Force"
+    },
+    {
+     "type": "vendor",
+     "vendor": "Bryanna Embreeze",
+     "zone": "The Barrens"
     }
    ]
   },
@@ -36257,6 +42111,11 @@
     {
      "type": "reputation",
      "faction": "Theramore Expeditionary Force"
+    },
+    {
+     "type": "vendor",
+     "vendor": "Bryanna Embreeze",
+     "zone": "The Barrens"
     }
    ]
   },
@@ -36280,6 +42139,11 @@
     {
      "type": "reputation",
      "faction": "Theramore Expeditionary Force"
+    },
+    {
+     "type": "vendor",
+     "vendor": "Bryanna Embreeze",
+     "zone": "The Barrens"
     }
    ]
   },
@@ -36303,6 +42167,11 @@
     {
      "type": "reputation",
      "faction": "Theramore Expeditionary Force"
+    },
+    {
+     "type": "vendor",
+     "vendor": "Bryanna Embreeze",
+     "zone": "The Barrens"
     }
    ]
   },
@@ -36327,6 +42196,11 @@
     {
      "type": "reputation",
      "faction": "Theramore Expeditionary Force"
+    },
+    {
+     "type": "vendor",
+     "vendor": "Bryanna Embreeze",
+     "zone": "The Barrens"
     }
    ]
   },
@@ -36350,6 +42224,11 @@
     {
      "type": "reputation",
      "faction": "Theramore Expeditionary Force"
+    },
+    {
+     "type": "vendor",
+     "vendor": "Bryanna Embreeze",
+     "zone": "The Barrens"
     }
    ]
   },
@@ -36373,6 +42252,11 @@
     {
      "type": "reputation",
      "faction": "Darkspear Raiders"
+    },
+    {
+     "type": "vendor",
+     "vendor": "Creeg Bothunk",
+     "zone": "The Barrens"
     }
    ]
   },
@@ -36394,6 +42278,11 @@
     {
      "type": "reputation",
      "faction": "Darkspear Raiders"
+    },
+    {
+     "type": "vendor",
+     "vendor": "Creeg Bothunk",
+     "zone": "The Barrens"
     }
    ]
   },
@@ -36415,6 +42304,11 @@
     {
      "type": "reputation",
      "faction": "Darkspear Raiders"
+    },
+    {
+     "type": "vendor",
+     "vendor": "Creeg Bothunk",
+     "zone": "The Barrens"
     }
    ]
   },
@@ -36435,6 +42329,11 @@
     {
      "type": "reputation",
      "faction": "Darkspear Raiders"
+    },
+    {
+     "type": "vendor",
+     "vendor": "Creeg Bothunk",
+     "zone": "The Barrens"
     }
    ]
   },
@@ -36461,6 +42360,11 @@
     {
      "type": "reputation",
      "faction": "Darkspear Raiders"
+    },
+    {
+     "type": "vendor",
+     "vendor": "Creeg Bothunk",
+     "zone": "The Barrens"
     }
    ]
   },
@@ -36490,6 +42394,11 @@
     {
      "type": "reputation",
      "faction": "Darkspear Raiders"
+    },
+    {
+     "type": "vendor",
+     "vendor": "Creeg Bothunk",
+     "zone": "The Barrens"
     }
    ]
   },
@@ -36512,6 +42421,11 @@
     {
      "type": "reputation",
      "faction": "Darkspear Raiders"
+    },
+    {
+     "type": "vendor",
+     "vendor": "Creeg Bothunk",
+     "zone": "The Barrens"
     }
    ]
   },
@@ -36538,6 +42452,11 @@
     {
      "type": "reputation",
      "faction": "Darkspear Raiders"
+    },
+    {
+     "type": "vendor",
+     "vendor": "Creeg Bothunk",
+     "zone": "The Barrens"
     }
    ]
   },
@@ -36561,6 +42480,11 @@
     {
      "type": "reputation",
      "faction": "Darkspear Raiders"
+    },
+    {
+     "type": "vendor",
+     "vendor": "Creeg Bothunk",
+     "zone": "The Barrens"
     }
    ]
   },
@@ -36584,6 +42508,11 @@
     {
      "type": "reputation",
      "faction": "Darkspear Raiders"
+    },
+    {
+     "type": "vendor",
+     "vendor": "Creeg Bothunk",
+     "zone": "The Barrens"
     }
    ]
   },
@@ -36608,6 +42537,11 @@
     {
      "type": "reputation",
      "faction": "Darkspear Raiders"
+    },
+    {
+     "type": "vendor",
+     "vendor": "Creeg Bothunk",
+     "zone": "The Barrens"
     }
    ]
   },
@@ -36632,6 +42566,11 @@
     {
      "type": "reputation",
      "faction": "Darkspear Raiders"
+    },
+    {
+     "type": "vendor",
+     "vendor": "Creeg Bothunk",
+     "zone": "The Barrens"
     }
    ]
   },
@@ -36655,6 +42594,11 @@
     {
      "type": "reputation",
      "faction": "Darkspear Raiders"
+    },
+    {
+     "type": "vendor",
+     "vendor": "Creeg Bothunk",
+     "zone": "The Barrens"
     }
    ]
   },
@@ -36678,6 +42622,11 @@
     {
      "type": "reputation",
      "faction": "Darkspear Raiders"
+    },
+    {
+     "type": "vendor",
+     "vendor": "Creeg Bothunk",
+     "zone": "The Barrens"
     }
    ]
   },
@@ -36702,6 +42651,11 @@
     {
      "type": "reputation",
      "faction": "Darkspear Raiders"
+    },
+    {
+     "type": "vendor",
+     "vendor": "Creeg Bothunk",
+     "zone": "The Barrens"
     }
    ]
   },
@@ -36726,6 +42680,11 @@
     {
      "type": "reputation",
      "faction": "Darkspear Raiders"
+    },
+    {
+     "type": "vendor",
+     "vendor": "Creeg Bothunk",
+     "zone": "The Barrens"
     }
    ]
   },
@@ -36750,6 +42709,11 @@
     {
      "type": "reputation",
      "faction": "Darkspear Raiders"
+    },
+    {
+     "type": "vendor",
+     "vendor": "Creeg Bothunk",
+     "zone": "The Barrens"
     }
    ]
   },
@@ -36774,6 +42738,11 @@
     {
      "type": "reputation",
      "faction": "Darkspear Raiders"
+    },
+    {
+     "type": "vendor",
+     "vendor": "Creeg Bothunk",
+     "zone": "The Barrens"
     }
    ]
   },
@@ -36797,6 +42766,11 @@
     {
      "type": "reputation",
      "faction": "Darkspear Raiders"
+    },
+    {
+     "type": "vendor",
+     "vendor": "Creeg Bothunk",
+     "zone": "The Barrens"
     }
    ]
   },
@@ -36820,6 +42794,11 @@
     {
      "type": "reputation",
      "faction": "Darkspear Raiders"
+    },
+    {
+     "type": "vendor",
+     "vendor": "Creeg Bothunk",
+     "zone": "The Barrens"
     }
    ]
   },
@@ -36844,6 +42823,11 @@
     {
      "type": "reputation",
      "faction": "Darkspear Raiders"
+    },
+    {
+     "type": "vendor",
+     "vendor": "Creeg Bothunk",
+     "zone": "The Barrens"
     }
    ]
   },
@@ -36867,6 +42851,11 @@
     {
      "type": "reputation",
      "faction": "Darkspear Raiders"
+    },
+    {
+     "type": "vendor",
+     "vendor": "Creeg Bothunk",
+     "zone": "The Barrens"
     }
    ]
   },
@@ -36937,6 +42926,11 @@
     {
      "type": "reputation",
      "faction": "Theramore Expeditionary Force"
+    },
+    {
+     "type": "vendor",
+     "vendor": "Bryanna Embreeze",
+     "zone": "The Barrens"
     }
    ]
   },
@@ -36961,6 +42955,11 @@
     {
      "type": "reputation",
      "faction": "Darkspear Raiders"
+    },
+    {
+     "type": "vendor",
+     "vendor": "Creeg Bothunk",
+     "zone": "The Barrens"
     }
    ]
   },
@@ -37091,6 +43090,10 @@
      "type": "dungeon",
      "dungeon": "The Deadmines",
      "boss": "Cookie"
+    },
+    {
+     "type": "world",
+     "zone": "The Deadmines"
     }
    ]
   },
@@ -37116,6 +43119,10 @@
      "type": "dungeon",
      "dungeon": "Shadowfang Keep",
      "boss": "Commander Springvale"
+    },
+    {
+     "type": "world",
+     "zone": "Shadowfang Keep"
     }
    ]
   },
@@ -39591,6 +45598,10 @@
      "type": "dungeon",
      "dungeon": "Razorfen Kraul",
      "boss": "Roogug"
+    },
+    {
+     "type": "world",
+     "zone": "Razorfen Kraul"
     }
    ]
   },
@@ -39794,6 +45805,33 @@
      "type": "dungeon",
      "dungeon": "The Drowned City",
      "boss": "Primeval Elemental"
+    },
+    {
+     "type": "world",
+     "zone": "The Drowned City"
+    }
+   ]
+  },
+  {
+   "id": 274641,
+   "name": "Theka's Last Breath",
+   "quality": 3,
+   "item_level": 47,
+   "required_level": 42,
+   "slot": "Trinket",
+   "forever": "new",
+   "status": "sourced",
+   "stats": {
+    "mp5": 6
+   },
+   "effects": [
+    "Use: Transform all enemies within 10 yds into scarabs, slowing movement speed by 45% for 10 sec. Qiraji and Silithid targets are stunned for 5 sec. (7 Min Cooldown)"
+   ],
+   "unique": true,
+   "sources": [
+    {
+     "type": "world",
+     "zone": "Zul'Farrak"
     }
    ]
   },
@@ -39819,6 +45857,11 @@
     {
      "type": "reputation",
      "faction": "Everlook"
+    },
+    {
+     "type": "vendor",
+     "vendor": "Zippie Fizzbolt",
+     "zone": "Winterspring"
     }
    ]
   },
@@ -39844,6 +45887,11 @@
     {
      "type": "reputation",
      "faction": "Everlook"
+    },
+    {
+     "type": "vendor",
+     "vendor": "Zippie Fizzbolt",
+     "zone": "Winterspring"
     }
    ]
   },
@@ -39869,6 +45917,11 @@
     {
      "type": "reputation",
      "faction": "Everlook"
+    },
+    {
+     "type": "vendor",
+     "vendor": "Zippie Fizzbolt",
+     "zone": "Winterspring"
     }
    ]
   },
@@ -40023,6 +46076,10 @@
      "type": "dungeon",
      "dungeon": "Krol'dok Stronghold",
      "boss": "Overlord Mugg"
+    },
+    {
+     "type": "world",
+     "zone": "Krol'dok Stronghold"
     }
    ]
   },
@@ -41549,6 +47606,105 @@
    ]
   },
   {
+   "id": 276069,
+   "name": "Gravetoll Gavel",
+   "quality": 3,
+   "item_level": 59,
+   "required_level": 54,
+   "slot": "Two-Hand",
+   "type": "Mace",
+   "forever": "new",
+   "status": "sourced",
+   "stats": {
+    "healing": 126,
+    "intellect": 21,
+    "spell_damage": 42,
+    "spirit": 13,
+    "stamina": 16
+   },
+   "weapon": {
+    "min_damage": 99,
+    "max_damage": 149,
+    "speed": 3.3
+   },
+   "sources": [
+    {
+     "type": "world",
+     "zone": "Scholomance"
+    }
+   ]
+  },
+  {
+   "id": 276071,
+   "name": "The Black Helm",
+   "quality": 3,
+   "item_level": 59,
+   "required_level": 54,
+   "slot": "Head",
+   "type": "Plate",
+   "forever": "new",
+   "status": "sourced",
+   "stats": {
+    "armor": 501,
+    "defense": 8,
+    "stamina": 25,
+    "strength": 13
+   },
+   "sources": [
+    {
+     "type": "world",
+     "zone": "Scholomance"
+    }
+   ]
+  },
+  {
+   "id": 276072,
+   "name": "Soulwoven Drape",
+   "quality": 3,
+   "item_level": 61,
+   "required_level": 56,
+   "slot": "Back",
+   "type": "Cloth",
+   "forever": "new",
+   "status": "sourced",
+   "stats": {
+    "armor": 43,
+    "healing": 20,
+    "spell_damage": 7,
+    "spirit": 12,
+    "stamina": 8
+   },
+   "sources": [
+    {
+     "type": "world",
+     "zone": "Scholomance"
+    }
+   ]
+  },
+  {
+   "id": 276073,
+   "name": "Band of the Damned",
+   "quality": 3,
+   "item_level": 61,
+   "required_level": 56,
+   "slot": "Finger",
+   "forever": "new",
+   "status": "sourced",
+   "stats": {
+    "healing": 15,
+    "intellect": 11,
+    "spell_damage": 15,
+    "spirit": 6
+   },
+   "unique": true,
+   "sources": [
+    {
+     "type": "world",
+     "zone": "Scholomance"
+    }
+   ]
+  },
+  {
    "id": 276338,
    "name": "Claw of Shalla'kal",
    "quality": 2,
@@ -41735,6 +47891,10 @@
      "type": "dungeon",
      "dungeon": "Alcaz Prison",
      "boss": "Blazeroar"
+    },
+    {
+     "type": "world",
+     "zone": "Alcaz Prison"
     }
    ]
   },
@@ -41762,6 +47922,10 @@
      "type": "dungeon",
      "dungeon": "Alcaz Prison",
      "boss": "Blazeroar"
+    },
+    {
+     "type": "world",
+     "zone": "Alcaz Prison"
     }
    ]
   },
@@ -41788,6 +47952,10 @@
      "type": "dungeon",
      "dungeon": "Alcaz Prison",
      "boss": "Blazeroar"
+    },
+    {
+     "type": "world",
+     "zone": "Alcaz Prison"
     }
    ],
    "set_id": 2136
@@ -41814,6 +47982,80 @@
     {
      "type": "quest",
      "quest": "The Dying Ancients"
+    }
+   ]
+  },
+  {
+   "id": 276877,
+   "name": "Brewmancer Nightcap",
+   "quality": 3,
+   "item_level": 55,
+   "required_level": 50,
+   "slot": "Head",
+   "type": "Cloth",
+   "forever": "new",
+   "status": "sourced",
+   "stats": {
+    "armor": 64,
+    "intellect": 8,
+    "stamina": 12
+   },
+   "effects": [
+    "Equip: Increases damage done by Shadow spells and effects by up to 29.",
+    "Equip: Increases your effective stealth detection level by 2."
+   ],
+   "sources": [
+    {
+     "type": "world",
+     "zone": "Blackrock Depths"
+    }
+   ]
+  },
+  {
+   "id": 276879,
+   "name": "Backroom Bulwark",
+   "quality": 3,
+   "item_level": 56,
+   "required_level": 51,
+   "slot": "Off Hand",
+   "type": "Shield",
+   "forever": "new",
+   "status": "sourced",
+   "stats": {
+    "armor": 1930,
+    "block_value": 35,
+    "healing": 18,
+    "spell_damage": 6,
+    "spirit": 8,
+    "stamina": 12
+   },
+   "sources": [
+    {
+     "type": "world",
+     "zone": "Blackrock Depths"
+    }
+   ]
+  },
+  {
+   "id": 276884,
+   "name": "Verek's Loyal Wraps",
+   "quality": 3,
+   "item_level": 56,
+   "required_level": 51,
+   "slot": "Wrist",
+   "type": "Cloth",
+   "forever": "new",
+   "status": "sourced",
+   "stats": {
+    "armor": 35,
+    "healing": 20,
+    "spell_damage": 7,
+    "spirit": 14
+   },
+   "sources": [
+    {
+     "type": "world",
+     "zone": "Blackrock Depths"
     }
    ]
   },
@@ -41882,6 +48124,31 @@
      "quest": "Past Due"
     }
    ]
+  },
+  {
+   "id": 277117,
+   "name": "Savage Gladiator Shoulders",
+   "quality": 3,
+   "item_level": 57,
+   "required_level": 52,
+   "slot": "Shoulder",
+   "type": "Mail",
+   "forever": "new",
+   "status": "sourced",
+   "stats": {
+    "armor": 254,
+    "hit_percent": 1,
+    "stamina": 16,
+    "strength": 11
+   },
+   "set": "The Gladiator",
+   "sources": [
+    {
+     "type": "world",
+     "zone": "Blackrock Depths"
+    }
+   ],
+   "set_id": 1
   },
   {
    "id": 277210,
@@ -44533,6 +50800,31 @@
    ]
   },
   {
+   "id": 278570,
+   "name": "Mardenholde Armbands",
+   "quality": 3,
+   "item_level": 63,
+   "required_level": 58,
+   "slot": "Wrist",
+   "type": "Cloth",
+   "forever": "new",
+   "status": "sourced",
+   "stats": {
+    "armor": 39,
+    "intellect": 10,
+    "stamina": 10
+   },
+   "effects": [
+    "Equip: Increases damage done by Holy spells and effects by up to 15."
+   ],
+   "sources": [
+    {
+     "type": "world",
+     "zone": "Western Plaguelands"
+    }
+   ]
+  },
+  {
    "id": 278607,
    "name": "Auroral Epaulets",
    "quality": 4,
@@ -47166,6 +53458,10 @@
      "type": "dungeon",
      "dungeon": "Shaper's Terrace",
      "boss": "Venomridge"
+    },
+    {
+     "type": "world",
+     "zone": "Shaper's Terrace"
     }
    ]
   },
@@ -47220,6 +53516,10 @@
      "type": "dungeon",
      "dungeon": "Shaper's Terrace",
      "boss": "Thunderhoof"
+    },
+    {
+     "type": "world",
+     "zone": "Shaper's Terrace"
     }
    ]
   },
@@ -47274,6 +53574,10 @@
      "type": "dungeon",
      "dungeon": "Shaper's Terrace",
      "boss": "Thunderhoof"
+    },
+    {
+     "type": "world",
+     "zone": "Shaper's Terrace"
     }
    ]
   },
@@ -47472,6 +53776,10 @@
      "type": "dungeon",
      "dungeon": "Blackmaw Hold",
      "boss": "Impaan the Imprisoner"
+    },
+    {
+     "type": "world",
+     "zone": "Blackmaw Hold"
     }
    ]
   },
@@ -47498,6 +53806,10 @@
      "type": "dungeon",
      "dungeon": "Blackmaw Hold",
      "boss": "Impaan the Imprisoner"
+    },
+    {
+     "type": "world",
+     "zone": "Blackmaw Hold"
     }
    ]
   },
@@ -47523,6 +53835,10 @@
      "type": "dungeon",
      "dungeon": "Blackmaw Hold",
      "boss": "Impaan the Imprisoner"
+    },
+    {
+     "type": "world",
+     "zone": "Blackmaw Hold"
     }
    ]
   },
@@ -47554,6 +53870,10 @@
      "type": "dungeon",
      "dungeon": "Blackmaw Hold",
      "boss": "Bonesnout the Unbroken"
+    },
+    {
+     "type": "world",
+     "zone": "Blackmaw Hold"
     }
    ]
   },
@@ -47580,6 +53900,10 @@
      "type": "dungeon",
      "dungeon": "Blackmaw Hold",
      "boss": "Bonesnout the Unbroken"
+    },
+    {
+     "type": "world",
+     "zone": "Blackmaw Hold"
     }
    ]
   },
@@ -47605,6 +53929,10 @@
      "type": "dungeon",
      "dungeon": "Blackmaw Hold",
      "boss": "Bonesnout the Unbroken"
+    },
+    {
+     "type": "world",
+     "zone": "Blackmaw Hold"
     }
    ]
   },
@@ -47632,6 +53960,10 @@
      "type": "dungeon",
      "dungeon": "Blackmaw Hold",
      "boss": "Withermaw"
+    },
+    {
+     "type": "world",
+     "zone": "Blackmaw Hold"
     }
    ]
   },
@@ -47657,6 +53989,10 @@
      "type": "dungeon",
      "dungeon": "Blackmaw Hold",
      "boss": "Withermaw"
+    },
+    {
+     "type": "world",
+     "zone": "Blackmaw Hold"
     }
    ]
   },
@@ -47683,6 +54019,10 @@
      "type": "dungeon",
      "dungeon": "Blackmaw Hold",
      "boss": "Withermaw"
+    },
+    {
+     "type": "world",
+     "zone": "Blackmaw Hold"
     }
    ]
   },
@@ -47708,6 +54048,10 @@
      "type": "dungeon",
      "dungeon": "Blackmaw Hold",
      "boss": "Blackmaw Behemoth"
+    },
+    {
+     "type": "world",
+     "zone": "Blackmaw Hold"
     }
    ]
   },
@@ -47734,6 +54078,10 @@
      "type": "dungeon",
      "dungeon": "Blackmaw Hold",
      "boss": "Blackmaw Behemoth"
+    },
+    {
+     "type": "world",
+     "zone": "Blackmaw Hold"
     }
    ]
   },
@@ -47759,6 +54107,10 @@
      "type": "dungeon",
      "dungeon": "Blackmaw Hold",
      "boss": "Blackmaw Behemoth"
+    },
+    {
+     "type": "world",
+     "zone": "Blackmaw Hold"
     }
    ]
   },
@@ -47788,6 +54140,10 @@
      "type": "dungeon",
      "dungeon": "Blackmaw Hold",
      "boss": "Elder Shaman Bloodmane"
+    },
+    {
+     "type": "world",
+     "zone": "Blackmaw Hold"
     }
    ]
   },
@@ -47813,6 +54169,10 @@
      "type": "dungeon",
      "dungeon": "Blackmaw Hold",
      "boss": "Elder Shaman Bloodmane"
+    },
+    {
+     "type": "world",
+     "zone": "Blackmaw Hold"
     }
    ]
   },
@@ -47839,6 +54199,10 @@
      "type": "dungeon",
      "dungeon": "Blackmaw Hold",
      "boss": "Elder Shaman Bloodmane"
+    },
+    {
+     "type": "world",
+     "zone": "Blackmaw Hold"
     }
    ]
   },
@@ -47864,6 +54228,10 @@
      "type": "dungeon",
      "dungeon": "Blackmaw Hold",
      "boss": "Unbound Spirit"
+    },
+    {
+     "type": "world",
+     "zone": "Blackmaw Hold"
     }
    ]
   },
@@ -47889,6 +54257,10 @@
      "type": "dungeon",
      "dungeon": "Blackmaw Hold",
      "boss": "Unbound Spirit"
+    },
+    {
+     "type": "world",
+     "zone": "Blackmaw Hold"
     }
    ]
   },
@@ -47915,6 +54287,10 @@
      "type": "dungeon",
      "dungeon": "Blackmaw Hold",
      "boss": "Unbound Spirit"
+    },
+    {
+     "type": "world",
+     "zone": "Blackmaw Hold"
     }
    ]
   },
@@ -47944,6 +54320,10 @@
      "type": "dungeon",
      "dungeon": "Blackmaw Hold",
      "boss": "Varrox Bleakhoof"
+    },
+    {
+     "type": "world",
+     "zone": "Blackmaw Hold"
     }
    ]
   },
@@ -47969,6 +54349,10 @@
      "type": "dungeon",
      "dungeon": "Blackmaw Hold",
      "boss": "Varrox Bleakhoof"
+    },
+    {
+     "type": "world",
+     "zone": "Blackmaw Hold"
     }
    ]
   },
@@ -47994,6 +54378,193 @@
      "type": "dungeon",
      "dungeon": "Blackmaw Hold",
      "boss": "Varrox Bleakhoof"
+    },
+    {
+     "type": "world",
+     "zone": "Blackmaw Hold"
+    }
+   ]
+  },
+  {
+   "id": 280077,
+   "name": "Fist of Revelation",
+   "quality": 3,
+   "item_level": 57,
+   "required_level": 52,
+   "slot": "One-Hand",
+   "type": "Fist Weapon",
+   "forever": "new",
+   "status": "sourced",
+   "stats": {
+    "healing": 121,
+    "hit_percent": 0.6,
+    "spell_damage": 40,
+    "spirit": 9,
+    "stamina": 6
+   },
+   "weapon": {
+    "min_damage": 38,
+    "max_damage": 72,
+    "speed": 2.2
+   },
+   "sources": [
+    {
+     "type": "world",
+     "zone": "Blackmaw Hold"
+    }
+   ]
+  },
+  {
+   "id": 280078,
+   "name": "Apprentice's Protective Treads",
+   "quality": 3,
+   "item_level": 57,
+   "required_level": 52,
+   "slot": "Feet",
+   "type": "Leather",
+   "forever": "new",
+   "status": "sourced",
+   "stats": {
+    "agility": 11,
+    "armor": 112,
+    "crit_percent": 1,
+    "stamina": 12
+   },
+   "sources": [
+    {
+     "type": "world",
+     "zone": "Blackmaw Hold"
+    }
+   ]
+  },
+  {
+   "id": 280079,
+   "name": "Lunarlight Robe",
+   "quality": 3,
+   "item_level": 57,
+   "required_level": 52,
+   "slot": "Chest",
+   "type": "Leather",
+   "icon": "inv_chest_leather_03",
+   "forever": "new",
+   "status": "sourced",
+   "stats": {
+    "armor": 163,
+    "spirit": 14,
+    "stamina": 17
+   },
+   "effects": [
+    "Equip: Your spells pierce 6 Magical Resistance."
+   ],
+   "sources": [
+    {
+     "type": "world",
+     "zone": "Blackmaw Hold"
+    }
+   ]
+  },
+  {
+   "id": 280080,
+   "name": "Claymore of Two Moons",
+   "quality": 3,
+   "item_level": 57,
+   "required_level": 52,
+   "slot": "Two-Hand",
+   "type": "Sword",
+   "icon": "inv_sword_44",
+   "forever": "new",
+   "status": "sourced",
+   "stats": {
+    "stamina": 17
+   },
+   "weapon": {
+    "min_damage": 121,
+    "max_damage": 182,
+    "speed": 3.1
+   },
+   "effects": [
+    "Equip: Your attacks have a chance to Wax, dealing 189 Arcane damage or Wane, granting 40 Strength for 10 sec."
+   ],
+   "sources": [
+    {
+     "type": "world",
+     "zone": "Blackmaw Hold"
+    }
+   ]
+  },
+  {
+   "id": 280084,
+   "name": "Furbolg Rib Protector",
+   "quality": 3,
+   "item_level": 57,
+   "required_level": 52,
+   "slot": "Chest",
+   "type": "Mail",
+   "icon": "inv_chest_leather_06",
+   "forever": "new",
+   "status": "sourced",
+   "stats": {
+    "agility": 20,
+    "armor": 338,
+    "hit_percent": 1.5,
+    "stamina": 15
+   },
+   "sources": [
+    {
+     "type": "world",
+     "zone": "Blackmaw Hold"
+    }
+   ]
+  },
+  {
+   "id": 280085,
+   "name": "Tunnelweb Pincer",
+   "quality": 3,
+   "item_level": 57,
+   "required_level": 52,
+   "slot": "One-Hand",
+   "type": "Dagger",
+   "icon": "inv_sword_13",
+   "forever": "new",
+   "status": "sourced",
+   "stats": {
+    "agility": 7,
+    "crit_percent": 0.4,
+    "stamina": 8
+   },
+   "weapon": {
+    "min_damage": 42,
+    "max_damage": 78,
+    "speed": 1.6
+   },
+   "sources": [
+    {
+     "type": "world",
+     "zone": "Blackmaw Hold"
+    }
+   ]
+  },
+  {
+   "id": 280086,
+   "name": "Octofinger Gauntlets",
+   "quality": 3,
+   "item_level": 57,
+   "required_level": 52,
+   "slot": "Hands",
+   "type": "Plate",
+   "icon": "inv_gauntlets_21",
+   "forever": "new",
+   "status": "sourced",
+   "stats": {
+    "armor": 373,
+    "dodge_percent": 1,
+    "hit_percent": 0.8,
+    "stamina": 16
+   },
+   "sources": [
+    {
+     "type": "world",
+     "zone": "Blackmaw Hold"
     }
    ]
   },
@@ -48498,6 +55069,204 @@
    ]
   },
   {
+   "id": 282558,
+   "name": "Firebird's Cowl",
+   "quality": 3,
+   "item_level": 58,
+   "required_level": 53,
+   "slot": "Head",
+   "type": "Cloth",
+   "forever": "new",
+   "status": "sourced",
+   "stats": {
+    "armor": 67,
+    "intellect": 7,
+    "mp5": 6,
+    "stamina": 24
+   },
+   "sources": [
+    {
+     "type": "world",
+     "zone": "Badlands"
+    }
+   ]
+  },
+  {
+   "id": 282632,
+   "name": "Scalding Staff",
+   "quality": 2,
+   "item_level": 51,
+   "required_level": 46,
+   "slot": "Two-Hand",
+   "type": "Staff",
+   "forever": "new",
+   "status": "sourced",
+   "stats": {
+    "strength": 14
+   },
+   "weapon": {
+    "min_damage": 114,
+    "max_damage": 171,
+    "speed": 3.6
+   },
+   "effects": [
+    "Chance on hit: Blast the enemy, inflicting 70 Fire damage."
+   ],
+   "sources": [
+    {
+     "type": "world",
+     "zone": "Searing Gorge"
+    }
+   ]
+  },
+  {
+   "id": 284050,
+   "name": "High Elf's Recurve",
+   "quality": 2,
+   "item_level": 51,
+   "required_level": 46,
+   "slot": "Ranged",
+   "type": "Bow",
+   "forever": "new",
+   "status": "sourced",
+   "stats": {
+    "agility": 3
+   },
+   "weapon": {
+    "min_damage": 41,
+    "max_damage": 77,
+    "speed": 2.5
+   },
+   "effects": [
+    "Chance on hit: Strike your target with a Poisonous Sting, inflicting 27 damage every 3 sec for 9 sec."
+   ],
+   "sources": [
+    {
+     "type": "world",
+     "zone": "The Hinterlands"
+    }
+   ]
+  },
+  {
+   "id": 284065,
+   "name": "Crown of Maldazzar",
+   "quality": 2,
+   "item_level": 58,
+   "required_level": 53,
+   "slot": "Head",
+   "type": "Cloth",
+   "forever": "new",
+   "status": "sourced",
+   "stats": {
+    "armor": 61,
+    "stamina": 17
+   },
+   "effects": [
+    "Equip: Increases damage done by Shadow spells and effects by up to 24."
+   ],
+   "sources": [
+    {
+     "type": "world",
+     "zone": "Western Plaguelands"
+    }
+   ]
+  },
+  {
+   "id": 284086,
+   "name": "Scarlet Executioner's Guise",
+   "quality": 3,
+   "item_level": 62,
+   "required_level": 57,
+   "slot": "Head",
+   "type": "Leather",
+   "forever": "new",
+   "status": "sourced",
+   "stats": {
+    "armor": 141,
+    "hit_percent": 1.5,
+    "spirit": 17,
+    "strength": 24
+   },
+   "sources": [
+    {
+     "type": "world",
+     "zone": "Western Plaguelands"
+    }
+   ]
+  },
+  {
+   "id": 284215,
+   "name": "Ancient Lichen Vestments",
+   "quality": 3,
+   "item_level": 58,
+   "required_level": 53,
+   "slot": "Chest",
+   "type": "Leather",
+   "forever": "new",
+   "status": "sourced",
+   "stats": {
+    "armor": 165,
+    "healing": 20,
+    "intellect": 16,
+    "spell_damage": 20,
+    "spirit": 18
+   },
+   "sources": [
+    {
+     "type": "world",
+     "zone": "Felwood"
+    }
+   ]
+  },
+  {
+   "id": 284261,
+   "name": "Magically Fortified Legguards",
+   "quality": 3,
+   "item_level": 61,
+   "required_level": 56,
+   "slot": "Legs",
+   "type": "Plate",
+   "forever": "new",
+   "status": "sourced",
+   "stats": {
+    "armor": 557,
+    "defense": 6,
+    "healing": 16,
+    "spell_damage": 16,
+    "stamina": 27
+   },
+   "sources": [
+    {
+     "type": "world",
+     "zone": "Rare, Winterspring"
+    }
+   ]
+  },
+  {
+   "id": 284262,
+   "name": "Howling Hide",
+   "quality": 2,
+   "item_level": 57,
+   "required_level": 52,
+   "slot": "Back",
+   "type": "Cloth",
+   "forever": "new",
+   "status": "sourced",
+   "stats": {
+    "armor": 37,
+    "strength": 12
+   },
+   "effects": [
+    "Equip: Reduces the target enemy's attack power by 60 for 30 sec."
+   ],
+   "sources": [
+    {
+     "type": "world",
+     "zone": "Winterspring"
+    }
+   ]
+  },
+  {
    "id": 285278,
    "name": "Satchel of Dark Iron Bombs",
    "quality": 2,
@@ -48580,6 +55349,289 @@
      "type": "dungeon",
      "dungeon": "Krol'dok Stronghold",
      "boss": "Bossman Toof"
+    }
+   ]
+  },
+  {
+   "id": 286613,
+   "name": "King Mosh's Tooth",
+   "quality": 3,
+   "item_level": 62,
+   "required_level": 57,
+   "slot": "One-Hand",
+   "type": "Dagger",
+   "forever": "new",
+   "status": "sourced",
+   "stats": {
+    "agility": 11,
+    "attack_power": 13
+   },
+   "weapon": {
+    "min_damage": 45,
+    "max_damage": 85,
+    "speed": 1.6
+   },
+   "effects": [
+    "Equip: +15 Attack Power against Beasts."
+   ],
+   "sources": [
+    {
+     "type": "world",
+     "zone": "Un'Goro Crater"
+    }
+   ]
+  },
+  {
+   "id": 287026,
+   "name": "Escape Plan",
+   "quality": 3,
+   "item_level": 54,
+   "required_level": 49,
+   "slot": "Ranged",
+   "type": "Gun",
+   "icon": "inv_musket_02",
+   "forever": "new",
+   "status": "sourced",
+   "stats": {
+    "agility": 11
+   },
+   "weapon": {
+    "min_damage": 54,
+    "max_damage": 102,
+    "speed": 2.8
+   },
+   "effects": [
+    "Use: Disarm target's weapon for 10 sec. (15 Min Cooldown)"
+   ],
+   "sources": [
+    {
+     "type": "world",
+     "zone": "Alcaz Prison"
+    }
+   ]
+  },
+  {
+   "id": 287028,
+   "name": "Tormented Cuffs",
+   "quality": 3,
+   "item_level": 58,
+   "required_level": 53,
+   "slot": "Wrist",
+   "type": "Cloth",
+   "forever": "new",
+   "status": "sourced",
+   "stats": {
+    "armor": 36,
+    "healing": 9,
+    "spell_damage": 9,
+    "stamina": 13
+   },
+   "effects": [
+    "Equip: Restores 14 Health per 5 sec."
+   ],
+   "sources": [
+    {
+     "type": "world",
+     "zone": "Azshara"
+    },
+    {
+     "type": "world",
+     "zone": "Blackmaw Hold"
+    }
+   ]
+  },
+  {
+   "id": 287030,
+   "name": "Blackmaw Bindings",
+   "quality": 3,
+   "item_level": 59,
+   "required_level": 54,
+   "slot": "Wrist",
+   "type": "Mail",
+   "forever": "new",
+   "status": "sourced",
+   "stats": {
+    "agility": 14,
+    "armor": 153,
+    "healing": 10,
+    "spell_damage": 10,
+    "spirit": 6
+   },
+   "sources": [
+    {
+     "type": "world",
+     "zone": "Azshara"
+    },
+    {
+     "type": "world",
+     "zone": "Blackmaw Hold"
+    }
+   ]
+  },
+  {
+   "id": 287031,
+   "name": "Spearfisher's Waders",
+   "quality": 3,
+   "item_level": 58,
+   "required_level": 53,
+   "slot": "Legs",
+   "type": "Mail",
+   "forever": "new",
+   "status": "sourced",
+   "stats": {
+    "agility": 17,
+    "armor": 301,
+    "dodge_percent": 0.8,
+    "intellect": 19
+   },
+   "effects": [
+    "Equip: Increased Fishing +8."
+   ],
+   "sources": [
+    {
+     "type": "world",
+     "zone": "Azshara"
+    },
+    {
+     "type": "world",
+     "zone": "Blackmaw Hold"
+    }
+   ]
+  },
+  {
+   "id": 287032,
+   "name": "Den Champion's Binding",
+   "quality": 3,
+   "item_level": 57,
+   "required_level": 52,
+   "slot": "Waist",
+   "type": "Plate",
+   "forever": "new",
+   "status": "sourced",
+   "stats": {
+    "armor": 336,
+    "healing": 14,
+    "spell_damage": 14,
+    "spirit": 8,
+    "strength": 16
+   },
+   "sources": [
+    {
+     "type": "world",
+     "zone": "Azshara"
+    }
+   ]
+  },
+  {
+   "id": 287033,
+   "name": "Furbolg Berserker's Boots",
+   "quality": 3,
+   "item_level": 58,
+   "required_level": 53,
+   "slot": "Feet",
+   "type": "Plate",
+   "forever": "new",
+   "status": "sourced",
+   "stats": {
+    "armor": 417,
+    "spirit": 9,
+    "strength": 18
+   },
+   "effects": [
+    "Equip: Reduces chance to be Dodged or Parried by 1.0%."
+   ],
+   "sources": [
+    {
+     "type": "world",
+     "zone": "Blackmaw Hold"
+    }
+   ]
+  },
+  {
+   "id": 287034,
+   "name": "Grove Subjugator's Blade",
+   "quality": 3,
+   "item_level": 60,
+   "required_level": 55,
+   "slot": "One-Hand",
+   "type": "Dagger",
+   "forever": "new",
+   "status": "sourced",
+   "stats": {
+    "crit_percent": 1,
+    "healing": 68,
+    "spell_damage": 68,
+    "spirit": -10,
+    "stamina": 6
+   },
+   "weapon": {
+    "min_damage": 33,
+    "max_damage": 62,
+    "speed": 1.8
+   },
+   "sources": [
+    {
+     "type": "world",
+     "zone": "Blackmaw Hold"
+    },
+    {
+     "type": "world",
+     "zone": "Azshara"
+    }
+   ]
+  },
+  {
+   "id": 287035,
+   "name": "Demon Worshipper's Necklace",
+   "quality": 3,
+   "item_level": 59,
+   "required_level": 54,
+   "slot": "Neck",
+   "icon": "inv_jewelry_necklace_07",
+   "forever": "new",
+   "status": "sourced",
+   "stats": {
+    "healing": 11,
+    "intellect": 13,
+    "spell_damage": 11
+   },
+   "effects": [
+    "Equip: Increases damage done to Demons by magical spells and effects by up to 11."
+   ],
+   "sources": [
+    {
+     "type": "world",
+     "zone": "Blackmaw Hold"
+    }
+   ]
+  },
+  {
+   "id": 287036,
+   "name": "Satyr's Touch",
+   "quality": 3,
+   "item_level": 59,
+   "required_level": 54,
+   "slot": "Ranged",
+   "type": "Wand",
+   "forever": "new",
+   "status": "sourced",
+   "stats": {
+    "hit_percent": 0.5,
+    "stamina": 9
+   },
+   "weapon": {
+    "min_damage": 77,
+    "max_damage": 145,
+    "speed": 1.9
+   },
+   "sources": [
+    {
+     "type": "world",
+     "zone": "Azshara"
+    },
+    {
+     "type": "world",
+     "zone": "Blackmaw Hold"
     }
    ]
   },
@@ -50970,6 +58022,204 @@
    ]
   },
   {
+   "id": 1667,
+   "name": "Feralheart Raiment",
+   "items": [
+    226772,
+    226773,
+    226774,
+    226775,
+    226776,
+    226777,
+    226778,
+    226779,
+    226780,
+    226781,
+    226782,
+    226783,
+    226784,
+    226785,
+    226786,
+    226787,
+    226788,
+    226789,
+    226790,
+    226791,
+    226792,
+    226793,
+    226794,
+    226795,
+    226796,
+    226797,
+    226798,
+    226799,
+    226801,
+    226802,
+    226803,
+    226804,
+    226815,
+    226816,
+    226817,
+    226818,
+    226819,
+    226820,
+    226821,
+    226822
+   ],
+   "bonuses": [
+    {
+     "pieces": 2,
+     "stats": {},
+     "effects": [
+      "+8 All Resistances."
+     ]
+    },
+    {
+     "pieces": 3,
+     "stats": {
+      "mp5": 8
+     }
+    },
+    {
+     "pieces": 4,
+     "stats": {},
+     "effects": [
+      "Chance on spellcast to restore 200 Mana, on melee attack to regenerate 20 Energy over 5 sec, and when struck by a melee attack to generate 10 Rage."
+     ]
+    },
+    {
+     "pieces": 5,
+     "stats": {},
+     "effects": [
+      "When struck in combat, has a 5% chance to increase your movement speed by 10% for 8 sec. Can only occur once every 60 sec."
+     ]
+    },
+    {
+     "pieces": 6,
+     "stats": {
+      "spell_damage": 23,
+      "healing": 23
+     }
+    },
+    {
+     "pieces": 6,
+     "stats": {
+      "attack_power": 40
+     }
+    }
+   ]
+  },
+  {
+   "id": 1669,
+   "name": "Beastmaster Armor",
+   "items": [
+    226881,
+    226882,
+    226884,
+    226885,
+    226897,
+    226898,
+    226899,
+    226900,
+    226901,
+    226902,
+    226903,
+    226904
+   ],
+   "bonuses": [
+    {
+     "pieces": 2,
+     "stats": {},
+     "effects": [
+      "+8 All Resistances."
+     ]
+    },
+    {
+     "pieces": 3,
+     "stats": {
+      "mp5": 8
+     }
+    },
+    {
+     "pieces": 4,
+     "stats": {},
+     "effects": [
+      "Your melee and ranged autoattacks have a 5% chance to energize you for 200 mana."
+     ]
+    },
+    {
+     "pieces": 5,
+     "stats": {},
+     "effects": [
+      "When struck in combat, has a 8% chance to remove a Root effect from yourself. Can only occur once every 60 sec."
+     ]
+    },
+    {
+     "pieces": 6,
+     "stats": {
+      "attack_power": 40
+     }
+    }
+   ]
+  },
+  {
+   "id": 1671,
+   "name": "Sorcerer's Regalia",
+   "items": [
+    226929,
+    226930,
+    226931,
+    226932,
+    226933,
+    226934,
+    226936,
+    226937,
+    226938,
+    226939,
+    226940,
+    226941,
+    226942,
+    226943,
+    226944
+   ],
+   "bonuses": [
+    {
+     "pieces": 2,
+     "stats": {},
+     "effects": [
+      "+8 All Resistances."
+     ]
+    },
+    {
+     "pieces": 3,
+     "stats": {
+      "mp5": 8
+     }
+    },
+    {
+     "pieces": 4,
+     "stats": {},
+     "effects": [
+      "Your spellcasts have a 5% chance to energize you for 200 mana."
+     ]
+    },
+    {
+     "pieces": 5,
+     "stats": {},
+     "effects": [
+      "When struck in combat has a 2% chance of freezing the attacker in place for 3 sec. Can only occur once every 60 sec."
+     ]
+    },
+    {
+     "pieces": 6,
+     "stats": {
+      "spell_damage": 23,
+      "healing": 23
+     }
+    }
+   ]
+  },
+  {
    "id": 1673,
    "name": "Soulforge Armor",
    "items": [
@@ -51036,6 +58286,316 @@
       "spell_damage": 23,
       "healing": 23
      }
+    }
+   ]
+  },
+  {
+   "id": 1675,
+   "name": "Vestments of the Virtuous",
+   "items": [
+    226945,
+    226946,
+    226948,
+    226949,
+    226950,
+    226951,
+    226952,
+    226953,
+    226954,
+    226955,
+    226956,
+    226958,
+    226959,
+    226960,
+    226961,
+    226962,
+    226963,
+    226964,
+    226965,
+    226966,
+    226967,
+    226968
+   ],
+   "bonuses": [
+    {
+     "pieces": 2,
+     "stats": {},
+     "effects": [
+      "+8 All Resistances."
+     ]
+    },
+    {
+     "pieces": 3,
+     "stats": {
+      "mp5": 8
+     }
+    },
+    {
+     "pieces": 4,
+     "stats": {},
+     "effects": [
+      "Your spellcasts have a 5% chance to energize you for 200 mana."
+     ]
+    },
+    {
+     "pieces": 5,
+     "stats": {},
+     "effects": [
+      "When struck in combat has a 2% chance of shielding the wearer in a protective shield which will absorb 488 damage. Can only occur once every 60 sec."
+     ]
+    },
+    {
+     "pieces": 6,
+     "stats": {
+      "spell_damage": 23,
+      "healing": 23
+     }
+    }
+   ]
+  },
+  {
+   "id": 1676,
+   "name": "Darkmantle Armor",
+   "items": [
+    226825,
+    226826,
+    226827,
+    226828,
+    226829,
+    226830,
+    226831,
+    226832,
+    226845,
+    226846,
+    226847,
+    226848,
+    226849,
+    226850,
+    226851,
+    226852
+   ],
+   "bonuses": [
+    {
+     "pieces": 2,
+     "stats": {},
+     "effects": [
+      "+8 All Resistances."
+     ]
+    },
+    {
+     "pieces": 3,
+     "stats": {},
+     "effects": [
+      "Restores 15 health per 5 sec."
+     ]
+    },
+    {
+     "pieces": 4,
+     "stats": {},
+     "effects": [
+      "Chance on melee attack to restore 20 Energy."
+     ]
+    },
+    {
+     "pieces": 5,
+     "stats": {},
+     "effects": [
+      "When struck in combat, has a 5% chance to remove a Snare effect from yourself. Can only occur once every 60 sec."
+     ]
+    },
+    {
+     "pieces": 6,
+     "stats": {
+      "attack_power": 40
+     }
+    }
+   ]
+  },
+  {
+   "id": 1679,
+   "name": "The Five Thunders",
+   "items": [
+    227001,
+    227003,
+    227005,
+    227006,
+    227007,
+    227008,
+    227009,
+    227010,
+    227011,
+    227012,
+    227014,
+    227015,
+    227017,
+    227018,
+    227019,
+    227020,
+    227022,
+    227023,
+    227033,
+    227034,
+    227035,
+    227036,
+    227037,
+    227038,
+    227039,
+    227040
+   ],
+   "bonuses": [
+    {
+     "pieces": 2,
+     "stats": {},
+     "effects": [
+      "+8 All Resistances."
+     ]
+    },
+    {
+     "pieces": 3,
+     "stats": {
+      "mp5": 8
+     }
+    },
+    {
+     "pieces": 4,
+     "stats": {},
+     "effects": [
+      "Chance on melee autoattack and spellcast to increase your damage and healing done by magical spells and effects by up to 65 for 10 sec."
+     ]
+    },
+    {
+     "pieces": 5,
+     "stats": {},
+     "effects": [
+      "When struck in melee combat, has a 5% chance of Disarming the attacker for 4 sec. Can only occur once every 60 sec."
+     ]
+    },
+    {
+     "pieces": 6,
+     "stats": {
+      "spell_damage": 23,
+      "healing": 23
+     }
+    }
+   ]
+  },
+  {
+   "id": 1681,
+   "name": "Deathmist Raiment",
+   "items": [
+    226905,
+    226906,
+    226907,
+    226908,
+    226910,
+    226911,
+    226912,
+    226921,
+    226922,
+    226923,
+    226924,
+    226925,
+    226926,
+    226927,
+    226928
+   ],
+   "bonuses": [
+    {
+     "pieces": 2,
+     "stats": {},
+     "effects": [
+      "+8 All Resistances."
+     ]
+    },
+    {
+     "pieces": 3,
+     "stats": {
+      "mp5": 8
+     }
+    },
+    {
+     "pieces": 4,
+     "stats": {},
+     "effects": [
+      "Your spellcasts have a 5% chance to heal you for 270 to 330."
+     ]
+    },
+    {
+     "pieces": 5,
+     "stats": {},
+     "effects": [
+      "When struck in combat has a 2% chance of causing the attacker to flee in terror for 2 sec. Can only occur once every 60 sec."
+     ]
+    },
+    {
+     "pieces": 6,
+     "stats": {
+      "spell_damage": 23,
+      "healing": 23
+     }
+    }
+   ]
+  },
+  {
+   "id": 1778,
+   "name": "Battlegear of Heroism",
+   "items": [
+    226857,
+    226858,
+    226859,
+    226861,
+    226863,
+    226864,
+    226865,
+    226866,
+    226867,
+    226868,
+    226870,
+    226871,
+    226873,
+    226874,
+    226875,
+    226876,
+    226877,
+    226878,
+    226879,
+    226880
+   ],
+   "bonuses": [
+    {
+     "pieces": 2,
+     "stats": {},
+     "effects": [
+      "+8 All Resistances."
+     ]
+    },
+    {
+     "pieces": 3,
+     "stats": {},
+     "effects": [
+      "Restores 15 health per 5 sec."
+     ]
+    },
+    {
+     "pieces": 4,
+     "stats": {},
+     "effects": [
+      "Chance on melee attack to heal for 88 to 132 and generate 10 Rage"
+     ]
+    },
+    {
+     "pieces": 5,
+     "stats": {},
+     "effects": [
+      "When struck in combat, has a 10% chance to remove a Disarm effect from yourself. Can only occur once every 60 sec."
+     ]
+    },
+    {
+     "pieces": 6,
+     "stats": {},
+     "effects": [
+      "+20 Strength."
+     ]
     }
    ]
   },

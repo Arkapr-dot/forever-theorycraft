@@ -203,10 +203,48 @@ def line_text(inner):
     return htmllib.unescape(re.sub(r"<[^>]+>", "", inner))
 
 
+def parse_from_block(page):
+    """The "Where it comes from" block of an item page -> sources the dungeon, raid and quest pages
+    do not give: creature drops seen in game, vendors and quartermasters (a reputation). Groups
+    marked "in Classic" are Classic data, not Forever, and are left out."""
+    m = re.search(r'<section class="it-from" aria-labelledby="h-from">(.*?)</section>', page, re.S)
+    if not m:
+        return []
+    body = m.group(1).replace("<!-- -->", "")
+    out = []
+
+    def add(src):
+        if src not in out:
+            out.append(src)
+
+    def text(x):
+        return htmllib.unescape(re.sub(r"<[^>]+>", "", x)).strip()
+
+    for head, rows in re.findall(r'<div class="it-from-group"><h3>(.*?)</h3><ul>(.*?)</ul>', body, re.S):
+        head = text(head)
+        if head.endswith("in Classic"):
+            continue
+        for li in re.findall(r"<li>(.*?)</li>", rows, re.S):
+            who = re.search(r"<(?:b|a)[^>]*>(.*?)</(?:b|a)>", li, re.S)
+            where = re.search(r"<span>(.*?)</span>", li, re.S)
+            who, where = text(who.group(1)) if who else "", text(where.group(1)) if where else ""
+            if head == "Sold by a vendor":
+                add({"type": "vendor", "vendor": who, "zone": re.sub(r"\s*\(.*$", "", where)})
+            elif head == "Sold by a quartermaster":
+                rep = re.search(r"At (\w+) with (.+)$", where)
+                add({"type": "reputation", "faction": rep.group(2)} if rep else {"type": "vendor", "vendor": who, "zone": re.sub(r"\s*\(.*$", "", where)})
+            elif head == "Creature drop":
+                add({"type": "world", "zone": where})
+            elif head == "From a rare":
+                add({"type": "world", "zone": where, "creature": who})
+    return out
+
+
 def parse_item_page(page):
     """An /item/<id>/<slug> page -> {forever: [...]|None, classic: [...]|None, hidden, verdict, icon}."""
     res = {"forever": None, "classic": None, "hidden": False, "verdict": None, "icon": None,
-           "name": None, "quality": None, "item_level": None, "crafted": None}
+           "name": None, "quality": None, "item_level": None, "crafted": None,
+           "from": parse_from_block(page)}
     # A crafted item links its recipe ("formula") and the profession page.
     m = re.search(r'"formula":\{"id":\d+.{0,600}?"favorHref":"/professions/([a-z-]+)', next_payload(page), re.S)
     if m:
@@ -651,6 +689,10 @@ def build(cache_dir, out_path):
             src.append({"type": "reputation", "faction": f})
         if pg and pg.get("crafted"):
             src.append({"type": "crafted", "profession": pg["crafted"]})
+        for f in (pg or {}).get("from", []):
+            # A creature drop without a zone says nothing; a faction that is closed is skipped as above.
+            if f not in src and not (f["type"] == "world" and not f["zone"]) and f.get("faction") not in CLOSED_FACTIONS:
+                src.append(f)
         # Only gear obtainable in Forever now: a drop in a Forever dungeon or raid, a quest
         # reward, a reputation reward or a recipe. Classic raid, world and PvP loot have none.
         if not src and slot not in ALWAYS_KEPT_SLOTS:
