@@ -43,6 +43,9 @@ pub struct ClassData {
     /// Base attributes per playable race, from `scripts/import_base_stats.py`.
     #[serde(default)]
     pub races: BTreeMap<String, RaceData>,
+    /// Talent trees from `data/<class>/talents.json`, attached by the caller.
+    #[serde(default)]
+    pub talents: Option<crate::talents::TalentTree>,
 }
 
 /// Base stats of one race for this class, without gear or talents.
@@ -158,6 +161,13 @@ impl Ability {
 impl ClassData {
     pub fn from_json(text: &str) -> Result<Self, String> {
         serde_json::from_str(text).map_err(|e| format!("invalid class data: {e}"))
+    }
+
+    /// Attaches the class's talent trees (`talents.json`).
+    pub fn with_talents_json(mut self, text: &str) -> Result<Self, String> {
+        self.talents =
+            Some(serde_json::from_str(text).map_err(|e| format!("invalid talent data: {e}"))?);
+        Ok(self)
     }
 
     /// Reads a named value and records it in `used` unless it is verified.

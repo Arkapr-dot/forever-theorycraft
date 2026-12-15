@@ -3,8 +3,10 @@ import classList from "../../data/classes.json";
 import raceList from "../../data/races.json";
 import { defaultBoss, withBoss } from "./bosses";
 import type { Character, ClassData, Status } from "./engine";
+import { fit, type Build, type TalentTree } from "./talents";
 
 const dataFiles = import.meta.glob<ClassData>("../../data/*/class.json", { eager: true, import: "default" });
+const talentFiles = import.meta.glob<TalentTree>("../../data/*/talents.json", { eager: true, import: "default" });
 
 export type Field = { name: string; hint?: string; get: (c: Character) => number; set: (c: Character, v: number) => void; step?: number };
 const f = (name: string, get: Field["get"], set: Field["set"], hint?: string, step?: number): Field => ({ name, get, set, hint, step });
@@ -31,6 +33,8 @@ export interface ClassInfo {
   defaultRace?: string;
   /** Spec family for boss uptime (shots, melee, casters, mobile_casters). */
   family: string;
+  /** Talents a new level 60 character starts with; trimmed for lower levels. */
+  talents: Build;
 }
 
 export const fightFields: Field[] = [
@@ -41,9 +45,15 @@ export const fightFields: Field[] = [
   f("Random seed", (c) => c.fight.seed, (c, v) => (c.fight.seed = Math.round(v))),
 ];
 
-const ui: Record<string, Pick<ClassInfo, "subtitle" | "rotation" | "defaultRace" | "family">> = {
+const ui: Record<string, Pick<ClassInfo, "subtitle" | "rotation" | "defaultRace" | "family" | "talents">> = {
   hunter: {
     family: "shots",
+    // 38 Marksmanship / 13 Survival Lone Wolf build, as in examples/night-elf-hunter-60.json.
+    talents: {
+      lethal_attacks: 5, careful_aim: 5, efficiency: 5, lone_wolf: 1, improved_arcane_shot: 5, rapid_killing: 2,
+      trueshot_aura: 1, mortal_shots: 5, barrage: 3, ranged_weapon_specialization: 5, sniper_shot: 1,
+      improved_tracking: 5, survivalist: 5, surefooted: 3,
+    },
     defaultRace: "night_elf",
     subtitle: "Lone Wolf hunter DPS simulator for WoW Forever",
     rotation: ["hunters_mark", "rapid_fire", "serpent_sting", "aimed_shot", "multi_shot", "arcane_shot"],
@@ -51,7 +61,9 @@ const ui: Record<string, Pick<ClassInfo, "subtitle" | "rotation" | "defaultRace"
 };
 
 export const classes: ClassInfo[] = classList.classes.map(({ id, name, ready }) => {
-  const data = dataFiles[`../../data/${id}/class.json`];
+  const file = dataFiles[`../../data/${id}/class.json`];
+  const tree = talentFiles[`../../data/${id}/talents.json`];
+  const data = file && { ...file, talents: tree };
   const races: RaceOption[] = raceList.races
     .filter((r) => r.classes.includes(id))
     .map((r) => {
@@ -61,7 +73,7 @@ export const classes: ClassInfo[] = classList.classes.map(({ id, name, ready }) 
   const parts = ui[id];
   return parts && data && ready
     ? { id, name, ready: true, data, races, ...parts }
-    : { id, name, ready: false, races, rotation: [], family: "" };
+    : { id, name, ready: false, races, rotation: [], family: "", talents: {} };
 });
 
 export const defaultClass = classes.find((c) => c.ready)!;
@@ -85,8 +97,12 @@ export function newCharacter(cls: ClassInfo, race?: string, level = 60, keep?: P
     ammo_dps: 0, quiver_haste_percent: 0, mana: 0, mp5: 0,
     target_level_diff: keep?.target_level_diff ?? 3,
     rotation: keep?.rotation && (keep.class ?? "hunter") === cls.id ? [...keep.rotation] : [...cls.rotation],
+    talents: {},
     boss: keep?.boss ?? defaultBoss,
     fight: keep?.fight ?? { duration_seconds: 180, target_armor: 3731, iterations: 1000, seed: 1 },
   };
+  const sameClass = (keep?.class ?? "hunter") === cls.id;
+  const wanted = keep?.talents && sameClass ? keep.talents : cls.talents;
+  c.talents = cls.data?.talents ? fit(cls.data.talents, cls.data, wanted, c.level) : {};
   return c.boss === CUSTOM ? c : withBoss(c, c.boss!, cls.family);
 }

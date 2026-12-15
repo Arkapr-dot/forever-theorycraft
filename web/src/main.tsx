@@ -3,6 +3,7 @@ import { createRoot } from "react-dom/client";
 import { bossGaps, findBoss, phaseTimes, raids, withBoss } from "./bosses";
 import { CUSTOM, classById, classes, fightFields, newCharacter, type ClassInfo } from "./classes";
 import { call, type Character, type ClassData, type Gap, type SimResult, type WeightsResult } from "./engine";
+import { TalentPanel, TalentSummary } from "./TalentPanel";
 import "./style.css";
 
 const STORAGE_KEY = "forever-theorycraft:character";
@@ -113,6 +114,9 @@ function App() {
           </div>
           {sim && <CharacterSheet s={sim.stats} race={cls.races.find((r) => r.id === c.race)?.status} />}
 
+          {data.talents && <TalentSummary tree={data.talents} data={data} level={c.level} build={c.talents ?? {}} defaultBuild={cls.talents}
+            onChange={(b) => setC((old) => newCharacter(cls, old.race, old.level, { ...old, talents: b }))} />}
+
           <Benchmark c={c} cls={cls} setC={setC} />
 
           {[{ title: c.boss === CUSTOM ? "Target" : "Simulation", fields: c.boss === CUSTOM ? fightFields : fightFields.slice(3) }].map((s) => (
@@ -220,6 +224,8 @@ function App() {
           )}
         </main>
       </div>
+      {data.talents && <TalentPanel tree={data.talents} data={data} level={c.level} build={c.talents ?? {}} defaultBuild={cls.talents}
+        onChange={(b) => update((n) => { n.talents = b; })} />}
       <footer className="muted">Every number comes from <code>data/{cls.id}/class.json</code> and is marked verified, sourced, conflict or placeholder. Results are estimates until every value is checked in WoW Forever.</footer>
     </div>
   );

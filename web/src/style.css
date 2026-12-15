@@ -93,3 +93,26 @@ code { background: var(--raised); padding: 0.05rem 0.3rem; border-radius: 4px; }
 .phasestrip .bar { display: flex; height: 10px; border-radius: 4px; overflow: hidden; background: #2a2f3a; margin-bottom: 0.25rem; }
 .phasestrip .bar span { background: #abd473; border-right: 1px solid #111; }
 .bossgaps ul { margin: 0.25rem 0 0 1rem; padding: 0; }
+.talentbar { display: flex; gap: 0.4rem; align-items: center; flex-wrap: wrap; margin-top: 0.3rem; font-size: 0.88rem; }
+.talentbar a { color: var(--accent); margin-right: auto; }
+.talents { margin-top: 1rem; }
+.talents h2 small { font-weight: 400; }
+.trees { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 1rem; }
+.tree h3 { margin: 0 0 0.5rem; font-size: 0.95rem; }
+.tree h3 small { color: var(--accent); }
+.tree .grid { display: grid; grid-template-columns: repeat(4, 48px); gap: 8px; justify-content: start; }
+.talent { position: relative; width: 48px; height: 48px; padding: 0; display: grid; place-items: center; border-radius: 8px; background: var(--raised); }
+.talent .ab { font-size: 0.78rem; font-weight: 700; letter-spacing: 0.02em; }
+.talent .rk { position: absolute; right: -6px; bottom: -6px; font-size: 0.68rem; background: var(--bg); border: 1px solid var(--border); border-radius: 6px; padding: 0 3px; font-variant-numeric: tabular-nums; }
+.talent.locked { opacity: 0.35; }
+.talent.open { border-color: #4a6a30; }
+.talent.some { border-color: var(--accent); }
+.talent.max { border-color: var(--warn); background: #2a2a1a; }
+.talent.max .rk, .talent.some .rk { color: var(--accent); }
+.talent.nosim { border-style: dashed; }
+.talent.nosim .ab { font-style: italic; font-weight: 500; }
+.talent.sel { outline: 2px solid var(--text); outline-offset: 2px; }
+.talentinfo { margin-top: 1rem; padding: 0.6rem 0.8rem; background: var(--raised); border-radius: 8px; font-size: 0.9rem; }
+.talentinfo .head { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+.talentinfo .pm { margin-left: auto; display: flex; gap: 0.3rem; }
+.talentinfo p { margin: 0.4rem 0 0; }

@@ -38,7 +38,11 @@ fn run(args: Vec<String>) -> Result<(), String> {
     let read = |p: &str| std::fs::read_to_string(p).map_err(|e| format!("cannot read {p}: {e}"));
     let c = Character::from_json(&read(character_path)?)?;
     let data_path = data_path.unwrap_or_else(|| format!("data/{}/class.json", c.class));
-    let data = ClassData::from_json(&read(&data_path)?)?;
+    let mut data = ClassData::from_json(&read(&data_path)?)?;
+    let talents_path = std::path::Path::new(&data_path).with_file_name("talents.json");
+    if talents_path.exists() {
+        data = data.with_talents_json(&read(&talents_path.to_string_lossy())?)?;
+    }
     println!("{} (level {} {})", c.name, c.level, data.class);
 
     let gaps = match cmd.as_str() {

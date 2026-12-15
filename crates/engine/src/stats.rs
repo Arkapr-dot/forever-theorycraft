@@ -58,6 +58,9 @@ pub struct Character {
     pub mana: f64,
     #[serde(default)]
     pub mp5: f64,
+    /// Talent id to rank, e.g. `{"lone_wolf": 1}`.
+    #[serde(default, skip_serializing_if = "std::collections::BTreeMap::is_empty")]
+    pub talents: std::collections::BTreeMap<String, u32>,
     /// Ability names in priority order.
     #[serde(default)]
     pub rotation: Vec<String>,

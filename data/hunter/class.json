@@ -22,14 +22,16 @@
     "armor_constant_per_level": {"value": 85.0, "status": "placeholder", "note": "See armor_constant_base."},
     "gcd_seconds": {"value": 1.5, "status": "placeholder", "note": "Global cooldown (Classic)."},
     "mana_tick_seconds": {"value": 2.0, "status": "placeholder", "note": "Mana regeneration tick; spirit regeneration is not modelled."},
-    "lone_wolf_damage_percent": {"value": 15.0, "status": "verified", "source": "user tooltip; fc-site build 1.60.1.71427", "note": "15% increased damage with all attacks while no pet is active (Marksmanship talent). The wiki and two guides say 20%, from older patches."},
     "default_weapon_dps_base": {"value": 3.5, "status": "placeholder", "note": "Stand-in weapon damage per second at level 0; with the per-level part it gives about 10-14 damage at level 1, like the starting ranged weapon seen in game."},
     "default_weapon_dps_per_level": {"value": 0.55, "status": "placeholder", "note": "No gear yet (items come in M8): the stand-in ranged weapon gains 0.55 damage per second per level (36.5 at level 60)."},
     "default_weapon_speed": {"value": 3.0, "status": "placeholder", "note": "Speed of the default weapon."},
     "default_weapon_spread": {"value": 0.25, "status": "placeholder", "note": "Default weapon damage ranges from 25% below to 25% above its average hit."},
     "default_ammo_dps_per_level": {"value": 0.2917, "status": "placeholder", "note": "Default ammo: 17.5 damage per second at level 60 (Thorium Shells), scaled down by level."},
     "mana_per_intellect": {"value": 15.0, "status": "placeholder", "note": "Mana per intellect after the first 20, which give 1 each (Classic)."},
-    "health_per_stamina": {"value": 10.0, "status": "placeholder", "note": "Health per stamina after the first 20, which give 1 each (Classic)."}
+    "health_per_stamina": {"value": 10.0, "status": "placeholder", "note": "Health per stamina after the first 20, which give 1 each (Classic)."},
+    "talent_points_first_level": {"value": 10.0, "status": "verified", "source": "user, 15 Dec 2026", "note": "The first talent point comes at level 10, then one per level: 51 points at level 60."},
+    "talent_points_per_tier": {"value": 5.0, "status": "placeholder", "note": "Points needed in a tree to open each next tier (Classic rule)."},
+    "talent_prerequisite_full_rank": {"value": 1.0, "status": "placeholder", "note": "1 = a talent's prerequisite must be at full rank (Classic rule); ForeverChanges only reports which talent it is."}
   },
   "abilities": {
     "hunters_mark": {"value": {"cast_time": 0.0, "cooldown": 0.0, "mana_cost": 60.0, "buff": {"duration": 120.0, "rap_bonus": 110.0}}, "status": "placeholder", "note": "Classic rank 4 values; the wiki says Improved Hunter's Mark became baseline but gives no numbers."},

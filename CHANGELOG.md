@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Talent tree (M7a): the Hunter trees are clickable in the web app and saved with the character; the engine checks the build (first point at level 10, 51 points at 60, 5 points per tier, prerequisites) and simulates 14 talents: Lone Wolf, Lethal Attacks, Improved Stings, Efficiency, Careful Aim, Rapid Killing, Improved Arcane Shot, Trueshot Aura, Mortal Shots, Barrage, Ranged Weapon Specialization, Improved Tracking, Surefooted and Lightning Reflexes. Lone Wolf is now a talent, not a fixed bonus, and needs 10 Marksmanship points like in game. New characters and the examples use a 38/13 Lone Wolf build (Night Elf 60: 73.7 to 92.8 DPS; vs Onyxia 46.5 to 58.1). Talents with no simulated effect are marked, with the reason.
+
 - Raid boss benchmark (M9a): pick a raid, then a boss in order; Onyxia's Lair is ready, the Barrow Deeps and Hyjal Summit are listed as coming soon. Onyxia sets level +3, armor 4691 and the typical full-raid kill time (607 s), and lowers damage while she flies, during the landing and in phase 3 (Hunters keep about 89% over the fight; model values, marked in the app). The engine gains damage-uptime windows (`fight.uptime`) and reports the mean uptime; a "Custom target" keeps the manual fields. [Example](examples/night-elf-hunter-onyxia.json)
 
 - First in-game character check (Human Hunter, level 1, `data/hunter/checks.json`, compared by a test): attributes match; ranged attack power is 2 x level + 2 x agility - 20 in Forever (Classic: -10), now verified at level 1; Human Hunter base spirit corrected; the stand-in weapon now matches the starting weapon. Health, mana and crit at level 1 still differ and are listed as known differences.
