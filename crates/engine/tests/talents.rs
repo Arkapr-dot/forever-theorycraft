@@ -113,6 +113,7 @@ fn plain() -> Character {
     c.ammo_dps = 0.0;
     c.quiver_haste_percent = 0.0;
     c.rotation.clear();
+    c.weapon_poisons = Default::default();
     c.talents = build(&PATH);
     c.fight.target_armor = 0.0;
     c.fight.duration_seconds = 29.0;

@@ -757,8 +757,26 @@ impl<'a> Model<'a> {
         used.add(&stats.gaps);
         let talents = talent_bonuses(data, c, &mut used)?;
 
+        // Weapon poisons join the abilities after the rotation (older files list them in it).
+        let coats = data.coatings(c);
+        let mut names: Vec<String> = c.rotation.clone();
+        if c.weapon_poisons.iter().any(Option::is_some) {
+            if let Some(p) = c.rotation.iter().find(|id| data.is_weapon_proc(id)) {
+                return Err(format!(
+                    "{p} is a weapon poison: put it on a weapon (weapon_poisons), not in the rotation"
+                ));
+            }
+            for p in coats.iter().flatten() {
+                if !data.is_weapon_proc(p) {
+                    return Err(format!("{p} is not a weapon poison of this class"));
+                }
+                if !names.contains(p) {
+                    names.push(p.clone());
+                }
+            }
+        }
         let mut abilities = Vec::new();
-        for name in &c.rotation {
+        for name in &names {
             let tagged = data
                 .abilities
                 .get(name)
@@ -768,9 +786,36 @@ impl<'a> Model<'a> {
                     continue; // talent not taken: the rotation skips the ability
                 }
             }
+            let chosen = c.ability_ranks.get(name).copied();
+            if let Some(r) = chosen {
+                if !tagged.value.has_rank(r) || r > c.level {
+                    return Err(format!(
+                        "{name} has no rank learned at level {r} for a level {} character",
+                        c.level
+                    ));
+                }
+                // A lower rank keeps the attack power share of the top rank: not checked yet.
+                let top = tagged.value.at_level(c.level);
+                if top
+                    .dot
+                    .as_ref()
+                    .is_some_and(|d| d.rap_total_coefficient > 0.0)
+                    && tagged
+                        .value
+                        .ranks
+                        .iter()
+                        .any(|x| x.level > r && x.level <= c.level)
+                {
+                    used.note(
+                        &format!("ability:{name}: attack power share of a lower rank"),
+                        Status::Placeholder,
+                        "assumed the same as the highest rank; not checked in game",
+                    );
+                }
+            }
             let mut a = used
                 .read(&format!("ability:{name}"), tagged)
-                .at_level(c.level);
+                .at_rank(c.level, chosen);
             a.mana_cost = (a.mana_cost * (1.0 + talents.mana_cost_percent(name) / 100.0)).max(0.0);
             a.energy_cost = (a.energy_cost + talents.energy_cost(name)).max(0.0);
             a.cooldown = (a.cooldown + talents.cooldown_seconds(name)).max(0.0);
@@ -895,17 +940,17 @@ impl<'a> Model<'a> {
             .iter()
             .map(|(n, _)| 1.0 + talents.duration_percent(n) / 100.0)
             .collect();
-        let coated: Vec<usize> = (0..abilities.len())
-            .filter(|&i| abilities[i].1.weapon_proc.is_some())
-            .collect();
-        let poisons = match coated[..] {
-            [main, off, ..]
-                if c.off_hand.is_some()
-                    || stats.melee.as_ref().is_some_and(|m| m.off_hand.is_some()) =>
-            {
-                [Some(main), Some(off)]
-            }
-            _ => [coated.first().copied(); 2],
+        let coat = |h: usize| {
+            coats[h]
+                .as_ref()
+                .and_then(|p| abilities.iter().position(|(n, _)| n == p))
+        };
+        let dual =
+            c.off_hand.is_some() || stats.melee.as_ref().is_some_and(|m| m.off_hand.is_some());
+        let poisons = if dual {
+            [coat(0), coat(1)]
+        } else {
+            [coat(0); 2]
         };
         let procs: Vec<OnHitProc> = if stats.melee.is_some() {
             c.procs.clone()

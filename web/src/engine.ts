@@ -28,8 +28,12 @@ export interface Character {
   /** Combo points a finisher waits for (5 when not listed). */
   min_combo_points?: Record<string, number>;
   rotation_conditions?: Record<string, RotationCondition>;
+  /** The chosen rank of an ability, as the level it is learned at; missing means the highest. */
+  ability_ranks?: Record<string, number>;
   weapon_skill: number; ammo_dps: number; quiver_haste_percent: number; target_level_diff: number;
   mana: number; mp5: number; rotation: string[];
+  /** Poisons put on [main hand, off hand] before the fight; older saves list them in the rotation. */
+  weapon_poisons?: [string | null, string | null];
   /** Talent id to rank. */
   talents?: Record<string, number>;
   /** Raid boss id from data/raids.json, or "custom"; a label, the fight fields carry its numbers. */
@@ -108,6 +112,8 @@ export interface WeightsResult {
 /** The rotation search: what it changed and the DPS before and after on the character's own fights. */
 export interface RotationResult {
   rotation: string[]; rotation_conditions: Record<string, RotationCondition>;
+  /** Missing in searches saved before ranks were searched. */
+  ability_ranks?: Record<string, number>;
   dps_before: number; dps_after: number; search_start_dps: number;
   steps: { change: string; dps: number }[];
   /** Net difference per ability against the starting rotation (missing in searches saved before it existed). */

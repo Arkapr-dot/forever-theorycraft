@@ -79,6 +79,14 @@ pub struct Character {
     /// Ability names in priority order.
     #[serde(default)]
     pub rotation: Vec<String>,
+    /// Poisons put on the weapons before the fight: [main hand, off hand]. Older
+    /// files list them in `rotation` instead (see `ClassData::coatings`).
+    #[serde(default, skip_serializing_if = "no_coatings")]
+    pub weapon_poisons: [Option<String>; 2],
+    /// A lower rank to use, by ability: the level the rank is learned at. Not listed
+    /// means the highest rank trained at the character's level.
+    #[serde(default, skip_serializing_if = "std::collections::BTreeMap::is_empty")]
+    pub ability_ranks: std::collections::BTreeMap<String, u32>,
     /// Combo points a finisher waits for before it is used (5 when not listed).
     #[serde(default, skip_serializing_if = "std::collections::BTreeMap::is_empty")]
     pub min_combo_points: std::collections::BTreeMap<String, u32>,
@@ -188,6 +196,10 @@ impl Weapon {
 
 fn is_false(b: &bool) -> bool {
     !*b
+}
+
+fn no_coatings(c: &[Option<String>; 2]) -> bool {
+    c.iter().all(Option::is_none)
 }
 
 impl Character {

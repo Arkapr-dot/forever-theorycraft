@@ -23,6 +23,7 @@ fn plain() -> Character {
     c.ammo_dps = 0.0;
     c.quiver_haste_percent = 0.0;
     c.rotation.clear();
+    c.weapon_poisons = Default::default();
     // The shortest path to Lone Wolf (10 Marksmanship points first). Hawk Eye
     // and Improved Concussive Shot add no damage; 2% talent crit is fully
     // suppressed against a +3 target, so only Lone Wolf's 15% counts here.
@@ -711,4 +712,38 @@ fn min_mana_percent_holds_a_shot_below_the_share_hand_calculated() {
         source(&simulate(&data(), &c).unwrap(), "arcane_shot").casts,
         1.0
     );
+}
+
+#[test]
+fn a_chosen_lower_serpent_sting_rank_hand_calculated() {
+    // Rank 6 (learned at 42): 290 damage over 15 s for 150 mana, with the same 15% RAP share.
+    let mut c = solo("serpent_sting", 16.0);
+    c.ability_ranks.insert("serpent_sting".into(), 42);
+    let r = simulate(&data(), &c).unwrap();
+    let expected = 5.0 * (290.0 / 5.0 + 0.15 / 5.0 * 100.0) * 1.15;
+    assert!((source(&r, "serpent_sting").damage - expected).abs() < 1e-9);
+    // 300 mana and no regen: rank 9 (250 mana) is cast once, rank 6 (150) at 0 and 15 s.
+    let mut c = solo("serpent_sting", 29.0);
+    c.mana = 300.0;
+    c.mp5 = 0.0;
+    c.spirit = 0.0;
+    let top = simulate(&data(), &c).unwrap();
+    assert_eq!(source(&top, "serpent_sting").casts, 1.0);
+    c.ability_ranks.insert("serpent_sting".into(), 42);
+    let low = simulate(&data(), &c).unwrap();
+    assert_eq!(source(&low, "serpent_sting").casts, 2.0);
+}
+
+#[test]
+fn a_rank_the_character_has_not_learned_is_an_error() {
+    let mut c = solo("serpent_sting", 16.0);
+    c.ability_ranks.insert("serpent_sting".into(), 43);
+    assert!(
+        simulate(&data(), &c)
+            .unwrap_err()
+            .contains("no rank learned at level 43")
+    );
+    c.level = 50;
+    c.ability_ranks.insert("serpent_sting".into(), 58);
+    assert!(simulate(&data(), &c).is_err());
 }

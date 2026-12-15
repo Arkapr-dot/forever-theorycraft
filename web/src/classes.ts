@@ -31,6 +31,8 @@ export interface ClassInfo {
   races: RaceOption[];
   /** Ability priority a new character starts with. */
   rotation: string[];
+  /** Poisons a new character puts on [main hand, off hand]. */
+  poisons?: [string, string];
   defaultRace?: string;
   /** Spec family for boss uptime (shots, melee, casters, mobile_casters). */
   family: string;
@@ -52,7 +54,7 @@ export const fightFields: Field[] = [
   f("Random seed", (c) => c.fight.seed, (c, v) => (c.fight.seed = Math.round(v))),
 ];
 
-const ui: Record<string, Pick<ClassInfo, "subtitle" | "rotation" | "defaultRace" | "family" | "talents">> = {
+const ui: Record<string, Pick<ClassInfo, "subtitle" | "rotation" | "defaultRace" | "family" | "talents" | "poisons">> = {
   hunter: {
     family: "shots",
     // 38 Marksmanship / 13 Survival Lone Wolf build, as in examples/night-elf-hunter-60.json.
@@ -79,7 +81,8 @@ const ui: Record<string, Pick<ClassInfo, "subtitle" | "rotation" | "defaultRace"
     subtitle: "Subtlety rogue DPS simulator for WoW Forever",
     // Every spec in one list: abilities without their talent or weapon (Backstab needs a dagger) are skipped.
     rotation: ["ambush", "garrote", "blade_flurry", "adrenaline_rush", "slice_and_dice", "rupture", "cold_blood", "eviscerate",
-      "shank", "hemorrhage", "backstab", "sinister_strike", "instant_poison", "deadly_poison"],
+      "shank", "hemorrhage", "backstab", "sinister_strike"],
+    poisons: ["instant_poison", "deadly_poison"],
   },
 };
 
@@ -149,6 +152,15 @@ export function newCharacter(cls: ClassInfo, race?: string, level = 60, keep?: P
     fight: { ...(keep?.fight ?? { duration_seconds: 180, target_armor: 3731, iterations: 1000, seed: 1 }), precast_percent: keep?.fight?.precast_percent ?? DEFAULT_PRECAST },
   };
   const sameClass = (keep?.class ?? "hunter") === cls.id;
+  // Poisons coat the weapons. Older saves list them in the rotation: the first goes on
+  // the main hand, the second (else the first) on the off hand, as the engine reads them.
+  const isPoison = (id: string) => cls.data?.abilities[id]?.value.weapon_proc !== undefined;
+  const listed = c.rotation.filter(isPoison);
+  c.rotation = c.rotation.filter((id) => !isPoison(id));
+  const coats: [string | null, string | null] | undefined = sameClass && keep?.weapon_poisons ? keep.weapon_poisons
+    : listed.length ? [listed[0], listed[1] ?? listed[0]]
+    : sameClass && keep?.rotation ? undefined : cls.poisons;
+  if (coats?.some(Boolean)) c.weapon_poisons = [...coats];
   // Gear stays with the class; the engine reports an item the new level cannot wear.
   if (sameClass && keep?.gear && Object.keys(keep.gear).length) c.gear = { ...keep.gear };
   if (sameClass && keep?.enchants && Object.keys(keep.enchants).length) c.enchants = { ...keep.enchants };

@@ -145,8 +145,7 @@ fn net_changes_name_each_ability_once_and_match_the_found_rotation() {
 fn entries_the_rotation_never_uses_are_removed() {
     let (d, mut c) = (rogue(), subtlety());
     // Hemorrhage comes first and costs less, so Sinister Strike after it is never used.
-    c.rotation
-        .insert(c.rotation.len() - 1, "sinister_strike".into());
+    c.rotation.push("sinister_strike".into());
     let r = optimize_rotation(&d, &c).unwrap();
     let step = r
         .steps
@@ -161,4 +160,33 @@ fn entries_the_rotation_never_uses_are_removed() {
     };
     assert_eq!(r.steps[step].dps, before);
     assert!(!r.rotation.contains(&"sinister_strike".to_string()));
+}
+
+#[test]
+fn a_spell_too_dear_at_its_highest_rank_is_downranked() {
+    // 200 mana and no regen: the highest Serpent Sting (250 mana, 212.5 after the
+    // example's Efficiency) is never cast; rank 8 (195.5, learned at 58) is the dearest that fits.
+    let d = hunter();
+    let mut c =
+        Character::from_json(include_str!("../../../examples/lone-wolf-hunter.json")).unwrap();
+    c.rotation = vec!["serpent_sting".into()];
+    c.mana = 200.0;
+    c.mp5 = 0.0;
+    c.spirit = 0.0;
+    c.fight.duration_seconds = 16.0;
+    let r = optimize_rotation(&d, &c).unwrap();
+    assert_eq!(
+        r.ability_ranks.get("serpent_sting"),
+        Some(&58),
+        "{:?}",
+        r.steps
+    );
+    assert!(
+        r.changes
+            .iter()
+            .any(|x| x.change.contains("rank 8 (was the highest rank)")),
+        "{:?}",
+        r.changes
+    );
+    assert!(r.dps_after > r.dps_before);
 }

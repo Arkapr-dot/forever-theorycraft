@@ -182,3 +182,15 @@ fn a_stone_has_no_room_on_poisoned_weapons() {
     assert_eq!(g.weapon.unwrap().min_damage, 50.0);
     assert_eq!(sum.not_simulated, ["Stone: the weapons carry poisons"]);
 }
+
+#[test]
+fn a_stone_still_fits_the_hand_without_poison() {
+    let mut c = rogue(&["stone"]);
+    // Both weapons daggers; the poison is on the off hand only.
+    c.off_hand = c.weapon.clone();
+    c.weapon_poisons = [None, Some("instant_poison".into())];
+    let (g, sum) = apply_buffs(&class("rogue"), &c, &db()).unwrap();
+    assert_eq!(g.weapon.unwrap().min_damage, 58.0);
+    assert_eq!(g.off_hand.unwrap().min_damage, 50.0);
+    assert!(sum.not_simulated.is_empty());
+}

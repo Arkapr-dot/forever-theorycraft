@@ -44,6 +44,7 @@ fn certain() -> (ClassData, Character) {
     c.fight.target_armor = 0.0;
     c.fight.iterations = 2;
     c.rotation.clear();
+    c.weapon_poisons = Default::default();
     (d, c)
 }
 
@@ -985,6 +986,7 @@ fn blade_flurry_hastes_swings_by_20_percent_hand_calculated() {
     assert_eq!(r.sources[0].casts, 8.0);
     close(source(&r, "blade_flurry").damage, 0.0);
     c.rotation.clear();
+    c.weapon_poisons = Default::default();
     let r = simulate(&d, &c).unwrap();
     assert_eq!(r.sources[0].casts, 6.0);
 }
@@ -1626,7 +1628,6 @@ fn ghostly_strike_rotation_matches_its_golden() {
         "ghostly_strike",
         "shank",
         "hemorrhage",
-        "instant_poison",
     ]
     .iter()
     .map(|s| s.to_string())
