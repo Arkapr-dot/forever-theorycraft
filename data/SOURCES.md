@@ -44,7 +44,11 @@ None. Lone Wolf (15% vs 20%) was resolved: `user` and `fc-site` (build 1.60.1.71
 ## Rogue data (phase 1)
 
 - Rogue base stats per race come from `data/base-stats.json` (the `cmangos` classic-db import), copied into `data/rogue/class.json` for the seven races that can be rogues and have data.
-- Not simulated, with reasons in `talents.json` or here: Premeditation, Boot Knife, Initiative, Improved Ambush, Cheap Shot, Ghostly Strike, Expose Armor. Instant Poison ignores Onyxia's 100 nature resistance (`data/raids.json`) for now.
+- Not simulated, with reasons in `talents.json` or here: Premeditation, Boot Knife, Initiative, Improved Ambush, Cheap Shot, Expose Armor (Ghostly Strike is simulated since 15 Dec 2026, see below). Instant Poison ignores Onyxia's 100 nature resistance (`data/raids.json`) for now.
+
+## Rogue: Ghostly Strike
+
+- foreverchanges.pro/spellbook/rogue, build 1.60.1.71427, fetched 15 Dec 2026 (spell id 14278; robots.txt obeyed, no /api/, /search, /spell/ or /admin): 40 Energy, instant, melee range, 20 sec cooldown, 125% weapon damage (180% with a Dagger in the main hand), +15% dodge for 7 sec, the next Ambush or Garrote within 7 sec needs no Stealth, 1 combo point. Classic had 125% and the dodge only. `sourced`; unnormalized weapon damage, global cooldown, poison procs and crit are assumptions (`class.json` note). The dodge is not simulated.
 
 ## Rogue data (phase 2)
 

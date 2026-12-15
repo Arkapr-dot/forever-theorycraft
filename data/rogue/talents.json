@@ -230,13 +230,14 @@
       "abilities": [
        "hemorrhage",
        "sinister_strike",
-       "backstab"
+       "backstab",
+       "ghostly_strike"
       ]
      }
     ],
     "status": "sourced",
     "source": "fc-site: /talents/rogue (build 1.60.1.71427)",
-    "note": "Sinister Strike, Backstab and Hemorrhage; Gouge, Mutilate and Ghostly Strike are not simulated."
+    "note": "Sinister Strike, Backstab, Ghostly Strike and Hemorrhage; Gouge and Mutilate are not simulated."
    }
   },
   {
@@ -444,13 +445,14 @@
        "sinister_strike",
        "backstab",
        "hemorrhage",
-       "ambush"
+       "ambush",
+       "ghostly_strike"
       ]
      }
     ],
     "status": "sourced",
     "source": "fc-site: /talents/rogue (build 1.60.1.71427)",
-    "note": "Crits of Sinister Strike, Backstab, Hemorrhage and Ambush; Garrote cannot crit and Shank, Mutilate and Ghostly Strike are not simulated. Tooltip chances 33, 66, 100%."
+    "note": "Crits of Sinister Strike, Backstab, Hemorrhage and Ambush; Garrote cannot crit and Shank and Mutilate are not simulated. Tooltip chances 33, 66, 100%."
    }
   },
   {
@@ -1276,7 +1278,7 @@
    },
    "status": "sourced",
    "evidence": "client_data",
-   "sim_note": "Not simulated: extra builder with dodge and Ambush effects."
+   "sim_note": "Simulated as the ability ghostly_strike (data/rogue/class.json): the builder and the 7 s window in which the next Ambush or Garrote needs no Stealth. The +15% dodge for 7 s is not simulated: the boss does not attack. Source: foreverchanges.pro/spellbook/rogue, spell id 14278, build 1.60.1.71427, fetched 2026-12-15."
   },
   {
    "id": "quick_getaway",

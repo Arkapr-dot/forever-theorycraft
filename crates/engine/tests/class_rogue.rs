@@ -1376,3 +1376,143 @@ fn sheet_hit_and_crit_hand_calculated() {
     // more on crit from gear, race and talents, 3 levels each: 3 + 1.8.
     close(s.sheet_crit_percent - s.crit_percent, 4.8);
 }
+
+// ---- Ghostly Strike: 125% / 180% weapon damage and a Stealth-free Ambush or Garrote ----
+
+#[test]
+fn ghostly_strike_hits_for_125_percent_or_180_with_a_dagger_hand_calculated() {
+    let (d, mut c) = certain();
+    c.rotation = vec!["ghostly_strike".into()];
+    c.fight.duration_seconds = 25.0;
+    // Not normalized: the weapon's own speed (2.0) scales the attack power part. 100 attack power / 14.
+    let hit = 100.0 + 100.0 / 14.0 * 2.0;
+    c.weapon = Some(weapon(100.0, 2.0)); // a dagger
+    let r = simulate(&d, &c).unwrap();
+    // 20 s cooldown: casts at 0 and 20 s.
+    let s = source(&r, "ghostly_strike");
+    assert_eq!(s.casts, 2.0);
+    close(s.damage, 2.0 * hit * 1.8);
+    let mut w = weapon(100.0, 2.0);
+    w.dagger = false;
+    c.weapon = Some(w);
+    let r = simulate(&d, &c).unwrap();
+    close(source(&r, "ghostly_strike").damage, 2.0 * hit * 1.25);
+    // It awards one combo point: Eviscerate needs five, so one use of it is never ready.
+    c.rotation = vec!["eviscerate".into(), "ghostly_strike".into()];
+    let r = simulate(&d, &c).unwrap();
+    assert_eq!(source(&r, "eviscerate").casts, 0.0);
+}
+
+fn window_fight(seconds: f64, duration: f64) -> forever_engine::SimResult {
+    let (mut d, mut c) = certain();
+    set(&mut d, "starts_stealthed", 0.0);
+    d.abilities
+        .get_mut("ghostly_strike")
+        .unwrap()
+        .value
+        .ignores_stealth_for
+        .as_mut()
+        .unwrap()
+        .seconds = seconds;
+    c.weapon = Some(weapon(100.0, 2.0));
+    c.rotation = vec!["ambush".into(), "garrote".into(), "ghostly_strike".into()];
+    c.fight.duration_seconds = duration;
+    simulate(&d, &c).unwrap()
+}
+
+#[test]
+fn ambush_needs_no_stealth_inside_the_ghostly_strike_window_and_uses_it_up() {
+    // Not stealthed: Ghostly Strike at 0 s (30 left: Poised does not apply out of stealth,
+    // 100 - 40 = 60), then Ambush at the next global cooldown, 1 s, for 60 Energy.
+    let r = window_fight(7.0, 25.0);
+    assert_eq!(times(&r, "ambush"), vec![1.0, 21.0]);
+    assert_eq!(times(&r, "ghostly_strike"), vec![0.0, 20.0]);
+    // One cast closes the window: Garrote (50 Energy) never follows it, though 7 s allow it.
+    assert_eq!(source(&r, "garrote").casts, 0.0);
+    // Ambush: 250% of (100 + 100 / 14 x 1.7) plus 290.
+    close(
+        source(&r, "ambush").damage,
+        2.0 * ((100.0 + 100.0 / 14.0 * 1.7) * 2.5 + 290.0),
+    );
+}
+
+#[test]
+fn the_ghostly_strike_window_ends_after_its_seconds() {
+    // A 0.5 s window is over before the next global cooldown ends.
+    let r = window_fight(0.5, 25.0);
+    assert_eq!(source(&r, "ambush").casts, 0.0);
+    assert_eq!(source(&r, "garrote").casts, 0.0);
+    // Without Ghostly Strike in the rotation nothing opens a window.
+    let (mut d, mut c) = certain();
+    set(&mut d, "starts_stealthed", 0.0);
+    c.rotation = vec!["ambush".into(), "garrote".into()];
+    let r = simulate(&d, &c).unwrap();
+    assert_eq!(
+        source(&r, "ambush").casts + source(&r, "garrote").casts,
+        0.0
+    );
+}
+
+#[test]
+fn a_missed_ghostly_strike_opens_no_window_and_ambush_still_needs_a_dagger() {
+    let (mut d, mut c) = certain();
+    set(&mut d, "starts_stealthed", 0.0);
+    set(&mut d, "base_miss_percent", 100.0);
+    c.weapon = Some(weapon(100.0, 2.0));
+    c.rotation = vec!["ambush".into(), "ghostly_strike".into()];
+    c.fight.duration_seconds = 10.0;
+    let r = simulate(&d, &c).unwrap();
+    assert_eq!(source(&r, "ghostly_strike").casts, 1.0);
+    assert_eq!(source(&r, "ghostly_strike").misses, 1.0);
+    assert_eq!(source(&r, "ambush").casts, 0.0);
+    // A landed hit with a non-dagger weapon: Garrote is used, Ambush is not.
+    let (mut d, mut c) = certain();
+    set(&mut d, "starts_stealthed", 0.0);
+    let mut w = weapon(100.0, 2.0);
+    w.dagger = false;
+    c.weapon = Some(w);
+    c.rotation = vec!["ambush".into(), "garrote".into(), "ghostly_strike".into()];
+    c.fight.duration_seconds = 10.0;
+    let r = simulate(&d, &c).unwrap();
+    assert_eq!(source(&r, "ambush").casts, 0.0);
+    assert_eq!(events(&r, "garrote", "hit"), vec![1.0]);
+}
+
+#[test]
+fn ghostly_strike_is_skipped_without_its_talent() {
+    let (mut d, mut c) = certain();
+    d.abilities.get_mut("ghostly_strike").unwrap().value.talent = Some("ghostly_strike".into());
+    c.rotation = vec!["ghostly_strike".into(), "hemorrhage".into()];
+    let r = simulate(&d, &c).unwrap();
+    assert!(r.sources.iter().all(|s| s.name != "ghostly_strike"));
+}
+
+#[test]
+fn ghostly_strike_rotation_matches_its_golden() {
+    let mut c = example();
+    c.rotation = [
+        "ambush",
+        "garrote",
+        "slice_and_dice",
+        "rupture",
+        "eviscerate",
+        "ghostly_strike",
+        "shank",
+        "hemorrhage",
+        "instant_poison",
+    ]
+    .iter()
+    .map(|s| s.to_string())
+    .collect();
+    let a = simulate(&data(), &c).unwrap();
+    let b = simulate(&data(), &c).unwrap();
+    assert_eq!(a.dps_mean, b.dps_mean);
+    assert!(source(&a, "ghostly_strike").casts > 0.0);
+    assert!(
+        (a.dps_mean - GHOSTLY_DPS).abs() < 1e-6,
+        "dps {}",
+        a.dps_mean
+    );
+}
+
+const GHOSTLY_DPS: f64 = 195.850_594_681_971_78;

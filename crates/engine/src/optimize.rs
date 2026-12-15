@@ -241,8 +241,8 @@ fn uses_points(a: &Ability) -> bool {
     a.finisher || a.needs_combo_points
 }
 
-/// Where an added ability goes: openers first, then cooldowns, then finishers,
-/// then the rest, and always before a weapon proc at the end.
+/// Where an added ability goes: openers first, then cooldowns (and abilities that
+/// let an opener be used without stealth), then finishers, then the rest, and always before a weapon proc at the end.
 fn insert_at(data: &ClassData, rotation: &[String], a: &Ability) -> usize {
     let rank = |x: &Ability| {
         if x.requires_stealth {
@@ -251,7 +251,9 @@ fn insert_at(data: &ClassData, rotation: &[String], a: &Ability) -> usize {
             4
         } else if uses_points(x) {
             2
-        } else if x.cooldown > 0.0 && !x.deals_direct_damage() && x.dot.is_none() {
+        } else if x.ignores_stealth_for.is_some()
+            || (x.cooldown > 0.0 && !x.deals_direct_damage() && x.dot.is_none())
+        {
             1
         } else {
             3
