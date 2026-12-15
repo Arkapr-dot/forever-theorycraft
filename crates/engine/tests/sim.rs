@@ -29,12 +29,12 @@ fn plain() -> Character {
 #[test]
 fn auto_shot_hand_calculated() {
     let r = simulate(&data(), &plain()).unwrap();
-    // RAP = 2*60 - 10 = 110. Shot = (100 + 110/14 * 3) * 1.15 (Lone Wolf).
+    // RAP = 2*60 - 20 = 100. Shot = (100 + 110/14 * 3) * 1.15 (Lone Wolf).
     // Shots at 0, 3, ..., 27 s: 10 shots in 29 s.
-    let shot = (100.0 + 110.0 / 14.0 * 3.0) * 1.15;
+    let shot = (100.0 + 100.0 / 14.0 * 3.0) * 1.15;
     assert!((r.dps_mean - 10.0 * shot / 29.0).abs() < 1e-9);
     assert_eq!(r.sources[0].casts, 10.0);
-    assert_eq!(r.dps_std_dev, 0.0);
+    assert!(r.dps_std_dev < 1e-9);
 }
 
 #[test]
@@ -42,7 +42,7 @@ fn armor_reduces_physical_damage() {
     let mut c = plain();
     c.fight.target_armor = 5500.0; // equals 400 + 85 * 60, so 50% reduction
     let r = simulate(&data(), &c).unwrap();
-    let shot = (100.0 + 110.0 / 14.0 * 3.0) * 1.15 * 0.5;
+    let shot = (100.0 + 100.0 / 14.0 * 3.0) * 1.15 * 0.5;
     assert!((r.dps_mean - 10.0 * shot / 29.0).abs() < 1e-9);
 }
 
@@ -55,7 +55,7 @@ fn same_seed_same_result_golden() {
     assert!((a.dps_mean - GOLDEN_DPS).abs() < 1e-6, "dps {}", a.dps_mean);
 }
 
-const GOLDEN_DPS: f64 = 148.594_532_388_575_12;
+const GOLDEN_DPS: f64 = 147.880_766_730_632_3;
 
 #[test]
 fn no_mana_means_no_abilities_with_cost() {
@@ -86,9 +86,9 @@ fn source<'a>(
 #[test]
 fn aimed_shot_uses_normalized_speed_hand_calculated() {
     // Weapon speed is 3.0, but attack power scales with 2.8 for Aimed Shot.
-    // (100 weapon + 110 / 14 * 2.8 + 166 bonus) * 1.15 Lone Wolf, cast at 0, lands at 2.0.
+    // (100 weapon + 100 / 14 * 2.8 + 166 bonus) * 1.15 Lone Wolf, cast at 0, lands at 2.0.
     let r = simulate(&data(), &solo("aimed_shot", 2.5)).unwrap();
-    let expected = (100.0 + 110.0 / 14.0 * 2.8 + 166.0) * 1.15;
+    let expected = (100.0 + 100.0 / 14.0 * 2.8 + 166.0) * 1.15;
     assert!((source(&r, "aimed_shot").damage - expected).abs() < 1e-9);
 }
 
@@ -132,9 +132,9 @@ fn aimed_and_multi_share_one_cooldown() {
 
 #[test]
 fn serpent_sting_scales_with_attack_power_hand_calculated() {
-    // 5 ticks of (555 / 5 + 0.15 / 5 * 110 RAP) * 1.15 Lone Wolf; no armor, no crit.
+    // 5 ticks of (555 / 5 + 0.15 / 5 * 100 RAP) * 1.15 Lone Wolf; no armor, no crit.
     let r = simulate(&data(), &solo("serpent_sting", 16.0)).unwrap();
-    let expected = 5.0 * (555.0 / 5.0 + 0.15 / 5.0 * 110.0) * 1.15;
+    let expected = 5.0 * (555.0 / 5.0 + 0.15 / 5.0 * 100.0) * 1.15;
     assert!((source(&r, "serpent_sting").damage - expected).abs() < 1e-9);
     assert_eq!(source(&r, "serpent_sting").ticks, 5.0);
 }
@@ -142,7 +142,7 @@ fn serpent_sting_scales_with_attack_power_hand_calculated() {
 #[test]
 fn arcane_shot_adds_ten_percent_attack_power() {
     let r = simulate(&data(), &solo("arcane_shot", 1.0)).unwrap();
-    let expected = (217.0 + 0.10 * 110.0) * 1.15;
+    let expected = (217.0 + 0.10 * 100.0) * 1.15;
     assert!((source(&r, "arcane_shot").damage - expected).abs() < 1e-9);
 }
 
@@ -183,4 +183,4 @@ fn night_elf_hunter_60_golden() {
     );
 }
 
-const NIGHT_ELF_DPS: f64 = 71.846_920_218_851_45;
+const NIGHT_ELF_DPS: f64 = 73.714_154_103_265_46;

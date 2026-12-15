@@ -15,8 +15,8 @@ fn close(a: f64, b: f64) {
 #[test]
 fn example_hunter_hand_calculated() {
     let s = derive_stats(&data(), &example()).unwrap();
-    // 2*60 + 2*300 - 10 + 200
-    close(s.attack_power, 910.0);
+    // 2*60 + 2*300 - 20 + 200
+    close(s.attack_power, 900.0);
     // 300/53 agility crit, gear crit 3 loses 0.6 * 3 = 1.8, everything loses 1 * 3
     close(s.crit_percent, 300.0 / 53.0 + (3.0 - 1.8) - 3.0);
     // +3 target, skill 300: defense 315, gap 15, base miss 5 + 15 * 0.2 = 8,
@@ -63,16 +63,24 @@ fn gaps_carry_status_and_verified_values_drop_out() {
     let s = derive_stats(&d, &example()).unwrap();
     let status =
         |s: &forever_engine::Stats, n: &str| s.gaps.iter().find(|g| g.name == n).map(|g| g.status);
-    assert_eq!(status(&s, "rap_offset"), Some(Status::Placeholder));
+    assert_eq!(status(&s, "rap_per_level"), Some(Status::Placeholder));
+    assert_eq!(
+        status(&s, "rap_offset"),
+        None,
+        "checked in game, so not listed"
+    );
     assert_eq!(
         status(&s, "agility_per_crit_percent"),
         Some(Status::Sourced)
     );
-    assert_eq!(s.gaps.iter().filter(|g| g.name == "rap_offset").count(), 1);
+    assert_eq!(
+        s.gaps.iter().filter(|g| g.name == "rap_per_level").count(),
+        1
+    );
 
-    d.values.get_mut("rap_offset").unwrap().status = Status::Verified;
+    d.values.get_mut("rap_per_level").unwrap().status = Status::Verified;
     let s = derive_stats(&d, &example()).unwrap();
-    assert_eq!(status(&s, "rap_offset"), None);
+    assert_eq!(status(&s, "rap_per_level"), None);
 }
 
 #[test]
@@ -128,13 +136,13 @@ fn night_elf_hunter_60_from_base_stats() {
     // Classic table, level 60: str 52, agi 130, sta 89, int 65, spi 70, health 1467, mana 1720.
     let s = forever_engine::derive_stats(&data(), &night_elf()).unwrap();
     assert_eq!(s.agility, 130.0);
-    assert!((s.attack_power - (2.0 * 60.0 + 2.0 * 130.0 - 10.0)).abs() < 1e-9);
+    assert!((s.attack_power - (2.0 * 60.0 + 2.0 * 130.0 - 20.0)).abs() < 1e-9);
     assert!((s.crit_percent - 130.0 / 53.0).abs() < 1e-9);
     assert_eq!(s.mana, 1720.0 + 20.0 + 15.0 * 45.0);
     assert_eq!(s.health, 1467.0 + 20.0 + 10.0 * 69.0);
-    // Default weapon: 0.55 DPS per level x 60 x 3.0 s = 99 average, +-25%.
-    assert!((s.weapon.min_damage - 74.25).abs() < 1e-9);
-    assert!((s.weapon.max_damage - 123.75).abs() < 1e-9);
+    // Default weapon: (3.5 + 0.55 x 60) DPS x 3.0 s = 109.5 average, +-25%.
+    assert!((s.weapon.min_damage - 82.125).abs() < 1e-9);
+    assert!((s.weapon.max_damage - 136.875).abs() < 1e-9);
     assert_eq!(s.weapon.speed, 3.0);
     // A Classic table is a public source, not checked in Forever yet.
     assert!(
@@ -162,4 +170,45 @@ fn human_hunter_gets_ruthless_and_is_marked_estimated() {
     c.race = Some("night_elf".into());
     c.level = 61;
     assert!(forever_engine::derive_stats(&data(), &c).is_err());
+}
+
+/// Every in-game character sheet in data/hunter/checks.json must match the
+/// engine, except fields listed under `known_differences`.
+#[test]
+fn in_game_character_sheets_match() {
+    let checks: serde_json::Value =
+        serde_json::from_str(include_str!("../../../data/hunter/checks.json")).unwrap();
+    for check in checks["checks"].as_array().unwrap() {
+        let c = Character::from_json(&format!(
+            r#"{{"class":"hunter","race":{},"level":{}}}"#,
+            check["race"], check["level"]
+        ))
+        .unwrap();
+        let s = forever_engine::derive_stats(&data(), &c).unwrap();
+        let known = &check["known_differences"];
+        let sheet = &check["sheet"];
+        let engine = [
+            ("strength", s.strength),
+            ("agility", s.agility),
+            ("stamina", s.stamina),
+            ("intellect", s.intellect),
+            ("spirit", s.spirit.floor()),
+            ("health", s.health),
+            ("mana", s.mana),
+            ("ranged_attack_power", s.attack_power),
+            ("crit_percent", s.crit_percent),
+        ];
+        for (field, value) in engine {
+            if known.get(field).is_some() {
+                continue;
+            }
+            let want = sheet[field].as_f64().unwrap();
+            assert!(
+                (value - want).abs() < 0.05,
+                "{} level {}: {field} is {value}, the game shows {want}",
+                check["race"],
+                check["level"]
+            );
+        }
+    }
 }

@@ -175,7 +175,9 @@ pub fn weapon(data: &ClassData, c: &Character, used: &mut Usage) -> Result<(Weap
     }
     let level = c.level as f64;
     let speed = data.value(used, "default_weapon_speed")?;
-    let average = data.value(used, "default_weapon_dps_per_level")? * level * speed;
+    let average = (data.value(used, "default_weapon_dps_base")?
+        + data.value(used, "default_weapon_dps_per_level")? * level)
+        * speed;
     let spread = data.value(used, "default_weapon_spread")?;
     let ammo = if data.auto_attack.uses_ammo {
         data.value(used, "default_ammo_dps_per_level")? * level
