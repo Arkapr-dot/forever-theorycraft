@@ -43177,6 +43177,11 @@
    ],
    "sources": [
     {
+     "type": "raid",
+     "raid": "Hyjal Summit",
+     "boss": "Ancient of Decay"
+    },
+    {
      "type": "vendor",
      "vendor": "Pix Xizzix",
      "zone": "Booty Bay"

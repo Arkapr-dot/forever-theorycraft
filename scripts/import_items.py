@@ -45,6 +45,10 @@ CLOSED_QUESTS = {"The Path of the Conqueror", "The Path of the Invoker", "The Pa
                  "The Qiraji Conqueror", "The Grand Invoker", "The Protector of Kalimdor",
                  "The Changing of Paths - Conqueror No More", "The Changing of Paths - Invoker No More",
                  "The Changing of Paths - Protector No More", "Treasure of the Timeless One"}
+# Drops the site does not list, from the same in-game AtlasLoot page.
+EXTRA_SOURCES = {
+    272403: [{"type": "raid", "raid": "Hyjal Summit", "boss": "Ancient of Decay"}],  # Valiant's Waistguard
+}
 # Vendors the site does not list for these items. Pix Xizzix in Booty Bay sells them for
 # Tarnished Undermine Reals (in-game AtlasLoot Classic Forever v1.7.0, "Tarnished Undermine Real",
 # page 1 of 2, checked by the user on 2026-12-15).
@@ -701,6 +705,8 @@ def build(cache_dir, out_path):
             src.append({"type": "reputation", "faction": f})
         if pg and pg.get("crafted"):
             src.append({"type": "crafted", "profession": pg["crafted"]})
+        for extra in EXTRA_SOURCES.get(iid, []):
+            src.append(extra)
         for (vendor, zone), ids in VENDOR_ITEMS.items():
             if iid in ids:
                 src.append({"type": "vendor", "vendor": vendor, "zone": zone})
