@@ -1031,15 +1031,25 @@ fn hack_and_slash_follows_the_main_hand_weapon_hand_calculated() {
     let b = talent_bonuses(&d, &c, &mut Default::default()).unwrap();
     close(b.armor_ignore_percent, 15.0);
     close(b.extra_attack_percent, 0.0);
-    // A sword: 5% extra attacks. At 100% each landed swing of both hands adds a main-hand swing.
+    // Each hand gets the bonus of its own weapon: a sword main hand and a dagger
+    // off hand give the main hand 5% extra attacks and the off hand +5% crit.
     let mut sword = mace;
     sword.kind = "sword".into();
-    c.weapon = Some(sword);
+    c.weapon = Some(sword.clone());
     c.off_hand = Some(weapon(100.0, 2.0));
+    let b = talent_bonuses(&d, &c, &mut Default::default()).unwrap();
+    assert_eq!(b.hand_extra_attack_percent, [5.0, 0.0]);
+    assert_eq!(b.hand_crit_percent, [0.0, 5.0]);
+    close(b.crit_percent, 0.0); // abilities on the main hand: no dagger crit
+    // At 100%, only the sword's landed swing adds a main-hand swing.
     force(&mut d, "hack_and_slash", 100.0);
     c.fight.duration_seconds = 1.0;
     let r = simulate(&d, &c).unwrap();
-    // Main hand, its extra swing, off hand and its extra swing; the extras cannot chain.
+    // Main hand, its extra swing and the off hand; the extra cannot chain.
+    assert_eq!(r.sources[0].casts, 3.0);
+    // Two swords: both hands' swings add one.
+    c.off_hand = Some(sword);
+    let r = simulate(&d, &c).unwrap();
     assert_eq!(r.sources[0].casts, 4.0);
 }
 

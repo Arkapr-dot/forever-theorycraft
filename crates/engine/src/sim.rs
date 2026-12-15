@@ -505,6 +505,10 @@ pub(crate) struct Model<'a> {
     crit_mult: Vec<f64>,
     damage_mult: Vec<f64>,
     armor_mult: f64,
+    /// Armor multiplier and crit bonus for the off hand, whose weapon kind may
+    /// give other talent bonuses (Hack and Slash) than the main hand's.
+    off_armor_mult: f64,
+    off_crit_delta: f64,
     rap_divisor: f64,
     gcd: f64,
     mana_tick: f64,
@@ -556,7 +560,8 @@ pub(crate) struct Model<'a> {
     finisher_combo_percent: f64,
     finisher_energy: Vec<(f64, f64)>,
     /// Chance in percent that a landed melee hit gives an extra main-hand swing.
-    extra_attack_percent: f64,
+    /// Chance in percent of an extra attack after a landed hit, by hand [main, off].
+    hand_extra_attack: [f64; 2],
 }
 
 impl<'a> Model<'a> {
@@ -632,14 +637,26 @@ impl<'a> Model<'a> {
             abilities.push((name.clone(), a));
         }
 
-        let armor_mult = if f.target_armor > 0.0 {
-            let k = data.value(&mut used, "armor_constant_base")?
-                + data.value(&mut used, "armor_constant_per_level")? * c.level as f64;
-            let armor = f.target_armor * (1.0 - talents.armor_ignore_percent / 100.0);
-            1.0 - (armor / (armor + k)).clamp(0.0, 0.75)
+        let armor_k = if f.target_armor > 0.0 {
+            data.value(&mut used, "armor_constant_base")?
+                + data.value(&mut used, "armor_constant_per_level")? * c.level as f64
         } else {
-            1.0
+            0.0
         };
+        let armor_for = |ignore_percent: f64| {
+            if f.target_armor > 0.0 {
+                let armor = f.target_armor * (1.0 - ignore_percent / 100.0);
+                1.0 - (armor / (armor + armor_k)).clamp(0.0, 0.75)
+            } else {
+                1.0
+            }
+        };
+        let armor_mult = armor_for(talents.armor_ignore_percent);
+        let off_armor_mult = armor_for(
+            talents.armor_ignore_percent - talents.hand_armor_ignore_percent[0]
+                + talents.hand_armor_ignore_percent[1],
+        );
+        let off_crit_delta = talents.hand_crit_percent[1] - talents.hand_crit_percent[0];
         let base_crit = data.value(&mut used, "crit_damage_multiplier")?;
         let sources: Vec<&str> = std::iter::once(data.auto_attack.name.as_str())
             .chain(abilities.iter().map(|(n, _)| n.as_str()))
@@ -762,7 +779,9 @@ impl<'a> Model<'a> {
             };
         let crit_bonus = abilities
             .iter()
-            .map(|(n, _)| talents.crit_bonus_percent(n))
+            .map(|(n, a)| {
+                talents.crit_bonus_percent(n) + if a.off_hand { off_crit_delta } else { 0.0 }
+            })
             .collect();
         let combo_on_crit = abilities
             .iter()
@@ -802,6 +821,8 @@ impl<'a> Model<'a> {
             crit_mult,
             damage_mult,
             armor_mult,
+            off_armor_mult,
+            off_crit_delta,
             rap_divisor,
             gcd,
             mana_tick,
@@ -841,7 +862,7 @@ impl<'a> Model<'a> {
             max_energy_use,
             finisher_combo_percent: talents.finisher_combo_percent,
             finisher_energy: talents.finisher_energy.clone(),
-            extra_attack_percent: talents.extra_attack_percent,
+            hand_extra_attack: talents.hand_extra_attack_percent,
             gaps: used.into_gaps(),
         })
     }
@@ -942,6 +963,15 @@ impl<'a> Model<'a> {
         }
     }
 
+    /// Armor multiplier for a hit with the main hand or the off hand.
+    fn hand_armor(&self, off_hand: bool) -> f64 {
+        if off_hand {
+            self.off_armor_mult
+        } else {
+            self.armor_mult
+        }
+    }
+
     /// One auto attack swing with the main hand or the off hand.
     fn swing(
         &self,
@@ -964,7 +994,12 @@ impl<'a> Model<'a> {
         } else {
             &self.stats.weapon
         };
-        let o = self.roll_table(rng, true, true, 0.0);
+        let o = self.roll_table(
+            rng,
+            true,
+            true,
+            if off_hand { self.off_crit_delta } else { 0.0 },
+        );
         let tl = &mut out.tally[0];
         tl.casts += 1.0;
         let mut dmg = 0.0;
@@ -992,7 +1027,11 @@ impl<'a> Model<'a> {
             dmg = base
                 * hand
                 * self.damage_mult[0]
-                * self.armor_mult
+                * if off_hand {
+                    self.off_armor_mult
+                } else {
+                    self.armor_mult
+                }
                 * shape
                 * self.fight.damage_factor(t);
         }
@@ -1002,14 +1041,16 @@ impl<'a> Model<'a> {
         if landed(o) {
             self.poison_proc(t, rng, out, trigger_until, log);
             if extra_ok {
-                self.extra_attack(t, rap, rng, out, trigger_until, log);
+                self.extra_attack(off_hand, t, rap, rng, out, trigger_until, log);
             }
         }
     }
 
-    /// A landed melee hit may give one extra main-hand swing (Hack and Slash); it cannot chain.
+    /// A landed melee hit may give one extra main-hand swing (Hack and Slash), by the
+    /// chance of the hand that hit; it cannot chain.
     fn extra_attack(
         &self,
+        off_hand: bool,
         t: f64,
         rap: f64,
         rng: &mut Rng,
@@ -1017,7 +1058,8 @@ impl<'a> Model<'a> {
         trigger_until: &[f64],
         log: &impl Fn(&mut RunOut, f64, usize, &str, f64),
     ) {
-        if self.extra_attack_percent > 0.0 && rng.unit() * 100.0 < self.extra_attack_percent {
+        let chance = self.hand_extra_attack[off_hand as usize];
+        if chance > 0.0 && rng.unit() * 100.0 < chance {
             self.swing(false, t, rap, rng, out, trigger_until, log, false);
         }
     }
@@ -1612,7 +1654,7 @@ impl<'a> Model<'a> {
         }
         if landed(o) {
             let armor = if a.armor_applies {
-                self.armor_mult
+                self.hand_armor(a.off_hand)
             } else {
                 1.0
             };
@@ -1703,7 +1745,7 @@ impl<'a> Model<'a> {
         out.tally[i + 1].damage += dmg;
         log(out, t, i + 1, outcome_name(o), dmg);
         if landed(o) && a.weapon_damage {
-            self.extra_attack(t, rap, rng, out, trigger_until, log);
+            self.extra_attack(a.off_hand, t, rap, rng, out, trigger_until, log);
         }
 
         // Adds in reach (counted when the cast started, as the rotation decided then):
@@ -1740,7 +1782,7 @@ impl<'a> Model<'a> {
     fn direct_damage(&self, i: usize, o: Outcome, rng: &mut Rng, rap: f64, points: u32) -> f64 {
         let a = &self.abilities[i].1;
         let armor = if a.armor_applies {
-            self.armor_mult
+            self.hand_armor(a.off_hand)
         } else {
             1.0
         };

@@ -193,6 +193,12 @@ pub struct TalentBonuses {
     pub dodge_percent: f64,
     pub finisher_combo_percent: f64,
     pub extra_attack_percent: f64,
+    /// Weapon-kind effects (Hack and Slash) per hand, [main hand, off hand]: each
+    /// hand gets the bonus of the weapon it holds. The main-hand values are also
+    /// in the totals above, which abilities on the main hand use.
+    pub hand_crit_percent: [f64; 2],
+    pub hand_armor_ignore_percent: [f64; 2],
+    pub hand_extra_attack_percent: [f64; 2],
     /// Finishers: chance per combo point in percent and the energy it restores.
     pub finisher_energy: Vec<(f64, f64)>,
     /// Temporary effects: the trigger, the amount and the chance (0 to 1).
@@ -348,8 +354,22 @@ pub fn talent_bonuses(
         let Some(effects) = &t.effects else { continue };
         for e in used.read(&format!("talent:{id}"), effects) {
             if let Some(kinds) = &e.main_hand {
-                let held = c.weapon.as_ref().map_or("", |w| w.kind_name());
-                if !kinds.iter().any(|k| k == held) {
+                let holds = |w: &Option<crate::stats::Weapon>| {
+                    w.as_ref()
+                        .is_some_and(|w| kinds.iter().any(|k| k == w.kind_name()))
+                };
+                let v = e.amount(*rank)?;
+                for (h, on) in [(0, holds(&c.weapon)), (1, holds(&c.off_hand))] {
+                    if on {
+                        match e.kind {
+                            EffectKind::CritPercent => out.hand_crit_percent[h] += v,
+                            EffectKind::ArmorIgnorePercent => out.hand_armor_ignore_percent[h] += v,
+                            EffectKind::ExtraAttackPercent => out.hand_extra_attack_percent[h] += v,
+                            _ => {}
+                        }
+                    }
+                }
+                if !holds(&c.weapon) {
                     continue;
                 }
             }
