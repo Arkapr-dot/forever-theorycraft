@@ -1,5 +1,6 @@
 // EP (effective points): DPS per point of each stat, in points of attack power.
-import { Download } from "lucide-react";
+import { Calculator, Download } from "lucide-react";
+import type { Progress, Status } from "../App";
 import type { WeightsResult } from "../engine";
 import { epOf } from "../ep";
 import { label, Meter } from "../ui";
@@ -15,8 +16,21 @@ function download(w: WeightsResult) {
   URL.revokeObjectURL(a.href);
 }
 
-export function Weights({ weights, running }: { weights?: WeightsResult; running: boolean }) {
-  if (!weights) return <p className="muted pad">{running ? "Measuring EP…" : "EP is measured after each simulation. Press Simulate."}</p>;
+export function Weights({ weights, status, progress, stale, calculate }: {
+  weights?: WeightsResult; status: Status; progress?: Progress; stale: boolean; calculate: () => void;
+}) {
+  const busy = status.running && status.kind === "ep";
+  const button = (
+    <button type="button" className={weights && !stale ? "btn" : "primary"} onClick={calculate} disabled={status.running}>
+      <Calculator size={15} aria-hidden /> {busy ? `Calculating… ${Math.round(100 * (progress?.fraction ?? 0))}%` : weights ? "Recalculate EP" : "Calculate EP"}
+    </button>
+  );
+  if (!weights) return (
+    <div className="weights">
+      <div className="sectionhead spread"><h2>EP: what is a stat worth?</h2>{button}</div>
+      <p className="muted small">EP runs the fights again once per stat, so it takes several times as long as a simulation and runs only when you ask. Calculate it after you settle the talents, rotation and fight; the Equipment picker then sorts items by it.</p>
+    </div>
+  );
   const ep = epOf(weights);
   const value = (stat: string) => ep?.per[stat] ?? 0;
   const max = Math.max(...weights.weights.map((w) => value(w.stat)), 1);
@@ -24,8 +38,12 @@ export function Weights({ weights, running }: { weights?: WeightsResult; running
     <div className="weights">
       <div className="sectionhead spread">
         <h2>EP: what is a stat worth?</h2>
-        <button type="button" className="btn" onClick={() => download(weights)}><Download size={15} aria-hidden /> CSV</button>
+        <span className="row">
+          {button}
+          <button type="button" className="btn" onClick={() => download(weights)}><Download size={15} aria-hidden /> CSV</button>
+        </span>
       </div>
+      {stale && <p className="stalenote small">Calculated for an earlier setup. Recalculate after changing gear, talents, the rotation or the fight.</p>}
       <p className="muted small">EP (effective points): the DPS one more point of a stat adds to this character as geared now, in points of {label(ep?.base ?? "attack_power").toLowerCase()} (1 {label(ep?.base ?? "attack_power").toLowerCase()} = 1.00 EP). Add up an item's stats times their EP to compare items; the Equipment picker sorts by it. The ± is the 95% interval of the simulation noise. Crit and hit can be worth 0 against a boss: level suppression removes them first.</p>
       <div className="damage legend weightsrow" aria-hidden><span>Stat</span><span>EP</span><span>DPS per point</span><span /></div>
       {weights.weights.map((x, i) => (

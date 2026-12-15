@@ -103,7 +103,7 @@ function Picker({ slot, c, cls, db, byId, ep, update, close }: {
         return { i, why, ep: ep ? itemEp(i, slot, ep, ranged, dualWield) : 0 };
       })
       .filter((x) => showAll || !x.why)
-      // Highest EP first once the simulation has measured it, else highest item level.
+      // Highest EP first once EP has been calculated, else highest item level.
       .sort((a, b) => b.ep - a.ep || b.i.item_level - a.i.item_level || b.i.quality - a.i.quality || a.i.name.localeCompare(b.i.name));
   }, [db, slot, query, showAll, c, cls, other, ep, ranged, dualWield]);
 
@@ -146,8 +146,8 @@ function Picker({ slot, c, cls, db, byId, ep, update, close }: {
         <label className="small"><input type="checkbox" checked={showAll} onChange={(e) => setShowAll(e.target.checked)} /> Show items I cannot use</label>
       </div>
       <p className="muted small">{list.length} items{list.length > 200 ? ", the first 200 shown: search to narrow" : ""}. {ep
-        ? "Sorted by EP from your last simulation: stats in attack power points, weapon damage as 14 attack power per DPS (half in the off hand). Use and proc effects and set bonuses are not counted."
-        : "Sorted by item level. Run a simulation to sort by EP (effective points)."}</p>
+        ? "Sorted by EP from your last EP calculation: stats in attack power points, weapon damage as 14 attack power per DPS (half in the off hand). Use and proc effects and set bonuses are not counted."
+        : "Sorted by item level. Calculate EP (effective points) on the EP tab to sort by it."}</p>
       <ul className="picklist">
         {list.slice(0, 200).map(({ i, why, ep: points }) => (
           <li key={i.id}>
