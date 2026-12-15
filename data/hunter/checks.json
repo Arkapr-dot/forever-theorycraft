@@ -22,11 +22,51 @@
     "dodge_percent": 9.8
    },
    "known_differences": {
-    "health": "engine 56: base health or health per stamina differs at level 1",
-    "mana": "engine 83: base mana or mana per intellect differs at level 1",
-    "crit_percent": "engine 1.4%: agility per crit is the level-60 value (53); level 1 needs about 4.6",
+    "mana": "engine 83: 20 intellect gives 20 mana in game, so base mana is 65, not 63",
+    "crit_percent": "engine 1.4%: 23 agility gives 5.0% crit at level 1 (about 4.6 agility per 1%), plus 1% Human racial; the data uses the level-60 value (53)",
     "haste_percent": "starting Light Quiver, not modelled for a character without gear"
+   },
+   "tooltips": {
+    "source": "user screenshots of the attribute tooltips, 15 Dec 2026",
+    "stamina_21_health": 35,
+    "intellect_20_mana": 20,
+    "agility_23_crit_percent": 5.0,
+    "agility_23_ranged_attack_power": 46,
+    "agility_23_dodge_percent": 10.0,
+    "spirit_23_mana_per_5s_not_casting": 28,
+    "spirit_23_health_per_5s_not_in_combat": 7,
+    "spirit_breakdown": "21 base + 2 green (Human +10% spirit)"
+   },
+   "auto_shot": {
+    "source": "user combat text, 15 Dec 2026, Worn Shortbow (2-5, speed 2.30) on a Young Wolf",
+    "hits": [
+     12,
+     13,
+     11
+    ],
+    "note": "Rough Arrow adds 1.5 damage per second: 2-5 + (28 / 14 + 1.5) x 2.3 gives 10.05-13.05, which the sheet shows as 10-14 (lower end rounded down, upper end up). The engine uses the same formula."
+   }
+  },
+  {
+   "source": "user screenshots, 15 Dec 2026 (attributes and tooltips)",
+   "race": "human",
+   "level": 2,
+   "sheet": {
+    "strength": 20,
+    "agility": 24,
+    "stamina": 22,
+    "intellect": 20,
+    "spirit": 24,
+    "ranged_attack_power": 32
+   },
+   "known_differences": {},
+   "tooltips": {
+    "stamina_22_health": 50,
+    "spirit_24_mana_per_5s_not_casting": 30,
+    "spirit_24_health_per_5s_not_in_combat": 8,
+    "rough_arrow_dps": 1.5
    }
   }
- ]
+ ],
+ "note_spirit": "The spirit tooltip says 28 mana per 5 s at 23 spirit (level 1) and 30 at 24 (level 2), both with 20 intellect; the engine's Classic rule (15 + spirit / 5 per 2 s tick) gives 49 and 49.5. Both points fit 1.25 x spirit rounded down, and also a rule that grows with intellect; a level 60 reading is needed before changing it."
 }

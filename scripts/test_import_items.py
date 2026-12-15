@@ -273,3 +273,21 @@ class FetchTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class FromBlockTests(unittest.TestCase):
+    def test_vendor_quartermaster_and_creature_drops_are_sources(self):
+        page = ('<section class="it-from" aria-labelledby="h-from"><h2 id="h-from">Where it comes from</h2>'
+                '<div class="it-from-group"><h3>Sold by a vendor</h3><ul><li><b>Thanthaldis Snowgleam</b><span>Alterac Mountains<!-- --> <!-- -->(<!-- -->39.5<!-- -->, <!-- -->81.8<!-- -->)</span><em>75g</em></li></ul></div>'
+                '<div class="it-from-group"><h3>Sold by a quartermaster</h3><ul><li><b>Zippie</b><span>Everlook, Winterspring. At Honored with Everlook</span></li></ul></div>'
+                '<div class="it-from-group"><h3>Creature drop</h3><ul><li><b>Creature drop</b><span>Uldaman</span></li></ul></div>'
+                '<div class="it-from-group"><h3>Dungeon drop, in Classic</h3><ul><li><a href="/dungeons/x">Boss</a><span>Naxxramas</span></li></ul></div>'
+                '</section>')
+        self.assertEqual(m.parse_from_block(page), [
+            {"type": "vendor", "vendor": "Thanthaldis Snowgleam", "zone": "Alterac Mountains"},
+            {"type": "reputation", "faction": "Everlook"},
+            {"type": "world", "zone": "Uldaman"},
+        ])
+
+    def test_a_page_without_the_block_has_no_sources(self):
+        self.assertEqual(m.parse_from_block("<html></html>"), [])

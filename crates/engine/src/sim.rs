@@ -428,6 +428,9 @@ struct Extra {
     bleed_percent: f64,
     /// A sure-crit cooldown (Cold Blood) is waiting: the index of the ability that set it.
     sure_crit: Option<usize>,
+    /// A window without the stealth requirement (Ghostly Strike): the ability that
+    /// opened it and when it ends.
+    stealth_free: Option<(usize, f64)>,
 }
 
 pub(crate) struct RunOut {
@@ -1502,13 +1505,24 @@ impl<'a> Model<'a> {
 
             // Rotation: first usable ability in priority order.
             while casting.is_none() {
+                // A landed Ghostly Strike lets its named abilities skip the stealth requirement.
+                let stealth_free = |i: usize, t: f64| {
+                    extra.stealth_free.is_some_and(|(src, until)| {
+                        until > t + EPS
+                            && self.abilities[src]
+                                .1
+                                .ignores_stealth_for
+                                .as_ref()
+                                .is_some_and(|w| w.abilities.contains(&self.abilities[i].0))
+                    })
+                };
                 let pick = (0..n).find(|&i| {
                     let a = &self.abilities[i].1;
                     cd_ready[i] <= t + EPS
                         && mana + EPS >= a.mana_cost
                         && energy + EPS >= self.energy_cost(i, ooc && energy + EPS >= self.energy_max)
                         && a.weapon_proc.is_none()
-                        && !(a.requires_stealth && !stealthed)
+                        && !(a.requires_stealth && !stealthed && !stealth_free(i, t))
                         && !(a.requires_dagger && !dagger)
                         && !((a.finisher || a.needs_combo_points) && combo < self.min_combo[i])
                         && energy <= self.max_energy_use[i] + EPS
@@ -1531,6 +1545,9 @@ impl<'a> Model<'a> {
                 });
                 let Some(i) = pick else { break };
                 let a = &self.abilities[i].1;
+                if a.requires_stealth && !stealthed {
+                    extra.stealth_free = None; // the window is used up by this cast
+                }
                 if a.cast_time <= 0.0 {
                     mana -= a.mana_cost;
                     energy -= self.energy_cost(i, ooc && energy + EPS >= self.energy_max);
@@ -1784,6 +1801,9 @@ impl<'a> Model<'a> {
             }
             if self.energy_gain[i] > 0.0 {
                 extra.energy_gain += self.energy_gain[i];
+            }
+            if let Some(w) = &a.ignores_stealth_for {
+                extra.stealth_free = Some((i, t + w.seconds));
             }
         }
         if landed(o) {

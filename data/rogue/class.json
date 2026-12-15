@@ -1014,6 +1014,31 @@
    "source": "fc-site spellbook: foreverchanges.pro/spellbook/rogue, build 1.60.1.71427 (Backstab, spell ids 53, 2589 to 2591, 8721, 11279 to 11281, 25300, rank 9: 150% weapon damage plus 150 before the 150%; Classic tooltip 225)",
    "note": "150% weapon damage plus 225 (Forever's tooltip shows 150 before the 150%, Classic's 225 after it, the same damage; every rank's bonus is the Forever number times 1.5). Needs a dagger in the main hand; the rogue is assumed to be behind the boss. Normalized weapon speed and poison procs are Classic assumptions. Ranks 8 and 9 both train at level 60 here."
   },
+  "ghostly_strike": {
+   "value": {
+    "icon": "spell_shadow_curse",
+    "energy_cost": 40.0,
+    "cooldown": 20.0,
+    "combo_points": 1,
+    "weapon_damage": true,
+    "weapon_percent": 125.0,
+    "dagger_weapon_percent": 180.0,
+    "armor_applies": true,
+    "can_crit": true,
+    "procs_weapon_proc": true,
+    "talent": "ghostly_strike",
+    "ignores_stealth_for": {
+     "abilities": [
+      "ambush",
+      "garrote"
+     ],
+     "seconds": 7.0
+    }
+   },
+   "status": "placeholder",
+   "source": "fc-site spellbook: foreverchanges.pro/spellbook/rogue, build 1.60.1.71427, fetched 2026-12-15 (Ghostly Strike, spell id 14278: 40 Energy, instant, melee range, 20 sec cooldown, 125% weapon damage, 180% with a Dagger in the main hand, 1 combo point; Classic had 125% only)",
+   "note": "Stated numbers are from the tooltip. A landed hit lets the next Ambush or Garrote within 7 s skip the Stealth requirement (new in Forever); that cast uses the window up, and Ambush still needs a dagger. The +15% dodge for 7 s is not simulated (the boss does not attack). Placeholder because part of the rule is assumed, not in the tooltip: the weapon damage is not normalized (unlike Ambush and Backstab), it uses the global cooldown, takes the main hand, can crit and starts weapon poisons, and any Ambush or Garrote cast uses the window up. The costs, cooldown and percentages are from the tooltip."
+  },
   "cold_blood": {
    "value": {
     "icon": "spell_ice_lament",

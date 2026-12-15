@@ -45,6 +45,22 @@ CLOSED_QUESTS = {"The Path of the Conqueror", "The Path of the Invoker", "The Pa
                  "The Qiraji Conqueror", "The Grand Invoker", "The Protector of Kalimdor",
                  "The Changing of Paths - Conqueror No More", "The Changing of Paths - Invoker No More",
                  "The Changing of Paths - Protector No More", "Treasure of the Timeless One"}
+# Drops the site does not list, from the same in-game AtlasLoot page.
+EXTRA_SOURCES = {
+    272403: [{"type": "raid", "raid": "Hyjal Summit", "boss": "Ancient of Decay"}],  # Valiant's Waistguard
+}
+# Vendors the site does not list for these items. Pix Xizzix in Booty Bay sells them for
+# Tarnished Undermine Reals (in-game AtlasLoot Classic Forever v1.7.0, "Tarnished Undermine Real",
+# page 1 of 2, checked by the user on 2026-12-15).
+VENDOR_ITEMS = {
+    ("Pix Xizzix", "Booty Bay"): {
+        272437, 272440, 272439, 272438,  # trinkets: Adaptive Combat Assistant, Defender's Grip Stabilizer, Serenity Field, Weakness Analyzer
+        272411, 272413, 272414, 272415,  # backs: Arcanoweave Cloak, Drape of Recovery, Howler's Furs, Stalwart Cloak
+        272407, 272406, 272408, 272409,  # rings: Blessed Band of Light, Channeler's Ring, Cutthroat's Signet, Ring of Awareness
+        272393, 272394, 272395, 272398, 272401, 272396, 272402, 272397, 272399, 272410, 272405, 272403, 272404,  # waists
+        272428, 272427, 272429, 272430, 272436,  # idols and Libram of Economy
+    },
+}
 CLOSED_FACTIONS = {"Brood of Nozdormu"}
 
 
@@ -203,10 +219,48 @@ def line_text(inner):
     return htmllib.unescape(re.sub(r"<[^>]+>", "", inner))
 
 
+def parse_from_block(page):
+    """The "Where it comes from" block of an item page -> sources the dungeon, raid and quest pages
+    do not give: creature drops seen in game, vendors and quartermasters (a reputation). Groups
+    marked "in Classic" are Classic data, not Forever, and are left out."""
+    m = re.search(r'<section class="it-from" aria-labelledby="h-from">(.*?)</section>', page, re.S)
+    if not m:
+        return []
+    body = m.group(1).replace("<!-- -->", "")
+    out = []
+
+    def add(src):
+        if src not in out:
+            out.append(src)
+
+    def text(x):
+        return htmllib.unescape(re.sub(r"<[^>]+>", "", x)).strip()
+
+    for head, rows in re.findall(r'<div class="it-from-group"><h3>(.*?)</h3><ul>(.*?)</ul>', body, re.S):
+        head = text(head)
+        if head.endswith("in Classic"):
+            continue
+        for li in re.findall(r"<li>(.*?)</li>", rows, re.S):
+            who = re.search(r"<(?:b|a)[^>]*>(.*?)</(?:b|a)>", li, re.S)
+            where = re.search(r"<span>(.*?)</span>", li, re.S)
+            who, where = text(who.group(1)) if who else "", text(where.group(1)) if where else ""
+            if head == "Sold by a vendor":
+                add({"type": "vendor", "vendor": who, "zone": re.sub(r"\s*\(.*$", "", where)})
+            elif head == "Sold by a quartermaster":
+                rep = re.search(r"At (\w+) with (.+)$", where)
+                add({"type": "reputation", "faction": rep.group(2)} if rep else {"type": "vendor", "vendor": who, "zone": re.sub(r"\s*\(.*$", "", where)})
+            elif head == "Creature drop":
+                add({"type": "world", "zone": where})
+            elif head == "From a rare":
+                add({"type": "world", "zone": where, "creature": who})
+    return out
+
+
 def parse_item_page(page):
     """An /item/<id>/<slug> page -> {forever: [...]|None, classic: [...]|None, hidden, verdict, icon}."""
     res = {"forever": None, "classic": None, "hidden": False, "verdict": None, "icon": None,
-           "name": None, "quality": None, "item_level": None, "crafted": None}
+           "name": None, "quality": None, "item_level": None, "crafted": None,
+           "from": parse_from_block(page)}
     # A crafted item links its recipe ("formula") and the profession page.
     m = re.search(r'"formula":\{"id":\d+.{0,600}?"favorHref":"/professions/([a-z-]+)', next_payload(page), re.S)
     if m:
@@ -598,8 +652,14 @@ def build(cache_dir, out_path):
         special = any(e.startswith(EFFECT_PREFIXES) for e in effects)
         use_or_proc = any(e.startswith(USE_OR_PROC) for e in effects)
         req = t.get("required_level", (p or {}).get("r") or 0)
+        # Forever tooltips leave out the level line for much of the gear (Darkmantle, Mark of
+        # Fordring). A quest reward has none because the quest holds the requirement, so it
+        # never fails the level floor; other gear without the line is judged by its item level.
+        level_exempt = not req and bool(quest_src.get(iid))
+        if not req:
+            req = (p or {}).get("l") or li.get("item_level") or (pg or {}).get("item_level") or t.get("item_level") or 0
         if slot not in ALWAYS_KEPT_SLOTS:
-            if req < LEVEL_FLOOR and not use_or_proc:
+            if req < LEVEL_FLOOR and not use_or_proc and not level_exempt:
                 skipped["below_level_50"] += 1
                 continue
             if quality <= 2 and "set" not in t and not special:
@@ -645,6 +705,15 @@ def build(cache_dir, out_path):
             src.append({"type": "reputation", "faction": f})
         if pg and pg.get("crafted"):
             src.append({"type": "crafted", "profession": pg["crafted"]})
+        for extra in EXTRA_SOURCES.get(iid, []):
+            src.append(extra)
+        for (vendor, zone), ids in VENDOR_ITEMS.items():
+            if iid in ids:
+                src.append({"type": "vendor", "vendor": vendor, "zone": zone})
+        for f in (pg or {}).get("from", []):
+            # A creature drop without a zone says nothing; a faction that is closed is skipped as above.
+            if f not in src and not (f["type"] == "world" and not f["zone"]) and f.get("faction") not in CLOSED_FACTIONS:
+                src.append(f)
         # Only gear obtainable in Forever now: a drop in a Forever dungeon or raid, a quest
         # reward, a reputation reward or a recipe. Classic raid, world and PvP loot have none.
         if not src and slot not in ALWAYS_KEPT_SLOTS:

@@ -131,6 +131,10 @@ pub struct Ability {
     /// Needs a dagger in the main hand.
     #[serde(default)]
     pub requires_dagger: bool,
+    /// A landed hit opens a window in which the next use of one of the named
+    /// abilities does not need stealth (Ghostly Strike); that use closes it.
+    #[serde(default)]
+    pub ignores_stealth_for: Option<StealthWindow>,
     /// Using it makes the next use of one of these abilities a sure crit
     /// (Cold Blood); it spends nothing but is held back until a finisher is ready.
     #[serde(default)]
@@ -200,6 +204,14 @@ pub struct Ability {
     /// Game icon name, for display.
     #[serde(default)]
     pub icon: Option<String>,
+}
+
+/// A time window in which stealth abilities can be used without stealth.
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct StealthWindow {
+    pub abilities: Vec<String>,
+    pub seconds: f64,
 }
 
 /// A trained rank of an ability: from `level` on, its values replace the base ones.
