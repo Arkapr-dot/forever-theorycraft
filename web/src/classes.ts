@@ -87,9 +87,12 @@ export function newCharacter(cls: ClassInfo, race?: string, level = 60, keep?: P
   const usable = cls.races.filter((r) => r.status !== "missing");
   const pick = usable.find((r) => r.id === race) ?? usable.find((r) => r.id === cls.defaultRace)
     ?? usable.find((r) => r.status === "sourced") ?? usable[0];
+  // A name the user typed survives race, level and class changes; the automatic "Race Class" name follows them.
+  const autoName = (k: ClassInfo, raceId?: string) => `${k.races.find((r) => r.id === raceId)?.name ?? ""} ${k.name}`.trim();
+  const custom = keep?.name && keep.name !== autoName(classById(keep.class), keep.race) ? keep.name : undefined;
   const c: Character = {
     class: cls.id,
-    name: `${pick?.name ?? ""} ${cls.name}`.trim(),
+    name: custom ?? autoName(cls, pick?.id),
     race: pick?.id,
     level: Math.max(1, Math.min(60, Math.round(level))),
     agility: 0, gear_attack_power: 0, gear_crit_percent: 0, gear_hit_percent: 0,

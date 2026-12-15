@@ -12,7 +12,7 @@ flowchart LR
 | `data/` | `classes.json` lists all classes; `data/<class>/class.json` holds that class's numbers and abilities, `talents.json` its talents (tree, rank texts and simulated `effects`, read by `crates/engine/src/talents.rs`; callers attach it to the class data). `raids.json` lists raids and bosses in order; a boss sets the fight's level, armor, duration and damage-uptime windows. Every value has a status: `verified`, `sourced`, `conflict` or `placeholder`. |
 | `crates/engine` | The event-driven combat simulation, shared by all classes; `classes/<class>.rs` implements `ClassRules` (stat derivation, class damage multiplier, stats to weigh). No UI code; deterministic for a given seed. |
 | `forever-sim` | Command line over the engine, for quick runs and tests. |
-| `web/` | React app running the engine as WebAssembly, published on GitHub Pages. `classes.ts` holds each class's input fields and presets; the class picker offers a class once it has data, rules and UI parts. |
+| `web/` | React app running the engine as WebAssembly, published on GitHub Pages; the engine runs in a Web Worker. `App.tsx` holds the state, the character card, encounter header and tabs are separate components, and `style.css` defines both themes as CSS variables. `classes.ts` holds each class's input fields; the class picker offers a class once it has data, rules and UI parts. |
 
 **Adding a class:** add `data/<class>/class.json`, a rules module in `crates/engine/src/classes/`, its entry in `rules_for`, UI parts in `web/src/classes.ts`, then set `ready` in `data/classes.json`.
 

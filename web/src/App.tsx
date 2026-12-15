@@ -1,0 +1,144 @@
+// The simulator page: character card on the left, the encounter and its tabs on the right.
+import { useEffect, useMemo, useState } from "react";
+import { CharacterCard } from "./CharacterCard";
+import { classById, newCharacter, type ClassInfo } from "./classes";
+import { Assumptions, CharacterSheet } from "./Dialogs";
+import { Encounter } from "./Encounter";
+import { call, runLatest, type Character, type ClassData, type SimResult, type Stats, type WeightsResult } from "./engine";
+import { Header } from "./Header";
+import { Equipment } from "./tabs/Equipment";
+import { Fight } from "./tabs/Fight";
+import { Overview } from "./tabs/Overview";
+import { Rotation } from "./tabs/Rotation";
+import { Weights } from "./tabs/Weights";
+import { TalentPanel } from "./TalentPanel";
+import { Modal } from "./ui";
+
+const STORAGE_KEY = "forever-theorycraft:character";
+const TONE_KEY = "forever-theorycraft:tone";
+
+export type Tone = "night" | "day";
+export type Status = { running: boolean; ms?: number };
+export type Progress = { fraction: number; started: number };
+
+const TABS = [
+  ["overview", "Overview"], ["equipment", "Equipment"], ["talents", "Talents"],
+  ["fight", "Fight"], ["rotation", "Rotation"], ["weights", "Stat weights"],
+] as const;
+export type Tab = (typeof TABS)[number][0];
+
+function loadCharacter(): Character {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    // Older saves had gear and sheet stats; keep only class, race, level, name, rotation, talents and fight.
+    if (saved) {
+      const old = JSON.parse(saved) as Partial<Character>;
+      return newCharacter(classById(old.class), old.race, old.level ?? 60, old);
+    }
+  } catch { /* ignore a corrupt save */ }
+  return newCharacter(classById(undefined));
+}
+
+function loadTone(): Tone {
+  const saved = localStorage.getItem(TONE_KEY);
+  if (saved === "day" || saved === "night") return saved;
+  return window.matchMedia?.("(prefers-color-scheme: light)").matches ? "day" : "night";
+}
+
+export function App() {
+  const [c, setC] = useState<Character>(loadCharacter);
+  const [sim, setSim] = useState<SimResult>();
+  const [weights, setWeights] = useState<WeightsResult>();
+  const [error, setError] = useState<string>();
+  const [runs, setRuns] = useState(0);
+  const [status, setStatus] = useState<Status>({ running: false });
+  /** Stats of the current character, recalculated on every change (cheap, no simulation). */
+  const [stats, setStats] = useState<Stats>();
+  /** The character the shown results belong to, to mark them outdated after a change. */
+  const [simulated, setSimulated] = useState<string>();
+  const [progress, setProgress] = useState<Progress>();
+  const [tab, setTab] = useState<Tab>("overview");
+  const [tone, setTone] = useState<Tone>(loadTone);
+  const [dialog, setDialog] = useState<"sheet" | "assumptions">();
+  const cls: ClassInfo = classById(c.class);
+  const data = cls.data as ClassData;
+
+  const update = (fn: (c: Character) => void) => setC((old) => { const n = structuredClone(old); fn(n); return n; });
+
+  useEffect(() => {
+    document.documentElement.dataset.tone = tone;
+    localStorage.setItem(TONE_KEY, tone);
+  }, [tone]);
+
+  // Save every change, and keep the card's stats current without simulating.
+  useEffect(() => {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(c));
+    let live = true;
+    call<Stats>("stats", data, c).then((s) => { if (live) setStats(s); }, () => { /* the simulation reports errors */ });
+    return () => { live = false; };
+  }, [c]);
+
+  // Simulations run only when asked: the Simulate button. The engine runs in a background worker.
+  useEffect(() => {
+    if (runs === 0) return;
+    const started = performance.now();
+    const key = JSON.stringify(c);
+    setStatus((s) => ({ ...s, running: true }));
+    setProgress(undefined);
+    runLatest({
+      data, character: c,
+      onProgress: (fraction) => setProgress({ fraction, started }),
+      onSim: (s) => { setSim(s); setError(undefined); setSimulated(key); setWeights(undefined); },
+      onWeights: (w) => { setWeights(w); setStatus({ running: false, ms: performance.now() - started }); },
+      onError: (e) => { setError(String(e).replace(/^Error: /, "")); setStatus({ running: false }); },
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `c` is read when the button is pressed
+  }, [runs]);
+  const stale = sim !== undefined && simulated !== JSON.stringify(c);
+
+  /** Time the first fight first runs dry: mana below the cheapest shot. */
+  const manaOut = useMemo(() => sim?.mana.find((p) => p.mana < 250)?.time, [sim]);
+
+  return (
+    <>
+      <Header tone={tone} setTone={setTone} character={c} />
+      <main className="wrap">
+        <div className="studio">
+          <CharacterCard c={c} cls={cls} stats={stats} manaOut={stale ? undefined : manaOut} simulated={sim !== undefined && !stale} setC={setC}
+            openTalents={() => setTab("talents")} openSheet={() => setDialog("sheet")} />
+          <div className="desk">
+            {error && <p className="alert" role="alert">{error}</p>}
+            <Encounter c={c} cls={cls} sim={sim} stale={stale} status={status} progress={progress} setC={setC}
+              rerun={() => setRuns((x) => x + 1)} openAssumptions={() => setDialog("assumptions")} />
+            <div className="tabs" role="tablist" aria-label="Simulation views">
+              {TABS.map(([id, name]) => (
+                <button key={id} type="button" role="tab" aria-selected={tab === id} className={tab === id ? "active" : ""} onClick={() => setTab(id)}>{name}</button>
+              ))}
+            </div>
+            <div className="tabpage" role="tabpanel">
+              {tab === "overview" && <Overview data={data} sim={sim} manaOut={manaOut} openRotation={() => setTab("rotation")} />}
+              {tab === "equipment" && <Equipment stats={stats} />}
+              {tab === "talents" && data.talents && <TalentPanel tree={data.talents} data={data} level={c.level} build={c.talents ?? {}} defaultBuild={cls.talents}
+                onChange={(b) => update((n) => { n.talents = b; })} />}
+              {tab === "fight" && <Fight c={c} cls={cls} sim={sim} update={update} />}
+              {tab === "rotation" && <Rotation c={c} data={data} update={update} />}
+              {tab === "weights" && <Weights weights={weights} running={status.running} />}
+            </div>
+          </div>
+        </div>
+        <footer>
+          <span>Saved in this browser</span>
+          <button type="button" className="linkish" onClick={() => setDialog("assumptions")}>
+            Model assumptions{sim ? ` · ${sim.gaps.filter((g) => g.status !== "verified").length} values not verified` : ""}
+          </button>
+        </footer>
+      </main>
+      <Modal open={dialog === "sheet"} title="Character details" onClose={() => setDialog(undefined)}>
+        {stats && <CharacterSheet s={stats} race={cls.races.find((r) => r.id === c.race)?.status} />}
+      </Modal>
+      <Modal open={dialog === "assumptions"} title="Model assumptions" onClose={() => setDialog(undefined)}>
+        <Assumptions c={c} cls={cls} gaps={sim?.gaps ?? []} data={data} />
+      </Modal>
+    </>
+  );
+}
