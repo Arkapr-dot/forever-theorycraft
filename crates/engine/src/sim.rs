@@ -6,7 +6,8 @@ use crate::talents::{EffectKind, TriggerEvent, TriggeredEffect, talent_bonuses};
 use serde::{Deserialize, Serialize};
 
 const EPS: f64 = 1e-9;
-const LOG_LIMIT: usize = 300;
+/// Events kept from the first fight: enough for a long fight with fast melee and poisons.
+const LOG_LIMIT: usize = 6000;
 const MANA_SAMPLE_SECONDS: f64 = 5.0;
 /// Width of one DPS timeline bucket.
 pub const TIMELINE_SECONDS: f64 = 5.0;
@@ -214,6 +215,9 @@ pub struct LogEntry {
     pub source: String,
     pub event: String,
     pub damage: f64,
+    /// For a buff: when it runs out, unless it is refreshed first.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub until: Option<f64>,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -432,6 +436,8 @@ pub(crate) struct RunOut {
     pub(crate) adds: f64,
     tally: Vec<Tally>,
     log: Vec<LogEntry>,
+    /// Whether this run keeps its log (the first fight only).
+    record: bool,
     mana: Vec<ManaPoint>,
     /// Damage per timeline bucket.
     timeline: Vec<f64>,
@@ -1193,6 +1199,7 @@ impl<'a> Model<'a> {
             adds: 0.0,
             tally: vec![Tally::default(); n + 1],
             log: Vec::new(),
+            record,
             mana: Vec::new(),
             timeline: vec![0.0; (end / TIMELINE_SECONDS).ceil().max(1.0) as usize],
             buff_time: vec![0.0; n],
@@ -1253,6 +1260,7 @@ impl<'a> Model<'a> {
                     source,
                     event: event.into(),
                     damage,
+                    until: None,
                 });
             }
         };
@@ -1650,6 +1658,15 @@ impl<'a> Model<'a> {
             let mut covered = out.buff_time[i];
             out.refresh(self.fight, &mut covered, &mut buff_until[i], t, until);
             out.buff_time[i] = covered;
+            if out.record && out.log.len() < LOG_LIMIT {
+                out.log.push(LogEntry {
+                    time: t,
+                    source: self.abilities[i].0.clone(),
+                    event: "buff".into(),
+                    damage: 0.0,
+                    until: Some(until.min(out.end)),
+                });
+            }
         }
         if let Some(sd) = &a.stored_damage {
             // Marks the target: part of the damage dealt in the next seconds is paid back.
@@ -1682,7 +1699,9 @@ impl<'a> Model<'a> {
             if !a.next_crit_abilities.is_empty() {
                 extra.sure_crit = Some(i);
             }
-            log(out, t, i + 1, "buff", 0.0);
+            if a.buff.is_none() {
+                log(out, t, i + 1, "buff", 0.0);
+            }
             return 0.0;
         }
         // An armed sure crit (Cold Blood) is used up by the next ability it names.

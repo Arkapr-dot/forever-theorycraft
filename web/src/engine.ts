@@ -65,6 +65,8 @@ export interface Stats {
   strength: number; agility: number; stamina: number; intellect: number; spirit: number; health: number; mana: number;
   weapon: Weapon; ammo_dps: number;
   attack_power: number; crit_percent: number; miss_percent: number; hit_cap_percent: number; attack_interval: number;
+  /** Character sheet values: hit from gear, race and talents, and crit before level suppression. */
+  hit_percent: number; sheet_crit_percent: number;
   melee: MeleeStats | null; energy: EnergyStats | null;
   /** What the gear adds beyond the numbers above (only with gear). */
   gear?: GearSummary;
@@ -81,7 +83,8 @@ export interface SimResult {
   /** Mean DPS of all fights per 5 s bucket (the last bucket may be shorter). */
   dps_timeline: number[];
   stats: Stats; sources: SourceResult[]; gaps: Gap[];
-  log: { time: number; source: string; event: string; damage: number }[];
+  /** The first fight's events; a buff carries the time it stays up `until`. */
+  log: { time: number; source: string; event: string; damage: number; until?: number }[];
   mana: { time: number; mana: number }[];
   /** Share of the fight each buff was up, rotation buffs then talent procs. */
   buffs: { name: string; uptime_percent: number }[];

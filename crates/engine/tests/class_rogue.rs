@@ -1361,3 +1361,18 @@ fn combat_example_with_rotation_conditions_matches_its_golden() {
 }
 
 const COMBAT_CONDITIONS_DPS: f64 = 297.439_181_982_529_8;
+
+#[test]
+fn sheet_hit_and_crit_hand_calculated() {
+    let d = data();
+    let mut c = example();
+    c.gear_hit_percent = 2.0;
+    c.gear_crit_percent = 5.0;
+    assert_eq!(c.target_level_diff, 3);
+    let s = derive_stats(&d, &c).unwrap();
+    // 2% from gear and 3% from three points of Precision; Humans add no hit.
+    close(s.hit_percent, 5.0);
+    // The sheet skips level suppression: 1% per level on all crit and 0.6% per level
+    // more on crit from gear, race and talents, 3 levels each: 3 + 1.8.
+    close(s.sheet_crit_percent - s.crit_percent, 4.8);
+}

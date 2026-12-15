@@ -193,6 +193,10 @@ pub struct Stats {
     pub miss_percent: f64,
     /// Hit needed to reach 0% miss against the chosen target.
     pub hit_cap_percent: f64,
+    /// Hit from gear, race and talents, as the character sheet shows it.
+    pub hit_percent: f64,
+    /// Crit chance before level suppression, as the character sheet shows it.
+    pub sheet_crit_percent: f64,
     /// Seconds between auto attacks after haste from gear.
     pub attack_interval: f64,
     /// Melee attack table and off hand, for melee classes.
@@ -343,7 +347,14 @@ pub fn derive_stats(data: &ClassData, c: &Character) -> Result<Stats, String> {
         }
     }
     let mut used = Usage::default();
-    let mut s = rules_for(&c.class)?.derive_stats(data, c, &mut used)?;
+    let rules = rules_for(&c.class)?;
+    let mut s = rules.derive_stats(data, c, &mut used)?;
+    // The sheet shows crit against a target of the character's own level.
+    let mut same_level = c.clone();
+    same_level.target_level_diff = 0;
+    s.sheet_crit_percent = rules
+        .derive_stats(data, &same_level, &mut Usage::default())?
+        .crit_percent;
     s.gaps = used.into_gaps();
     Ok(s)
 }
