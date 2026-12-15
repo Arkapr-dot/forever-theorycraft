@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- The item importer no longer drops gear whose Forever tooltip has no level line: a quest reward is kept (the quest holds the level), other gear is judged by its item level. This brings back Darkmantle, Mark of Fordring and other quest rewards, 1790 items in all.
 - The Find best rotation card lists the net change for each ability against your current rotation (for example "Serpent sting: refresh with 3 s left"), not every step of the search, so an ability changed twice shows once and places match the rotation you get on Apply.
 - A new Casts tab shows one sample fight as a lane per ability: casts, crits, misses, damage-over-time ticks and buff uptime bars, with zoom presets and a filterable event list. The character card now shows sheet values (crit before level suppression, hit as `+X%` from gear, race and talents); the boss-side numbers moved to Character details. The Overview damage table is sorted by DPS.
 - The item database keeps only gear obtainable in Forever (Forever dungeons and raids, quests, reputations, recipes): 1317 items instead of 3127, without Classic raid, AQ, PvP and world-drop loot. The Combat and Seal Fate examples now wear Forever gear chosen by simulated DPS (298.3 and 283.4 DPS instead of 386.6 and 376.2 in Naxxramas gear), and the Hunter gear example lost four unobtainable items.

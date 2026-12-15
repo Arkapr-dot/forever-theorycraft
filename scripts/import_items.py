@@ -598,8 +598,14 @@ def build(cache_dir, out_path):
         special = any(e.startswith(EFFECT_PREFIXES) for e in effects)
         use_or_proc = any(e.startswith(USE_OR_PROC) for e in effects)
         req = t.get("required_level", (p or {}).get("r") or 0)
+        # Forever tooltips leave out the level line for much of the gear (Darkmantle, Mark of
+        # Fordring). A quest reward has none because the quest holds the requirement, so it
+        # never fails the level floor; other gear without the line is judged by its item level.
+        level_exempt = not req and bool(quest_src.get(iid))
+        if not req:
+            req = (p or {}).get("l") or li.get("item_level") or (pg or {}).get("item_level") or t.get("item_level") or 0
         if slot not in ALWAYS_KEPT_SLOTS:
-            if req < LEVEL_FLOOR and not use_or_proc:
+            if req < LEVEL_FLOOR and not use_or_proc and not level_exempt:
                 skipped["below_level_50"] += 1
                 continue
             if quality <= 2 and "set" not in t and not special:
