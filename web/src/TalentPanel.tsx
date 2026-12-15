@@ -1,7 +1,7 @@
 // Clickable talent trees. Click adds a rank, right-click (or the − button) removes one.
 import { useState } from "react";
 import type { ClassData } from "./engine";
-import { budget, change, inTree, problem, rankText, spent, treeNames, type Build, type Talent, type TalentTree } from "./talents";
+import { budget, change, iconUrl, inTree, problem, rankText, spent, treeNames, type Build, type Talent, type TalentTree } from "./talents";
 
 interface Props {
   tree: TalentTree;
@@ -13,6 +13,13 @@ interface Props {
 }
 
 const initials = (name: string) => name.replace(/'s\b/g, "").split(/[\s-]+/).map((w) => w[0]).join("").slice(0, 3);
+
+/** The talent's game icon, or its initials when there is none or it fails to load. */
+function TalentIcon({ t }: { t: Talent }) {
+  const [failed, setFailed] = useState(false);
+  if (!t.icon || failed) return <span className="ab" aria-hidden>{initials(t.name)}</span>;
+  return <img className="icon" src={iconUrl(t.icon)} alt="" loading="lazy" referrerPolicy="no-referrer" onError={() => setFailed(true)} />;
+}
 
 export function TalentSummary({ tree, data, level, build, onChange, defaultBuild }: Props) {
   const per = treeNames(tree).map((t) => inTree(tree, build, t)).join(" / ");
@@ -65,7 +72,7 @@ export function TalentPanel({ tree, data, level, build, onChange }: Props) {
                       aria-label={`${x.name}, rank ${r} of ${x.max_rank}`}
                       onClick={() => apply(x, 1)}
                       onContextMenu={(e) => { e.preventDefault(); apply(x, -1); }}>
-                      <span className="ab" aria-hidden>{initials(x.name)}</span>
+                      <TalentIcon t={x} />
                       <span className="rk">{r}/{x.max_rank}</span>
                     </button>
                   );
@@ -78,6 +85,7 @@ export function TalentPanel({ tree, data, level, build, onChange }: Props) {
       {sel && (
         <div className="talentinfo">
           <div className="head">
+            {sel.icon && <img className="icon small" src={iconUrl(sel.icon)} alt="" referrerPolicy="no-referrer" onError={(e) => { e.currentTarget.style.display = "none"; }} />}
             <b>{sel.name}</b> <small>{sel.tree} · rank {rank(sel)}/{sel.max_rank}</small>
             <span className="pm">
               <button type="button" aria-label={`Remove a rank of ${sel.name}`} disabled={!change(tree, data, build, level, sel.id, -1)} onClick={() => apply(sel, -1)}>−</button>
@@ -93,7 +101,7 @@ export function TalentPanel({ tree, data, level, build, onChange }: Props) {
           </p>
         </div>
       )}
-      <p className="muted small">Talents from ForeverChanges (build {tree.build}), read from the game client by the site. Dashed talents do not change the simulation yet (pets, utility, Sniper Shot).</p>
+      <p className="muted small">Talents from ForeverChanges (build {tree.build}), read from the game client by the site. Icons load from Blizzard's icon server. Dashed talents do not change the simulation yet (pets, utility, Sniper Shot).</p>
     </section>
   );
 }

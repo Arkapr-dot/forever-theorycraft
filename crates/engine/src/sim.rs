@@ -2,7 +2,7 @@
 
 use crate::data::{Ability, AutoAttack, ClassData, Gap, Usage};
 use crate::stats::{Character, Stats, derive_stats};
-use crate::talents::talent_bonuses;
+use crate::talents::{TriggerEvent, TriggeredEffect, talent_bonuses};
 use serde::{Deserialize, Serialize};
 
 const EPS: f64 = 1e-9;
@@ -236,7 +236,6 @@ pub(crate) struct RunOut {
 
 /// Everything fixed for one character and data file.
 pub(crate) struct Model<'a> {
-    c: &'a Character,
     fight: &'a Fight,
     stats: Stats,
     auto: &'a AutoAttack,
@@ -249,6 +248,14 @@ pub(crate) struct Model<'a> {
     rap_divisor: f64,
     gcd: f64,
     mana_tick: f64,
+    /// Mana per tick from spirit (paused within five seconds of spending
+    /// mana) and from mp5 (always).
+    spirit_tick: f64,
+    mp5_tick: f64,
+    five_second_rule: f64,
+    regen_cap_percent: f64,
+    regen_while_casting_percent: f64,
+    triggered: Vec<TriggeredEffect>,
     gaps: Vec<Gap>,
     rap_norm_speed: f64,
 }
@@ -326,13 +333,18 @@ impl<'a> Model<'a> {
         } else {
             0.0
         };
-        let mana_tick = if c.mp5 > 0.0 {
-            data.value(&mut used, "mana_tick_seconds")?
-        } else {
-            f64::INFINITY
-        };
+        let mana_tick = data.value(&mut used, "mana_tick_seconds")?;
+        if !(mana_tick > 0.0) {
+            return Err("mana_tick_seconds must be above 0".into());
+        }
+        // Classic: spirit gives base + per_spirit x spirit mana every 2 s.
+        let spirit_tick = (data.value(&mut used, "spirit_regen_base")?
+            + data.value(&mut used, "spirit_regen_per_spirit")? * stats.spirit)
+            * mana_tick
+            / 2.0;
+        let five_second_rule = data.value(&mut used, "five_second_rule_seconds")?;
+        let regen_cap_percent = data.value(&mut used, "regen_while_casting_cap_percent")?;
         Ok(Self {
-            c,
             fight: f,
             stats,
             auto: &data.auto_attack,
@@ -343,6 +355,12 @@ impl<'a> Model<'a> {
             rap_divisor,
             gcd,
             mana_tick,
+            spirit_tick,
+            mp5_tick: c.mp5 * mana_tick / 5.0,
+            five_second_rule,
+            regen_cap_percent,
+            regen_while_casting_percent: talents.regen_while_casting_percent,
+            triggered: talents.triggered.clone(),
             rap_norm_speed: data.value(&mut used, "rap_normalized_speed")?,
             gaps: used.into_gaps(),
         })
@@ -411,6 +429,8 @@ impl<'a> Model<'a> {
         let mut buff_until = vec![f64::NEG_INFINITY; n];
         let mut dots: Vec<Option<DotState>> = (0..n).map(|_| None).collect();
         let mut mana = self.stats.mana;
+        let mut last_mana_use = f64::NEG_INFINITY;
+        let mut trigger_until = vec![f64::NEG_INFINITY; self.triggered.len()];
         let mut next_mana_tick = self.mana_tick;
         let mut next_sample = 0.0;
 
@@ -430,7 +450,21 @@ impl<'a> Model<'a> {
             }
         };
 
+        // Mana sample at time s: the mana after every event up to and including s.
+        let sample = |out: &mut RunOut, next_sample: &mut f64, until: f64, mana: f64| {
+            while *next_sample < until {
+                out.mana.push(ManaPoint {
+                    time: *next_sample,
+                    mana,
+                });
+                *next_sample += MANA_SAMPLE_SECONDS;
+            }
+        };
+
         loop {
+            if record {
+                sample(&mut out, &mut next_sample, t - EPS, mana);
+            }
             let rap = self.stats.attack_power
                 + (0..n)
                     .filter(|&i| buff_until[i] > t + EPS)
@@ -448,6 +482,13 @@ impl<'a> Model<'a> {
             if let Some((cast_end, i)) = casting {
                 if cast_end <= t + EPS {
                     casting = None;
+                    // Mana is taken when the cast finishes (checked when it starts),
+                    // which is also when the five-second rule starts.
+                    let cost = self.abilities[i].1.mana_cost;
+                    mana -= cost;
+                    if cost > 0.0 {
+                        last_mana_use = t;
+                    }
                     let dealt = self.resolve(
                         i,
                         t,
@@ -456,6 +497,7 @@ impl<'a> Model<'a> {
                         &mut out,
                         &mut dots,
                         &mut buff_until,
+                        &mut trigger_until,
                         &log,
                     );
                     out.total += dealt;
@@ -527,17 +569,20 @@ impl<'a> Model<'a> {
 
             // Mana regeneration.
             if next_mana_tick <= t + EPS {
-                mana = (mana + self.c.mp5 * self.mana_tick / 5.0).min(self.stats.mana);
+                let share = if t < last_mana_use + self.five_second_rule - EPS {
+                    let active: f64 = self
+                        .triggered
+                        .iter()
+                        .zip(&trigger_until)
+                        .filter(|(_, until)| **until > t + EPS)
+                        .map(|(e, _)| e.amount)
+                        .sum();
+                    (self.regen_while_casting_percent + active).min(self.regen_cap_percent) / 100.0
+                } else {
+                    1.0
+                };
+                mana = (mana + self.mp5_tick + self.spirit_tick * share).min(self.stats.mana);
                 next_mana_tick += self.mana_tick;
-            }
-            if record {
-                while next_sample <= t + EPS {
-                    out.mana.push(ManaPoint {
-                        time: next_sample,
-                        mana,
-                    });
-                    next_sample += MANA_SAMPLE_SECONDS;
-                }
             }
 
             // Rotation: first usable ability in priority order.
@@ -552,7 +597,12 @@ impl<'a> Model<'a> {
                 });
                 let Some(i) = pick else { break };
                 let a = &self.abilities[i].1;
-                mana -= a.mana_cost;
+                if a.cast_time <= 0.0 {
+                    mana -= a.mana_cost;
+                    if a.mana_cost > 0.0 {
+                        last_mana_use = t;
+                    }
+                }
                 cd_ready[i] = t + a.cooldown;
                 if let Some(g) = &a.cooldown_group {
                     for j in 0..n {
@@ -577,6 +627,7 @@ impl<'a> Model<'a> {
                         &mut out,
                         &mut dots,
                         &mut buff_until,
+                        &mut trigger_until,
                         &log,
                     );
                     out.total += dealt;
@@ -601,6 +652,9 @@ impl<'a> Model<'a> {
                 }
             }
             if next > end + EPS {
+                if record {
+                    sample(&mut out, &mut next_sample, end + EPS, mana);
+                }
                 break;
             }
             t = next;
@@ -619,6 +673,7 @@ impl<'a> Model<'a> {
         out: &mut RunOut,
         dots: &mut [Option<DotState>],
         buff_until: &mut [f64],
+        trigger_until: &mut [f64],
         log: &impl Fn(&mut RunOut, f64, usize, &str, f64),
     ) -> f64 {
         let a = &self.abilities[i].1;
@@ -670,6 +725,20 @@ impl<'a> Model<'a> {
                     modifier: self.damage_mult[i + 1] * armor,
                     can_crit: d.can_crit,
                 });
+            }
+        }
+        // Talent effects started by this ability's hit or crit.
+        let name = &self.abilities[i].0;
+        for (k, e) in self.triggered.iter().enumerate() {
+            let fires = match e.trigger.on {
+                TriggerEvent::Hit => o != Outcome::Miss,
+                TriggerEvent::Crit => o == Outcome::Crit,
+            };
+            if fires
+                && e.trigger.abilities.iter().any(|a| a == name)
+                && (e.chance >= 1.0 || rng.unit() < e.chance)
+            {
+                trigger_until[k] = t + e.trigger.seconds;
             }
         }
         out.tally[i + 1].damage += dmg;

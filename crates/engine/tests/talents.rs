@@ -156,14 +156,14 @@ fn improved_arcane_shot_and_efficiency_change_the_ability() {
     // 4.5 s: casts at 0, 4.5, ..., 27.
     assert_eq!(simulate(&data(), &c).unwrap().sources[1].casts, 7.0);
 
-    // Efficiency 15%: 230 mana per Arcane Shot becomes 195.5; 4500 mana covers 23 shots instead of 19.
-    c.fight.duration_seconds = 200.0;
+    // Efficiency 15%: Arcane Shot costs 195.5 instead of 230. Shots at 0 and
+    // 4.5 s; the five-second rule blocks the regeneration ticks at 2 and 4 s.
     c.mp5 = 0.0;
-    let casts = |c: &Character| simulate(&data(), c).unwrap().sources[1].casts;
-    assert_eq!(casts(&c), 19.0);
+    let at5 = |c: &Character| simulate(&data(), c).unwrap().mana[1].mana;
+    assert_eq!(at5(&c), 4500.0 - 2.0 * 230.0);
     t.push(("efficiency", 5));
     c.talents = build(&t);
-    assert_eq!(casts(&c), 23.0);
+    assert_eq!(at5(&c), 4500.0 - 2.0 * 195.5);
 }
 
 #[test]
@@ -249,5 +249,142 @@ fn a_prerequisite_with_no_points_blocks() {
     assert_eq!(
         derive_stats(&data(), &c).unwrap_err(),
         "Mortal Shots needs Careful Aim first"
+    );
+}
+
+/// Mana at 5 s and 10 s in the first fight, after every event up to then.
+
+fn mana_at_5_and_10(c: &Character) -> (f64, f64) {
+    let r = simulate(&data(), c).unwrap();
+    let at = |s: f64| r.mana.iter().find(|p| p.time == s).unwrap().mana;
+    (at(5.0), at(10.0))
+}
+
+/// No race, so spirit is the file's spirit: 75 gives 15 + 75/5 = 30 mana per 2 s tick.
+fn regen_char(rotation: &str, talents: &[(&str, u32)]) -> Character {
+    let mut c = plain();
+    c.spirit = 75.0;
+    c.mp5 = 0.0;
+    c.rotation = vec![rotation.into()];
+    c.talents = build(talents);
+    c
+}
+
+#[test]
+fn spirit_regen_pauses_for_five_seconds_after_spending_mana() {
+    // Rapid Fire at 0 s costs 100: 4400. Ticks at 2 and 4 s fall within the
+    // five-second rule and give nothing; 6, 8 and 10 s give 30 each.
+
+    let c = regen_char("rapid_fire", &PATH);
+    assert_eq!(mana_at_5_and_10(&c), (4400.0, 4490.0));
+}
+
+#[test]
+fn bestial_discipline_keeps_half_the_regen_while_casting() {
+    // 20 Beast Mastery points open tier 4; none of them changes mana or damage here.
+    let bm = [
+        ("deadly_aspects", 5),
+        ("endurance_training", 5),
+        ("focused_fire", 2),
+        ("improved_aspect_of_the_monkey", 3),
+        ("improved_revive_pet", 2),
+        ("pathfinding", 2),
+        ("bestial_swiftness", 1),
+        ("bestial_discipline", 2),
+    ];
+    // 4400, then 15 at 2 and 4 s (50% of 30), then 30 per tick, capped at 4500 by 10 s.
+    assert_eq!(
+        mana_at_5_and_10(&regen_char("rapid_fire", &bm)),
+        (4430.0, 4500.0)
+    );
+}
+
+#[test]
+fn rapid_recuperation_starts_with_serpent_sting() {
+    let mut t = PATH.to_vec();
+    t.extend([
+        ("careful_aim", 5),
+        ("rapid_killing", 2),
+        ("improved_arcane_shot", 2),
+    ]);
+    let without = regen_char("serpent_sting", &t);
+    // Serpent Sting at 0 s costs 250: 4250. Without the talent: 0, 0, then 30 per tick.
+    assert_eq!(mana_at_5_and_10(&without), (4250.0, 4340.0));
+    t.push(("rapid_recuperation", 2));
+    // With it: 15 at 2 and 4 s while casting, then 30.
+    assert_eq!(
+        mana_at_5_and_10(&regen_char("serpent_sting", &t)),
+        (4280.0, 4370.0)
+    );
+}
+
+#[test]
+fn resourcefulness_starts_on_an_ability_crit() {
+    let sv = [
+        ("improved_tracking", 5),
+        ("deflection", 5),
+        ("survivalist", 5),
+        ("savage_strikes", 2),
+        ("surefooted", 3),
+        ("resourcefulness", 2),
+    ];
+    let mut c = regen_char("arcane_shot", &sv);
+    c.target_level_diff = 0;
+    c.gear_hit_percent = 5.0;
+    c.gear_crit_percent = 100.0; // every Arcane Shot crits; rank 2 always triggers
+    // Arcane Shot at 0 s costs 230: 4270, then 15 at 2 and 4 s while casting.
+    assert_eq!(mana_at_5_and_10(&c).0, 4300.0);
+    c.talents = build(&sv[..5]);
+    assert_eq!(mana_at_5_and_10(&c).0, 4270.0);
+}
+
+#[test]
+fn mana_for_a_cast_is_spent_when_it_finishes() {
+    // Aimed Shot: 2 s cast from 0 s, 310 mana taken at 2 s. The five-second
+    // rule then blocks the ticks at 2, 4 and 6 s; 8 and 10 s give 30 each.
+    let c = regen_char("aimed_shot", &PATH);
+    let r = simulate(&data(), &c).unwrap();
+    let at = |s: f64| r.mana.iter().find(|p| p.time == s).unwrap().mana;
+    assert_eq!(at(0.0), 4500.0);
+    assert_eq!(at(5.0), 4190.0);
+    // The next Aimed Shot starts at 6 s (cooldown) and finishes at 8 s. The cast
+    // finishes before the 8 s tick at the same moment, so that tick is blocked too:
+    // 4190 - 310 = 3880.
+    assert_eq!(at(10.0), 3880.0);
+}
+
+#[test]
+fn mp5_keeps_ticking_during_the_five_second_rule() {
+    // 25 mp5 gives 10 mana per 2 s tick, even right after spending mana.
+    let mut c = regen_char("rapid_fire", &PATH);
+    c.mp5 = 25.0;
+    // 4400 at 0 s, +10 at 2 and 4 s; then +40 (30 + 10) at 6, 8 and 10 s, capped at 4500.
+    assert_eq!(mana_at_5_and_10(&c), (4420.0, 4500.0));
+}
+
+#[test]
+fn regen_while_casting_is_capped_at_100_percent() {
+    // Bestial Discipline 50% + Rapid Recuperation 50% = 100%: Serpent Sting's
+    // five-second rule costs nothing. 4250 at 0 s, then 30 per tick.
+    let t = [
+        ("hawk_eye", 3),
+        ("improved_concussive_shot", 5),
+        ("lethal_attacks", 2),
+        ("careful_aim", 5),
+        ("rapid_killing", 2),
+        ("improved_arcane_shot", 3),
+        ("rapid_recuperation", 2),
+        ("deadly_aspects", 5),
+        ("endurance_training", 5),
+        ("focused_fire", 2),
+        ("improved_aspect_of_the_monkey", 3),
+        ("improved_revive_pet", 2),
+        ("pathfinding", 2),
+        ("bestial_swiftness", 1),
+        ("bestial_discipline", 2),
+    ];
+    assert_eq!(
+        mana_at_5_and_10(&regen_char("serpent_sting", &t)),
+        (4310.0, 4400.0)
     );
 }

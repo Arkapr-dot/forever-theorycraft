@@ -70,7 +70,7 @@ fn same_seed_same_result_golden() {
     assert!((a.dps_mean - GOLDEN_DPS).abs() < 1e-6, "dps {}", a.dps_mean);
 }
 
-const GOLDEN_DPS: f64 = 193.556_969_627_140_83;
+const GOLDEN_DPS: f64 = 206.471_480_986_035_9;
 
 #[test]
 fn no_mana_means_no_abilities_with_cost() {
@@ -198,7 +198,7 @@ fn night_elf_hunter_60_golden() {
     );
 }
 
-const NIGHT_ELF_DPS: f64 = 92.838_976_736_711_63;
+const NIGHT_ELF_DPS: f64 = 115.492_926_058_439_74;
 
 #[test]
 fn night_elf_hunter_onyxia_golden() {
@@ -217,7 +217,7 @@ fn night_elf_hunter_onyxia_golden() {
     assert!((r.dps_mean - ONYXIA_DPS).abs() < 1e-6, "dps {}", r.dps_mean);
 }
 
-const ONYXIA_DPS: f64 = 58.091_689_676_212_9;
+const ONYXIA_DPS: f64 = 82.290_063_488_404_26;
 
 #[test]
 fn uptime_windows_scale_damage_hand_calculated() {
