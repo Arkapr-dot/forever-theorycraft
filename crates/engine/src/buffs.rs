@@ -114,9 +114,13 @@ pub fn apply_buffs(
                 "mp5" => out.mp5 += v,
                 "crit_percent" => out.gear_crit_percent += v,
                 "hit_percent" => out.gear_hit_percent += v,
-                "melee_attack_power" if !ranged => out.gear_attack_power += v,
+                "melee_attack_power" if !ranged => {
+                    out.gear_attack_power += v;
+                    out.melee_only_attack_power += v;
+                }
                 "ranged_attack_power" if ranged => out.gear_attack_power += v,
-                "melee_attack_power" | "ranged_attack_power" => {}
+                "ranged_attack_power" => out.ranged_only_attack_power += v,
+                "melee_attack_power" => {}
                 _ => *summary.other.entry(k.clone()).or_default() += v,
             }
         }

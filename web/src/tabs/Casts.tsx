@@ -15,13 +15,15 @@ function describe(e: Entry) {
   return e.damage > 0 ? `${e.event}, ${e.damage.toFixed(0)} damage` : e.event;
 }
 
-/** Gaps in the fight where the boss can't be hit, from the fight's uptime windows. */
+/** Stretches where the boss can't be hit, or only from range, from the fight's windows. */
 function gaps(c: Character, end: number) {
-  const out: [number, number][] = [];
+  const out: [number, number, "none" | "ranged"][] = [];
   let from = 0;
   for (const w of c.fight.uptime ?? []) {
     const until = Math.min(w.until_seconds, end);
-    if (w.damage_factor === 0 && until > from) out.push([from, until]);
+    // An older window with factor 0 means no access.
+    const access = w.damage_factor === 0 ? "none" : (w.access ?? "all");
+    if (access !== "all" && until > from) out.push([from, until, access]);
     from = until;
   }
   return out;
@@ -87,7 +89,8 @@ export function Casts({ data, sim, c }: { data: ClassData; sim?: SimResult; c: C
         <span><svg width="12" height="12"><circle cx="6" cy="6" r="3.5" fill="none" stroke="currentColor" strokeWidth="1.5" /></svg> miss, dodge or resist</span>
         <span><svg width="8" height="12"><line x1="4" x2="4" y1="1" y2="11" stroke="currentColor" strokeWidth="1.5" /></svg> tick</span>
         <span><svg width="18" height="10"><rect x="0" y="1" width="18" height="8" rx="3" fill="currentColor" opacity="0.45" /></svg> buff up</span>
-        {bands.length > 0 && <span><svg width="14" height="12"><rect width="14" height="12" fill="var(--phase)" opacity="0.25" /></svg> boss can't be hit</span>}
+        {bands.some((g) => g[2] === "none") && <span><svg width="14" height="12"><rect width="14" height="12" fill="var(--phase)" opacity="0.25" /></svg> boss can't be hit</span>}
+        {bands.some((g) => g[2] === "ranged") && <span><svg width="14" height="12"><rect width="14" height="12" fill="var(--accent)" opacity="0.18" /></svg> ranged only</span>}
       </p>
       <div className="lanes" ref={ref}>
         <div className="lane axis" style={{ gridTemplateColumns: `${NAME_W}px ${plotW}px` }}>
@@ -105,7 +108,7 @@ export function Casts({ data, sim, c }: { data: ClassData; sim?: SimResult; c: C
             <div className={`lane${thin ? " thin" : ""}`} key={s} style={{ gridTemplateColumns: `${NAME_W}px ${plotW}px` }}>
               <span className="lanename" title={label(s)}><GameIcon icon={iconOf(data, s)} name={label(s)} size={thin ? 16 : 22} /><span>{label(s)}</span></span>
               <svg width={plotW} height={h} role="img" aria-label={`${label(s)}: ${events.length} events`}>
-                {bands.map(([a, b]) => b > t0 && a < t1 && <rect key={a} x={x(a)} y={0} width={x(b) - x(a)} height={h} fill="var(--phase)" opacity={0.18} />)}
+                {bands.map(([a, b, kind]) => b > t0 && a < t1 && <rect key={a} x={x(a)} y={0} width={x(b) - x(a)} height={h} fill={kind === "ranged" ? "var(--accent)" : "var(--phase)"} opacity={kind === "ranged" ? 0.12 : 0.18} />)}
                 {ticks.map((t) => <line key={t} x1={x(t)} x2={x(t)} y1={0} y2={h} stroke="var(--gridline)" />)}
                 <line x1={0} x2={plotW} y1={h / 2} y2={h / 2} stroke="var(--line)" />
                 {events.map((e, j) => <Mark key={j} e={e} x={x(e.time)} x2={x(e.until ?? e.time)} y={h / 2} color={color} />)}

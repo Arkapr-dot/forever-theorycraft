@@ -12,6 +12,8 @@ export interface ClassData {
   class: string;
   game_build: string;
   auto_attack: { name: string; ranged: boolean; uses_ammo?: boolean; dual_wield?: boolean; icon?: string };
+  /** A melee class's Shoot with its ranged weapon, while only ranged attacks reach the boss. */
+  shoot?: { name: string; icon?: string };
   values: Record<string, Tagged<unknown>>;
   abilities: Record<string, Tagged<Record<string, unknown>>>;
   races?: Record<string, { status: Status; source?: string; note?: string; racials: Record<string, number>; levels: number[][] }>;
@@ -38,7 +40,10 @@ export interface Character {
   buffs?: string[];
   fight: { duration_seconds: number; target_armor: number; iterations: number; seed: number; uptime?: UptimeWindow[]; precast_percent?: number; targets?: TargetWindow[] };
 }
-export interface UptimeWindow { until_seconds: number; damage_factor: number }
+/** What the character can do: everything, only ranged attacks (a melee class shoots), or nothing. */
+export type Access = "all" | "ranged" | "none";
+/** From the previous window's end until `until_seconds`: the access, and a damage multiplier (2 = double damage). */
+export interface UptimeWindow { until_seconds: number; damage_factor?: number; access?: Access }
 /** Extra targets (adds in reach) from the previous window's end until `until_seconds`. */
 export interface TargetWindow { until_seconds: number; extra_targets: number }
 /** When a rotation entry may be used, by targets in reach (the boss counts as one). */
@@ -82,7 +87,7 @@ export interface SourceResult {
   add_damage: number;
 }
 export interface SimResult {
-  iterations: number; duration_seconds: number; dps_mean: number; dps_std_dev: number; /** Boss and adds per second; equals dps_mean without adds. */ total_dps_mean: number; uptime_percent: number; apm: number;
+  iterations: number; duration_seconds: number; dps_mean: number; dps_std_dev: number; /** Boss and adds per second; equals dps_mean without adds. */ total_dps_mean: number; uptime_percent: number; /** Share of the fight with only ranged attacks, in percent. */ ranged_only_percent: number; apm: number;
   /** Mean DPS of all fights per 5 s bucket (the last bucket may be shorter). */
   dps_timeline: number[];
   stats: Stats; sources: SourceResult[]; gaps: Gap[];

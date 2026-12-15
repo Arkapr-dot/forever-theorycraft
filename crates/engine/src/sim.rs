@@ -1,7 +1,7 @@
 //! Event-driven combat simulation, the same for every class.
 
 use crate::data::{Ability, AutoAttack, ClassData, Gap, OnHitProc, Status, Usage};
-use crate::stats::{Character, Stats, derive_stats};
+use crate::stats::{Character, Stats, Weapon, derive_stats};
 use crate::talents::{EffectKind, TriggerEvent, TriggeredEffect, talent_bonuses};
 use serde::{Deserialize, Serialize};
 
@@ -67,14 +67,74 @@ pub struct TargetWindow {
     pub extra_targets: u32,
 }
 
-/// From the previous window's end (or 0) until `until_seconds`, damage is
-/// multiplied by `damage_factor` (0 means no damage, 2 a target taking double
-/// damage). After the last window the factor is 1.
+/// What the character can do in a boss phase.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Deserialize, Serialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Access {
+    /// Everything: swings, abilities and procs.
+    #[default]
+    All,
+    /// Only ranged attacks: ranged abilities, a ranged auto attack and Shoot
+    /// (Onyxia in the air). No melee swings or melee abilities.
+    Ranged,
+    /// Nothing (pull delay, landing, fear, running out). Running damage over
+    /// time keeps ticking.
+    None,
+}
+
+fn one() -> f64 {
+    1.0
+}
+
+fn is_one(x: &f64) -> bool {
+    *x == 1.0
+}
+
+fn is_all(a: &Access) -> bool {
+    *a == Access::All
+}
+
+/// From the previous window's end (or 0) until `until_seconds`, the character
+/// has `access`, and every hit that lands is multiplied by `damage_factor`
+/// (2 for a target taking double damage). After the last window: full access,
+/// factor 1. An older file's window with factor 0 means no access.
 #[derive(Debug, Clone, PartialEq, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct UptimeWindow {
     pub until_seconds: f64,
+    #[serde(default = "one", skip_serializing_if = "is_one")]
     pub damage_factor: f64,
+    #[serde(default, skip_serializing_if = "is_all")]
+    pub access: Access,
+}
+
+impl UptimeWindow {
+    /// A window with `access` and no damage multiplier.
+    pub fn new(until_seconds: f64, access: Access) -> Self {
+        Self {
+            until_seconds,
+            damage_factor: 1.0,
+            access,
+        }
+    }
+
+    /// A window with full access in which hits deal `damage_factor` times their damage.
+    pub fn factor(until_seconds: f64, damage_factor: f64) -> Self {
+        Self {
+            until_seconds,
+            damage_factor,
+            access: Access::All,
+        }
+    }
+
+    /// What the window allows; an older window with factor 0 allows nothing.
+    pub fn access(&self) -> Access {
+        if self.damage_factor <= 0.0 {
+            Access::None
+        } else {
+            self.access
+        }
+    }
 }
 
 impl Default for Fight {
@@ -100,35 +160,79 @@ impl Fight {
             .map_or(0, |w| w.extra_targets)
     }
 
-    /// Damage factor at time `t`.
-    pub fn damage_factor(&self, t: f64) -> f64 {
-        self.uptime
-            .iter()
-            .find(|w| t < w.until_seconds - EPS)
-            .map_or(1.0, |w| w.damage_factor)
+    /// The window at time `t`, if any.
+    fn window(&self, t: f64) -> Option<&UptimeWindow> {
+        self.uptime.iter().find(|w| t < w.until_seconds - EPS)
     }
 
-    /// Seconds from `a` to `b` in which the target can be hit, each second weighted
-    /// by its damage factor capped at 1: no time while nothing can hit the target,
-    /// a tenth of it while a melee class keeps 10% of its damage.
+    /// Damage multiplier at time `t` (1 outside the windows).
+    pub fn damage_factor(&self, t: f64) -> f64 {
+        // An older window's factor 0 means no access, not a multiplier.
+        self.window(t).map_or(1.0, |w| {
+            if w.damage_factor > 0.0 {
+                w.damage_factor
+            } else {
+                1.0
+            }
+        })
+    }
+
+    /// What the character can do at time `t`.
+    pub fn access(&self, t: f64) -> Access {
+        self.window(t).map_or(Access::All, UptimeWindow::access)
+    }
+
+    /// The first time from `t` on whose access passes `keep`.
+    pub fn first_time_with(&self, t: f64, keep: impl Fn(Access) -> bool) -> f64 {
+        let mut at = t;
+        let mut start = 0.0_f64;
+        for w in &self.uptime {
+            if w.until_seconds > at + EPS && start <= at + EPS && !keep(w.access()) {
+                at = w.until_seconds;
+            }
+            start = start.max(w.until_seconds);
+        }
+        at
+    }
+
+    /// The next window edge after `t`, or infinity.
+    pub fn next_edge(&self, t: f64) -> f64 {
+        self.uptime
+            .iter()
+            .map(|w| w.until_seconds)
+            .find(|&u| u > t + EPS)
+            .unwrap_or(f64::INFINITY)
+    }
+
+    /// Seconds from `a` to `b` in which the target can be hit at all (any
+    /// access but `none`).
     pub fn hittable_seconds(&self, a: f64, b: f64) -> f64 {
+        self.seconds_with(a, b, |x| x != Access::None)
+    }
+
+    /// Seconds from `a` to `b` whose access matches `keep`.
+    fn seconds_with(&self, a: f64, b: f64, keep: impl Fn(Access) -> bool) -> f64 {
         let mut sum = 0.0;
         let mut start = 0.0_f64;
         for w in &self.uptime {
             let (lo, hi) = (start.max(a), w.until_seconds.min(b));
-            if hi > lo {
-                sum += (hi - lo) * w.damage_factor.clamp(0.0, 1.0);
+            if hi > lo && keep(w.access()) {
+                sum += hi - lo;
             }
             start = start.max(w.until_seconds);
         }
-        sum + (b - start.max(a)).max(0.0)
+        sum + if keep(Access::All) {
+            (b - start.max(a)).max(0.0)
+        } else {
+            0.0
+        }
     }
 
-    /// The pull: the end of the no-damage opening (Onyxia's first seconds), else 0.
+    /// The pull: the end of the no-access opening (Onyxia's first seconds), else 0.
     pub fn pull_seconds(&self) -> f64 {
         let mut open = 0.0;
         for w in &self.uptime {
-            if w.damage_factor > 0.0 {
+            if w.access() != Access::None {
                 break;
             }
             open = w.until_seconds;
@@ -136,20 +240,14 @@ impl Fight {
         open
     }
 
-    /// Time-weighted mean damage factor over the fight; above 1 when the target takes extra damage.
-    pub fn mean_damage_factor(&self) -> f64 {
+    /// Share of the fight with access `access`, 0 to 1.
+    pub fn access_share(&self, access: Access) -> f64 {
         let end = self.duration_seconds;
-        let mut start = 0.0;
-        let mut sum = 0.0;
-        for w in &self.uptime {
-            let stop = w.until_seconds.min(end);
-            if stop > start {
-                sum += (stop - start) * w.damage_factor;
-                start = stop;
-            }
+        if end > 0.0 {
+            self.seconds_with(0.0, end, |x| x == access) / end
+        } else {
+            0.0
         }
-        sum += (end - start).max(0.0);
-        if end > 0.0 { sum / end } else { 1.0 }
     }
 }
 
@@ -163,8 +261,10 @@ pub struct SimResult {
     pub dps_std_dev: f64,
     /// Damage to the boss and to adds per second; equals `dps_mean` without adds.
     pub total_dps_mean: f64,
-    /// Time-weighted share of normal damage the fight allows, in percent.
+    /// Share of the fight with full access (every ability), in percent.
     pub uptime_percent: f64,
+    /// Share of the fight in which only ranged attacks are possible, in percent.
+    pub ranged_only_percent: f64,
     /// Actions per minute: rotation abilities used, not the automatic attack.
     pub apm: f64,
     /// Mean DPS of all fights in each `TIMELINE_SECONDS` bucket; the last
@@ -318,7 +418,8 @@ pub fn simulate_with_progress(
         dps_mean,
         dps_std_dev,
         total_dps_mean,
-        uptime_percent: 100.0 * model.fight.mean_damage_factor(),
+        uptime_percent: 100.0 * model.fight.access_share(Access::All),
+        ranged_only_percent: 100.0 * model.fight.access_share(Access::Ranged),
         dps_timeline,
         apm: sources
             .iter()
@@ -407,10 +508,6 @@ struct DotState {
     can_crit: bool,
     /// A bleed takes extra damage while the target carries the caster's bleed debuff.
     bleed: bool,
-    /// How much of the target the caster could reach when applying it (damage
-    /// factor, at most 1): the debuff stays on the target, so it keeps ticking
-    /// at this rate through phases the caster cannot reach (Onyxia's air phase).
-    reach: f64,
 }
 
 /// A target marked by a stored-damage finisher (Death Mark).
@@ -466,8 +563,6 @@ struct PoisonDot {
     stacks: u32,
     until: f64,
     next_tick: f64,
-    /// Share of the damage that reaches the target, from the last application (as `Dot`).
-    reach: f64,
 }
 
 impl RunOut {
@@ -609,6 +704,20 @@ pub(crate) struct Model<'a> {
     /// Chance in percent that a landed melee hit gives an extra main-hand swing.
     /// Chance in percent of an extra attack after a landed hit, by hand [main, off].
     hand_extra_attack: [f64; 2],
+    /// Per rotation entry: usable while only ranged attacks are possible.
+    ranged_ok: Vec<bool>,
+    /// A melee class's Shoot, when it has a ranged weapon and the fight has
+    /// ranged-only windows; its result row comes after the procs.
+    shoot: Option<ShootModel>,
+}
+
+/// Shoot for a melee class: the ranged weapon on its own timer.
+struct ShootModel {
+    name: String,
+    weapon: Weapon,
+    ammo_dps: f64,
+    attack_power: f64,
+    crit_mult: f64,
 }
 
 impl<'a> Model<'a> {
@@ -914,6 +1023,32 @@ impl<'a> Model<'a> {
             })
             .collect::<Result<Vec<_>, String>>()?;
         let stats_melee_norm = stats.melee.as_ref().map(|m| m.normalized_speed);
+        let ranged_ok = abilities
+            .iter()
+            .map(|(_, a)| a.ranged.unwrap_or(data.auto_attack.ranged))
+            .collect();
+        let shoot = match (&data.shoot, &c.ranged_weapon) {
+            (Some(sh), Some(w))
+                if !data.auto_attack.ranged
+                    && f.uptime.iter().any(|x| x.access() == Access::Ranged) =>
+            {
+                let attack_power = data.value(&mut used, "shoot_rap_per_level")? * c.level as f64
+                    + data.value(&mut used, "shoot_rap_per_agility")? * stats.agility
+                    + data.value(&mut used, "shoot_rap_offset")?
+                    + c.gear_attack_power
+                    - c.melee_only_attack_power
+                    + c.ranged_only_attack_power;
+                Some(ShootModel {
+                    name: sh.name.clone(),
+                    weapon: w.clone(),
+                    // Thrown weapons need no ammo.
+                    ammo_dps: if w.kind == "thrown" { 0.0 } else { c.ammo_dps },
+                    attack_power: attack_power.max(0.0),
+                    crit_mult: base_crit,
+                })
+            }
+            _ => None,
+        };
         Ok(Self {
             fight: f,
             stats,
@@ -965,8 +1100,18 @@ impl<'a> Model<'a> {
             finisher_combo_percent: talents.finisher_combo_percent,
             finisher_energy: talents.finisher_energy.clone(),
             hand_extra_attack: talents.hand_extra_attack_percent,
+            ranged_ok,
             gaps: {
                 let mut g = used.into_gaps();
+                if let Some(sh) = &shoot {
+                    g.push(Gap {
+                        name: format!("ability:{}", sh.name),
+                        status: Status::Placeholder,
+                        source: "Classic: one shot per ranged weapon speed, miss and crit \
+                                 only, no poisons or procs (Forever not checked)"
+                            .into(),
+                    });
+                }
                 for p in &procs {
                     if p.status != Status::Verified {
                         g.push(Gap {
@@ -979,6 +1124,7 @@ impl<'a> Model<'a> {
                 g
             },
             procs,
+            shoot,
         })
     }
 
@@ -990,6 +1136,7 @@ impl<'a> Model<'a> {
         std::iter::once(self.auto.name.clone())
             .chain(self.abilities.iter().map(|(n, _)| n.clone()))
             .chain(self.procs.iter().map(|p| p.name.clone()))
+            .chain(self.shoot.iter().map(|sh| sh.name.clone()))
             .collect()
     }
 
@@ -1253,6 +1400,45 @@ impl<'a> Model<'a> {
         }
     }
 
+    /// One Shot with a melee class's ranged weapon: a miss or crit roll (no
+    /// dodge or glancing blow), weapon and ammo damage plus ranged attack power
+    /// at the weapon's speed, after armor. It starts no poisons or procs.
+    fn shoot(
+        &self,
+        sh: &ShootModel,
+        t: f64,
+        rng: &mut Rng,
+        out: &mut RunOut,
+        log: &impl Fn(&mut RunOut, f64, usize, &str, f64),
+    ) {
+        let row = self.abilities.len() + 1 + self.procs.len();
+        let o = self.roll(rng, true);
+        let tl = &mut out.tally[row];
+        tl.casts += 1.0;
+        let mut dmg = 0.0;
+        match o {
+            Outcome::Crit => tl.crits += 1.0,
+            Outcome::Hit => tl.hits += 1.0,
+            _ => tl.misses += 1.0,
+        }
+        if landed(o) {
+            let w = &sh.weapon;
+            let base = w.min_damage
+                + rng.unit() * (w.max_damage - w.min_damage)
+                + sh.ammo_dps * w.speed
+                + sh.attack_power / self.rap_divisor * w.speed;
+            let shape = if o == Outcome::Crit {
+                sh.crit_mult
+            } else {
+                1.0
+            };
+            dmg = base * self.armor_mult * shape * self.fight.damage_factor(t);
+        }
+        out.tally[row].damage += dmg;
+        out.add(t, dmg);
+        log(out, t, row, outcome_name(o), dmg);
+    }
+
     /// A landed melee hit may give one extra main-hand swing (Hack and Slash), by the
     /// chance of the hand that hit; it cannot chain.
     fn extra_attack(
@@ -1321,16 +1507,11 @@ impl<'a> Model<'a> {
             return;
         }
         if let Some(sd) = &p.stack_dot {
-            // Nothing sticks while nobody can hit the target.
-            if self.fight.damage_factor(t) <= 0.0 {
-                return;
-            }
             // A new stack refreshes the duration; the ticks keep their rhythm.
             match &mut out.poison_dot {
                 Some(d) if d.source == i => {
                     d.stacks = (d.stacks + 1).min(sd.max_stacks);
                     d.until = t + sd.duration;
-                    d.reach = self.fight.damage_factor(t).min(1.0);
                 }
                 _ => {
                     out.poison_dot = Some(PoisonDot {
@@ -1338,7 +1519,6 @@ impl<'a> Model<'a> {
                         stacks: 1,
                         until: t + sd.duration,
                         next_tick: t + sd.tick_interval,
-                        reach: self.fight.damage_factor(t).min(1.0),
                     })
                 }
             }
@@ -1372,7 +1552,7 @@ impl<'a> Model<'a> {
         let mut out = RunOut {
             total: 0.0,
             adds: 0.0,
-            tally: vec![Tally::default(); n + 1 + self.procs.len()],
+            tally: vec![Tally::default(); n + 1 + self.procs.len() + self.shoot.is_some() as usize],
             log: Vec::new(),
             record,
             mana: Vec::new(),
@@ -1406,6 +1586,7 @@ impl<'a> Model<'a> {
             .as_ref()
             .is_some_and(|m| m.off_hand.is_some());
         let mut next_off = pull;
+        let mut next_shot = pull;
         let mut energy = self.energy_max;
         let mut next_energy_tick = self.energy_tick;
         let mut combo: u32 = 0;
@@ -1438,8 +1619,12 @@ impl<'a> Model<'a> {
                     self.auto.name.clone()
                 } else if src <= n {
                     self.abilities[src - 1].0.clone()
-                } else {
+                } else if src <= n + self.procs.len() {
                     self.procs[src - 1 - n].name.clone()
+                } else {
+                    self.shoot
+                        .as_ref()
+                        .map_or_else(String::new, |sh| sh.name.clone())
                 };
                 out.log.push(LogEntry {
                     time: t,
@@ -1555,6 +1740,22 @@ impl<'a> Model<'a> {
 
             // The auto attack fires during casts unless the cast blocks it.
             let blocked = casting.is_some_and(|(_, i)| self.abilities[i].1.blocks_auto_shot);
+            let access = self.fight.access(t);
+            // Out of reach, the attack timers wait for the next time they may attack.
+            let ranged_auto = self.stats.melee.is_none();
+            let may_attack = |a: Access| a == Access::All || (ranged_auto && a == Access::Ranged);
+            if !may_attack(access) {
+                let resume = self.fight.first_time_with(t, may_attack);
+                next_auto = next_auto.max(resume);
+                next_off = next_off.max(resume);
+            }
+            if let Some(sh) = &self.shoot
+                && access == Access::Ranged
+                && next_shot <= t + EPS
+            {
+                self.shoot(sh, t, &mut rng, &mut out, &log);
+                next_shot = t + sh.weapon.speed;
+            }
             if self.stats.melee.is_some() {
                 if next_auto <= t + EPS && !defer_swings {
                     self.swing(
@@ -1616,8 +1817,7 @@ impl<'a> Model<'a> {
                     if d.next_tick <= t + EPS {
                         let mut dmg = (d.tick_damage + d.rap_per_tick * rap)
                             * d.modifier
-                            * d.reach
-                            * self.fight.damage_factor(t).max(1.0);
+                            * self.fight.damage_factor(t);
                         if d.bleed && extra.bleed_until > t + EPS {
                             dmg *= 1.0 + extra.bleed_percent / 100.0;
                         }
@@ -1663,8 +1863,7 @@ impl<'a> Model<'a> {
                     * d.stacks as f64
                     * self.damage_mult[i + 1]
                     * (1.0 + (self.poison_damage_bonus + venom) / 100.0)
-                    * d.reach
-                    * self.fight.damage_factor(t).max(1.0);
+                    * self.fight.damage_factor(t);
                 let crit = rng.unit() * 100.0 < self.stats.crit_percent;
                 if crit {
                     dmg *= p.crit_multiplier;
@@ -1764,9 +1963,13 @@ impl<'a> Model<'a> {
                                 self.gates[i].refresh_below <= 0.0
                                     || self.dot_end(i, d) - self.gates[i].refresh_below > t + EPS
                             }))
-                        // Damage waits while nobody can hit the target (pull delay, landing).
-                        && !((a.dot.is_some() || a.deals_direct_damage())
-                            && self.fight.damage_factor(t) <= 0.0)
+                        // Nothing while the target is out of reach (pull delay, landing, fear);
+                        // only ranged abilities while just ranged attacks are possible.
+                        && match self.fight.access(t) {
+                            Access::All => true,
+                            Access::Ranged => self.ranged_ok[i],
+                            Access::None => false,
+                        }
                 });
                 let Some(i) = pick else { break };
                 let a = &self.abilities[i].1;
@@ -1857,7 +2060,10 @@ impl<'a> Model<'a> {
             if dual_wield {
                 next = next.min(held(next_off));
             }
-            next = next.min(next_energy_tick);
+            next = next.min(next_energy_tick).min(self.fight.next_edge(t));
+            if self.shoot.is_some() && access == Access::Ranged {
+                next = next.min(next_shot.max(t + EPS));
+            }
             if let Some(m) = &out.mark {
                 next = next.min(m.until);
             }
@@ -2042,7 +2248,6 @@ impl<'a> Model<'a> {
                     modifier: self.damage_mult[i + 1] * armor,
                     can_crit: d.can_crit,
                     bleed: a.bleed,
-                    reach: self.fight.damage_factor(t).min(1.0),
                 });
             }
             if let Some(db) = &a.target_debuff {

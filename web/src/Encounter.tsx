@@ -188,9 +188,11 @@ function Timeline({ sim, c, metric }: { sim: SimResult; c: Character; metric: "d
           })()}
           {!phases && (c.fight.uptime ?? []).map((w, i, all) => {
             const a = i ? all[i - 1].until_seconds : 0, b = Math.min(w.until_seconds, end);
-            if (b <= a || Math.abs(w.damage_factor - 1) < 0.02) return null;
-            return <rect key={i} x={x(a)} y={T} width={Math.max(1, x(b) - x(a))} height={H - T - B} className={w.damage_factor > 1 ? "band bonus" : "band"}>
-              <title>{clock(a)}–{clock(b)}: {(w.damage_factor * 100).toFixed(0)}% damage (assumed mechanic)</title>
+            const factor = w.damage_factor ?? 1, access = factor === 0 ? "none" : (w.access ?? "all");
+            if (b <= a || (access === "all" && Math.abs(factor - 1) < 0.02)) return null;
+            const what = access === "none" ? "boss out of reach" : access === "ranged" ? "ranged attacks only" : `${(factor * 100).toFixed(0)}% damage`;
+            return <rect key={i} x={x(a)} y={T} width={Math.max(1, x(b) - x(a))} height={H - T - B} className={access === "all" ? "band bonus" : "band"}>
+              <title>{clock(a)}–{clock(b)}: {what} (assumed mechanic)</title>
             </rect>;
           })}
           {(c.fight.targets ?? []).map((w, i, all) => {

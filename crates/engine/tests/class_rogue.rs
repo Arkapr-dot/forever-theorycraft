@@ -755,10 +755,10 @@ fn the_opener_waits_for_the_pull() {
     c.off_hand = Some(weapon(100.0, 2.0));
     c.rotation = vec!["ambush".into(), "hemorrhage".into()];
     c.fight.duration_seconds = 12.5;
-    c.fight.uptime = vec![forever_engine::UptimeWindow {
-        until_seconds: 10.0,
-        damage_factor: 0.0,
-    }];
+    c.fight.uptime = vec![forever_engine::UptimeWindow::new(
+        10.0,
+        forever_engine::Access::None,
+    )];
     let r = simulate(&d, &c).unwrap();
     assert_eq!(r.log[0].source, "ambush");
     close(r.log[0].time, 10.0);
@@ -1643,3 +1643,130 @@ fn ghostly_strike_rotation_matches_its_golden() {
 }
 
 const GHOSTLY_DPS: f64 = 202.576_233_015_811_48;
+
+// ---- Boss phases: only ranged attacks (Shoot) ----
+
+#[test]
+fn shoot_replaces_melee_while_only_ranged_attacks_reach_hand_calculated() {
+    use forever_engine::{Access, UptimeWindow};
+    let (mut d, mut c) = certain();
+    set(&mut d, "base_crit_percent", 0.0);
+    set(&mut d, "agility_per_crit_percent", 1e9);
+    c.gear_crit_percent = 0.0;
+    c.weapon = Some(weapon(100.0, 2.0));
+    c.off_hand = Some(weapon(100.0, 100.0));
+    c.ranged_weapon = Some(forever_engine::stats::Weapon {
+        min_damage: 100.0,
+        max_damage: 100.0,
+        speed: 3.0,
+        dagger: false,
+        kind: "bow".into(),
+    });
+    c.ammo_dps = 10.0;
+    // Battle Shout (melee only) does not reach Shoot; ranged attack power does.
+    c.gear_attack_power += 100.0;
+    c.melee_only_attack_power = 100.0;
+    c.ranged_only_attack_power = 140.0;
+    c.rotation = vec!["hemorrhage".into()];
+    c.fight.duration_seconds = 20.0;
+    c.fight.uptime = vec![
+        UptimeWindow::new(5.0, Access::All),
+        UptimeWindow::new(15.0, Access::Ranged),
+    ];
+    let r = simulate(&d, &c).unwrap();
+    // Shots at 5, 8, 11 and 14 s: bow, ammo for 3 s, and ranged attack power
+    // (level + agility - 10, plus gear) at the bow's speed.
+    let agility = derive_stats(&d, &c).unwrap().agility;
+    let rap = c.level as f64 + agility - 10.0 + (c.gear_attack_power - 100.0) + 140.0;
+    let shot = 100.0 + 10.0 * 3.0 + rap / 14.0 * 3.0;
+    let s = source(&r, "shoot");
+    assert_eq!(s.casts, 4.0);
+    close(s.damage, 4.0 * shot);
+    // No swing or ability while only ranged attacks are possible; the main hand
+    // swings again when the boss is back in reach.
+    let melee: Vec<f64> = r
+        .log
+        .iter()
+        .filter(|e| e.source == "melee")
+        .map(|e| e.time)
+        .collect();
+    assert_eq!(melee, [0.0, 0.0, 2.0, 4.0, 15.0, 17.0, 19.0]);
+    assert!(
+        r.log
+            .iter()
+            .filter(|e| e.source == "hemorrhage")
+            .all(|e| e.time < 5.0 || e.time >= 15.0)
+    );
+    // Shoot is listed as not checked.
+    assert!(r.gaps.iter().any(|g| g.name == "ability:shoot"));
+    // Without a ranged weapon there is no Shoot, and outside ranged-only windows none either.
+    c.ranged_weapon = None;
+    let r = simulate(&d, &c).unwrap();
+    assert!(r.sources.iter().all(|s| s.name != "shoot"));
+}
+
+#[test]
+fn nothing_is_used_while_the_boss_is_out_of_reach() {
+    use forever_engine::{Access, UptimeWindow};
+    // A fear from 3 to 9 s: no swing and no ability.
+    let (d, mut c) = certain();
+    c.weapon = Some(weapon(100.0, 2.0));
+    c.off_hand = Some(weapon(100.0, 100.0));
+    c.rotation = vec!["hemorrhage".into()];
+    c.fight.duration_seconds = 12.0;
+    c.fight.uptime = vec![
+        UptimeWindow::new(3.0, Access::All),
+        UptimeWindow::new(9.0, Access::None),
+    ];
+    let r = simulate(&d, &c).unwrap();
+    assert!(
+        r.log
+            .iter()
+            .all(|e| e.time < 3.0 || e.time >= 9.0 || e.event == "tick")
+    );
+    let melee: Vec<f64> = r
+        .log
+        .iter()
+        .filter(|e| e.source == "melee")
+        .map(|e| e.time)
+        .collect();
+    assert_eq!(melee, [0.0, 0.0, 2.0, 9.0, 11.0]);
+}
+
+#[test]
+fn onyxia_access_phases_golden() {
+    // The example rogue on Onyxia's windows (pull, air, landing, fears) with a bow.
+    let hunter = Character::from_json(include_str!(
+        "../../../examples/night-elf-hunter-onyxia.json"
+    ))
+    .unwrap();
+    let mut c = example();
+    c.fight.uptime = hunter.fight.uptime.clone();
+    c.fight.duration_seconds = hunter.fight.duration_seconds;
+    c.fight.target_armor = hunter.fight.target_armor;
+    c.fight.iterations = 100;
+    c.ranged_weapon = Some(forever_engine::stats::Weapon {
+        min_damage: 50.0,
+        max_damage: 93.0,
+        speed: 2.4,
+        dagger: false,
+        kind: "bow".into(),
+    });
+    let r = simulate(&data(), &c).unwrap();
+    let shoot = source(&r, "shoot");
+    // One shot per 2.4 s through the 249.78 s in the air, from 160.7 s: 105 shots.
+    close(shoot.casts.round(), 105.0);
+    assert!(
+        r.log
+            .iter()
+            .filter(|e| e.source == "shoot")
+            .all(|e| e.time >= 160.7 - 1e-9 && e.time < 410.48)
+    );
+    assert!(
+        (r.dps_mean - ONYXIA_ROGUE_DPS).abs() < 1e-6,
+        "dps {}",
+        r.dps_mean
+    );
+}
+
+const ONYXIA_ROGUE_DPS: f64 = 99.091_479_586_205_11;

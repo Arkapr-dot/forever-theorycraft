@@ -36,6 +36,10 @@ pub struct ClassData {
     pub class: String,
     pub game_build: String,
     pub auto_attack: AutoAttack,
+    /// A melee class's attack with its ranged weapon, used only while just
+    /// ranged attacks are possible (Onyxia in the air).
+    #[serde(default)]
+    pub shoot: Option<Shoot>,
     /// Numbers the class rules read by name; see `ClassData::value`.
     pub values: BTreeMap<String, Tagged<f64>>,
     #[serde(default)]
@@ -92,10 +96,26 @@ pub struct AutoAttack {
     pub dual_wield: bool,
 }
 
+/// Shoot (Bow, Gun, Crossbow) or Throw for a melee class: an automatic ranged
+/// attack on the ranged weapon's own timer, with ranged attack power from
+/// the class values `shoot_rap_per_level`, `shoot_rap_per_agility` and
+/// `shoot_rap_offset`.
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Shoot {
+    pub name: String,
+    /// Game icon name, for display.
+    #[serde(default)]
+    pub icon: Option<String>,
+}
+
 /// An ability. Times are seconds; damage is before modifiers.
 #[derive(Debug, Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Ability {
+    /// Usable from range (a spell, a shot). Unset: as the class's auto attack.
+    #[serde(default)]
+    pub ranged: Option<bool>,
     #[serde(default)]
     pub cast_time: f64,
     #[serde(default)]

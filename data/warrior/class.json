@@ -2,7 +2,11 @@
   "class": "warrior",
   "game_build": "WoW Forever build 1.60.1.71427 (foreverchanges.pro), read December 2026",
   "auto_attack": {"icon": "ability_meleedamage", "name": "auto_attack", "ranged": false, "uses_ammo": false},
+  "shoot": {"icon": "ability_marksmanship", "name": "shoot"},
   "values": {
+    "shoot_rap_per_level": {"value": 1.0, "status": "sourced", "source": "cmangos mangos-classic: Player::UpdateAttackPowerAndDamage (StatSystem.cpp, master, read 15 Dec 2026)", "note": "Ranged attack power for Shoot = level + agility - 10 (Classic rogues and warriors). Forever's hunter offset differs from Classic (-20 vs -10), so check this on a character sheet."},
+    "shoot_rap_per_agility": {"value": 1.0, "status": "sourced", "source": "cmangos mangos-classic: Player::UpdateAttackPowerAndDamage (StatSystem.cpp, master, read 15 Dec 2026)", "note": "Ranged attack power for Shoot = level + agility - 10 (Classic rogues and warriors). Forever's hunter offset differs from Classic (-20 vs -10), so check this on a character sheet."},
+    "shoot_rap_offset": {"value": -10.0, "status": "sourced", "source": "cmangos mangos-classic: Player::UpdateAttackPowerAndDamage (StatSystem.cpp, master, read 15 Dec 2026)", "note": "Ranged attack power for Shoot = level + agility - 10 (Classic rogues and warriors). Forever's hunter offset differs from Classic (-20 vs -10), so check this on a character sheet."},
     "ap_per_strength": {"value": 2.0, "status": "placeholder", "note": "Melee attack power per strength (Classic warrior); Forever not checked."},
     "ap_per_agility": {"value": 0.0, "status": "placeholder", "note": "Warriors get no attack power from agility (Classic)."},
     "ap_per_level": {"value": 3.0, "status": "placeholder", "note": "Melee attack power per level (Classic warrior)."},

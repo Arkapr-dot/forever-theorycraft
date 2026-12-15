@@ -208,52 +208,64 @@ fn night_elf_hunter_onyxia_golden() {
     .unwrap();
     assert_eq!(c.boss.as_deref(), Some("onyxia"));
     let r = simulate(&data(), &c).unwrap();
-    // Model mean for ranged shots over 607 s: 0.8909 (data/raw/onyxia-model.md).
+    // In the air 160.7 to 410.48 s only ranged attacks; nothing for 10 s at the pull,
+    // 6 s of landing and 7 fears of 3 s in phase 3: 37 s.
     assert!(
-        (r.uptime_percent - 89.092).abs() < 0.01,
+        (r.ranged_only_percent - 100.0 * 249.78 / 607.0).abs() < 1e-9,
+        "ranged {}",
+        r.ranged_only_percent
+    );
+    assert!(
+        (r.uptime_percent - 100.0 * (607.0 - 249.78 - 37.0) / 607.0).abs() < 1e-9,
         "uptime {}",
         r.uptime_percent
     );
     assert!((r.dps_mean - ONYXIA_DPS).abs() < 1e-6, "dps {}", r.dps_mean);
 }
 
-const ONYXIA_DPS: f64 = 83.73817529868288;
+const ONYXIA_DPS: f64 = 88.75093233456187;
 
 #[test]
-fn uptime_windows_scale_damage_hand_calculated() {
+fn access_windows_hand_calculated() {
+    use forever_engine::{Access, UptimeWindow};
     let mut c = plain();
     c.fight.uptime = vec![
-        forever_engine::UptimeWindow {
-            until_seconds: 10.0,
-            damage_factor: 0.0,
-        },
-        forever_engine::UptimeWindow {
-            until_seconds: 20.0,
-            damage_factor: 0.5,
-        },
+        UptimeWindow::new(10.0, Access::None),
+        UptimeWindow::new(20.0, Access::Ranged),
     ];
     let r = simulate(&data(), &c).unwrap();
-    // Nothing can be hit before 10 s, so Auto Shot starts there:
-    // 10, 13, 16, 19 s deal half; 22, 25, 28 s full.
+    // Nothing can be hit before 10 s, so Auto Shot starts there; a hunter shoots
+    // in full while only ranged attacks are possible: 10, 13, ..., 28 s.
     let shot = (100.0 + 100.0 / 14.0 * 3.0) * 1.15;
-    assert!((r.dps_mean - 5.0 * shot / 29.0).abs() < 1e-9);
-    // (10 * 0 + 10 * 0.5 + 9 * 1) / 29
-    assert!((r.uptime_percent - 100.0 * 14.0 / 29.0).abs() < 1e-9);
+    assert!((r.dps_mean - 7.0 * shot / 29.0).abs() < 1e-9);
+    assert!((r.uptime_percent - 100.0 * 9.0 / 29.0).abs() < 1e-9);
+    assert!((r.ranged_only_percent - 100.0 * 10.0 / 29.0).abs() < 1e-9);
+    // No access from 4 to 8 s: the shot due at 6 s waits until 8 s, then 11, 14, ...
+    c.fight.uptime = vec![
+        UptimeWindow::new(4.0, Access::All),
+        UptimeWindow::new(8.0, Access::None),
+    ];
+    let r = simulate(&data(), &c).unwrap();
+    let times: Vec<f64> = r.log.iter().map(|e| e.time).collect();
+    assert_eq!(
+        times,
+        [0.0, 3.0, 8.0, 11.0, 14.0, 17.0, 20.0, 23.0, 26.0, 29.0]
+    );
+    // An older file's window with factor 0 means no access.
+    c.fight.uptime = vec![UptimeWindow::factor(10.0, 0.0)];
+    assert_eq!(c.fight.access(5.0), Access::None);
+    assert_eq!(c.fight.damage_factor(5.0), 1.0);
 }
 
 #[test]
 fn double_damage_window_hand_calculated() {
     let mut c = plain();
-    c.fight.uptime = vec![forever_engine::UptimeWindow {
-        until_seconds: 10.0,
-        damage_factor: 2.0,
-    }];
+    c.fight.uptime = vec![forever_engine::UptimeWindow::factor(10.0, 2.0)];
     let r = simulate(&data(), &c).unwrap();
     // Shots at 0, 3, 6, 9 s deal double; 12 to 27 s (6 shots) normal: 14 shot-equivalents.
     let shot = (100.0 + 100.0 / 14.0 * 3.0) * 1.15;
     assert!((r.dps_mean - 14.0 * shot / 29.0).abs() < 1e-9);
-    // (10 * 2 + 19 * 1) / 29
-    assert!((r.uptime_percent - 100.0 * 39.0 / 29.0).abs() < 1e-9);
+    assert!((r.uptime_percent - 100.0).abs() < 1e-9);
 }
 
 #[test]
@@ -376,10 +388,10 @@ fn precast_waits_for_a_no_damage_opening() {
     let mut c = solo("aimed_shot", 20.0);
     c.rotation = vec!["arcane_shot".into(), "aimed_shot".into()];
     c.fight.precast_percent = 50.0;
-    c.fight.uptime = vec![forever_engine::UptimeWindow {
-        until_seconds: 10.0,
-        damage_factor: 0.0,
-    }];
+    c.fight.uptime = vec![forever_engine::UptimeWindow::new(
+        10.0,
+        forever_engine::Access::None,
+    )];
     let r = simulate(&data(), &c).unwrap();
     let first = r
         .log
@@ -615,85 +627,61 @@ fn aimed_shot_rank_follows_level_hand_calculated() {
 
 #[test]
 fn buff_uptime_skips_unhittable_time_hand_calculated() {
-    use forever_engine::UptimeWindow;
+    use forever_engine::{Access, UptimeWindow};
     // Rapid Fire is cast at 0 and lasts 15 s in a 60 s fight.
-    // Nothing can hit the target for the first 10 s: 5 s of 50 count.
+    // Nothing can hit the target for the first 10 s: the cast waits until 10 s, 15 of 50 count.
     let mut c = solo("rapid_fire", 60.0);
-    c.fight.uptime = vec![UptimeWindow {
-        until_seconds: 10.0,
-        damage_factor: 0.0,
-    }];
+    c.fight.uptime = vec![UptimeWindow::new(10.0, Access::None)];
     let r = simulate(&data(), &c).unwrap();
-    assert!((buff_uptime(&r, "rapid_fire") - 100.0 * 5.0 / 50.0).abs() < 1e-9);
-    // Half damage for the first 10 s weighs those seconds by half: (5 + 5) / (5 + 50).
-    c.fight.uptime[0].damage_factor = 0.5;
+    assert!((buff_uptime(&r, "rapid_fire") - 100.0 * 15.0 / 50.0).abs() < 1e-9);
+    // Ranged-only time counts like any other: 15 / 60.
+    c.fight.uptime = vec![UptimeWindow::new(10.0, Access::Ranged)];
     let r = simulate(&data(), &c).unwrap();
-    assert!((buff_uptime(&r, "rapid_fire") - 100.0 * 10.0 / 55.0).abs() < 1e-9);
+    assert!((buff_uptime(&r, "rapid_fire") - 25.0).abs() < 1e-9);
     // Double damage counts as an ordinary second: 15 / 60.
-    c.fight.uptime[0].damage_factor = 2.0;
+    c.fight.uptime = vec![UptimeWindow::factor(10.0, 2.0)];
     let r = simulate(&data(), &c).unwrap();
     assert!((buff_uptime(&r, "rapid_fire") - 25.0).abs() < 1e-9);
 }
 
 #[test]
 fn hittable_seconds_hand_calculated() {
-    use forever_engine::{Fight, UptimeWindow};
+    use forever_engine::{Access, Fight, UptimeWindow};
     let f = Fight {
         uptime: vec![
-            UptimeWindow {
-                until_seconds: 10.0,
-                damage_factor: 0.0,
-            },
-            UptimeWindow {
-                until_seconds: 30.0,
-                damage_factor: 0.1,
-            },
+            UptimeWindow::new(10.0, Access::None),
+            UptimeWindow::new(30.0, Access::Ranged),
         ],
         ..Fight::default()
     };
-    // 0-10 s count nothing, 10-30 s a tenth, after 30 s in full.
-    assert!((f.hittable_seconds(0.0, 60.0) - (2.0 + 30.0)).abs() < 1e-9);
-    assert!((f.hittable_seconds(5.0, 15.0) - 0.5).abs() < 1e-9);
+    // 0-10 s count nothing; ranged-only time and the rest count in full.
+    assert!((f.hittable_seconds(0.0, 60.0) - 50.0).abs() < 1e-9);
+    assert!((f.hittable_seconds(5.0, 15.0) - 5.0).abs() < 1e-9);
     assert!((f.hittable_seconds(35.0, 40.0) - 5.0).abs() < 1e-9);
     assert!(f.hittable_seconds(40.0, 35.0).abs() < 1e-9);
+    assert!((f.pull_seconds() - 10.0).abs() < 1e-9);
+    assert!((f.first_time_with(5.0, |a| a == Access::All) - 30.0).abs() < 1e-9);
+    assert!((f.first_time_with(5.0, |a| a != Access::None) - 10.0).abs() < 1e-9);
+    assert!((f.first_time_with(12.0, |a| a != Access::None) - 12.0).abs() < 1e-9);
 }
 
 #[test]
-fn a_dot_keeps_its_rate_after_the_target_gets_harder_to_reach_hand_calculated() {
-    use forever_engine::UptimeWindow;
-    // Serpent Sting at 0 ticks at 3, 6, 9, 12, 15 s. The caster keeps only 10%
-    // of its damage after 5 s, but the sting stays on the target at full rate.
+fn a_dot_ticks_in_full_while_the_target_is_out_of_reach_hand_calculated() {
+    use forever_engine::{Access, UptimeWindow};
+    // Serpent Sting at 0 ticks at 3, 6, 9, 12, 15 s. Nothing can reach the
+    // target after 5 s, but the sting stays on it and ticks in full.
     let mut c = solo("serpent_sting", 16.0);
     c.fight.uptime = vec![
-        UptimeWindow {
-            until_seconds: 5.0,
-            damage_factor: 1.0,
-        },
-        UptimeWindow {
-            until_seconds: 16.0,
-            damage_factor: 0.1,
-        },
+        UptimeWindow::new(5.0, Access::All),
+        UptimeWindow::new(16.0, Access::None),
     ];
     let r = simulate(&data(), &c).unwrap();
     let full = 5.0 * (675.0 / 5.0 + 0.15 / 5.0 * 100.0) * 1.15;
     assert!((source(&r, "serpent_sting").damage - full).abs() < 1e-9);
-    // Applied while the caster keeps 10%, it ticks at 10% for its whole length.
-    c.fight.uptime = vec![UptimeWindow {
-        until_seconds: 16.0,
-        damage_factor: 0.1,
-    }];
-    let r = simulate(&data(), &c).unwrap();
-    assert!((source(&r, "serpent_sting").damage - 0.1 * full).abs() < 1e-9);
     // Extra damage the target takes counts at each tick: double after 5 s.
     c.fight.uptime = vec![
-        UptimeWindow {
-            until_seconds: 5.0,
-            damage_factor: 1.0,
-        },
-        UptimeWindow {
-            until_seconds: 16.0,
-            damage_factor: 2.0,
-        },
+        UptimeWindow::new(5.0, Access::All),
+        UptimeWindow::factor(16.0, 2.0),
     ];
     let r = simulate(&data(), &c).unwrap();
     // The tick at 3 s is normal, the four after 5 s double: 9 of 5 tick shares.

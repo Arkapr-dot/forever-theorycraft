@@ -19,7 +19,8 @@ export function Equipment({ c, cls, stats: s, db, weights, error, update }: Prop
   const byId = useMemo(() => new Map(db?.items.map((i) => [i.id, i]) ?? []), [db]);
   const worn = (slot: string) => byId.get(c.gear?.[slot] ?? -1);
   const gearCount = Object.keys(c.gear ?? {}).length;
-  const right = ranged ? RIGHT_SLOTS : RIGHT_SLOTS.filter((n) => n !== "Ammo");
+  // A melee class with Shoot uses ammo for a bow, gun or crossbow too.
+  const right = ranged || cls.data?.shoot ? RIGHT_SLOTS : RIGHT_SLOTS.filter((n) => n !== "Ammo");
 
   const standIn = (slot: string): string | undefined => {
     if (!s) return undefined;

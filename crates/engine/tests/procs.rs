@@ -1,6 +1,6 @@
 //! On-hit procs: Deadly Poison stacks, Windfury Totem and item damage procs.
 use forever_engine::{
-    Character, ClassData, OnHitProc, Status, UptimeWindow, derive_stats, simulate,
+    Access, Character, ClassData, OnHitProc, Status, UptimeWindow, derive_stats, simulate,
 };
 
 fn data() -> ClassData {
@@ -113,14 +113,8 @@ fn deadly_poison_ticks_once_more_when_it_expires_hand_calculated() {
     c.rotation = vec!["deadly_poison".into()];
     c.fight.duration_seconds = 30.0;
     c.fight.uptime = vec![
-        UptimeWindow {
-            until_seconds: 10.5,
-            damage_factor: 1.0,
-        },
-        UptimeWindow {
-            until_seconds: 100.0,
-            damage_factor: 0.0,
-        },
+        UptimeWindow::new(10.5, Access::All),
+        UptimeWindow::new(100.0, Access::None),
     ];
     let r = simulate(&d, &c).unwrap();
     let dp = source(&r, "deadly_poison");
@@ -184,14 +178,17 @@ fn deadly_poison_rank_crit_and_reach_hand_calculated() {
     let dp = source(&r, "deadly_poison");
     assert_eq!(dp.crits, 4.0);
     close(dp.damage, 8.0 * 31.0 * 1.5);
-    // Applied while only a tenth of the damage reaches the target: ticks keep that share.
+    // Only ranged attacks after 1 s: no swing applies a stack, but the two from
+    // the swings at 0 s tick in full until they expire (3, 6, 9 and 12 s).
     d.values.get_mut("base_crit_percent").unwrap().value = 0.0;
-    c.fight.uptime = vec![forever_engine::UptimeWindow {
-        until_seconds: 100.0,
-        damage_factor: 0.1,
-    }];
+    c.fight.uptime = vec![
+        UptimeWindow::new(1.0, Access::All),
+        UptimeWindow::new(100.0, Access::Ranged),
+    ];
     let r = simulate(&d, &c).unwrap();
-    close(source(&r, "deadly_poison").damage, 8.0 * 31.0 * 0.1);
+    let dp = source(&r, "deadly_poison");
+    assert_eq!(dp.hits, 2.0);
+    close(dp.damage, 8.0 * 31.0);
 }
 
 #[test]
