@@ -1099,3 +1099,265 @@ fn dagger_example_is_legal_and_matches_its_golden() {
 }
 
 const DAGGERS_DPS: f64 = 376.229_545_091_325_72;
+
+fn cond(c: &mut Character, id: &str, k: forever_engine::stats::RotationCondition) {
+    c.rotation_conditions.insert(id.into(), k);
+}
+
+fn events(r: &forever_engine::SimResult, name: &str, event: &str) -> Vec<f64> {
+    r.log
+        .iter()
+        .filter(|e| e.source == name && e.event == event)
+        .map(|e| e.time)
+        .collect()
+}
+
+#[test]
+fn min_energy_pools_until_the_tick_that_reaches_it_hand_calculated() {
+    use forever_engine::stats::RotationCondition;
+    let (d, mut c) = certain();
+    c.rotation = vec!["hemorrhage".into()];
+    c.fight.duration_seconds = 9.0;
+    // 100 Energy, 35 per Hemorrhage, 20 per tick every 2 s.
+    // Without pooling: 0 (65), 1 (30), 2 (50 -> 15), 4 (35 -> 0), 8 (40).
+    let r = simulate(&d, &c).unwrap();
+    assert_eq!(times(&r, "hemorrhage"), [0.0, 1.0, 2.0, 4.0, 8.0]);
+    // At least 80: 0 (65), 2 (85 -> 50), 6 (90 -> 55); 8 gives only 75.
+    cond(
+        &mut c,
+        "hemorrhage",
+        RotationCondition {
+            min_energy: Some(80.0),
+            ..Default::default()
+        },
+    );
+    let r = simulate(&d, &c).unwrap();
+    assert_eq!(times(&r, "hemorrhage"), [0.0, 2.0, 6.0]);
+}
+
+#[test]
+fn combo_point_conditions_hold_builders_hand_calculated() {
+    use forever_engine::stats::RotationCondition;
+    let (mut d, mut c) = certain();
+    crits_and_energy(&mut d);
+    c.rotation = vec!["hemorrhage".into()];
+    c.fight.duration_seconds = 5.0;
+    cond(
+        &mut c,
+        "hemorrhage",
+        RotationCondition {
+            max_combo_points: Some(1),
+            ..Default::default()
+        },
+    );
+    // A point at 0 s and another at 1 s; with 2 points it stops.
+    let r = simulate(&d, &c).unwrap();
+    assert_eq!(times(&r, "hemorrhage"), [0.0, 1.0]);
+
+    // Backstab only from 2 points: Hemorrhage at 0 and 1 s first, then Backstab every
+    // second up to the end at 5 s.
+    c.rotation = vec!["backstab".into(), "hemorrhage".into()];
+    c.rotation_conditions.clear();
+    cond(
+        &mut c,
+        "backstab",
+        RotationCondition {
+            min_combo_points: Some(2),
+            ..Default::default()
+        },
+    );
+    let r = simulate(&d, &c).unwrap();
+    assert_eq!(times(&r, "hemorrhage"), [0.0, 1.0]);
+    assert_eq!(times(&r, "backstab"), [2.0, 3.0, 4.0, 5.0]);
+}
+
+#[test]
+fn slice_and_dice_refreshed_with_three_seconds_left_hand_calculated() {
+    use forever_engine::stats::RotationCondition;
+    let (mut d, mut c) = certain();
+    crits_and_energy(&mut d);
+    c.rotation = vec!["slice_and_dice".into(), "hemorrhage".into()];
+    c.fight.duration_seconds = 30.0;
+    cond(
+        &mut c,
+        "slice_and_dice",
+        RotationCondition {
+            min_combo_points: Some(2),
+            refresh_below: Some(3.0),
+            ..Default::default()
+        },
+    );
+    // Hemorrhage at 0 and 1 s: 2 points, Slice and Dice at 2 s for 6 + 3 x 2 = 12 s (to 14 s).
+    // Hemorrhage from 3 s builds 5 points (the cap), so at 11 s (3 s left) the recast
+    // lasts 6 + 3 x 5 = 21 s, to 32 s; it is refreshed once more at 29 s.
+    let r = simulate(&d, &c).unwrap();
+    assert_eq!(events(&r, "slice_and_dice", "buff"), [2.0, 11.0, 29.0]);
+    let up = r.buffs.iter().find(|b| b.name == "slice_and_dice").unwrap();
+    close(up.uptime_percent, 100.0 * 28.0 / 30.0);
+}
+
+#[test]
+fn a_refreshed_rupture_overwrites_without_double_ticks_hand_calculated() {
+    use forever_engine::stats::RotationCondition;
+    let (mut d, mut c) = certain();
+    crits_and_energy(&mut d);
+    c.rotation = vec!["rupture".into(), "hemorrhage".into()];
+    c.fight.duration_seconds = 12.0;
+    cond(
+        &mut c,
+        "rupture",
+        RotationCondition {
+            min_combo_points: Some(1),
+            refresh_below: Some(2.0),
+            ..Default::default()
+        },
+    );
+    // Hemorrhage at 0 s, Rupture at 1 s with 1 point: 8 s, ticks at 3, 5, 7 and 9 s.
+    // At 7 s (last tick 2 s away) it is recast after that tick and restarts: 9 and 11 s.
+    let r = simulate(&d, &c).unwrap();
+    assert_eq!(events(&r, "rupture", "hit"), [1.0, 7.0]);
+    assert_eq!(events(&r, "rupture", "tick"), [3.0, 5.0, 7.0, 9.0, 11.0]);
+}
+
+#[test]
+fn buff_and_cooldown_conditions_hand_calculated() {
+    use forever_engine::stats::RotationCondition;
+    let (mut d, mut c) = certain();
+    crits_and_energy(&mut d);
+    c.fight.duration_seconds = 12.0;
+
+    // Eviscerate only while Slice and Dice is up: Hemorrhage 0 s, Slice and Dice 1 s
+    // (1 point, 9 s), Hemorrhage 2 s, Eviscerate 3 s.
+    c.rotation = vec![
+        "eviscerate".into(),
+        "slice_and_dice".into(),
+        "hemorrhage".into(),
+    ];
+    for id in ["eviscerate", "slice_and_dice"] {
+        cond(
+            &mut c,
+            id,
+            RotationCondition {
+                min_combo_points: Some(1),
+                ..Default::default()
+            },
+        );
+    }
+    c.rotation_conditions.get_mut("eviscerate").unwrap().buff_up = Some("slice_and_dice".into());
+    let r = simulate(&d, &c).unwrap();
+    assert_eq!(events(&r, "slice_and_dice", "buff")[0], 1.0);
+    assert_eq!(times(&r, "eviscerate")[0], 3.0);
+
+    // Hemorrhage only while Slice and Dice is down; Backstab fills in meanwhile.
+    c.rotation = vec![
+        "slice_and_dice".into(),
+        "hemorrhage".into(),
+        "backstab".into(),
+    ];
+    c.rotation_conditions.clear();
+    cond(
+        &mut c,
+        "slice_and_dice",
+        RotationCondition {
+            min_combo_points: Some(1),
+            ..Default::default()
+        },
+    );
+    cond(
+        &mut c,
+        "hemorrhage",
+        RotationCondition {
+            buff_down: Some("slice_and_dice".into()),
+            ..Default::default()
+        },
+    );
+    let r = simulate(&d, &c).unwrap();
+    let snd = events(&r, "slice_and_dice", "buff");
+    assert_eq!(snd[0], 1.0);
+    let until = snd[0] + 9.0;
+    assert!(
+        times(&r, "hemorrhage")
+            .iter()
+            .all(|t| *t < 1.0 || *t >= until - 1e-9)
+    );
+    assert_eq!(times(&r, "backstab")[0], 2.0);
+
+    // Backstab only while Adrenaline Rush is ready (once, at 0 s), or only while it is not.
+    c.rotation = vec![
+        "backstab".into(),
+        "adrenaline_rush".into(),
+        "hemorrhage".into(),
+    ];
+    c.rotation_conditions.clear();
+    cond(
+        &mut c,
+        "backstab",
+        RotationCondition {
+            ready: Some("adrenaline_rush".into()),
+            ..Default::default()
+        },
+    );
+    let r = simulate(&d, &c).unwrap();
+    assert_eq!(times(&r, "backstab"), [0.0]);
+    cond(
+        &mut c,
+        "backstab",
+        RotationCondition {
+            not_ready: Some("adrenaline_rush".into()),
+            ..Default::default()
+        },
+    );
+    let r = simulate(&d, &c).unwrap();
+    let pos = |n: &str| r.log.iter().position(|e| e.source == n).unwrap();
+    assert!(pos("adrenaline_rush") < pos("backstab"));
+}
+
+#[test]
+fn a_condition_naming_an_ability_outside_the_rotation_is_an_error() {
+    use forever_engine::stats::RotationCondition;
+    let (d, mut c) = certain();
+    c.rotation = vec!["eviscerate".into(), "hemorrhage".into()];
+    cond(
+        &mut c,
+        "eviscerate",
+        RotationCondition {
+            buff_up: Some("slice_and_dice".into()),
+            ..Default::default()
+        },
+    );
+    let e = simulate(&d, &c).unwrap_err();
+    assert!(
+        e.contains("buff_up of eviscerate: slice_and_dice is not in the rotation"),
+        "{e}"
+    );
+}
+
+#[test]
+fn combat_example_with_rotation_conditions_matches_its_golden() {
+    use forever_engine::stats::RotationCondition;
+    let (d, mut c) = geared(COMBAT);
+    c.rotation_conditions.insert(
+        "slice_and_dice".into(),
+        RotationCondition {
+            min_combo_points: Some(2),
+            refresh_below: Some(1.0),
+            ..Default::default()
+        },
+    );
+    c.rotation_conditions.insert(
+        "eviscerate".into(),
+        RotationCondition {
+            buff_up: Some("slice_and_dice".into()),
+            min_energy: Some(35.0),
+            ..Default::default()
+        },
+    );
+    let a = simulate(&d, &c).unwrap();
+    assert!(
+        (a.dps_mean - COMBAT_CONDITIONS_DPS).abs() < 1e-6,
+        "dps {}",
+        a.dps_mean
+    );
+}
+
+const COMBAT_CONDITIONS_DPS: f64 = 385.484_626_913_802_6;

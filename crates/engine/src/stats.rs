@@ -86,7 +86,8 @@ pub struct Character {
 }
 
 /// Limits on a rotation entry: used only with at least `min_targets` and at
-/// most `max_targets` targets in reach (the boss counts as one).
+/// most `max_targets` targets in reach (the boss counts as one), and only
+/// while every other condition set here holds.
 #[derive(Debug, Clone, Default, PartialEq, Deserialize, Serialize)]
 #[serde(deny_unknown_fields, default)]
 pub struct RotationCondition {
@@ -97,6 +98,32 @@ pub struct RotationCondition {
     /// Used only while energy is at most this (for cooldowns best spent when low).
     #[serde(skip_serializing_if = "Option::is_none")]
     pub max_energy: Option<f64>,
+    /// Waits until energy is at least this (pooling).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub min_energy: Option<f64>,
+    /// Combo points on the target: at least / at most. For a finisher,
+    /// `min_combo_points` replaces `Character::min_combo_points`.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub min_combo_points: Option<u32>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub max_combo_points: Option<u32>,
+    /// Mana is at least this share of the maximum, in percent.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub min_mana_percent: Option<f64>,
+    /// The ability's own buff or damage over time may be recast once at most
+    /// this many seconds are left (re-applying overwrites it).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub refresh_below: Option<f64>,
+    /// A rotation ability whose buff or damage over time must be up / down.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub buff_up: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub buff_down: Option<String>,
+    /// A rotation ability whose cooldown must be ready / not ready.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub ready: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub not_ready: Option<String>,
 }
 
 fn default_class() -> String {

@@ -494,6 +494,21 @@ impl RunOut {
     }
 }
 
+/// Per rotation entry: the conditions of `RotationCondition` beyond target count
+/// and maximum energy, with ability ids turned into rotation indexes.
+#[derive(Debug, Clone, Default)]
+struct Gate {
+    min_energy: f64,
+    min_combo: u32,
+    max_combo: u32,
+    min_mana_percent: f64,
+    refresh_below: f64,
+    buff_up: Option<usize>,
+    buff_down: Option<usize>,
+    ready: Option<usize>,
+    not_ready: Option<usize>,
+}
+
 /// Everything fixed for one character and data file.
 pub(crate) struct Model<'a> {
     fight: &'a Fight,
@@ -556,6 +571,7 @@ pub(crate) struct Model<'a> {
     combo_on_crit: Vec<f64>,
     combo_on_hit: Vec<f64>,
     max_energy_use: Vec<f64>,
+    gates: Vec<Gate>,
     /// Finishers: chance in percent to add a combo point; per point, chance and energy restored.
     finisher_combo_percent: f64,
     finisher_energy: Vec<(f64, f64)>,
@@ -713,9 +729,10 @@ impl<'a> Model<'a> {
         let min_combo = abilities
             .iter()
             .map(|(n, _)| {
-                c.min_combo_points
+                c.rotation_conditions
                     .get(n)
-                    .copied()
+                    .and_then(|k| k.min_combo_points)
+                    .or_else(|| c.min_combo_points.get(n).copied())
                     .unwrap_or(5)
                     .clamp(1, combo_max.max(1))
             })
@@ -812,6 +829,43 @@ impl<'a> Model<'a> {
                     .unwrap_or(f64::INFINITY)
             })
             .collect();
+        let index_of =
+            |entry: &str, field: &str, id: &Option<String>| -> Result<Option<usize>, String> {
+                match id {
+                    None => Ok(None),
+                    Some(id) => abilities
+                        .iter()
+                        .position(|(n, _)| n == id)
+                        .map(Some)
+                        .ok_or_else(|| {
+                            format!(
+                                "rotation condition {field} of {entry}: {id} is not in the rotation"
+                            )
+                        }),
+                }
+            };
+        let gates = abilities
+            .iter()
+            .map(|(n, _)| {
+                let Some(k) = c.rotation_conditions.get(n) else {
+                    return Ok(Gate {
+                        max_combo: u32::MAX,
+                        ..Gate::default()
+                    });
+                };
+                Ok(Gate {
+                    min_energy: k.min_energy.unwrap_or(0.0),
+                    min_combo: k.min_combo_points.unwrap_or(0),
+                    max_combo: k.max_combo_points.unwrap_or(u32::MAX),
+                    min_mana_percent: k.min_mana_percent.unwrap_or(0.0),
+                    refresh_below: k.refresh_below.unwrap_or(0.0).max(0.0),
+                    buff_up: index_of(n, "buff_up", &k.buff_up)?,
+                    buff_down: index_of(n, "buff_down", &k.buff_down)?,
+                    ready: index_of(n, "ready", &k.ready)?,
+                    not_ready: index_of(n, "not_ready", &k.not_ready)?,
+                })
+            })
+            .collect::<Result<Vec<_>, String>>()?;
         let stats_melee_norm = stats.melee.as_ref().map(|m| m.normalized_speed);
         Ok(Self {
             fight: f,
@@ -860,6 +914,7 @@ impl<'a> Model<'a> {
             combo_on_crit,
             combo_on_hit,
             max_energy_use,
+            gates,
             finisher_combo_percent: talents.finisher_combo_percent,
             finisher_energy: talents.finisher_energy.clone(),
             hand_extra_attack: talents.hand_extra_attack_percent,
@@ -1454,8 +1509,14 @@ impl<'a> Model<'a> {
                         // A builder at the combo point cap would waste points: wait for the finisher.
                         && !(a.combo_points > 0 && self.has_finisher && combo >= self.combo_max)
                         && !(a.on_gcd && gcd_ready > t + EPS)
-                        && !(a.buff.is_some() && buff_until[i] > t + EPS)
-                        && !(a.dot.is_some() && dots[i].is_some())
+                        && self.gate_allows(i, t, energy, mana, combo, &cd_ready, &buff_until, &dots)
+                        && !(a.buff.is_some()
+                            && buff_until[i] - self.gates[i].refresh_below > t + EPS)
+                        && !(a.dot.is_some()
+                            && dots[i].as_ref().is_some_and(|d| {
+                                self.gates[i].refresh_below <= 0.0
+                                    || self.dot_end(i, d) - self.gates[i].refresh_below > t + EPS
+                            }))
                         // Damage waits while nobody can hit the target (pull delay, landing).
                         && !((a.dot.is_some() || a.deals_direct_damage())
                             && self.fight.damage_factor(t) <= 0.0)
@@ -1535,8 +1596,15 @@ impl<'a> Model<'a> {
                 .min(next_mana_tick);
             for i in 0..n {
                 next = next.min(later(cd_ready[i])).min(later(buff_until[i]));
+                let rb = self.gates[i].refresh_below;
+                if rb > 0.0 {
+                    next = next.min(later(buff_until[i] - rb));
+                }
                 if let Some(d) = &dots[i] {
                     next = next.min(d.next_tick);
+                    if rb > 0.0 {
+                        next = next.min(later(self.dot_end(i, d) - rb));
+                    }
                 }
             }
             if next > end + EPS {
@@ -1771,6 +1839,44 @@ impl<'a> Model<'a> {
     }
 
     /// Whether rotation entry `i` may be used with the targets in reach at `t`.
+    /// The time of the last tick of ability `i`'s damage over time.
+    fn dot_end(&self, i: usize, d: &DotState) -> f64 {
+        let step = self.abilities[i]
+            .1
+            .dot
+            .as_ref()
+            .map_or(0.0, |x| x.tick_interval);
+        d.next_tick + step * (d.ticks_left.max(1) - 1) as f64
+    }
+
+    /// The rotation conditions of entry `i` that `targets_allow` and
+    /// `max_energy_use` do not cover.
+    #[allow(clippy::too_many_arguments)]
+    fn gate_allows(
+        &self,
+        i: usize,
+        t: f64,
+        energy: f64,
+        mana: f64,
+        combo: u32,
+        cd_ready: &[f64],
+        buff_until: &[f64],
+        dots: &[Option<DotState>],
+    ) -> bool {
+        let g = &self.gates[i];
+        let up = |j: usize| buff_until[j] > t + EPS || dots[j].is_some();
+        let ready = |j: usize| cd_ready[j] <= t + EPS;
+        energy + EPS >= g.min_energy
+            && combo >= g.min_combo
+            && combo <= g.max_combo
+            && (g.min_mana_percent <= 0.0
+                || mana + EPS >= self.stats.mana * g.min_mana_percent / 100.0)
+            && g.buff_up.is_none_or(up)
+            && !g.buff_down.is_some_and(up)
+            && g.ready.is_none_or(ready)
+            && !g.not_ready.is_some_and(ready)
+    }
+
     fn targets_allow(&self, i: usize, t: f64) -> bool {
         let n = 1 + self.fight.extra_targets(t);
         let (low, high) = self.target_limits[i];
