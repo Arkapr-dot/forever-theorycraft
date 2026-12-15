@@ -12,7 +12,13 @@ const label = (s: string) => s.replace(/_/g, " ").replace(/^\w/, (c) => c.toUppe
 function loadCharacter(): Character {
   try {
     const saved = localStorage.getItem(STORAGE_KEY);
-    if (saved) return JSON.parse(saved) as Character;
+    // Fill fields added since the save was made; drop fields the engine no longer knows.
+    if (saved) {
+      const base = structuredClone(presets[0].character);
+      const old = JSON.parse(saved) as Partial<Character>;
+      const known = Object.fromEntries(Object.entries(old).filter(([k]) => k in base));
+      return { ...base, ...known, weapon: { ...base.weapon, ...old.weapon }, fight: { ...base.fight, ...old.fight } };
+    }
   } catch { /* ignore a corrupt save */ }
   return structuredClone(presets[0].character);
 }
@@ -54,6 +60,8 @@ function App() {
   const [error, setError] = useState<string>();
   const [showGaps, setShowGaps] = useState(false);
   const [dragFrom, setDragFrom] = useState<number>();
+  const [runs, setRuns] = useState(0);
+  const [status, setStatus] = useState<{ running: boolean; ms?: number }>({ running: true });
   const abilities = Object.keys(data.abilities);
 
   const update = (fn: (c: Character) => void) => setC((old) => { const n = structuredClone(old); fn(n); return n; });
@@ -61,16 +69,21 @@ function App() {
   // The engine takes about 10 ms, so results follow every edit.
   useEffect(() => {
     let cancelled = false;
+    setStatus((s) => ({ ...s, running: true }));
     const t = setTimeout(async () => {
+      const started = performance.now();
       try {
         const [s, w] = await Promise.all([call<SimResult>("sim", data, c), call<WeightsResult>("weights", data, c)]);
         if (cancelled) return;
         setSim(s); setWeights(w); setError(undefined);
+        setStatus({ running: false, ms: performance.now() - started });
         localStorage.setItem(STORAGE_KEY, JSON.stringify(c));
-      } catch (e) { if (!cancelled) setError(String(e).replace(/^Error: /, "")); }
+      } catch (e) {
+        if (!cancelled) { setError(String(e).replace(/^Error: /, "")); setStatus({ running: false }); }
+      }
     }, 120);
     return () => { cancelled = true; clearTimeout(t); };
-  }, [c]);
+  }, [c, runs]);
 
   const manaOut = useMemo(() => sim?.mana.find((p) => p.mana < 250)?.time, [sim]);
   const gaps = sim?.gaps ?? [];
@@ -98,6 +111,14 @@ function App() {
             {presets.map((p) => (
               <button key={p.label} type="button" onClick={() => setC(structuredClone(p.character))}>{p.label}</button>
             ))}
+          </div>
+          <div className="runbar">
+            <button type="button" className="run" onClick={() => setRuns((x) => x + 1)} disabled={status.running}>
+              {status.running ? "Simulating…" : "Simulate again"}
+            </button>
+            <small className="muted">{status.ms !== undefined && !status.running
+              ? `${c.fight.iterations} fights in ${(status.ms / 1000).toFixed(2)} s · reruns on every change`
+              : "reruns on every change"}</small>
           </div>
           <input className="name" aria-label="Character name" value={c.name} onChange={(e) => update((n) => (n.name = e.target.value))} />
 
@@ -205,7 +226,7 @@ function App() {
           )}
         </main>
       </div>
-      <footer className="muted">Every number comes from <code>data/hunter.json</code> and is marked verified or placeholder. Results are estimates until the placeholders are measured in WoW Forever.</footer>
+      <footer className="muted">Every number comes from <code>data/hunter.json</code> and is marked verified, sourced, conflict or placeholder. Results are estimates until every value is checked in WoW Forever.</footer>
     </div>
   );
 }
