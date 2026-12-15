@@ -45,6 +45,18 @@ CLOSED_QUESTS = {"The Path of the Conqueror", "The Path of the Invoker", "The Pa
                  "The Qiraji Conqueror", "The Grand Invoker", "The Protector of Kalimdor",
                  "The Changing of Paths - Conqueror No More", "The Changing of Paths - Invoker No More",
                  "The Changing of Paths - Protector No More", "Treasure of the Timeless One"}
+# Vendors the site does not list for these items. Pix Xizzix in Booty Bay sells them for
+# Tarnished Undermine Reals (in-game AtlasLoot Classic Forever v1.7.0, "Tarnished Undermine Real",
+# page 1 of 2, checked by the user on 2026-12-15).
+VENDOR_ITEMS = {
+    ("Pix Xizzix", "Booty Bay"): {
+        272437, 272440, 272439, 272438,  # trinkets: Adaptive Combat Assistant, Defender's Grip Stabilizer, Serenity Field, Weakness Analyzer
+        272411, 272413, 272414, 272415,  # backs: Arcanoweave Cloak, Drape of Recovery, Howler's Furs, Stalwart Cloak
+        272407, 272406, 272408, 272409,  # rings: Blessed Band of Light, Channeler's Ring, Cutthroat's Signet, Ring of Awareness
+        272393, 272394, 272395, 272398, 272401, 272396, 272402, 272397, 272399, 272410, 272405, 272403, 272404,  # waists
+        272428, 272427, 272429, 272430, 272436,  # idols and Libram of Economy
+    },
+}
 CLOSED_FACTIONS = {"Brood of Nozdormu"}
 
 
@@ -689,6 +701,9 @@ def build(cache_dir, out_path):
             src.append({"type": "reputation", "faction": f})
         if pg and pg.get("crafted"):
             src.append({"type": "crafted", "profession": pg["crafted"]})
+        for (vendor, zone), ids in VENDOR_ITEMS.items():
+            if iid in ids:
+                src.append({"type": "vendor", "vendor": vendor, "zone": zone})
         for f in (pg or {}).get("from", []):
             # A creature drop without a zone says nothing; a faction that is closed is skipped as above.
             if f not in src and not (f["type"] == "world" and not f["zone"]) and f.get("faction") not in CLOSED_FACTIONS:

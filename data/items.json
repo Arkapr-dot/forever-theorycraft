@@ -42906,6 +42906,774 @@
    ]
   },
   {
+   "id": 272393,
+   "name": "Magician's Cord",
+   "quality": 4,
+   "item_level": 60,
+   "required_level": 60,
+   "slot": "Waist",
+   "type": "Cloth",
+   "forever": "new",
+   "status": "sourced",
+   "stats": {
+    "armor": 52,
+    "healing": 19,
+    "intellect": 24,
+    "spell_damage": 19,
+    "stamina": 12
+   },
+   "classes": [
+    "Priest",
+    "Mage",
+    "Warlock"
+   ],
+   "sources": [
+    {
+     "type": "vendor",
+     "vendor": "Pix Xizzix",
+     "zone": "Booty Bay"
+    }
+   ]
+  },
+  {
+   "id": 272394,
+   "name": "Penitent's Cinch",
+   "quality": 4,
+   "item_level": 60,
+   "required_level": 60,
+   "slot": "Waist",
+   "type": "Cloth",
+   "forever": "new",
+   "status": "sourced",
+   "stats": {
+    "armor": 52,
+    "healing": 23,
+    "spell_damage": 8,
+    "spirit": 24,
+    "stamina": 14
+   },
+   "classes": [
+    "Priest"
+   ],
+   "sources": [
+    {
+     "type": "vendor",
+     "vendor": "Pix Xizzix",
+     "zone": "Booty Bay"
+    }
+   ]
+  },
+  {
+   "id": 272395,
+   "name": "Assassin's Waistguard",
+   "quality": 4,
+   "item_level": 60,
+   "required_level": 60,
+   "slot": "Waist",
+   "type": "Leather",
+   "forever": "new",
+   "status": "sourced",
+   "stats": {
+    "agility": 21,
+    "armor": 104,
+    "hit_percent": 2,
+    "stamina": 11
+   },
+   "classes": [
+    "Rogue"
+   ],
+   "sources": [
+    {
+     "type": "vendor",
+     "vendor": "Pix Xizzix",
+     "zone": "Booty Bay"
+    }
+   ]
+  },
+  {
+   "id": 272396,
+   "name": "Shifter's Belt",
+   "quality": 4,
+   "item_level": 60,
+   "required_level": 60,
+   "slot": "Waist",
+   "type": "Leather",
+   "forever": "new",
+   "status": "sourced",
+   "stats": {
+    "agility": 24,
+    "armor": 104,
+    "stamina": 11,
+    "strength": 14
+   },
+   "classes": [
+    "Druid"
+   ],
+   "sources": [
+    {
+     "type": "vendor",
+     "vendor": "Pix Xizzix",
+     "zone": "Booty Bay"
+    }
+   ]
+  },
+  {
+   "id": 272397,
+   "name": "Ranger's Belt",
+   "quality": 4,
+   "item_level": 60,
+   "required_level": 60,
+   "slot": "Waist",
+   "type": "Mail",
+   "forever": "new",
+   "status": "sourced",
+   "stats": {
+    "agility": 24,
+    "armor": 217,
+    "intellect": 14,
+    "stamina": 11
+   },
+   "classes": [
+    "Hunter"
+   ],
+   "sources": [
+    {
+     "type": "vendor",
+     "vendor": "Pix Xizzix",
+     "zone": "Booty Bay"
+    }
+   ]
+  },
+  {
+   "id": 272398,
+   "name": "Caretaker's Cord",
+   "quality": 4,
+   "item_level": 60,
+   "required_level": 60,
+   "slot": "Waist",
+   "type": "Leather",
+   "forever": "new",
+   "status": "sourced",
+   "stats": {
+    "armor": 104,
+    "healing": 23,
+    "spell_damage": 8,
+    "spirit": 24,
+    "stamina": 14
+   },
+   "classes": [
+    "Druid"
+   ],
+   "sources": [
+    {
+     "type": "vendor",
+     "vendor": "Pix Xizzix",
+     "zone": "Booty Bay"
+    }
+   ]
+  },
+  {
+   "id": 272399,
+   "name": "Stormseeker's Girdle",
+   "quality": 4,
+   "item_level": 60,
+   "required_level": 60,
+   "slot": "Waist",
+   "type": "Mail",
+   "forever": "new",
+   "status": "sourced",
+   "stats": {
+    "armor": 217,
+    "healing": 16,
+    "intellect": 24,
+    "spell_damage": 16,
+    "stamina": 11
+   },
+   "classes": [
+    "Shaman"
+   ],
+   "sources": [
+    {
+     "type": "vendor",
+     "vendor": "Pix Xizzix",
+     "zone": "Booty Bay"
+    }
+   ]
+  },
+  {
+   "id": 272401,
+   "name": "Elunite Cord",
+   "quality": 4,
+   "item_level": 60,
+   "required_level": 60,
+   "slot": "Waist",
+   "type": "Leather",
+   "forever": "new",
+   "status": "sourced",
+   "stats": {
+    "armor": 104,
+    "healing": 16,
+    "intellect": 24,
+    "spell_damage": 16,
+    "stamina": 11
+   },
+   "classes": [
+    "Druid"
+   ],
+   "sources": [
+    {
+     "type": "vendor",
+     "vendor": "Pix Xizzix",
+     "zone": "Booty Bay"
+    }
+   ]
+  },
+  {
+   "id": 272402,
+   "name": "Prophet's Waistcord",
+   "quality": 4,
+   "item_level": 60,
+   "required_level": 60,
+   "slot": "Waist",
+   "type": "Mail",
+   "forever": "new",
+   "status": "sourced",
+   "stats": {
+    "armor": 217,
+    "healing": 23,
+    "spell_damage": 8,
+    "spirit": 24,
+    "stamina": 14
+   },
+   "classes": [
+    "Shaman"
+   ],
+   "sources": [
+    {
+     "type": "vendor",
+     "vendor": "Pix Xizzix",
+     "zone": "Booty Bay"
+    }
+   ]
+  },
+  {
+   "id": 272403,
+   "name": "Valiant's Waistguard",
+   "quality": 4,
+   "item_level": 60,
+   "required_level": 60,
+   "slot": "Waist",
+   "type": "Plate",
+   "forever": "new",
+   "status": "sourced",
+   "stats": {
+    "agility": 24,
+    "armor": 385,
+    "stamina": 11,
+    "strength": 14
+   },
+   "classes": [
+    "Warrior"
+   ],
+   "sources": [
+    {
+     "type": "vendor",
+     "vendor": "Pix Xizzix",
+     "zone": "Booty Bay"
+    }
+   ]
+  },
+  {
+   "id": 272404,
+   "name": "Vindicator's Belt",
+   "quality": 4,
+   "item_level": 60,
+   "required_level": 60,
+   "slot": "Waist",
+   "type": "Plate",
+   "forever": "new",
+   "status": "sourced",
+   "stats": {
+    "armor": 385,
+    "healing": 16,
+    "spell_damage": 16,
+    "stamina": 11,
+    "strength": 24
+   },
+   "classes": [
+    "Paladin"
+   ],
+   "sources": [
+    {
+     "type": "vendor",
+     "vendor": "Pix Xizzix",
+     "zone": "Booty Bay"
+    }
+   ]
+  },
+  {
+   "id": 272405,
+   "name": "Redeemer's Waistcord",
+   "quality": 4,
+   "item_level": 60,
+   "required_level": 60,
+   "slot": "Waist",
+   "type": "Plate",
+   "forever": "new",
+   "status": "sourced",
+   "stats": {
+    "armor": 385,
+    "crit_percent": 1,
+    "healing": 23,
+    "spell_damage": 8,
+    "stamina": 24
+   },
+   "classes": [
+    "Paladin"
+   ],
+   "sources": [
+    {
+     "type": "vendor",
+     "vendor": "Pix Xizzix",
+     "zone": "Booty Bay"
+    }
+   ]
+  },
+  {
+   "id": 272406,
+   "name": "Channeler's Ring",
+   "quality": 3,
+   "item_level": 65,
+   "required_level": 60,
+   "slot": "Finger",
+   "forever": "new",
+   "status": "sourced",
+   "stats": {
+    "healing": 9,
+    "hit_percent": 1,
+    "intellect": 14,
+    "spell_damage": 9
+   },
+   "unique": true,
+   "sources": [
+    {
+     "type": "vendor",
+     "vendor": "Pix Xizzix",
+     "zone": "Booty Bay"
+    }
+   ]
+  },
+  {
+   "id": 272407,
+   "name": "Blessed Band of Light",
+   "quality": 3,
+   "item_level": 65,
+   "required_level": 60,
+   "slot": "Finger",
+   "forever": "new",
+   "status": "sourced",
+   "stats": {
+    "healing": 31,
+    "spell_damage": 10,
+    "spirit": 8,
+    "stamina": 10
+   },
+   "unique": true,
+   "sources": [
+    {
+     "type": "vendor",
+     "vendor": "Pix Xizzix",
+     "zone": "Booty Bay"
+    }
+   ]
+  },
+  {
+   "id": 272408,
+   "name": "Cutthroat's Signet",
+   "quality": 3,
+   "item_level": 65,
+   "required_level": 60,
+   "slot": "Finger",
+   "forever": "new",
+   "status": "sourced",
+   "stats": {
+    "agility": 14,
+    "hit_percent": 1,
+    "stamina": 8
+   },
+   "unique": true,
+   "sources": [
+    {
+     "type": "vendor",
+     "vendor": "Pix Xizzix",
+     "zone": "Booty Bay"
+    }
+   ]
+  },
+  {
+   "id": 272409,
+   "name": "Ring of Awareness",
+   "quality": 3,
+   "item_level": 65,
+   "required_level": 60,
+   "slot": "Finger",
+   "forever": "new",
+   "status": "sourced",
+   "stats": {
+    "defense": 9,
+    "stamina": 10,
+    "strength": 8
+   },
+   "unique": true,
+   "sources": [
+    {
+     "type": "vendor",
+     "vendor": "Pix Xizzix",
+     "zone": "Booty Bay"
+    }
+   ]
+  },
+  {
+   "id": 272410,
+   "name": "Windseeker's Belt",
+   "quality": 4,
+   "item_level": 60,
+   "required_level": 60,
+   "slot": "Waist",
+   "type": "Mail",
+   "forever": "new",
+   "status": "sourced",
+   "stats": {
+    "armor": 217,
+    "healing": 16,
+    "spell_damage": 16,
+    "stamina": 11,
+    "strength": 24
+   },
+   "classes": [
+    "Shaman"
+   ],
+   "sources": [
+    {
+     "type": "vendor",
+     "vendor": "Pix Xizzix",
+     "zone": "Booty Bay"
+    }
+   ]
+  },
+  {
+   "id": 272411,
+   "name": "Arcanoweave Cloak",
+   "quality": 3,
+   "item_level": 65,
+   "required_level": 60,
+   "slot": "Back",
+   "type": "Cloth",
+   "forever": "new",
+   "status": "sourced",
+   "stats": {
+    "armor": 46,
+    "healing": 16,
+    "hit_percent": 1,
+    "intellect": 8,
+    "spell_damage": 16
+   },
+   "sources": [
+    {
+     "type": "vendor",
+     "vendor": "Pix Xizzix",
+     "zone": "Booty Bay"
+    }
+   ]
+  },
+  {
+   "id": 272413,
+   "name": "Drape of Recovery",
+   "quality": 3,
+   "item_level": 65,
+   "required_level": 60,
+   "slot": "Back",
+   "type": "Cloth",
+   "forever": "new",
+   "status": "sourced",
+   "stats": {
+    "armor": 46,
+    "healing": 31,
+    "mp5": 4,
+    "spell_damage": 10,
+    "stamina": 8
+   },
+   "sources": [
+    {
+     "type": "vendor",
+     "vendor": "Pix Xizzix",
+     "zone": "Booty Bay"
+    }
+   ]
+  },
+  {
+   "id": 272414,
+   "name": "Howler's Furs",
+   "quality": 3,
+   "item_level": 65,
+   "required_level": 60,
+   "slot": "Back",
+   "type": "Cloth",
+   "forever": "new",
+   "status": "sourced",
+   "stats": {
+    "armor": 46,
+    "attack_power": 28,
+    "hit_percent": 1,
+    "stamina": 8
+   },
+   "sources": [
+    {
+     "type": "vendor",
+     "vendor": "Pix Xizzix",
+     "zone": "Booty Bay"
+    }
+   ]
+  },
+  {
+   "id": 272415,
+   "name": "Stalwart Cloak",
+   "quality": 3,
+   "item_level": 65,
+   "required_level": 60,
+   "slot": "Back",
+   "type": "Cloth",
+   "forever": "new",
+   "status": "sourced",
+   "stats": {
+    "armor": 126,
+    "hit_percent": 1,
+    "stamina": 14
+   },
+   "sources": [
+    {
+     "type": "vendor",
+     "vendor": "Pix Xizzix",
+     "zone": "Booty Bay"
+    }
+   ]
+  },
+  {
+   "id": 272427,
+   "name": "Howling Idol",
+   "quality": 3,
+   "item_level": 65,
+   "required_level": 60,
+   "slot": "Relic",
+   "type": "Idol",
+   "forever": "new",
+   "status": "sourced",
+   "stats": {},
+   "effects": [
+    "Equip: Reduces the cooldown of your Shifting Power ability by 0.5 sec."
+   ],
+   "sources": [
+    {
+     "type": "vendor",
+     "vendor": "Pix Xizzix",
+     "zone": "Booty Bay"
+    }
+   ]
+  },
+  {
+   "id": 272428,
+   "name": "Enraged Idol",
+   "quality": 3,
+   "item_level": 65,
+   "required_level": 60,
+   "slot": "Relic",
+   "type": "Idol",
+   "forever": "new",
+   "status": "sourced",
+   "stats": {},
+   "effects": [
+    "Equip: Your Enrage ability generates an additional 10 Rage over its duration."
+   ],
+   "sources": [
+    {
+     "type": "vendor",
+     "vendor": "Pix Xizzix",
+     "zone": "Booty Bay"
+    }
+   ]
+  },
+  {
+   "id": 272429,
+   "name": "Idol of Synthesis",
+   "quality": 3,
+   "item_level": 65,
+   "required_level": 60,
+   "slot": "Relic",
+   "type": "Idol",
+   "forever": "new",
+   "status": "sourced",
+   "stats": {},
+   "effects": [
+    "Equip: Each of your heal over time effects on the target reduces the remaining cooldown on Swiftmend by 1 sec when you cast it."
+   ],
+   "sources": [
+    {
+     "type": "vendor",
+     "vendor": "Pix Xizzix",
+     "zone": "Booty Bay"
+    }
+   ]
+  },
+  {
+   "id": 272430,
+   "name": "Swarming Idol",
+   "quality": 3,
+   "item_level": 65,
+   "required_level": 60,
+   "slot": "Relic",
+   "type": "Idol",
+   "forever": "new",
+   "status": "sourced",
+   "stats": {},
+   "effects": [
+    "Equip: Increases the duration of your Insect Swarm ability by 2 sec."
+   ],
+   "sources": [
+    {
+     "type": "vendor",
+     "vendor": "Pix Xizzix",
+     "zone": "Booty Bay"
+    }
+   ]
+  },
+  {
+   "id": 272436,
+   "name": "Libram of Economy",
+   "quality": 3,
+   "item_level": 65,
+   "required_level": 60,
+   "slot": "Relic",
+   "type": "Libram",
+   "forever": "new",
+   "status": "sourced",
+   "stats": {},
+   "effects": [
+    "Equip: Reduces the Mana cost of your Holy Light ability by 5%."
+   ],
+   "sources": [
+    {
+     "type": "vendor",
+     "vendor": "Pix Xizzix",
+     "zone": "Booty Bay"
+    }
+   ]
+  },
+  {
+   "id": 272437,
+   "name": "Adaptive Combat Assistant",
+   "quality": 3,
+   "item_level": 65,
+   "required_level": 60,
+   "slot": "Trinket",
+   "forever": "new",
+   "status": "sourced",
+   "stats": {},
+   "effects": [
+    "Equip: Reduces chance to be Dodged or Parried by 1.1%.",
+    "Use: Absorbs 450 damage for 15 sec. If this shield expires before 15 sec, 90 to 110 Nature damage will be dealt to all enemies in melee range. (5 Min Cooldown)"
+   ],
+   "unique": true,
+   "unique_count": 1,
+   "unique_category": "Undermine Trinkets",
+   "sources": [
+    {
+     "type": "vendor",
+     "vendor": "Pix Xizzix",
+     "zone": "Booty Bay"
+    }
+   ]
+  },
+  {
+   "id": 272438,
+   "name": "Weakness Analyzer",
+   "quality": 3,
+   "item_level": 65,
+   "required_level": 60,
+   "slot": "Trinket",
+   "forever": "new",
+   "status": "sourced",
+   "stats": {
+    "healing": 18,
+    "spell_damage": 18
+   },
+   "effects": [
+    "Use: Increases your critical strike chance with all spells and attacks by 5% for 20 sec or until you deal a non-periodic critical effect. (6 Min Cooldown)"
+   ],
+   "unique": true,
+   "unique_count": 1,
+   "unique_category": "Undermine Trinkets",
+   "sources": [
+    {
+     "type": "vendor",
+     "vendor": "Pix Xizzix",
+     "zone": "Booty Bay"
+    }
+   ]
+  },
+  {
+   "id": 272439,
+   "name": "Serenity Field",
+   "quality": 3,
+   "item_level": 65,
+   "required_level": 60,
+   "slot": "Trinket",
+   "forever": "new",
+   "status": "sourced",
+   "stats": {
+    "healing": 21,
+    "spell_damage": 7
+   },
+   "effects": [
+    "Use: Increases Spirit by 72 for 15 sec. (6 Min Cooldown)"
+   ],
+   "unique": true,
+   "unique_count": 1,
+   "unique_category": "Undermine Trinkets",
+   "sources": [
+    {
+     "type": "vendor",
+     "vendor": "Pix Xizzix",
+     "zone": "Booty Bay"
+    }
+   ]
+  },
+  {
+   "id": 272440,
+   "name": "Defender's Grip Stabilizer",
+   "quality": 3,
+   "item_level": 65,
+   "required_level": 60,
+   "slot": "Trinket",
+   "forever": "new",
+   "status": "sourced",
+   "stats": {
+    "defense": 13
+   },
+   "effects": [
+    "Use: Increases your Block chance by 8% for 15 sec. This effect is doubled in Strongholds and Cities. (6 Min Cooldown)"
+   ],
+   "unique": true,
+   "unique_count": 1,
+   "unique_category": "Undermine Trinkets",
+   "sources": [
+    {
+     "type": "vendor",
+     "vendor": "Pix Xizzix",
+     "zone": "Booty Bay"
+    }
+   ]
+  },
+  {
    "id": 272957,
    "name": "Theramore Shoulderguards",
    "quality": 4,
