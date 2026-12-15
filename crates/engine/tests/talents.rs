@@ -168,7 +168,9 @@ fn improved_arcane_shot_and_efficiency_change_the_ability() {
 
 #[test]
 fn every_effect_matches_its_tooltip() {
+    use forever_engine::talents::EffectKind::*;
     let tree = data().talents.unwrap();
+    let n = |x: f64| format!("{}", (x * 1e6).round() / 1e6);
     for t in &tree.talents {
         let Some(e) = &t.effects else {
             assert!(t.sim_note.is_some(), "{} needs effects or a sim_note", t.id);
@@ -177,18 +179,75 @@ fn every_effect_matches_its_tooltip() {
         for effect in &e.value {
             for rank in 1..=t.max_rank {
                 let v = effect.amount(rank).unwrap().abs();
+                // The exact wording each kind must show, so a percent stored as a fraction fails.
+                let shown = match effect.kind {
+                    AttackPowerPerIntellect => format!("{}%", n(v * 100.0)),
+                    AttackPower => format!("by {}", n(v)),
+                    CooldownSeconds if v >= 60.0 => format!("{} min", n(v / 60.0)),
+                    CooldownSeconds => format!("{} sec", n(v)),
+                    _ => format!("{}%", n(v)),
+                };
                 let text = &t.rank_texts[&rank.to_string()];
-                let shown =
-                    [v, v * 100.0, v / 60.0].map(|x| format!("{}", (x * 1e6).round() / 1e6));
                 assert!(
-                    shown.iter().any(|s| text.contains(&format!("{s}%"))
-                        || text.contains(&format!("{s} sec"))
-                        || text.contains(&format!("{s} min"))
-                        || text.contains(&format!("by {s}"))),
-                    "{} rank {rank}: {v} not in {text}",
+                    text.contains(&shown),
+                    "{} rank {rank}: `{shown}` not in {text}",
                     t.id
                 );
             }
         }
     }
+}
+
+#[test]
+fn talent_crit_is_suppressed_like_gear_crit() {
+    // Against +3, crit from gear and talents loses 1.8 first: Lethal Attacks 2 adds 0.2, 3 adds 1.2.
+    let crit = |rank: u32| {
+        let mut c = night_elf();
+        c.agility = 100.0; // keeps total crit above 0 against +3
+        c.talents = build(&[("hawk_eye", 3), ("lethal_attacks", rank)]);
+        derive_stats(&data(), &c).unwrap().crit_percent
+    };
+    let base = 230.0 / 53.0 - 3.0;
+    close(crit(2), base + 0.2);
+    close(crit(3), base + 1.2);
+}
+
+#[test]
+fn rapid_killing_shortens_rapid_fire() {
+    let mut c = plain();
+    c.rotation = vec!["rapid_fire".into()];
+    c.fight.duration_seconds = 400.0;
+    let casts = |c: &Character| simulate(&data(), c).unwrap().sources[1].casts;
+    assert_eq!(casts(&c), 2.0); // 0 and 300 s
+    let mut t = PATH.to_vec();
+    t.push(("rapid_killing", 2));
+    c.talents = build(&t);
+    assert_eq!(casts(&c), 3.0); // 0, 180 and 360 s
+}
+
+#[test]
+fn separate_damage_talents_multiply() {
+    let mut c = plain();
+    c.rotation = vec!["serpent_sting".into()];
+    let run = |c: &Character| simulate(&data(), c).unwrap();
+    let base = run(&c);
+    let mut t = PATH.to_vec();
+    t.extend([("improved_stings", 3), ("improved_tracking", 5)]);
+    c.talents = build(&t);
+    let more = run(&c);
+    // Serpent Sting: 1.20 x 1.05 on top of Lone Wolf; Auto Shot only gets Improved Tracking.
+    close(more.sources[1].damage / base.sources[1].damage, 1.20 * 1.05);
+    close(more.sources[0].damage / base.sources[0].damage, 1.05);
+}
+
+#[test]
+fn a_prerequisite_with_no_points_blocks() {
+    let mut c = night_elf();
+    let mut t = PATH.to_vec();
+    t.extend([("efficiency", 5), ("mortal_shots", 1)]);
+    c.talents = build(&t);
+    assert_eq!(
+        derive_stats(&data(), &c).unwrap_err(),
+        "Mortal Shots needs Careful Aim first"
+    );
 }
