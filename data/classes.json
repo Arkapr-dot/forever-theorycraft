@@ -1,0 +1,49 @@
+{
+ "classes": [
+  {
+   "id": "warrior",
+   "name": "Warrior",
+   "ready": false
+  },
+  {
+   "id": "paladin",
+   "name": "Paladin",
+   "ready": false
+  },
+  {
+   "id": "hunter",
+   "name": "Hunter",
+   "ready": true
+  },
+  {
+   "id": "rogue",
+   "name": "Rogue",
+   "ready": false
+  },
+  {
+   "id": "priest",
+   "name": "Priest",
+   "ready": false
+  },
+  {
+   "id": "shaman",
+   "name": "Shaman",
+   "ready": false
+  },
+  {
+   "id": "mage",
+   "name": "Mage",
+   "ready": false
+  },
+  {
+   "id": "warlock",
+   "name": "Warlock",
+   "ready": false
+  },
+  {
+   "id": "druid",
+   "name": "Druid",
+   "ready": false
+  }
+ ]
+}

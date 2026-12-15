@@ -1,7 +1,8 @@
-//! Event-driven combat simulation (M2 Auto Shot, M3 rotation).
+//! Event-driven combat simulation, the same for every class.
 
-use crate::data::{Ability, Gap, HunterData, Usage};
-use crate::stats::{Character, HunterStats, derive_hunter_stats};
+use crate::classes::rules_for;
+use crate::data::{Ability, AutoAttack, ClassData, Gap, Usage};
+use crate::stats::{Character, Stats, derive_stats};
 use serde::{Deserialize, Serialize};
 
 const EPS: f64 = 1e-9;
@@ -36,8 +37,8 @@ pub struct SimResult {
     pub duration_seconds: f64,
     pub dps_mean: f64,
     pub dps_std_dev: f64,
-    pub stats: HunterStats,
-    /// Damage sources, Auto Shot first, then the rotation in priority order.
+    pub stats: Stats,
+    /// Damage sources, the auto attack first, then the rotation in priority order.
     pub sources: Vec<SourceResult>,
     pub gaps: Vec<Gap>,
     /// Events of the first fight, capped at 300 entries.
@@ -75,7 +76,7 @@ pub struct ManaPoint {
 }
 
 /// Simulates `fight.iterations` fights and averages them.
-pub fn simulate(data: &HunterData, c: &Character) -> Result<SimResult, String> {
+pub fn simulate(data: &ClassData, c: &Character) -> Result<SimResult, String> {
     let model = Model::new(data, c)?;
     let runs = model.run_all();
     let n = runs.len() as f64;
@@ -179,7 +180,7 @@ struct DotState {
     ticks_left: u32,
     tick_damage: f64,
     rap_per_tick: f64,
-    /// Lone Wolf and armor, fixed when the damage over time is applied.
+    /// Class damage multiplier and armor, fixed when the damage over time is applied.
     modifier: f64,
     can_crit: bool,
 }
@@ -195,10 +196,11 @@ pub(crate) struct RunOut {
 pub(crate) struct Model<'a> {
     c: &'a Character,
     fight: &'a Fight,
-    stats: HunterStats,
+    stats: Stats,
+    auto: &'a AutoAttack,
     abilities: Vec<(String, &'a Ability)>,
     crit_mult: f64,
-    lone_wolf: f64,
+    damage_mult: f64,
     armor_mult: f64,
     rap_divisor: f64,
     gcd: f64,
@@ -208,7 +210,7 @@ pub(crate) struct Model<'a> {
 }
 
 impl<'a> Model<'a> {
-    pub(crate) fn new(data: &'a HunterData, c: &'a Character) -> Result<Self, String> {
+    pub(crate) fn new(data: &'a ClassData, c: &'a Character) -> Result<Self, String> {
         let f = &c.fight;
         if !(f.duration_seconds > 0.0) {
             return Err("fight duration must be above 0".into());
@@ -216,8 +218,8 @@ impl<'a> Model<'a> {
         if f.iterations == 0 {
             return Err("iterations must be at least 1".into());
         }
-        let stats = derive_hunter_stats(data, c)?;
-        let v = &data.values;
+        let stats = derive_stats(data, c)?;
+        let rules = rules_for(&c.class)?;
         let mut used = Usage::default();
         used.add(&stats.gaps);
 
@@ -242,24 +244,22 @@ impl<'a> Model<'a> {
         }
 
         let armor_mult = if f.target_armor > 0.0 {
-            let k = used.read("armor_constant_base", &v.armor_constant_base)
-                + used.read("armor_constant_per_level", &v.armor_constant_per_level)
-                    * c.level as f64;
+            let k = data.value(&mut used, "armor_constant_base")?
+                + data.value(&mut used, "armor_constant_per_level")? * c.level as f64;
             1.0 - (f.target_armor / (f.target_armor + k)).clamp(0.0, 0.75)
         } else {
             1.0
         };
-        let lone_wolf =
-            1.0 + used.read("lone_wolf_damage_percent", &v.lone_wolf_damage_percent) / 100.0;
-        let crit_mult = *used.read("crit_damage_multiplier", &v.crit_damage_multiplier);
-        let rap_divisor = *used.read("rap_damage_divisor", &v.rap_damage_divisor);
+        let damage_mult = rules.damage_multiplier(data, &mut used)?;
+        let crit_mult = data.value(&mut used, "crit_damage_multiplier")?;
+        let rap_divisor = data.value(&mut used, "rap_damage_divisor")?;
         let gcd = if abilities.iter().any(|(_, a)| a.on_gcd) {
-            *used.read("gcd_seconds", &v.gcd_seconds)
+            data.value(&mut used, "gcd_seconds")?
         } else {
             0.0
         };
         let mana_tick = if c.mp5 > 0.0 {
-            *used.read("mana_tick_seconds", &v.mana_tick_seconds)
+            data.value(&mut used, "mana_tick_seconds")?
         } else {
             f64::INFINITY
         };
@@ -267,14 +267,15 @@ impl<'a> Model<'a> {
             c,
             fight: f,
             stats,
+            auto: &data.auto_attack,
             abilities,
             crit_mult,
-            lone_wolf,
+            damage_mult,
             armor_mult,
             rap_divisor,
             gcd,
             mana_tick,
-            rap_norm_speed: *used.read("rap_normalized_speed", &v.rap_normalized_speed),
+            rap_norm_speed: data.value(&mut used, "rap_normalized_speed")?,
             gaps: used.into_gaps(),
         })
     }
@@ -284,7 +285,7 @@ impl<'a> Model<'a> {
     }
 
     fn source_names(&self) -> Vec<String> {
-        std::iter::once("auto_shot".to_string())
+        std::iter::once(self.auto.name.clone())
             .chain(self.abilities.iter().map(|(n, _)| n.clone()))
             .collect()
     }
@@ -306,7 +307,7 @@ impl<'a> Model<'a> {
         }
     }
 
-    /// Weapon roll, ammo and attack power for one shot.
+    /// Weapon roll, ammo and attack power for one weapon attack.
     fn weapon_hit(&self, rng: &mut Rng, rap: f64, normalized: bool) -> f64 {
         let rap_speed = if normalized {
             self.rap_norm_speed
@@ -316,7 +317,11 @@ impl<'a> Model<'a> {
         let w = &self.c.weapon;
         w.min_damage
             + rng.unit() * (w.max_damage - w.min_damage)
-            + self.c.ammo_dps * w.speed
+            + if self.auto.uses_ammo {
+                self.c.ammo_dps * w.speed
+            } else {
+                0.0
+            }
             + rap / self.rap_divisor * rap_speed
     }
 
@@ -344,7 +349,7 @@ impl<'a> Model<'a> {
         let log = |out: &mut RunOut, t: f64, src: usize, event: &str, damage: f64| {
             if record && out.log.len() < LOG_LIMIT {
                 let source = if src == 0 {
-                    "auto_shot".to_string()
+                    self.auto.name.clone()
                 } else {
                     self.abilities[src - 1].0.clone()
                 };
@@ -358,7 +363,7 @@ impl<'a> Model<'a> {
         };
 
         loop {
-            let rap = self.stats.ranged_attack_power
+            let rap = self.stats.attack_power
                 + (0..n)
                     .filter(|&i| buff_until[i] > t + EPS)
                     .filter_map(|i| self.abilities[i].1.buff.as_ref())
@@ -392,7 +397,7 @@ impl<'a> Model<'a> {
                 }
             }
 
-            // Auto Shot fires during casts unless the cast blocks it.
+            // The auto attack fires during casts unless the cast blocks it.
             let blocked = casting.is_some_and(|(_, i)| self.abilities[i].1.blocks_auto_shot);
             if !blocked && next_auto <= t + EPS {
                 let o = self.roll(&mut rng, true);
@@ -412,7 +417,7 @@ impl<'a> Model<'a> {
                             1.0
                         };
                         self.weapon_hit(&mut rng, rap, false)
-                            * self.lone_wolf
+                            * self.damage_mult
                             * self.armor_mult
                             * crit
                     }
@@ -579,7 +584,7 @@ impl<'a> Model<'a> {
                     1.0
                 };
                 dmg = (weapon + a.flat_damage + a.rap_coefficient * rap)
-                    * self.lone_wolf
+                    * self.damage_mult
                     * armor
                     * crit;
             }
@@ -590,7 +595,7 @@ impl<'a> Model<'a> {
                     ticks_left: ticks,
                     tick_damage: d.total_damage / ticks as f64,
                     rap_per_tick: d.rap_total_coefficient / ticks as f64,
-                    modifier: self.lone_wolf * armor,
+                    modifier: self.damage_mult * armor,
                     can_crit: d.can_crit,
                 });
             }

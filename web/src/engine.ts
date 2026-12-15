@@ -3,22 +3,23 @@
 export type Status = "verified" | "sourced" | "conflict" | "placeholder";
 export interface Tagged<T> { value: T; status: Status; source?: string; note?: string }
 export interface Gap { name: string; status: Status; source: string }
-export interface HunterData {
+export interface ClassData {
   class: string;
   game_build: string;
+  auto_attack: { name: string; ranged: boolean; uses_ammo: boolean };
   values: Record<string, Tagged<unknown>>;
   abilities: Record<string, Tagged<Record<string, unknown>>>;
 }
 export interface Character {
-  name: string; level: number; agility: number;
-  gear_ranged_attack_power: number; gear_crit_percent: number; gear_hit_percent: number;
+  class: string; name: string; level: number; agility: number; strength?: number; intellect?: number; spirit?: number;
+  gear_attack_power: number; gear_crit_percent: number; gear_hit_percent: number;
   weapon: { min_damage: number; max_damage: number; speed: number };
   weapon_skill: number; ammo_dps: number; quiver_haste_percent: number; target_level_diff: number;
   mana: number; mp5: number; rotation: string[];
   fight: { duration_seconds: number; target_armor: number; iterations: number; seed: number };
 }
-export interface HunterStats {
-  ranged_attack_power: number; crit_percent: number; miss_percent: number; hit_cap_percent: number; attack_interval: number;
+export interface Stats {
+  attack_power: number; crit_percent: number; miss_percent: number; hit_cap_percent: number; attack_interval: number;
 }
 export interface SourceResult {
   name: string; damage: number; dps: number; share_percent: number;
@@ -26,7 +27,7 @@ export interface SourceResult {
 }
 export interface SimResult {
   iterations: number; duration_seconds: number; dps_mean: number; dps_std_dev: number;
-  stats: HunterStats; sources: SourceResult[]; gaps: Gap[];
+  stats: Stats; sources: SourceResult[]; gaps: Gap[];
   log: { time: number; source: string; event: string; damage: number }[];
   mana: { time: number; mana: number }[];
 }
@@ -51,7 +52,7 @@ function load(): Promise<Exports> {
   return engine;
 }
 
-export async function call<T>(command: "stats" | "sim" | "weights", data: HunterData, character: Character): Promise<T> {
+export async function call<T>(command: "stats" | "sim" | "weights", data: ClassData, character: Character): Promise<T> {
   const e = await load();
   const input = new TextEncoder().encode(JSON.stringify({ command, data, character }));
   const ptr = e.alloc(input.length);

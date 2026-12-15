@@ -32,7 +32,9 @@ An item database for the Forever build and an item picker: slots, stats, weapon 
 Selectable raid and boss with their stats (level, armor, resistances, fight length, adds, phases where they matter), so DPS and stat weights are measured against a chosen encounter and optimised for it. **Done:** pick a boss, see DPS and stat weights for that boss.
 
 ### M10 · More classes
-Generalise the engine from hunter to any class: spell power, schools, other resources, seals, auras, damage over time. First target: Paladin Holy damage. **Done:** a Paladin simulated from data.
+- **M10a (done):** class picker in the web app; one data folder per class (`data/<class>/`); a `ClassRules` module per class for the few formulas that differ. Hunter moved over with no change in numbers.
+- **M10b:** Paladin Holy damage: spell power, schools, seals, auras. **Done:** a Paladin simulated from data.
+- **M10c:** the other classes, one branch each, possibly one subagent per class following the Paladin pattern.
 
 ### M11 · Optimizer
 A deterministic search over talents, gear and rotation for a goal and constraints, against the chosen boss, with the same engine as the simulator. **Done:** "best DPS under these rules" returns a build with the reasoning trace.

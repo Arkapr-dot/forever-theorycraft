@@ -82,3 +82,5 @@ code { background: var(--raised); padding: 0.05rem 0.3rem; border-radius: 4px; }
 .runbar { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; margin-bottom: 0.75rem; }
 .runbar .run { background: #abd473; color: #111; font-weight: 700; border: 0; border-radius: 6px; padding: 0.5rem 1rem; cursor: pointer; }
 .runbar .run:disabled { opacity: 0.6; cursor: progress; }
+.classpick { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; margin-bottom: 0.75rem; }
+.classpick select { flex: 1; max-width: 14rem; padding: 0.45rem 0.6rem; border-radius: 6px; background: #0f1115; color: inherit; border: 1px solid #2a2f3a; font: inherit; }

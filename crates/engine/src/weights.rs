@@ -1,6 +1,7 @@
 //! Stat weights (M5): DPS gained per point of each stat.
 
-use crate::data::{Gap, HunterData};
+use crate::classes::rules_for;
+use crate::data::{ClassData, Gap};
 use crate::sim::{Model, mean_sd};
 use crate::stats::Character;
 use serde::Serialize;
@@ -13,7 +14,7 @@ pub struct StatWeight {
     pub dps_per_point: f64,
     /// Half-width of the 95% confidence interval of `dps_per_point`.
     pub ci95: f64,
-    /// Value of one point relative to one point of agility.
+    /// Value of one point relative to one point of the class's first stat (agility for hunters).
     pub relative_to_agility: f64,
 }
 
@@ -25,27 +26,16 @@ pub struct WeightsResult {
     pub gaps: Vec<Gap>,
 }
 
-type Apply = fn(&mut Character, f64);
-
-const STATS: [(&str, f64, Apply); 4] = [
-    ("agility", 20.0, |c, d| c.agility += d),
-    ("ranged_attack_power", 40.0, |c, d| {
-        c.gear_ranged_attack_power += d
-    }),
-    ("crit_percent", 1.0, |c, d| c.gear_crit_percent += d),
-    ("hit_percent", 1.0, |c, d| c.gear_hit_percent += d),
-];
-
 /// Runs the base character and one changed copy per stat with the same seeds,
 /// so random noise mostly cancels out in the paired differences.
-pub fn stat_weights(data: &HunterData, c: &Character) -> Result<WeightsResult, String> {
+pub fn stat_weights(data: &ClassData, c: &Character) -> Result<WeightsResult, String> {
     let base_model = Model::new(data, c)?;
     let base: Vec<f64> = dps_per_run(&base_model, c);
     let (base_dps, _) = mean_sd(&base);
     let gaps = base_model.gaps().to_vec();
 
     let mut weights = Vec::new();
-    for (stat, step, apply) in STATS {
+    for &(stat, step, apply) in rules_for(&c.class)?.weight_stats() {
         let mut changed = c.clone();
         apply(&mut changed, step);
         let runs = dps_per_run(&Model::new(data, &changed)?, &changed);
