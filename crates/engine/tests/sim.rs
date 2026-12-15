@@ -609,3 +609,48 @@ fn aimed_shot_rank_follows_level_hand_calculated() {
         );
     }
 }
+
+#[test]
+fn buff_uptime_skips_unhittable_time_hand_calculated() {
+    use forever_engine::UptimeWindow;
+    // Rapid Fire is cast at 0 and lasts 15 s in a 60 s fight.
+    // Nothing can hit the target for the first 10 s: 5 s of 50 count.
+    let mut c = solo("rapid_fire", 60.0);
+    c.fight.uptime = vec![UptimeWindow {
+        until_seconds: 10.0,
+        damage_factor: 0.0,
+    }];
+    let r = simulate(&data(), &c).unwrap();
+    assert!((buff_uptime(&r, "rapid_fire") - 100.0 * 5.0 / 50.0).abs() < 1e-9);
+    // Half damage for the first 10 s weighs those seconds by half: (5 + 5) / (5 + 50).
+    c.fight.uptime[0].damage_factor = 0.5;
+    let r = simulate(&data(), &c).unwrap();
+    assert!((buff_uptime(&r, "rapid_fire") - 100.0 * 10.0 / 55.0).abs() < 1e-9);
+    // Double damage counts as an ordinary second: 15 / 60.
+    c.fight.uptime[0].damage_factor = 2.0;
+    let r = simulate(&data(), &c).unwrap();
+    assert!((buff_uptime(&r, "rapid_fire") - 25.0).abs() < 1e-9);
+}
+
+#[test]
+fn hittable_seconds_hand_calculated() {
+    use forever_engine::{Fight, UptimeWindow};
+    let f = Fight {
+        uptime: vec![
+            UptimeWindow {
+                until_seconds: 10.0,
+                damage_factor: 0.0,
+            },
+            UptimeWindow {
+                until_seconds: 30.0,
+                damage_factor: 0.1,
+            },
+        ],
+        ..Fight::default()
+    };
+    // 0-10 s count nothing, 10-30 s a tenth, after 30 s in full.
+    assert!((f.hittable_seconds(0.0, 60.0) - (2.0 + 30.0)).abs() < 1e-9);
+    assert!((f.hittable_seconds(5.0, 15.0) - 0.5).abs() < 1e-9);
+    assert!((f.hittable_seconds(35.0, 40.0) - 5.0).abs() < 1e-9);
+    assert!(f.hittable_seconds(40.0, 35.0).abs() < 1e-9);
+}

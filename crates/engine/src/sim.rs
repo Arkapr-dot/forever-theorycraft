@@ -107,6 +107,22 @@ impl Fight {
             .map_or(1.0, |w| w.damage_factor)
     }
 
+    /// Seconds from `a` to `b` in which the target can be hit, each second weighted
+    /// by its damage factor capped at 1: no time while nothing can hit the target,
+    /// a tenth of it while a melee class keeps 10% of its damage.
+    pub fn hittable_seconds(&self, a: f64, b: f64) -> f64 {
+        let mut sum = 0.0;
+        let mut start = 0.0_f64;
+        for w in &self.uptime {
+            let (lo, hi) = (start.max(a), w.until_seconds.min(b));
+            if hi > lo {
+                sum += (hi - lo) * w.damage_factor.clamp(0.0, 1.0);
+            }
+            start = start.max(w.until_seconds);
+        }
+        sum + (b - start.max(a)).max(0.0)
+    }
+
     /// Time-weighted mean damage factor over the fight; above 1 when the target takes extra damage.
     pub fn mean_damage_factor(&self) -> f64 {
         let end = self.duration_seconds;
@@ -255,8 +271,15 @@ pub fn simulate_with_progress(
     }
 
     let mut buffs: Vec<BuffUptime> = Vec::new();
-    let uptime =
-        |time: &dyn Fn(&RunOut) -> f64| 100.0 * runs.iter().map(|r| time(r)).sum::<f64>() / n / d;
+    // Uptime over the time the target can be hit: a buff is no use while it cannot be.
+    let hittable = model.fight.hittable_seconds(0.0, d);
+    let uptime = |time: &dyn Fn(&RunOut) -> f64| {
+        if hittable > 0.0 {
+            100.0 * runs.iter().map(|r| time(r)).sum::<f64>() / n / hittable
+        } else {
+            0.0
+        }
+    };
     for (i, (name, a)) in model.abilities.iter().enumerate() {
         if a.buff.is_some() {
             buffs.push(BuffUptime {
@@ -437,10 +460,11 @@ impl RunOut {
 
     /// Starts or refreshes an effect at `t` that lasts until `new_until`, replacing
     /// what was left of the old one, and counts its time inside the fight.
-    fn refresh(&self, covered: &mut f64, until: &mut f64, t: f64, new_until: f64) {
+    /// Only time the target can be hit counts (`Fight::hittable_seconds`).
+    fn refresh(&self, fight: &Fight, covered: &mut f64, until: &mut f64, t: f64, new_until: f64) {
         let start = t.max(0.0);
-        *covered -= (until.min(self.end) - start).max(0.0);
-        *covered += (new_until.min(self.end) - start).max(0.0);
+        *covered -= fight.hittable_seconds(start, until.min(self.end));
+        *covered += fight.hittable_seconds(start, new_until.min(self.end));
         *until = new_until;
     }
 
@@ -1387,7 +1411,7 @@ impl<'a> Model<'a> {
             let until = t
                 + (b.duration + b.duration_per_combo_point * points as f64) * self.duration_mult[i];
             let mut covered = out.buff_time[i];
-            out.refresh(&mut covered, &mut buff_until[i], t, until);
+            out.refresh(self.fight, &mut covered, &mut buff_until[i], t, until);
             out.buff_time[i] = covered;
         }
         if let Some(sd) = &a.stored_damage {
@@ -1502,6 +1526,7 @@ impl<'a> Model<'a> {
             {
                 let mut covered = out.trigger_time[k];
                 out.refresh(
+                    self.fight,
                     &mut covered,
                     &mut trigger_until[k],
                     t,

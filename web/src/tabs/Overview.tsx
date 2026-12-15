@@ -59,7 +59,7 @@ export function Overview({ data, sim, buffs, manaOut, openRotation }: { data: Cl
 
       {sim.buffs?.length > 0 && (
         <div className="uptimes">
-          <div className="sectionhead spread"><h3>Buff uptime</h3><small>Share of the fight each buff is up, average of all fights</small></div>
+          <div className="sectionhead spread"><h3>Buff uptime</h3><small>Share of the time the boss can be hit that each buff is up, average of all fights</small></div>
           {sim.buffs.map((b, i) => (
             <div className="uptime" key={b.name}>
               <span className="row"><GameIcon icon={iconOf(data, b.name)} name={label(b.name)} size={26} /><b>{label(b.name)}</b></span>
