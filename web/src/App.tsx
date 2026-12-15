@@ -4,7 +4,7 @@ import { CharacterCard } from "./CharacterCard";
 import { addTalentAbilities, classById, newCharacter, type ClassInfo } from "./classes";
 import { Assumptions, CharacterSheet } from "./Dialogs";
 import { Encounter } from "./Encounter";
-import { call, runLatest, type Character, type ClassData, type BuffValues, type SimResult, type Stats, type WeightsResult } from "./engine";
+import { call, runLatest, type Character, type ClassData, type BuffValues, type SimResult, type Stats, type WeightsResult, type RotationResult } from "./engine";
 import { Header } from "./Header";
 import { Equipment } from "./tabs/Equipment";
 import { hasGear, loadItems, subset, type ItemDb } from "./items";
@@ -20,7 +20,21 @@ const TONE_KEY = "forever-theorycraft:tone";
 
 export type Tone = "night" | "day";
 /** The worker: running, and which job; `ms` is the time of the last simulation, `epMs` of the last EP run. */
-export type Status = { running: boolean; ms?: number; epMs?: number; kind?: "sim" | "ep" };
+export type Status = { running: boolean; ms?: number; epMs?: number; kind?: "sim" | "ep" | "rotation" };
+const FOUND_KEY = "forever-theorycraft:rotation-search";
+/** A rotation search result, the setup it was found for, and whether it was applied. */
+export type Found = { result: RotationResult; setup: string; applied: boolean };
+/** Everything the best rotation depends on: the character without its rotation. */
+export const setupOf = (c: Character) => {
+  const { rotation: _r, rotation_conditions: _k, min_combo_points: _m, name: _n, ...rest } = c;
+  return JSON.stringify(rest);
+};
+function loadFound(): Found | undefined {
+  try {
+    const f = JSON.parse(localStorage.getItem(FOUND_KEY) ?? "null") as Found | null;
+    return f?.result?.rotation ? f : undefined;
+  } catch { return undefined; }
+}
 export type Progress = { fraction: number; started: number };
 
 const TABS = [
@@ -57,6 +71,8 @@ export function App() {
   const [error, setError] = useState<string>();
   const [runs, setRuns] = useState(0);
   const [epRuns, setEpRuns] = useState(0);
+  const [findRuns, setFindRuns] = useState(0);
+  const [found, setFound] = useState<Found | undefined>(loadFound);
   /** The character the shown EP belongs to. */
   const [weighed, setWeighed] = useState<string>();
   const [status, setStatus] = useState<Status>({ running: false });
@@ -99,14 +115,14 @@ export function App() {
 
   // Simulations run only when asked: the Simulate button. The engine runs in a background worker.
   /** Runs a job in the background worker: the fights and buff values, or EP. */
-  const start = (kind: "sim" | "ep") => {
+  const start = (kind: "sim" | "ep" | "rotation") => {
     const started = performance.now();
     const key = JSON.stringify(c);
     setStatus((s) => ({ ...s, running: true, kind }));
     setProgress(undefined);
     const done = () => setStatus((s) => kind === "sim"
       ? { ...s, running: false, ms: performance.now() - started, kind }
-      : { ...s, running: false, epMs: performance.now() - started, kind });
+      : kind === "ep" ? { ...s, running: false, epMs: performance.now() - started, kind } : { ...s, running: false, kind });
     const items = wearing ? loadItems().then((d) => subset(d, c)) : Promise.resolve(undefined);
     void items.then((items) => runLatest({
       kind, data, character: c, items,
@@ -114,6 +130,7 @@ export function App() {
       onSim: (s) => { setSim(s); setError(undefined); setSimulated(key); setBuffs(undefined); },
       onBuffs: setBuffs,
       onWeights: (w) => { setWeights(w); setError(undefined); setWeighed(key); },
+      onRotation: (r) => { setFound({ result: r, setup: setupOf(c), applied: false }); setError(undefined); },
       onDone: done,
       onError: (e) => { setError(String(e).replace(/^Error: /, "")); setStatus((s) => ({ ...s, running: false })); },
     }), (e) => { setError(String(e)); setStatus((s) => ({ ...s, running: false })); });
@@ -124,6 +141,11 @@ export function App() {
   useEffect(() => { if (runs > 0) start("sim"); }, [runs]);
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => { if (epRuns > 0) start("ep"); }, [epRuns]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => { if (findRuns > 0) start("rotation"); }, [findRuns]);
+  useEffect(() => {
+    if (found) localStorage.setItem(FOUND_KEY, JSON.stringify(found)); else localStorage.removeItem(FOUND_KEY);
+  }, [found]);
   const stale = sim !== undefined && simulated !== JSON.stringify(c);
 
   /** Time the first fight first runs dry: mana below the cheapest shot. */
@@ -151,7 +173,8 @@ export function App() {
               {tab === "talents" && data.talents && <TalentPanel tree={data.talents} data={data} level={c.level} build={c.talents ?? {}} defaultBuild={cls.talents}
                 onChange={(b) => setC((old) => addTalentAbilities({ ...old, talents: b }, data, old.talents))} />}
               {tab === "fight" && <Fight c={c} cls={cls} sim={sim} update={update} />}
-              {tab === "rotation" && <Rotation c={c} data={data} update={update} />}
+              {tab === "rotation" && <Rotation c={c} data={data} update={update} status={status} progress={progress}
+                found={found} setFound={setFound} find={() => setFindRuns((n) => n + 1)} />}
               {tab === "weights" && <Weights weights={weights} status={status} progress={progress} stale={weights !== undefined && weighed !== JSON.stringify(c)}
                 calculate={() => setEpRuns((x) => x + 1)} />}
             </div>

@@ -1,6 +1,7 @@
 // The ability priority: the first usable ability wins.
-import { ArrowDown, ArrowUp, GripVertical, Plus, SlidersHorizontal, X } from "lucide-react";
+import { ArrowDown, ArrowUp, GripVertical, Plus, SlidersHorizontal, Sparkles, X } from "lucide-react";
 import { useState } from "react";
+import { setupOf, type Found, type Progress, type Status } from "../App";
 import type { Character, ClassData, RotationCondition } from "../engine";
 import { GameIcon, iconOf, label } from "../ui";
 
@@ -32,7 +33,57 @@ function summary(k?: RotationCondition) {
   return out.join(" · ");
 }
 
-export function Rotation({ c, data, update }: { c: Character; data: ClassData; update: (fn: (c: Character) => void) => void }) {
+/** The "Find best rotation" button, its result card and the note when the setup changed since. */
+function Search({ c, update, status, progress, found, setFound, find }: {
+  c: Character; update: (fn: (c: Character) => void) => void; status: Status; progress?: Progress;
+  found?: Found; setFound: (f?: Found) => void; find: () => void;
+}) {
+  const busy = status.running && status.kind === "rotation";
+  const r = found?.result;
+  const changed = found !== undefined && found.setup !== setupOf(c);
+  const inUse = r !== undefined && JSON.stringify(c.rotation) === JSON.stringify(r.rotation)
+    && JSON.stringify(c.rotation_conditions ?? {}) === JSON.stringify(r.rotation_conditions);
+  const apply = () => {
+    if (!found || !r) return;
+    update((n) => { n.rotation = [...r.rotation]; n.rotation_conditions = structuredClone(r.rotation_conditions); });
+    setFound({ ...found, applied: true });
+  };
+  const gain = r ? r.dps_after - r.dps_before : 0;
+  return (
+    <div className="search">
+      <div className="sectionhead spread">
+        <p className="muted small">The search tries taking abilities out, adding them, reordering them and giving them conditions, and keeps each change that raises DPS on the same fights. It works for the current talents, gear, level and fight.</p>
+        <button type="button" className={found?.applied && inUse && !changed ? "btn" : "primary"} onClick={find} disabled={status.running}>
+          <Sparkles size={15} aria-hidden /> {busy ? `Searching… ${Math.round(100 * (progress?.fraction ?? 0))}%` : "Find best rotation"}
+        </button>
+      </div>
+      {found?.applied && inUse && changed && (
+        <p className="small stalenote">Talents, gear or the fight changed since this rotation was found. Find it again.</p>
+      )}
+      {r && !found.applied && (
+        <div className="found">
+          <div className="foundhead">
+            <strong>{r.steps.length ? `${r.dps_before.toFixed(1)} → ${r.dps_after.toFixed(1)} DPS` : "No better rotation found"}</strong>
+            {r.steps.length > 0 && <span className="muted small">{gain >= 0 ? "+" : ""}{gain.toFixed(1)} DPS ({(100 * gain / r.dps_before).toFixed(1)}%) over {r.iterations} fights</span>}
+          </div>
+          {r.steps.length > 0
+            ? <ol className="steps small">{r.steps.map((s, i) => <li key={i}>{s.change}</li>)}</ol>
+            : <p className="muted small">Every change the search tried lowered DPS or was within noise, so your rotation stays.</p>}
+          {changed && <p className="small stalenote">Found for an earlier setup: talents, gear or the fight changed since. Find it again.</p>}
+          <div className="foundbtns">
+            {r.steps.length > 0 && <button type="button" className="primary" onClick={apply}>Apply</button>}
+            <button type="button" className="btn" onClick={() => setFound(undefined)}>Dismiss</button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+export function Rotation({ c, data, update, status, progress, found, setFound, find }: {
+  c: Character; data: ClassData; update: (fn: (c: Character) => void) => void;
+  status: Status; progress?: Progress; found?: Found; setFound: (f?: Found) => void; find: () => void;
+}) {
   const [dragFrom, setDragFrom] = useState<number>();
   const [editing, setEditing] = useState<string>();
   const vals = Object.values(data.abilities).map((x) => x.value);
@@ -79,6 +130,7 @@ export function Rotation({ c, data, update }: { c: Character; data: ClassData; u
   });
   return (
     <div className="rotationpage">
+      <Search c={c} update={update} status={status} progress={progress} found={found} setFound={setFound} find={find} />
       <p className="muted small">Every moment, the first ability in this list that is ready and affordable is used, if its “When” fits the targets in reach (adds next to the boss count) and all its conditions hold. Conditions (the sliders button) make the list a decision tree: pool energy, wait for combo points, refresh a buff before it runs out, or wait on another buff or cooldown. {label(data.auto_attack.name)} runs on its own. Drag to reorder.</p>
       <ol className="rot">
         {c.rotation.map((a, i) => (

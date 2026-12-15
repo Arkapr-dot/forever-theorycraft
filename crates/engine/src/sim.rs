@@ -429,7 +429,7 @@ struct Extra {
 pub(crate) struct RunOut {
     pub(crate) total: f64,
     /// Damage to adds.
-    adds: f64,
+    pub(crate) adds: f64,
     tally: Vec<Tally>,
     log: Vec<LogEntry>,
     mana: Vec<ManaPoint>,
