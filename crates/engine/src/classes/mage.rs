@@ -61,6 +61,8 @@ impl ClassRules for Mage {
             crit_percent,
             miss_percent,
             hit_cap_percent: base_miss,
+            hit_percent: hit,
+            sheet_crit_percent: 0.0, // set by derive_stats
             attack_interval,
             gaps: Vec::new(),
             melee: None,

@@ -17,7 +17,8 @@ pub use classes::{ClassRules, rules_for};
 pub use data::{AutoAttack, ClassData, Gap, Status, Tagged};
 pub use items::{GearSummary, ItemDb, apply_gear};
 pub use optimize::{
-    RotationResult, RotationStep, optimize_rotation, optimize_rotation_with_progress,
+    RotationChange, RotationResult, RotationStep, optimize_rotation,
+    optimize_rotation_with_progress,
 };
 pub use sim::{
     Fight, Progress, SimResult, TargetWindow, UptimeWindow, simulate, simulate_with_progress,

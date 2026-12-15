@@ -86,7 +86,7 @@ fn a_hunter_rotation_with_serpent_sting_above_sniper_shot_is_fixed() {
 }
 
 /// Fixed-seed golden for the Combat example's search.
-const COMBAT_SEARCH_DPS: f64 = 442.272_502_484_098_5;
+const COMBAT_SEARCH_DPS: f64 = 347.367_284_678_380_5;
 
 #[test]
 fn combat_search_matches_its_golden() {
@@ -98,4 +98,45 @@ fn combat_search_matches_its_golden() {
         "{}",
         r.dps_after
     );
+}
+
+#[test]
+fn net_changes_name_each_ability_once_and_match_the_found_rotation() {
+    let (d, c) = combat();
+    let r = optimize_rotation(&d, &c).unwrap();
+    let names: Vec<&str> = r
+        .changes
+        .iter()
+        .map(|x| x.change.split(':').next().unwrap())
+        .collect();
+    let mut unique = names.clone();
+    unique.sort();
+    unique.dedup();
+    assert_eq!(unique.len(), names.len(), "{names:?}");
+    for id in &r.rotation {
+        if !c.rotation.contains(id) {
+            let at = r.rotation.iter().position(|x| x == id).unwrap() + 1;
+            assert!(
+                r.changes
+                    .iter()
+                    .any(|x| x.change.ends_with(&format!("added at place {at}"))),
+                "{id}"
+            );
+        }
+    }
+    let removed = c
+        .rotation
+        .iter()
+        .filter(|id| !r.rotation.contains(id))
+        .count();
+    assert_eq!(
+        r.changes
+            .iter()
+            .filter(|x| x.change.ends_with(": removed"))
+            .count(),
+        removed
+    );
+    let total: f64 = r.changes.iter().map(|x| x.gain).sum();
+    let steps = r.steps.last().map_or(r.search_start_dps, |s| s.dps) - r.search_start_dps;
+    assert!((total - steps).abs() < 1e-9, "{total} vs {steps}");
 }

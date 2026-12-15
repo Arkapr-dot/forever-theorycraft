@@ -34,7 +34,6 @@ export function CharacterCard({ c, cls, stats, manaOut, simulated, setC, openTal
   const top = per.length ? names[per.indexOf(Math.max(...per))] : undefined;
   const total = budget(data, c.level);
   const s = stats;
-  const hitBelowCap = s ? s.miss_percent : 0;
 
   return (
     <aside className="profile" aria-label="Active character">
@@ -97,11 +96,8 @@ export function CharacterCard({ c, cls, stats, manaOut, simulated, setC, openTal
         <section className="statblock">
           <h3>Offense</h3>
           <div className="stat"><span>Attack power</span><b>{s ? s.attack_power.toFixed(0) : "–"}</b></div>
-          <div className="stat"><span>Critical strike</span><b>{s ? `${s.crit_percent.toFixed(2)}%` : "–"}</b></div>
-          <div className="stat"><span>Hit chance</span><b>{s ? `${(100 - s.miss_percent).toFixed(1)}%` : "–"}</b></div>
-          {s && <small className="hint">{hitBelowCap > 0.005 ? `${hitBelowCap.toFixed(1)} percentage points below hit cap` : "At the hit cap"}</small>}
-          {s?.melee && <div className="stat" title="Dual wield adds 19% miss to auto attacks; abilities use the hit chance above"><span>Auto-attack hit</span><b>{`${(100 - s.melee.auto_miss_percent).toFixed(1)}%`}</b></div>}
-          {s?.melee && <div className="stat"><span>Boss dodge</span><b>{`${s.melee.dodge_percent.toFixed(1)}%`}</b></div>}
+          <div className="stat"><span>Critical strike</span><b>{s ? `${s.sheet_crit_percent.toFixed(2)}%` : "–"}</b></div>
+          <div className="stat"><span>Hit</span><b>{s ? `+${s.hit_percent.toFixed(1)}%` : "–"}</b></div>
           <div className="stat"><span>{data.auto_attack.ranged ? "Ranged speed" : "Attack speed"}</span><b>{s ? `${s.attack_interval.toFixed(2)} s` : "–"}</b></div>
         </section>
 

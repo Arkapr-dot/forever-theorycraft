@@ -10,6 +10,7 @@ import { Equipment } from "./tabs/Equipment";
 import { hasGear, loadItems, subset, type ItemDb } from "./items";
 import { Fight } from "./tabs/Fight";
 import { Overview } from "./tabs/Overview";
+import { Casts } from "./tabs/Casts";
 import { Rotation } from "./tabs/Rotation";
 import { Weights } from "./tabs/Weights";
 import { TalentPanel } from "./TalentPanel";
@@ -38,7 +39,7 @@ function loadFound(): Found | undefined {
 export type Progress = { fraction: number; started: number };
 
 const TABS = [
-  ["overview", "Overview"], ["equipment", "Equipment"], ["talents", "Talents"],
+  ["overview", "Overview"], ["casts", "Casts"], ["equipment", "Equipment"], ["talents", "Talents"],
   ["fight", "Fight"], ["rotation", "Rotation"], ["weights", "EP"],
 ] as const;
 export type Tab = (typeof TABS)[number][0];
@@ -169,6 +170,7 @@ export function App() {
             </div>
             <div className="tabpage" role="tabpanel">
               {tab === "overview" && <Overview data={data} sim={sim} buffs={buffs} manaOut={manaOut} openRotation={() => setTab("rotation")} />}
+              {tab === "casts" && <Casts data={data} sim={sim} c={c} />}
               {tab === "equipment" && <Equipment c={c} cls={cls} stats={stats} db={db} weights={weights} error={gearError} update={update} />}
               {tab === "talents" && data.talents && <TalentPanel tree={data.talents} data={data} level={c.level} build={c.talents ?? {}} defaultBuild={cls.talents}
                 onChange={(b) => setC((old) => addTalentAbilities({ ...old, talents: b }, data, old.talents))} />}

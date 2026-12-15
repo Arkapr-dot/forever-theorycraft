@@ -5,13 +5,16 @@ import type { Character, ClassData, Gap, Stats } from "./engine";
 import { label } from "./ui";
 
 export function CharacterSheet({ s, race }: { s: Stats; race?: string }) {
-  const rows: [string, string][] = [
+  const sheet: [string, string][] = [
     ["Strength", s.strength.toFixed(0)], ["Agility", s.agility.toFixed(0)], ["Stamina", s.stamina.toFixed(0)],
     ["Intellect", s.intellect.toFixed(0)], ["Spirit", s.spirit.toFixed(0)],
     ["Health", s.health.toFixed(0)], s.energy ? ["Energy", s.energy.max.toFixed(0)] : ["Mana", s.mana.toFixed(0)],
-    ["Attack power", s.attack_power.toFixed(0)], ["Critical strike", `${s.crit_percent.toFixed(2)}%`],
+    ["Attack power", s.attack_power.toFixed(0)], ["Critical strike", `${s.sheet_crit_percent.toFixed(2)}%`],
+    ["Hit", `+${s.hit_percent.toFixed(1)}%`], ["Attack interval", `${s.attack_interval.toFixed(2)} s`],
+  ];
+  const boss: [string, string][] = [
+    ["Crit chance", `${s.crit_percent.toFixed(2)}%`],
     ["Miss chance", `${s.miss_percent.toFixed(2)}%`], ["Hit to cap", `${s.hit_cap_percent.toFixed(1)}%`],
-    ["Attack interval", `${s.attack_interval.toFixed(2)} s`],
     ...(s.melee ? [
       ["Auto-attack miss", `${s.melee.auto_miss_percent.toFixed(2)}%`], ["Dodge", `${s.melee.dodge_percent.toFixed(2)}%`],
       ["Glancing blow", `${s.melee.glance_percent.toFixed(1)}% for ${(s.melee.glance_low * 100).toFixed(0)}–${(s.melee.glance_high * 100).toFixed(0)}%`],
@@ -19,9 +22,12 @@ export function CharacterSheet({ s, race }: { s: Stats; race?: string }) {
   ];
   return (
     <div className="sheet">
-      <p className="muted small">No gear yet{race === "placeholder" ? "; base stats are estimated for this race and class" : ""}. Against the current target, after level suppression.</p>
-      <dl>{rows.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
-      <p className="muted small">Weapon (stand-in until items exist): {s.weapon.min_damage.toFixed(0)}–{s.weapon.max_damage.toFixed(0)} damage, {s.weapon.speed.toFixed(1)} s{s.ammo_dps > 0 ? `, ammo ${s.ammo_dps.toFixed(1)} DPS` : ""}.
+      {race === "placeholder" && <p className="muted small">Base stats are estimated for this race and class.</p>}
+      <dl>{sheet.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+      <h4>Against this boss</h4>
+      <p className="muted small">The numbers the simulation uses: a boss above your level lowers crit and needs more hit.</p>
+      <dl>{boss.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+      <p className="muted small">Weapon: {s.weapon.min_damage.toFixed(0)}–{s.weapon.max_damage.toFixed(0)} damage, {s.weapon.speed.toFixed(1)} s{s.ammo_dps > 0 ? `, ammo ${s.ammo_dps.toFixed(1)} DPS` : ""}.
         {s.melee?.off_hand && ` Off hand: ${s.melee.off_hand.min_damage.toFixed(0)}–${s.melee.off_hand.max_damage.toFixed(0)} damage, ${s.melee.off_hand.speed.toFixed(1)} s, ${(s.melee.off_hand_damage_multiplier * 100).toFixed(0)}% of normal damage.`}</p>
     </div>
   );

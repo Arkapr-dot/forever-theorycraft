@@ -216,6 +216,10 @@ fn run(args: Vec<String>) -> Result<(), String> {
             for s in &r.steps {
                 println!("  {:<60} {:>8.1}", s.change, s.dps);
             }
+            println!("Net changes:");
+            for x in &r.changes {
+                println!("  {:<60} {:>+8.1}", x.change, x.gain);
+            }
             println!("Rotation: {}", r.rotation.join(", "));
             for (id, k) in &r.rotation_conditions {
                 println!(

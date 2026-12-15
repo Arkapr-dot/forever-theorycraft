@@ -38,16 +38,15 @@
   "gear": {
     "Head": 16677,
     "Shoulder": 16679,
-    "Chest": 16674,
     "Back": 13340,
-    "Hands": 16571,
+    "Chest": 16674,
+    "Hands": 278205,
     "Legs": 16678,
-    "Finger 1": 19325,
-    "Finger 2": 18500,
+    "Finger 1": 18314,
+    "Finger 2": 19384,
     "Trinket 1": 13965,
     "Trinket 2": 11815,
-    "Ranged": 18713,
-    "Ammo": 18042
+    "Ranged": 278666
   },
   "enchants": {
     "Ranged": "Biznicks 247x128 Accurascope",

@@ -82,6 +82,8 @@ impl ClassRules for Rogue {
             crit_percent,
             miss_percent: table.miss_percent,
             hit_cap_percent: table.hit_cap_percent,
+            hit_percent: hit,
+            sheet_crit_percent: 0.0, // set by derive_stats
             melee: Some(MeleeStats {
                 off_hand,
                 off_hand_interval,

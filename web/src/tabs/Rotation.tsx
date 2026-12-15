@@ -67,7 +67,9 @@ function Search({ c, update, status, progress, found, setFound, find }: {
             {r.steps.length > 0 && <span className="muted small">{gain >= 0 ? "+" : ""}{gain.toFixed(1)} DPS ({(100 * gain / r.dps_before).toFixed(1)}%) over {r.iterations} fights</span>}
           </div>
           {r.steps.length > 0
-            ? <ol className="steps small">{r.steps.map((s, i) => <li key={i}>{s.change}</li>)}</ol>
+            ? <ol className="steps small">{r.changes
+              ? r.changes.map((x, i) => <li key={i}>{x.change}{Math.abs(x.gain) >= 0.05 && <span className="muted"> ({x.gain >= 0 ? "+" : "−"}{Math.abs(x.gain).toFixed(1)} DPS)</span>}</li>)
+              : r.steps.map((s, i) => <li key={i}>{s.change}</li>)}</ol>
             : <p className="muted small">Every change the search tried lowered DPS or was within noise, so your rotation stays.</p>}
           {changed && <p className="small stalenote">Found for an earlier setup: talents, gear or the fight changed since. Find it again.</p>}
           <div className="foundbtns">
