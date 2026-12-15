@@ -1419,6 +1419,22 @@ fn a_ghostly_strike_crit_takes_lethality_hand_calculated() {
     close(s.damage, 2.0 * hit * 2.2);
 }
 
+#[test]
+fn premeditation_keeps_stealth_so_ambush_can_follow() {
+    let (d, mut c) = certain();
+    c.weapon = Some(weapon(100.0, 2.0));
+    c.rotation = vec!["premeditation".into(), "ambush".into(), "hemorrhage".into()];
+    c.fight.duration_seconds = 3.0;
+    let r = simulate(&d, &c).unwrap();
+    // Premeditation at 0 s leaves the Rogue stealthed: Ambush at the next global cooldown.
+    assert_eq!(times(&r, "premeditation"), vec![0.0]);
+    assert_eq!(times(&r, "ambush"), vec![1.0]);
+    // Swings wait for the opener and then start at its time, not back at 0 s.
+    let first_swing = r.log.iter().find(|e| e.source == "melee").unwrap();
+    close(first_swing.time, 1.0);
+    assert!(r.log.windows(2).all(|w| w[0].time <= w[1].time + 1e-9));
+}
+
 fn window_fight(seconds: f64, duration: f64) -> forever_engine::SimResult {
     let (mut d, mut c) = certain();
     set(&mut d, "starts_stealthed", 0.0);

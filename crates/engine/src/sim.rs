@@ -1590,12 +1590,23 @@ impl<'a> Model<'a> {
                     energy = (energy + extra.energy_gain).min(self.energy_max);
                     extra.energy_gain = 0.0;
                 }
-                ooc = false;
-                stealthed = false;
+                if !a.keeps_stealth {
+                    ooc = false;
+                    stealthed = false;
+                }
             }
-            // The opener has had its chance once the target can be hit.
-            if t + EPS >= pull {
+            // The opener has had its chance once the target can be hit, unless an ability that
+            // keeps stealth (Premeditation) was used first: swings then wait while it is still possible.
+            let opener_possible = stealthed
+                && (0..n).any(|i| {
+                    let a = &self.abilities[i].1;
+                    a.requires_stealth && (dagger || !a.requires_dagger) && self.targets_allow(i, t)
+                });
+            if defer_swings && t + EPS >= pull && !opener_possible {
                 defer_swings = false;
+                // Swings held past their time start now, not back in time.
+                next_auto = next_auto.max(t);
+                next_off = next_off.max(t);
             }
 
             // Advance to the next event.
@@ -1604,11 +1615,19 @@ impl<'a> Model<'a> {
                 next = next.min(e);
             }
             // Auto Shot keeps its own clock unless the current cast blocks it.
+            // A held-back swing waits for the opener; other events wake the loop meanwhile.
+            let held = |x: f64| {
+                if defer_swings && x <= t + EPS {
+                    f64::INFINITY
+                } else {
+                    x
+                }
+            };
             if !casting.is_some_and(|(_, i)| self.abilities[i].1.blocks_auto_shot) {
-                next = next.min(next_auto);
+                next = next.min(held(next_auto));
             }
             if dual_wield {
-                next = next.min(next_off);
+                next = next.min(held(next_off));
             }
             next = next.min(next_energy_tick);
             if let Some(m) = &out.mark {

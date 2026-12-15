@@ -309,6 +309,7 @@
   "slice_and_dice": {
    "value": {
     "icon": "ability_rogue_slicedice",
+    "keeps_stealth": true,
     "energy_cost": 25.0,
     "finisher": true,
     "buff": {
@@ -329,7 +330,7 @@
    },
    "status": "sourced",
    "source": "fc-site spellbook: foreverchanges.pro/spellbook/rogue, build 1.60.1.71427 (spell ids 5171, 6774)",
-   "note": "+30% melee attack speed at rank 2 (level 42), 9 s at 1 point plus 3 s per extra point (6 + 3 x points). Same as Classic."
+   "note": "+30% melee attack speed at rank 2 (level 42), 9 s at 1 point plus 3 s per extra point (6 + 3 x points). Same as Classic. Assumed, as in Classic: it does not break Stealth."
   },
   "hemorrhage": {
    "value": {
@@ -1042,6 +1043,7 @@
   "cold_blood": {
    "value": {
     "icon": "spell_ice_lament",
+    "keeps_stealth": true,
     "cooldown": 180.0,
     "on_gcd": false,
     "needs_combo_points": true,
@@ -1055,7 +1057,7 @@
    },
    "status": "sourced",
    "source": "fc-site: foreverchanges.pro/talents/rogue (Cold Blood: next Sinister Strike, Backstab, Ambush, Eviscerate or Mutilate +100% crit chance, 3 min cooldown), build 1.60.1.71427",
-   "note": "Used at the combo points set for it in the rotation (5 by default), so it lands on the finisher. Assumed: it is off the global cooldown, and it waits without expiring until a listed ability is used. Mutilate is not simulated."
+   "note": "Used at the combo points set for it in the rotation (5 by default), so it lands on the finisher. Assumed: it is off the global cooldown, does not break Stealth, and it waits without expiring until a listed ability is used. Mutilate is not simulated."
   },
   "blade_flurry": {
    "value": {
@@ -1091,13 +1093,14 @@
   "premeditation": {
    "value": {
     "icon": "spell_shadow_possession",
+    "keeps_stealth": true,
     "cooldown": 120.0,
     "combo_points": 2,
     "talent": "premeditation"
    },
    "status": "sourced",
    "source": "fc-site: foreverchanges.pro/talents/rogue (Premeditation: adds 2 combo points, 2 min cooldown, no longer needs stealth, 20 s to use them), build 1.60.1.71427",
-   "note": "Assumed: it uses the global cooldown, costs no Energy, and the 20 s limit on the points is not simulated (the rotation spends them soon after)."
+   "note": "Assumed: it uses the global cooldown, costs no Energy, does not break Stealth (as in Classic, so Ambush or Garrote can follow it), and the 20 s limit on the points is not simulated (the rotation spends them soon after)."
   }
  },
  "races": {

@@ -128,6 +128,10 @@ pub struct Ability {
     /// that begins in stealth (`starts_stealthed`), until the first ability or swing.
     #[serde(default)]
     pub requires_stealth: bool,
+    /// Using it while stealthed keeps stealth (and out of combat): it does not
+    /// touch the target (Premeditation, Slice and Dice, Cold Blood).
+    #[serde(default)]
+    pub keeps_stealth: bool,
     /// Needs a dagger in the main hand.
     #[serde(default)]
     pub requires_dagger: bool,
