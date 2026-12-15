@@ -25,6 +25,11 @@ DISALLOWED = ("/api/", "/search", "/spell/", "/admin")
 GROUPS = ("dungeons", "raids", "quests", "lists", "items", "sets", "enchants")
 ENCHANT_PAGES = ("/professions/enchanting", "/professions/engineering")
 BUILD = "1.60.1.71427"
+# Gear optimisation matters from about level 50. Below it only items with a special effect
+# (on-use trinkets, procs) are kept; their pages are fetched only for trinkets.
+LEVEL_FLOOR = 50
+ITEM_LEVEL_FLOOR = 50  # the list index gives item level, not required level
+ALWAYS_KEPT_SLOTS = ("Ammo", "Projectile", "Quiver")
 
 
 # ---------------------------------------------------------------- cache and fetch
@@ -532,7 +537,8 @@ def build(cache_dir, out_path):
             with open(os.path.join(cache_dir, fn), encoding="utf-8") as f:
                 pages[int(m.group(1))] = parse_item_page(f.read())
 
-    items, skipped = [], {"no_tooltip": 0, "not_equippable": 0, "junk": 0, "plain_white_or_green": 0}
+    items, skipped = [], {"no_tooltip": 0, "not_equippable": 0, "junk": 0, "plain_white_or_green": 0,
+                         "below_level_50": 0}
     for iid in sorted(set(payload_items) | set(pages) | set(quest_src) | set(listed)):
         p, pg, li = payload_items.get(iid), pages.get(iid), listed.get(iid, {})
         # hidden: the page says so, or the loot table marks the item as missing in Forever
@@ -557,13 +563,19 @@ def build(cache_dir, out_path):
         if slot == "Bag":
             skipped["not_equippable"] += 1
             continue
-        # White and green gear is kept only with a special effect (use, proc, non-stat equip
-        # line) or as a set piece. Random-suffix greens ("of the Falcon") show no bonus on the
-        # site, so they fall out here too. Ammo and quivers are always kept.
+        # From level 50: blue and better gear, and white or green gear with a special effect
+        # (use, proc, non-stat equip line) or in a set. Below 50: only gear with a special
+        # effect. Random-suffix greens ("of the Falcon") show no bonus on the site, so they
+        # fall out too. Ammo and quivers are always kept.
         special = any(e.startswith(EFFECT_PREFIXES) for e in t.get("effects", []))
-        if quality <= 2 and slot not in ("Ammo", "Projectile", "Quiver") and not special and "set" not in t:
-            skipped["plain_white_or_green"] += 1
-            continue
+        req = t.get("required_level", (p or {}).get("r") or 0)
+        if slot not in ALWAYS_KEPT_SLOTS and not special:
+            if req < LEVEL_FLOOR:
+                skipped["below_level_50"] += 1
+                continue
+            if quality <= 2 and "set" not in t:
+                skipped["plain_white_or_green"] += 1
+                continue
         if fx:
             forever = (p or {}).get("t") or (pg or {}).get("verdict")
             if forever not in ("same", "changed", "new"):
@@ -634,9 +646,20 @@ def item_plan(cache_dir):
     """Item pages to fetch, in priority order: loot without a Forever tooltip, quest rewards, then
     equippable items of the list index."""
     plan, seen = [], set()
+    listed = {}
+    for n in range(1, 26):
+        page = read_cached(cache_dir, f"/items/list/{n}")
+        for e in (parse_list_page(page) if page else []):
+            listed[e["id"]] = e
 
-    def push(iid, slug):
-        if iid not in seen:
+    def wanted(iid, ilvl=None, slot=None):
+        e = listed.get(iid, {})
+        ilvl = ilvl if ilvl is not None else e.get("item_level")
+        slot = (slot or e.get("slot") or "").split(", ")[0]
+        return ilvl is None or ilvl >= ITEM_LEVEL_FLOOR or slot in ("Trinket",) + ALWAYS_KEPT_SLOTS
+
+    def push(iid, slug, ilvl=None, slot=None):
+        if iid not in seen and wanted(iid, ilvl, slot):
             seen.add(iid)
             plan.append(f"/item/{iid}/{slug}")
 
@@ -647,7 +670,7 @@ def item_plan(cache_dir):
             for b in (parse_loot_page(page)[1] if page else []):
                 for it in b.get("items", []):
                     if not it.get("x") and it.get("c") != 12:
-                        push(it["i"], it["u"])
+                        push(it["i"], it["u"], it.get("l"), it.get("s"))
     qindex = read_cached(cache_dir, "/quests")
     for path in links(qindex or "", "/quests/"):
         page = read_cached(cache_dir, path)
