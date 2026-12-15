@@ -102,6 +102,11 @@ export function Overview({ data, sim, buffs, manaOut, openRotation }: { data: Cl
         </div>
       )}
 
+      <p className="muted small raidbuffs">
+        {sim.raid_buffs?.applied.length ? `Raid buffs, debuffs and consumables: ${sim.raid_buffs.applied.join(", ")}.` : "No raid buffs, debuffs or consumables (Fight tab)."}
+        {sim.raid_buffs?.not_simulated.length ? ` Not simulated yet: ${sim.raid_buffs.not_simulated.map((e) => e.split(":")[0]).join(", ")}.` : ""}
+      </p>
+
       {worse.map((s) => (
         <button type="button" className="warnline" key={s.name} onClick={openRotation}>
           <span className="row"><AlertTriangle size={17} aria-hidden /> Taking {label(s.name)} out of the rotation raised DPS by {Math.abs(buffs![s.name]).toFixed(1)} in these fights. Consider removing it.</span>

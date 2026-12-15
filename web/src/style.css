@@ -368,6 +368,13 @@ button.equiprow:hover { background: var(--soft); }
   .weightsrow > :nth-child(4) { display: none; }
   .sheet dl { grid-template-columns: 1fr; }
 }
+.bufflist .seg { margin: 6px 0 12px; }
+.buffgroups { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px 24px; }
+.buffgroups fieldset { margin: 0; padding: 0; border: 0; min-width: 0; display: grid; gap: 7px; align-content: start; }
+.buffgroups legend { font-size: 13px; font-weight: 600; color: var(--sub); margin-bottom: 4px; }
+.buff { display: flex; gap: 8px; align-items: flex-start; font-size: 14px; cursor: pointer; }
+.buff input { margin-top: 3px; }
+.buff small { display: block; color: var(--sub); font-size: 12px; }
 .mechlist { margin: 8px 0 0; padding-left: 18px; color: var(--sub); display: grid; gap: 3px; }
 
 .picklist .ep { margin-left: 8px; font-size: 12px; font-variant-numeric: tabular-nums; color: var(--accent); }

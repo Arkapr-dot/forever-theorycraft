@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Raid buffs, boss debuffs and consumables (`data/buffs.json`, Forever's values) can be turned on in the Fight tab, one by one or with the Alone, Raid and Raid + consumables presets. A raid boss starts with the Raid preset; builds saved earlier stay Alone. Windfury Totem and Curse of the Elements are listed but not simulated yet.
 - Garrote and Rupture ticks can crit, as a Forever combat log shows (24 crit ticks for about double damage). Counts and averages from that log are kept in `data/rogue/checks.json` for later comparisons.
 - Forever's Darkmantle Cap, Spaulders, Tunic and Footpads are in the item database; their source is not known yet, so they show "Source unknown" (seen worn in a combat log).
 - Premeditation, Slice and Dice and Cold Blood no longer break Stealth, so Ambush or Garrote can follow them; auto attacks wait for that opener and then start at its time.

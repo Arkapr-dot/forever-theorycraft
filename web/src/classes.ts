@@ -152,6 +152,8 @@ export function newCharacter(cls: ClassInfo, race?: string, level = 60, keep?: P
   // Gear stays with the class; the engine reports an item the new level cannot wear.
   if (sameClass && keep?.gear && Object.keys(keep.gear).length) c.gear = { ...keep.gear };
   if (sameClass && keep?.enchants && Object.keys(keep.enchants).length) c.enchants = { ...keep.enchants };
+  // Buffs stay with the class; another class starts from its raid's buffs.
+  if (sameClass && keep?.buffs) c.buffs = [...keep.buffs];
   const wanted = keep?.talents && sameClass ? keep.talents : cls.talents;
   c.talents = cls.data?.talents ? fit(cls.data.talents, cls.data, wanted, c.level) : {};
   return c.boss === CUSTOM ? c : withBoss(c, c.boss!, cls.family);
