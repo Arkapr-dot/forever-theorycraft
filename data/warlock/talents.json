@@ -1,0 +1,881 @@
+{
+ "source": "foreverchanges.pro/talents/warlock",
+ "build": "1.60.1.71427",
+ "note": "client_data = read from the game client by the site; not yet checked in game. Phase 0: no effects written yet (the simulation does not read warlock talents).",
+ "talents": [
+  {
+   "id": "improved_life_tap",
+   "name": "Improved Life Tap",
+   "tree": "Affliction",
+   "tier": 0,
+   "col": 0,
+   "requires": null,
+   "icon": "spell_shadow_burningspirit",
+   "max_rank": 2,
+   "rank_texts": {
+    "1": "Increases the amount of Mana awarded by your Life Tap spell by 10%.",
+    "2": "Increases the amount of Mana awarded by your Life Tap spell by 20%."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "suppression",
+   "name": "Suppression",
+   "tree": "Affliction",
+   "tier": 0,
+   "col": 1,
+   "requires": null,
+   "icon": "spell_shadow_unsummonbuilding",
+   "max_rank": 5,
+   "rank_texts": {
+    "1": "Improves your chance to hit by 1% and reduces all threat you generate by 4%.",
+    "2": "Improves your chance to hit by 2% and reduces all threat you generate by 8%.",
+    "3": "Improves your chance to hit by 3% and reduces all threat you generate by 12%.",
+    "4": "Improves your chance to hit by 4% and reduces all threat you generate by 16%.",
+    "5": "Improves your chance to hit by 5% and reduces all threat you generate by 20%."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "improved_corruption",
+   "name": "Improved Corruption",
+   "tree": "Affliction",
+   "tier": 0,
+   "col": 2,
+   "requires": null,
+   "icon": "spell_shadow_abominationexplosion",
+   "max_rank": 5,
+   "rank_texts": {
+    "1": "Reduces the casting time of your Corruption spell by 0.4 sec and increases the damage it deals by 2%.",
+    "2": "Reduces the casting time of your Corruption spell by 0.8 sec and increases the damage it deals by 4%.",
+    "3": "Reduces the casting time of your Corruption spell by 1.2 sec and increases the damage it deals by 6%.",
+    "4": "Reduces the casting time of your Corruption spell by 1.6 sec and increases the damage it deals by 8%.",
+    "5": "Reduces the casting time of your Corruption spell by 2 sec and increases the damage it deals by 10%."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "grim_reach",
+   "name": "Grim Reach",
+   "tree": "Affliction",
+   "tier": 1,
+   "col": 0,
+   "requires": null,
+   "icon": "spell_shadow_callofbone",
+   "max_rank": 2,
+   "rank_texts": {
+    "1": "Increases the range of your Affliction spells by 10%.",
+    "2": "Increases the range of your Affliction spells by 20%."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "soul_harvest",
+   "name": "Soul Harvest",
+   "tree": "Affliction",
+   "tier": 1,
+   "col": 1,
+   "requires": null,
+   "icon": "inv_elemental_primal_shadow",
+   "max_rank": 2,
+   "rank_texts": {
+    "1": "Killing a non-trivial target afflicted by your Drain Soul increases your Mana regeneration by 50% for 10 sec and allows 50% of normal Mana regeneration to continue while casting.",
+    "2": "Killing a non-trivial target afflicted by your Drain Soul increases your Mana regeneration by 100% for 10 sec and allows 100% of normal Mana regeneration to continue while casting."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "improved_drains",
+   "name": "Improved Drains",
+   "tree": "Affliction",
+   "tier": 1,
+   "col": 2,
+   "requires": null,
+   "icon": "spell_shadow_haunting",
+   "max_rank": 3,
+   "rank_texts": {
+    "1": "Increases Health drained, damage done, or Mana drained by your Drain Life, Drain Soul, and Drain Mana spells by 7%.",
+    "2": "Increases Health drained, damage done, or Mana drained by your Drain Life, Drain Soul, and Drain Mana spells by 13%.",
+    "3": "Increases Health drained, damage done, or Mana drained by your Drain Life, Drain Soul, and Drain Mana spells by 20%."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "improved_bane_of_agony",
+   "name": "Improved Bane of Agony",
+   "tree": "Affliction",
+   "tier": 2,
+   "col": 0,
+   "requires": null,
+   "icon": "spell_shadow_curseofsargeras",
+   "max_rank": 2,
+   "rank_texts": {
+    "1": "Increases the damage done by your Bane of Agony by 5%.",
+    "2": "Increases the damage done by your Bane of Agony by 10%."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "fel_concentration",
+   "name": "Fel Concentration",
+   "tree": "Affliction",
+   "tier": 2,
+   "col": 1,
+   "requires": null,
+   "icon": "spell_shadow_fingerofdeath",
+   "max_rank": 3,
+   "rank_texts": {
+    "1": "Gives your Drain Life, Drain Mana, Drain Soul, and Wrack spells a 23% chance to not lose casting time when you take damage.",
+    "2": "Gives your Drain Life, Drain Mana, Drain Soul, and Wrack spells a 47% chance to not lose casting time when you take damage.",
+    "3": "Gives your Drain Life, Drain Mana, Drain Soul, and Wrack spells a 70% chance to not lose casting time when you take damage."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "amplify_curse",
+   "name": "Amplify Curse",
+   "tree": "Affliction",
+   "tier": 2,
+   "col": 2,
+   "requires": null,
+   "icon": "spell_shadow_contagion",
+   "max_rank": 1,
+   "rank_texts": {
+    "1": "Increases the effect of your next Curse of Weakness or Bane of Agony by 50%, or your next Curse of Exhaustion by 20%. Lasts 30 sec."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "pandemic",
+   "name": "Pandemic",
+   "tree": "Affliction",
+   "tier": 2,
+   "col": 3,
+   "requires": null,
+   "icon": "spell_shadow_unstableaffliction_2",
+   "max_rank": 3,
+   "rank_texts": {
+    "1": "Increases the critical strike damage bonus of your Corruption, Bane of Agony, Bane of Doom, Drain Soul, Drain Life, Siphon Life, and Wrack spells by 33%.",
+    "2": "Increases the critical strike damage bonus of your Corruption, Bane of Agony, Bane of Doom, Drain Soul, Drain Life, Siphon Life, and Wrack spells by 67%.",
+    "3": "Increases the critical strike damage bonus of your Corruption, Bane of Agony, Bane of Doom, Drain Soul, Drain Life, Siphon Life, and Wrack spells by 100%."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "malevolence",
+   "name": "Malevolence",
+   "tree": "Affliction",
+   "tier": 3,
+   "col": 0,
+   "requires": null,
+   "icon": "spell_shadow_focusedpower",
+   "max_rank": 5,
+   "rank_texts": {
+    "1": "Increases the critical effect chance of your Shadow spells by 1%.",
+    "2": "Increases the critical effect chance of your Shadow spells by 2%.",
+    "3": "Increases the critical effect chance of your Shadow spells by 3%.",
+    "4": "Increases the critical effect chance of your Shadow spells by 4%.",
+    "5": "Increases the critical effect chance of your Shadow spells by 5%."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "nightfall",
+   "name": "Nightfall",
+   "tree": "Affliction",
+   "tier": 3,
+   "col": 1,
+   "requires": null,
+   "icon": "spell_shadow_twilight",
+   "max_rank": 2,
+   "rank_texts": {
+    "1": "Gives your Corruption, Drain Soul, Drain Life, and Wrack spells a 2% chance to cause you to enter a Shadow Trance after damaging the opponent. The Shadow Trance reduces the casting time of your next Shadow Bolt spell by 100%.",
+    "2": "Gives your Corruption, Drain Soul, Drain Life, and Wrack spells a 4% chance to cause you to enter a Shadow Trance after damaging the opponent. The Shadow Trance reduces the casting time of your next Shadow Bolt spell by 100%."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "curse_of_exhaustion",
+   "name": "Curse of Exhaustion",
+   "tree": "Affliction",
+   "tier": 3,
+   "col": 2,
+   "requires": "amplify_curse",
+   "icon": "spell_shadow_grimward",
+   "max_rank": 1,
+   "rank_texts": {
+    "1": "Reduces the target's movement speed by 30% for 12 sec. Only one Curse per Warlock can be active on any one target."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "siphon_life",
+   "name": "Siphon Life",
+   "tree": "Affliction",
+   "tier": 4,
+   "col": 1,
+   "requires": null,
+   "icon": "spell_shadow_requiem",
+   "max_rank": 1,
+   "rank_texts": {
+    "1": "Transfers 11 health from the target to the caster every 3 sec. Lasts 30 sec."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "soul_siphon",
+   "name": "Soul Siphon",
+   "tree": "Affliction",
+   "tier": 4,
+   "col": 2,
+   "requires": null,
+   "icon": "spell_shadow_lifedrain02",
+   "max_rank": 3,
+   "rank_texts": {
+    "1": "Increases the damage done or health drained by your Drain Life, Drain Soul, and Wrack spells by 4% per each of your Corruption, Siphon Life, and Bane of Agony effects active on the target, up to a maximum increase of 12%.",
+    "2": "Increases the damage done or health drained by your Drain Life, Drain Soul, and Wrack spells by 8% per each of your Corruption, Siphon Life, and Bane of Agony effects active on the target, up to a maximum increase of 24%.",
+    "3": "Increases the damage done or health drained by your Drain Life, Drain Soul, and Wrack spells by 12% per each of your Corruption, Siphon Life, and Bane of Agony effects active on the target, up to a maximum increase of 36%."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "shadow_mastery",
+   "name": "Shadow Mastery",
+   "tree": "Affliction",
+   "tier": 5,
+   "col": 2,
+   "requires": null,
+   "icon": "spell_shadow_shadetruesight",
+   "max_rank": 5,
+   "rank_texts": {
+    "1": "Increases the damage dealt or life drained by your Shadow spells by 2%.",
+    "2": "Increases the damage dealt or life drained by your Shadow spells by 4%.",
+    "3": "Increases the damage dealt or life drained by your Shadow spells by 6%.",
+    "4": "Increases the damage dealt or life drained by your Shadow spells by 8%.",
+    "5": "Increases the damage dealt or life drained by your Shadow spells by 10%."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "wrack",
+   "name": "Wrack",
+   "tree": "Affliction",
+   "tier": 6,
+   "col": 1,
+   "requires": "siphon_life",
+   "icon": "ability_deathknight_hemorrhagicfever",
+   "max_rank": 1,
+   "rank_texts": {
+    "1": "Tears the target apart from within for 6 sec, inflicting 60 Shadow damage every 1 sec. While channeling, your Siphon Life, Corruption, and Bane of Agony effects on the target deal their periodic damage 100% faster."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "improved_health_funnel",
+   "name": "Improved Health Funnel",
+   "tree": "Demonology",
+   "tier": 0,
+   "col": 0,
+   "requires": null,
+   "icon": "spell_shadow_lifedrain",
+   "max_rank": 2,
+   "rank_texts": {
+    "1": "Increases the amount of health transferred by your Health Funnel spell by 20%, reduces its health cost by 15%, and reduces all threat your Health Funnel generates by 50%. Allows Health Funnel to be used regardless of your demon's health.",
+    "2": "Increases the amount of health transferred by your Health Funnel spell by 40%, reduces its health cost by 30%, and reduces all threat your Health Funnel generates by 100%. Allows Health Funnel to be used regardless of your demon's health."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "improved_imp",
+   "name": "Improved Imp",
+   "tree": "Demonology",
+   "tier": 0,
+   "col": 1,
+   "requires": null,
+   "icon": "spell_shadow_summonimp",
+   "max_rank": 3,
+   "rank_texts": {
+    "1": "Increases the damage of your Imp's Firebolt spell by 10% and the effect of its Fire Shield spell by 10%.",
+    "2": "Increases the damage of your Imp's Firebolt spell by 20% and the effect of its Fire Shield spell by 20%.",
+    "3": "Increases the damage of your Imp's Firebolt spell by 30% and the effect of its Fire Shield spell by 30%."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "demonic_embrace",
+   "name": "Demonic Embrace",
+   "tree": "Demonology",
+   "tier": 0,
+   "col": 2,
+   "requires": null,
+   "icon": "spell_shadow_metamorphosis",
+   "max_rank": 5,
+   "rank_texts": {
+    "1": "Increases your total Stamina by 3%.",
+    "2": "Increases your total Stamina by 6%.",
+    "3": "Increases your total Stamina by 9%.",
+    "4": "Increases your total Stamina by 12%.",
+    "5": "Increases your total Stamina by 15%."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "unholy_power",
+   "name": "Unholy Power",
+   "tree": "Demonology",
+   "tier": 0,
+   "col": 3,
+   "requires": null,
+   "icon": "spell_shadow_shadowworddominate",
+   "max_rank": 5,
+   "rank_texts": {
+    "1": "Increases all damage done by your Imp, Voidwalker, Succubus, Incubus, and Felhunter pets by 2%.",
+    "2": "Increases all damage done by your Imp, Voidwalker, Succubus, Incubus, and Felhunter pets by 4%.",
+    "3": "Increases all damage done by your Imp, Voidwalker, Succubus, Incubus, and Felhunter pets by 6%.",
+    "4": "Increases all damage done by your Imp, Voidwalker, Succubus, Incubus, and Felhunter pets by 8%.",
+    "5": "Increases all damage done by your Imp, Voidwalker, Succubus, Incubus, and Felhunter pets by 10%."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "demonic_aegis",
+   "name": "Demonic Aegis",
+   "tree": "Demonology",
+   "tier": 1,
+   "col": 0,
+   "requires": null,
+   "icon": "spell_shadow_ragingscream",
+   "max_rank": 2,
+   "rank_texts": {
+    "1": "Increases the effectiveness of your Demon Skin and Demon Armor spells by 15%.",
+    "2": "Increases the effectiveness of your Demon Skin and Demon Armor spells by 30%."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "improved_voidwalker",
+   "name": "Improved Voidwalker",
+   "tree": "Demonology",
+   "tier": 1,
+   "col": 1,
+   "requires": null,
+   "icon": "spell_shadow_summonvoidwalker",
+   "max_rank": 3,
+   "rank_texts": {
+    "1": "Increases the effectiveness of your Voidwalker's Torment, Consume Shadows, Sacrifice, and Suffering spells by 10%.",
+    "2": "Increases the effectiveness of your Voidwalker's Torment, Consume Shadows, Sacrifice, and Suffering spells by 20%.",
+    "3": "Increases the effectiveness of your Voidwalker's Torment, Consume Shadows, Sacrifice, and Suffering spells by 30%."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "fel_vitality",
+   "name": "Fel Vitality",
+   "tree": "Demonology",
+   "tier": 1,
+   "col": 2,
+   "requires": null,
+   "icon": "spell_shadow_demonictactics",
+   "max_rank": 3,
+   "rank_texts": {
+    "1": "Increases the maximum health and Mana of your Imp, Voidwalker, Succubus, Incubus, and Felhunter by 5%, and increases your maximum Mana by 5%.",
+    "2": "Increases the maximum health and Mana of your Imp, Voidwalker, Succubus, Incubus, and Felhunter by 10%, and increases your maximum Mana by 10%.",
+    "3": "Increases the maximum health and Mana of your Imp, Voidwalker, Succubus, Incubus, and Felhunter by 15%, and increases your maximum Mana by 15%."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "demonic_energies",
+   "name": "Demonic Energies",
+   "tree": "Demonology",
+   "tier": 1,
+   "col": 3,
+   "requires": null,
+   "icon": "spell_shadow_felmending",
+   "max_rank": 2,
+   "rank_texts": {
+    "1": "You heal your pet for 8% of all spell damage you deal. When you gain Mana from Life Tap, your summoned demon gains 50% of the Mana you gain.",
+    "2": "You heal your pet for 15% of all spell damage you deal. When you gain Mana from Life Tap, your summoned demon gains 100% of the Mana you gain."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "improved_sayaad",
+   "name": "Improved Sayaad",
+   "tree": "Demonology",
+   "tier": 2,
+   "col": 0,
+   "requires": null,
+   "icon": "ability_warlock_randomizesuccubusincubus",
+   "max_rank": 3,
+   "rank_texts": {
+    "1": "Increases the effect of your Succubus' and Incubus' Lash of Pain and Soothing Kiss spells by 10%, and increases the duration of your Succubus' and Incubus' Seduction and Lesser Invisibility spells by 10%.",
+    "2": "Increases the effect of your Succubus' and Incubus' Lash of Pain and Soothing Kiss spells by 20%, and increases the duration of your Succubus' and Incubus' Seduction and Lesser Invisibility spells by 20%.",
+    "3": "Increases the effect of your Succubus' and Incubus' Lash of Pain and Soothing Kiss spells by 30%, and increases the duration of your Succubus' and Incubus' Seduction and Lesser Invisibility spells by 30%."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "demonic_sacrifice",
+   "name": "Demonic Sacrifice",
+   "tree": "Demonology",
+   "tier": 2,
+   "col": 1,
+   "requires": null,
+   "icon": "spell_shadow_psychicscream",
+   "max_rank": 1,
+   "rank_texts": {
+    "1": "When activated, sacrifices your summoned Demon to enhance the opposing aspect of your power, granting you an effect that lasts 2 hr. The effect is canceled if any Demon is summoned.\n\nImp: Increases your Shadow damage by 15%.\n\nVoidwalker: Restores 2% of your total Mana every 4 sec.\n\nSuccubus/Incubus: Increases your Fire damage by 15%.\n\nFelhunter: Restores 3% of your total Health every 4 sec."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "master_summoner",
+   "name": "Master Summoner",
+   "tree": "Demonology",
+   "tier": 2,
+   "col": 2,
+   "requires": null,
+   "icon": "spell_shadow_impphaseshift",
+   "max_rank": 2,
+   "rank_texts": {
+    "1": "Reduces the casting time of your Imp, Voidwalker, Succubus, Incubus, and Felhunter Summoning spells by 2 sec and the Mana cost by 20%.",
+    "2": "Reduces the casting time of your Imp, Voidwalker, Succubus, Incubus, and Felhunter Summoning spells by 4 sec and the Mana cost by 40%."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "decimation",
+   "name": "Decimation",
+   "tree": "Demonology",
+   "tier": 3,
+   "col": 0,
+   "requires": null,
+   "icon": "spell_fire_fireball02",
+   "max_rank": 2,
+   "rank_texts": {
+    "1": "Reduces the cooldown of your Soul Fire spell by 45%. When you cast Shadow Bolt or Searing Pain on an enemy below 35% health, they deal 3% increased damage, and for the next 10 sec your Soul Fire spell has its cast time reduced by 20% and costs no Soul Shards.",
+    "2": "Reduces the cooldown of your Soul Fire spell by 90%. When you cast Shadow Bolt or Searing Pain on an enemy below 35% health, they deal 6% increased damage, and for the next 10 sec your Soul Fire spell has its cast time reduced by 40% and costs no Soul Shards."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "fel_domination",
+   "name": "Fel Domination",
+   "tree": "Demonology",
+   "tier": 3,
+   "col": 2,
+   "requires": "master_summoner",
+   "icon": "spell_nature_removecurse",
+   "max_rank": 1,
+   "rank_texts": {
+    "1": "Your next Imp, Voidwalker, Succubus, Incubus, or Felhunter Summon spell has its casting time reduced by 5.5 sec and its Mana cost reduced by 50%."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "demonic_brand",
+   "name": "Demonic Brand",
+   "tree": "Demonology",
+   "tier": 3,
+   "col": 3,
+   "requires": null,
+   "icon": "ability_demonhunter_chaoticimprint_fire",
+   "max_rank": 3,
+   "rank_texts": {
+    "1": "Your Searing Pain generates 17% less threat and brands the target for 10 sec. Your pet's next 2 attacks against the target deal 1 to 1 Fire or Shadow damage based on the pet. If Shadow damage is dealt, it has high threat.",
+    "2": "Your Searing Pain generates 33% less threat and brands the target for 10 sec. Your pet's next 4 attacks against the target deal 1 to 1 Fire or Shadow damage based on the pet. If Shadow damage is dealt, it has high threat.",
+    "3": "Your Searing Pain generates 50% less threat and brands the target for 10 sec. Your pet's next 6 attacks against the target deal 1 to 1 Fire or Shadow damage based on the pet. If Shadow damage is dealt, it has high threat."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "improved_felhunter",
+   "name": "Improved Felhunter",
+   "tree": "Demonology",
+   "tier": 4,
+   "col": 0,
+   "requires": null,
+   "icon": "spell_shadow_summonfelhunter",
+   "max_rank": 3,
+   "rank_texts": {
+    "1": "Increases the Attack Power reduction of your Felhunter's Tainted Blood, the healing of its Devour Magic, and the detection level of its Paranoia by 10%, and reduces the cooldown of its Spell Lock by 2 sec.",
+    "2": "Increases the Attack Power reduction of your Felhunter's Tainted Blood, the healing of its Devour Magic, and the detection level of its Paranoia by 20%, and reduces the cooldown of its Spell Lock by 4 sec.",
+    "3": "Increases the Attack Power reduction of your Felhunter's Tainted Blood, the healing of its Devour Magic, and the detection level of its Paranoia by 30%, and reduces the cooldown of its Spell Lock by 6 sec."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "soul_link",
+   "name": "Soul Link",
+   "tree": "Demonology",
+   "tier": 4,
+   "col": 1,
+   "requires": "demonic_sacrifice",
+   "icon": "spell_shadow_gathershadows",
+   "max_rank": 1,
+   "rank_texts": {
+    "1": "When active, 30% of all damage taken by the caster is taken by your Imp, Voidwalker, Succubus, Incubus, or Felhunter Demon instead. In addition, both the Demon and the master will inflict 3% more damage. Lasts as long as the Demon is active."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "demonic_knowledge",
+   "name": "Demonic Knowledge",
+   "tree": "Demonology",
+   "tier": 4,
+   "col": 2,
+   "requires": null,
+   "icon": "spell_shadow_improvedvampiricembrace",
+   "max_rank": 3,
+   "rank_texts": {
+    "1": "Increases your spell damage and your Demon pet's spell damage by up to 33% of your level while you have a summoned Demon pet active.",
+    "2": "Increases your spell damage and your Demon pet's spell damage by up to 67% of your level while you have a summoned Demon pet active.",
+    "3": "Increases your spell damage and your Demon pet's spell damage by up to 100% of your level while you have a summoned Demon pet active."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "master_demonologist",
+   "name": "Master Demonologist",
+   "tree": "Demonology",
+   "tier": 5,
+   "col": 2,
+   "requires": null,
+   "icon": "spell_shadow_shadowpact",
+   "max_rank": 5,
+   "rank_texts": {
+    "1": "Grants both the Warlock and the summoned demon an effect as long as that demon is active.\n\nImp - Increases Fire damage done by 2%.\n\nVoidwalker - Reduces Physical damage taken by 2%.\n\nSuccubus/Incubus - Increases Shadow damage done by 2%.\n\nFelhunter - Reduces Magic damage taken by 2%.",
+    "2": "Grants both the Warlock and the summoned demon an effect as long as that demon is active.\n\nImp - Increases Fire damage done by 4%.\n\nVoidwalker - Reduces Physical damage taken by 4%.\n\nSuccubus/Incubus - Increases Shadow damage done by 4%.\n\nFelhunter - Reduces Magic damage taken by 4%.",
+    "3": "Grants both the Warlock and the summoned demon an effect as long as that demon is active.\n\nImp - Increases Fire damage done by 6%.\n\nVoidwalker - Reduces Physical damage taken by 6%.\n\nSuccubus/Incubus - Increases Shadow damage done by 6%.\n\nFelhunter - Reduces Magic damage taken by 6%.",
+    "4": "Grants both the Warlock and the summoned demon an effect as long as that demon is active.\n\nImp - Increases Fire damage done by 8%.\n\nVoidwalker - Reduces Physical damage taken by 8%.\n\nSuccubus/Incubus - Increases Shadow damage done by 8%.\n\nFelhunter - Reduces Magic damage taken by 8%.",
+    "5": "Grants both the Warlock and the summoned demon an effect as long as that demon is active.\n\nImp - Increases Fire damage done by 10%.\n\nVoidwalker - Reduces Physical damage taken by 10%.\n\nSuccubus/Incubus - Increases Shadow damage done by 10%.\n\nFelhunter - Reduces Magic damage taken by 10%."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "demonic_pact",
+   "name": "Demonic Pact",
+   "tree": "Demonology",
+   "tier": 6,
+   "col": 1,
+   "requires": "soul_link",
+   "icon": "inv_ability_soulharvesterwarlock_demonicsoul",
+   "max_rank": 1,
+   "rank_texts": {
+    "1": "Your Demonic Sacrifice effect is no longer cancelled by summoning a different Demon pet. Resummoning the sacrificed pet will still cancel the effect."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "destructive_reach",
+   "name": "Destructive Reach",
+   "tree": "Destruction",
+   "tier": 0,
+   "col": 0,
+   "requires": null,
+   "icon": "spell_shadow_corpseexplode",
+   "max_rank": 2,
+   "rank_texts": {
+    "1": "Increases the range of your Destruction spells by 10%.",
+    "2": "Increases the range of your Destruction spells by 20%."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "improved_shadow_bolt",
+   "name": "Improved Shadow Bolt",
+   "tree": "Destruction",
+   "tier": 0,
+   "col": 1,
+   "requires": null,
+   "icon": "spell_shadow_shadowbolt",
+   "max_rank": 5,
+   "rank_texts": {
+    "1": "Your Shadow Bolt critical strikes increase Shadow damage taken by the target from your attacks by 4% for 12 sec.",
+    "2": "Your Shadow Bolt critical strikes increase Shadow damage taken by the target from your attacks by 8% for 12 sec.",
+    "3": "Your Shadow Bolt critical strikes increase Shadow damage taken by the target from your attacks by 12% for 12 sec.",
+    "4": "Your Shadow Bolt critical strikes increase Shadow damage taken by the target from your attacks by 16% for 12 sec.",
+    "5": "Your Shadow Bolt critical strikes increase Shadow damage taken by the target from your attacks by 20% for 12 sec."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "bane",
+   "name": "Bane",
+   "tree": "Destruction",
+   "tier": 0,
+   "col": 2,
+   "requires": null,
+   "icon": "spell_shadow_deathpact",
+   "max_rank": 5,
+   "rank_texts": {
+    "1": "Reduces the casting time of your Shadow Bolt, Immolate, and Incinerate spells by 0.1 sec and your Soul Fire spell by 0.4 sec.",
+    "2": "Reduces the casting time of your Shadow Bolt, Immolate, and Incinerate spells by 0.2 sec and your Soul Fire spell by 0.8 sec.",
+    "3": "Reduces the casting time of your Shadow Bolt, Immolate, and Incinerate spells by 0.3 sec and your Soul Fire spell by 1.2 sec.",
+    "4": "Reduces the casting time of your Shadow Bolt, Immolate, and Incinerate spells by 0.4 sec and your Soul Fire spell by 1.6 sec.",
+    "5": "Reduces the casting time of your Shadow Bolt, Immolate, and Incinerate spells by 0.5 sec and your Soul Fire spell by 2 sec."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "molten_skin",
+   "name": "Molten Skin",
+   "tree": "Destruction",
+   "tier": 1,
+   "col": 0,
+   "requires": null,
+   "icon": "ability_mage_moltenarmor",
+   "max_rank": 5,
+   "rank_texts": {
+    "1": "Reduces all damage taken by 2%.",
+    "2": "Reduces all damage taken by 4%.",
+    "3": "Reduces all damage taken by 6%.",
+    "4": "Reduces all damage taken by 8%.",
+    "5": "Reduces all damage taken by 10%."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "cataclysm",
+   "name": "Cataclysm",
+   "tree": "Destruction",
+   "tier": 1,
+   "col": 1,
+   "requires": null,
+   "icon": "spell_fire_windsofwoe",
+   "max_rank": 3,
+   "rank_texts": {
+    "1": "Reduces the Mana cost of your Destruction spells by 3%.",
+    "2": "Reduces the Mana cost of your Destruction spells by 6%.",
+    "3": "Reduces the Mana cost of your Destruction spells by 10%."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "aftermath",
+   "name": "Aftermath",
+   "tree": "Destruction",
+   "tier": 1,
+   "col": 2,
+   "requires": null,
+   "icon": "spell_fire_fire",
+   "max_rank": 5,
+   "rank_texts": {
+    "1": "Increases the initial damage of your Immolate spell by 10% and your Conflagrate spell has a 20% chance to Daze the target, reducing the target's movement speed by 50% for 5 sec.",
+    "2": "Increases the initial damage of your Immolate spell by 20% and your Conflagrate spell has a 40% chance to Daze the target, reducing the target's movement speed by 50% for 5 sec.",
+    "3": "Increases the initial damage of your Immolate spell by 30% and your Conflagrate spell has a 60% chance to Daze the target, reducing the target's movement speed by 50% for 5 sec.",
+    "4": "Increases the initial damage of your Immolate spell by 40% and your Conflagrate spell has a 80% chance to Daze the target, reducing the target's movement speed by 50% for 5 sec.",
+    "5": "Increases the initial damage of your Immolate spell by 50% and your Conflagrate spell has a 100% chance to Daze the target, reducing the target's movement speed by 50% for 5 sec."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "ruin",
+   "name": "Ruin",
+   "tree": "Destruction",
+   "tier": 2,
+   "col": 1,
+   "requires": null,
+   "icon": "spell_shadow_shadowwordpain",
+   "max_rank": 5,
+   "rank_texts": {
+    "1": "Increases the critical strike damage bonus of your Destruction spells by 20%.",
+    "2": "Increases the critical strike damage bonus of your Destruction spells by 40%.",
+    "3": "Increases the critical strike damage bonus of your Destruction spells by 60%.",
+    "4": "Increases the critical strike damage bonus of your Destruction spells by 80%.",
+    "5": "Increases the critical strike damage bonus of your Destruction spells by 100%."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "shadowburn",
+   "name": "Shadowburn",
+   "tree": "Destruction",
+   "tier": 2,
+   "col": 2,
+   "requires": null,
+   "icon": "spell_shadow_scourgebuild",
+   "max_rank": 1,
+   "rank_texts": {
+    "1": "Instantly blasts the target for 65 to 74 Shadow damage. If a non-trivial target dies within 8 sec of being hit with Shadowburn, the caster gains a Soul Shard."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "intensity",
+   "name": "Intensity",
+   "tree": "Destruction",
+   "tier": 3,
+   "col": 0,
+   "requires": null,
+   "icon": "spell_fire_lavaspawn",
+   "max_rank": 3,
+   "rank_texts": {
+    "1": "Gives your Destruction spells a 23% chance to not lose casting time when you take damage.",
+    "2": "Gives your Destruction spells a 47% chance to not lose casting time when you take damage.",
+    "3": "Gives your Destruction spells a 70% chance to not lose casting time when you take damage."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "agonizing_flames",
+   "name": "Agonizing Flames",
+   "tree": "Destruction",
+   "tier": 3,
+   "col": 1,
+   "requires": null,
+   "icon": "spell_fire_soulburn",
+   "max_rank": 3,
+   "rank_texts": {
+    "1": "Increases the critical strike chance of your Searing Pain spell by 3% and the damage done by all your Destruction spells by 3%.",
+    "2": "Increases the critical strike chance of your Searing Pain spell by 7% and the damage done by all your Destruction spells by 7%.",
+    "3": "Increases the critical strike chance of your Searing Pain spell by 10% and the damage done by all your Destruction spells by 10%."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "conflagrate",
+   "name": "Conflagrate",
+   "tree": "Destruction",
+   "tier": 3,
+   "col": 2,
+   "requires": null,
+   "icon": "spell_fire_fireball",
+   "max_rank": 1,
+   "rank_texts": {
+    "1": "Ignites a target that is already afflicted by your Immolate spell, dealing 88 to 111 Fire damage and consuming your Immolate effect."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "pyroclasm",
+   "name": "Pyroclasm",
+   "tree": "Destruction",
+   "tier": 4,
+   "col": 0,
+   "requires": "intensity",
+   "icon": "spell_fire_volcano",
+   "max_rank": 2,
+   "rank_texts": {
+    "1": "Gives your Soul Fire spell a 13% chance to Stun the target for 3 sec, and your Rain of Fire and Hellfire spells a 13% chance over their duration to Stun targets they damage for 3 sec.",
+    "2": "Gives your Soul Fire spell a 26% chance to Stun the target for 3 sec, and your Rain of Fire and Hellfire spells a 26% chance over their duration to Stun targets they damage for 3 sec."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "bane_of_havoc",
+   "name": "Bane of Havoc",
+   "tree": "Destruction",
+   "tier": 4,
+   "col": 1,
+   "requires": null,
+   "icon": "ability_warlock_baneofhavoc",
+   "max_rank": 1,
+   "rank_texts": {
+    "1": "Afflicts the target for 5 min, causing 15% of all damage done by the Warlock to other targets to also be dealt to the cursed target. Bane of Havoc is limited to 1 target, and only one Bane per Warlock can be active on any one target."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "fire_and_brimstone",
+   "name": "Fire and Brimstone",
+   "tree": "Destruction",
+   "tier": 4,
+   "col": 2,
+   "requires": "conflagrate",
+   "icon": "spell_fire_meteorstorm",
+   "max_rank": 3,
+   "rank_texts": {
+    "1": "Increases the critical strike chance of your Conflagrate spell by 8%.",
+    "2": "Increases the critical strike chance of your Conflagrate spell by 17%.",
+    "3": "Increases the critical strike chance of your Conflagrate spell by 25%."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "shadow_and_flame",
+   "name": "Shadow and Flame",
+   "tree": "Destruction",
+   "tier": 5,
+   "col": 2,
+   "requires": null,
+   "icon": "spell_fire_playingwithfire",
+   "max_rank": 5,
+   "rank_texts": {
+    "1": "Hitting an enemy with Conflagrate increases all Shadow damage you deal by 4% for 20 sec, and hitting an enemy with Shadowburn increases all Fire damage you deal by 4% for 20 sec. In addition, Conflagrate has a 20% chance not to consume Immolate, and Shadowburn has a 20% chance to instantly refund a Soul Shard.",
+    "2": "Hitting an enemy with Conflagrate increases all Shadow damage you deal by 8% for 20 sec, and hitting an enemy with Shadowburn increases all Fire damage you deal by 8% for 20 sec. In addition, Conflagrate has a 40% chance not to consume Immolate, and Shadowburn has a 40% chance to instantly refund a Soul Shard.",
+    "3": "Hitting an enemy with Conflagrate increases all Shadow damage you deal by 12% for 20 sec, and hitting an enemy with Shadowburn increases all Fire damage you deal by 12% for 20 sec. In addition, Conflagrate has a 60% chance not to consume Immolate, and Shadowburn has a 60% chance to instantly refund a Soul Shard.",
+    "4": "Hitting an enemy with Conflagrate increases all Shadow damage you deal by 16% for 20 sec, and hitting an enemy with Shadowburn increases all Fire damage you deal by 16% for 20 sec. In addition, Conflagrate has a 80% chance not to consume Immolate, and Shadowburn has a 80% chance to instantly refund a Soul Shard.",
+    "5": "Hitting an enemy with Conflagrate increases all Shadow damage you deal by 20% for 20 sec, and hitting an enemy with Shadowburn increases all Fire damage you deal by 20% for 20 sec. In addition, Conflagrate has a 100% chance not to consume Immolate, and Shadowburn has a 100% chance to instantly refund a Soul Shard."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "incinerate",
+   "name": "Incinerate",
+   "tree": "Destruction",
+   "tier": 6,
+   "col": 1,
+   "requires": "bane_of_havoc",
+   "icon": "spell_fire_burnout",
+   "max_rank": 1,
+   "rank_texts": {
+    "1": "Deals 100 to 114 Fire damage to your target and an additional 25% damage if the target is afflicted by Immolate."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  }
+ ]
+}

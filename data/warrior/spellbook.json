@@ -1,0 +1,3254 @@
+{
+ "source": "foreverchanges.pro/spellbook/warrior",
+ "build": "1.60.1.71427 (site build, read 15 Dec 2026)",
+ "note": "Per-rank facts from the site spellbook payload, matched by spell_id. `numbers` are every figure found in the tooltip text, in order; the engine does not read this file yet. `school` is a placeholder (the site gives none; physical assumed, check Rend, Hamstring and shouts). availability=talent means it comes with a talent point, not a trainer. forever_changes lists the differences the site reports against Classic.",
+ "abilities": [
+  {
+   "id": "warrior-battle-stance",
+   "name": "Battle Stance",
+   "tree": "Arms",
+   "icon": "ability_warrior_offensivestance",
+   "school": "physical",
+   "availability": "trainer",
+   "talent_only": false,
+   "classic_status": "same",
+   "notes": [],
+   "races": null,
+   "ranks": [
+    {
+     "spell_id": 2457,
+     "rank": null,
+     "level": 1,
+     "cost": null,
+     "cast_time": 0.0,
+     "cooldown": 1.0,
+     "cooldown_text": "1 sec cooldown",
+     "range": null,
+     "duration": null,
+     "numbers": [],
+     "text": "A balanced combat stance.",
+     "forever_changes": [],
+     "status": "sourced"
+    }
+   ]
+  },
+  {
+   "id": "warrior-heroic-strike",
+   "name": "Heroic Strike",
+   "tree": "Arms",
+   "icon": "ability_rogue_ambush",
+   "school": "physical",
+   "availability": "trainer",
+   "talent_only": false,
+   "classic_status": "same",
+   "notes": [],
+   "races": null,
+   "ranks": [
+    {
+     "spell_id": 78,
+     "rank": 1,
+     "level": 1,
+     "cost": {
+      "amount": 15,
+      "resource": "rage"
+     },
+     "cast_time": 0.0,
+     "cooldown": null,
+     "cooldown_text": null,
+     "range": "Melee range",
+     "duration": null,
+     "numbers": [
+      11.0
+     ],
+     "text": "A strong attack that increases melee damage by 11 and causes a high amount of threat.\n\nRequires Melee Weapon",
+     "forever_changes": [],
+     "status": "sourced"
+    },
+    {
+     "spell_id": 284,
+     "rank": 2,
+     "level": 8,
+     "cost": {
+      "amount": 15,
+      "resource": "rage"
+     },
+     "cast_time": 0.0,
+     "cooldown": null,
+     "cooldown_text": null,
+     "range": "Melee range",
+     "duration": null,
+     "numbers": [
+      21.0
+     ],
+     "text": "A strong attack that increases melee damage by 21 and causes a high amount of threat.\n\nRequires Melee Weapon",
+     "forever_changes": [],
+     "status": "sourced"
+    },
+    {
+     "spell_id": 285,
+     "rank": 3,
+     "level": 16,
+     "cost": {
+      "amount": 15,
+      "resource": "rage"
+     },
+     "cast_time": 0.0,
+     "cooldown": null,
+     "cooldown_text": null,
+     "range": "Melee range",
+     "duration": null,
+     "numbers": [
+      32.0
+     ],
+     "text": "A strong attack that increases melee damage by 32 and causes a high amount of threat.\n\nRequires Melee Weapon",
+     "forever_changes": [],
+     "status": "sourced"
+    },
+    {
+     "spell_id": 1608,
+     "rank": 4,
+     "level": 24,
+     "cost": {
+      "amount": 15,
+      "resource": "rage"
+     },
+     "cast_time": 0.0,
+     "cooldown": null,
+     "cooldown_text": null,
+     "range": "Melee range",
+     "duration": null,
+     "numbers": [
+      44.0
+     ],
+     "text": "A strong attack that increases melee damage by 44 and causes a high amount of threat.\n\nRequires Melee Weapon",
+     "forever_changes": [],
+     "status": "sourced"
+    },
+    {
+     "spell_id": 11564,
+     "rank": 5,
+     "level": 32,
+     "cost": {
+      "amount": 15,
+      "resource": "rage"
+     },
+     "cast_time": 0.0,
+     "cooldown": null,
+     "cooldown_text": null,
+     "range": "Melee range",
+     "duration": null,
+     "numbers": [
+      58.0
+     ],
+     "text": "A strong attack that increases melee damage by 58 and causes a high amount of threat.\n\nRequires Melee Weapon",
+     "forever_changes": [],
+     "status": "sourced"
+    },
+    {
+     "spell_id": 11565,
+     "rank": 6,
+     "level": 40,
+     "cost": {
+      "amount": 15,
+      "resource": "rage"
+     },
+     "cast_time": 0.0,
+     "cooldown": null,
+     "cooldown_text": null,
+     "range": "Melee range",
+     "duration": null,
+     "numbers": [
+      80.0
+     ],
+     "text": "A strong attack that increases melee damage by 80 and causes a high amount of threat.\n\nRequires Melee Weapon",
+     "forever_changes": [],
+     "status": "sourced"
+    },
+    {
+     "spell_id": 11566,
+     "rank": 7,
+     "level": 48,
+     "cost": {
+      "amount": 15,
+      "resource": "rage"
+     },
+     "cast_time": 0.0,
+     "cooldown": null,
+     "cooldown_text": null,
+     "range": "Melee range",
+     "duration": null,
+     "numbers": [
+      111.0
+     ],
+     "text": "A strong attack that increases melee damage by 111 and causes a high amount of threat.\n\nRequires Melee Weapon",
+     "forever_changes": [],
+     "status": "sourced"
+    },
+    {
+     "spell_id": 11567,
+     "rank": 8,
+     "level": 56,
+     "cost": {
+      "amount": 15,
+      "resource": "rage"
+     },
+     "cast_time": 0.0,
+     "cooldown": null,
+     "cooldown_text": null,
+     "range": "Melee range",
+     "duration": null,
+     "numbers": [
+      138.0
+     ],
+     "text": "A strong attack that increases melee damage by 138 and causes a high amount of threat.\n\nRequires Melee Weapon",
+     "forever_changes": [],
+     "status": "sourced"
+    },
+    {
+     "spell_id": 25286,
+     "rank": 9,
+     "level": 60,
+     "cost": {
+      "amount": 15,
+      "resource": "rage"
+     },
+     "cast_time": 0.0,
+     "cooldown": null,
+     "cooldown_text": null,
+     "range": "Melee range",
+     "duration": null,
+     "numbers": [
+      157.0
+     ],
+     "text": "A strong attack that increases melee damage by 157 and causes a high amount of threat.\n\nRequires Melee Weapon",
+     "forever_changes": [],
+     "status": "sourced"
+    }
+   ]
+  },
+  {
+   "id": "warrior-charge",
+   "name": "Charge",
+   "tree": "Arms",
+   "icon": "ability_warrior_charge",
+   "school": "physical",
+   "availability": "trainer",
+   "talent_only": false,
+   "classic_status": "same",
+   "notes": [],
+   "races": null,
+   "ranks": [
+    {
+     "spell_id": 100,
+     "rank": 1,
+     "level": 4,
+     "cost": null,
+     "cast_time": 0.0,
+     "cooldown": 15.0,
+     "cooldown_text": "15 sec cooldown",
+     "range": "25 yd range",
+     "duration": 1.0,
+     "numbers": [
+      9.0,
+      1.0
+     ],
+     "text": "Charge an enemy, generate 9 Rage, and Stun it for 1 sec. Cannot be used in combat.\n\nRequires Battle Stance",
+     "forever_changes": [],
+     "status": "sourced"
+    },
+    {
+     "spell_id": 6178,
+     "rank": 2,
+     "level": 26,
+     "cost": null,
+     "cast_time": 0.0,
+     "cooldown": 15.0,
+     "cooldown_text": "15 sec cooldown",
+     "range": "25 yd range",
+     "duration": 1.0,
+     "numbers": [
+      12.0,
+      1.0
+     ],
+     "text": "Charge an enemy, generate 12 Rage, and Stun it for 1 sec. Cannot be used in combat.\n\nRequires Battle Stance",
+     "forever_changes": [],
+     "status": "sourced"
+    },
+    {
+     "spell_id": 11578,
+     "rank": 3,
+     "level": 46,
+     "cost": null,
+     "cast_time": 0.0,
+     "cooldown": 15.0,
+     "cooldown_text": "15 sec cooldown",
+     "range": "25 yd range",
+     "duration": 1.0,
+     "numbers": [
+      15.0,
+      1.0
+     ],
+     "text": "Charge an enemy, generate 15 Rage, and Stun it for 1 sec. Cannot be used in combat.\n\nRequires Battle Stance",
+     "forever_changes": [],
+     "status": "sourced"
+    }
+   ]
+  },
+  {
+   "id": "warrior-rend",
+   "name": "Rend",
+   "tree": "Arms",
+   "icon": "ability_gouge",
+   "school": "physical",
+   "availability": "trainer",
+   "talent_only": false,
+   "classic_status": "same",
+   "notes": [],
+   "races": null,
+   "ranks": [
+    {
+     "spell_id": 772,
+     "rank": 1,
+     "level": 4,
+     "cost": {
+      "amount": 10,
+      "resource": "rage"
+     },
+     "cast_time": 0.0,
+     "cooldown": null,
+     "cooldown_text": null,
+     "range": "Melee range",
+     "duration": null,
+     "numbers": [
+      15.0,
+      9.0
+     ],
+     "text": "Wounds the target causing them to bleed for 15 damage over 9 sec.\n\nRequires Melee Weapon\nRequires Battle Stance, Defensive Stance",
+     "forever_changes": [],
+     "status": "sourced"
+    },
+    {
+     "spell_id": 6546,
+     "rank": 2,
+     "level": 10,
+     "cost": {
+      "amount": 10,
+      "resource": "rage"
+     },
+     "cast_time": 0.0,
+     "cooldown": null,
+     "cooldown_text": null,
+     "range": "Melee range",
+     "duration": null,
+     "numbers": [
+      28.0,
+      12.0
+     ],
+     "text": "Wounds the target causing them to bleed for 28 damage over 12 sec.\n\nRequires Melee Weapon\nRequires Battle Stance, Defensive Stance",
+     "forever_changes": [],
+     "status": "sourced"
+    },
+    {
+     "spell_id": 6547,
+     "rank": 3,
+     "level": 20,
+     "cost": {
+      "amount": 10,
+      "resource": "rage"
+     },
+     "cast_time": 0.0,
+     "cooldown": null,
+     "cooldown_text": null,
+     "range": "Melee range",
+     "duration": null,
+     "numbers": [
+      45.0,
+      15.0
+     ],
+     "text": "Wounds the target causing them to bleed for 45 damage over 15 sec.\n\nRequires Melee Weapon\nRequires Battle Stance, Defensive Stance",
+     "forever_changes": [],
+     "status": "sourced"
+    },
+    {
+     "spell_id": 6548,
+     "rank": 4,
+     "level": 30,
+     "cost": {
+      "amount": 10,
+      "resource": "rage"
+     },
+     "cast_time": 0.0,
+     "cooldown": null,
+     "cooldown_text": null,
+     "range": "Melee range",
+     "duration": null,
+     "numbers": [
+      66.0,
+      18.0
+     ],
+     "text": "Wounds the target causing them to bleed for 66 damage over 18 sec.\n\nRequires Melee Weapon\nRequires Battle Stance, Defensive Stance",
+     "forever_changes": [],
+     "status": "sourced"
+    },
+    {
+     "spell_id": 11572,
+     "rank": 5,
+     "level": 40,
+     "cost": {
+      "amount": 10,
+      "resource": "rage"
+     },
+     "cast_time": 0.0,
+     "cooldown": null,
+     "cooldown_text": null,
+     "range": "Melee range",
+     "duration": null,
+     "numbers": [
+      98.0,
+      21.0
+     ],
+     "text": "Wounds the target causing them to bleed for 98 damage over 21 sec.\n\nRequires Melee Weapon\nRequires Battle Stance, Defensive Stance",
+     "forever_changes": [],
+     "status": "sourced"
+    },
+    {
+     "spell_id": 11573,
+     "rank": 6,
+     "level": 50,
+     "cost": {
+      "amount": 10,
+      "resource": "rage"
+     },
+     "cast_time": 0.0,
+     "cooldown": null,
+     "cooldown_text": null,
+     "range": "Melee range",
+     "duration": null,
+     "numbers": [
+      126.0,
+      21.0
+     ],
+     "text": "Wounds the target causing them to bleed for 126 damage over 21 sec.\n\nRequires Melee Weapon\nRequires Battle Stance, Defensive Stance",
+     "forever_changes": [],
+     "status": "sourced"
+    },
+    {
+     "spell_id": 11574,
+     "rank": 7,
+     "level": 60,
+     "cost": {
+      "amount": 10,
+      "resource": "rage"
+     },
+     "cast_time": 0.0,
+     "cooldown": null,
+     "cooldown_text": null,
+     "range": "Melee range",
+     "duration": null,
+     "numbers": [
+      147.0,
+      21.0
+     ],
+     "text": "Wounds the target causing them to bleed for 147 damage over 21 sec.\n\nRequires Melee Weapon\nRequires Battle Stance, Defensive Stance",
+     "forever_changes": [],
+     "status": "sourced"
+    }
+   ]
+  },
+  {
+   "id": "warrior-thunder-clap",
+   "name": "Thunder Clap",
+   "tree": "Arms",
+   "icon": "spell_nature_thunderclap",
+   "school": "physical",
+   "availability": "trainer",
+   "talent_only": false,
+   "classic_status": "changed",
+   "notes": [],
+   "races": null,
+   "ranks": [
+    {
+     "spell_id": 6343,
+     "rank": 1,
+     "level": 6,
+     "cost": {
+      "amount": 20,
+      "resource": "rage"
+     },
+     "cast_time": 0.0,
+     "cooldown": 6.0,
+     "cooldown_text": "6 sec cooldown",
+     "range": null,
+     "duration": 10.0,
+     "numbers": [
+      20.0,
+      10.0,
+      10.0,
+      4.0
+     ],
+     "text": "Blasts nearby enemies, increasing the time between their attacks by 20% for 10 sec and doing 10 damage to them. Will affect up to 4 targets.\n\nRequires Battle Stance, Defensive Stance",
+     "forever_changes": [
+      "Cooldown 6 sec instead of 4 sec",
+      "20% instead of 10%",
+      "Usable in Defensive Stance too"
+     ],
+     "status": "sourced"
+    },
+    {
+     "spell_id": 8198,
+     "rank": 2,
+     "level": 18,
+     "cost": {
+      "amount": 20,
+      "resource": "rage"
+     },
+     "cast_time": 0.0,
+     "cooldown": 6.0,
+     "cooldown_text": "6 sec cooldown",
+     "range": null,
+     "duration": 14.0,
+     "numbers": [
+      20.0,
+      14.0,
+      23.0,
+      4.0
+     ],
+     "text": "Blasts nearby enemies with thunder increasing, the time between their attacks by 20% for 14 sec and doing 23 damage to them. Will affect up to 4 targets.\n\nRequires Battle Stance, Defensive Stance",
+     "forever_changes": [
+      "Cooldown 6 sec instead of 4 sec",
+      "20% instead of 10%",
+      "Usable in Defensive Stance too"
+     ],
+     "status": "sourced"
+    },
+    {
+     "spell_id": 8204,
+     "rank": 3,
+     "level": 28,
+     "cost": {
+      "amount": 20,
+      "resource": "rage"
+     },
+     "cast_time": 0.0,
+     "cooldown": 6.0,
+     "cooldown_text": "6 sec cooldown",
+     "range": null,
+     "duration": 18.0,
+     "numbers": [
+      20.0,
+      18.0,
+      37.0,
+      4.0
+     ],
+     "text": "Blasts nearby enemies with thunder, increasing the time between their attacks by 20% for 18 sec and doing 37 damage to them. Will affect up to 4 targets.\n\nRequires Battle Stance, Defensive Stance",
+     "forever_changes": [
+      "Cooldown 6 sec instead of 4 sec",
+      "20% instead of 10%",
+      "Usable in Defensive Stance too"
+     ],
+     "status": "sourced"
+    },
+    {
+     "spell_id": 8205,
+     "rank": 4,
+     "level": 38,
+     "cost": {
+      "amount": 20,
+      "resource": "rage"
+     },
+     "cast_time": 0.0,
+     "cooldown": 6.0,
+     "cooldown_text": "6 sec cooldown",
+     "range": null,
+     "duration": 22.0,
+     "numbers": [
+      20.0,
+      22.0,
+      55.0,
+      4.0
+     ],
+     "text": "Blasts nearby enemies with thunder, increasing the time between their attacks by 20% for 22 sec and doing 55 damage to them. Will affect up to 4 targets.\n\nRequires Battle Stance, Defensive Stance",
+     "forever_changes": [
+      "Cooldown 6 sec instead of 4 sec",
+      "20% instead of 10%",
+      "Usable in Defensive Stance too"
+     ],
+     "status": "sourced"
+    },
+    {
+     "spell_id": 11580,
+     "rank": 5,
+     "level": 48,
+     "cost": {
+      "amount": 20,
+      "resource": "rage"
+     },
+     "cast_time": 0.0,
+     "cooldown": 6.0,
+     "cooldown_text": "6 sec cooldown",
+     "range": null,
+     "duration": 26.0,
+     "numbers": [
+      20.0,
+      26.0,
+      82.0,
+      4.0
+     ],
+     "text": "Blasts nearby enemies with thunder, increasing the time between their attacks by 20% for 26 sec and doing 82 damage to them. Will affect up to 4 targets.\n\nRequires Battle Stance, Defensive Stance",
+     "forever_changes": [
+      "Cooldown 6 sec instead of 4 sec",
+      "20% instead of 10%",
+      "Usable in Defensive Stance too"
+     ],
+     "status": "sourced"
+    },
+    {
+     "spell_id": 11581,
+     "rank": 6,
+     "level": 58,
+     "cost": {
+      "amount": 20,
+      "resource": "rage"
+     },
+     "cast_time": 0.0,
+     "cooldown": 6.0,
+     "cooldown_text": "6 sec cooldown",
+     "range": null,
+     "duration": 30.0,
+     "numbers": [
+      20.0,
+      30.0,
+      103.0,
+      4.0
+     ],
+     "text": "Blasts nearby enemies with thunder, increasing the time between their attacks by 20% for 30 sec and doing 103 damage to them. Will affect up to 4 targets.\n\nRequires Battle Stance, Defensive Stance",
+     "forever_changes": [
+      "Cooldown 6 sec instead of 4 sec",
+      "20% instead of 10%",
+      "Usable in Defensive Stance too"
+     ],
+     "status": "sourced"
+    }
+   ]
+  },
+  {
+   "id": "warrior-hamstring",
+   "name": "Hamstring",
+   "tree": "Arms",
+   "icon": "ability_shockwave",
+   "school": "physical",
+   "availability": "trainer",
+   "talent_only": false,
+   "classic_status": "same",
+   "notes": [],
+   "races": null,
+   "ranks": [
+    {
+     "spell_id": 1715,
+     "rank": 1,
+     "level": 8,
+     "cost": {
+      "amount": 10,
+      "resource": "rage"
+     },
+     "cast_time": 0.0,
+     "cooldown": null,
+     "cooldown_text": null,
+     "range": "Melee range",
+     "duration": 15.0,
+     "numbers": [
+      5.0,
+      40.0,
+      15.0
+     ],
+     "text": "Maims the enemy, causing 5 damage and slowing the enemy's movement by 40% for 15 sec.\n\nRequires Melee Weapon\nRequires Battle Stance, Berserker Stance",
+     "forever_changes": [],
+     "status": "sourced"
+    },
+    {
+     "spell_id": 7372,
+     "rank": 2,
+     "level": 32,
+     "cost": {
+      "amount": 10,
+      "resource": "rage"
+     },
+     "cast_time": 0.0,
+     "cooldown": null,
+     "cooldown_text": null,
+     "range": "Melee range",
+     "duration": 15.0,
+     "numbers": [
+      18.0,
+      45.0,
+      15.0
+     ],
+     "text": "Maims the enemy, causing 18 damage and slowing the enemy's movement by 45% for 15 sec.\n\nRequires Melee Weapon\nRequires Battle Stance, Berserker Stance",
+     "forever_changes": [],
+     "status": "sourced"
+    },
+    {
+     "spell_id": 7373,
+     "rank": 3,
+     "level": 54,
+     "cost": {
+      "amount": 10,
+      "resource": "rage"
+     },
+     "cast_time": 0.0,
+     "cooldown": null,
+     "cooldown_text": null,
+     "range": "Melee range",
+     "duration": 15.0,
+     "numbers": [
+      45.0,
+      50.0,
+      15.0
+     ],
+     "text": "Maims the enemy, causing 45 damage and slowing the enemy's movement by 50% for 15 sec.\n\nRequires Melee Weapon\nRequires Battle Stance, Berserker Stance",
+     "forever_changes": [],
+     "status": "sourced"
+    }
+   ]
+  },
+  {
+   "id": "warrior-overpower",
+   "name": "Overpower",
+   "tree": "Arms",
+   "icon": "ability_meleedamage",
+   "school": "physical",
+   "availability": "trainer",
+   "talent_only": false,
+   "classic_status": "same",
+   "notes": [],
+   "races": null,
+   "ranks": [
+    {
+     "spell_id": 7384,
+     "rank": 1,
+     "level": 12,
+     "cost": {
+      "amount": 5,
+      "resource": "rage"
+     },
+     "cast_time": 0.0,
+     "cooldown": 5.0,
+     "cooldown_text": "5 sec cooldown",
+     "range": "Melee range",
+     "duration": null,
+     "numbers": [
+      5.0
+     ],
+     "text": "Instantly overpower the enemy, causing weapon damage plus 5. Only useable after the target dodges. The Overpower cannot be blocked, dodged or parried.\n\nRequires Melee Weapon\nRequires Battle Stance",
+     "forever_changes": [],
+     "status": "sourced"
+    },
+    {
+     "spell_id": 7887,
+     "rank": 2,
+     "level": 28,
+     "cost": {
+      "amount": 5,
+      "resource": "rage"
+     },
+     "cast_time": 0.0,
+     "cooldown": 5.0,
+     "cooldown_text": "5 sec cooldown",
+     "range": "Melee range",
+     "duration": null,
+     "numbers": [
+      15.0
+     ],
+     "text": "Instantly overpower the enemy, causing weapon damage plus 15. Only useable after the target dodges. The Overpower cannot be blocked, dodged or parried.\n\nRequires Melee Weapon\nRequires Battle Stance",
+     "forever_changes": [],
+     "status": "sourced"
+    },
+    {
+     "spell_id": 11584,
+     "rank": 3,
+     "level": 44,
+     "cost": {
+      "amount": 5,
+      "resource": "rage"
+     },
+     "cast_time": 0.0,
+     "cooldown": 5.0,
+     "cooldown_text": "5 sec cooldown",
+     "range": "Melee range",
+     "duration": null,
+     "numbers": [
+      25.0
+     ],
+     "text": "Instantly overpower the enemy, causing weapon damage plus 25. Only useable after the target dodges. The Overpower cannot be blocked, dodged or parried.\n\nRequires Melee Weapon\nRequires Battle Stance",
+     "forever_changes": [],
+     "status": "sourced"
+    },
+    {
+     "spell_id": 11585,
+     "rank": 4,
+     "level": 60,
+     "cost": {
+      "amount": 5,
+      "resource": "rage"
+     },
+     "cast_time": 0.0,
+     "cooldown": 5.0,
+     "cooldown_text": "5 sec cooldown",
+     "range": "Melee range",
+     "duration": null,
+     "numbers": [
+      35.0
+     ],
+     "text": "Instantly overpower the enemy, causing weapon damage plus 35. Only useable after the target dodges. The Overpower cannot be blocked, dodged or parried.\n\nRequires Melee Weapon\nRequires Battle Stance",
+     "forever_changes": [],
+     "status": "sourced"
+    }
+   ]
+  },
+  {
+   "id": "warrior-tactical-mastery",
+   "name": "Tactical Mastery",
+   "tree": "Arms",
+   "icon": "spell_nature_enchantarmor",
+   "school": "physical",
+   "availability": "trainer",
+   "talent_only": false,
+   "classic_status": "baseline",
+   "notes": [
+    "An Arms talent in Classic; trained without one now"
+   ],
+   "races": null,
+   "ranks": [
+    {
+     "spell_id": 1310185,
+     "rank": null,
+     "level": 14,
+     "cost": null,
+     "cast_time": 0.0,
+     "cooldown": null,
+     "cooldown_text": null,
+     "range": null,
+     "duration": null,
+     "numbers": [
+      10.0
+     ],
+     "text": "You retain up to 10 Rage when you change Stances.",
+     "forever_changes": [
+      "10 instead of 25, reworded"
+     ],
+     "status": "sourced"
+    }
+   ]
+  },
+  {
+   "id": "warrior-mocking-blow",
+   "name": "Mocking Blow",
+   "tree": "Arms",
+   "icon": "ability_warrior_punishingblow",
+   "school": "physical",
+   "availability": "trainer",
+   "talent_only": false,
+   "classic_status": "same",
+   "notes": [],
+   "races": null,
+   "ranks": [
+    {
+     "spell_id": 694,
+     "rank": 1,
+     "level": 16,
+     "cost": {
+      "amount": 10,
+      "resource": "rage"
+     },
+     "cast_time": 0.0,
+     "cooldown": 120.0,
+     "cooldown_text": "2 min cooldown",
+     "range": "Melee range",
+     "duration": 6.0,
+     "numbers": [
+      22.0,
+      6.0
+     ],
+     "text": "A mocking attack that causes 22 damage, a moderate amount of threat and forces the target to focus attacks on you for 6 sec.\n\nRequires Melee Weapon\nRequires Battle Stance",
+     "forever_changes": [],
+     "status": "sourced"
+    },
+    {
+     "spell_id": 7400,
+     "rank": 2,
+     "level": 26,
+     "cost": {
+      "amount": 10,
+      "resource": "rage"
+     },
+     "cast_time": 0.0,
+     "cooldown": 120.0,
+     "cooldown_text": "2 min cooldown",
+     "range": "Melee range",
+     "duration": 6.0,
+     "numbers": [
+      31.0,
+      6.0
+     ],
+     "text": "A mocking attack that causes 31 damage, a moderate amount of threat and forces the target to focus attacks on you for 6 sec.\n\nRequires Melee Weapon\nRequires Battle Stance",
+     "forever_changes": [],
+     "status": "sourced"
+    },
+    {
+     "spell_id": 7402,
+     "rank": 3,
+     "level": 36,
+     "cost": {
+      "amount": 10,
+      "resource": "rage"
+     },
+     "cast_time": 0.0,
+     "cooldown": 120.0,
+     "cooldown_text": "2 min cooldown",
+     "range": "Melee range",
+     "duration": 6.0,
+     "numbers": [
+      46.0,
+      6.0
+     ],
+     "text": "A mocking attack that causes 46 damage, a moderate amount of threat and forces the target to focus attacks on you for 6 sec.\n\nRequires Melee Weapon\nRequires Battle Stance",
+     "forever_changes": [],
+     "status": "sourced"
+    },
+    {
+     "spell_id": 20559,
+     "rank": 4,
+     "level": 46,
+     "cost": {
+      "amount": 10,
+      "resource": "rage"
+     },
+     "cast_time": 0.0,
+     "cooldown": 120.0,
+     "cooldown_text": "2 min cooldown",
+     "range": "Melee range",
+     "duration": 6.0,
+     "numbers": [
+      71.0,
+      6.0
+     ],
+     "text": "A mocking attack that causes 71 damage, a moderate amount of threat and forces the target to focus attacks on you for 6 sec.\n\nRequires Melee Weapon\nRequires Battle Stance",
+     "forever_changes": [],
+     "status": "sourced"
+    },
+    {
+     "spell_id": 20560,
+     "rank": 5,
+     "level": 56,
+     "cost": {
+      "amount": 10,
+      "resource": "rage"
+     },
+     "cast_time": 0.0,
+     "cooldown": 120.0,
+     "cooldown_text": "2 min cooldown",
+     "range": "Melee range",
+     "duration": 6.0,
+     "numbers": [
+      93.0,
+      6.0
+     ],
+     "text": "A mocking attack that causes 93 damage, a moderate amount of threat and forces the target to focus attacks on you for 6 sec.\n\nRequires Melee Weapon\nRequires Battle Stance",
+     "forever_changes": [],
+     "status": "sourced"
+    }
+   ]
+  },
+  {
+   "id": "warrior-retaliation",
+   "name": "Retaliation",
+   "tree": "Arms",
+   "icon": "ability_warrior_challange",
+   "school": "physical",
+   "availability": "trainer",
+   "talent_only": false,
+   "classic_status": "changed",
+   "notes": [],
+   "races": null,
+   "ranks": [
+    {
+     "spell_id": 20230,
+     "rank": null,
+     "level": 20,
+     "cost": null,
+     "cast_time": 0.0,
+     "cooldown": 900.0,
+     "cooldown_text": "15 min cooldown",
+     "range": null,
+     "duration": 15.0,
+     "numbers": [
+      15.0,
+      30.0
+     ],
+     "text": "Instantly counterattack any enemy that strikes you in melee for 15 sec. Melee attacks made from behind cannot be counterattacked. A maximum of 30 attacks will cause retaliation.\n\nRequires Battle Stance",
+     "forever_changes": [
+      "Cooldown 15 min instead of 30 min"
+     ],
+     "status": "sourced"
+    }
+   ]
+  },
+  {
+   "id": "warrior-victory-rush",
+   "name": "Victory Rush",
+   "tree": "Arms",
+   "icon": "ability_warrior_devastate",
+   "school": "physical",
+   "availability": "trainer",
+   "talent_only": false,
+   "classic_status": "new",
+   "notes": [
+    "Not in Classic",
+    "Season of Discovery had a spell by this name"
+   ],
+   "races": null,
+   "ranks": [
+    {
+     "spell_id": 402927,
+     "rank": null,
+     "level": 20,
+     "cost": null,
+     "cast_time": 0.0,
+     "cooldown": 30.0,
+     "cooldown_text": "30 sec cooldown",
+     "range": "Melee range",
+     "duration": null,
+     "numbers": [
+      1.0,
+      15.0,
+      10.0,
+      20.0
+     ],
+     "text": "Instantly attack the target causing (1 + 15% of attack power) damage and healing you for 10% of your maximum health. Only useable within 20 sec after you kill a non-trivial enemy.",
+     "forever_changes": [],
+     "status": "sourced"
+    }
+   ]
+  },
+  {
+   "id": "warrior-mortal-strike",
+   "name": "Mortal Strike",
+   "tree": "Arms",
+   "icon": "ability_warrior_savageblow",
+   "school": "physical",
+   "availability": "talent",
+   "talent_only": false,
+   "classic_status": "talent",
+   "notes": [
+    "A talent in Classic and in Forever"
+   ],
+   "races": null,
+   "ranks": [
+    {
+     "spell_id": 12294,
+     "rank": 1,
+     "level": 40,
+     "cost": {
+      "amount": 30,
+      "resource": "rage"
+     },
+     "cast_time": 0.0,
+     "cooldown": 6.0,
+     "cooldown_text": "6 sec cooldown",
+     "range": "Melee range",
+     "duration": 10.0,
+     "numbers": [
+      85.0,
+      50.0,
+      10.0
+     ],
+     "text": "A vicious strike that deals weapon damage plus 85 and wounds the target, reducing the effectiveness of any healing by 50% for 10 sec.\n\nRequires Melee Weapon",
+     "forever_changes": [],
+     "status": "sourced"
+    },
+    {
+     "spell_id": 21551,
+     "rank": 2,
+     "level": 48,
+     "cost": {
+      "amount": 30,
+      "resource": "rage"
+     },
+     "cast_time": 0.0,
+     "cooldown": 6.0,
+     "cooldown_text": "6 sec cooldown",
+     "range": "Melee range",
+     "duration": 10.0,
+     "numbers": [
+      110.0,
+      50.0,
+      10.0
+     ],
+     "text": "A vicious strike that deals weapon damage plus 110 and wounds the target, reducing the effectiveness of any healing by 50% for 10 sec.\n\nRequires Melee Weapon",
+     "forever_changes": [],
+     "status": "sourced"
+    },
+    {
+     "spell_id": 21552,
+     "rank": 3,
+     "level": 54,
+     "cost": {
+      "amount": 30,
+      "resource": "rage"
+     },
+     "cast_time": 0.0,
+     "cooldown": 6.0,
+     "cooldown_text": "6 sec cooldown",
+     "range": "Melee range",
+     "duration": 10.0,
+     "numbers": [
+      135.0,
+      50.0,
+      10.0
+     ],
+     "text": "A vicious strike that deals weapon damage plus 135 and wounds the target, reducing the effectiveness of any healing by 50% for 10 sec.\n\nRequires Melee Weapon",
+     "forever_changes": [],
+     "status": "sourced"
+    },
+    {
+     "spell_id": 21553,
+     "rank": 4,
+     "level": 60,
+     "cost": {
+      "amount": 30,
+      "resource": "rage"
+     },
+     "cast_time": 0.0,
+     "cooldown": 6.0,
+     "cooldown_text": "6 sec cooldown",
+     "range": "Melee range",
+     "duration": 10.0,
+     "numbers": [
+      160.0,
+      50.0,
+      10.0
+     ],
+     "text": "A vicious strike that deals weapon damage plus 160 and wounds the target, reducing the effectiveness of any healing by 50% for 10 sec.\n\nRequires Melee Weapon",
+     "forever_changes": [],
+     "status": "sourced"
+    }
+   ]
+  },
+  {
+   "id": "calc-warrior-arms-spearing-strike",
+   "name": "Spearing Strike",
+   "tree": "Arms",
+   "icon": "inv_spear_01",
+   "school": "physical",
+   "availability": "talent",
+   "talent_only": true,
+   "classic_status": "talent",
+   "notes": [
+    "A talent: it comes with the talent point, no trainer teaches it",
+    "Not a talent in Classic"
+   ],
+   "races": null,
+   "ranks": [
+    {
+     "spell_id": 1310222,
+     "rank": null,
+     "level": null,
+     "cost": {
+      "amount": 15,
+      "resource": "rage"
+     },
+     "cast_time": 0.0,
+     "cooldown": 20.0,
+     "cooldown_text": "20 sec cooldown",
+     "range": "Melee range",
+     "duration": null,
+     "numbers": [
+      75.0,
+      75.0
+     ],
+     "text": "A brutal attack that deals 75% weapon damage. Deals an additional 75% weapon damage against Giants, Dragonkin, and mounted targets. Mounted targets are dismounted.\n\nRequires Melee Weapon\nRequires Battle Stance",
+     "forever_changes": [],
+     "status": "sourced"
+    }
+   ]
+  },
+  {
+   "id": "calc-warrior-arms-sweeping-strikes",
+   "name": "Sweeping Strikes",
+   "tree": "Arms",
+   "icon": "ability_rogue_slicedice",
+   "school": "physical",
+   "availability": "talent",
+   "talent_only": true,
+   "classic_status": "talent",
+   "notes": [
+    "A talent: it comes with the talent point, no trainer teaches it",
+    "A talent in Classic too"
+   ],
+   "races": null,
+   "ranks": [
+    {
+     "spell_id": 12292,
+     "rank": null,
+     "level": null,
+     "cost": {
+      "amount": 30,
+      "resource": "rage"
+     },
+     "cast_time": 0.0,
+     "cooldown": 30.0,
+     "cooldown_text": "30 sec cooldown",
+     "range": null,
+     "duration": null,
+     "numbers": [
+      5.0
+     ],
+     "text": "Your next 5 melee attacks strike an additional nearby opponent.\n\nRequires Battle Stance",
+     "forever_changes": [],
+     "status": "sourced"
+    }
+   ]
+  },
+  {
+   "id": "warrior-battle-shout",
+   "name": "Battle Shout",
+   "tree": "Fury",
+   "icon": "ability_warrior_battleshout",
+   "school": "physical",
+   "availability": "trainer",
+   "talent_only": false,
+   "classic_status": "changed",
+   "notes": [],
+   "races": null,
+   "ranks": [
+    {
+     "spell_id": 6673,
+     "rank": 1,
+     "level": 1,
+     "cost": {
+      "amount": 10,
+      "resource": "rage"
+     },
+     "cast_time": 0.0,
+     "cooldown": null,
+     "cooldown_text": null,
+     "range": null,
+     "duration": null,
+     "numbers": [
+      20.0,
+      12.0,
+      3.0
+     ],
+     "text": "The warrior shouts, increasing the melee attack power of all party or raid members within 20 yards by 12. Lasts 3 min.",
+     "forever_changes": [
+      "12 instead of 20, 3 min instead of 2 min, reworded"
+     ],
+     "status": "sourced"
+    },
+    {
+     "spell_id": 5242,
+     "rank": 2,
+     "level": 12,
+     "cost": {
+      "amount": 10,
+      "resource": "rage"
+     },
+     "cast_time": 0.0,
+     "cooldown": null,
+     "cooldown_text": null,
+     "range": null,
+     "duration": null,
+     "numbers": [
+      20.0,
+      24.0,
+      3.0
+     ],
+     "text": "The warrior shouts, increasing the melee attack power of all party or raid members within 20 yards by 24. Lasts 3 min.",
+     "forever_changes": [
+      "24 instead of 40, 3 min instead of 2 min, reworded"
+     ],
+     "status": "sourced"
+    },
+    {
+     "spell_id": 6192,
+     "rank": 3,
+     "level": 22,
+     "cost": {
+      "amount": 10,
+      "resource": "rage"
+     },
+     "cast_time": 0.0,
+     "cooldown": null,
+     "cooldown_text": null,
+     "range": null,
+     "duration": null,
+     "numbers": [
+      20.0,
+      36.0,
+      3.0
+     ],
+     "text": "The warrior shouts, increasing the melee attack power of all party or raid members within 20 yards by 36. Lasts 3 min.",
+     "forever_changes": [
+      "36 instead of 60, 3 min instead of 2 min, reworded"
+     ],
+     "status": "sourced"
+    },
+    {
+     "spell_id": 11549,
+     "rank": 4,
+     "level": 32,
+     "cost": {
+      "amount": 10,
+      "resource": "rage"
+     },
+     "cast_time": 0.0,
+     "cooldown": null,
+     "cooldown_text": null,
+     "range": null,
+     "duration": null,
+     "numbers": [
+      20.0,
+      56.0,
+      3.0
+     ],
+     "text": "The warrior shouts, increasing the melee attack power of all party or raid members within 20 yards by 56. Lasts 3 min.",
+     "forever_changes": [
+      "56 instead of 94, 3 min instead of 2 min, reworded"
+     ],
+     "status": "sourced"
+    },
+    {
+     "spell_id": 11550,
+     "rank": 5,
+     "level": 42,
+     "cost": {
+      "amount": 10,
+      "resource": "rage"
+     },
+     "cast_time": 0.0,
+     "cooldown": null,
+     "cooldown_text": null,
+     "range": null,
+     "duration": null,
+     "numbers": [
+      20.0,
+      83.0,
+      3.0
+     ],
+     "text": "The warrior shouts, increasing the melee attack power of all party or raid members within 20 yards by 83. Lasts 3 min.",
+     "forever_changes": [
+      "83 instead of 139, 3 min instead of 2 min, reworded"
+     ],
+     "status": "sourced"
+    },
+    {
+     "spell_id": 11551,
+     "rank": 6,
+     "level": 52,
+     "cost": {
+      "amount": 10,
+      "resource": "rage"
+     },
+     "cast_time": 0.0,
+     "cooldown": null,
+     "cooldown_text": null,
+     "range": null,
+     "duration": null,
+     "numbers": [
+      20.0,
+      116.0,
+      3.0
+     ],
+     "text": "The warrior shouts, increasing the melee attack power of all party or raid members within 20 yards by 116. Lasts 3 min.",
+     "forever_changes": [
+      "116 instead of 193, 3 min instead of 2 min, reworded"
+     ],
+     "status": "sourced"
+    },
+    {
+     "spell_id": 25289,
+     "rank": 7,
+     "level": 60,
+     "cost": {
+      "amount": 10,
+      "resource": "rage"
+     },
+     "cast_time": 0.0,
+     "cooldown": null,
+     "cooldown_text": null,
+     "range": null,
+     "duration": null,
+     "numbers": [
+      20.0,
+      139.0,
+      3.0
+     ],
+     "text": "The warrior shouts, increasing the melee attack power of all party or raid members within 20 yards by 139. Lasts 3 min.",
+     "forever_changes": [
+      "139 instead of 232, 3 min instead of 2 min, reworded"
+     ],
+     "status": "sourced"
+    }
+   ]
+  },
+  {
+   "id": "warrior-demoralizing-shout",
+   "name": "Demoralizing Shout",
+   "tree": "Fury",
+   "icon": "ability_warrior_warcry",
+   "school": "physical",
+   "availability": "trainer",
+   "talent_only": false,
+   "classic_status": "changed",
+   "notes": [],
+   "races": null,
+   "ranks": [
+    {
+     "spell_id": 1160,
+     "rank": 1,
+     "level": 14,
+     "cost": {
+      "amount": 10,
+      "resource": "rage"
+     },
+     "cast_time": 0.0,
+     "cooldown": null,
+     "cooldown_text": null,
+     "range": null,
+     "duration": 45.0,
+     "numbers": [
+      10.0,
+      63.0,
+      45.0
+     ],
+     "text": "Reduces the melee attack power of all enemies within 10 yards by 63 for 45 sec.",
+     "forever_changes": [
+      "63 instead of 45, 45 sec instead of 30 sec"
+     ],
+     "status": "sourced"
+    },
+    {
+     "spell_id": 6190,
+     "rank": 2,
+     "level": 24,
+     "cost": {
+      "amount": 10,
+      "resource": "rage"
+     },
+     "cast_time": 0.0,
+     "cooldown": null,
+     "cooldown_text": null,
+     "range": null,
+     "duration": 45.0,
+     "numbers": [
+      10.0,
+      91.0,
+      45.0
+     ],
+     "text": "Reduces the melee attack power of all enemies within 10 yards by 91 for 45 sec.",
+     "forever_changes": [
+      "91 instead of 65, 45 sec instead of 30 sec"
+     ],
+     "status": "sourced"
+    },
+    {
+     "spell_id": 11554,
+     "rank": 3,
+     "level": 34,
+     "cost": {
+      "amount": 10,
+      "resource": "rage"
+     },
+     "cast_time": 0.0,
+     "cooldown": null,
+     "cooldown_text": null,
+     "range": null,
+     "duration": 45.0,
+     "numbers": [
+      10.0,
+      112.0,
+      45.0
+     ],
+     "text": "Reduces the melee attack power of all enemies within 10 yards by 112 for 45 sec.",
+     "forever_changes": [
+      "112 instead of 80, 45 sec instead of 30 sec"
+     ],
+     "status": "sourced"
+    },
+    {
+     "spell_id": 11555,
+     "rank": 4,
+     "level": 44,
+     "cost": {
+      "amount": 10,
+      "resource": "rage"
+     },
+     "cast_time": 0.0,
+     "cooldown": null,
+     "cooldown_text": null,
+     "range": null,
+     "duration": 45.0,
+     "numbers": [
+      10.0,
+      161.0,
+      45.0
+     ],
+     "text": "Reduces the melee attack power of all enemies within 10 yards by 161 for 45 sec.",
+     "forever_changes": [
+      "161 instead of 115, 45 sec instead of 30 sec"
+     ],
+     "status": "sourced"
+    },
+    {
+     "spell_id": 11556,
+     "rank": 5,
+     "level": 54,
+     "cost": {
+      "amount": 10,
+      "resource": "rage"
+     },
+     "cast_time": 0.0,
+     "cooldown": null,
+     "cooldown_text": null,
+     "range": null,
+     "duration": 45.0,
+     "numbers": [
+      10.0,
+      204.0,
+      45.0
+     ],
+     "text": "Reduces the melee attack power of all enemies within 10 yards by 204 for 45 sec.",
+     "forever_changes": [
+      "204 instead of 146, 45 sec instead of 30 sec"
+     ],
+     "status": "sourced"
+    }
+   ]
+  },
+  {
+   "id": "warrior-cleave",
+   "name": "Cleave",
+   "tree": "Fury",
+   "icon": "ability_warrior_cleave",
+   "school": "physical",
+   "availability": "trainer",
+   "talent_only": false,
+   "classic_status": "changed",
+   "notes": [],
+   "races": null,
+   "ranks": [
+    {
+     "spell_id": 845,
+     "rank": 1,
+     "level": 20,
+     "cost": {
+      "amount": 20,
+      "resource": "rage"
+     },
+     "cast_time": 0.0,
+     "cooldown": null,
+     "cooldown_text": null,
+     "range": "Melee range",
+     "duration": null,
+     "numbers": [
+      5.0
+     ],
+     "text": "A sweeping attack that does your weapon damage plus 5 to the target and a second nearby enemy.\n\nRequires Melee Weapon",
+     "forever_changes": [
+      "Same numbers, reworded"
+     ],
+     "status": "sourced"
+    },
+    {
+     "spell_id": 7369,
+     "rank": 2,
+     "level": 30,
+     "cost": {
+      "amount": 20,
+      "resource": "rage"
+     },
+     "cast_time": 0.0,
+     "cooldown": null,
+     "cooldown_text": null,
+     "range": "Melee range",
+     "duration": null,
+     "numbers": [
+      10.0
+     ],
+     "text": "A sweeping attack that does your weapon damage plus 10 to the target and a second nearby enemy.\n\nRequires Melee Weapon",
+     "forever_changes": [
+      "Same numbers, reworded"
+     ],
+     "status": "sourced"
+    },
+    {
+     "spell_id": 11608,
+     "rank": 3,
+     "level": 40,
+     "cost": {
+      "amount": 20,
+      "resource": "rage"
+     },
+     "cast_time": 0.0,
+     "cooldown": null,
+     "cooldown_text": null,
+     "range": "Melee range",
+     "duration": null,
+     "numbers": [
+      18.0
+     ],
+     "text": "A sweeping attack that does your weapon damage plus 18 to the target and a second nearby enemy.\n\nRequires Melee Weapon",
+     "forever_changes": [
+      "Same numbers, reworded"
+     ],
+     "status": "sourced"
+    },
+    {
+     "spell_id": 11609,
+     "rank": 4,
+     "level": 50,
+     "cost": {
+      "amount": 20,
+      "resource": "rage"
+     },
+     "cast_time": 0.0,
+     "cooldown": null,
+     "cooldown_text": null,
+     "range": "Melee range",
+     "duration": null,
+     "numbers": [
+      32.0
+     ],
+     "text": "A sweeping attack that does your weapon damage plus 32 to the target and a second nearby enemy.\n\nRequires Melee Weapon",
+     "forever_changes": [
+      "Same numbers, reworded"
+     ],
+     "status": "sourced"
+    },
+    {
+     "spell_id": 20569,
+     "rank": 5,
+     "level": 60,
+     "cost": {
+      "amount": 20,
+      "resource": "rage"
+     },
+     "cast_time": 0.0,
+     "cooldown": null,
+     "cooldown_text": null,
+     "range": "Melee range",
+     "duration": null,
+     "numbers": [
+      50.0
+     ],
+     "text": "A sweeping attack that does your weapon damage plus 50 to the target and a second nearby enemy.\n\nRequires Melee Weapon",
+     "forever_changes": [
+      "Same numbers, reworded"
+     ],
+     "status": "sourced"
+    }
+   ]
+  },
+  {
+   "id": "warrior-slam",
+   "name": "Slam",
+   "tree": "Fury",
+   "icon": "ability_warrior_decisivestrike",
+   "school": "physical",
+   "availability": "trainer",
+   "talent_only": false,
+   "classic_status": "earlier",
+   "notes": [
+    "Ranks 1 to 4 trained earlier than in Classic",
+    "Rank 5 new (Classic stops at rank 4)"
+   ],
+   "races": null,
+   "ranks": [
+    {
+     "spell_id": 1240193,
+     "rank": 1,
+     "level": 20,
+     "cost": {
+      "amount": 15,
+      "resource": "rage"
+     },
+     "cast_time": 1.5,
+     "cooldown": 15.0,
+     "cooldown_text": "15 sec cooldown",
+     "range": "Melee range",
+     "duration": null,
+     "numbers": [
+      16.0
+     ],
+     "text": "Slams the opponent, causing weapon damage plus 16.\n\nRequires Melee Weapon",
+     "forever_changes": [
+      "Trained at level 20 instead of 30",
+      "Cooldown 15 sec instead of none",
+      "16 instead of 32"
+     ],
+     "status": "sourced"
+    },
+    {
+     "spell_id": 1464,
+     "rank": 2,
+     "level": 30,
+     "cost": {
+      "amount": 15,
+      "resource": "rage"
+     },
+     "cast_time": 1.5,
+     "cooldown": 15.0,
+     "cooldown_text": "15 sec cooldown",
+     "range": "Melee range",
+     "duration": null,
+     "numbers": [
+      32.0
+     ],
+     "text": "Slams the opponent, causing weapon damage plus 32.\n\nRequires Melee Weapon",
+     "forever_changes": [
+      "Trained at level 30 instead of 38",
+      "Cooldown 15 sec instead of none",
+      "32 instead of 43"
+     ],
+     "status": "sourced"
+    },
+    {
+     "spell_id": 8820,
+     "rank": 3,
+     "level": 38,
+     "cost": {
+      "amount": 15,
+      "resource": "rage"
+     },
+     "cast_time": 1.5,
+     "cooldown": 15.0,
+     "cooldown_text": "15 sec cooldown",
+     "range": "Melee range",
+     "duration": null,
+     "numbers": [
+      43.0
+     ],
+     "text": "Slams the opponent, causing weapon damage plus 43.\n\nRequires Melee Weapon",
+     "forever_changes": [
+      "Trained at level 38 instead of 46",
+      "Cooldown 15 sec instead of none",
+      "43 instead of 68"
+     ],
+     "status": "sourced"
+    },
+    {
+     "spell_id": 11604,
+     "rank": 4,
+     "level": 46,
+     "cost": {
+      "amount": 15,
+      "resource": "rage"
+     },
+     "cast_time": 1.5,
+     "cooldown": 15.0,
+     "cooldown_text": "15 sec cooldown",
+     "range": "Melee range",
+     "duration": null,
+     "numbers": [
+      68.0
+     ],
+     "text": "Slams the opponent, causing weapon damage plus 68.\n\nRequires Melee Weapon",
+     "forever_changes": [
+      "Trained at level 46 instead of 54",
+      "Cooldown 15 sec instead of none",
+      "68 instead of 87"
+     ],
+     "status": "sourced"
+    },
+    {
+     "spell_id": 11605,
+     "rank": 5,
+     "level": 54,
+     "cost": {
+      "amount": 15,
+      "resource": "rage"
+     },
+     "cast_time": 1.5,
+     "cooldown": 15.0,
+     "cooldown_text": "15 sec cooldown",
+     "range": "Melee range",
+     "duration": null,
+     "numbers": [
+      87.0
+     ],
+     "text": "Slams the opponent, causing weapon damage plus 87.\n\nRequires Melee Weapon",
+     "forever_changes": [],
+     "status": "sourced"
+    }
+   ]
+  },
+  {
+   "id": "warrior-intimidating-shout",
+   "name": "Intimidating Shout",
+   "tree": "Fury",
+   "icon": "ability_golemthunderclap",
+   "school": "physical",
+   "availability": "trainer",
+   "talent_only": false,
+   "classic_status": "changed",
+   "notes": [],
+   "races": null,
+   "ranks": [
+    {
+     "spell_id": 5246,
+     "rank": null,
+     "level": 22,
+     "cost": {
+      "amount": 25,
+      "resource": "rage"
+     },
+     "cast_time": 0.0,
+     "cooldown": 180.0,
+     "cooldown_text": "3 min cooldown",
+     "range": "10 yd range",
+     "duration": null,
+     "numbers": [
+      5.0,
+      8.0,
+      8.0
+     ],
+     "text": "The warrior shouts, causing the targeted enemy to cower in fear. Up to 5 enemies within 8 yds will flee in fear. Lasts 8 sec.",
+     "forever_changes": [
+      "Numbers and wording changed"
+     ],
+     "status": "sourced"
+    }
+   ]
+  },
+  {
+   "id": "warrior-execute",
+   "name": "Execute",
+   "tree": "Fury",
+   "icon": "inv_sword_48",
+   "school": "physical",
+   "availability": "trainer",
+   "talent_only": false,
+   "classic_status": "same",
+   "notes": [],
+   "races": null,
+   "ranks": [
+    {
+     "spell_id": 5308,
+     "rank": 1,
+     "level": 24,
+     "cost": {
+      "amount": 15,
+      "resource": "rage"
+     },
+     "cast_time": 0.0,
+     "cooldown": null,
+     "cooldown_text": null,
+     "range": "Melee range",
+     "duration": null,
+     "numbers": [
+      125.0,
+      3.0,
+      20.0
+     ],
+     "text": "Attempt to finish off a wounded foe, causing 125 damage and converting each extra point of rage into 3 additional damage. Only usable on enemies that have 20% or less health.\n\nRequires Melee Weapon\nRequires Battle Stance, Berserker Stance",
+     "forever_changes": [],
+     "status": "sourced"
+    },
+    {
+     "spell_id": 20658,
+     "rank": 2,
+     "level": 32,
+     "cost": {
+      "amount": 15,
+      "resource": "rage"
+     },
+     "cast_time": 0.0,
+     "cooldown": null,
+     "cooldown_text": null,
+     "range": "Melee range",
+     "duration": null,
+     "numbers": [
+      200.0,
+      6.0,
+      20.0
+     ],
+     "text": "Attempt to finish off a wounded foe, causing 200 damage and converting each extra point of rage into 6 additional damage. Only usable on enemies that have 20% or less health.\n\nRequires Melee Weapon\nRequires Battle Stance, Berserker Stance",
+     "forever_changes": [],
+     "status": "sourced"
+    },
+    {
+     "spell_id": 20660,
+     "rank": 3,
+     "level": 40,
+     "cost": {
+      "amount": 15,
+      "resource": "rage"
+     },
+     "cast_time": 0.0,
+     "cooldown": null,
+     "cooldown_text": null,
+     "range": "Melee range",
+     "duration": null,
+     "numbers": [
+      325.0,
+      9.0,
+      20.0
+     ],
+     "text": "Attempt to finish off a wounded foe, causing 325 damage and converting each extra point of rage into 9 additional damage. Only usable on enemies that have 20% or less health.\n\nRequires Melee Weapon\nRequires Battle Stance, Berserker Stance",
+     "forever_changes": [],
+     "status": "sourced"
+    },
+    {
+     "spell_id": 20661,
+     "rank": 4,
+     "level": 48,
+     "cost": {
+      "amount": 15,
+      "resource": "rage"
+     },
+     "cast_time": 0.0,
+     "cooldown": null,
+     "cooldown_text": null,
+     "range": "Melee range",
+     "duration": null,
+     "numbers": [
+      450.0,
+      12.0,
+      20.0
+     ],
+     "text": "Attempt to finish off a wounded foe, causing 450 damage and converting each extra point of rage into 12 additional damage. Only usable on enemies that have 20% or less health.\n\nRequires Melee Weapon\nRequires Battle Stance, Berserker Stance",
+     "forever_changes": [],
+     "status": "sourced"
+    },
+    {
+     "spell_id": 20662,
+     "rank": 5,
+     "level": 56,
+     "cost": {
+      "amount": 15,
+      "resource": "rage"
+     },
+     "cast_time": 0.0,
+     "cooldown": null,
+     "cooldown_text": null,
+     "range": "Melee range",
+     "duration": null,
+     "numbers": [
+      600.0,
+      15.0,
+      20.0
+     ],
+     "text": "Attempt to finish off a wounded foe, causing 600 damage and converting each extra point of rage into 15 additional damage. Only usable on enemies that have 20% or less health.\n\nRequires Melee Weapon\nRequires Battle Stance, Berserker Stance",
+     "forever_changes": [],
+     "status": "sourced"
+    }
+   ]
+  },
+  {
+   "id": "warrior-challenging-shout",
+   "name": "Challenging Shout",
+   "tree": "Fury",
+   "icon": "ability_bullrush",
+   "school": "physical",
+   "availability": "trainer",
+   "talent_only": false,
+   "classic_status": "changed",
+   "notes": [],
+   "races": null,
+   "ranks": [
+    {
+     "spell_id": 1161,
+     "rank": null,
+     "level": 26,
+     "cost": {
+      "amount": 5,
+      "resource": "rage"
+     },
+     "cast_time": 0.0,
+     "cooldown": 600.0,
+     "cooldown_text": "10 min cooldown",
+     "range": null,
+     "duration": 6.0,
+     "numbers": [
+      10.0,
+      6.0
+     ],
+     "text": "Forces all nearby enemies within 10 yards to focus attacks on you for 6 sec.",
+     "forever_changes": [
+      "Numbers and wording changed"
+     ],
+     "status": "sourced"
+    }
+   ]
+  },
+  {
+   "id": "warrior-berserker-rage",
+   "name": "Berserker Rage",
+   "tree": "Fury",
+   "icon": "spell_nature_ancestralguardian",
+   "school": "physical",
+   "availability": "trainer",
+   "talent_only": false,
+   "classic_status": "earlier",
+   "notes": [
+    "Rank 1 trained earlier than in Classic"
+   ],
+   "races": null,
+   "ranks": [
+    {
+     "spell_id": 18499,
+     "rank": null,
+     "level": 30,
+     "cost": null,
+     "cast_time": 0.0,
+     "cooldown": 30.0,
+     "cooldown_text": "30 sec cooldown",
+     "range": null,
+     "duration": null,
+     "numbers": [
+      10.0
+     ],
+     "text": "The warrior enters a berserker rage, becoming immune to Fear and Incapacitate effects and generating extra rage when taking damage. Lasts 10 sec.\n\nRequires Berserker Stance",
+     "forever_changes": [
+      "Trained at level 30 instead of 32"
+     ],
+     "status": "sourced"
+    }
+   ]
+  },
+  {
+   "id": "warrior-berserker-stance",
+   "name": "Berserker Stance",
+   "tree": "Fury",
+   "icon": "ability_racial_avatar",
+   "school": "physical",
+   "availability": "trainer",
+   "talent_only": false,
+   "classic_status": "changed",
+   "notes": [],
+   "races": null,
+   "ranks": [
+    {
+     "spell_id": 2458,
+     "rank": null,
+     "level": 30,
+     "cost": null,
+     "cast_time": 0.0,
+     "cooldown": 1.0,
+     "cooldown_text": "1 sec cooldown",
+     "range": null,
+     "duration": null,
+     "numbers": [
+      3.0,
+      10.0
+     ],
+     "text": "An aggressive stance. Critical strike chance increased by 3% and all damage taken is increased by 10%.",
+     "forever_changes": [
+      "Same numbers, reworded"
+     ],
+     "status": "sourced"
+    }
+   ]
+  },
+  {
+   "id": "warrior-intercept",
+   "name": "Intercept",
+   "tree": "Fury",
+   "icon": "ability_rogue_sprint",
+   "school": "physical",
+   "availability": "trainer",
+   "talent_only": false,
+   "classic_status": "same",
+   "notes": [],
+   "races": null,
+   "ranks": [
+    {
+     "spell_id": 20252,
+     "rank": 1,
+     "level": 30,
+     "cost": {
+      "amount": 10,
+      "resource": "rage"
+     },
+     "cast_time": 0.0,
+     "cooldown": 30.0,
+     "cooldown_text": "30 sec cooldown",
+     "range": "25 yd range",
+     "duration": 3.0,
+     "numbers": [
+      25.0,
+      3.0
+     ],
+     "text": "Charge an enemy, causing 25 damage and stunning it for 3 sec.\n\nRequires Berserker Stance",
+     "forever_changes": [],
+     "status": "sourced"
+    },
+    {
+     "spell_id": 20616,
+     "rank": 2,
+     "level": 42,
+     "cost": {
+      "amount": 10,
+      "resource": "rage"
+     },
+     "cast_time": 0.0,
+     "cooldown": 30.0,
+     "cooldown_text": "30 sec cooldown",
+     "range": "25 yd range",
+     "duration": 3.0,
+     "numbers": [
+      45.0,
+      3.0
+     ],
+     "text": "Charge an enemy, causing 45 damage and stunning it for 3 sec.\n\nRequires Berserker Stance",
+     "forever_changes": [],
+     "status": "sourced"
+    },
+    {
+     "spell_id": 20617,
+     "rank": 3,
+     "level": 52,
+     "cost": {
+      "amount": 10,
+      "resource": "rage"
+     },
+     "cast_time": 0.0,
+     "cooldown": 30.0,
+     "cooldown_text": "30 sec cooldown",
+     "range": "25 yd range",
+     "duration": 3.0,
+     "numbers": [
+      65.0,
+      3.0
+     ],
+     "text": "Charge an enemy, causing 65 damage and stunning it for 3 sec.\n\nRequires Berserker Stance",
+     "forever_changes": [],
+     "status": "sourced"
+    }
+   ]
+  },
+  {
+   "id": "warrior-whirlwind",
+   "name": "Whirlwind",
+   "tree": "Fury",
+   "icon": "ability_whirlwind",
+   "school": "physical",
+   "availability": "trainer",
+   "talent_only": false,
+   "classic_status": "changed",
+   "notes": [],
+   "races": null,
+   "ranks": [
+    {
+     "spell_id": 1680,
+     "rank": null,
+     "level": 36,
+     "cost": {
+      "amount": 25,
+      "resource": "rage"
+     },
+     "cast_time": 0.0,
+     "cooldown": 10.0,
+     "cooldown_text": "10 sec cooldown",
+     "range": null,
+     "duration": null,
+     "numbers": [
+      4.0,
+      8.0
+     ],
+     "text": "In a whirlwind of steel you attack up to 4 enemies within 8 yards, causing weapon damage from both melee weapons to each enemy.\n\nRequires Melee Weapon\nRequires Berserker Stance",
+     "forever_changes": [
+      "Same numbers, reworded"
+     ],
+     "status": "sourced"
+    }
+   ]
+  },
+  {
+   "id": "warrior-pummel",
+   "name": "Pummel",
+   "tree": "Fury",
+   "icon": "inv_gauntlets_04",
+   "school": "physical",
+   "availability": "trainer",
+   "talent_only": false,
+   "classic_status": "same",
+   "notes": [],
+   "races": null,
+   "ranks": [
+    {
+     "spell_id": 6552,
+     "rank": 1,
+     "level": 38,
+     "cost": {
+      "amount": 10,
+      "resource": "rage"
+     },
+     "cast_time": 0.0,
+     "cooldown": 10.0,
+     "cooldown_text": "10 sec cooldown",
+     "range": "Melee range",
+     "duration": 4.0,
+     "numbers": [
+      20.0,
+      4.0
+     ],
+     "text": "Pummel the target for 20 damage. It also interrupts spellcasting and prevents any spell in that school from being cast for 4 sec.\n\nRequires Berserker Stance",
+     "forever_changes": [],
+     "status": "sourced"
+    },
+    {
+     "spell_id": 6554,
+     "rank": 2,
+     "level": 58,
+     "cost": {
+      "amount": 10,
+      "resource": "rage"
+     },
+     "cast_time": 0.0,
+     "cooldown": 10.0,
+     "cooldown_text": "10 sec cooldown",
+     "range": "Melee range",
+     "duration": 4.0,
+     "numbers": [
+      50.0,
+      4.0
+     ],
+     "text": "Pummel the target for 50 damage. It also interrupts spellcasting and prevents any spell in that school from being cast for 4 sec.\n\nRequires Berserker Stance",
+     "forever_changes": [],
+     "status": "sourced"
+    }
+   ]
+  },
+  {
+   "id": "warrior-bloodthirst",
+   "name": "Bloodthirst",
+   "tree": "Fury",
+   "icon": "spell_nature_bloodlust",
+   "school": "physical",
+   "availability": "talent",
+   "talent_only": false,
+   "classic_status": "talent",
+   "notes": [
+    "A talent in Classic and in Forever"
+   ],
+   "races": null,
+   "ranks": [
+    {
+     "spell_id": 23881,
+     "rank": 1,
+     "level": 40,
+     "cost": {
+      "amount": 30,
+      "resource": "rage"
+     },
+     "cast_time": 0.0,
+     "cooldown": 6.0,
+     "cooldown_text": "6 sec cooldown",
+     "range": "Melee range",
+     "duration": 10.0,
+     "numbers": [
+      45.0,
+      30.0,
+      10.0,
+      10.0
+     ],
+     "text": "Instantly attack the target causing damage equal to 45% of your Attack Power plus 30 and increasing your movement speed by 10% for 10 sec.",
+     "forever_changes": [
+      "Tooltip rewritten"
+     ],
+     "status": "sourced"
+    },
+    {
+     "spell_id": 23892,
+     "rank": 2,
+     "level": 48,
+     "cost": {
+      "amount": 30,
+      "resource": "rage"
+     },
+     "cast_time": 0.0,
+     "cooldown": 6.0,
+     "cooldown_text": "6 sec cooldown",
+     "range": "Melee range",
+     "duration": 10.0,
+     "numbers": [
+      45.0,
+      37.0,
+      10.0,
+      10.0
+     ],
+     "text": "Instantly attack the target causing damage equal to 45% of your Attack Power plus 37 and increasing your movement speed by 10% for 10 sec.",
+     "forever_changes": [
+      "Tooltip rewritten"
+     ],
+     "status": "sourced"
+    },
+    {
+     "spell_id": 23893,
+     "rank": 3,
+     "level": 54,
+     "cost": {
+      "amount": 30,
+      "resource": "rage"
+     },
+     "cast_time": 0.0,
+     "cooldown": 6.0,
+     "cooldown_text": "6 sec cooldown",
+     "range": "Melee range",
+     "duration": 10.0,
+     "numbers": [
+      45.0,
+      43.0,
+      10.0,
+      10.0
+     ],
+     "text": "Instantly attack the target causing damage equal to 45% of your Attack Power plus 43 and increasing your movement speed by 10% for 10 sec.",
+     "forever_changes": [
+      "Tooltip rewritten"
+     ],
+     "status": "sourced"
+    },
+    {
+     "spell_id": 23894,
+     "rank": 4,
+     "level": 60,
+     "cost": {
+      "amount": 30,
+      "resource": "rage"
+     },
+     "cast_time": 0.0,
+     "cooldown": 6.0,
+     "cooldown_text": "6 sec cooldown",
+     "range": "Melee range",
+     "duration": 10.0,
+     "numbers": [
+      45.0,
+      48.0,
+      10.0,
+      10.0
+     ],
+     "text": "Instantly attack the target causing damage equal to 45% of your Attack Power plus 48 and increasing your movement speed by 10% for 10 sec.",
+     "forever_changes": [
+      "Tooltip rewritten"
+     ],
+     "status": "sourced"
+    }
+   ]
+  },
+  {
+   "id": "warrior-recklessness",
+   "name": "Recklessness",
+   "tree": "Fury",
+   "icon": "ability_criticalstrike",
+   "school": "physical",
+   "availability": "trainer",
+   "talent_only": false,
+   "classic_status": "changed",
+   "notes": [],
+   "races": null,
+   "ranks": [
+    {
+     "spell_id": 1719,
+     "rank": null,
+     "level": 50,
+     "cost": null,
+     "cast_time": 0.0,
+     "cooldown": 1800.0,
+     "cooldown_text": "30 min cooldown",
+     "range": null,
+     "duration": null,
+     "numbers": [
+      100.0,
+      15.0,
+      20.0
+     ],
+     "text": "The warrior will gain 100% increased critical strike chance and will be immune to Fear effects for the next 15 sec, but all damage taken is increased by 20%.\n\nRequires Berserker Stance",
+     "forever_changes": [
+      "Numbers and wording changed"
+     ],
+     "status": "sourced"
+    }
+   ]
+  },
+  {
+   "id": "calc-warrior-fury-piercing-howl",
+   "name": "Piercing Howl",
+   "tree": "Fury",
+   "icon": "spell_shadow_deathscream",
+   "school": "physical",
+   "availability": "talent",
+   "talent_only": true,
+   "classic_status": "talent",
+   "notes": [
+    "A talent: it comes with the talent point, no trainer teaches it",
+    "A talent in Classic too"
+   ],
+   "races": null,
+   "ranks": [
+    {
+     "spell_id": 12323,
+     "rank": null,
+     "level": null,
+     "cost": {
+      "amount": 10,
+      "resource": "rage"
+     },
+     "cast_time": 0.0,
+     "cooldown": null,
+     "cooldown_text": null,
+     "range": null,
+     "duration": 6.0,
+     "numbers": [
+      10.0,
+      50.0,
+      6.0
+     ],
+     "text": "Causes all enemies within 10 yds to be Dazed, reducing movement speed by 50% for 6 sec.",
+     "forever_changes": [],
+     "status": "sourced"
+    }
+   ]
+  },
+  {
+   "id": "warrior-reckless-swings",
+   "name": "Reckless Swings",
+   "tree": "Fury",
+   "icon": "ability_warrior_bloodfrenzy",
+   "school": "physical",
+   "availability": "talent",
+   "talent_only": true,
+   "classic_status": "talent",
+   "notes": [
+    "A talent: it comes with the talent point, no trainer teaches it",
+    "Not a talent in Classic"
+   ],
+   "races": null,
+   "ranks": [
+    {
+     "spell_id": 1329555,
+     "rank": null,
+     "level": null,
+     "cost": {
+      "raw": "25% of base health"
+     },
+     "cast_time": 0.0,
+     "cooldown": 15.0,
+     "cooldown_text": "15 sec cooldown",
+     "range": null,
+     "duration": null,
+     "numbers": [
+      4.0,
+      5.0,
+      8.0
+     ],
+     "text": "Your next 4 melee attacks generate 5 additional Rage. Lasts 8 sec.",
+     "forever_changes": [],
+     "status": "sourced"
+    }
+   ]
+  },
+  {
+   "id": "calc-warrior-fury-death-wish",
+   "name": "Death Wish",
+   "tree": "Fury",
+   "icon": "spell_shadow_deathpact",
+   "school": "physical",
+   "availability": "talent",
+   "talent_only": true,
+   "classic_status": "talent",
+   "notes": [
+    "A talent: it comes with the talent point, no trainer teaches it",
+    "A talent in Classic too"
+   ],
+   "races": null,
+   "ranks": [
+    {
+     "spell_id": 12328,
+     "rank": null,
+     "level": null,
+     "cost": {
+      "amount": 10,
+      "resource": "rage"
+     },
+     "cast_time": 0.0,
+     "cooldown": 180.0,
+     "cooldown_text": "3 min cooldown",
+     "range": null,
+     "duration": null,
+     "numbers": [
+      20.0,
+      5.0,
+      30.0
+     ],
+     "text": "When activated, increases your Physical damage done by 20% and makes you immune to Fear effects, but increases all damage you take by 5%. Lasts 30 sec.",
+     "forever_changes": [],
+     "status": "sourced"
+    }
+   ]
+  },
+  {
+   "id": "warrior-bloodrage",
+   "name": "Bloodrage",
+   "tree": "Protection",
+   "icon": "ability_racial_bloodrage",
+   "school": "physical",
+   "availability": "trainer",
+   "talent_only": false,
+   "classic_status": "changed",
+   "notes": [],
+   "races": null,
+   "ranks": [
+    {
+     "spell_id": 2687,
+     "rank": null,
+     "level": 10,
+     "cost": {
+      "raw": "20% of base health"
+     },
+     "cast_time": 0.0,
+     "cooldown": 60.0,
+     "cooldown_text": "1 min cooldown",
+     "range": null,
+     "duration": null,
+     "numbers": [
+      10.0,
+      10.0,
+      10.0
+     ],
+     "text": "Generates 10 rage at the cost of health, and then generates an additional 10 rage over 10 sec.",
+     "forever_changes": [
+      "Tooltip rewritten"
+     ],
+     "status": "sourced"
+    }
+   ]
+  },
+  {
+   "id": "warrior-defensive-stance",
+   "name": "Defensive Stance",
+   "tree": "Protection",
+   "icon": "ability_warrior_defensivestance",
+   "school": "physical",
+   "availability": "trainer",
+   "talent_only": false,
+   "classic_status": "changed",
+   "notes": [],
+   "races": null,
+   "ranks": [
+    {
+     "spell_id": 71,
+     "rank": null,
+     "level": 10,
+     "cost": null,
+     "cast_time": 0.0,
+     "cooldown": 1.0,
+     "cooldown_text": "1 sec cooldown",
+     "range": null,
+     "duration": null,
+     "numbers": [
+      10.0,
+      10.0,
+      80.0
+     ],
+     "text": "A defensive combat stance. Decreases damage taken by 10% and damage caused by 10%. Increases all threat generated by 80%.",
+     "forever_changes": [
+      "Numbers and wording changed"
+     ],
+     "status": "sourced"
+    }
+   ]
+  },
+  {
+   "id": "warrior-sunder-armor",
+   "name": "Sunder Armor",
+   "tree": "Protection",
+   "icon": "ability_warrior_sunder",
+   "school": "physical",
+   "availability": "trainer",
+   "talent_only": false,
+   "classic_status": "same",
+   "notes": [],
+   "races": null,
+   "ranks": [
+    {
+     "spell_id": 7386,
+     "rank": 1,
+     "level": 10,
+     "cost": {
+      "amount": 15,
+      "resource": "rage"
+     },
+     "cast_time": 0.0,
+     "cooldown": null,
+     "cooldown_text": null,
+     "range": "Melee range",
+     "duration": null,
+     "numbers": [
+      90.0,
+      5.0,
+      30.0
+     ],
+     "text": "Sunders the target's armor, reducing it by 90 per Sunder Armor and causes a high amount of threat. Can be applied up to 5 times. Lasts 30 sec.\n\nRequires Melee Weapon",
+     "forever_changes": [],
+     "status": "sourced"
+    },
+    {
+     "spell_id": 7405,
+     "rank": 2,
+     "level": 22,
+     "cost": {
+      "amount": 15,
+      "resource": "rage"
+     },
+     "cast_time": 0.0,
+     "cooldown": null,
+     "cooldown_text": null,
+     "range": "Melee range",
+     "duration": null,
+     "numbers": [
+      180.0,
+      5.0,
+      30.0
+     ],
+     "text": "Sunders the target's armor, reducing it by 180 per Sunder Armor and causes a high amount of threat. Can be applied up to 5 times. Lasts 30 sec.\n\nRequires Melee Weapon",
+     "forever_changes": [],
+     "status": "sourced"
+    },
+    {
+     "spell_id": 8380,
+     "rank": 3,
+     "level": 34,
+     "cost": {
+      "amount": 15,
+      "resource": "rage"
+     },
+     "cast_time": 0.0,
+     "cooldown": null,
+     "cooldown_text": null,
+     "range": "Melee range",
+     "duration": null,
+     "numbers": [
+      270.0,
+      5.0,
+      30.0
+     ],
+     "text": "Sunders the target's armor, reducing it by 270 per Sunder Armor and causes a high amount of threat. Can be applied up to 5 times. Lasts 30 sec.\n\nRequires Melee Weapon",
+     "forever_changes": [],
+     "status": "sourced"
+    },
+    {
+     "spell_id": 11596,
+     "rank": 4,
+     "level": 46,
+     "cost": {
+      "amount": 15,
+      "resource": "rage"
+     },
+     "cast_time": 0.0,
+     "cooldown": null,
+     "cooldown_text": null,
+     "range": "Melee range",
+     "duration": null,
+     "numbers": [
+      360.0,
+      5.0,
+      30.0
+     ],
+     "text": "Sunders the target's armor, reducing it by 360 per Sunder Armor and causes a high amount of threat. Can be applied up to 5 times. Lasts 30 sec.\n\nRequires Melee Weapon",
+     "forever_changes": [],
+     "status": "sourced"
+    },
+    {
+     "spell_id": 11597,
+     "rank": 5,
+     "level": 58,
+     "cost": {
+      "amount": 15,
+      "resource": "rage"
+     },
+     "cast_time": 0.0,
+     "cooldown": null,
+     "cooldown_text": null,
+     "range": "Melee range",
+     "duration": null,
+     "numbers": [
+      450.0,
+      5.0,
+      30.0
+     ],
+     "text": "Sunders the target's armor, reducing it by 450 per Sunder Armor and causes a high amount of threat. Can be applied up to 5 times. Lasts 30 sec.\n\nRequires Melee Weapon",
+     "forever_changes": [],
+     "status": "sourced"
+    }
+   ]
+  },
+  {
+   "id": "warrior-taunt",
+   "name": "Taunt",
+   "tree": "Protection",
+   "icon": "spell_nature_reincarnation",
+   "school": "physical",
+   "availability": "trainer",
+   "talent_only": false,
+   "classic_status": "changed",
+   "notes": [],
+   "races": null,
+   "ranks": [
+    {
+     "spell_id": 355,
+     "rank": null,
+     "level": 10,
+     "cost": null,
+     "cast_time": 0.0,
+     "cooldown": 8.0,
+     "cooldown_text": "8 sec cooldown",
+     "range": "Melee range",
+     "duration": null,
+     "numbers": [],
+     "text": "Taunts the target to attack you, but has no effect if the target is already attacking you.\n\nRequires Defensive Stance",
+     "forever_changes": [
+      "Cooldown 8 sec instead of 10 sec"
+     ],
+     "status": "sourced"
+    }
+   ]
+  },
+  {
+   "id": "warrior-shield-bash",
+   "name": "Shield Bash",
+   "tree": "Protection",
+   "icon": "ability_warrior_shieldbash",
+   "school": "physical",
+   "availability": "trainer",
+   "talent_only": false,
+   "classic_status": "same",
+   "notes": [],
+   "races": null,
+   "ranks": [
+    {
+     "spell_id": 72,
+     "rank": 1,
+     "level": 12,
+     "cost": {
+      "amount": 10,
+      "resource": "rage"
+     },
+     "cast_time": 0.0,
+     "cooldown": 12.0,
+     "cooldown_text": "12 sec cooldown",
+     "range": "Melee range",
+     "duration": 6.0,
+     "numbers": [
+      6.0,
+      6.0
+     ],
+     "text": "Bashes the target with your shield for 6 damage. It also interrupts spellcasting and prevents any spell in that school from being cast for 6 sec.\n\nRequires Shields\nRequires Battle Stance, Defensive Stance",
+     "forever_changes": [],
+     "status": "sourced"
+    },
+    {
+     "spell_id": 1671,
+     "rank": 2,
+     "level": 32,
+     "cost": {
+      "amount": 10,
+      "resource": "rage"
+     },
+     "cast_time": 0.0,
+     "cooldown": 12.0,
+     "cooldown_text": "12 sec cooldown",
+     "range": "Melee range",
+     "duration": 6.0,
+     "numbers": [
+      18.0,
+      6.0
+     ],
+     "text": "Bashes the target with your shield for 18 damage. It also interrupts spellcasting and prevents any spell in that school from being cast for 6 sec.\n\nRequires Shields\nRequires Battle Stance, Defensive Stance",
+     "forever_changes": [],
+     "status": "sourced"
+    },
+    {
+     "spell_id": 1672,
+     "rank": 3,
+     "level": 52,
+     "cost": {
+      "amount": 10,
+      "resource": "rage"
+     },
+     "cast_time": 0.0,
+     "cooldown": 12.0,
+     "cooldown_text": "12 sec cooldown",
+     "range": "Melee range",
+     "duration": 6.0,
+     "numbers": [
+      45.0,
+      6.0
+     ],
+     "text": "Bashes the target with your shield for 45 damage. It also interrupts spellcasting and prevents any spell in that school from being cast for 6 sec.\n\nRequires Shields\nRequires Battle Stance, Defensive Stance",
+     "forever_changes": [],
+     "status": "sourced"
+    }
+   ]
+  },
+  {
+   "id": "warrior-revenge",
+   "name": "Revenge",
+   "tree": "Protection",
+   "icon": "ability_warrior_revenge",
+   "school": "physical",
+   "availability": "trainer",
+   "talent_only": false,
+   "classic_status": "changed",
+   "notes": [],
+   "races": null,
+   "ranks": [
+    {
+     "spell_id": 6572,
+     "rank": 1,
+     "level": 14,
+     "cost": {
+      "amount": 5,
+      "resource": "rage"
+     },
+     "cast_time": 0.0,
+     "cooldown": 5.0,
+     "cooldown_text": "5 sec cooldown",
+     "range": "Melee range",
+     "duration": null,
+     "numbers": [
+      20.0,
+      22.5,
+      24.0,
+      22.5
+     ],
+     "text": "Instantly counterattack an enemy for (20 + 22.5% of attack power) to (24 + 22.5% of attack power) damage and a high amount of threat. Revenge must follow a block, dodge or parry.\n\nRequires Melee Weapon\nRequires Defensive Stance",
+     "forever_changes": [
+      "Numbers and wording changed"
+     ],
+     "status": "sourced"
+    },
+    {
+     "spell_id": 6574,
+     "rank": 2,
+     "level": 24,
+     "cost": {
+      "amount": 5,
+      "resource": "rage"
+     },
+     "cast_time": 0.0,
+     "cooldown": 5.0,
+     "cooldown_text": "5 sec cooldown",
+     "range": "Melee range",
+     "duration": null,
+     "numbers": [
+      31.0,
+      22.5,
+      37.0,
+      22.5
+     ],
+     "text": "Instantly counterattack an enemy for (31 + 22.5% of attack power) to (37 + 22.5% of attack power) damage and a high amount of threat. Revenge must follow a block, dodge or parry.\n\nRequires Melee Weapon\nRequires Defensive Stance",
+     "forever_changes": [
+      "Numbers and wording changed"
+     ],
+     "status": "sourced"
+    },
+    {
+     "spell_id": 7379,
+     "rank": 3,
+     "level": 34,
+     "cost": {
+      "amount": 5,
+      "resource": "rage"
+     },
+     "cast_time": 0.0,
+     "cooldown": 5.0,
+     "cooldown_text": "5 sec cooldown",
+     "range": "Melee range",
+     "duration": null,
+     "numbers": [
+      43.0,
+      22.5,
+      53.0,
+      22.5
+     ],
+     "text": "Instantly counterattack an enemy for (43 + 22.5% of attack power) to (53 + 22.5% of attack power) damage and a high amount of threat. Revenge must follow a block, dodge or parry.\n\nRequires Melee Weapon\nRequires Defensive Stance",
+     "forever_changes": [
+      "Numbers and wording changed"
+     ],
+     "status": "sourced"
+    },
+    {
+     "spell_id": 11600,
+     "rank": 4,
+     "level": 44,
+     "cost": {
+      "amount": 5,
+      "resource": "rage"
+     },
+     "cast_time": 0.0,
+     "cooldown": 5.0,
+     "cooldown_text": "5 sec cooldown",
+     "range": "Melee range",
+     "duration": null,
+     "numbers": [
+      73.0,
+      22.5,
+      91.0,
+      22.5
+     ],
+     "text": "Instantly counterattack an enemy for (73 + 22.5% of attack power) to (91 + 22.5% of attack power) damage and a high amount of threat. Revenge must follow a block, dodge or parry.\n\nRequires Melee Weapon\nRequires Defensive Stance",
+     "forever_changes": [
+      "Numbers and wording changed"
+     ],
+     "status": "sourced"
+    },
+    {
+     "spell_id": 11601,
+     "rank": 5,
+     "level": 54,
+     "cost": {
+      "amount": 5,
+      "resource": "rage"
+     },
+     "cast_time": 0.0,
+     "cooldown": 5.0,
+     "cooldown_text": "5 sec cooldown",
+     "range": "Melee range",
+     "duration": null,
+     "numbers": [
+      109.0,
+      22.5,
+      133.0,
+      22.5
+     ],
+     "text": "Instantly counterattack an enemy for (109 + 22.5% of attack power) to (133 + 22.5% of attack power) damage and a high amount of threat. Revenge must follow a block, dodge or parry.\n\nRequires Melee Weapon\nRequires Defensive Stance",
+     "forever_changes": [
+      "Numbers and wording changed"
+     ],
+     "status": "sourced"
+    },
+    {
+     "spell_id": 25288,
+     "rank": 6,
+     "level": 60,
+     "cost": {
+      "amount": 5,
+      "resource": "rage"
+     },
+     "cast_time": 0.0,
+     "cooldown": 5.0,
+     "cooldown_text": "5 sec cooldown",
+     "range": "Melee range",
+     "duration": null,
+     "numbers": [
+      138.0,
+      22.5,
+      168.0,
+      22.5
+     ],
+     "text": "Instantly counterattack an enemy for (138 + 22.5% of attack power) to (168 + 22.5% of attack power) damage and a high amount of threat. Revenge must follow a block, dodge or parry.\n\nRequires Melee Weapon\nRequires Defensive Stance",
+     "forever_changes": [
+      "Numbers and wording changed"
+     ],
+     "status": "sourced"
+    }
+   ]
+  },
+  {
+   "id": "warrior-shield-block",
+   "name": "Shield Block",
+   "tree": "Protection",
+   "icon": "ability_defend",
+   "school": "physical",
+   "availability": "trainer",
+   "talent_only": false,
+   "classic_status": "changed",
+   "notes": [],
+   "races": null,
+   "ranks": [
+    {
+     "spell_id": 2565,
+     "rank": null,
+     "level": 16,
+     "cost": {
+      "amount": 10,
+      "resource": "rage"
+     },
+     "cast_time": 0.0,
+     "cooldown": 5.0,
+     "cooldown_text": "5 sec cooldown",
+     "range": null,
+     "duration": 7.0,
+     "numbers": [
+      75.0,
+      7.0,
+      2.0
+     ],
+     "text": "Increases chance to block by 75% for 7 sec, but will only block 2 attacks.\n\nRequires Shields\nRequires Defensive Stance",
+     "forever_changes": [
+      "7 sec instead of 5 sec, 2 instead of 1, reworded"
+     ],
+     "status": "sourced"
+    }
+   ]
+  },
+  {
+   "id": "warrior-disarm",
+   "name": "Disarm",
+   "tree": "Protection",
+   "icon": "ability_warrior_disarm",
+   "school": "physical",
+   "availability": "trainer",
+   "talent_only": false,
+   "classic_status": "same",
+   "notes": [],
+   "races": null,
+   "ranks": [
+    {
+     "spell_id": 676,
+     "rank": null,
+     "level": 18,
+     "cost": {
+      "amount": 20,
+      "resource": "rage"
+     },
+     "cast_time": 0.0,
+     "cooldown": 60.0,
+     "cooldown_text": "1 min cooldown",
+     "range": "Melee range",
+     "duration": 10.0,
+     "numbers": [
+      10.0
+     ],
+     "text": "Disarm the enemy's weapon for 10 sec.\n\nRequires Defensive Stance",
+     "forever_changes": [],
+     "status": "sourced"
+    }
+   ]
+  },
+  {
+   "id": "warrior-shield-wall",
+   "name": "Shield Wall",
+   "tree": "Protection",
+   "icon": "ability_warrior_shieldwall",
+   "school": "physical",
+   "availability": "trainer",
+   "talent_only": false,
+   "classic_status": "changed",
+   "notes": [],
+   "races": null,
+   "ranks": [
+    {
+     "spell_id": 871,
+     "rank": null,
+     "level": 28,
+     "cost": null,
+     "cast_time": 0.0,
+     "cooldown": 900.0,
+     "cooldown_text": "15 min cooldown",
+     "range": null,
+     "duration": 12.0,
+     "numbers": [
+      60.0,
+      12.0
+     ],
+     "text": "Reduces the damage taken from all attacks by 60% for 12 sec.\n\nRequires Shields\nRequires Defensive Stance",
+     "forever_changes": [
+      "Cooldown 15 min instead of 30 min",
+      "60% instead of 75%, 12 sec instead of 10 sec, reworded"
+     ],
+     "status": "sourced"
+    }
+   ]
+  },
+  {
+   "id": "warrior-shield-slam",
+   "name": "Shield Slam",
+   "tree": "Protection",
+   "icon": "inv_shield_05",
+   "school": "physical",
+   "availability": "talent",
+   "talent_only": false,
+   "classic_status": "talent",
+   "notes": [
+    "A talent in Classic and in Forever"
+   ],
+   "races": null,
+   "ranks": [
+    {
+     "spell_id": 23922,
+     "rank": 1,
+     "level": 40,
+     "cost": {
+      "amount": 20,
+      "resource": "rage"
+     },
+     "cast_time": 0.0,
+     "cooldown": 6.0,
+     "cooldown_text": "6 sec cooldown",
+     "range": "Melee range",
+     "duration": null,
+     "numbers": [
+      421.0,
+      439.0,
+      50.0,
+      1.0
+     ],
+     "text": "Slam the target with your shield, causing 421 to 439 damage, increased by your Block Value, and has a 50% chance of dispelling 1 magic effect on the target. Causes a very high amount of threat.\n\nRequires Shields",
+     "forever_changes": [
+      "421 to 439 instead of 225 to 235, reworded"
+     ],
+     "status": "sourced"
+    },
+    {
+     "spell_id": 23923,
+     "rank": 2,
+     "level": 48,
+     "cost": {
+      "amount": 20,
+      "resource": "rage"
+     },
+     "cast_time": 0.0,
+     "cooldown": 6.0,
+     "cooldown_text": "6 sec cooldown",
+     "range": "Melee range",
+     "duration": null,
+     "numbers": [
+      494.0,
+      516.0,
+      50.0,
+      1.0
+     ],
+     "text": "Slam the target with your shield, causing 494 to 516 damage, increased by your Block Value, and has a 50% chance of dispelling 1 magic effect on the target. Causes a very high amount of threat.\n\nRequires Shields",
+     "forever_changes": [
+      "494 to 516 instead of 264 to 276, reworded"
+     ],
+     "status": "sourced"
+    },
+    {
+     "spell_id": 23924,
+     "rank": 3,
+     "level": 54,
+     "cost": {
+      "amount": 20,
+      "resource": "rage"
+     },
+     "cast_time": 0.0,
+     "cooldown": 6.0,
+     "cooldown_text": "6 sec cooldown",
+     "range": "Melee range",
+     "duration": null,
+     "numbers": [
+      567.0,
+      593.0,
+      50.0,
+      1.0
+     ],
+     "text": "Slam the target with your shield, causing 567 to 593 damage, increased by your Block Value, and has a 50% chance of dispelling 1 magic effect on the target. Causes a very high amount of threat.\n\nRequires Shields",
+     "forever_changes": [
+      "567 to 593 instead of 303 to 317, reworded"
+     ],
+     "status": "sourced"
+    },
+    {
+     "spell_id": 23925,
+     "rank": 4,
+     "level": 60,
+     "cost": {
+      "amount": 20,
+      "resource": "rage"
+     },
+     "cast_time": 0.0,
+     "cooldown": 6.0,
+     "cooldown_text": "6 sec cooldown",
+     "range": "Melee range",
+     "duration": null,
+     "numbers": [
+      640.0,
+      670.0,
+      50.0,
+      1.0
+     ],
+     "text": "Slam the target with your shield, causing 640 to 670 damage, increased by your Block Value, and has a 50% chance of dispelling 1 magic effect on the target. Causes a very high amount of threat.\n\nRequires Shields",
+     "forever_changes": [
+      "640 to 670 instead of 342 to 358, reworded"
+     ],
+     "status": "sourced"
+    }
+   ]
+  },
+  {
+   "id": "calc-warrior-protection-last-stand",
+   "name": "Last Stand",
+   "tree": "Protection",
+   "icon": "spell_holy_ashestoashes",
+   "school": "physical",
+   "availability": "talent",
+   "talent_only": true,
+   "classic_status": "talent",
+   "notes": [
+    "A talent: it comes with the talent point, no trainer teaches it",
+    "A talent in Classic too"
+   ],
+   "races": null,
+   "ranks": [
+    {
+     "spell_id": 12975,
+     "rank": null,
+     "level": null,
+     "cost": null,
+     "cast_time": 0.0,
+     "cooldown": 180.0,
+     "cooldown_text": "3 min cooldown",
+     "range": null,
+     "duration": 20.0,
+     "numbers": [
+      30.0,
+      20.0
+     ],
+     "text": "When activated, this ability temporarily grants you 30% of your maximum health for 20 sec. After the effect expires, the health is lost.",
+     "forever_changes": [],
+     "status": "sourced"
+    }
+   ]
+  },
+  {
+   "id": "calc-warrior-protection-concussion-blow",
+   "name": "Concussion Blow",
+   "tree": "Protection",
+   "icon": "ability_thunderbolt",
+   "school": "physical",
+   "availability": "talent",
+   "talent_only": true,
+   "classic_status": "talent",
+   "notes": [
+    "A talent: it comes with the talent point, no trainer teaches it",
+    "A talent in Classic too"
+   ],
+   "races": null,
+   "ranks": [
+    {
+     "spell_id": 12809,
+     "rank": null,
+     "level": null,
+     "cost": {
+      "amount": 10,
+      "resource": "rage"
+     },
+     "cast_time": 0.0,
+     "cooldown": 45.0,
+     "cooldown_text": "45 sec cooldown",
+     "range": "Melee range",
+     "duration": 5.0,
+     "numbers": [
+      5.0
+     ],
+     "text": "Stuns the target for 5 sec.\n\nRequires Melee Weapon",
+     "forever_changes": [],
+     "status": "sourced"
+    }
+   ]
+  }
+ ]
+}

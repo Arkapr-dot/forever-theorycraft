@@ -70,7 +70,7 @@ fn same_seed_same_result_golden() {
     assert!((a.dps_mean - GOLDEN_DPS).abs() < 1e-6, "dps {}", a.dps_mean);
 }
 
-const GOLDEN_DPS: f64 = 207.702_514_479_431_4;
+const GOLDEN_DPS: f64 = 220.18303157784035;
 
 #[test]
 fn no_mana_means_no_abilities_with_cost() {
@@ -101,9 +101,9 @@ fn source<'a>(
 #[test]
 fn aimed_shot_uses_normalized_speed_hand_calculated() {
     // Weapon speed is 3.0, but attack power scales with 2.8 for Aimed Shot.
-    // (100 weapon + 100 / 14 * 2.8 + 166 bonus) * 1.15 Lone Wolf, cast at 0, lands at 2.0.
+    // (100 weapon + 100 / 14 * 2.8 + 350 bonus) * 1.15 Lone Wolf, cast at 0, lands at 2.0.
     let r = simulate(&data(), &solo("aimed_shot", 2.5)).unwrap();
-    let expected = (100.0 + 100.0 / 14.0 * 2.8 + 166.0) * 1.15;
+    let expected = (100.0 + 100.0 / 14.0 * 2.8 + 350.0) * 1.15;
     assert!((source(&r, "aimed_shot").damage - expected).abs() < 1e-9);
 }
 
@@ -147,9 +147,9 @@ fn aimed_and_multi_share_one_cooldown() {
 
 #[test]
 fn serpent_sting_scales_with_attack_power_hand_calculated() {
-    // 5 ticks of (555 / 5 + 0.15 / 5 * 100 RAP) * 1.15 Lone Wolf; no armor, no crit.
+    // 5 ticks of (675 / 5 + 0.15 / 5 * 100 RAP) * 1.15 Lone Wolf; no armor, no crit.
     let r = simulate(&data(), &solo("serpent_sting", 16.0)).unwrap();
-    let expected = 5.0 * (555.0 / 5.0 + 0.15 / 5.0 * 100.0) * 1.15;
+    let expected = 5.0 * (675.0 / 5.0 + 0.15 / 5.0 * 100.0) * 1.15;
     assert!((source(&r, "serpent_sting").damage - expected).abs() < 1e-9);
     assert_eq!(source(&r, "serpent_sting").ticks, 5.0);
 }
@@ -157,7 +157,7 @@ fn serpent_sting_scales_with_attack_power_hand_calculated() {
 #[test]
 fn arcane_shot_adds_ten_percent_attack_power() {
     let r = simulate(&data(), &solo("arcane_shot", 1.0)).unwrap();
-    let expected = (217.0 + 0.10 * 100.0) * 1.15;
+    let expected = (196.0 + 0.10 * 100.0) * 1.15;
     assert!((source(&r, "arcane_shot").damage - expected).abs() < 1e-9);
 }
 
@@ -198,7 +198,7 @@ fn night_elf_hunter_60_golden() {
     );
 }
 
-const NIGHT_ELF_DPS: f64 = 116.457_295_350_903_04;
+const NIGHT_ELF_DPS: f64 = 120.3746497059169;
 
 #[test]
 fn night_elf_hunter_onyxia_golden() {
@@ -217,7 +217,7 @@ fn night_elf_hunter_onyxia_golden() {
     assert!((r.dps_mean - ONYXIA_DPS).abs() < 1e-6, "dps {}", r.dps_mean);
 }
 
-const ONYXIA_DPS: f64 = 84.180_925_339_613_21;
+const ONYXIA_DPS: f64 = 81.04258154306886;
 
 #[test]
 fn uptime_windows_scale_damage_hand_calculated() {
@@ -296,4 +296,316 @@ fn dps_timeline_adds_up_to_the_mean_damage() {
     assert_eq!(r.dps_timeline[0], 0.0);
     assert_eq!(r.dps_timeline[1], 0.0);
     assert!(r.dps_timeline[2] > 0.0);
+}
+
+#[test]
+fn precast_lands_the_first_cast_early_hand_calculated() {
+    // Aimed Shot: 2 s cast, 6 s cooldown. Half of it is cast before the pull,
+    // so it lands at 1 s and its cooldown (from the start at -1 s) ends at 5 s.
+    let mut c = solo("aimed_shot", 12.0);
+    c.fight.precast_percent = 50.0;
+    let r = simulate(&data(), &c).unwrap();
+    let aimed: Vec<_> = r.log.iter().filter(|e| e.source == "aimed_shot").collect();
+    assert_eq!(aimed[0].event, "cast start (precast)");
+    assert!(aimed[0].time.abs() < 1e-9);
+    assert!(
+        (aimed[1].time - 1.0).abs() < 1e-9,
+        "landed at {}",
+        aimed[1].time
+    );
+    let starts: Vec<f64> = aimed
+        .iter()
+        .filter(|e| e.event == "cast start")
+        .map(|e| e.time)
+        .collect();
+    assert!(
+        (starts[0] - 5.0).abs() < 1e-9,
+        "second cast at {}",
+        starts[0]
+    );
+    assert!(
+        (starts[1] - 11.0).abs() < 1e-9,
+        "third cast at {}",
+        starts[1]
+    );
+    // Casts at -1 (precast), 5 and 11 s.
+    assert!((source(&r, "aimed_shot").casts - 3.0).abs() < 1e-9);
+}
+
+#[test]
+fn no_precast_without_cast_time_abilities_and_bad_values_fail() {
+    let mut c = solo("arcane_shot", 12.0);
+    let base = simulate(&data(), &c).unwrap().dps_mean;
+    c.fight.precast_percent = 50.0;
+    assert_eq!(simulate(&data(), &c).unwrap().dps_mean, base);
+    for bad in [-1.0, 101.0] {
+        c.fight.precast_percent = bad;
+        let e = simulate(&data(), &c).unwrap_err();
+        assert!(
+            e.contains("precast_percent must be between 0 and 100"),
+            "{e}"
+        );
+    }
+}
+
+#[test]
+fn night_elf_hunter_60_precast_golden() {
+    let mut c =
+        Character::from_json(include_str!("../../../examples/night-elf-hunter-60.json")).unwrap();
+    c.fight.precast_percent = 50.0;
+    let r = simulate(&data(), &c).unwrap();
+    assert!(
+        r.dps_mean > NIGHT_ELF_DPS,
+        "precast should help: {}",
+        r.dps_mean
+    );
+    assert!(
+        (r.dps_mean - NIGHT_ELF_PRECAST_DPS).abs() < 1e-6,
+        "dps {}",
+        r.dps_mean
+    );
+}
+
+const NIGHT_ELF_PRECAST_DPS: f64 = 121.31218355135897;
+
+#[test]
+fn precast_waits_for_a_no_damage_opening() {
+    // No damage for the first 10 s (Onyxia's opening): the precast Aimed Shot
+    // lands at 10 + 1 s, and nothing else is cast before it.
+    let mut c = solo("aimed_shot", 20.0);
+    c.rotation = vec!["arcane_shot".into(), "aimed_shot".into()];
+    c.fight.precast_percent = 50.0;
+    c.fight.uptime = vec![forever_engine::UptimeWindow {
+        until_seconds: 10.0,
+        damage_factor: 0.0,
+    }];
+    let r = simulate(&data(), &c).unwrap();
+    let first = r
+        .log
+        .iter()
+        .find(|e| e.source != "auto_shot" && !e.event.starts_with("cast start"))
+        .unwrap();
+    assert_eq!(first.source, "aimed_shot");
+    assert!((first.time - 11.0).abs() < 1e-9, "landed at {}", first.time);
+}
+
+fn adds(until: f64, extra: u32) -> Vec<forever_engine::TargetWindow> {
+    vec![forever_engine::TargetWindow {
+        until_seconds: until,
+        extra_targets: extra,
+    }]
+}
+
+#[test]
+fn multi_shot_hits_adds_hand_calculated() {
+    // No miss, no crit (plain), fixed weapon damage. Multi-Shot at 0 s with two adds in
+    // reach: the boss and each add take (100 + 100 / 14 * 2.8 + 150) * 1.15.
+    let mut c = solo("multi_shot", 1.0);
+    c.fight.targets = adds(10.0, 2);
+    let r = simulate(&data(), &c).unwrap();
+    let hit = (100.0 + 100.0 / 14.0 * 2.8 + 150.0) * 1.15;
+    let m = source(&r, "multi_shot");
+    assert!((m.damage - hit).abs() < 1e-9, "boss {}", m.damage);
+    assert!(
+        (m.add_damage - 2.0 * hit).abs() < 1e-9,
+        "adds {}",
+        m.add_damage
+    );
+    // Total DPS counts adds, boss DPS does not.
+    assert!((r.total_dps_mean - r.dps_mean - 2.0 * hit / 1.0).abs() < 1e-9);
+}
+
+#[test]
+fn single_target_abilities_ignore_adds_and_no_adds_changes_nothing() {
+    let mut c = solo("aimed_shot", 2.5);
+    c.fight.targets = adds(10.0, 2);
+    let r = simulate(&data(), &c).unwrap();
+    assert_eq!(source(&r, "aimed_shot").add_damage, 0.0);
+    assert_eq!(r.total_dps_mean, r.dps_mean);
+    // Three adds but Multi-Shot reaches only two of them.
+    let mut c = solo("multi_shot", 1.0);
+    c.fight.targets = adds(10.0, 3);
+    let three = simulate(&data(), &c).unwrap();
+    c.fight.targets = adds(10.0, 2);
+    let two = simulate(&data(), &c).unwrap();
+    assert_eq!(three.total_dps_mean, two.total_dps_mean);
+}
+
+#[test]
+fn rotation_conditions_follow_the_target_count() {
+    use forever_engine::stats::RotationCondition;
+    // Adds from 0 to 10 s. Multi-Shot only with 2+ targets, Arcane Shot only alone.
+    let mut c = solo("multi_shot", 20.0);
+    c.rotation = vec!["multi_shot".into(), "arcane_shot".into()];
+    c.fight.targets = adds(10.0, 1);
+    c.rotation_conditions.insert(
+        "multi_shot".into(),
+        RotationCondition {
+            min_targets: Some(2),
+            max_targets: None,
+        },
+    );
+    c.rotation_conditions.insert(
+        "arcane_shot".into(),
+        RotationCondition {
+            min_targets: None,
+            max_targets: Some(1),
+        },
+    );
+    let r = simulate(&data(), &c).unwrap();
+    let casts = |name: &str| -> Vec<f64> {
+        r.log
+            .iter()
+            .filter(|e| e.source == name && (e.event == "cast start" || e.event == "hit"))
+            .map(|e| e.time)
+            .collect()
+    };
+    assert!(
+        casts("multi_shot").iter().all(|&t| t < 10.0),
+        "{:?}",
+        casts("multi_shot")
+    );
+    assert!(!casts("multi_shot").is_empty());
+    assert!(
+        casts("arcane_shot").iter().all(|&t| t >= 10.0 - 1e-9),
+        "{:?}",
+        casts("arcane_shot")
+    );
+    assert!(!casts("arcane_shot").is_empty());
+}
+
+#[test]
+fn night_elf_hunter_60_adds_golden() {
+    // Two adds for the first 30 s (Multi-Shot is cast at about 22 s; later the mana is spent on
+    // Arcane Shot, which is cheaper), then two adds from 80 to 100 s and from 140 to 160 s.
+    let mut c =
+        Character::from_json(include_str!("../../../examples/night-elf-hunter-60.json")).unwrap();
+    c.fight.targets = vec![
+        forever_engine::TargetWindow {
+            until_seconds: 30.0,
+            extra_targets: 2,
+        },
+        forever_engine::TargetWindow {
+            until_seconds: 80.0,
+            extra_targets: 0,
+        },
+        forever_engine::TargetWindow {
+            until_seconds: 100.0,
+            extra_targets: 2,
+        },
+        forever_engine::TargetWindow {
+            until_seconds: 140.0,
+            extra_targets: 0,
+        },
+        forever_engine::TargetWindow {
+            until_seconds: 160.0,
+            extra_targets: 2,
+        },
+        forever_engine::TargetWindow {
+            until_seconds: 180.0,
+            extra_targets: 0,
+        },
+    ];
+    let r = simulate(&data(), &c).unwrap();
+    assert!(r.total_dps_mean > r.dps_mean);
+    // Rolls against adds draw extra random numbers, so boss DPS moves a little.
+    assert!(
+        (r.dps_mean - NIGHT_ELF_ADDS_BOSS_DPS).abs() < 1e-6,
+        "boss {}",
+        r.dps_mean
+    );
+    assert!(
+        (r.total_dps_mean - NIGHT_ELF_ADDS_TOTAL_DPS).abs() < 1e-6,
+        "total {}",
+        r.total_dps_mean
+    );
+}
+
+const NIGHT_ELF_ADDS_BOSS_DPS: f64 = 120.24846088696586;
+const NIGHT_ELF_ADDS_TOTAL_DPS: f64 = 123.831_666_281_376_77;
+
+#[test]
+fn adds_are_counted_when_the_cast_starts() {
+    // Multi-Shot is instant: cast at 0 s with two adds in reach until 0.25 s, it hits them.
+    let mut c = solo("multi_shot", 1.0);
+    c.fight.targets = adds(0.25, 2);
+    let r = simulate(&data(), &c).unwrap();
+    let hit = (100.0 + 100.0 / 14.0 * 2.8 + 150.0) * 1.15;
+    assert!((source(&r, "multi_shot").add_damage - 2.0 * hit).abs() < 1e-9);
+}
+
+#[test]
+fn timeline_adds_up_to_total_dps_with_adds() {
+    let mut c =
+        Character::from_json(include_str!("../../../examples/night-elf-hunter-60.json")).unwrap();
+    c.fight.targets = adds(60.0, 2);
+    let r = simulate(&data(), &c).unwrap();
+    let d = c.fight.duration_seconds;
+    let damage: f64 = r
+        .dps_timeline
+        .iter()
+        .enumerate()
+        .map(|(i, x)| x * (d - i as f64 * 5.0).min(5.0))
+        .sum();
+    assert!(
+        (damage / d - r.total_dps_mean).abs() < 1e-6,
+        "{} vs {}",
+        damage / d,
+        r.total_dps_mean
+    );
+}
+
+fn buff_uptime(r: &forever_engine::SimResult, name: &str) -> f64 {
+    r.buffs
+        .iter()
+        .find(|b| b.name == name)
+        .unwrap()
+        .uptime_percent
+}
+
+#[test]
+fn buff_uptime_hand_calculated() {
+    // Rapid Fire lasts 15 s on a 300 s cooldown: cast at 0 in a 60 s fight, 15 / 60.
+    let r = simulate(&data(), &solo("rapid_fire", 60.0)).unwrap();
+    assert!((buff_uptime(&r, "rapid_fire") - 25.0).abs() < 1e-9);
+    // Hunter's Mark lasts 120 s: it is recast the moment it ends, so it never drops.
+    let r = simulate(&data(), &solo("hunters_mark", 200.0)).unwrap();
+    assert!((buff_uptime(&r, "hunters_mark") - 100.0).abs() < 1e-9);
+    // Only time inside the fight counts: 120 s of mark in a 60 s fight is 100%.
+    let r = simulate(&data(), &solo("hunters_mark", 60.0)).unwrap();
+    assert!((buff_uptime(&r, "hunters_mark") - 100.0).abs() < 1e-9);
+    // Abilities without a buff are not listed.
+    assert!(r.buffs.iter().all(|b| b.name != "auto_shot"));
+}
+
+#[test]
+fn aimed_shot_rank_follows_level_hand_calculated() {
+    // Plain hunter, no miss, no crit: damage = (100 weapon + 100 / 14 * 2.8 + rank bonus) * 1.15.
+    // Rank bonus by level: 40 (20), 70 (28), 115 (36), 185 (44), 260 (52), 350 (60).
+    let mut c = solo("aimed_shot", 2.5);
+    c.target_level_diff = 0;
+    c.gear_hit_percent = 5.0; // no misses against an equal-level target
+    c.gear_crit_percent = -50.0; // no crits
+    for (level, bonus) in [
+        (20, 40.0),
+        (27, 40.0),
+        (28, 70.0),
+        (36, 115.0),
+        (44, 185.0),
+        (52, 260.0),
+        (59, 260.0),
+        (60, 350.0),
+    ] {
+        c.level = level;
+        let r = simulate(&data(), &c).unwrap();
+        let rap = forever_engine::derive_stats(&data(), &c)
+            .unwrap()
+            .attack_power;
+        let expected = (100.0 + rap / 14.0 * 2.8 + bonus) * 1.15;
+        assert!(
+            (source(&r, "aimed_shot").damage - expected).abs() < 1e-9,
+            "level {level}: {} vs {expected}",
+            source(&r, "aimed_shot").damage
+        );
+    }
 }

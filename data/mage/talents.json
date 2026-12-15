@@ -1,0 +1,888 @@
+{
+ "source": "foreverchanges.pro/talents/mage",
+ "build": "1.60.1.71427",
+ "note": "client_data = read from the game client by the site; not yet checked in game",
+ "talents": [
+  {
+   "id": "wand_specialization",
+   "name": "Wand Specialization",
+   "tree": "Arcane",
+   "tier": 0,
+   "col": 0,
+   "requires": null,
+   "icon": "inv_wand_01",
+   "max_rank": 2,
+   "rank_texts": {
+    "1": "Increases your damage with Wands by 13%.",
+    "2": "Increases your damage with Wands by 25%."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "improved_channeling",
+   "name": "Improved Channeling",
+   "tree": "Arcane",
+   "tier": 0,
+   "col": 1,
+   "requires": null,
+   "icon": "spell_nature_starfall",
+   "max_rank": 5,
+   "rank_texts": {
+    "1": "Gives your Arcane Missiles spell a 20% chance and your Arcane Blast and Arcane Wrath spells a 14% chance to not lose casting time when you take damage.",
+    "2": "Gives your Arcane Missiles spell a 40% chance and your Arcane Blast and Arcane Wrath spells a 28% chance to not lose casting time when you take damage.",
+    "3": "Gives your Arcane Missiles spell a 60% chance and your Arcane Blast and Arcane Wrath spells a 42% chance to not lose casting time when you take damage.",
+    "4": "Gives your Arcane Missiles spell a 80% chance and your Arcane Blast and Arcane Wrath spells a 56% chance to not lose casting time when you take damage.",
+    "5": "Gives your Arcane Missiles spell a 100% chance and your Arcane Blast and Arcane Wrath spells a 70% chance to not lose casting time when you take damage."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "arcane_resilience",
+   "name": "Arcane Resilience",
+   "tree": "Arcane",
+   "tier": 0,
+   "col": 2,
+   "requires": null,
+   "icon": "spell_arcane_arcaneresilience",
+   "max_rank": 3,
+   "rank_texts": {
+    "1": "Increases your Armor by an amount equal to 25% of your Intellect.",
+    "2": "Increases your Armor by an amount equal to 50% of your Intellect.",
+    "3": "Increases your Armor by an amount equal to 75% of your Intellect."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "arcane_subtlety",
+   "name": "Arcane Subtlety",
+   "tree": "Arcane",
+   "tier": 1,
+   "col": 0,
+   "requires": null,
+   "icon": "spell_holy_dispelmagic",
+   "max_rank": 2,
+   "rank_texts": {
+    "1": "Reduces your target's resistance to all your spells by 8 and reduces the threat caused by your Arcane spells by 15%.",
+    "2": "Reduces your target's resistance to all your spells by 15 and reduces the threat caused by your Arcane spells by 30%."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "magic_absorption",
+   "name": "Magic Absorption",
+   "tree": "Arcane",
+   "tier": 1,
+   "col": 1,
+   "requires": null,
+   "icon": "spell_nature_astralrecalgroup",
+   "max_rank": 2,
+   "rank_texts": {
+    "1": "Increases all your resistances by 5 and causes all spells you fully resist to restore 1% of your total mana. Cannot trigger more often than 1 time per sec.",
+    "2": "Increases all your resistances by 10 and causes all spells you fully resist to restore 2% of your total mana. Cannot trigger more often than 1 time per sec."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "arcane_concentration",
+   "name": "Arcane Concentration",
+   "tree": "Arcane",
+   "tier": 1,
+   "col": 2,
+   "requires": null,
+   "icon": "spell_shadow_manaburn",
+   "max_rank": 5,
+   "rank_texts": {
+    "1": "Gives you a 2% chance of entering a Clearcasting state after any damage spell hits a target. The Clearcasting state reduces the mana cost of your next damage spell by 100%.",
+    "2": "Gives you a 4% chance of entering a Clearcasting state after any damage spell hits a target. The Clearcasting state reduces the mana cost of your next damage spell by 100%.",
+    "3": "Gives you a 6% chance of entering a Clearcasting state after any damage spell hits a target. The Clearcasting state reduces the mana cost of your next damage spell by 100%.",
+    "4": "Gives you a 8% chance of entering a Clearcasting state after any damage spell hits a target. The Clearcasting state reduces the mana cost of your next damage spell by 100%.",
+    "5": "Gives you a 10% chance of entering a Clearcasting state after any damage spell hits a target. The Clearcasting state reduces the mana cost of your next damage spell by 100%."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "missile_barrage",
+   "name": "Missile Barrage",
+   "tree": "Arcane",
+   "tier": 1,
+   "col": 3,
+   "requires": null,
+   "icon": "ability_mage_missilebarrage",
+   "max_rank": 2,
+   "rank_texts": {
+    "1": "Gives your Arcane Blast spell a 20% chance, and your Arcane Wrath, Fireball, Frostbolt, and Frostfire Bolt spells a 10% chance to reduce the channeled duration of your next Arcane Missiles spell by 50%, reduce the Mana cost by 100%, and missiles fire every 0.5 sec.",
+    "2": "Gives your Arcane Blast spell a 40% chance, and your Arcane Wrath, Fireball, Frostbolt, and Frostfire Bolt spells a 20% chance to reduce the channeled duration of your next Arcane Missiles spell by 50%, reduce the Mana cost by 100%, and missiles fire every 0.5 sec."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "arcane_geometry",
+   "name": "Arcane Geometry",
+   "tree": "Arcane",
+   "tier": 2,
+   "col": 0,
+   "requires": null,
+   "icon": "inv_ability_mage_radiantspark",
+   "max_rank": 2,
+   "rank_texts": {
+    "1": "Increases the range of your Arcane spells by 3 yards.",
+    "2": "Increases the range of your Arcane spells by 6 yards."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "arcane_impact",
+   "name": "Arcane Impact",
+   "tree": "Arcane",
+   "tier": 2,
+   "col": 1,
+   "requires": null,
+   "icon": "spell_nature_wispsplode",
+   "max_rank": 3,
+   "rank_texts": {
+    "1": "Increases the critical strike chance of your Arcane spells by 2%.",
+    "2": "Increases the critical strike chance of your Arcane spells by 4%.",
+    "3": "Increases the critical strike chance of your Arcane spells by 6%."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "arcane_blast",
+   "name": "Arcane Blast",
+   "tree": "Arcane",
+   "tier": 2,
+   "col": 3,
+   "requires": null,
+   "icon": "spell_arcane_blast",
+   "max_rank": 1,
+   "rank_texts": {
+    "1": "Blasts the target with energy, dealing 34 to 38 Arcane damage. Each time you cast Arcane Blast, you gain 12% of your Intellect as Spell Damage and the mana cost of Arcane Blast is increased by 100%. Effect stacks up to 4 times and lasts 18 sec from time of initial application."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "arcane_shielding",
+   "name": "Arcane Shielding",
+   "tree": "Arcane",
+   "tier": 3,
+   "col": 0,
+   "requires": null,
+   "icon": "spell_shadow_detectlesserinvisibility",
+   "max_rank": 2,
+   "rank_texts": {
+    "1": "Decreases the Mana lost per point of damage taken when your Mana Shield spell is active by 17% and increases the resistances granted by your Mage Armor spell by 25%.",
+    "2": "Decreases the Mana lost per point of damage taken when your Mana Shield spell is active by 33% and increases the resistances granted by your Mage Armor spell by 50%."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "improved_counterspell",
+   "name": "Improved Counterspell",
+   "tree": "Arcane",
+   "tier": 3,
+   "col": 1,
+   "requires": null,
+   "icon": "spell_frost_iceshock",
+   "max_rank": 2,
+   "rank_texts": {
+    "1": "Your Counterspell also Silences the target for 2 sec.",
+    "2": "Your Counterspell also Silences the target for 4 sec."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "arcane_meditation",
+   "name": "Arcane Meditation",
+   "tree": "Arcane",
+   "tier": 3,
+   "col": 2,
+   "requires": "arcane_concentration",
+   "icon": "spell_shadow_siphonmana",
+   "max_rank": 3,
+   "rank_texts": {
+    "1": "Allows 17% of your Mana regeneration to continue while casting.",
+    "2": "Allows 33% of your Mana regeneration to continue while casting.",
+    "3": "Allows 50% of your Mana regeneration to continue while casting."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "arcane_wrath",
+   "name": "Arcane Wrath",
+   "tree": "Arcane",
+   "tier": 3,
+   "col": 3,
+   "requires": "arcane_blast",
+   "icon": "ability_mage_netherwindpresence",
+   "max_rank": 1,
+   "rank_texts": {
+    "1": "Launches a projectile of pure Arcane energy at the enemy target, causing 122 to 146 Arcane damage. This spell gains additional Spell Damage equal to 5% of your maximum Mana."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "presence_of_mind",
+   "name": "Presence of Mind",
+   "tree": "Arcane",
+   "tier": 4,
+   "col": 1,
+   "requires": null,
+   "icon": "spell_nature_enchantarmor",
+   "max_rank": 1,
+   "rank_texts": {
+    "1": "When activated, your next Mage spell with a casting time less than 10 sec becomes an instant cast spell."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "arcane_mind",
+   "name": "Arcane Mind",
+   "tree": "Arcane",
+   "tier": 4,
+   "col": 2,
+   "requires": null,
+   "icon": "spell_shadow_charm",
+   "max_rank": 5,
+   "rank_texts": {
+    "1": "Increases your Intellect by 2% and increases the critical strike damage bonus of your Arcane spells by 20%.",
+    "2": "Increases your Intellect by 4% and increases the critical strike damage bonus of your Arcane spells by 40%.",
+    "3": "Increases your Intellect by 6% and increases the critical strike damage bonus of your Arcane spells by 60%.",
+    "4": "Increases your Intellect by 8% and increases the critical strike damage bonus of your Arcane spells by 80%.",
+    "5": "Increases your Intellect by 10% and increases the critical strike damage bonus of your Arcane spells by 100%."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "arcane_instability",
+   "name": "Arcane Instability",
+   "tree": "Arcane",
+   "tier": 5,
+   "col": 2,
+   "requires": null,
+   "icon": "spell_shadow_teleport",
+   "max_rank": 3,
+   "rank_texts": {
+    "1": "Increases the damage done by your spells by 1% and your critical strike chance by 1%.",
+    "2": "Increases the damage done by your spells by 2% and your critical strike chance by 2%.",
+    "3": "Increases the damage done by your spells by 3% and your critical strike chance by 3%."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "arcane_power",
+   "name": "Arcane Power",
+   "tree": "Arcane",
+   "tier": 6,
+   "col": 1,
+   "requires": "presence_of_mind",
+   "icon": "spell_nature_lightning",
+   "max_rank": 1,
+   "rank_texts": {
+    "1": "For the next 15 sec, your spells deal 30% more damage while costing 30% more mana to cast."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "incineration",
+   "name": "Incineration",
+   "tree": "Fire",
+   "tier": 0,
+   "col": 1,
+   "requires": null,
+   "icon": "spell_fire_flameshock",
+   "max_rank": 5,
+   "rank_texts": {
+    "1": "Increases the critical strike chance of your Fire Blast, Ice Lance, Arcane Blast, and Scorch spells by 2%.",
+    "2": "Increases the critical strike chance of your Fire Blast, Ice Lance, Arcane Blast, and Scorch spells by 4%.",
+    "3": "Increases the critical strike chance of your Fire Blast, Ice Lance, Arcane Blast, and Scorch spells by 6%.",
+    "4": "Increases the critical strike chance of your Fire Blast, Ice Lance, Arcane Blast, and Scorch spells by 8%.",
+    "5": "Increases the critical strike chance of your Fire Blast, Ice Lance, Arcane Blast, and Scorch spells by 10%."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "accelerant",
+   "name": "Accelerant",
+   "tree": "Fire",
+   "tier": 0,
+   "col": 2,
+   "requires": null,
+   "icon": "spell_fire_flamebolt",
+   "max_rank": 5,
+   "rank_texts": {
+    "1": "Reduces the casting time of your Fireball, Frostfire Bolt, and Arcane Wrath spells by 0.1 sec.",
+    "2": "Reduces the casting time of your Fireball, Frostfire Bolt, and Arcane Wrath spells by 0.2 sec.",
+    "3": "Reduces the casting time of your Fireball, Frostfire Bolt, and Arcane Wrath spells by 0.3 sec.",
+    "4": "Reduces the casting time of your Fireball, Frostfire Bolt, and Arcane Wrath spells by 0.4 sec.",
+    "5": "Reduces the casting time of your Fireball, Frostfire Bolt, and Arcane Wrath spells by 0.5 sec."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "ignite",
+   "name": "Ignite",
+   "tree": "Fire",
+   "tier": 1,
+   "col": 0,
+   "requires": null,
+   "icon": "spell_fire_incinerate",
+   "max_rank": 5,
+   "rank_texts": {
+    "1": "Your critical strikes from Fire damage spells cause the target to burn for an additional 8% of your spell's damage over 4 sec.",
+    "2": "Your critical strikes from Fire damage spells cause the target to burn for an additional 16% of your spell's damage over 4 sec.",
+    "3": "Your critical strikes from Fire damage spells cause the target to burn for an additional 24% of your spell's damage over 4 sec.",
+    "4": "Your critical strikes from Fire damage spells cause the target to burn for an additional 32% of your spell's damage over 4 sec.",
+    "5": "Your critical strikes from Fire damage spells cause the target to burn for an additional 40% of your spell's damage over 4 sec."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "flame_throwing",
+   "name": "Flame Throwing",
+   "tree": "Fire",
+   "tier": 1,
+   "col": 1,
+   "requires": null,
+   "icon": "spell_fire_flare",
+   "max_rank": 2,
+   "rank_texts": {
+    "1": "Increases the range of your Fire spells by 3 yards.",
+    "2": "Increases the range of your Fire spells by 6 yards."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "impact",
+   "name": "Impact",
+   "tree": "Fire",
+   "tier": 1,
+   "col": 2,
+   "requires": null,
+   "icon": "spell_fire_meteorstorm",
+   "max_rank": 3,
+   "rank_texts": {
+    "1": "Gives your Fire spells a 3% chance to stun the target for 2 sec.",
+    "2": "Gives your Fire spells a 7% chance to stun the target for 2 sec.",
+    "3": "Gives your Fire spells a 10% chance to stun the target for 2 sec."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "burning_soul",
+   "name": "Burning Soul",
+   "tree": "Fire",
+   "tier": 2,
+   "col": 0,
+   "requires": null,
+   "icon": "spell_fire_fire",
+   "max_rank": 3,
+   "rank_texts": {
+    "1": "Gives your Fire spells a 23% chance to not lose casting time when you take damage and reduces the threat caused by your Fire spells by 10%.",
+    "2": "Gives your Fire spells a 47% chance to not lose casting time when you take damage and reduces the threat caused by your Fire spells by 20%.",
+    "3": "Gives your Fire spells a 70% chance to not lose casting time when you take damage and reduces the threat caused by your Fire spells by 30%."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "improved_flamestrike",
+   "name": "Improved Flamestrike",
+   "tree": "Fire",
+   "tier": 2,
+   "col": 1,
+   "requires": null,
+   "icon": "spell_fire_selfdestruct",
+   "max_rank": 3,
+   "rank_texts": {
+    "1": "Increases the critical strike chance of your Flamestrike spell by 5%.",
+    "2": "Increases the critical strike chance of your Flamestrike spell by 10%.",
+    "3": "Increases the critical strike chance of your Flamestrike spell by 15%."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "pyroblast",
+   "name": "Pyroblast",
+   "tree": "Fire",
+   "tier": 2,
+   "col": 2,
+   "requires": null,
+   "icon": "spell_fire_fireball02",
+   "max_rank": 1,
+   "rank_texts": {
+    "1": "Hurls an immense fiery boulder that causes 101 to 131 Fire damage and an additional 44 Fire damage over 12 sec."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "improved_fire_blast",
+   "name": "Improved Fire Blast",
+   "tree": "Fire",
+   "tier": 2,
+   "col": 3,
+   "requires": null,
+   "icon": "spell_fire_lavaspawn",
+   "max_rank": 2,
+   "rank_texts": {
+    "1": "Reduces the cooldown of your Fire Blast spell by 1 sec and increases its range by 8 yards.",
+    "2": "Reduces the cooldown of your Fire Blast spell by 2 sec and increases its range by 15 yards."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "improved_scorch",
+   "name": "Improved Scorch",
+   "tree": "Fire",
+   "tier": 3,
+   "col": 0,
+   "requires": null,
+   "icon": "spell_fire_soulburn",
+   "max_rank": 3,
+   "rank_texts": {
+    "1": "Your Scorch spell has a 33% chance to cause your target to be vulnerable to Fire damage. This vulnerability increases all Fire damage you deal to your target by 3% and lasts 30 sec, stacking up to 5 times.",
+    "2": "Your Scorch spell has a 67% chance to cause your target to be vulnerable to Fire damage. This vulnerability increases all Fire damage you deal to your target by 3% and lasts 30 sec, stacking up to 5 times.",
+    "3": "Your Scorch spell has a 100% chance to cause your target to be vulnerable to Fire damage. This vulnerability increases all Fire damage you deal to your target by 3% and lasts 30 sec, stacking up to 5 times."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "improved_fire_ward",
+   "name": "Improved Fire Ward",
+   "tree": "Fire",
+   "tier": 3,
+   "col": 1,
+   "requires": null,
+   "icon": "spell_fire_firearmor",
+   "max_rank": 2,
+   "rank_texts": {
+    "1": "Causes your Fire Ward to have a 10% chance to reflect Fire spells while active.",
+    "2": "Causes your Fire Ward to have a 20% chance to reflect Fire spells while active."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "heating_up",
+   "name": "Heating Up",
+   "tree": "Fire",
+   "tier": 3,
+   "col": 2,
+   "requires": "pyroblast",
+   "icon": "spell_fire_firebolt",
+   "max_rank": 1,
+   "rank_texts": {
+    "1": "Non-periodic critical strikes with Fireball, Frostfire Bolt, Fire Blast, and Scorch reduce the cast time of your next Pyroblast cast within 20 sec by 25%, stacking up to 3 times. Fire Blast grants an additional stack every time it deals damage."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "master_of_elements",
+   "name": "Master of Elements",
+   "tree": "Fire",
+   "tier": 3,
+   "col": 3,
+   "requires": null,
+   "icon": "spell_fire_masterofelements",
+   "max_rank": 3,
+   "rank_texts": {
+    "1": "Your Fire and Frost critical strikes will refund 10% of their base mana cost.",
+    "2": "Your Fire and Frost critical strikes will refund 20% of their base mana cost.",
+    "3": "Your Fire and Frost critical strikes will refund 30% of their base mana cost."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "critical_mass",
+   "name": "Critical Mass",
+   "tree": "Fire",
+   "tier": 4,
+   "col": 1,
+   "requires": null,
+   "icon": "spell_nature_wispheal",
+   "max_rank": 3,
+   "rank_texts": {
+    "1": "Increases the critical strike chance of your Fire spells by 2%.",
+    "2": "Increases the critical strike chance of your Fire spells by 4%.",
+    "3": "Increases the critical strike chance of your Fire spells by 6%."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "blast_wave",
+   "name": "Blast Wave",
+   "tree": "Fire",
+   "tier": 4,
+   "col": 2,
+   "requires": null,
+   "icon": "spell_holy_excorcism_02",
+   "max_rank": 1,
+   "rank_texts": {
+    "1": "A wave of flame radiates outward from the caster, damaging all enemies caught within the blast for 154 to 184 Fire damage, and Dazing them for 50% reduced movement speed for 6 sec."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "fire_power",
+   "name": "Fire Power",
+   "tree": "Fire",
+   "tier": 5,
+   "col": 2,
+   "requires": null,
+   "icon": "spell_fire_immolation",
+   "max_rank": 3,
+   "rank_texts": {
+    "1": "Increases the damage done by your Fire spells by 1% per your Fire effects on the target, up to a maximum increase of 4%. Effects which mix multiple schools of magic do not qualify.",
+    "2": "Increases the damage done by your Fire spells by 2% per your Fire effects on the target, up to a maximum increase of 8%. Effects which mix multiple schools of magic do not qualify.",
+    "3": "Increases the damage done by your Fire spells by 3% per your Fire effects on the target, up to a maximum increase of 12%. Effects which mix multiple schools of magic do not qualify."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "combustion",
+   "name": "Combustion",
+   "tree": "Fire",
+   "tier": 6,
+   "col": 1,
+   "requires": "critical_mass",
+   "icon": "spell_fire_sealoffire",
+   "max_rank": 1,
+   "rank_texts": {
+    "1": "When activated, this spell causes each of your Fire damage spell hits to increase your critical strike chance with Fire damage spells by 10%. This effect lasts until you have caused 3 non-periodic critical strikes with Fire spells."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "frost_warding",
+   "name": "Frost Warding",
+   "tree": "Frost",
+   "tier": 0,
+   "col": 0,
+   "requires": null,
+   "icon": "spell_frost_frostward",
+   "max_rank": 2,
+   "rank_texts": {
+    "1": "Increases the Armor and resistances granted by your Frost Armor and Ice Armor spells by 15%, gives your Frost Ward a 10% chance to negate the warded damage spell, and increases the amount absorbed by your Ice Barrier and Frost Ward by 10%.",
+    "2": "Increases the Armor and resistances granted by your Frost Armor and Ice Armor spells by 30%, gives your Frost Ward a 20% chance to negate the warded damage spell, and increases the amount absorbed by your Ice Barrier and Frost Ward by 20%."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "improved_frostbolt",
+   "name": "Improved Frostbolt",
+   "tree": "Frost",
+   "tier": 0,
+   "col": 1,
+   "requires": null,
+   "icon": "spell_frost_frostbolt02",
+   "max_rank": 5,
+   "rank_texts": {
+    "1": "Reduces the casting time of your Frostbolt spell by 0.1 sec.",
+    "2": "Reduces the casting time of your Frostbolt spell by 0.2 sec.",
+    "3": "Reduces the casting time of your Frostbolt spell by 0.3 sec.",
+    "4": "Reduces the casting time of your Frostbolt spell by 0.4 sec.",
+    "5": "Reduces the casting time of your Frostbolt spell by 0.5 sec."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "precision",
+   "name": "Precision",
+   "tree": "Frost",
+   "tier": 0,
+   "col": 2,
+   "requires": null,
+   "icon": "spell_ice_magicdamage",
+   "max_rank": 3,
+   "rank_texts": {
+    "1": "Improves your chance to hit with all spells by 2%.",
+    "2": "Improves your chance to hit with all spells by 4%.",
+    "3": "Improves your chance to hit with all spells by 6%."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "ice_shards",
+   "name": "Ice Shards",
+   "tree": "Frost",
+   "tier": 1,
+   "col": 0,
+   "requires": null,
+   "icon": "spell_frost_iceshard",
+   "max_rank": 5,
+   "rank_texts": {
+    "1": "Increases the critical strike damage bonus of your Frost spells by 20%.",
+    "2": "Increases the critical strike damage bonus of your Frost spells by 40%.",
+    "3": "Increases the critical strike damage bonus of your Frost spells by 60%.",
+    "4": "Increases the critical strike damage bonus of your Frost spells by 80%.",
+    "5": "Increases the critical strike damage bonus of your Frost spells by 100%."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "frostbite",
+   "name": "Frostbite",
+   "tree": "Frost",
+   "tier": 1,
+   "col": 1,
+   "requires": null,
+   "icon": "spell_frost_frostarmor",
+   "max_rank": 3,
+   "rank_texts": {
+    "1": "Gives your Chill effects a 5% chance to Freeze the target for 5 sec.",
+    "2": "Gives your Chill effects a 10% chance to Freeze the target for 5 sec.",
+    "3": "Gives your Chill effects a 15% chance to Freeze the target for 5 sec."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "improved_frost_nova",
+   "name": "Improved Frost Nova",
+   "tree": "Frost",
+   "tier": 1,
+   "col": 2,
+   "requires": null,
+   "icon": "spell_frost_freezingbreath",
+   "max_rank": 2,
+   "rank_texts": {
+    "1": "Reduces the cooldown of your Frost Nova spell by 2 sec.",
+    "2": "Reduces the cooldown of your Frost Nova spell by 4 sec."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "permafrost",
+   "name": "Permafrost",
+   "tree": "Frost",
+   "tier": 1,
+   "col": 3,
+   "requires": null,
+   "icon": "spell_frost_wisp",
+   "max_rank": 3,
+   "rank_texts": {
+    "1": "Increases the duration of your Chill effects by 11% and reduces the target's speed by an additional 3%.",
+    "2": "Increases the duration of your Chill effects by 22% and reduces the target's speed by an additional 7%.",
+    "3": "Increases the duration of your Chill effects by 33% and reduces the target's speed by an additional 10%."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "frost_channeling",
+   "name": "Frost Channeling",
+   "tree": "Frost",
+   "tier": 2,
+   "col": 0,
+   "requires": null,
+   "icon": "spell_frost_stun",
+   "max_rank": 3,
+   "rank_texts": {
+    "1": "Reduces the mana cost of your Frost spells by 5% and reduces the threat caused by your Frost spells by 10%.",
+    "2": "Reduces the mana cost of your Frost spells by 10% and reduces the threat caused by your Frost spells by 20%.",
+    "3": "Reduces the mana cost of your Frost spells by 15% and reduces the threat caused by your Frost spells by 30%."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "improved_blizzard",
+   "name": "Improved Blizzard",
+   "tree": "Frost",
+   "tier": 2,
+   "col": 1,
+   "requires": null,
+   "icon": "spell_frost_icestorm",
+   "max_rank": 3,
+   "rank_texts": {
+    "1": "Adds a Chill effect to your Blizzard spell. This effect lowers the target's movement speed by 15% for 1.5 sec.",
+    "2": "Adds a Chill effect to your Blizzard spell. This effect lowers the target's movement speed by 25% for 1.5 sec.",
+    "3": "Adds a Chill effect to your Blizzard spell. This effect lowers the target's movement speed by 40% for 1.5 sec."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "ice_lance",
+   "name": "Ice Lance",
+   "tree": "Frost",
+   "tier": 2,
+   "col": 2,
+   "requires": null,
+   "icon": "spell_frost_frostblast",
+   "max_rank": 1,
+   "rank_texts": {
+    "1": "Deals 28 to 32 Frost damage to an enemy target. Deals 300% increased damage to Frozen targets."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "arctic_reach",
+   "name": "Arctic Reach",
+   "tree": "Frost",
+   "tier": 3,
+   "col": 0,
+   "requires": null,
+   "icon": "spell_shadow_darkritual",
+   "max_rank": 2,
+   "rank_texts": {
+    "1": "Increases the range of your Frostbolt, Ice Lance, and Blizzard spells and the radius of your Frost Nova and Cone of Cold spells by 10%.",
+    "2": "Increases the range of your Frostbolt, Ice Lance, and Blizzard spells and the radius of your Frost Nova and Cone of Cold spells by 20%."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "ice_block",
+   "name": "Ice Block",
+   "tree": "Frost",
+   "tier": 3,
+   "col": 1,
+   "requires": null,
+   "icon": "spell_frost_frost",
+   "max_rank": 1,
+   "rank_texts": {
+    "1": "You become encased in a block of ice, protecting you from all physical attacks and spells for 10 sec, but during that time you cannot attack, move, or cast spells."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "shatter",
+   "name": "Shatter",
+   "tree": "Frost",
+   "tier": 3,
+   "col": 3,
+   "requires": null,
+   "icon": "spell_frost_frostshock",
+   "max_rank": 3,
+   "rank_texts": {
+    "1": "Increases the critical strike chance of all your spells against Frozen targets by 17%.",
+    "2": "Increases the critical strike chance of all your spells against Frozen targets by 33%.",
+    "3": "Increases the critical strike chance of all your spells against Frozen targets by 50%."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "improved_cone_of_cold",
+   "name": "Improved Cone of Cold",
+   "tree": "Frost",
+   "tier": 4,
+   "col": 0,
+   "requires": null,
+   "icon": "spell_frost_glacier",
+   "max_rank": 3,
+   "rank_texts": {
+    "1": "Increases the damage dealt by your Cone of Cold spell by 12%.",
+    "2": "Increases the damage dealt by your Cone of Cold spell by 23%.",
+    "3": "Increases the damage dealt by your Cone of Cold spell by 35%."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "cold_snap",
+   "name": "Cold Snap",
+   "tree": "Frost",
+   "tier": 4,
+   "col": 1,
+   "requires": null,
+   "icon": "spell_frost_wizardmark",
+   "max_rank": 1,
+   "rank_texts": {
+    "1": "Finishes the remaining cooldown on all your other Frost spells."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "fingers_of_frost",
+   "name": "Fingers of Frost",
+   "tree": "Frost",
+   "tier": 4,
+   "col": 2,
+   "requires": "ice_lance",
+   "icon": "ability_mage_wintersgrasp",
+   "max_rank": 2,
+   "rank_texts": {
+    "1": "Gives your Chill effects a 15% chance to grant you the Fingers of Frost effect, which treats your next 1 spell cast as if the target were Frozen. Lasts 15 sec.",
+    "2": "Gives your Chill effects a 15% chance to grant you the Fingers of Frost effect, which treats your next 2 spells cast as if the target were Frozen. Lasts 15 sec."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "winter_s_chill",
+   "name": "Winter's Chill",
+   "tree": "Frost",
+   "tier": 5,
+   "col": 2,
+   "requires": null,
+   "icon": "spell_frost_chillingblast",
+   "max_rank": 5,
+   "rank_texts": {
+    "1": "Gives your Frostbolt and Fingers of Frost empowered Ice Lance spells a 20% chance to apply Winter's Chill, increasing the target's damage taken from your next Cone of Cold by 20% and it gains an additional 7% of your spell damage, stacking up to 5 times. Frostbolt's chance is reduced for ranks with shorter base cast times.",
+    "2": "Gives your Frostbolt and Fingers of Frost empowered Ice Lance spells a 40% chance to apply Winter's Chill, increasing the target's damage taken from your next Cone of Cold by 20% and it gains an additional 7% of your spell damage, stacking up to 5 times. Frostbolt's chance is reduced for ranks with shorter base cast times.",
+    "3": "Gives your Frostbolt and Fingers of Frost empowered Ice Lance spells a 60% chance to apply Winter's Chill, increasing the target's damage taken from your next Cone of Cold by 20% and it gains an additional 7% of your spell damage, stacking up to 5 times. Frostbolt's chance is reduced for ranks with shorter base cast times.",
+    "4": "Gives your Frostbolt and Fingers of Frost empowered Ice Lance spells a 80% chance to apply Winter's Chill, increasing the target's damage taken from your next Cone of Cold by 20% and it gains an additional 7% of your spell damage, stacking up to 5 times. Frostbolt's chance is reduced for ranks with shorter base cast times.",
+    "5": "Gives your Frostbolt and Fingers of Frost empowered Ice Lance spells a 100% chance to apply Winter's Chill, increasing the target's damage taken from your next Cone of Cold by 20% and it gains an additional 7% of your spell damage, stacking up to 5 times. Frostbolt's chance is reduced for ranks with shorter base cast times."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "ice_barrier",
+   "name": "Ice Barrier",
+   "tree": "Frost",
+   "tier": 6,
+   "col": 1,
+   "requires": "cold_snap",
+   "icon": "spell_ice_lament",
+   "max_rank": 1,
+   "rank_texts": {
+    "1": "Shield yourself, absorbing 591 damage and increasing your Frost damage by 15% for 1 min. While shielded, your Frost damage is increased by an additional 5% and you do not lose casting time when you take damage."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  }
+ ]
+}

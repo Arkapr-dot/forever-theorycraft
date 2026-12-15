@@ -85,7 +85,7 @@
       ],
       "status": "placeholder",
       "source": "forever-raids research (scenario model, engine.mjs and research.json)",
-      "note": "Assumed mechanic timings: start in seconds, as a share of the kill time (\"25%\") or before the end (\"end-10\"); repeat 0 means once; affected is the share of players it hits. Losses use mechanic_rates; overlapping losses keep the lowest. Not measured."
+      "note": "Assumed mechanic timings: start in seconds, as a share of the kill time (\"25%\") or before the end (\"end-10\"); repeat 0 means once; affected is the share of players it hits. Losses use mechanic_rates; overlapping losses keep the lowest. Not measured. Add count and cleave (count, cleave, add_status, add_source): foreverchanges.pro gives no add counts for this boss, so 2 adds that cleave is a placeholder."
      }
     },
     {
@@ -154,7 +154,11 @@
         "repeat_seconds": 41,
         "length_seconds": 6,
         "kind": "adds",
-        "affected": 0.6
+        "affected": 0.6,
+        "count": 2,
+        "cleave": true,
+        "add_status": "placeholder",
+        "add_source": "fc-raids-adds"
        },
        {
         "start": 40,
@@ -166,7 +170,7 @@
       ],
       "status": "placeholder",
       "source": "forever-raids research (scenario model, engine.mjs and research.json)",
-      "note": "Assumed mechanic timings: start in seconds, as a share of the kill time (\"25%\") or before the end (\"end-10\"); repeat 0 means once; affected is the share of players it hits. Losses use mechanic_rates; overlapping losses keep the lowest. Not measured."
+      "note": "Assumed mechanic timings: start in seconds, as a share of the kill time (\"25%\") or before the end (\"end-10\"); repeat 0 means once; affected is the share of players it hits. Losses use mechanic_rates; overlapping losses keep the lowest. Not measured. Add count and cleave (count, cleave, add_status, add_source): foreverchanges.pro gives no add counts for this boss, so 2 adds that cleave is a placeholder."
      }
     },
     {
@@ -226,7 +230,7 @@
       ],
       "status": "placeholder",
       "source": "forever-raids research (scenario model, engine.mjs and research.json)",
-      "note": "Assumed mechanic timings: start in seconds, as a share of the kill time (\"25%\") or before the end (\"end-10\"); repeat 0 means once; affected is the share of players it hits. Losses use mechanic_rates; overlapping losses keep the lowest. Not measured."
+      "note": "Assumed mechanic timings: start in seconds, as a share of the kill time (\"25%\") or before the end (\"end-10\"); repeat 0 means once; affected is the share of players it hits. Losses use mechanic_rates; overlapping losses keep the lowest. Not measured. Add count and cleave (count, cleave, add_status, add_source): foreverchanges.pro gives no add counts for this boss, so 2 adds that cleave is a placeholder."
      }
     },
     {
@@ -301,7 +305,7 @@
       ],
       "status": "placeholder",
       "source": "forever-raids research (scenario model, engine.mjs and research.json)",
-      "note": "Assumed mechanic timings: start in seconds, as a share of the kill time (\"25%\") or before the end (\"end-10\"); repeat 0 means once; affected is the share of players it hits. Losses use mechanic_rates; overlapping losses keep the lowest. Not measured."
+      "note": "Assumed mechanic timings: start in seconds, as a share of the kill time (\"25%\") or before the end (\"end-10\"); repeat 0 means once; affected is the share of players it hits. Losses use mechanic_rates; overlapping losses keep the lowest. Not measured. Add count and cleave (count, cleave, add_status, add_source): foreverchanges.pro gives no add counts for this boss, so 2 adds that cleave is a placeholder."
      }
     },
     {
@@ -358,14 +362,22 @@
         "repeat_seconds": 46,
         "length_seconds": 6,
         "kind": "adds",
-        "affected": 0.6
+        "affected": 0.6,
+        "count": 2,
+        "cleave": true,
+        "add_status": "placeholder",
+        "add_source": "fc-raids-adds"
        },
        {
         "start": "70%",
         "repeat_seconds": 0,
         "length_seconds": 10,
         "kind": "adds",
-        "affected": 0.8
+        "affected": 0.8,
+        "count": 2,
+        "cleave": true,
+        "add_status": "placeholder",
+        "add_source": "fc-raids-adds"
        },
        {
         "start": 36,
@@ -377,7 +389,7 @@
       ],
       "status": "placeholder",
       "source": "forever-raids research (scenario model, engine.mjs and research.json)",
-      "note": "Assumed mechanic timings: start in seconds, as a share of the kill time (\"25%\") or before the end (\"end-10\"); repeat 0 means once; affected is the share of players it hits. Losses use mechanic_rates; overlapping losses keep the lowest. Not measured."
+      "note": "Assumed mechanic timings: start in seconds, as a share of the kill time (\"25%\") or before the end (\"end-10\"); repeat 0 means once; affected is the share of players it hits. Losses use mechanic_rates; overlapping losses keep the lowest. Not measured. Add count and cleave (count, cleave, add_status, add_source): foreverchanges.pro gives no add counts for this boss, so 2 adds that cleave is a placeholder."
      }
     },
     {
@@ -503,7 +515,11 @@
         "repeat_seconds": 61,
         "length_seconds": 8,
         "kind": "adds",
-        "affected": 0.5
+        "affected": 0.5,
+        "count": 2,
+        "cleave": true,
+        "add_status": "placeholder",
+        "add_source": "fc-raids-adds"
        },
        {
         "start": 49,
@@ -522,7 +538,7 @@
       ],
       "status": "placeholder",
       "source": "forever-raids research (scenario model, engine.mjs and research.json)",
-      "note": "Assumed mechanic timings: start in seconds, as a share of the kill time (\"25%\") or before the end (\"end-10\"); repeat 0 means once; affected is the share of players it hits. Losses use mechanic_rates; overlapping losses keep the lowest. Not measured."
+      "note": "Assumed mechanic timings: start in seconds, as a share of the kill time (\"25%\") or before the end (\"end-10\"); repeat 0 means once; affected is the share of players it hits. Losses use mechanic_rates; overlapping losses keep the lowest. Not measured. Add count and cleave (count, cleave, add_status, add_source): foreverchanges.pro gives no add counts for this boss, so 2 adds that cleave is a placeholder."
      }
     },
     {
@@ -587,7 +603,11 @@
         "repeat_seconds": 44,
         "length_seconds": 7,
         "kind": "adds",
-        "affected": 0.6
+        "affected": 0.6,
+        "count": 2,
+        "cleave": true,
+        "add_status": "placeholder",
+        "add_source": "fc-raids-adds"
        },
        {
         "start": 35,
@@ -599,7 +619,7 @@
       ],
       "status": "placeholder",
       "source": "forever-raids research (scenario model, engine.mjs and research.json)",
-      "note": "Assumed mechanic timings: start in seconds, as a share of the kill time (\"25%\") or before the end (\"end-10\"); repeat 0 means once; affected is the share of players it hits. Losses use mechanic_rates; overlapping losses keep the lowest. Not measured."
+      "note": "Assumed mechanic timings: start in seconds, as a share of the kill time (\"25%\") or before the end (\"end-10\"); repeat 0 means once; affected is the share of players it hits. Losses use mechanic_rates; overlapping losses keep the lowest. Not measured. Add count and cleave (count, cleave, add_status, add_source): foreverchanges.pro gives no add counts for this boss, so 2 adds that cleave is a placeholder."
      }
     },
     {
@@ -696,7 +716,7 @@
       ],
       "status": "placeholder",
       "source": "forever-raids research (scenario model, engine.mjs and research.json)",
-      "note": "Assumed mechanic timings: start in seconds, as a share of the kill time (\"25%\") or before the end (\"end-10\"); repeat 0 means once; affected is the share of players it hits. Losses use mechanic_rates; overlapping losses keep the lowest. Not measured."
+      "note": "Assumed mechanic timings: start in seconds, as a share of the kill time (\"25%\") or before the end (\"end-10\"); repeat 0 means once; affected is the share of players it hits. Losses use mechanic_rates; overlapping losses keep the lowest. Not measured. Add count and cleave (count, cleave, add_status, add_source): foreverchanges.pro gives no add counts for this boss, so 2 adds that cleave is a placeholder."
      }
     },
     {
@@ -772,7 +792,7 @@
       ],
       "status": "placeholder",
       "source": "forever-raids research (scenario model, engine.mjs and research.json)",
-      "note": "Assumed mechanic timings: start in seconds, as a share of the kill time (\"25%\") or before the end (\"end-10\"); repeat 0 means once; affected is the share of players it hits. Losses use mechanic_rates; overlapping losses keep the lowest. Not measured."
+      "note": "Assumed mechanic timings: start in seconds, as a share of the kill time (\"25%\") or before the end (\"end-10\"); repeat 0 means once; affected is the share of players it hits. Losses use mechanic_rates; overlapping losses keep the lowest. Not measured. Add count and cleave (count, cleave, add_status, add_source): foreverchanges.pro gives no add counts for this boss, so 2 adds that cleave is a placeholder."
      }
     },
     {
@@ -860,7 +880,7 @@
       ],
       "status": "placeholder",
       "source": "forever-raids research (scenario model, engine.mjs and research.json)",
-      "note": "Assumed mechanic timings: start in seconds, as a share of the kill time (\"25%\") or before the end (\"end-10\"); repeat 0 means once; affected is the share of players it hits. Losses use mechanic_rates; overlapping losses keep the lowest. Not measured."
+      "note": "Assumed mechanic timings: start in seconds, as a share of the kill time (\"25%\") or before the end (\"end-10\"); repeat 0 means once; affected is the share of players it hits. Losses use mechanic_rates; overlapping losses keep the lowest. Not measured. Add count and cleave (count, cleave, add_status, add_source): foreverchanges.pro gives no add counts for this boss, so 2 adds that cleave is a placeholder."
      }
     },
     {
@@ -929,7 +949,7 @@
       ],
       "status": "placeholder",
       "source": "forever-raids research (scenario model, engine.mjs and research.json)",
-      "note": "Assumed mechanic timings: start in seconds, as a share of the kill time (\"25%\") or before the end (\"end-10\"); repeat 0 means once; affected is the share of players it hits. Losses use mechanic_rates; overlapping losses keep the lowest. Not measured."
+      "note": "Assumed mechanic timings: start in seconds, as a share of the kill time (\"25%\") or before the end (\"end-10\"); repeat 0 means once; affected is the share of players it hits. Losses use mechanic_rates; overlapping losses keep the lowest. Not measured. Add count and cleave (count, cleave, add_status, add_source): foreverchanges.pro gives no add counts for this boss, so 2 adds that cleave is a placeholder."
      }
     },
     {
@@ -1016,7 +1036,7 @@
       ],
       "status": "placeholder",
       "source": "forever-raids research (scenario model, engine.mjs and research.json)",
-      "note": "Assumed mechanic timings: start in seconds, as a share of the kill time (\"25%\") or before the end (\"end-10\"); repeat 0 means once; affected is the share of players it hits. Losses use mechanic_rates; overlapping losses keep the lowest. Not measured."
+      "note": "Assumed mechanic timings: start in seconds, as a share of the kill time (\"25%\") or before the end (\"end-10\"); repeat 0 means once; affected is the share of players it hits. Losses use mechanic_rates; overlapping losses keep the lowest. Not measured. Add count and cleave (count, cleave, add_status, add_source): foreverchanges.pro gives no add counts for this boss, so 2 adds that cleave is a placeholder."
      }
     },
     {
@@ -1076,7 +1096,7 @@
       ],
       "status": "placeholder",
       "source": "forever-raids research (scenario model, engine.mjs and research.json)",
-      "note": "Assumed mechanic timings: start in seconds, as a share of the kill time (\"25%\") or before the end (\"end-10\"); repeat 0 means once; affected is the share of players it hits. Losses use mechanic_rates; overlapping losses keep the lowest. Not measured."
+      "note": "Assumed mechanic timings: start in seconds, as a share of the kill time (\"25%\") or before the end (\"end-10\"); repeat 0 means once; affected is the share of players it hits. Losses use mechanic_rates; overlapping losses keep the lowest. Not measured. Add count and cleave (count, cleave, add_status, add_source): foreverchanges.pro gives no add counts for this boss, so 2 adds that cleave is a placeholder."
      }
     },
     {
@@ -1146,7 +1166,7 @@
       ],
       "status": "placeholder",
       "source": "forever-raids research (scenario model, engine.mjs and research.json)",
-      "note": "Assumed mechanic timings: start in seconds, as a share of the kill time (\"25%\") or before the end (\"end-10\"); repeat 0 means once; affected is the share of players it hits. Losses use mechanic_rates; overlapping losses keep the lowest. Not measured."
+      "note": "Assumed mechanic timings: start in seconds, as a share of the kill time (\"25%\") or before the end (\"end-10\"); repeat 0 means once; affected is the share of players it hits. Losses use mechanic_rates; overlapping losses keep the lowest. Not measured. Add count and cleave (count, cleave, add_status, add_source): foreverchanges.pro gives no add counts for this boss, so 2 adds that cleave is a placeholder."
      }
     },
     {
@@ -1202,26 +1222,38 @@
         "repeat_seconds": 0,
         "length_seconds": 6,
         "kind": "adds",
-        "affected": 0.5
+        "affected": 0.5,
+        "count": 2,
+        "cleave": true,
+        "add_status": "placeholder",
+        "add_source": "fc-raids-adds"
        },
        {
         "start": "50%",
         "repeat_seconds": 0,
         "length_seconds": 7,
         "kind": "adds",
-        "affected": 0.7
+        "affected": 0.7,
+        "count": 2,
+        "cleave": true,
+        "add_status": "placeholder",
+        "add_source": "fc-raids-adds"
        },
        {
         "start": "75%",
         "repeat_seconds": 0,
         "length_seconds": 8,
         "kind": "adds",
-        "affected": 0.8
+        "affected": 0.8,
+        "count": 2,
+        "cleave": true,
+        "add_status": "placeholder",
+        "add_source": "fc-raids-adds"
        }
       ],
       "status": "placeholder",
       "source": "forever-raids research (scenario model, engine.mjs and research.json)",
-      "note": "Assumed mechanic timings: start in seconds, as a share of the kill time (\"25%\") or before the end (\"end-10\"); repeat 0 means once; affected is the share of players it hits. Losses use mechanic_rates; overlapping losses keep the lowest. Not measured."
+      "note": "Assumed mechanic timings: start in seconds, as a share of the kill time (\"25%\") or before the end (\"end-10\"); repeat 0 means once; affected is the share of players it hits. Losses use mechanic_rates; overlapping losses keep the lowest. Not measured. Add count and cleave (count, cleave, add_status, add_source): foreverchanges.pro gives no add counts for this boss, so 2 adds that cleave is a placeholder."
      }
     },
     {
@@ -1323,7 +1355,7 @@
       ],
       "status": "placeholder",
       "source": "forever-raids research (scenario model, engine.mjs and research.json)",
-      "note": "Assumed mechanic timings: start in seconds, as a share of the kill time (\"25%\") or before the end (\"end-10\"); repeat 0 means once; affected is the share of players it hits. Losses use mechanic_rates; overlapping losses keep the lowest. Not measured."
+      "note": "Assumed mechanic timings: start in seconds, as a share of the kill time (\"25%\") or before the end (\"end-10\"); repeat 0 means once; affected is the share of players it hits. Losses use mechanic_rates; overlapping losses keep the lowest. Not measured. Add count and cleave (count, cleave, add_status, add_source): foreverchanges.pro gives no add counts for this boss, so 2 adds that cleave is a placeholder."
      }
     },
     {
@@ -1380,7 +1412,11 @@
         "repeat_seconds": 53,
         "length_seconds": 5,
         "kind": "adds",
-        "affected": 0.55
+        "affected": 0.55,
+        "count": 2,
+        "cleave": true,
+        "add_status": "placeholder",
+        "add_source": "fc-raids-adds"
        },
        {
         "start": 54,
@@ -1399,7 +1435,7 @@
       ],
       "status": "placeholder",
       "source": "forever-raids research (scenario model, engine.mjs and research.json)",
-      "note": "Assumed mechanic timings: start in seconds, as a share of the kill time (\"25%\") or before the end (\"end-10\"); repeat 0 means once; affected is the share of players it hits. Losses use mechanic_rates; overlapping losses keep the lowest. Not measured."
+      "note": "Assumed mechanic timings: start in seconds, as a share of the kill time (\"25%\") or before the end (\"end-10\"); repeat 0 means once; affected is the share of players it hits. Losses use mechanic_rates; overlapping losses keep the lowest. Not measured. Add count and cleave (count, cleave, add_status, add_source): foreverchanges.pro gives no add counts for this boss, so 2 adds that cleave is a placeholder."
      }
     },
     {
@@ -1478,26 +1514,38 @@
         "repeat_seconds": 0,
         "length_seconds": 4,
         "kind": "adds",
-        "affected": 0.6
+        "affected": 0.6,
+        "count": 2,
+        "cleave": true,
+        "add_status": "placeholder",
+        "add_source": "fc-raids-adds"
        },
        {
         "start": "64%",
         "repeat_seconds": 0,
         "length_seconds": 4,
         "kind": "adds",
-        "affected": 0.6
+        "affected": 0.6,
+        "count": 2,
+        "cleave": true,
+        "add_status": "placeholder",
+        "add_source": "fc-raids-adds"
        },
        {
         "start": "66%",
         "repeat_seconds": 0,
         "length_seconds": 4,
         "kind": "adds",
-        "affected": 0.6
+        "affected": 0.6,
+        "count": 2,
+        "cleave": true,
+        "add_status": "placeholder",
+        "add_source": "fc-raids-adds"
        }
       ],
       "status": "placeholder",
       "source": "forever-raids research (scenario model, engine.mjs and research.json)",
-      "note": "Assumed mechanic timings: start in seconds, as a share of the kill time (\"25%\") or before the end (\"end-10\"); repeat 0 means once; affected is the share of players it hits. Losses use mechanic_rates; overlapping losses keep the lowest. Not measured."
+      "note": "Assumed mechanic timings: start in seconds, as a share of the kill time (\"25%\") or before the end (\"end-10\"); repeat 0 means once; affected is the share of players it hits. Losses use mechanic_rates; overlapping losses keep the lowest. Not measured. Add count and cleave (count, cleave, add_status, add_source): foreverchanges.pro gives no add counts for this boss, so 2 adds that cleave is a placeholder."
      }
     }
    ]
@@ -1627,7 +1675,30 @@
        "source": "https://www.wowhead.com/forever/sound=368/mdragonspawnattackcritical1",
        "note": "Name from a spell page; no NPC record."
       }
-     ]
+     ],
+     "adds": {
+      "value": [
+       {
+        "phase": 2,
+        "count": 20,
+        "cleave": true,
+        "start": 3,
+        "repeat_seconds": 0,
+        "length_seconds": 15
+       },
+       {
+        "phase": 2,
+        "count": 7,
+        "cleave": true,
+        "start": 93,
+        "repeat_seconds": 90,
+        "length_seconds": 15
+       }
+      ],
+      "status": "sourced",
+      "source": "cmangos-onyxia",
+      "note": "Classic script, Forever not checked. Phase 2 only; start is seconds after phase 2 begins, on the phase_seconds basis (661 s filmed kill, scaled to kill_seconds like phase_seconds). Wave 1: 20 whelps (2 per 1-2.5 s tick from two side points, first 3 s after liftoff). Later waves: 4-10 whelps (7 = mean), about every 90 s; the wave counts are not killed-off tracked, so count is the wave size. Whelps attack the top-threat target, so they come to the raid (cleave true while ground melee/Multi-Shot is on them; Onyxia herself is airborne). Whelp lifetime is not in the script, so no length_seconds. The script disables whelp spawns at the phase 3 landing (40%): no phase 3 whelps in Classic. Whether Forever adds phase 3 whelps is unchecked. Whelp lifetime 15 s is a placeholder (the script gives none): the window in which they are in reach."
+     }
     }
    ]
   }

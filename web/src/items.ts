@@ -1,0 +1,99 @@
+// The item database (data/items.json, about 1.7 MB): loaded on first use, not with the page.
+// The engine applies the gear; this file only looks items up and filters them for the picker.
+import itemsUrl from "../../data/items.json?url";
+import type { Character } from "./engine";
+
+export interface ItemSource { type: "raid" | "dungeon" | "quest" | "reputation"; raid?: string; dungeon?: string; boss?: string; quest?: string; faction?: string }
+export interface Item {
+  id: number; name: string; quality: number; item_level: number; required_level: number; slot: string; type?: string; icon?: string;
+  stats: Record<string, number>; weapon?: { min_damage?: number; max_damage?: number; speed: number; school?: string };
+  ammo_dps?: number; classes?: string[]; unique?: boolean; unique_category?: string; unique_count?: number;
+  set?: string; set_id?: number; effects?: string[]; sources: ItemSource[]; forever: string; status: string;
+}
+export interface ItemSet { id: number; name: string; items: number[]; bonuses: { pieces: number; stats: Record<string, number>; effects?: string[] }[] }
+export interface Enchant { name: string; profession: string; group: string; slots: string[]; stats: Record<string, number>; effect?: string; status: string }
+export interface ItemDb { items: Item[]; sets: ItemSet[]; enchants: Enchant[] }
+/** Armor and weapon types a class may use, from data/classes.json. */
+export interface Proficiency { armor: Record<string, number>; weapons: string[]; dual_wield_level?: number }
+
+export const LEFT_SLOTS = ["Head", "Neck", "Shoulder", "Back", "Chest", "Wrist", "Main Hand", "Off Hand", "Ranged"];
+export const RIGHT_SLOTS = ["Hands", "Waist", "Legs", "Feet", "Finger 1", "Finger 2", "Trinket 1", "Trinket 2", "Ammo"];
+
+let loading: Promise<ItemDb> | undefined;
+export const loadItems = () => (loading ??= fetch(itemsUrl).then((r) => {
+  if (!r.ok) throw new Error(`items.json: HTTP ${r.status}`);
+  return r.json() as Promise<ItemDb>;
+}));
+
+export const hasGear = (c: Character) => Object.keys(c.gear ?? {}).length > 0 || Object.keys(c.enchants ?? {}).length > 0;
+
+/** Whether an item of `itemSlot` goes in the character slot `slot` (the engine's `items::fits`). */
+export function fits(slot: string, itemSlot: string): boolean {
+  switch (itemSlot) {
+    case "Finger": return slot === "Finger 1" || slot === "Finger 2";
+    case "Trinket": return slot === "Trinket 1" || slot === "Trinket 2";
+    case "Two-Hand": case "Main Hand": return slot === "Main Hand";
+    case "One-Hand": return slot === "Main Hand" || slot === "Off Hand";
+    case "Off Hand": case "Held In Off-hand": return slot === "Off Hand";
+    case "Ranged": case "Thrown": case "Relic": return slot === "Ranged";
+    default: return slot === itemSlot;
+  }
+}
+
+/** The proficiency an item needs: an armor type, a weapon type ("Two-Hand Sword", "Thrown"), or none. */
+function needs(item: Item): { armor?: string; weapon?: string } {
+  if (item.slot === "Thrown") return { weapon: "Thrown" };
+  const t = item.type;
+  if (!t || t === "Quest" || t === "Cosmetic" || t === "Arrow" || t === "Bullet") return {};
+  if (["Cloth", "Leather", "Mail", "Plate", "Shield"].includes(t)) return { armor: t };
+  if (item.slot === "Two-Hand" && ["Sword", "Axe", "Mace"].includes(t)) return { weapon: `Two-Hand ${t}` };
+  return { weapon: t };
+}
+
+/** Why the character cannot use the item, or undefined when it can. */
+export function cannotUse(item: Item, slot: string, c: Character, p: Proficiency | undefined, classes: { id: string; name: string }[]): string | undefined {
+  if (item.required_level > c.level) return `needs level ${item.required_level}`;
+  const className = classes.find((k) => k.id === c.class)?.name ?? c.class;
+  if (item.classes && !item.classes.some((k) => k.toLowerCase() === className.toLowerCase())) return `${item.classes.join(", ")} only`;
+  if (item.weapon && !(item.weapon.max_damage! > 0)) return "no weapon damage in the item database";
+  if (!p) return undefined;
+  const n = needs(item);
+  if (n.armor) {
+    const from = p.armor[n.armor];
+    if (from === undefined) return `cannot wear ${n.armor}`;
+    if (from > c.level) return `${n.armor} from level ${from}`;
+  }
+  if (n.weapon && !p.weapons.includes(n.weapon)) return `cannot use ${n.weapon === "Thrown" ? "thrown weapons" : n.weapon}`;
+  if (slot === "Off Hand" && item.weapon) {
+    if (p.dual_wield_level === undefined) return "cannot dual wield";
+    if (p.dual_wield_level > c.level) return `dual wield from level ${p.dual_wield_level}`;
+  }
+  return undefined;
+}
+
+/** The part of the database the character wears, for the engine request. */
+export function subset(db: ItemDb, c: Character): ItemDb {
+  const ids = new Set(Object.values(c.gear ?? {}));
+  const names = new Set(Object.values(c.enchants ?? {}));
+  return {
+    items: db.items.filter((i) => ids.has(i.id)),
+    sets: db.sets.filter((s) => s.items.some((id) => ids.has(id))),
+    enchants: db.enchants.filter((e) => names.has(e.name)),
+  };
+}
+
+/** Enchants for the item in a slot: they name its slot or its type (Shield). */
+export const enchantsFor = (db: ItemDb, item: Item) =>
+  db.enchants.filter((e) => e.slots.includes(item.slot) || (item.type !== undefined && e.slots.includes(item.type)));
+
+export const sourceText = (s: ItemSource) =>
+  s.type === "raid" ? `${s.raid}: ${s.boss}` : s.type === "dungeon" ? `${s.dungeon}${s.boss ? `: ${s.boss}` : ""}`
+    : s.type === "quest" ? `Quest: ${s.quest}` : `Reputation: ${s.faction}`;
+
+const STAT_NAMES: Record<string, string> = {
+  attack_power: "Attack Power", ranged_attack_power: "Ranged Attack Power", crit_percent: "Crit %", hit_percent: "Hit %",
+  spell_damage: "Spell Damage", mp5: "MP5", spell_crit_percent: "Spell Crit %",
+};
+export const statText = (stats: Record<string, number>) =>
+  Object.entries(stats).filter(([k]) => k !== "armor").map(([k, v]) =>
+    `+${v} ${STAT_NAMES[k] ?? k.replace(/^skill_/, "skill ").replace(/_/g, " ").replace(/\b\w/g, (x) => x.toUpperCase())}`).join(", ");

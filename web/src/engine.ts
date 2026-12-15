@@ -1,6 +1,7 @@
 // Calls the Rust engine (WebAssembly) with JSON, in a background worker.
 // The worker imports the engine with ?url, which gives the file a content hash,
 // so a cached page and engine never mix versions.
+import type { ItemDb } from "./items";
 import type { TalentTree } from "./talents";
 
 export type Status = "verified" | "sourced" | "conflict" | "placeholder";
@@ -9,7 +10,7 @@ export interface Gap { name: string; status: Status; source: string }
 export interface ClassData {
   class: string;
   game_build: string;
-  auto_attack: { name: string; ranged: boolean; uses_ammo: boolean; icon?: string };
+  auto_attack: { name: string; ranged: boolean; uses_ammo?: boolean; dual_wield?: boolean; icon?: string };
   values: Record<string, Tagged<unknown>>;
   abilities: Record<string, Tagged<Record<string, unknown>>>;
   races?: Record<string, { status: Status; source?: string; note?: string; racials: Record<string, number>; levels: number[][] }>;
@@ -20,32 +21,56 @@ export interface Character {
   class: string; name: string; race?: string; level: number; agility: number; strength?: number; intellect?: number; spirit?: number;
   gear_attack_power: number; gear_crit_percent: number; gear_hit_percent: number;
   weapon?: Weapon;
+  off_hand?: Weapon;
+  /** Combo points a finisher waits for (5 when not listed). */
+  min_combo_points?: Record<string, number>;
+  rotation_conditions?: Record<string, RotationCondition>;
   weapon_skill: number; ammo_dps: number; quiver_haste_percent: number; target_level_diff: number;
   mana: number; mp5: number; rotation: string[];
   /** Talent id to rank. */
   talents?: Record<string, number>;
   /** Raid boss id from data/raids.json, or "custom"; a label, the fight fields carry its numbers. */
   boss?: string;
-  fight: { duration_seconds: number; target_armor: number; iterations: number; seed: number; uptime?: UptimeWindow[] };
+  /** Equipped item ids by slot, and enchant names by slot; the engine applies them with the item database. */
+  gear?: Record<string, number>; enchants?: Record<string, string>;
+  fight: { duration_seconds: number; target_armor: number; iterations: number; seed: number; uptime?: UptimeWindow[]; precast_percent?: number; targets?: TargetWindow[] };
 }
 export interface UptimeWindow { until_seconds: number; damage_factor: number }
-export interface Weapon { min_damage: number; max_damage: number; speed: number }
+/** Extra targets (adds in reach) from the previous window's end until `until_seconds`. */
+export interface TargetWindow { until_seconds: number; extra_targets: number }
+/** When a rotation entry may be used, by targets in reach (the boss counts as one). */
+export interface RotationCondition { min_targets?: number; max_targets?: number }
+export interface Weapon { min_damage: number; max_damage: number; speed: number; dagger?: boolean }
+/** Melee attack table and off hand (melee classes); percentages 0 to 100, glance shares 0 to 1. */
+export interface MeleeStats {
+  off_hand: Weapon | null; off_hand_interval: number; off_hand_damage_multiplier: number;
+  dodge_percent: number; glance_percent: number; glance_low: number; glance_high: number; auto_miss_percent: number;
+}
+export interface EnergyStats { max: number; per_tick: number; tick_seconds: number }
 export interface Stats {
   strength: number; agility: number; stamina: number; intellect: number; spirit: number; health: number; mana: number;
   weapon: Weapon; ammo_dps: number;
   attack_power: number; crit_percent: number; miss_percent: number; hit_cap_percent: number; attack_interval: number;
+  melee: MeleeStats | null; energy: EnergyStats | null;
+  /** What the gear adds beyond the numbers above (only with gear). */
+  gear?: GearSummary;
 }
+export interface GearSummary { active_sets: { name: string; pieces: number; bonuses: number }[]; not_simulated: string[]; other: Record<string, number> }
 export interface SourceResult {
   name: string; damage: number; dps: number; share_percent: number;
-  casts: number; hits: number; crits: number; misses: number; ticks: number;
+  casts: number; hits: number; crits: number; misses: number; ticks: number; dodges: number; glances: number;
+  /** Damage to adds per fight; `damage` and `dps` are the boss. */
+  add_damage: number;
 }
 export interface SimResult {
-  iterations: number; duration_seconds: number; dps_mean: number; dps_std_dev: number; uptime_percent: number; apm: number;
+  iterations: number; duration_seconds: number; dps_mean: number; dps_std_dev: number; /** Boss and adds per second; equals dps_mean without adds. */ total_dps_mean: number; uptime_percent: number; apm: number;
   /** Mean DPS of all fights per 5 s bucket (the last bucket may be shorter). */
   dps_timeline: number[];
   stats: Stats; sources: SourceResult[]; gaps: Gap[];
   log: { time: number; source: string; event: string; damage: number }[];
   mana: { time: number; mana: number }[];
+  /** Share of the fight each buff was up, rotation buffs then talent procs. */
+  buffs: { name: string; uptime_percent: number }[];
 }
 /** DPS lost without each buff ability: the same fights (same seed) with it taken out of the rotation. */
 export type BuffValues = Record<string, number>;
@@ -74,17 +99,19 @@ function getWorker(): Worker {
 }
 
 export function call<T>(command: "stats" | "sim" | "weights", data: ClassData, character: Character,
-  progress?: (done: number, total: number) => void): Promise<T> {
+  progress?: (done: number, total: number) => void, items?: ItemDb): Promise<T> {
   const id = nextId++;
   return new Promise<T>((resolve, reject) => {
     waiting.set(id, { resolve: resolve as (v: unknown) => void, reject, progress });
-    getWorker().postMessage({ id, request: JSON.stringify({ command, data, character }) });
+    getWorker().postMessage({ id, request: JSON.stringify({ command, data, character, items }) });
   });
 }
 
 /** One simulation job: the result callbacks run only if no newer job arrived meanwhile. */
 export interface Job {
   data: ClassData; character: Character;
+  /** The worn part of the item database, when the character has gear. */
+  items?: ItemDb;
   onSim: (s: SimResult) => void; onBuffs: (b: BuffValues) => void; onWeights: (w: WeightsResult) => void; onError: (e: unknown) => void;
   /** Share of the whole job done, 0 to 1: the DPS run, a run without each buff, then the stat weights. */
   onProgress?: (fraction: number) => void;
@@ -115,7 +142,7 @@ async function pump() {
       const p = (from: number, size: number) => (done: number, total: number) => {
         if (!next) j.onProgress?.((from + size * done / total) / runs);
       };
-      const s = await call<SimResult>("sim", j.data, j.character, p(0, 1));
+      const s = await call<SimResult>("sim", j.data, j.character, p(0, 1), j.items);
       if (next) continue;
       j.onSim(s);
       const buffs = buffsOf(s, j.character.rotation);
@@ -124,13 +151,13 @@ async function pump() {
       const values: BuffValues = {};
       for (const [i, name] of buffs.entries()) {
         const without = { ...j.character, rotation: j.character.rotation.filter((r) => r !== name) };
-        const w = await call<SimResult>("sim", j.data, without, p(1 + i, 1));
+        const w = await call<SimResult>("sim", j.data, without, p(1 + i, 1), j.items);
         if (next) break;
-        values[name] = s.dps_mean - w.dps_mean;
+        values[name] = s.total_dps_mean - w.total_dps_mean;
       }
       if (next) continue;
       j.onBuffs(values);
-      const w = await call<WeightsResult>("weights", j.data, j.character, p(1 + buffRuns, weightRuns));
+      const w = await call<WeightsResult>("weights", j.data, j.character, p(1 + buffRuns, weightRuns), j.items);
       if (next) continue;
       weightRuns = w.weights.length + 1;
       j.onWeights(w);

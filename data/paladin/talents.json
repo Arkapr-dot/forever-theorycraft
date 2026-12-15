@@ -1,0 +1,860 @@
+{
+ "source": "foreverchanges.pro/talents/paladin",
+ "build": "1.60.1.71427",
+ "note": "client_data = read from the game client by the site; not yet checked in game. Effects are not written yet (phase 0).",
+ "talents": [
+  {
+   "id": "spiritual_focus",
+   "name": "Spiritual Focus",
+   "tree": "Holy",
+   "tier": 0,
+   "col": 1,
+   "requires": null,
+   "icon": "spell_arcane_blink",
+   "max_rank": 5,
+   "rank_texts": {
+    "1": "Gives your Flash of Light, Holy Light, and Light's Vigil spells a 14% chance to not lose casting time when you take damage.",
+    "2": "Gives your Flash of Light, Holy Light, and Light's Vigil spells a 28% chance to not lose casting time when you take damage.",
+    "3": "Gives your Flash of Light, Holy Light, and Light's Vigil spells a 42% chance to not lose casting time when you take damage.",
+    "4": "Gives your Flash of Light, Holy Light, and Light's Vigil spells a 56% chance to not lose casting time when you take damage.",
+    "5": "Gives your Flash of Light, Holy Light, and Light's Vigil spells a 70% chance to not lose casting time when you take damage."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "divine_strength",
+   "name": "Divine Strength",
+   "tree": "Holy",
+   "tier": 0,
+   "col": 2,
+   "requires": null,
+   "icon": "ability_golemthunderclap",
+   "max_rank": 5,
+   "rank_texts": {
+    "1": "Increases your Strength by 2%.",
+    "2": "Increases your Strength by 4%.",
+    "3": "Increases your Strength by 6%.",
+    "4": "Increases your Strength by 8%.",
+    "5": "Increases your Strength by 10%."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "healing_light",
+   "name": "Healing Light",
+   "tree": "Holy",
+   "tier": 1,
+   "col": 0,
+   "requires": null,
+   "icon": "spell_holy_holybolt",
+   "max_rank": 3,
+   "rank_texts": {
+    "1": "Increases the amount healed by your Holy Light, Flash of Light, and Holy Shock spells by 4%.",
+    "2": "Increases the amount healed by your Holy Light, Flash of Light, and Holy Shock spells by 8%.",
+    "3": "Increases the amount healed by your Holy Light, Flash of Light, and Holy Shock spells by 12%."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "reverence",
+   "name": "Reverence",
+   "tree": "Holy",
+   "tier": 1,
+   "col": 1,
+   "requires": null,
+   "icon": "spell_holy_divineillumination",
+   "max_rank": 2,
+   "rank_texts": {
+    "1": "Allows 15% of your Mana regeneration to continue while casting.",
+    "2": "Allows 30% of your Mana regeneration to continue while casting."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "improved_seals",
+   "name": "Improved Seals",
+   "tree": "Holy",
+   "tier": 1,
+   "col": 2,
+   "requires": null,
+   "icon": "ability_thunderbolt",
+   "max_rank": 5,
+   "rank_texts": {
+    "1": "Increases the damage done by your Seals and Judgements by 3%.",
+    "2": "Increases the damage done by your Seals and Judgements by 6%.",
+    "3": "Increases the damage done by your Seals and Judgements by 9%.",
+    "4": "Increases the damage done by your Seals and Judgements by 12%.",
+    "5": "Increases the damage done by your Seals and Judgements by 15%."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "purifying_power",
+   "name": "Purifying Power",
+   "tree": "Holy",
+   "tier": 1,
+   "col": 3,
+   "requires": null,
+   "icon": "spell_holy_purifyingpower",
+   "max_rank": 2,
+   "rank_texts": {
+    "1": "Reduces the mana cost of your Cleanse and Purify spells by 10% and reduces the cooldown of your Exorcism and Holy Wrath spells by 17%.",
+    "2": "Reduces the mana cost of your Cleanse and Purify spells by 20% and reduces the cooldown of your Exorcism and Holy Wrath spells by 33%."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "divine_favor",
+   "name": "Divine Favor",
+   "tree": "Holy",
+   "tier": 2,
+   "col": 0,
+   "requires": null,
+   "icon": "spell_holy_heal",
+   "max_rank": 1,
+   "rank_texts": {
+    "1": "When activated, gives your next Flash of Light, Holy Light, or Holy Shock spell a 100% critical effect chance."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "illumination",
+   "name": "Illumination",
+   "tree": "Holy",
+   "tier": 2,
+   "col": 1,
+   "requires": "reverence",
+   "icon": "spell_holy_greaterheal",
+   "max_rank": 5,
+   "rank_texts": {
+    "1": "After getting a critical effect from your Flash of Light, Holy Light, Light's Vigil, or Holy Shock heal spell you have a 20% chance to gain Mana equal to 50% of the base cost of the spell.",
+    "2": "After getting a critical effect from your Flash of Light, Holy Light, Light's Vigil, or Holy Shock heal spell you have a 40% chance to gain Mana equal to 50% of the base cost of the spell.",
+    "3": "After getting a critical effect from your Flash of Light, Holy Light, Light's Vigil, or Holy Shock heal spell you have a 60% chance to gain Mana equal to 50% of the base cost of the spell.",
+    "4": "After getting a critical effect from your Flash of Light, Holy Light, Light's Vigil, or Holy Shock heal spell you have a 80% chance to gain Mana equal to 50% of the base cost of the spell.",
+    "5": "After getting a critical effect from your Flash of Light, Holy Light, Light's Vigil, or Holy Shock heal spell you have a 100% chance to gain Mana equal to 50% of the base cost of the spell."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "calc_paladin_retribution_holy_conduit",
+   "name": "Holy Conduit",
+   "tree": "Holy",
+   "tier": 2,
+   "col": 2,
+   "requires": null,
+   "icon": "spell_holy_devineaegis",
+   "max_rank": 2,
+   "rank_texts": {
+    "1": "Reduces the mana cost of your Consecration, Holy Wrath, Exorcism, and Hammer of Wrath spells by 20%.",
+    "2": "Reduces the mana cost of your Consecration, Holy Wrath, Exorcism, and Hammer of Wrath spells by 40%."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "divine_precision",
+   "name": "Divine Precision",
+   "tree": "Holy",
+   "tier": 3,
+   "col": 0,
+   "requires": null,
+   "icon": "spell_holy_mindsooth",
+   "max_rank": 2,
+   "rank_texts": {
+    "1": "Improves your chance to hit with Holy spells by 4%, and reduces the duration of Silence effects on you by 10%.",
+    "2": "Improves your chance to hit with Holy spells by 8%, and reduces the duration of Silence effects on you by 20%."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "infusion_of_light",
+   "name": "Infusion of Light",
+   "tree": "Holy",
+   "tier": 3,
+   "col": 1,
+   "requires": null,
+   "icon": "ability_paladin_infusionoflight",
+   "max_rank": 2,
+   "rank_texts": {
+    "1": "Your Holy Shock and Flash of Light critical hits reduce the cast time of your next Holy Light cast within 15 sec by 0.5 sec.",
+    "2": "Your Holy Shock and Flash of Light critical hits reduce the cast time of your next Holy Light cast within 15 sec by 1.0 sec."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "oath_of_light",
+   "name": "Oath of Light",
+   "tree": "Holy",
+   "tier": 3,
+   "col": 2,
+   "requires": null,
+   "icon": "spell_holy_greaterblessingoflight",
+   "max_rank": 1,
+   "rank_texts": {
+    "1": "Swear an Oath to protect target ally for 1 hr, increasing the healing of your Holy Light on them by up to 0, your Flash of Light by up to 0, and your Holy Shock by up to 0. Only one Oath of Light may be sworn by the Paladin at any one time."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "consecrated_ground",
+   "name": "Consecrated Ground",
+   "tree": "Holy",
+   "tier": 4,
+   "col": 0,
+   "requires": null,
+   "icon": "spell_holy_innerfire",
+   "max_rank": 2,
+   "rank_texts": {
+    "1": "Gives your Holy spells 5% increased damage against the first 4 enemies that enter your Consecration.",
+    "2": "Gives your Holy spells 10% increased damage against the first 4 enemies that enter your Consecration."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "holy_shock",
+   "name": "Holy Shock",
+   "tree": "Holy",
+   "tier": 4,
+   "col": 1,
+   "requires": null,
+   "icon": "spell_holy_searinglight",
+   "max_rank": 1,
+   "rank_texts": {
+    "1": "Blasts the target with Holy energy, causing 129 to 139 Holy damage to an enemy, or 132 to 142 healing to an ally."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "boundless_light",
+   "name": "Boundless Light",
+   "tree": "Holy",
+   "tier": 4,
+   "col": 2,
+   "requires": "holy_shock",
+   "icon": "ability_paladin_sacredcleansing",
+   "max_rank": 2,
+   "rank_texts": {
+    "1": "Increases the critical strike chance of your Holy Shock spell by 15% when cast on allies not affected by your Oath of Light.",
+    "2": "Increases the critical strike chance of your Holy Shock spell by 30% when cast on allies not affected by your Oath of Light."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "holy_power",
+   "name": "Holy Power",
+   "tree": "Holy",
+   "tier": 5,
+   "col": 2,
+   "requires": null,
+   "icon": "spell_holy_power",
+   "max_rank": 5,
+   "rank_texts": {
+    "1": "Increases the critical strike healing bonus of your Holy spells by 10%.",
+    "2": "Increases the critical strike healing bonus of your Holy spells by 20%.",
+    "3": "Increases the critical strike healing bonus of your Holy spells by 30%.",
+    "4": "Increases the critical strike healing bonus of your Holy spells by 40%.",
+    "5": "Increases the critical strike healing bonus of your Holy spells by 50%."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "light_s_vigil",
+   "name": "Light's Vigil",
+   "tree": "Holy",
+   "tier": 6,
+   "col": 1,
+   "requires": "holy_shock",
+   "icon": "ability_paladin_judgementofthepure",
+   "max_rank": 1,
+   "rank_texts": {
+    "1": "Applies Light's Vigil to a friendly target for 30 sec. The caster's next Holy Shock on the target incurs no cooldown and heals the target and their party for 326 to 344. Only one Vigil per Paladin may be active in each party."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "calc_paladin_holy_divine_intellect",
+   "name": "Divine Intellect",
+   "tree": "Protection",
+   "tier": 0,
+   "col": 1,
+   "requires": null,
+   "icon": "spell_nature_sleep",
+   "max_rank": 5,
+   "rank_texts": {
+    "1": "Increases your total Intellect by 2%.",
+    "2": "Increases your total Intellect by 4%.",
+    "3": "Increases your total Intellect by 6%.",
+    "4": "Increases your total Intellect by 8%.",
+    "5": "Increases your total Intellect by 10%."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "redoubt",
+   "name": "Redoubt",
+   "tree": "Protection",
+   "tier": 0,
+   "col": 2,
+   "requires": null,
+   "icon": "ability_defend",
+   "max_rank": 5,
+   "rank_texts": {
+    "1": "Damaging melee attacks against you have a 10% chance to increase your chance to block by 6%. Lasts 10 sec or 5 blocks.",
+    "2": "Damaging melee attacks against you have a 10% chance to increase your chance to block by 12%. Lasts 10 sec or 5 blocks.",
+    "3": "Damaging melee attacks against you have a 10% chance to increase your chance to block by 18%. Lasts 10 sec or 5 blocks.",
+    "4": "Damaging melee attacks against you have a 10% chance to increase your chance to block by 24%. Lasts 10 sec or 5 blocks.",
+    "5": "Damaging melee attacks against you have a 10% chance to increase your chance to block by 30%. Lasts 10 sec or 5 blocks."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "precision",
+   "name": "Precision",
+   "tree": "Protection",
+   "tier": 1,
+   "col": 0,
+   "requires": null,
+   "icon": "ability_rogue_ambush",
+   "max_rank": 3,
+   "rank_texts": {
+    "1": "Improves your chance to hit by 1%.",
+    "2": "Improves your chance to hit by 2%.",
+    "3": "Improves your chance to hit by 3%."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "guardian_s_favor",
+   "name": "Guardian's Favor",
+   "tree": "Protection",
+   "tier": 1,
+   "col": 1,
+   "requires": null,
+   "icon": "spell_holy_sealofprotection",
+   "max_rank": 2,
+   "rank_texts": {
+    "1": "Reduces the cooldown of your Blessing of Protection by 1 min and increases the duration of your Blessing of Freedom by 3 sec.",
+    "2": "Reduces the cooldown of your Blessing of Protection by 2 min and increases the duration of your Blessing of Freedom by 6 sec."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "sacred_duty",
+   "name": "Sacred Duty",
+   "tree": "Protection",
+   "tier": 1,
+   "col": 3,
+   "requires": null,
+   "icon": "spell_holy_divineintervention",
+   "max_rank": 2,
+   "rank_texts": {
+    "1": "Reduces the cooldown of your Divine Shield, Divine Protection, and Templar's Bulwark spells by 30 sec, and reduces the duration of Forbearance by 5 sec.",
+    "2": "Reduces the cooldown of your Divine Shield, Divine Protection, and Templar's Bulwark spells by 60 sec, and reduces the duration of Forbearance by 10 sec."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "templar_s_bulwark",
+   "name": "Templar's Bulwark",
+   "tree": "Protection",
+   "tier": 2,
+   "col": 0,
+   "requires": null,
+   "icon": "ability_paladin_shieldofthetemplar",
+   "max_rank": 1,
+   "rank_texts": {
+    "1": "When activated, this ability grants you an absorb shield equal to 100% of your maximum health for 8 sec. Applies Forbearance for 1 min. Cannot be cast while Forbearance is active."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "improved_hammer_of_justice",
+   "name": "Improved Hammer of Justice",
+   "tree": "Protection",
+   "tier": 2,
+   "col": 1,
+   "requires": null,
+   "icon": "spell_holy_sealofmight",
+   "max_rank": 3,
+   "rank_texts": {
+    "1": "Decreases the cooldown of your Hammer of Justice spell by 5 sec.",
+    "2": "Decreases the cooldown of your Hammer of Justice spell by 10 sec.",
+    "3": "Decreases the cooldown of your Hammer of Justice spell by 15 sec."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "shield_specialization",
+   "name": "Shield Specialization",
+   "tree": "Protection",
+   "tier": 2,
+   "col": 2,
+   "requires": "redoubt",
+   "icon": "inv_shield_06",
+   "max_rank": 2,
+   "rank_texts": {
+    "1": "Increases the amount of damage absorbed by your shield by 15%, and gives your blocks a 50% chance to restore 4% of your maximum Mana. May only occur once every 3 sec.",
+    "2": "Increases the amount of damage absorbed by your shield by 30%, and gives your blocks a 100% chance to restore 4% of your maximum Mana. May only occur once every 3 sec."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "toughness",
+   "name": "Toughness",
+   "tree": "Protection",
+   "tier": 2,
+   "col": 3,
+   "requires": null,
+   "icon": "spell_holy_devotion",
+   "max_rank": 5,
+   "rank_texts": {
+    "1": "Increases your armor value from items by 2%.",
+    "2": "Increases your armor value from items by 4%.",
+    "3": "Increases your armor value from items by 6%.",
+    "4": "Increases your armor value from items by 8%.",
+    "5": "Increases your armor value from items by 10%."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "swift_judgement",
+   "name": "Swift Judgement",
+   "tree": "Protection",
+   "tier": 3,
+   "col": 0,
+   "requires": "templar_s_bulwark",
+   "icon": "ability_paladin_judgementred",
+   "max_rank": 1,
+   "rank_texts": {
+    "1": "Unleash the energy of a Seal spell upon an enemy. Does not consume the Seal. Refer to individual Seals for Judgement effect. Does not share a cooldown with your Judgement ability."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "improved_righteous_fury",
+   "name": "Improved Righteous Fury",
+   "tree": "Protection",
+   "tier": 3,
+   "col": 1,
+   "requires": null,
+   "icon": "spell_holy_sealoffury",
+   "max_rank": 3,
+   "rank_texts": {
+    "1": "While Righteous Fury is active, all damage taken is reduced by 4%.",
+    "2": "While Righteous Fury is active, all damage taken is reduced by 8%.",
+    "3": "While Righteous Fury is active, all damage taken is reduced by 12%."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "anticipation",
+   "name": "Anticipation",
+   "tree": "Protection",
+   "tier": 3,
+   "col": 2,
+   "requires": null,
+   "icon": "spell_magic_lesserinvisibilty",
+   "max_rank": 5,
+   "rank_texts": {
+    "1": "Increases your Defense Skill by 4.",
+    "2": "Increases your Defense Skill by 8.",
+    "3": "Increases your Defense Skill by 12.",
+    "4": "Increases your Defense Skill by 16.",
+    "5": "Increases your Defense Skill by 20."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "stoicism",
+   "name": "Stoicism",
+   "tree": "Protection",
+   "tier": 4,
+   "col": 0,
+   "requires": null,
+   "icon": "spell_holy_stoicism",
+   "max_rank": 2,
+   "rank_texts": {
+    "1": "Reduces the duration of Stun and Charm effects on you by 10%.",
+    "2": "Reduces the duration of Stun and Charm effects on you by 20%."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "holy_shield",
+   "name": "Holy Shield",
+   "tree": "Protection",
+   "tier": 4,
+   "col": 1,
+   "requires": null,
+   "icon": "spell_holy_blessingofprotection",
+   "max_rank": 1,
+   "rank_texts": {
+    "1": "Increases chance to block by 30% for 10 sec, and deals 62 Holy damage for each attack blocked while active. Damage caused by Holy Shield causes 20% additional threat. Each block expends a charge. 4 charges."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "reckoning",
+   "name": "Reckoning",
+   "tree": "Protection",
+   "tier": 4,
+   "col": 2,
+   "requires": null,
+   "icon": "spell_holy_blessingofstrength",
+   "max_rank": 5,
+   "rank_texts": {
+    "1": "Gives you a 8% chance after Blocking and a 20% chance after receiving a non-periodic critical strike to gain an extra attack. Stores up to 4 extra attacks. Cannot occur from Blocks more than once every 1.5 sec.",
+    "2": "Gives you a 16% chance after Blocking and a 40% chance after receiving a non-periodic critical strike to gain an extra attack. Stores up to 4 extra attacks. Cannot occur from Blocks more than once every 1.5 sec.",
+    "3": "Gives you a 24% chance after Blocking and a 60% chance after receiving a non-periodic critical strike to gain an extra attack. Stores up to 4 extra attacks. Cannot occur from Blocks more than once every 1.5 sec.",
+    "4": "Gives you a 32% chance after Blocking and a 80% chance after receiving a non-periodic critical strike to gain an extra attack. Stores up to 4 extra attacks. Cannot occur from Blocks more than once every 1.5 sec.",
+    "5": "Gives you a 40% chance after Blocking and a 100% chance after receiving a non-periodic critical strike to gain an extra attack. Stores up to 4 extra attacks. Cannot occur from Blocks more than once every 1.5 sec."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "iron_creed",
+   "name": "Iron Creed",
+   "tree": "Protection",
+   "tier": 5,
+   "col": 2,
+   "requires": null,
+   "icon": "spell_holy_improvedresistanceauras",
+   "max_rank": 3,
+   "rank_texts": {
+    "1": "Increases the threat generated by your Holy Strike ability by 10%. While Righteous Fury is active, Holy Strike also reduces your damage taken by 2% for 6 sec.",
+    "2": "Increases the threat generated by your Holy Strike ability by 20%. While Righteous Fury is active, Holy Strike also reduces your damage taken by 4% for 6 sec.",
+    "3": "Increases the threat generated by your Holy Strike ability by 30%. While Righteous Fury is active, Holy Strike also reduces your damage taken by 6% for 6 sec."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "shieldsworn",
+   "name": "Shieldsworn",
+   "tree": "Protection",
+   "tier": 6,
+   "col": 1,
+   "requires": "holy_shield",
+   "icon": "spell_holy_greaterblessingofsanctuary",
+   "max_rank": 1,
+   "rank_texts": {
+    "1": "Reduces the cooldown of your Holy Strike ability by 4 sec. Additionally, Holy Strike now strikes with your shield, triggering your active Holy Shield and Shield Specialization talents without consuming their charges or triggering their cooldowns, and allowing you to Block spells for 6 sec."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "deflection",
+   "name": "Deflection",
+   "tree": "Retribution",
+   "tier": 0,
+   "col": 1,
+   "requires": null,
+   "icon": "ability_parry",
+   "max_rank": 5,
+   "rank_texts": {
+    "1": "Increases your Parry chance by 1%.",
+    "2": "Increases your Parry chance by 2%.",
+    "3": "Increases your Parry chance by 3%.",
+    "4": "Increases your Parry chance by 4%.",
+    "5": "Increases your Parry chance by 5%."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "benediction",
+   "name": "Benediction",
+   "tree": "Retribution",
+   "tier": 0,
+   "col": 2,
+   "requires": null,
+   "icon": "spell_frost_windwalkon",
+   "max_rank": 5,
+   "rank_texts": {
+    "1": "Reduces the Mana cost of all instant cast spells and abilities by 2%.",
+    "2": "Reduces the Mana cost of all instant cast spells and abilities by 4%.",
+    "3": "Reduces the Mana cost of all instant cast spells and abilities by 6%.",
+    "4": "Reduces the Mana cost of all instant cast spells and abilities by 8%.",
+    "5": "Reduces the Mana cost of all instant cast spells and abilities by 10%."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "improved_judgement",
+   "name": "Improved Judgement",
+   "tree": "Retribution",
+   "tier": 1,
+   "col": 0,
+   "requires": null,
+   "icon": "spell_holy_righteousfury",
+   "max_rank": 2,
+   "rank_texts": {
+    "1": "Decreases the cooldown of your Judgement ability by 1 sec.",
+    "2": "Decreases the cooldown of your Judgement ability by 2 sec."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "conviction",
+   "name": "Conviction",
+   "tree": "Retribution",
+   "tier": 1,
+   "col": 1,
+   "requires": null,
+   "icon": "spell_holy_retributionaura",
+   "max_rank": 3,
+   "rank_texts": {
+    "1": "Improves your chance to get a critical strike with all spells and attacks by 2%.",
+    "2": "Improves your chance to get a critical strike with all spells and attacks by 4%.",
+    "3": "Improves your chance to get a critical strike with all spells and attacks by 6%."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "sanctified_judgement",
+   "name": "Sanctified Judgement",
+   "tree": "Retribution",
+   "tier": 1,
+   "col": 2,
+   "requires": null,
+   "icon": "ability_paladin_judgementblue",
+   "max_rank": 3,
+   "rank_texts": {
+    "1": "Gives your Judgement ability a 33% chance to return 20% of the Mana cost of the judged seal.",
+    "2": "Gives your Judgement ability a 66% chance to return 40% of the Mana cost of the judged seal.",
+    "3": "Gives your Judgement ability a 100% chance to return 60% of the Mana cost of the judged seal."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "vindication",
+   "name": "Vindication",
+   "tree": "Retribution",
+   "tier": 2,
+   "col": 0,
+   "requires": null,
+   "icon": "spell_holy_vindication",
+   "max_rank": 3,
+   "rank_texts": {
+    "1": "Gives your damaging melee attacks a chance to reduce the target's Attack Power by 67 for 30 sec.",
+    "2": "Gives your damaging melee attacks a chance to reduce the target's Attack Power by 133 for 30 sec.",
+    "3": "Gives your damaging melee attacks a chance to reduce the target's Attack Power by 200 for 30 sec."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "calc_paladin_holy_unyielding_faith",
+   "name": "Unyielding Faith",
+   "tree": "Retribution",
+   "tier": 2,
+   "col": 1,
+   "requires": null,
+   "icon": "spell_holy_unyieldingfaith",
+   "max_rank": 2,
+   "rank_texts": {
+    "1": "Reduces the duration of Fear and Disorient effects on you by 15%.",
+    "2": "Reduces the duration of Fear and Disorient effects on you by 30%."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "seal_of_command",
+   "name": "Seal of Command",
+   "tree": "Retribution",
+   "tier": 2,
+   "col": 2,
+   "requires": null,
+   "icon": "ability_warrior_innerrage",
+   "max_rank": 1,
+   "rank_texts": {
+    "1": "Gives the Paladin a chance to deal additional Holy damage equal to 70% of normal weapon damage. Only one Seal can be active on the Paladin at any one time. Lasts 30 sec.\n\nUnleashing this Seal's energy will judge an enemy, instantly causing 69 to 73 Holy damage, 138 to 146 if the target is stunned or incapacitated."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "pursuit_of_justice",
+   "name": "Pursuit of Justice",
+   "tree": "Retribution",
+   "tier": 2,
+   "col": 3,
+   "requires": null,
+   "icon": "spell_holy_persuitofjustice",
+   "max_rank": 2,
+   "rank_texts": {
+    "1": "Increases movement speed and mounted movement speed by 8%. This does not stack with other movement speed increasing effects.",
+    "2": "Increases movement speed and mounted movement speed by 15%. This does not stack with other movement speed increasing effects."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "eye_for_an_eye",
+   "name": "Eye for an Eye",
+   "tree": "Retribution",
+   "tier": 3,
+   "col": 0,
+   "requires": null,
+   "icon": "spell_holy_eyeforaneye",
+   "max_rank": 2,
+   "rank_texts": {
+    "1": "All critical strikes against you cause 5% of the damage taken to the attacker as well. The damage caused by Eye for an Eye will not exceed 50% of the Paladin's total health.",
+    "2": "All critical strikes against you cause 10% of the damage taken to the attacker as well. The damage caused by Eye for an Eye will not exceed 50% of the Paladin's total health."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "sacred_arbiter",
+   "name": "Sacred Arbiter",
+   "tree": "Retribution",
+   "tier": 3,
+   "col": 1,
+   "requires": null,
+   "icon": "inv_sword_08",
+   "max_rank": 1,
+   "rank_texts": {
+    "1": "Increases the damage of your Holy Strike ability by 20% and causes it to refresh all Judgement effects on the target."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "two_handed_weapon_specialization",
+   "name": "Two-Handed Weapon Specialization",
+   "tree": "Retribution",
+   "tier": 3,
+   "col": 3,
+   "requires": null,
+   "icon": "inv_hammer_04",
+   "max_rank": 3,
+   "rank_texts": {
+    "1": "Increases the Physical and Holy damage you deal by 2%, and reduces all threat you generate by 7% while a two-handed melee weapon is equipped.",
+    "2": "Increases the Physical and Holy damage you deal by 4%, and reduces all threat you generate by 14% while a two-handed melee weapon is equipped.",
+    "3": "Increases the Physical and Holy damage you deal by 6%, and reduces all threat you generate by 20% while a two-handed melee weapon is equipped."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "turn_evil",
+   "name": "Turn Evil",
+   "tree": "Retribution",
+   "tier": 4,
+   "col": 0,
+   "requires": null,
+   "icon": "spell_holy_turnundead",
+   "max_rank": 2,
+   "rank_texts": {
+    "1": "Reduces the cast time of your Turn Undead spell by 0.5 sec, its cooldown by 5 sec, and allows it to affect Demons.",
+    "2": "Reduces the cast time of your Turn Undead spell by 1.0 sec, its cooldown by 10 sec, and allows it to affect Demons."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "repentance",
+   "name": "Repentance",
+   "tree": "Retribution",
+   "tier": 4,
+   "col": 1,
+   "requires": null,
+   "icon": "spell_holy_prayerofhealing",
+   "max_rank": 1,
+   "rank_texts": {
+    "1": "Puts the enemy target in a state of meditation, incapacitating them for up to 6 sec. Any damage caused will awaken the target. Only works against Humanoids."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "vengeance",
+   "name": "Vengeance",
+   "tree": "Retribution",
+   "tier": 4,
+   "col": 2,
+   "requires": "seal_of_command",
+   "icon": "ability_racial_avatar",
+   "max_rank": 3,
+   "rank_texts": {
+    "1": "Increases your Physical and Holy damage dealt by 1% for 30 sec after landing a non-periodic critical strike. Stacks up to 5 times.",
+    "2": "Increases your Physical and Holy damage dealt by 2% for 30 sec after landing a non-periodic critical strike. Stacks up to 5 times.",
+    "3": "Increases your Physical and Holy damage dealt by 3% for 30 sec after landing a non-periodic critical strike. Stacks up to 5 times."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "champion_of_the_light",
+   "name": "Champion of the Light",
+   "tree": "Retribution",
+   "tier": 5,
+   "col": 2,
+   "requires": null,
+   "icon": "ability_paladin_enlightenedjudgements",
+   "max_rank": 5,
+   "rank_texts": {
+    "1": "Increases your spell damage by up to 12% of your Intellect, and reduces the cast time of your Hammer of Wrath by 0.2 sec.",
+    "2": "Increases your spell damage by up to 24% of your Intellect, and reduces the cast time of your Hammer of Wrath by 0.4 sec.",
+    "3": "Increases your spell damage by up to 36% of your Intellect, and reduces the cast time of your Hammer of Wrath by 0.6 sec.",
+    "4": "Increases your spell damage by up to 48% of your Intellect, and reduces the cast time of your Hammer of Wrath by 0.8 sec.",
+    "5": "Increases your spell damage by up to 60% of your Intellect, and reduces the cast time of your Hammer of Wrath by 1.0 sec."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  },
+  {
+   "id": "unsealed_wrath",
+   "name": "Unsealed Wrath",
+   "tree": "Retribution",
+   "tier": 6,
+   "col": 1,
+   "requires": "repentance",
+   "icon": "spell_holy_blessedresillience",
+   "max_rank": 1,
+   "rank_texts": {
+    "1": "Your melee attacks store a copy of your active Seal for 15 sec, stacking up to 3 times. Landing an attack with a different Seal consumes all stacks, giving the stored Seal its normal chance to activate once per stack."
+   },
+   "status": "sourced",
+   "evidence": "client_data"
+  }
+ ]
+}

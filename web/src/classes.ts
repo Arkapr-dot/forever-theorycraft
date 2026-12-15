@@ -1,5 +1,6 @@
 // Classes and races the app knows, and the character they make.
 import classList from "../../data/classes.json";
+import type { Proficiency } from "./items";
 import raceList from "../../data/races.json";
 import { defaultBoss, withBoss } from "./bosses";
 import type { Character, ClassData, Status } from "./engine";
@@ -33,14 +34,20 @@ export interface ClassInfo {
   defaultRace?: string;
   /** Spec family for boss uptime (shots, melee, casters, mobile_casters). */
   family: string;
+  /** Armor and weapon types the class may use, for the item picker. */
+  proficiency?: Proficiency;
   /** Talents a new level 60 character starts with; trimmed for lower levels. */
   talents: Build;
 }
+
+/** Share of the first cast-time ability cast before the pull (the user's game rule, 15 Dec 2026). */
+export const DEFAULT_PRECAST = 50;
 
 export const fightFields: Field[] = [
   f("Target levels above you", (c) => c.target_level_diff, (c, v) => (c.target_level_diff = Math.max(0, Math.min(3, Math.round(v)))), "0 to 3, bosses are +3"),
   f("Target armor", (c) => c.fight.target_armor, (c, v) => (c.fight.target_armor = v)),
   f("Duration", (c) => c.fight.duration_seconds, (c, v) => (c.fight.duration_seconds = v), "seconds"),
+  f("Precast", (c) => c.fight.precast_percent ?? 0, (c, v) => (c.fight.precast_percent = Math.max(0, Math.min(100, v))), "% of the first cast"),
   f("Fights to average", (c) => c.fight.iterations, (c, v) => (c.fight.iterations = Math.max(1, Math.round(v)))),
   f("Random seed", (c) => c.fight.seed, (c, v) => (c.fight.seed = Math.round(v))),
 ];
@@ -58,9 +65,23 @@ const ui: Record<string, Pick<ClassInfo, "subtitle" | "rotation" | "defaultRace"
     subtitle: "Lone Wolf hunter DPS simulator for WoW Forever",
     rotation: ["hunters_mark", "rapid_fire", "serpent_sting", "aimed_shot", "multi_shot", "arcane_shot", "sniper_shot"],
   },
+  rogue: {
+    family: "melee",
+    // 21 Subtlety / 23 Combat / 7 Assassination Hemorrhage build, as in examples/human-rogue-60.json.
+    talents: {
+      setup: 3, master_of_deception: 3, opportunity: 1, dirty_deeds: 2, camouflage: 3,
+      serrated_blades: 3, premeditation: 1, initiative: 1, elusiveness: 2, ghostly_strike: 1, hemorrhage: 1,
+      coup_de_grace: 3, efficient_strikes: 2, lightning_reflexes: 5, precision: 3, improved_sprint: 2,
+      flawless_execution: 1, aggression: 3, weapon_expertise: 2, dual_wield_specialization: 2,
+      malice: 5, improved_slice_and_dice: 2,
+    },
+    defaultRace: "human",
+    subtitle: "Subtlety rogue DPS simulator for WoW Forever",
+    rotation: ["ambush", "garrote", "slice_and_dice", "rupture", "eviscerate", "shank", "hemorrhage", "instant_poison"],
+  },
 };
 
-export const classes: ClassInfo[] = classList.classes.map(({ id, name, ready }) => {
+export const classes: ClassInfo[] = classList.classes.map(({ id, name, ready, proficiency }) => {
   const file = dataFiles[`../../data/${id}/class.json`];
   const tree = talentFiles[`../../data/${id}/talents.json`];
   const data = file && { ...file, talents: tree };
@@ -72,8 +93,8 @@ export const classes: ClassInfo[] = classList.classes.map(({ id, name, ready }) 
     });
   const parts = ui[id];
   return parts && data && ready
-    ? { id, name, ready: true, data, races, ...parts }
-    : { id, name, ready: false, races, rotation: [], family: "", talents: {} };
+    ? { id, name, ready: true, data, races, proficiency: proficiency as Proficiency, ...parts }
+    : { id, name, ready: false, races, rotation: [], family: "", talents: {}, proficiency: proficiency as Proficiency };
 });
 
 export const defaultClass = classes.find((c) => c.ready)!;
@@ -114,9 +135,12 @@ export function newCharacter(cls: ClassInfo, race?: string, level = 60, keep?: P
     rotation: keep?.rotation && (keep.class ?? "hunter") === cls.id ? [...keep.rotation] : [...cls.rotation],
     talents: {},
     boss: keep?.boss ?? defaultBoss,
-    fight: keep?.fight ?? { duration_seconds: 180, target_armor: 3731, iterations: 1000, seed: 1 },
+    fight: { ...(keep?.fight ?? { duration_seconds: 180, target_armor: 3731, iterations: 1000, seed: 1 }), precast_percent: keep?.fight?.precast_percent ?? DEFAULT_PRECAST },
   };
   const sameClass = (keep?.class ?? "hunter") === cls.id;
+  // Gear stays with the class; the engine reports an item the new level cannot wear.
+  if (sameClass && keep?.gear && Object.keys(keep.gear).length) c.gear = { ...keep.gear };
+  if (sameClass && keep?.enchants && Object.keys(keep.enchants).length) c.enchants = { ...keep.enchants };
   const wanted = keep?.talents && sameClass ? keep.talents : cls.talents;
   c.talents = cls.data?.talents ? fit(cls.data.talents, cls.data, wanted, c.level) : {};
   return c.boss === CUSTOM ? c : withBoss(c, c.boss!, cls.family);

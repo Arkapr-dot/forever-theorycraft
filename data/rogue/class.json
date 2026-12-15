@@ -1,0 +1,4754 @@
+{
+ "class": "rogue",
+ "game_build": "WoW Forever build 1.60.1.71427 (foreverchanges.pro), Dec 2026",
+ "auto_attack": {
+  "icon": "ability_meleedamage",
+  "name": "melee",
+  "ranged": false,
+  "dual_wield": true
+ },
+ "values": {
+  "ap_per_level": {
+   "value": 2.0,
+   "status": "sourced",
+   "source": "cmangos mangos-classic: Player::UpdateAttackPowerAndDamage",
+   "note": "Melee attack power = 2 x level + strength + agility - 20 for rogues. Forever's offset for hunter ranged attack power differs from Classic (-20 vs -10), so check this at level 60 on a character sheet."
+  },
+  "ap_per_strength": {
+   "value": 1.0,
+   "status": "sourced",
+   "source": "cmangos mangos-classic: Player::UpdateAttackPowerAndDamage"
+  },
+  "ap_per_agility": {
+   "value": 1.0,
+   "status": "sourced",
+   "source": "cmangos mangos-classic: Player::UpdateAttackPowerAndDamage"
+  },
+  "ap_offset": {
+   "value": -20.0,
+   "status": "sourced",
+   "source": "cmangos mangos-classic: Player::UpdateAttackPowerAndDamage"
+  },
+  "agility_per_crit_percent": {
+   "value": 29.0,
+   "status": "sourced",
+   "source": "cmangos mangos-classic: Player::GetMeleeCritFromAgility",
+   "note": "29 agility = 1% melee crit at level 60 (Classic). Forever hunter's 53 matches Classic, so likely unchanged."
+  },
+  "base_crit_percent": {
+   "value": 0.0,
+   "status": "placeholder",
+   "note": "Melee crit before agility and gear."
+  },
+  "crit_damage_multiplier": {
+   "value": 2.0,
+   "status": "placeholder",
+   "note": "Melee crits deal 2x in Classic; not checked in Forever."
+  },
+  "rap_damage_divisor": {
+   "value": 14.0,
+   "status": "sourced",
+   "source": "fh-wiki: Attack Formulas; Classic",
+   "note": "14 attack power = 1 damage per second of weapon speed."
+  },
+  "rap_normalized_speed": {
+   "value": 2.4,
+   "status": "sourced",
+   "source": "Classic",
+   "note": "Attack power scales with 2.4 s for abilities with normalized speed (non-dagger weapons)."
+  },
+  "rap_normalized_speed_dagger": {
+   "value": 1.7,
+   "status": "sourced",
+   "source": "Classic",
+   "note": "Same, with a dagger in the main hand."
+  },
+  "base_miss_percent": {
+   "value": 5.0,
+   "status": "sourced",
+   "source": "fh-wiki: Ranged Attack Table; cmangos mangos-classic: Unit::CalculateEffectiveMissChance",
+   "note": "Miss chance at equal level."
+  },
+  "miss_per_skill_gap_near": {
+   "value": 0.1,
+   "status": "sourced",
+   "source": "fh-wiki: Ranged Attack Table; cmangos mangos-classic: Unit::CalculateEffectiveMissChance",
+   "note": "Extra miss % per point of defense above weapon skill, while the gap is 10 or less."
+  },
+  "miss_per_skill_gap_far": {
+   "value": 0.2,
+   "status": "sourced",
+   "source": "fh-wiki: Ranged Attack Table; cmangos mangos-classic: Unit::CalculateEffectiveMissChance",
+   "note": "Same, once the gap is above 10 (the whole gap counts)."
+  },
+  "hit_suppression_gap": {
+   "value": 10.0,
+   "status": "sourced",
+   "source": "fh-wiki: Ranged Attack Table; cmangos mangos-classic: Unit::CalculateEffectiveMissChance"
+  },
+  "hit_suppression_per_skill": {
+   "value": 0.2,
+   "status": "sourced",
+   "source": "fh-wiki: Ranged Attack Table; cmangos mangos-classic: Unit::CalculateEffectiveMissChance",
+   "note": "Part of the miss chance beyond a gap of 10 that hit cannot remove. Hit cap 9% against a +3 boss at skill 300 (miss is 8% at 0 hit, as in Classic)."
+  },
+  "crit_suppression_per_level": {
+   "value": 1.0,
+   "status": "sourced",
+   "source": "cmangos mangos-classic: Unit::CalculateEffectiveCritChance",
+   "note": "All crit loses 1% per target level above you."
+  },
+  "crit_gear_suppression_per_level": {
+   "value": 0.6,
+   "status": "placeholder",
+   "source": "fh-wiki: Stat Mechanics",
+   "note": "Copied from the hunter (ranged); not checked for melee."
+  },
+  "dodge_base_percent": {
+   "value": 5.0,
+   "status": "sourced",
+   "source": "cmangos mangos-classic: Unit::GetDodgeChance, CalculateEffectiveDodgeChance",
+   "note": "A boss dodges 5% at equal level."
+  },
+  "dodge_per_skill_gap": {
+   "value": 0.1,
+   "status": "sourced",
+   "source": "cmangos mangos-classic: Unit::CalculateEffectiveDodgeChance",
+   "note": "Extra dodge % per point of defense above weapon skill (6.5% against a +3 boss)."
+  },
+  "dodge_per_skill_surplus": {
+   "value": 0.04,
+   "status": "sourced",
+   "source": "cmangos mangos-classic: Unit::CalculateEffectiveDodgeChance",
+   "note": "Dodge lost per point of weapon skill above defense."
+  },
+  "dual_wield_miss_percent": {
+   "value": 19.0,
+   "status": "sourced",
+   "source": "cmangos mangos-classic: Unit::CalculateEffectiveMissChance",
+   "note": "Extra miss on auto attacks while dual wielding; hit removes it like normal miss."
+  },
+  "off_hand_damage_multiplier": {
+   "value": 0.5,
+   "status": "sourced",
+   "source": "cmangos mangos-classic: Unit constructor (off-hand 50% damage)",
+   "note": "Share of damage the off hand deals; Dual Wield Specialization raises it."
+  },
+  "glance_base_percent": {
+   "value": 10.0,
+   "status": "sourced",
+   "source": "cmangos mangos-classic: Unit::CalculateEffectiveGlanceChance",
+   "note": "Auto-attack glance chance at equal skill and defense; 40% against a +3 boss."
+  },
+  "glance_per_skill_gap": {
+   "value": 2.0,
+   "status": "sourced",
+   "source": "cmangos mangos-classic: Unit::CalculateEffectiveGlanceChance",
+   "note": "Glance % per point of defense above weapon skill."
+  },
+  "glance_high_base": {
+   "value": 1.2,
+   "status": "sourced",
+   "source": "cmangos mangos-classic: Unit::CalculateGlanceAmount",
+   "note": "Glancing blows deal a random 55% to 75% of damage at a gap of 15."
+  },
+  "glance_high_per_skill": {
+   "value": 0.03,
+   "status": "sourced",
+   "source": "cmangos mangos-classic: Unit::CalculateGlanceAmount"
+  },
+  "glance_high_min": {
+   "value": 0.2,
+   "status": "sourced",
+   "source": "cmangos mangos-classic: Unit::CalculateGlanceAmount"
+  },
+  "glance_high_max": {
+   "value": 0.99,
+   "status": "sourced",
+   "source": "cmangos mangos-classic: Unit::CalculateGlanceAmount"
+  },
+  "glance_low_base": {
+   "value": 1.3,
+   "status": "sourced",
+   "source": "cmangos mangos-classic: Unit::CalculateGlanceAmount"
+  },
+  "glance_low_per_skill": {
+   "value": 0.05,
+   "status": "sourced",
+   "source": "cmangos mangos-classic: Unit::CalculateGlanceAmount"
+  },
+  "glance_low_min": {
+   "value": 0.01,
+   "status": "sourced",
+   "source": "cmangos mangos-classic: Unit::CalculateGlanceAmount"
+  },
+  "glance_low_max": {
+   "value": 0.91,
+   "status": "sourced",
+   "source": "cmangos mangos-classic: Unit::CalculateGlanceAmount"
+  },
+  "armor_constant_base": {
+   "value": 400.0,
+   "status": "placeholder",
+   "note": "Same as the hunter's armor formula."
+  },
+  "armor_constant_per_level": {
+   "value": 85.0,
+   "status": "placeholder",
+   "note": "Same as the hunter's armor formula."
+  },
+  "gcd_seconds": {
+   "value": 1.0,
+   "status": "placeholder",
+   "source": "Classic",
+   "note": "Rogue abilities have a 1 s global cooldown in Classic; not checked in Forever."
+  },
+  "energy_max": {
+   "value": 100.0,
+   "status": "sourced",
+   "source": "cmangos mangos-classic: Player (energy pool 100)",
+   "note": "Forever talent Vigor adds to it."
+  },
+  "energy_per_tick": {
+   "value": 20.0,
+   "status": "sourced",
+   "source": "cmangos mangos-classic: Player::Regenerate (10 energy per second)",
+   "note": "+20 every 2 s; first tick 2 s into the fight. Forever not checked."
+  },
+  "energy_tick_seconds": {
+   "value": 2.0,
+   "status": "sourced",
+   "source": "cmangos mangos-classic: Player::Regenerate"
+  },
+  "combo_points_max": {
+   "value": 5.0,
+   "status": "sourced",
+   "source": "fc-site spellbook: Eviscerate (1 to 5 points)"
+  },
+  "starts_stealthed": {
+   "value": 1.0,
+   "status": "placeholder",
+   "note": "The fight starts out of combat and in stealth, so a stealth opener (Ambush or Garrote) can open it at time 0. A choice of the simulator, not a game fact."
+  },
+  "poised_energy_discount": {
+   "value": 10.0,
+   "status": "sourced",
+   "source": "fc-site spellbook: foreverchanges.pro/spellbook/rogue, build 1.60.1.71427 (Poised, spell id 1328825)",
+   "note": "Poised: at maximum Energy and out of combat, the next ability costs 10 less Energy. Talent Composure adds 5 per rank. Applied only to the first ability of a fight that starts in stealth."
+  },
+  "default_weapon_dps_base": {
+   "value": 3.5,
+   "status": "placeholder",
+   "note": "Stand-in dagger without gear, like the hunter's default weapon."
+  },
+  "default_weapon_dps_per_level": {
+   "value": 0.55,
+   "status": "placeholder"
+  },
+  "default_weapon_speed": {
+   "value": 1.8,
+   "status": "placeholder"
+  },
+  "default_weapon_spread": {
+   "value": 0.25,
+   "status": "placeholder"
+  },
+  "default_weapon_dagger": {
+   "value": 1.0,
+   "status": "placeholder",
+   "note": "The stand-in main hand is a dagger (Hemorrhage hits harder with one)."
+  },
+  "default_offhand_dps_base": {
+   "value": 3.5,
+   "status": "placeholder",
+   "note": "Stand-in off-hand dagger."
+  },
+  "default_offhand_dps_per_level": {
+   "value": 0.55,
+   "status": "placeholder"
+  },
+  "default_offhand_speed": {
+   "value": 1.8,
+   "status": "placeholder"
+  },
+  "default_offhand_spread": {
+   "value": 0.25,
+   "status": "placeholder"
+  },
+  "default_offhand_dagger": {
+   "value": 1.0,
+   "status": "placeholder"
+  },
+  "mana_per_intellect": {
+   "value": 0.0,
+   "status": "sourced",
+   "source": "Classic",
+   "note": "Rogues have no mana."
+  },
+  "health_per_stamina": {
+   "value": 10.0,
+   "status": "placeholder",
+   "note": "Same as the hunter."
+  },
+  "talent_points_first_level": {
+   "value": 10.0,
+   "status": "verified",
+   "source": "user: 15 Dec 2026",
+   "note": "First talent point at level 10, one per level (51 at 60), a Forever rule that holds for every class."
+  },
+  "talent_points_per_tier": {
+   "value": 5.0,
+   "status": "placeholder"
+  },
+  "talent_prerequisite_full_rank": {
+   "value": 1.0,
+   "status": "placeholder"
+  }
+ },
+ "abilities": {
+  "slice_and_dice": {
+   "value": {
+    "icon": "ability_rogue_slicedice",
+    "energy_cost": 25.0,
+    "finisher": true,
+    "buff": {
+     "duration": 6.0,
+     "duration_per_combo_point": 3.0,
+     "haste_percent": 30.0
+    },
+    "ranks": [
+     {
+      "level": 10,
+      "haste_percent": 20.0
+     },
+     {
+      "level": 42,
+      "haste_percent": 30.0
+     }
+    ]
+   },
+   "status": "sourced",
+   "source": "fc-site spellbook: foreverchanges.pro/spellbook/rogue, build 1.60.1.71427 (spell ids 5171, 6774)",
+   "note": "+30% melee attack speed at rank 2 (level 42), 9 s at 1 point plus 3 s per extra point (6 + 3 x points). Same as Classic."
+  },
+  "hemorrhage": {
+   "value": {
+    "icon": "spell_shadow_lifedrain",
+    "energy_cost": 35.0,
+    "combo_points": 1,
+    "weapon_damage": true,
+    "normalized_speed": true,
+    "weapon_percent": 145.0,
+    "dagger_weapon_percent": 210.0,
+    "armor_applies": true,
+    "can_crit": true,
+    "procs_weapon_proc": true,
+    "talent": "hemorrhage",
+    "target_debuff": {
+     "duration": 15.0,
+     "bleed_damage_percent": 40.0
+    }
+   },
+   "status": "sourced",
+   "source": "fc-site spellbook: foreverchanges.pro/spellbook/rogue, build 1.60.1.71427 (spell id 16511)",
+   "note": "Reworked in Forever: 145% weapon damage (210% with a dagger), and the target takes 40% more Rupture and Garrote damage for 15 s (a debuff that the bleeds read at each tick). Normalized weapon speed and poison procs on the main hand are Classic assumptions."
+  },
+  "eviscerate": {
+   "value": {
+    "icon": "ability_rogue_eviscerate",
+    "energy_cost": 35.0,
+    "finisher": true,
+    "armor_applies": true,
+    "can_crit": true,
+    "procs_weapon_proc": false,
+    "combo_damage": {
+     "min_one_point": 249.0,
+     "max_one_point": 369.0,
+     "per_extra_point": 189.0,
+     "ap_per_point": 0.03
+    },
+    "ranks": [
+     {
+      "level": 1,
+      "combo_damage": {
+       "min_one_point": 7,
+       "max_one_point": 11,
+       "per_extra_point": 6,
+       "ap_per_point": 0.03
+      }
+     },
+     {
+      "level": 8,
+      "combo_damage": {
+       "min_one_point": 15,
+       "max_one_point": 25,
+       "per_extra_point": 12,
+       "ap_per_point": 0.03
+      }
+     },
+     {
+      "level": 16,
+      "combo_damage": {
+       "min_one_point": 27,
+       "max_one_point": 43,
+       "per_extra_point": 21,
+       "ap_per_point": 0.03
+      }
+     },
+     {
+      "level": 24,
+      "combo_damage": {
+       "min_one_point": 45,
+       "max_one_point": 67,
+       "per_extra_point": 34,
+       "ap_per_point": 0.03
+      }
+     },
+     {
+      "level": 32,
+      "combo_damage": {
+       "min_one_point": 66,
+       "max_one_point": 100,
+       "per_extra_point": 50,
+       "ap_per_point": 0.03
+      }
+     },
+     {
+      "level": 40,
+      "combo_damage": {
+       "min_one_point": 103,
+       "max_one_point": 153,
+       "per_extra_point": 79,
+       "ap_per_point": 0.03
+      }
+     },
+     {
+      "level": 48,
+      "combo_damage": {
+       "min_one_point": 160,
+       "max_one_point": 234,
+       "per_extra_point": 122,
+       "ap_per_point": 0.03
+      }
+     },
+     {
+      "level": 56,
+      "combo_damage": {
+       "min_one_point": 222,
+       "max_one_point": 328,
+       "per_extra_point": 168,
+       "ap_per_point": 0.03
+      }
+     },
+     {
+      "level": 60,
+      "combo_damage": {
+       "min_one_point": 249,
+       "max_one_point": 369,
+       "per_extra_point": 189,
+       "ap_per_point": 0.03
+      }
+     }
+    ]
+   },
+   "status": "sourced",
+   "source": "fc-site spellbook: foreverchanges.pro/spellbook/rogue, build 1.60.1.71427 (spell ids 2098 to 31016, rank 9 at level 60)",
+   "note": "Rank texts per point (rank 9: 249-369 for 1 point, +189 per extra point; 5 points 1005-1125). Attack power 0.03 per point spent is from cmangos mangos-classic (Spell::EffectSchoolDMG, SPELLFAMILY_ROGUE); not in the Forever tooltip, so check in game."
+  },
+  "instant_poison": {
+   "value": {
+    "icon": "ability_poisons",
+    "weapon_proc": {
+     "chance_percent": 20.0,
+     "min_damage": 91.0,
+     "max_damage": 121.0,
+     "resist_percent": 17.0,
+     "crit_multiplier": 1.5
+    },
+    "ranks": [
+     {
+      "level": 20,
+      "proc_damage": [
+       16.0,
+       20.0
+      ]
+     },
+     {
+      "level": 28,
+      "proc_damage": [
+       25.0,
+       31.0
+      ]
+     },
+     {
+      "level": 36,
+      "proc_damage": [
+       35.0,
+       45.0
+      ]
+     },
+     {
+      "level": 44,
+      "proc_damage": [
+       54.0,
+       68.0
+      ]
+     },
+     {
+      "level": 52,
+      "proc_damage": [
+       74.0,
+       96.0
+      ]
+     },
+     {
+      "level": 60,
+      "proc_damage": [
+       91.0,
+       121.0
+      ]
+     }
+    ]
+   },
+   "status": "sourced",
+   "source": "fc-site spellbook: foreverchanges.pro/spellbook/rogue, build 1.60.1.71427 (Instant Poison VI, spell id 11343)",
+   "note": "Forever rank VI: 20% chance per strike, 91 to 121 nature damage (Classic 112-148). Applied to both weapons. The 17% resist chance (Classic spell miss against a +3 boss) and the 1.5x crit multiplier are placeholders; procs on white hits and Hemorrhage, not on Eviscerate."
+  },
+  "shank": {
+   "value": {
+    "icon": "ability_theblackarrow",
+    "energy_cost": 5.0,
+    "cooldown": 10.0,
+    "energy_gain": 15.0,
+    "off_hand": true,
+    "cannot_miss": true,
+    "weapon_damage": true,
+    "normalized_speed": true,
+    "weapon_percent": 50.0,
+    "armor_applies": true,
+    "can_crit": true,
+    "procs_weapon_proc": true,
+    "ranks": [
+     {
+      "level": 24,
+      "energy_gain": 15.0
+     },
+     {
+      "level": 44,
+      "energy_gain": 25.0
+     }
+    ]
+   },
+   "status": "sourced",
+   "source": "fc-site spellbook: foreverchanges.pro/spellbook/rogue, build 1.60.1.71427 (Shank, spell ids 1329283, 1329549)",
+   "note": "New in Forever: 5 Energy, 10 s cooldown, an off-hand strike for 50% weapon damage that cannot miss and generates 15 Energy (25 from rank 2 at level 44). Assumed, not in the tooltip: it uses the global cooldown, takes the off hand's damage share (50%, more with Dual Wield Specialization), uses normalized weapon speed, can crit and starts weapon poisons."
+  },
+  "rupture": {
+   "value": {
+    "icon": "ability_rogue_rupture",
+    "energy_cost": 25.0,
+    "finisher": true,
+    "bleed": true,
+    "dot": {
+     "total_damage": 0.0,
+     "duration": 0.0,
+     "tick_interval": 2.0,
+     "by_points": [
+      {
+       "total_damage": 186,
+       "duration": 8,
+       "rap_per_tick": 0.01
+      },
+      {
+       "total_damage": 261,
+       "duration": 10,
+       "rap_per_tick": 0.02
+      },
+      {
+       "total_damage": 346,
+       "duration": 12,
+       "rap_per_tick": 0.03
+      },
+      {
+       "total_damage": 443,
+       "duration": 14,
+       "rap_per_tick": 0.03
+      },
+      {
+       "total_damage": 551,
+       "duration": 16,
+       "rap_per_tick": 0.03
+      }
+     ]
+    },
+    "ranks": [
+     {
+      "level": 20,
+      "dot_by_points": [
+       {
+        "total_damage": 30,
+        "duration": 8,
+        "rap_per_tick": 0.01
+       },
+       {
+        "total_damage": 44,
+        "duration": 10,
+        "rap_per_tick": 0.02
+       },
+       {
+        "total_damage": 61,
+        "duration": 12,
+        "rap_per_tick": 0.03
+       },
+       {
+        "total_damage": 81,
+        "duration": 14,
+        "rap_per_tick": 0.03
+       },
+       {
+        "total_damage": 104,
+        "duration": 16,
+        "rap_per_tick": 0.03
+       }
+      ]
+     },
+     {
+      "level": 28,
+      "dot_by_points": [
+       {
+        "total_damage": 40,
+        "duration": 8,
+        "rap_per_tick": 0.01
+       },
+       {
+        "total_damage": 61,
+        "duration": 10,
+        "rap_per_tick": 0.02
+       },
+       {
+        "total_damage": 86,
+        "duration": 12,
+        "rap_per_tick": 0.03
+       },
+       {
+        "total_damage": 115,
+        "duration": 14,
+        "rap_per_tick": 0.03
+       },
+       {
+        "total_damage": 148,
+        "duration": 16,
+        "rap_per_tick": 0.03
+       }
+      ]
+     },
+     {
+      "level": 36,
+      "dot_by_points": [
+       {
+        "total_damage": 63,
+        "duration": 8,
+        "rap_per_tick": 0.01
+       },
+       {
+        "total_damage": 93,
+        "duration": 10,
+        "rap_per_tick": 0.02
+       },
+       {
+        "total_damage": 128,
+        "duration": 12,
+        "rap_per_tick": 0.03
+       },
+       {
+        "total_damage": 169,
+        "duration": 14,
+        "rap_per_tick": 0.03
+       },
+       {
+        "total_damage": 216,
+        "duration": 16,
+        "rap_per_tick": 0.03
+       }
+      ]
+     },
+     {
+      "level": 44,
+      "dot_by_points": [
+       {
+        "total_damage": 90,
+        "duration": 8,
+        "rap_per_tick": 0.01
+       },
+       {
+        "total_damage": 130,
+        "duration": 10,
+        "rap_per_tick": 0.02
+       },
+       {
+        "total_damage": 177,
+        "duration": 12,
+        "rap_per_tick": 0.03
+       },
+       {
+        "total_damage": 231,
+        "duration": 14,
+        "rap_per_tick": 0.03
+       },
+       {
+        "total_damage": 292,
+        "duration": 16,
+        "rap_per_tick": 0.03
+       }
+      ]
+     },
+     {
+      "level": 52,
+      "dot_by_points": [
+       {
+        "total_damage": 124,
+        "duration": 8,
+        "rap_per_tick": 0.01
+       },
+       {
+        "total_damage": 179,
+        "duration": 10,
+        "rap_per_tick": 0.02
+       },
+       {
+        "total_damage": 244,
+        "duration": 12,
+        "rap_per_tick": 0.03
+       },
+       {
+        "total_damage": 319,
+        "duration": 14,
+        "rap_per_tick": 0.03
+       },
+       {
+        "total_damage": 404,
+        "duration": 16,
+        "rap_per_tick": 0.03
+       }
+      ]
+     },
+     {
+      "level": 60,
+      "dot_by_points": [
+       {
+        "total_damage": 186,
+        "duration": 8,
+        "rap_per_tick": 0.01
+       },
+       {
+        "total_damage": 261,
+        "duration": 10,
+        "rap_per_tick": 0.02
+       },
+       {
+        "total_damage": 346,
+        "duration": 12,
+        "rap_per_tick": 0.03
+       },
+       {
+        "total_damage": 443,
+        "duration": 14,
+        "rap_per_tick": 0.03
+       },
+       {
+        "total_damage": 551,
+        "duration": 16,
+        "rap_per_tick": 0.03
+       }
+      ]
+     }
+    ]
+   },
+   "status": "sourced",
+   "source": "fc-site spellbook: foreverchanges.pro/spellbook/rogue, build 1.60.1.71427 (Rupture, spell ids 1943 to 11275, rank 6 at level 60); cmangos mangos-classic: Aura::HandlePeriodicDamage (Rupture)",
+   "note": "Damage over time that lasts 8 s at one point plus 2 s per extra point (Forever's numbers are lower than Classic's: 551 over 16 s at 5 points against 800). Attack power per tick is min(points, 3)% from cmangos; the Forever tooltip says only 'increased by your Attack Power', so check it in game. Tick every 2 s, a bleed that ignores armor and cannot crit (Classic). Hemorrhage's debuff, Serrated Blades and Blood Splatter act on it."
+  },
+  "garrote": {
+   "value": {
+    "icon": "ability_rogue_garrote",
+    "energy_cost": 50.0,
+    "combo_points": 1,
+    "requires_stealth": true,
+    "bleed": true,
+    "dot": {
+     "total_damage": 654.0,
+     "duration": 18.0,
+     "tick_interval": 3.0
+    },
+    "ranks": [
+     {
+      "level": 14,
+      "dot_total_damage": 168.0
+     },
+     {
+      "level": 22,
+      "dot_total_damage": 240.0
+     },
+     {
+      "level": 30,
+      "dot_total_damage": 330.0
+     },
+     {
+      "level": 38,
+      "dot_total_damage": 420.0
+     },
+     {
+      "level": 46,
+      "dot_total_damage": 522.0
+     },
+     {
+      "level": 54,
+      "dot_total_damage": 654.0
+     }
+    ]
+   },
+   "status": "sourced",
+   "source": "fc-site spellbook: foreverchanges.pro/spellbook/rogue, build 1.60.1.71427 (Garrote, spell ids 703 to 11290, rank 6: 654 over 18 s)",
+   "note": "Stealth opener (needs stealth; the simulator allows it only before the first ability or swing). 654 damage over 18 s at rank 6, 1 combo point. A tick every 3 s and no attack power are Classic assumptions: the Forever tooltip says 'increased by your Attack Power' without a number and cmangos has none, so check it in game. A bleed that ignores armor, no crit."
+  },
+  "ambush": {
+   "value": {
+    "icon": "ability_rogue_ambush",
+    "energy_cost": 60.0,
+    "combo_points": 1,
+    "weapon_damage": true,
+    "normalized_speed": true,
+    "weapon_percent": 250.0,
+    "flat_damage": 290.0,
+    "armor_applies": true,
+    "can_crit": true,
+    "procs_weapon_proc": true,
+    "requires_stealth": true,
+    "requires_dagger": true,
+    "ranks": [
+     {
+      "level": 18,
+      "flat_damage": 70.0
+     },
+     {
+      "level": 26,
+      "flat_damage": 100.0
+     },
+     {
+      "level": 34,
+      "flat_damage": 125.0
+     },
+     {
+      "level": 42,
+      "flat_damage": 185.0
+     },
+     {
+      "level": 50,
+      "flat_damage": 230.0
+     },
+     {
+      "level": 58,
+      "flat_damage": 290.0
+     }
+    ]
+   },
+   "status": "sourced",
+   "source": "fc-site spellbook: foreverchanges.pro/spellbook/rogue, build 1.60.1.71427 (Ambush, spell ids 8676 to 11269, rank 6: 250% weapon damage plus 290)",
+   "note": "Stealth opener; needs a dagger in the main hand and stealth (the simulator allows it only before the first ability or swing). Same as Classic. Normalized weapon speed, being behind the target and poison procs are Classic assumptions."
+  },
+  "death_mark": {
+   "value": {
+    "icon": "ability_creature_cursed_02",
+    "energy_cost": 25.0,
+    "cooldown": 10.0,
+    "finisher": true,
+    "talent": "death_mark",
+    "stored_damage": {
+     "duration": 6.0,
+     "percent_per_point": 12.0,
+     "dot_multiplier": 2.0,
+     "cap_one_point": 601.5,
+     "cap_per_extra_point": 367.5,
+     "cap_ap_per_point": 0.06,
+     "cap_crit_scaling": true
+    },
+    "ranks": [
+     {
+      "level": 40,
+      "stored_cap": [
+       247.5,
+       153.0
+      ]
+     },
+     {
+      "level": 48,
+      "stored_cap": [
+       384.0,
+       237.0
+      ]
+     },
+     {
+      "level": 56,
+      "stored_cap": [
+       532.5,
+       325.5
+      ]
+     },
+     {
+      "level": 60,
+      "stored_cap": [
+       601.5,
+       367.5
+      ]
+     }
+    ]
+   },
+   "status": "placeholder",
+   "source": "fc-site spellbook: foreverchanges.pro/spellbook/rogue, build 1.60.1.71427 (Death Mark, spell ids 1316709, 1325756 to 1325758, rank 4 at level 60)",
+   "note": "Numbers are from the tooltip: 25 Energy, 10 s cooldown, 12% of the damage dealt per combo point stored for 6 s (Garrote and Rupture damage at twice the rate), then dealt up to a cap of 601.5 + 367.5 per extra point, plus 6% attack power per point. The rules are guesses: all damage to the target in the window counts (auto attacks, abilities, poisons, bleeds); it cannot miss; the payout ignores armor and crit; the cap grows with the crit chance (the talent page shows the cap 3% higher than the spellbook, read as a crit factor); Coup de Grace raises both the storage rate and the payout."
+  }
+ },
+ "races": {
+  "human": {
+   "racials": {
+    "crit_percent": 1.0,
+    "spirit_percent": 10.0
+   },
+   "status": "sourced",
+   "source": "cmangos classic-db (Classic 1.12): player_levelstats, player_classlevelstats",
+   "note": "Classic base values.",
+   "levels": [
+    [
+     21,
+     23,
+     21,
+     20,
+     20,
+     25,
+     0
+    ],
+    [
+     22,
+     24,
+     22,
+     20,
+     21,
+     32,
+     0
+    ],
+    [
+     22,
+     25,
+     22,
+     20,
+     22,
+     49,
+     0
+    ],
+    [
+     23,
+     27,
+     23,
+     21,
+     22,
+     56,
+     0
+    ],
+    [
+     24,
+     28,
+     24,
+     21,
+     22,
+     63,
+     0
+    ],
+    [
+     24,
+     29,
+     24,
+     21,
+     23,
+     80,
+     0
+    ],
+    [
+     25,
+     31,
+     25,
+     21,
+     23,
+     87,
+     0
+    ],
+    [
+     26,
+     32,
+     25,
+     21,
+     23,
+     104,
+     0
+    ],
+    [
+     27,
+     33,
+     26,
+     21,
+     24,
+     111,
+     0
+    ],
+    [
+     27,
+     35,
+     27,
+     22,
+     24,
+     118,
+     0
+    ],
+    [
+     28,
+     36,
+     28,
+     22,
+     25,
+     125,
+     0
+    ],
+    [
+     29,
+     37,
+     28,
+     22,
+     25,
+     142,
+     0
+    ],
+    [
+     30,
+     39,
+     29,
+     22,
+     25,
+     149,
+     0
+    ],
+    [
+     30,
+     40,
+     30,
+     22,
+     26,
+     156,
+     0
+    ],
+    [
+     31,
+     42,
+     30,
+     23,
+     26,
+     173,
+     0
+    ],
+    [
+     32,
+     43,
+     31,
+     23,
+     27,
+     181,
+     0
+    ],
+    [
+     33,
+     44,
+     32,
+     23,
+     27,
+     190,
+     0
+    ],
+    [
+     34,
+     46,
+     33,
+     23,
+     27,
+     200,
+     0
+    ],
+    [
+     35,
+     48,
+     33,
+     23,
+     28,
+     221,
+     0
+    ],
+    [
+     35,
+     49,
+     34,
+     24,
+     28,
+     233,
+     0
+    ],
+    [
+     36,
+     51,
+     35,
+     24,
+     29,
+     246,
+     0
+    ],
+    [
+     37,
+     52,
+     36,
+     24,
+     29,
+     260,
+     0
+    ],
+    [
+     38,
+     54,
+     37,
+     24,
+     30,
+     275,
+     0
+    ],
+    [
+     39,
+     55,
+     37,
+     25,
+     30,
+     301,
+     0
+    ],
+    [
+     40,
+     57,
+     38,
+     25,
+     31,
+     318,
+     0
+    ],
+    [
+     41,
+     59,
+     39,
+     25,
+     31,
+     336,
+     0
+    ],
+    [
+     42,
+     60,
+     40,
+     25,
+     31,
+     355,
+     0
+    ],
+    [
+     43,
+     62,
+     41,
+     25,
+     32,
+     375,
+     0
+    ],
+    [
+     43,
+     64,
+     42,
+     26,
+     32,
+     396,
+     0
+    ],
+    [
+     44,
+     66,
+     42,
+     26,
+     33,
+     428,
+     0
+    ],
+    [
+     45,
+     67,
+     43,
+     26,
+     33,
+     451,
+     0
+    ],
+    [
+     46,
+     69,
+     44,
+     26,
+     34,
+     475,
+     0
+    ],
+    [
+     47,
+     71,
+     45,
+     27,
+     34,
+     500,
+     0
+    ],
+    [
+     48,
+     73,
+     46,
+     27,
+     35,
+     526,
+     0
+    ],
+    [
+     49,
+     75,
+     47,
+     27,
+     35,
+     553,
+     0
+    ],
+    [
+     51,
+     77,
+     48,
+     28,
+     36,
+     581,
+     0
+    ],
+    [
+     52,
+     78,
+     49,
+     28,
+     37,
+     610,
+     0
+    ],
+    [
+     53,
+     80,
+     50,
+     28,
+     37,
+     640,
+     0
+    ],
+    [
+     54,
+     82,
+     51,
+     28,
+     38,
+     671,
+     0
+    ],
+    [
+     55,
+     84,
+     52,
+     29,
+     38,
+     703,
+     0
+    ],
+    [
+     56,
+     86,
+     53,
+     29,
+     39,
+     736,
+     0
+    ],
+    [
+     57,
+     88,
+     54,
+     29,
+     39,
+     770,
+     0
+    ],
+    [
+     58,
+     90,
+     55,
+     29,
+     40,
+     805,
+     0
+    ],
+    [
+     59,
+     93,
+     56,
+     30,
+     40,
+     841,
+     0
+    ],
+    [
+     61,
+     95,
+     57,
+     30,
+     42,
+     878,
+     0
+    ],
+    [
+     62,
+     97,
+     58,
+     30,
+     43,
+     916,
+     0
+    ],
+    [
+     63,
+     99,
+     59,
+     31,
+     43,
+     955,
+     0
+    ],
+    [
+     64,
+     101,
+     60,
+     31,
+     44,
+     995,
+     0
+    ],
+    [
+     65,
+     103,
+     62,
+     31,
+     45,
+     1026,
+     0
+    ],
+    [
+     67,
+     106,
+     63,
+     32,
+     45,
+     1068,
+     0
+    ],
+    [
+     68,
+     108,
+     64,
+     32,
+     46,
+     1111,
+     0
+    ],
+    [
+     69,
+     110,
+     65,
+     32,
+     46,
+     1155,
+     0
+    ],
+    [
+     70,
+     113,
+     66,
+     33,
+     47,
+     1200,
+     0
+    ],
+    [
+     72,
+     115,
+     67,
+     33,
+     48,
+     1246,
+     0
+    ],
+    [
+     73,
+     117,
+     69,
+     33,
+     48,
+     1283,
+     0
+    ],
+    [
+     74,
+     120,
+     70,
+     34,
+     49,
+     1331,
+     0
+    ],
+    [
+     76,
+     122,
+     71,
+     34,
+     50,
+     1380,
+     0
+    ],
+    [
+     77,
+     125,
+     72,
+     34,
+     51,
+     1430,
+     0
+    ],
+    [
+     79,
+     127,
+     74,
+     35,
+     51,
+     1471,
+     0
+    ],
+    [
+     80,
+     130,
+     75,
+     35,
+     52,
+     1523,
+     0
+    ]
+   ]
+  },
+  "dwarf": {
+   "racials": {
+    "hit_percent": 1.0
+   },
+   "status": "sourced",
+   "source": "cmangos classic-db (Classic 1.12): player_levelstats, player_classlevelstats",
+   "note": "Classic base values.",
+   "levels": [
+    [
+     23,
+     19,
+     24,
+     19,
+     19,
+     25,
+     0
+    ],
+    [
+     24,
+     20,
+     25,
+     19,
+     19,
+     32,
+     0
+    ],
+    [
+     24,
+     21,
+     25,
+     19,
+     20,
+     49,
+     0
+    ],
+    [
+     25,
+     23,
+     26,
+     20,
+     20,
+     56,
+     0
+    ],
+    [
+     26,
+     24,
+     27,
+     20,
+     20,
+     63,
+     0
+    ],
+    [
+     26,
+     25,
+     27,
+     20,
+     21,
+     80,
+     0
+    ],
+    [
+     27,
+     27,
+     28,
+     20,
+     21,
+     87,
+     0
+    ],
+    [
+     28,
+     28,
+     28,
+     20,
+     21,
+     104,
+     0
+    ],
+    [
+     29,
+     29,
+     29,
+     20,
+     22,
+     111,
+     0
+    ],
+    [
+     29,
+     31,
+     30,
+     21,
+     22,
+     118,
+     0
+    ],
+    [
+     30,
+     32,
+     31,
+     21,
+     23,
+     125,
+     0
+    ],
+    [
+     31,
+     33,
+     31,
+     21,
+     23,
+     142,
+     0
+    ],
+    [
+     32,
+     35,
+     32,
+     21,
+     23,
+     149,
+     0
+    ],
+    [
+     32,
+     36,
+     33,
+     21,
+     24,
+     156,
+     0
+    ],
+    [
+     33,
+     38,
+     33,
+     22,
+     24,
+     173,
+     0
+    ],
+    [
+     34,
+     39,
+     34,
+     22,
+     25,
+     181,
+     0
+    ],
+    [
+     35,
+     40,
+     35,
+     22,
+     25,
+     190,
+     0
+    ],
+    [
+     36,
+     42,
+     36,
+     22,
+     25,
+     200,
+     0
+    ],
+    [
+     37,
+     44,
+     36,
+     22,
+     26,
+     221,
+     0
+    ],
+    [
+     37,
+     45,
+     37,
+     23,
+     26,
+     233,
+     0
+    ],
+    [
+     38,
+     47,
+     38,
+     23,
+     27,
+     246,
+     0
+    ],
+    [
+     39,
+     48,
+     39,
+     23,
+     27,
+     260,
+     0
+    ],
+    [
+     40,
+     50,
+     40,
+     23,
+     28,
+     275,
+     0
+    ],
+    [
+     41,
+     51,
+     40,
+     24,
+     28,
+     301,
+     0
+    ],
+    [
+     42,
+     53,
+     41,
+     24,
+     29,
+     318,
+     0
+    ],
+    [
+     43,
+     55,
+     42,
+     24,
+     29,
+     336,
+     0
+    ],
+    [
+     44,
+     56,
+     43,
+     24,
+     29,
+     355,
+     0
+    ],
+    [
+     45,
+     58,
+     44,
+     24,
+     30,
+     375,
+     0
+    ],
+    [
+     45,
+     60,
+     45,
+     25,
+     30,
+     396,
+     0
+    ],
+    [
+     46,
+     62,
+     45,
+     25,
+     31,
+     428,
+     0
+    ],
+    [
+     47,
+     63,
+     46,
+     25,
+     31,
+     451,
+     0
+    ],
+    [
+     48,
+     65,
+     47,
+     25,
+     32,
+     475,
+     0
+    ],
+    [
+     49,
+     67,
+     48,
+     26,
+     32,
+     500,
+     0
+    ],
+    [
+     50,
+     69,
+     49,
+     26,
+     33,
+     526,
+     0
+    ],
+    [
+     51,
+     71,
+     50,
+     26,
+     33,
+     553,
+     0
+    ],
+    [
+     53,
+     73,
+     51,
+     27,
+     34,
+     581,
+     0
+    ],
+    [
+     54,
+     74,
+     52,
+     27,
+     35,
+     610,
+     0
+    ],
+    [
+     55,
+     76,
+     53,
+     27,
+     35,
+     640,
+     0
+    ],
+    [
+     56,
+     78,
+     54,
+     27,
+     36,
+     671,
+     0
+    ],
+    [
+     57,
+     80,
+     55,
+     28,
+     36,
+     703,
+     0
+    ],
+    [
+     58,
+     82,
+     56,
+     28,
+     37,
+     736,
+     0
+    ],
+    [
+     59,
+     84,
+     57,
+     28,
+     37,
+     770,
+     0
+    ],
+    [
+     60,
+     86,
+     58,
+     28,
+     38,
+     805,
+     0
+    ],
+    [
+     61,
+     89,
+     59,
+     29,
+     38,
+     841,
+     0
+    ],
+    [
+     63,
+     91,
+     60,
+     29,
+     39,
+     878,
+     0
+    ],
+    [
+     64,
+     93,
+     61,
+     29,
+     40,
+     916,
+     0
+    ],
+    [
+     65,
+     95,
+     62,
+     30,
+     40,
+     955,
+     0
+    ],
+    [
+     66,
+     97,
+     63,
+     30,
+     41,
+     995,
+     0
+    ],
+    [
+     67,
+     99,
+     65,
+     30,
+     42,
+     1026,
+     0
+    ],
+    [
+     69,
+     102,
+     66,
+     31,
+     42,
+     1068,
+     0
+    ],
+    [
+     70,
+     104,
+     67,
+     31,
+     43,
+     1111,
+     0
+    ],
+    [
+     71,
+     106,
+     68,
+     31,
+     43,
+     1155,
+     0
+    ],
+    [
+     72,
+     109,
+     69,
+     32,
+     44,
+     1200,
+     0
+    ],
+    [
+     74,
+     111,
+     70,
+     32,
+     45,
+     1246,
+     0
+    ],
+    [
+     75,
+     113,
+     72,
+     32,
+     45,
+     1283,
+     0
+    ],
+    [
+     76,
+     116,
+     73,
+     33,
+     46,
+     1331,
+     0
+    ],
+    [
+     78,
+     118,
+     74,
+     33,
+     47,
+     1380,
+     0
+    ],
+    [
+     79,
+     121,
+     75,
+     33,
+     48,
+     1430,
+     0
+    ],
+    [
+     81,
+     123,
+     77,
+     34,
+     48,
+     1471,
+     0
+    ],
+    [
+     82,
+     126,
+     78,
+     34,
+     49,
+     1523,
+     0
+    ]
+   ]
+  },
+  "night_elf": {
+   "racials": {},
+   "status": "sourced",
+   "source": "cmangos classic-db (Classic 1.12): player_levelstats, player_classlevelstats",
+   "note": "Classic base values.",
+   "levels": [
+    [
+     18,
+     28,
+     20,
+     20,
+     20,
+     25,
+     0
+    ],
+    [
+     19,
+     29,
+     21,
+     20,
+     20,
+     32,
+     0
+    ],
+    [
+     19,
+     30,
+     21,
+     20,
+     21,
+     49,
+     0
+    ],
+    [
+     20,
+     32,
+     22,
+     21,
+     21,
+     56,
+     0
+    ],
+    [
+     21,
+     33,
+     23,
+     21,
+     21,
+     63,
+     0
+    ],
+    [
+     21,
+     34,
+     23,
+     21,
+     22,
+     80,
+     0
+    ],
+    [
+     22,
+     36,
+     24,
+     21,
+     22,
+     87,
+     0
+    ],
+    [
+     23,
+     37,
+     24,
+     21,
+     22,
+     104,
+     0
+    ],
+    [
+     24,
+     38,
+     25,
+     21,
+     23,
+     111,
+     0
+    ],
+    [
+     24,
+     40,
+     26,
+     22,
+     23,
+     118,
+     0
+    ],
+    [
+     25,
+     41,
+     27,
+     22,
+     24,
+     125,
+     0
+    ],
+    [
+     26,
+     42,
+     27,
+     22,
+     24,
+     142,
+     0
+    ],
+    [
+     27,
+     44,
+     28,
+     22,
+     24,
+     149,
+     0
+    ],
+    [
+     27,
+     45,
+     29,
+     22,
+     25,
+     156,
+     0
+    ],
+    [
+     28,
+     47,
+     29,
+     23,
+     25,
+     173,
+     0
+    ],
+    [
+     29,
+     48,
+     30,
+     23,
+     26,
+     181,
+     0
+    ],
+    [
+     30,
+     49,
+     31,
+     23,
+     26,
+     190,
+     0
+    ],
+    [
+     31,
+     51,
+     32,
+     23,
+     26,
+     200,
+     0
+    ],
+    [
+     32,
+     53,
+     32,
+     23,
+     27,
+     221,
+     0
+    ],
+    [
+     32,
+     54,
+     33,
+     24,
+     27,
+     233,
+     0
+    ],
+    [
+     33,
+     56,
+     34,
+     24,
+     28,
+     246,
+     0
+    ],
+    [
+     34,
+     57,
+     35,
+     24,
+     28,
+     260,
+     0
+    ],
+    [
+     35,
+     59,
+     36,
+     24,
+     29,
+     275,
+     0
+    ],
+    [
+     36,
+     60,
+     36,
+     25,
+     29,
+     301,
+     0
+    ],
+    [
+     37,
+     62,
+     37,
+     25,
+     30,
+     318,
+     0
+    ],
+    [
+     38,
+     64,
+     38,
+     25,
+     30,
+     336,
+     0
+    ],
+    [
+     39,
+     65,
+     39,
+     25,
+     30,
+     355,
+     0
+    ],
+    [
+     40,
+     67,
+     40,
+     25,
+     31,
+     375,
+     0
+    ],
+    [
+     40,
+     69,
+     41,
+     26,
+     31,
+     396,
+     0
+    ],
+    [
+     41,
+     71,
+     41,
+     26,
+     32,
+     428,
+     0
+    ],
+    [
+     42,
+     72,
+     42,
+     26,
+     32,
+     451,
+     0
+    ],
+    [
+     43,
+     74,
+     43,
+     26,
+     33,
+     475,
+     0
+    ],
+    [
+     44,
+     76,
+     44,
+     27,
+     33,
+     500,
+     0
+    ],
+    [
+     45,
+     78,
+     45,
+     27,
+     34,
+     526,
+     0
+    ],
+    [
+     46,
+     80,
+     46,
+     27,
+     34,
+     553,
+     0
+    ],
+    [
+     48,
+     82,
+     47,
+     28,
+     35,
+     581,
+     0
+    ],
+    [
+     49,
+     83,
+     48,
+     28,
+     36,
+     610,
+     0
+    ],
+    [
+     50,
+     85,
+     49,
+     28,
+     36,
+     640,
+     0
+    ],
+    [
+     51,
+     87,
+     50,
+     28,
+     37,
+     671,
+     0
+    ],
+    [
+     52,
+     89,
+     51,
+     29,
+     37,
+     703,
+     0
+    ],
+    [
+     53,
+     91,
+     52,
+     29,
+     38,
+     736,
+     0
+    ],
+    [
+     54,
+     93,
+     53,
+     29,
+     38,
+     770,
+     0
+    ],
+    [
+     55,
+     95,
+     54,
+     29,
+     39,
+     805,
+     0
+    ],
+    [
+     56,
+     98,
+     55,
+     30,
+     39,
+     841,
+     0
+    ],
+    [
+     58,
+     100,
+     56,
+     30,
+     40,
+     878,
+     0
+    ],
+    [
+     59,
+     102,
+     57,
+     30,
+     41,
+     916,
+     0
+    ],
+    [
+     60,
+     104,
+     58,
+     31,
+     41,
+     955,
+     0
+    ],
+    [
+     61,
+     106,
+     59,
+     31,
+     42,
+     995,
+     0
+    ],
+    [
+     62,
+     108,
+     61,
+     31,
+     43,
+     1026,
+     0
+    ],
+    [
+     64,
+     111,
+     62,
+     32,
+     43,
+     1068,
+     0
+    ],
+    [
+     65,
+     113,
+     63,
+     32,
+     44,
+     1111,
+     0
+    ],
+    [
+     66,
+     115,
+     64,
+     32,
+     44,
+     1155,
+     0
+    ],
+    [
+     67,
+     118,
+     65,
+     33,
+     45,
+     1200,
+     0
+    ],
+    [
+     69,
+     120,
+     66,
+     33,
+     46,
+     1246,
+     0
+    ],
+    [
+     70,
+     122,
+     68,
+     33,
+     46,
+     1283,
+     0
+    ],
+    [
+     71,
+     125,
+     69,
+     34,
+     47,
+     1331,
+     0
+    ],
+    [
+     73,
+     127,
+     70,
+     34,
+     48,
+     1380,
+     0
+    ],
+    [
+     74,
+     130,
+     71,
+     34,
+     49,
+     1430,
+     0
+    ],
+    [
+     76,
+     132,
+     73,
+     35,
+     49,
+     1471,
+     0
+    ],
+    [
+     77,
+     135,
+     74,
+     35,
+     50,
+     1523,
+     0
+    ]
+   ]
+  },
+  "gnome": {
+   "racials": {},
+   "status": "sourced",
+   "source": "cmangos classic-db (Classic 1.12): player_levelstats, player_classlevelstats",
+   "note": "Classic base values.",
+   "levels": [
+    [
+     16,
+     26,
+     20,
+     23,
+     20,
+     25,
+     0
+    ],
+    [
+     17,
+     27,
+     21,
+     24,
+     20,
+     32,
+     0
+    ],
+    [
+     17,
+     28,
+     21,
+     24,
+     21,
+     49,
+     0
+    ],
+    [
+     18,
+     30,
+     22,
+     25,
+     21,
+     56,
+     0
+    ],
+    [
+     19,
+     31,
+     23,
+     25,
+     21,
+     63,
+     0
+    ],
+    [
+     19,
+     32,
+     23,
+     25,
+     22,
+     80,
+     0
+    ],
+    [
+     20,
+     34,
+     24,
+     25,
+     22,
+     87,
+     0
+    ],
+    [
+     21,
+     35,
+     24,
+     25,
+     22,
+     104,
+     0
+    ],
+    [
+     22,
+     36,
+     25,
+     25,
+     23,
+     111,
+     0
+    ],
+    [
+     22,
+     38,
+     26,
+     26,
+     23,
+     118,
+     0
+    ],
+    [
+     23,
+     39,
+     27,
+     26,
+     24,
+     125,
+     0
+    ],
+    [
+     24,
+     40,
+     27,
+     26,
+     24,
+     142,
+     0
+    ],
+    [
+     25,
+     42,
+     28,
+     26,
+     24,
+     149,
+     0
+    ],
+    [
+     25,
+     43,
+     29,
+     26,
+     25,
+     156,
+     0
+    ],
+    [
+     26,
+     45,
+     29,
+     27,
+     25,
+     173,
+     0
+    ],
+    [
+     27,
+     46,
+     30,
+     27,
+     26,
+     181,
+     0
+    ],
+    [
+     28,
+     47,
+     31,
+     27,
+     26,
+     190,
+     0
+    ],
+    [
+     29,
+     49,
+     32,
+     27,
+     26,
+     200,
+     0
+    ],
+    [
+     30,
+     51,
+     32,
+     27,
+     27,
+     221,
+     0
+    ],
+    [
+     30,
+     52,
+     33,
+     28,
+     27,
+     233,
+     0
+    ],
+    [
+     31,
+     54,
+     34,
+     28,
+     28,
+     246,
+     0
+    ],
+    [
+     32,
+     55,
+     35,
+     28,
+     28,
+     260,
+     0
+    ],
+    [
+     33,
+     57,
+     36,
+     28,
+     29,
+     275,
+     0
+    ],
+    [
+     34,
+     58,
+     36,
+     29,
+     29,
+     301,
+     0
+    ],
+    [
+     35,
+     60,
+     37,
+     29,
+     30,
+     318,
+     0
+    ],
+    [
+     36,
+     62,
+     38,
+     29,
+     30,
+     336,
+     0
+    ],
+    [
+     37,
+     63,
+     39,
+     29,
+     30,
+     355,
+     0
+    ],
+    [
+     38,
+     65,
+     40,
+     29,
+     31,
+     375,
+     0
+    ],
+    [
+     38,
+     67,
+     41,
+     30,
+     31,
+     396,
+     0
+    ],
+    [
+     39,
+     69,
+     41,
+     30,
+     32,
+     428,
+     0
+    ],
+    [
+     40,
+     70,
+     42,
+     30,
+     32,
+     451,
+     0
+    ],
+    [
+     41,
+     72,
+     43,
+     30,
+     33,
+     475,
+     0
+    ],
+    [
+     42,
+     74,
+     44,
+     32,
+     33,
+     500,
+     0
+    ],
+    [
+     43,
+     76,
+     45,
+     32,
+     34,
+     526,
+     0
+    ],
+    [
+     44,
+     78,
+     46,
+     32,
+     34,
+     553,
+     0
+    ],
+    [
+     46,
+     80,
+     47,
+     33,
+     35,
+     581,
+     0
+    ],
+    [
+     47,
+     81,
+     48,
+     33,
+     36,
+     610,
+     0
+    ],
+    [
+     48,
+     83,
+     49,
+     33,
+     36,
+     640,
+     0
+    ],
+    [
+     49,
+     85,
+     50,
+     33,
+     37,
+     671,
+     0
+    ],
+    [
+     50,
+     87,
+     51,
+     34,
+     37,
+     703,
+     0
+    ],
+    [
+     51,
+     89,
+     52,
+     34,
+     38,
+     736,
+     0
+    ],
+    [
+     52,
+     91,
+     53,
+     34,
+     38,
+     770,
+     0
+    ],
+    [
+     53,
+     93,
+     54,
+     34,
+     39,
+     805,
+     0
+    ],
+    [
+     54,
+     96,
+     55,
+     35,
+     39,
+     841,
+     0
+    ],
+    [
+     56,
+     98,
+     56,
+     35,
+     40,
+     878,
+     0
+    ],
+    [
+     57,
+     100,
+     57,
+     35,
+     41,
+     916,
+     0
+    ],
+    [
+     58,
+     102,
+     58,
+     36,
+     41,
+     955,
+     0
+    ],
+    [
+     59,
+     104,
+     59,
+     36,
+     42,
+     995,
+     0
+    ],
+    [
+     60,
+     106,
+     61,
+     36,
+     43,
+     1026,
+     0
+    ],
+    [
+     62,
+     109,
+     62,
+     37,
+     43,
+     1068,
+     0
+    ],
+    [
+     63,
+     111,
+     63,
+     37,
+     44,
+     1111,
+     0
+    ],
+    [
+     64,
+     113,
+     64,
+     37,
+     44,
+     1155,
+     0
+    ],
+    [
+     65,
+     116,
+     65,
+     38,
+     45,
+     1200,
+     0
+    ],
+    [
+     67,
+     118,
+     66,
+     38,
+     46,
+     1246,
+     0
+    ],
+    [
+     68,
+     120,
+     68,
+     38,
+     46,
+     1283,
+     0
+    ],
+    [
+     69,
+     123,
+     69,
+     39,
+     47,
+     1331,
+     0
+    ],
+    [
+     71,
+     125,
+     70,
+     39,
+     48,
+     1380,
+     0
+    ],
+    [
+     72,
+     128,
+     71,
+     39,
+     49,
+     1430,
+     0
+    ],
+    [
+     74,
+     130,
+     73,
+     40,
+     49,
+     1471,
+     0
+    ],
+    [
+     75,
+     133,
+     74,
+     40,
+     50,
+     1523,
+     0
+    ]
+   ]
+  },
+  "orc": {
+   "racials": {},
+   "status": "sourced",
+   "source": "cmangos classic-db (Classic 1.12): player_levelstats, player_classlevelstats",
+   "note": "Classic base values.",
+   "levels": [
+    [
+     24,
+     20,
+     23,
+     17,
+     23,
+     25,
+     0
+    ],
+    [
+     25,
+     21,
+     24,
+     17,
+     23,
+     32,
+     0
+    ],
+    [
+     25,
+     22,
+     24,
+     17,
+     24,
+     49,
+     0
+    ],
+    [
+     26,
+     24,
+     25,
+     18,
+     24,
+     56,
+     0
+    ],
+    [
+     27,
+     25,
+     26,
+     18,
+     24,
+     63,
+     0
+    ],
+    [
+     27,
+     26,
+     26,
+     18,
+     25,
+     80,
+     0
+    ],
+    [
+     28,
+     28,
+     27,
+     18,
+     25,
+     87,
+     0
+    ],
+    [
+     29,
+     29,
+     27,
+     18,
+     25,
+     104,
+     0
+    ],
+    [
+     30,
+     30,
+     28,
+     18,
+     26,
+     111,
+     0
+    ],
+    [
+     30,
+     32,
+     29,
+     19,
+     26,
+     118,
+     0
+    ],
+    [
+     31,
+     33,
+     30,
+     19,
+     27,
+     125,
+     0
+    ],
+    [
+     32,
+     34,
+     30,
+     19,
+     27,
+     142,
+     0
+    ],
+    [
+     33,
+     36,
+     31,
+     19,
+     27,
+     149,
+     0
+    ],
+    [
+     33,
+     37,
+     32,
+     19,
+     28,
+     156,
+     0
+    ],
+    [
+     34,
+     39,
+     32,
+     20,
+     28,
+     173,
+     0
+    ],
+    [
+     35,
+     40,
+     33,
+     20,
+     29,
+     181,
+     0
+    ],
+    [
+     36,
+     41,
+     34,
+     20,
+     29,
+     190,
+     0
+    ],
+    [
+     37,
+     43,
+     35,
+     20,
+     29,
+     200,
+     0
+    ],
+    [
+     37,
+     43,
+     35,
+     20,
+     29,
+     221,
+     0
+    ],
+    [
+     37,
+     43,
+     35,
+     20,
+     29,
+     233,
+     0
+    ],
+    [
+     39,
+     48,
+     37,
+     21,
+     31,
+     246,
+     0
+    ],
+    [
+     40,
+     49,
+     38,
+     21,
+     31,
+     260,
+     0
+    ],
+    [
+     41,
+     51,
+     39,
+     21,
+     32,
+     275,
+     0
+    ],
+    [
+     42,
+     52,
+     39,
+     22,
+     32,
+     301,
+     0
+    ],
+    [
+     43,
+     54,
+     40,
+     22,
+     33,
+     318,
+     0
+    ],
+    [
+     44,
+     56,
+     41,
+     22,
+     33,
+     336,
+     0
+    ],
+    [
+     45,
+     57,
+     42,
+     22,
+     33,
+     355,
+     0
+    ],
+    [
+     46,
+     59,
+     43,
+     22,
+     34,
+     375,
+     0
+    ],
+    [
+     46,
+     61,
+     44,
+     23,
+     34,
+     396,
+     0
+    ],
+    [
+     47,
+     63,
+     44,
+     23,
+     35,
+     428,
+     0
+    ],
+    [
+     48,
+     64,
+     45,
+     23,
+     35,
+     451,
+     0
+    ],
+    [
+     49,
+     66,
+     46,
+     23,
+     36,
+     475,
+     0
+    ],
+    [
+     50,
+     68,
+     47,
+     24,
+     36,
+     500,
+     0
+    ],
+    [
+     51,
+     70,
+     48,
+     24,
+     37,
+     526,
+     0
+    ],
+    [
+     52,
+     72,
+     49,
+     24,
+     37,
+     553,
+     0
+    ],
+    [
+     54,
+     74,
+     50,
+     25,
+     38,
+     581,
+     0
+    ],
+    [
+     55,
+     75,
+     51,
+     25,
+     39,
+     610,
+     0
+    ],
+    [
+     56,
+     77,
+     52,
+     25,
+     39,
+     640,
+     0
+    ],
+    [
+     57,
+     79,
+     53,
+     25,
+     40,
+     671,
+     0
+    ],
+    [
+     58,
+     81,
+     54,
+     26,
+     40,
+     703,
+     0
+    ],
+    [
+     59,
+     83,
+     55,
+     26,
+     41,
+     736,
+     0
+    ],
+    [
+     60,
+     85,
+     56,
+     26,
+     41,
+     770,
+     0
+    ],
+    [
+     61,
+     87,
+     57,
+     26,
+     42,
+     805,
+     0
+    ],
+    [
+     62,
+     90,
+     58,
+     27,
+     42,
+     841,
+     0
+    ],
+    [
+     64,
+     92,
+     59,
+     27,
+     43,
+     878,
+     0
+    ],
+    [
+     65,
+     94,
+     60,
+     27,
+     44,
+     916,
+     0
+    ],
+    [
+     66,
+     96,
+     61,
+     28,
+     44,
+     955,
+     0
+    ],
+    [
+     67,
+     98,
+     62,
+     28,
+     45,
+     995,
+     0
+    ],
+    [
+     68,
+     100,
+     64,
+     28,
+     46,
+     1026,
+     0
+    ],
+    [
+     70,
+     103,
+     65,
+     29,
+     46,
+     1068,
+     0
+    ],
+    [
+     71,
+     105,
+     66,
+     29,
+     47,
+     1111,
+     0
+    ],
+    [
+     72,
+     107,
+     67,
+     29,
+     47,
+     1155,
+     0
+    ],
+    [
+     73,
+     110,
+     68,
+     30,
+     48,
+     1200,
+     0
+    ],
+    [
+     75,
+     112,
+     69,
+     30,
+     49,
+     1246,
+     0
+    ],
+    [
+     76,
+     114,
+     71,
+     30,
+     49,
+     1283,
+     0
+    ],
+    [
+     77,
+     117,
+     72,
+     31,
+     50,
+     1331,
+     0
+    ],
+    [
+     79,
+     119,
+     73,
+     31,
+     51,
+     1380,
+     0
+    ],
+    [
+     80,
+     122,
+     74,
+     31,
+     52,
+     1430,
+     0
+    ],
+    [
+     82,
+     124,
+     76,
+     32,
+     52,
+     1471,
+     0
+    ],
+    [
+     83,
+     127,
+     77,
+     32,
+     53,
+     1523,
+     0
+    ]
+   ]
+  },
+  "undead": {
+   "racials": {},
+   "status": "sourced",
+   "source": "cmangos classic-db (Classic 1.12): player_levelstats, player_classlevelstats",
+   "note": "Classic base values.",
+   "levels": [
+    [
+     20,
+     21,
+     22,
+     18,
+     25,
+     25,
+     0
+    ],
+    [
+     21,
+     22,
+     23,
+     18,
+     25,
+     32,
+     0
+    ],
+    [
+     21,
+     23,
+     23,
+     18,
+     26,
+     49,
+     0
+    ],
+    [
+     22,
+     25,
+     24,
+     19,
+     26,
+     56,
+     0
+    ],
+    [
+     23,
+     26,
+     25,
+     19,
+     26,
+     63,
+     0
+    ],
+    [
+     23,
+     27,
+     25,
+     19,
+     27,
+     80,
+     0
+    ],
+    [
+     24,
+     29,
+     26,
+     19,
+     27,
+     87,
+     0
+    ],
+    [
+     25,
+     30,
+     26,
+     19,
+     27,
+     104,
+     0
+    ],
+    [
+     26,
+     31,
+     27,
+     19,
+     28,
+     111,
+     0
+    ],
+    [
+     26,
+     33,
+     28,
+     20,
+     28,
+     118,
+     0
+    ],
+    [
+     27,
+     34,
+     29,
+     20,
+     29,
+     125,
+     0
+    ],
+    [
+     28,
+     35,
+     29,
+     20,
+     29,
+     142,
+     0
+    ],
+    [
+     29,
+     37,
+     30,
+     20,
+     29,
+     149,
+     0
+    ],
+    [
+     29,
+     38,
+     31,
+     20,
+     30,
+     156,
+     0
+    ],
+    [
+     30,
+     40,
+     31,
+     21,
+     30,
+     173,
+     0
+    ],
+    [
+     31,
+     41,
+     32,
+     21,
+     31,
+     181,
+     0
+    ],
+    [
+     32,
+     42,
+     33,
+     21,
+     31,
+     190,
+     0
+    ],
+    [
+     33,
+     44,
+     34,
+     21,
+     31,
+     200,
+     0
+    ],
+    [
+     34,
+     46,
+     34,
+     21,
+     32,
+     221,
+     0
+    ],
+    [
+     34,
+     47,
+     35,
+     22,
+     32,
+     233,
+     0
+    ],
+    [
+     35,
+     49,
+     36,
+     22,
+     33,
+     246,
+     0
+    ],
+    [
+     36,
+     50,
+     37,
+     22,
+     33,
+     260,
+     0
+    ],
+    [
+     37,
+     52,
+     38,
+     22,
+     34,
+     275,
+     0
+    ],
+    [
+     38,
+     53,
+     38,
+     23,
+     34,
+     301,
+     0
+    ],
+    [
+     39,
+     55,
+     39,
+     23,
+     35,
+     318,
+     0
+    ],
+    [
+     40,
+     57,
+     40,
+     23,
+     35,
+     336,
+     0
+    ],
+    [
+     41,
+     58,
+     41,
+     23,
+     35,
+     355,
+     0
+    ],
+    [
+     42,
+     60,
+     42,
+     23,
+     36,
+     375,
+     0
+    ],
+    [
+     42,
+     62,
+     43,
+     24,
+     36,
+     396,
+     0
+    ],
+    [
+     43,
+     64,
+     43,
+     24,
+     37,
+     428,
+     0
+    ],
+    [
+     44,
+     65,
+     44,
+     24,
+     37,
+     451,
+     0
+    ],
+    [
+     45,
+     67,
+     45,
+     24,
+     38,
+     475,
+     0
+    ],
+    [
+     46,
+     69,
+     46,
+     25,
+     38,
+     500,
+     0
+    ],
+    [
+     47,
+     71,
+     47,
+     25,
+     39,
+     526,
+     0
+    ],
+    [
+     48,
+     73,
+     48,
+     25,
+     39,
+     553,
+     0
+    ],
+    [
+     50,
+     75,
+     49,
+     26,
+     40,
+     581,
+     0
+    ],
+    [
+     51,
+     76,
+     50,
+     26,
+     41,
+     610,
+     0
+    ],
+    [
+     52,
+     78,
+     51,
+     26,
+     41,
+     640,
+     0
+    ],
+    [
+     53,
+     80,
+     52,
+     26,
+     42,
+     671,
+     0
+    ],
+    [
+     54,
+     82,
+     53,
+     27,
+     42,
+     703,
+     0
+    ],
+    [
+     55,
+     84,
+     54,
+     27,
+     43,
+     736,
+     0
+    ],
+    [
+     56,
+     86,
+     55,
+     27,
+     43,
+     770,
+     0
+    ],
+    [
+     57,
+     88,
+     56,
+     27,
+     44,
+     805,
+     0
+    ],
+    [
+     58,
+     91,
+     57,
+     28,
+     44,
+     841,
+     0
+    ],
+    [
+     60,
+     93,
+     58,
+     28,
+     45,
+     878,
+     0
+    ],
+    [
+     61,
+     95,
+     59,
+     28,
+     46,
+     916,
+     0
+    ],
+    [
+     62,
+     97,
+     60,
+     29,
+     46,
+     955,
+     0
+    ],
+    [
+     63,
+     99,
+     61,
+     29,
+     47,
+     995,
+     0
+    ],
+    [
+     64,
+     101,
+     63,
+     29,
+     48,
+     1026,
+     0
+    ],
+    [
+     66,
+     104,
+     64,
+     30,
+     48,
+     1068,
+     0
+    ],
+    [
+     67,
+     106,
+     65,
+     30,
+     49,
+     1111,
+     0
+    ],
+    [
+     68,
+     108,
+     66,
+     30,
+     49,
+     1155,
+     0
+    ],
+    [
+     69,
+     111,
+     67,
+     31,
+     50,
+     1200,
+     0
+    ],
+    [
+     71,
+     113,
+     68,
+     31,
+     51,
+     1246,
+     0
+    ],
+    [
+     72,
+     115,
+     70,
+     31,
+     51,
+     1283,
+     0
+    ],
+    [
+     73,
+     118,
+     71,
+     32,
+     52,
+     1331,
+     0
+    ],
+    [
+     75,
+     120,
+     72,
+     32,
+     53,
+     1380,
+     0
+    ],
+    [
+     76,
+     123,
+     73,
+     32,
+     54,
+     1430,
+     0
+    ],
+    [
+     78,
+     125,
+     75,
+     33,
+     54,
+     1471,
+     0
+    ],
+    [
+     79,
+     128,
+     76,
+     33,
+     55,
+     1523,
+     0
+    ]
+   ]
+  },
+  "troll": {
+   "racials": {},
+   "status": "sourced",
+   "source": "cmangos classic-db (Classic 1.12): player_levelstats, player_classlevelstats",
+   "note": "Classic base values.",
+   "levels": [
+    [
+     22,
+     25,
+     22,
+     16,
+     21,
+     25,
+     0
+    ],
+    [
+     23,
+     26,
+     23,
+     16,
+     21,
+     32,
+     0
+    ],
+    [
+     23,
+     27,
+     23,
+     16,
+     22,
+     49,
+     0
+    ],
+    [
+     24,
+     29,
+     24,
+     17,
+     22,
+     56,
+     0
+    ],
+    [
+     25,
+     30,
+     25,
+     17,
+     22,
+     63,
+     0
+    ],
+    [
+     25,
+     31,
+     25,
+     17,
+     23,
+     80,
+     0
+    ],
+    [
+     26,
+     33,
+     26,
+     17,
+     23,
+     87,
+     0
+    ],
+    [
+     27,
+     34,
+     26,
+     17,
+     23,
+     104,
+     0
+    ],
+    [
+     28,
+     35,
+     27,
+     17,
+     24,
+     111,
+     0
+    ],
+    [
+     28,
+     37,
+     28,
+     18,
+     24,
+     118,
+     0
+    ],
+    [
+     29,
+     38,
+     29,
+     18,
+     25,
+     125,
+     0
+    ],
+    [
+     30,
+     39,
+     29,
+     18,
+     25,
+     142,
+     0
+    ],
+    [
+     31,
+     41,
+     30,
+     18,
+     25,
+     149,
+     0
+    ],
+    [
+     31,
+     42,
+     31,
+     18,
+     26,
+     156,
+     0
+    ],
+    [
+     32,
+     44,
+     31,
+     19,
+     26,
+     173,
+     0
+    ],
+    [
+     33,
+     45,
+     32,
+     19,
+     27,
+     181,
+     0
+    ],
+    [
+     34,
+     46,
+     33,
+     19,
+     27,
+     190,
+     0
+    ],
+    [
+     35,
+     48,
+     34,
+     19,
+     27,
+     200,
+     0
+    ],
+    [
+     36,
+     50,
+     34,
+     19,
+     28,
+     221,
+     0
+    ],
+    [
+     36,
+     51,
+     35,
+     20,
+     28,
+     233,
+     0
+    ],
+    [
+     37,
+     53,
+     36,
+     20,
+     29,
+     246,
+     0
+    ],
+    [
+     38,
+     54,
+     37,
+     20,
+     29,
+     260,
+     0
+    ],
+    [
+     39,
+     56,
+     38,
+     20,
+     30,
+     275,
+     0
+    ],
+    [
+     40,
+     57,
+     38,
+     21,
+     30,
+     301,
+     0
+    ],
+    [
+     41,
+     59,
+     39,
+     21,
+     31,
+     318,
+     0
+    ],
+    [
+     42,
+     61,
+     40,
+     21,
+     31,
+     336,
+     0
+    ],
+    [
+     43,
+     62,
+     41,
+     21,
+     31,
+     355,
+     0
+    ],
+    [
+     44,
+     64,
+     42,
+     21,
+     32,
+     375,
+     0
+    ],
+    [
+     44,
+     66,
+     43,
+     22,
+     32,
+     396,
+     0
+    ],
+    [
+     45,
+     68,
+     43,
+     22,
+     33,
+     428,
+     0
+    ],
+    [
+     46,
+     69,
+     44,
+     22,
+     33,
+     451,
+     0
+    ],
+    [
+     47,
+     71,
+     45,
+     22,
+     34,
+     475,
+     0
+    ],
+    [
+     48,
+     73,
+     46,
+     23,
+     34,
+     500,
+     0
+    ],
+    [
+     49,
+     75,
+     47,
+     23,
+     35,
+     526,
+     0
+    ],
+    [
+     50,
+     77,
+     48,
+     23,
+     35,
+     553,
+     0
+    ],
+    [
+     52,
+     79,
+     49,
+     24,
+     36,
+     581,
+     0
+    ],
+    [
+     53,
+     80,
+     50,
+     24,
+     37,
+     610,
+     0
+    ],
+    [
+     54,
+     82,
+     51,
+     24,
+     37,
+     640,
+     0
+    ],
+    [
+     55,
+     84,
+     52,
+     24,
+     38,
+     671,
+     0
+    ],
+    [
+     56,
+     86,
+     53,
+     25,
+     38,
+     703,
+     0
+    ],
+    [
+     57,
+     88,
+     54,
+     25,
+     39,
+     736,
+     0
+    ],
+    [
+     58,
+     90,
+     55,
+     25,
+     39,
+     770,
+     0
+    ],
+    [
+     59,
+     92,
+     56,
+     25,
+     40,
+     805,
+     0
+    ],
+    [
+     60,
+     95,
+     57,
+     26,
+     40,
+     841,
+     0
+    ],
+    [
+     62,
+     97,
+     58,
+     26,
+     41,
+     878,
+     0
+    ],
+    [
+     63,
+     99,
+     59,
+     26,
+     42,
+     916,
+     0
+    ],
+    [
+     64,
+     101,
+     60,
+     27,
+     42,
+     955,
+     0
+    ],
+    [
+     65,
+     103,
+     61,
+     27,
+     43,
+     995,
+     0
+    ],
+    [
+     66,
+     105,
+     63,
+     27,
+     44,
+     1026,
+     0
+    ],
+    [
+     68,
+     108,
+     64,
+     28,
+     44,
+     1068,
+     0
+    ],
+    [
+     69,
+     110,
+     65,
+     28,
+     45,
+     1111,
+     0
+    ],
+    [
+     70,
+     112,
+     66,
+     28,
+     45,
+     1155,
+     0
+    ],
+    [
+     71,
+     115,
+     67,
+     29,
+     46,
+     1200,
+     0
+    ],
+    [
+     73,
+     117,
+     68,
+     29,
+     47,
+     1246,
+     0
+    ],
+    [
+     74,
+     119,
+     70,
+     29,
+     47,
+     1283,
+     0
+    ],
+    [
+     75,
+     122,
+     71,
+     30,
+     48,
+     1331,
+     0
+    ],
+    [
+     77,
+     124,
+     72,
+     30,
+     49,
+     1380,
+     0
+    ],
+    [
+     78,
+     127,
+     73,
+     30,
+     50,
+     1430,
+     0
+    ],
+    [
+     80,
+     129,
+     75,
+     31,
+     50,
+     1471,
+     0
+    ],
+    [
+     81,
+     132,
+     76,
+     31,
+     51,
+     1523,
+     0
+    ]
+   ]
+  }
+ }
+}

@@ -72,6 +72,8 @@ impl ClassRules for Hunter {
             miss_percent,
             hit_cap_percent,
             attack_interval,
+            melee: None,
+            energy: None,
             gaps: Vec::new(),
         })
     }

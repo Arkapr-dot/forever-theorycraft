@@ -79,7 +79,7 @@ export function TalentPanel({ tree, data, level, build, onChange, defaultBuild }
     <section className="talents" id="talents">
       <div className="talenthead">
         <h2>Talents <small>{left} of {budget(data, level)} points left · click adds, right-click removes</small></h2>
-        <button type="button" className="btn" onClick={() => onChange(fit(tree, data, defaultBuild, level))} title="The default 38/13 Lone Wolf build, trimmed to your level">Lone Wolf build</button>
+        <button type="button" className="btn" onClick={() => onChange(fit(tree, data, defaultBuild, level))} title="The default build for this class, trimmed to your level">Default build</button>
         <button type="button" className="btn" onClick={() => onChange({})} disabled={spent(build) === 0}>Reset all</button>
       </div>
       {level < 10 && <p className="muted small">Talent points start at level 10.</p>}

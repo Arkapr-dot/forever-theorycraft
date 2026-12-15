@@ -7,6 +7,7 @@ import { Encounter } from "./Encounter";
 import { call, runLatest, type Character, type ClassData, type BuffValues, type SimResult, type Stats, type WeightsResult } from "./engine";
 import { Header } from "./Header";
 import { Equipment } from "./tabs/Equipment";
+import { hasGear, loadItems, subset, type ItemDb } from "./items";
 import { Fight } from "./tabs/Fight";
 import { Overview } from "./tabs/Overview";
 import { Rotation } from "./tabs/Rotation";
@@ -30,7 +31,7 @@ export type Tab = (typeof TABS)[number][0];
 function loadCharacter(): Character {
   try {
     const saved = localStorage.getItem(STORAGE_KEY);
-    // Older saves had gear and sheet stats; keep only class, race, level, name, rotation, talents and fight.
+    // Older saves had sheet stats; keep only class, race, level, name, rotation, talents, gear and fight.
     if (saved) {
       const old = JSON.parse(saved) as Partial<Character>;
       const cls = classById(old.class);
@@ -63,6 +64,10 @@ export function App() {
   const [tab, setTab] = useState<Tab>("overview");
   const [tone, setTone] = useState<Tone>(loadTone);
   const [dialog, setDialog] = useState<"sheet" | "assumptions">();
+  /** The item database, loaded when the character wears gear or the Equipment tab opens. */
+  const [db, setDb] = useState<ItemDb>();
+  const [gearError, setGearError] = useState<string>();
+  const wearing = hasGear(c);
   const cls: ClassInfo = classById(c.class);
   const data = cls.data as ClassData;
 
@@ -73,13 +78,20 @@ export function App() {
     localStorage.setItem(TONE_KEY, tone);
   }, [tone]);
 
+  useEffect(() => {
+    if (!db && (wearing || tab === "equipment")) loadItems().then(setDb, (e) => setGearError(`Items could not be loaded: ${String(e)}`));
+  }, [wearing, tab, db]);
+
   // Save every change, and keep the card's stats current without simulating.
   useEffect(() => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(c));
+    if (wearing && !db) return;
     let live = true;
-    call<Stats>("stats", data, c).then((s) => { if (live) setStats(s); }, () => { /* the simulation reports errors */ });
+    call<Stats>("stats", data, c, undefined, wearing && db ? subset(db, c) : undefined).then(
+      (s) => { if (live) { setStats(s); setGearError(undefined); } },
+      (e) => { if (live && wearing) setGearError(String(e).replace(/^Error: /, "")); });
     return () => { live = false; };
-  }, [c]);
+  }, [c, db]);
 
   // Simulations run only when asked: the Simulate button. The engine runs in a background worker.
   useEffect(() => {
@@ -88,20 +100,21 @@ export function App() {
     const key = JSON.stringify(c);
     setStatus((s) => ({ ...s, running: true }));
     setProgress(undefined);
-    runLatest({
-      data, character: c,
+    const items = wearing ? loadItems().then((d) => subset(d, c)) : Promise.resolve(undefined);
+    void items.then((items) => runLatest({
+      data, character: c, items,
       onProgress: (fraction) => setProgress({ fraction, started }),
       onSim: (s) => { setSim(s); setError(undefined); setSimulated(key); setBuffs(undefined); setWeights(undefined); },
       onBuffs: setBuffs,
       onWeights: (w) => { setWeights(w); setStatus({ running: false, ms: performance.now() - started }); },
       onError: (e) => { setError(String(e).replace(/^Error: /, "")); setStatus({ running: false }); },
-    });
+    }), (e) => { setError(String(e)); setStatus({ running: false }); });
     // eslint-disable-next-line react-hooks/exhaustive-deps -- `c` is read when the button is pressed
   }, [runs]);
   const stale = sim !== undefined && simulated !== JSON.stringify(c);
 
   /** Time the first fight first runs dry: mana below the cheapest shot. */
-  const manaOut = useMemo(() => sim?.mana.find((p) => p.mana < 250)?.time, [sim]);
+  const manaOut = useMemo(() => (sim && sim.stats.mana > 0 ? sim.mana.find((p) => p.mana < 250)?.time : undefined), [sim]);
 
   return (
     <>
@@ -121,7 +134,7 @@ export function App() {
             </div>
             <div className="tabpage" role="tabpanel">
               {tab === "overview" && <Overview data={data} sim={sim} buffs={buffs} manaOut={manaOut} openRotation={() => setTab("rotation")} />}
-              {tab === "equipment" && <Equipment stats={stats} />}
+              {tab === "equipment" && <Equipment c={c} cls={cls} stats={stats} db={db} error={gearError} update={update} />}
               {tab === "talents" && data.talents && <TalentPanel tree={data.talents} data={data} level={c.level} build={c.talents ?? {}} defaultBuild={cls.talents}
                 onChange={(b) => setC((old) => addTalentAbilities({ ...old, talents: b }, data, old.talents))} />}
               {tab === "fight" && <Fight c={c} cls={cls} sim={sim} update={update} />}

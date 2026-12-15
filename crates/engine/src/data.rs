@@ -86,6 +86,10 @@ pub struct AutoAttack {
     /// Adds ammo damage per second times weapon speed.
     #[serde(default)]
     pub uses_ammo: bool,
+    /// Swings a second weapon in the off hand (a second timer, extra miss on
+    /// auto attacks, reduced damage).
+    #[serde(default)]
+    pub dual_wield: bool,
 }
 
 /// An ability. Times are seconds; damage is before modifiers.
@@ -98,6 +102,47 @@ pub struct Ability {
     pub cooldown: f64,
     #[serde(default)]
     pub mana_cost: f64,
+    /// Energy spent when used (energy classes).
+    #[serde(default)]
+    pub energy_cost: f64,
+    /// Combo points a hit awards (builders).
+    #[serde(default)]
+    pub combo_points: u32,
+    /// Targets one use hits, the main target included (Multi-Shot: 3). Extra
+    /// targets are only there while the fight has adds in reach.
+    #[serde(default = "one")]
+    pub max_targets: u32,
+    /// Spends all combo points; needs `min_combo_points` of them (default 5).
+    #[serde(default)]
+    pub finisher: bool,
+    /// Energy a landed hit gives back.
+    #[serde(default)]
+    pub energy_gain: f64,
+    /// Strikes with the off-hand weapon, for the off hand's share of damage.
+    #[serde(default)]
+    pub off_hand: bool,
+    /// Never misses or gets dodged; it can still crit.
+    #[serde(default)]
+    pub cannot_miss: bool,
+    /// Usable only while the character is stealthed: at the start of a fight
+    /// that begins in stealth (`starts_stealthed`), until the first ability or swing.
+    #[serde(default)]
+    pub requires_stealth: bool,
+    /// Needs a dagger in the main hand.
+    #[serde(default)]
+    pub requires_dagger: bool,
+    /// Its damage over time is a bleed: it ignores armor and a `target_debuff` raises it.
+    #[serde(default)]
+    pub bleed: bool,
+    /// A landed hit puts this debuff on the target.
+    #[serde(default)]
+    pub target_debuff: Option<TargetDebuff>,
+    /// Marks the target and pays back part of the damage dealt in the meantime.
+    #[serde(default)]
+    pub stored_damage: Option<StoredDamage>,
+    /// Damage that grows with the combo points spent.
+    #[serde(default)]
+    pub combo_damage: Option<ComboDamage>,
     #[serde(default = "yes")]
     pub on_gcd: bool,
     /// Adds a weapon damage roll, ammo and attack power, like Auto Shot.
@@ -106,6 +151,19 @@ pub struct Ability {
     /// Scales attack power with the normalized weapon speed, not the real one.
     #[serde(default)]
     pub normalized_speed: bool,
+    /// Share of the weapon damage the ability deals, in percent (100 when not set).
+    #[serde(default = "hundred")]
+    pub weapon_percent: f64,
+    /// `weapon_percent` with a dagger in the main hand, when it differs.
+    #[serde(default)]
+    pub dagger_weapon_percent: Option<f64>,
+    /// A landed weapon-damage hit can start the character's weapon poison.
+    #[serde(default)]
+    pub procs_weapon_proc: bool,
+    /// A weapon enchant or poison that fires on weapon hits; such an entry is
+    /// always active and never cast, so the rotation skips it.
+    #[serde(default)]
+    pub weapon_proc: Option<WeaponProc>,
     #[serde(default)]
     pub flat_damage: f64,
     #[serde(default)]
@@ -137,27 +195,167 @@ pub struct Ability {
     pub icon: Option<String>,
 }
 
-/// A trained rank of an ability: from `level` on, `flat_damage` replaces the base value.
+/// A trained rank of an ability: from `level` on, its values replace the base ones.
 #[derive(Debug, Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct AbilityRank {
     pub level: u32,
+    #[serde(default)]
     pub flat_damage: f64,
+    /// Replaces the ability's combo damage.
+    #[serde(default)]
+    pub combo_damage: Option<ComboDamage>,
+    /// Replaces the ability's buff haste.
+    #[serde(default)]
+    pub haste_percent: Option<f64>,
+    /// Replaces the weapon proc's damage range.
+    #[serde(default)]
+    pub proc_damage: Option<[f64; 2]>,
+    /// Replaces the energy a hit gives back.
+    #[serde(default)]
+    pub energy_gain: Option<f64>,
+    /// Replaces the damage over time's total damage.
+    #[serde(default)]
+    pub dot_total_damage: Option<f64>,
+    /// Replaces the damage over time's table by combo points.
+    #[serde(default)]
+    pub dot_by_points: Option<Vec<DotPoints>>,
+    /// Replaces the stored-damage cap: `[one point, per extra point]`.
+    #[serde(default)]
+    pub stored_cap: Option<[f64; 2]>,
+}
+
+/// A debuff a hit puts on the target.
+#[derive(Debug, Clone, Copy, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct TargetDebuff {
+    pub duration: f64,
+    /// Extra damage in percent the target takes from the caster's bleeds.
+    #[serde(default)]
+    pub bleed_damage_percent: f64,
+}
+
+/// A finisher that stores part of the damage dealt over `duration` seconds and
+/// deals it when the time is up, up to a cap.
+#[derive(Debug, Clone, Copy, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct StoredDamage {
+    pub duration: f64,
+    /// Share stored per combo point spent, in percent.
+    pub percent_per_point: f64,
+    /// Multiplier on the share stored from damage over time.
+    pub dot_multiplier: f64,
+    /// Cap with one combo point, and added per extra point.
+    pub cap_one_point: f64,
+    pub cap_per_extra_point: f64,
+    /// Attack power added to the cap per combo point spent.
+    pub cap_ap_per_point: f64,
+    /// The cap grows by the character's crit chance (cap x (1 + crit)).
+    #[serde(default)]
+    pub cap_crit_scaling: bool,
+}
+
+/// Damage over time at one combo point count.
+#[derive(Debug, Clone, Copy, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct DotPoints {
+    pub total_damage: f64,
+    pub duration: f64,
+    /// Attack power added per tick, as a share of attack power.
+    #[serde(default)]
+    pub rap_per_tick: f64,
+}
+
+/// Finisher damage: a range for one combo point that grows by `per_point` for
+/// each further point, plus attack power per point spent.
+#[derive(Debug, Clone, Copy, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ComboDamage {
+    pub min_one_point: f64,
+    pub max_one_point: f64,
+    pub per_extra_point: f64,
+    #[serde(default)]
+    pub ap_per_point: f64,
+}
+
+impl ComboDamage {
+    /// Damage range with `points` combo points (at least 1), without attack power.
+    pub fn range(&self, points: u32) -> (f64, f64) {
+        let extra = self.per_extra_point * points.saturating_sub(1) as f64;
+        (self.min_one_point + extra, self.max_one_point + extra)
+    }
+}
+
+/// A poison or enchant that fires on weapon hits, dealing a nature damage range
+/// that ignores armor.
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct WeaponProc {
+    pub chance_percent: f64,
+    pub min_damage: f64,
+    pub max_damage: f64,
+    /// Chance in percent that the target resists it.
+    #[serde(default)]
+    pub resist_percent: f64,
+    /// Crit damage multiplier of the proc.
+    pub crit_multiplier: f64,
 }
 
 impl Ability {
-    /// Bonus damage at `level`: the highest trained rank, else the base value.
-    pub fn flat_damage_at(&self, level: u32) -> f64 {
+    fn rank_at(&self, level: u32) -> Option<&AbilityRank> {
         self.ranks
             .iter()
             .filter(|r| r.level <= level)
             .max_by_key(|r| r.level)
+    }
+
+    /// Bonus damage at `level`: the highest trained rank, else the base value.
+    pub fn flat_damage_at(&self, level: u32) -> f64 {
+        self.rank_at(level)
             .map_or(self.flat_damage, |r| r.flat_damage)
+    }
+
+    /// This ability with the values of its highest trained rank at `level`.
+    pub fn at_level(&self, level: u32) -> Ability {
+        let mut a = self.clone();
+        a.flat_damage = self.flat_damage_at(level);
+        if let Some(r) = self.rank_at(level) {
+            if r.combo_damage.is_some() {
+                a.combo_damage = r.combo_damage;
+            }
+            if let Some(g) = r.energy_gain {
+                a.energy_gain = g;
+            }
+            if let Some(d) = a.dot.as_mut() {
+                if let Some(t) = r.dot_total_damage {
+                    d.total_damage = t;
+                }
+                if let Some(v) = &r.dot_by_points {
+                    d.by_points = v.clone();
+                }
+            }
+            if let (Some([one, extra]), Some(sd)) = (r.stored_cap, a.stored_damage.as_mut()) {
+                sd.cap_one_point = one;
+                sd.cap_per_extra_point = extra;
+            }
+            if let (Some(h), Some(b)) = (r.haste_percent, a.buff.as_mut()) {
+                b.haste_percent = h;
+            }
+            if let (Some([lo, hi]), Some(p)) = (r.proc_damage, a.weapon_proc.as_mut()) {
+                p.min_damage = lo;
+                p.max_damage = hi;
+            }
+        }
+        a
     }
 }
 
 fn yes() -> bool {
     true
+}
+
+fn hundred() -> f64 {
+    100.0
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -171,6 +369,10 @@ pub struct Dot {
     pub rap_total_coefficient: f64,
     #[serde(default)]
     pub can_crit: bool,
+    /// Total damage, duration and attack power per tick by combo points spent
+    /// (index 0 is one point); replaces `total_damage` and `duration` for finishers.
+    #[serde(default)]
+    pub by_points: Vec<DotPoints>,
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -181,11 +383,17 @@ pub struct Buff {
     pub haste_percent: f64,
     #[serde(default)]
     pub rap_bonus: f64,
+    /// Seconds added per combo point spent (finishers).
+    #[serde(default)]
+    pub duration_per_combo_point: f64,
 }
 
 impl Ability {
     pub fn deals_direct_damage(&self) -> bool {
-        self.weapon_damage || self.flat_damage > 0.0 || self.rap_coefficient > 0.0
+        self.weapon_damage
+            || self.flat_damage > 0.0
+            || self.rap_coefficient > 0.0
+            || self.combo_damage.is_some()
     }
 }
 
@@ -259,4 +467,8 @@ impl Usage {
     pub fn into_gaps(self) -> Vec<Gap> {
         self.gaps
     }
+}
+
+fn one() -> u32 {
+    1
 }

@@ -114,11 +114,14 @@ fn old_character_without_class_loads_as_hunter() {
 #[test]
 fn unknown_class_and_missing_value_give_clear_errors() {
     let mut c = example();
-    c.class = "paladin".into();
+    c.class = "death_knight".into();
     let mut d = data();
-    d.class = "paladin".into();
+    d.class = "death_knight".into();
     let e = forever_engine::derive_stats(&d, &c).unwrap_err();
-    assert!(e.contains("no simulation rules for class `paladin`"), "{e}");
+    assert!(
+        e.contains("no simulation rules for class `death_knight`"),
+        "{e}"
+    );
 
     let mut d = data();
     d.values.remove("rap_offset");

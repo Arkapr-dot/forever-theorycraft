@@ -1,0 +1,5911 @@
+{
+ "class": "priest",
+ "source": "fc-site: /spellbook/priest",
+ "game_build": "read 15 Dec 2026; the page does not show its build",
+ "status_note": "Every rank is `sourced` (foreverchanges.pro spellbook, Forever values); not checked in game. `forever_status` is the site's label versus Classic. Parsed numbers under `effect` come from the tooltip `text` by regex: check `text` when in doubt. `spell_power_coefficient_percent` is the site's Forever spell power bonus. Not read by the engine yet.",
+ "spells": [
+  {
+   "id": "priest-power-word-fortitude",
+   "name": "Power Word: Fortitude",
+   "tree": "Discipline",
+   "icon": "spell_holy_wordfortitude",
+   "forever_status": "changed",
+   "max_rank": 6,
+   "talent": false,
+   "talent_only": false,
+   "reasons": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell_id": 1243,
+     "level": 1,
+     "text": "Power infuses the target, increasing their Stamina by 4 for 1 hr.",
+     "cost": {
+      "amount": 60,
+      "resource": "mana"
+     },
+     "cast_time": 0.0,
+     "cooldown": 0.0,
+     "range_yd": 30,
+     "school": null,
+     "effect": {
+      "duration": 3600.0
+     },
+     "differences_vs_classic": [
+      "4 instead of 3, 1 hr instead of 30 min"
+     ],
+     "status": "sourced"
+    },
+    {
+     "rank": 2,
+     "spell_id": 1244,
+     "level": 12,
+     "text": "Power infuses the target, increasing their Stamina by 10 for 1 hr.",
+     "cost": {
+      "amount": 155,
+      "resource": "mana"
+     },
+     "cast_time": 0.0,
+     "cooldown": 0.0,
+     "range_yd": 30,
+     "school": null,
+     "effect": {
+      "duration": 3600.0
+     },
+     "differences_vs_classic": [
+      "10 instead of 8, 1 hr instead of 30 min"
+     ],
+     "status": "sourced"
+    },
+    {
+     "rank": 3,
+     "spell_id": 1245,
+     "level": 24,
+     "text": "Power infuses the target, increasing their Stamina by 26 for 1 hr.",
+     "cost": {
+      "amount": 400,
+      "resource": "mana"
+     },
+     "cast_time": 0.0,
+     "cooldown": 0.0,
+     "range_yd": 30,
+     "school": null,
+     "effect": {
+      "duration": 3600.0
+     },
+     "differences_vs_classic": [
+      "26 instead of 20, 1 hr instead of 30 min"
+     ],
+     "status": "sourced"
+    },
+    {
+     "rank": 4,
+     "spell_id": 2791,
+     "level": 36,
+     "text": "Power infuses the target, increasing their Stamina by 42 for 1 hr.",
+     "cost": {
+      "amount": 745,
+      "resource": "mana"
+     },
+     "cast_time": 0.0,
+     "cooldown": 0.0,
+     "range_yd": 30,
+     "school": null,
+     "effect": {
+      "duration": 3600.0
+     },
+     "differences_vs_classic": [
+      "42 instead of 32, 1 hr instead of 30 min"
+     ],
+     "status": "sourced"
+    },
+    {
+     "rank": 5,
+     "spell_id": 10937,
+     "level": 48,
+     "text": "Power infuses the target, increasing their Stamina by 56 for 1 hr.",
+     "cost": {
+      "amount": 1170,
+      "resource": "mana"
+     },
+     "cast_time": 0.0,
+     "cooldown": 0.0,
+     "range_yd": 30,
+     "school": null,
+     "effect": {
+      "duration": 3600.0
+     },
+     "differences_vs_classic": [
+      "56 instead of 43, 1 hr instead of 30 min"
+     ],
+     "status": "sourced"
+    },
+    {
+     "rank": 6,
+     "spell_id": 10938,
+     "level": 60,
+     "text": "Power infuses the target, increasing their Stamina by 70 for 1 hr.",
+     "cost": {
+      "amount": 1695,
+      "resource": "mana"
+     },
+     "cast_time": 0.0,
+     "cooldown": 0.0,
+     "range_yd": 30,
+     "school": null,
+     "effect": {
+      "duration": 3600.0
+     },
+     "differences_vs_classic": [
+      "70 instead of 54, 1 hr instead of 30 min"
+     ],
+     "status": "sourced"
+    }
+   ]
+  },
+  {
+   "id": "priest-power-word-shield",
+   "name": "Power Word: Shield",
+   "tree": "Discipline",
+   "icon": "spell_holy_powerwordshield",
+   "forever_status": "changed",
+   "max_rank": 10,
+   "talent": false,
+   "talent_only": false,
+   "reasons": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell_id": 17,
+     "level": 6,
+     "text": "Draws on the soul of the party member to shield them, absorbing 62 damage. Lasts 30 sec. While the shield holds, spellcasting will not be interrupted by damage. Once shielded, the target cannot be shielded again for 15 sec.",
+     "cost": {
+      "amount": 45,
+      "resource": "mana"
+     },
+     "cast_time": 0.0,
+     "cooldown": 4.0,
+     "range_yd": 40,
+     "school": null,
+     "effect": {
+      "absorb": 62,
+      "duration": 30.0
+     },
+     "differences_vs_classic": [
+      "62 instead of 48"
+     ],
+     "status": "sourced"
+    },
+    {
+     "rank": 2,
+     "spell_id": 592,
+     "level": 12,
+     "text": "Draws on the soul of the party member to shield them, absorbing 120 damage. Lasts 30 sec. While the shield holds, spellcasting will not be interrupted by damage. Once shielded, the target cannot be shielded again for 15 sec.",
+     "cost": {
+      "amount": 80,
+      "resource": "mana"
+     },
+     "cast_time": 0.0,
+     "cooldown": 4.0,
+     "range_yd": 40,
+     "school": null,
+     "effect": {
+      "absorb": 120,
+      "duration": 30.0
+     },
+     "differences_vs_classic": [
+      "120 instead of 94"
+     ],
+     "status": "sourced"
+    },
+    {
+     "rank": 3,
+     "spell_id": 600,
+     "level": 18,
+     "text": "Draws on the soul of the party member to shield them, absorbing 211 damage. Lasts 30 sec. While the shield holds, spellcasting will not be interrupted by damage. Once shielded, the target cannot be shielded again for 15 sec.",
+     "cost": {
+      "amount": 130,
+      "resource": "mana"
+     },
+     "cast_time": 0.0,
+     "cooldown": 4.0,
+     "range_yd": 40,
+     "school": null,
+     "effect": {
+      "absorb": 211,
+      "duration": 30.0
+     },
+     "differences_vs_classic": [
+      "211 instead of 166"
+     ],
+     "status": "sourced"
+    },
+    {
+     "rank": 4,
+     "spell_id": 3747,
+     "level": 24,
+     "text": "Draws on the soul of the party member to shield them, absorbing 307 damage. Lasts 30 sec. While the shield holds, spellcasting will not be interrupted by damage. Once shielded, the target cannot be shielded again for 15 sec.",
+     "cost": {
+      "amount": 175,
+      "resource": "mana"
+     },
+     "cast_time": 0.0,
+     "cooldown": 4.0,
+     "range_yd": 40,
+     "school": null,
+     "effect": {
+      "absorb": 307,
+      "duration": 30.0
+     },
+     "differences_vs_classic": [
+      "307 instead of 244"
+     ],
+     "status": "sourced"
+    },
+    {
+     "rank": 5,
+     "spell_id": 6065,
+     "level": 30,
+     "text": "Draws on the soul of the party member to shield them, absorbing 393 damage. Lasts 30 sec. While the shield holds, spellcasting will not be interrupted by damage. Once shielded, the target cannot be shielded again for 15 sec.",
+     "cost": {
+      "amount": 210,
+      "resource": "mana"
+     },
+     "cast_time": 0.0,
+     "cooldown": 4.0,
+     "range_yd": 40,
+     "school": null,
+     "effect": {
+      "absorb": 393,
+      "duration": 30.0
+     },
+     "differences_vs_classic": [
+      "393 instead of 313"
+     ],
+     "status": "sourced"
+    },
+    {
+     "rank": 6,
+     "spell_id": 6066,
+     "level": 36,
+     "text": "Draws on the soul of the party member to shield them, absorbing 495 damage. Lasts 30 sec. While the shield holds, spellcasting will not be interrupted by damage. Once shielded, the target cannot be shielded again for 15 sec.",
+     "cost": {
+      "amount": 250,
+      "resource": "mana"
+     },
+     "cast_time": 0.0,
+     "cooldown": 4.0,
+     "range_yd": 40,
+     "school": null,
+     "effect": {
+      "absorb": 495,
+      "duration": 30.0
+     },
+     "differences_vs_classic": [
+      "495 instead of 394"
+     ],
+     "status": "sourced"
+    },
+    {
+     "rank": 7,
+     "spell_id": 10898,
+     "level": 42,
+     "text": "Draws on the soul of the party member to shield them, absorbing 582 damage. Lasts 30 sec. While the shield holds, spellcasting will not be interrupted by damage. Once shielded, the target cannot be shielded again for 15 sec.",
+     "cost": {
+      "amount": 300,
+      "resource": "mana"
+     },
+     "cast_time": 0.0,
+     "cooldown": 4.0,
+     "range_yd": 40,
+     "school": null,
+     "effect": {
+      "absorb": 582,
+      "duration": 30.0
+     },
+     "differences_vs_classic": [
+      "582 instead of 499"
+     ],
+     "status": "sourced"
+    },
+    {
+     "rank": 8,
+     "spell_id": 10899,
+     "level": 48,
+     "text": "Draws on the soul of the party member to shield them, absorbing 700 damage. Lasts 30 sec. While the shield holds, spellcasting will not be interrupted by damage. Once shielded, the target cannot be shielded again for 15 sec.",
+     "cost": {
+      "amount": 355,
+      "resource": "mana"
+     },
+     "cast_time": 0.0,
+     "cooldown": 4.0,
+     "range_yd": 40,
+     "school": null,
+     "effect": {
+      "absorb": 700,
+      "duration": 30.0
+     },
+     "differences_vs_classic": [
+      "700 instead of 622"
+     ],
+     "status": "sourced"
+    },
+    {
+     "rank": 9,
+     "spell_id": 10900,
+     "level": 54,
+     "text": "Draws on the soul of the party member to shield them, absorbing 822 damage. Lasts 30 sec. While the shield holds, spellcasting will not be interrupted by damage. Once shielded, the target cannot be shielded again for 15 sec.",
+     "cost": {
+      "amount": 425,
+      "resource": "mana"
+     },
+     "cast_time": 0.0,
+     "cooldown": 4.0,
+     "range_yd": 40,
+     "school": null,
+     "effect": {
+      "absorb": 822,
+      "duration": 30.0
+     },
+     "differences_vs_classic": [
+      "822 instead of 783"
+     ],
+     "status": "sourced"
+    },
+    {
+     "rank": 10,
+     "spell_id": 10901,
+     "level": 60,
+     "text": "Draws on the soul of the party member to shield them, absorbing 928 damage. Lasts 30 sec. While the shield holds, spellcasting will not be interrupted by damage. Once shielded, the target cannot be shielded again for 15 sec.",
+     "cost": {
+      "amount": 500,
+      "resource": "mana"
+     },
+     "cast_time": 0.0,
+     "cooldown": 4.0,
+     "range_yd": 40,
+     "school": null,
+     "effect": {
+      "absorb": 928,
+      "duration": 30.0
+     },
+     "differences_vs_classic": [
+      "928 instead of 942"
+     ],
+     "status": "sourced"
+    }
+   ]
+  },
+  {
+   "id": "priest-confounding-flash",
+   "name": "Confounding Flash",
+   "tree": "Discipline",
+   "icon": "ability_paladin_blindinglight2",
+   "forever_status": "new",
+   "max_rank": null,
+   "talent": false,
+   "talent_only": false,
+   "reasons": [
+    "Not in Classic"
+   ],
+   "ranks": [
+    {
+     "rank": null,
+     "spell_id": 1277455,
+     "level": 10,
+     "text": "Confuses up to 5 enemies within 8 yds for 3 sec. Any damage taken will break the effect.",
+     "cost": {
+      "percent_of_base_mana": 3.0,
+      "resource": "mana"
+     },
+     "cast_time": 0.5,
+     "cooldown": 120.0,
+     "range_yd": null,
+     "school": null,
+     "effect": {
+      "duration": 3.0
+     },
+     "differences_vs_classic": [
+      "Not in Classic"
+     ],
+     "status": "sourced"
+    }
+   ],
+   "races": [
+    "Gnome"
+   ]
+  },
+  {
+   "id": "priest-starshards",
+   "name": "Starshards",
+   "tree": "Discipline",
+   "icon": "spell_arcane_starfire",
+   "forever_status": "changed",
+   "max_rank": 7,
+   "talent": false,
+   "talent_only": false,
+   "reasons": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell_id": 10797,
+     "level": 10,
+     "text": "Rains starshards down on the enemy target's head, causing 162 Arcane damage over 6 sec.",
+     "cost": {
+      "amount": 50,
+      "resource": "mana"
+     },
+     "channeled": true,
+     "cooldown": 30.0,
+     "range_yd": 30,
+     "school": "arcane",
+     "effect": {
+      "dot_total": 162,
+      "dot_duration": 6.0,
+      "duration": 6.0
+     },
+     "spell_power_coefficient_percent": {
+      "forever": 16.7,
+      "classic": 10.4
+     },
+     "differences_vs_classic": [
+      "Cooldown 30 sec instead of none",
+      "162 instead of 84",
+      "Spell power bonus 16.7% instead of 10.4%"
+     ],
+     "status": "sourced"
+    },
+    {
+     "rank": 2,
+     "spell_id": 19296,
+     "level": 18,
+     "text": "Rains starshards down on the enemy target's head, causing 300 Arcane damage over 6 sec.",
+     "cost": {
+      "amount": 85,
+      "resource": "mana"
+     },
+     "channeled": true,
+     "cooldown": 30.0,
+     "range_yd": 30,
+     "school": "arcane",
+     "effect": {
+      "dot_total": 300,
+      "dot_duration": 6.0,
+      "duration": 6.0
+     },
+     "spell_power_coefficient_percent": {
+      "forever": 16.7,
+      "classic": 15.4
+     },
+     "differences_vs_classic": [
+      "Cooldown 30 sec instead of none",
+      "300 instead of 162",
+      "Spell power bonus 16.7% instead of 15.4%"
+     ],
+     "status": "sourced"
+    },
+    {
+     "rank": 3,
+     "spell_id": 19299,
+     "level": 26,
+     "text": "Rains starshards down on the enemy target's head, causing 528 Arcane damage over 6 sec.",
+     "cost": {
+      "amount": 140,
+      "resource": "mana"
+     },
+     "channeled": true,
+     "cooldown": 30.0,
+     "range_yd": 30,
+     "school": "arcane",
+     "effect": {
+      "dot_total": 528,
+      "dot_duration": 6.0,
+      "duration": 6.0
+     },
+     "differences_vs_classic": [
+      "Cooldown 30 sec instead of none",
+      "528 instead of 288"
+     ],
+     "status": "sourced"
+    },
+    {
+     "rank": 4,
+     "spell_id": 19302,
+     "level": 34,
+     "text": "Rains starshards down on the enemy target's head, causing 762 Arcane damage over 6 sec.",
+     "cost": {
+      "amount": 190,
+      "resource": "mana"
+     },
+     "channeled": true,
+     "cooldown": 30.0,
+     "range_yd": 30,
+     "school": "arcane",
+     "effect": {
+      "dot_total": 762,
+      "dot_duration": 6.0,
+      "duration": 6.0
+     },
+     "differences_vs_classic": [
+      "Cooldown 30 sec instead of none",
+      "762 instead of 414"
+     ],
+     "status": "sourced"
+    },
+    {
+     "rank": 5,
+     "spell_id": 19303,
+     "level": 42,
+     "text": "Rains starshards down on the enemy target's head, causing 1068 Arcane damage over 6 sec.",
+     "cost": {
+      "amount": 245,
+      "resource": "mana"
+     },
+     "channeled": true,
+     "cooldown": 30.0,
+     "range_yd": 30,
+     "school": "arcane",
+     "effect": {
+      "dot_total": 1068,
+      "dot_duration": 6.0,
+      "duration": 6.0
+     },
+     "differences_vs_classic": [
+      "Cooldown 30 sec instead of none",
+      "1068 instead of 570"
+     ],
+     "status": "sourced"
+    },
+    {
+     "rank": 6,
+     "spell_id": 19304,
+     "level": 50,
+     "text": "Rains starshards down on the enemy target's head, causing 1440 Arcane damage over 6 sec.",
+     "cost": {
+      "amount": 300,
+      "resource": "mana"
+     },
+     "channeled": true,
+     "cooldown": 30.0,
+     "range_yd": 30,
+     "school": "arcane",
+     "effect": {
+      "dot_total": 1440,
+      "dot_duration": 6.0,
+      "duration": 6.0
+     },
+     "differences_vs_classic": [
+      "Cooldown 30 sec instead of none",
+      "1440 instead of 756"
+     ],
+     "status": "sourced"
+    },
+    {
+     "rank": 7,
+     "spell_id": 19305,
+     "level": 58,
+     "text": "Rains starshards down on the enemy target's head, causing 1800 Arcane damage over 6 sec.",
+     "cost": {
+      "amount": 350,
+      "resource": "mana"
+     },
+     "channeled": true,
+     "cooldown": 30.0,
+     "range_yd": 30,
+     "school": "arcane",
+     "effect": {
+      "dot_total": 1800,
+      "dot_duration": 6.0,
+      "duration": 6.0
+     },
+     "differences_vs_classic": [
+      "Cooldown 30 sec instead of none",
+      "1800 instead of 936"
+     ],
+     "status": "sourced"
+    }
+   ],
+   "races": [
+    "Night Elf"
+   ]
+  },
+  {
+   "id": "priest-inner-fire",
+   "name": "Inner Fire",
+   "tree": "Discipline",
+   "icon": "spell_holy_innerfire",
+   "forever_status": "same",
+   "max_rank": 6,
+   "talent": false,
+   "talent_only": false,
+   "reasons": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell_id": 588,
+     "level": 12,
+     "text": "A burst of Holy energy fills the caster, increasing armor by 315. Each melee or ranged damage hit against the priest will remove one charge. Lasts 10 min or until 20 charges are used.",
+     "cost": {
+      "amount": 30,
+      "resource": "mana"
+     },
+     "cast_time": 0.0,
+     "cooldown": 0.0,
+     "range_yd": null,
+     "school": null,
+     "effect": {
+      "duration": 600.0
+     },
+     "differences_vs_classic": [],
+     "status": "sourced"
+    },
+    {
+     "rank": 2,
+     "spell_id": 7128,
+     "level": 20,
+     "text": "A burst of Holy energy fills the caster, increasing armor by 495. Each melee or ranged damage hit against the priest will remove one charge. Lasts 10 min or until 20 charges are used.",
+     "cost": {
+      "amount": 65,
+      "resource": "mana"
+     },
+     "cast_time": 0.0,
+     "cooldown": 0.0,
+     "range_yd": null,
+     "school": null,
+     "effect": {
+      "duration": 600.0
+     },
+     "differences_vs_classic": [],
+     "status": "sourced"
+    },
+    {
+     "rank": 3,
+     "spell_id": 602,
+     "level": 30,
+     "text": "A burst of Holy energy fills the caster, increasing armor by 720. Each melee or ranged damage hit against the priest will remove one charge. Lasts 10 min or until 20 charges are used.",
+     "cost": {
+      "amount": 105,
+      "resource": "mana"
+     },
+     "cast_time": 0.0,
+     "cooldown": 0.0,
+     "range_yd": null,
+     "school": null,
+     "effect": {
+      "duration": 600.0
+     },
+     "differences_vs_classic": [],
+     "status": "sourced"
+    },
+    {
+     "rank": 4,
+     "spell_id": 1006,
+     "level": 40,
+     "text": "A burst of Holy energy fills the caster, increasing armor by 945. Each melee or ranged damage hit against the priest will remove one charge. Lasts 10 min or until 20 charges are used.",
+     "cost": {
+      "amount": 165,
+      "resource": "mana"
+     },
+     "cast_time": 0.0,
+     "cooldown": 0.0,
+     "range_yd": null,
+     "school": null,
+     "effect": {
+      "duration": 600.0
+     },
+     "differences_vs_classic": [],
+     "status": "sourced"
+    },
+    {
+     "rank": 5,
+     "spell_id": 10951,
+     "level": 50,
+     "text": "A burst of Holy energy fills the caster, increasing armor by 1170. Each melee or ranged damage hit against the priest will remove one charge. Lasts 10 min or until 20 charges are used.",
+     "cost": {
+      "amount": 235,
+      "resource": "mana"
+     },
+     "cast_time": 0.0,
+     "cooldown": 0.0,
+     "range_yd": null,
+     "school": null,
+     "effect": {
+      "duration": 600.0
+     },
+     "differences_vs_classic": [],
+     "status": "sourced"
+    },
+    {
+     "rank": 6,
+     "spell_id": 10952,
+     "level": 60,
+     "text": "A burst of Holy energy fills the caster, increasing armor by 1395. Each melee or ranged damage hit against the priest will remove one charge. Lasts 10 min or until 20 charges are used.",
+     "cost": {
+      "amount": 315,
+      "resource": "mana"
+     },
+     "cast_time": 0.0,
+     "cooldown": 0.0,
+     "range_yd": null,
+     "school": null,
+     "effect": {
+      "duration": 600.0
+     },
+     "differences_vs_classic": [],
+     "status": "sourced"
+    }
+   ]
+  },
+  {
+   "id": "priest-dispel-magic",
+   "name": "Dispel Magic",
+   "tree": "Discipline",
+   "icon": "spell_holy_dispelmagic",
+   "forever_status": "same",
+   "max_rank": 2,
+   "talent": false,
+   "talent_only": false,
+   "reasons": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell_id": 527,
+     "level": 18,
+     "text": "Dispels magic on the target, removing 1 harmful spells from a friend or 1 beneficial spells from an enemy.",
+     "cost": {
+      "percent_of_base_mana": 18.0,
+      "resource": "mana"
+     },
+     "cast_time": 0.0,
+     "cooldown": 0.0,
+     "range_yd": 30,
+     "school": null,
+     "differences_vs_classic": [],
+     "status": "sourced"
+    },
+    {
+     "rank": 2,
+     "spell_id": 988,
+     "level": 36,
+     "text": "Dispels magic on the target, removing 2 harmful spells from a friend or 2 beneficial spells from an enemy.",
+     "cost": {
+      "percent_of_base_mana": 18.0,
+      "resource": "mana"
+     },
+     "cast_time": 0.0,
+     "cooldown": 0.0,
+     "range_yd": 30,
+     "school": null,
+     "differences_vs_classic": [],
+     "status": "sourced"
+    }
+   ]
+  },
+  {
+   "id": "priest-contingency-plan",
+   "name": "Contingency Plan",
+   "tree": "Discipline",
+   "icon": "ability_priest_soulwarding",
+   "forever_status": "new",
+   "max_rank": 5,
+   "talent": false,
+   "talent_only": false,
+   "reasons": [
+    "Not in Classic"
+   ],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell_id": 1277462,
+     "level": 20,
+     "text": "Place a Holy ward on an ally for 30 sec. The next time this ally takes damage dropping their Health below 35%, they will gain a shield absorbing 155 damage and begin healing for 125 Health over 15 sec. A target may be affected by only one Contingency Plan.",
+     "cast_time": 0.0,
+     "cooldown": 600.0,
+     "range_yd": 30,
+     "school": null,
+     "effect": {
+      "absorb": 155,
+      "duration": 30.0
+     },
+     "differences_vs_classic": [
+      "Not in Classic"
+     ],
+     "status": "sourced"
+    },
+    {
+     "rank": 2,
+     "spell_id": 1277634,
+     "level": 30,
+     "text": "Place a Holy ward on an ally for 30 sec. The next time this ally takes damage that drops their Health below 35%, they will gain a shield absorbing 290 damage and begin healing for 200 Health over 15 sec. A target may be affected by only one Contingency Plan.",
+     "cast_time": 0.0,
+     "cooldown": 600.0,
+     "range_yd": 30,
+     "school": null,
+     "effect": {
+      "absorb": 290,
+      "duration": 30.0
+     },
+     "differences_vs_classic": [
+      "Not in Classic"
+     ],
+     "status": "sourced"
+    },
+    {
+     "rank": 3,
+     "spell_id": 1277638,
+     "level": 40,
+     "text": "Place a Holy ward on an ally for 30 sec. The next time this ally takes damage that drops their Health below 35%, they will gain a shield absorbing 467 damage and begin healing for 280 Health over 15 sec. A target may be affected by only one Contingency Plan.",
+     "cast_time": 0.0,
+     "cooldown": 600.0,
+     "range_yd": 30,
+     "school": null,
+     "effect": {
+      "absorb": 467,
+      "duration": 30.0
+     },
+     "differences_vs_classic": [
+      "Not in Classic"
+     ],
+     "status": "sourced"
+    },
+    {
+     "rank": 4,
+     "spell_id": 1277639,
+     "level": 50,
+     "text": "Place a Holy ward on an ally for 30 sec. The next time this ally takes damage that drops their Health below 35%, they will gain a shield absorbing 596 damage and begin healing for 510 Health over 15 sec. A target may be affected by only one Contingency Plan.",
+     "cast_time": 0.0,
+     "cooldown": 600.0,
+     "range_yd": 30,
+     "school": null,
+     "effect": {
+      "absorb": 596,
+      "duration": 30.0
+     },
+     "differences_vs_classic": [
+      "Not in Classic"
+     ],
+     "status": "sourced"
+    },
+    {
+     "rank": 5,
+     "spell_id": 1277640,
+     "level": 60,
+     "text": "Place a Holy ward on an ally for 30 sec. The next time this ally takes damage dropping their Health below 35%, they will gain a shield absorbing 926 damage and begin healing for 670 Health over 15 sec. A target may be affected by only one Contingency Plan.",
+     "cast_time": 0.0,
+     "cooldown": 600.0,
+     "range_yd": 30,
+     "school": null,
+     "effect": {
+      "absorb": 926,
+      "duration": 30.0
+     },
+     "differences_vs_classic": [
+      "Not in Classic"
+     ],
+     "status": "sourced"
+    }
+   ],
+   "races": [
+    "Gnome"
+   ]
+  },
+  {
+   "id": "priest-elune-s-grace",
+   "name": "Elune's Grace",
+   "tree": "Discipline",
+   "icon": "spell_holy_elunesgrace",
+   "forever_status": "changed",
+   "max_rank": null,
+   "talent": false,
+   "talent_only": false,
+   "reasons": [
+    "Ranks 2 to 5 gone (Classic goes to rank 5)"
+   ],
+   "ranks": [
+    {
+     "rank": null,
+     "spell_id": 2651,
+     "level": 20,
+     "text": "Reduces the chance you'll be hit by melee and ranged attacks by 50% for 15 sec or until you are missed 3 times.",
+     "cost": {
+      "percent_of_base_mana": 3.0,
+      "resource": "mana"
+     },
+     "cast_time": 0.0,
+     "cooldown": 300.0,
+     "range_yd": null,
+     "school": null,
+     "effect": {
+      "duration": 15.0
+     },
+     "differences_vs_classic": [
+      "Costs 3% of base mana instead of 60 Mana",
+      "Tooltip rewritten"
+     ],
+     "status": "sourced"
+    }
+   ],
+   "races": [
+    "Night Elf"
+   ]
+  },
+  {
+   "id": "priest-feedback",
+   "name": "Feedback",
+   "tree": "Discipline",
+   "icon": "spell_shadow_ritualofsacrifice",
+   "forever_status": "changed",
+   "max_rank": 5,
+   "talent": false,
+   "talent_only": false,
+   "reasons": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell_id": 13896,
+     "level": 20,
+     "text": "The priest becomes surrounded with anti-magic energy. Any successful spell cast against the priest will burn 18 of the attacker's Mana, causing 1 Shadow damage for each point of Mana burned. Lasts 15 sec.",
+     "cost": {
+      "amount": 55,
+      "resource": "mana"
+     },
+     "cast_time": 0.0,
+     "cooldown": 180.0,
+     "range_yd": null,
+     "school": "shadow",
+     "effect": {
+      "duration": 15.0
+     },
+     "differences_vs_classic": [
+      "Costs 55 Mana instead of 140 Mana"
+     ],
+     "status": "sourced"
+    },
+    {
+     "rank": 2,
+     "spell_id": 19271,
+     "level": 30,
+     "text": "The priest becomes surrounded with anti-magic energy. Any successful spell cast against the priest will burn 35 of the attacker's Mana, causing 1 Shadow damage for each point of Mana burned. Lasts 15 sec.",
+     "cost": {
+      "amount": 100,
+      "resource": "mana"
+     },
+     "cast_time": 0.0,
+     "cooldown": 180.0,
+     "range_yd": null,
+     "school": "shadow",
+     "effect": {
+      "duration": 15.0
+     },
+     "differences_vs_classic": [
+      "Costs 100 Mana instead of 245 Mana"
+     ],
+     "status": "sourced"
+    },
+    {
+     "rank": 3,
+     "spell_id": 19273,
+     "level": 40,
+     "text": "The priest becomes surrounded with anti-magic energy. Any successful spell cast against the priest will burn 54 of the attacker's Mana, causing 1 Shadow damage for each point of Mana burned. Lasts 15 sec.",
+     "cost": {
+      "amount": 140,
+      "resource": "mana"
+     },
+     "cast_time": 0.0,
+     "cooldown": 180.0,
+     "range_yd": null,
+     "school": "shadow",
+     "effect": {
+      "duration": 15.0
+     },
+     "differences_vs_classic": [
+      "Costs 140 Mana instead of 355 Mana"
+     ],
+     "status": "sourced"
+    },
+    {
+     "rank": 4,
+     "spell_id": 19274,
+     "level": 50,
+     "text": "The priest becomes surrounded with anti-magic energy. Any successful spell cast against the priest will burn 77 of the attacker's Mana, causing 1 Shadow damage for each point of Mana burned. Lasts 15 sec.",
+     "cost": {
+      "amount": 190,
+      "resource": "mana"
+     },
+     "cast_time": 0.0,
+     "cooldown": 180.0,
+     "range_yd": null,
+     "school": "shadow",
+     "effect": {
+      "duration": 15.0
+     },
+     "differences_vs_classic": [
+      "Costs 190 Mana instead of 470 Mana"
+     ],
+     "status": "sourced"
+    },
+    {
+     "rank": 5,
+     "spell_id": 19275,
+     "level": 60,
+     "text": "The priest becomes surrounded with anti-magic energy. Any successful spell cast against the priest will burn 105 of the attacker's Mana, causing 1 Shadow damage for each point of Mana burned. Lasts 15 sec.",
+     "cost": {
+      "amount": 230,
+      "resource": "mana"
+     },
+     "cast_time": 0.0,
+     "cooldown": 180.0,
+     "range_yd": null,
+     "school": "shadow",
+     "effect": {
+      "duration": 15.0
+     },
+     "differences_vs_classic": [
+      "Costs 230 Mana instead of 580 Mana"
+     ],
+     "status": "sourced"
+    }
+   ],
+   "races": [
+    "Human"
+   ]
+  },
+  {
+   "id": "priest-shackle-undead",
+   "name": "Shackle Undead",
+   "tree": "Discipline",
+   "icon": "spell_nature_slow",
+   "forever_status": "same",
+   "max_rank": 3,
+   "talent": false,
+   "talent_only": false,
+   "reasons": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell_id": 9484,
+     "level": 20,
+     "text": "Shackles the target undead enemy for up to 30 sec. The shackled unit is unable to move, attack or cast spells. Any damage caused will release the target. Only one target can be shackled at a time.",
+     "cost": {
+      "amount": 90,
+      "resource": "mana"
+     },
+     "cast_time": 1.5,
+     "cooldown": 0.0,
+     "range_yd": 30,
+     "school": null,
+     "differences_vs_classic": [],
+     "status": "sourced"
+    },
+    {
+     "rank": 2,
+     "spell_id": 9485,
+     "level": 40,
+     "text": "Shackles the target undead enemy for up to 40 sec. The shackled unit is unable to move, attack or cast spells. Any damage caused will release the target. Only one target can be shackled at a time.",
+     "cost": {
+      "amount": 120,
+      "resource": "mana"
+     },
+     "cast_time": 1.5,
+     "cooldown": 0.0,
+     "range_yd": 30,
+     "school": null,
+     "differences_vs_classic": [],
+     "status": "sourced"
+    },
+    {
+     "rank": 3,
+     "spell_id": 10955,
+     "level": 60,
+     "text": "Shackles the target undead enemy for up to 50 sec. The shackled unit is unable to move, attack or cast spells. Any damage caused will release the target. Only one target can be shackled at a time.",
+     "cost": {
+      "amount": 150,
+      "resource": "mana"
+     },
+     "cast_time": 1.5,
+     "cooldown": 0.0,
+     "range_yd": 30,
+     "school": null,
+     "differences_vs_classic": [],
+     "status": "sourced"
+    }
+   ]
+  },
+  {
+   "id": "priest-mana-burn",
+   "name": "Mana Burn",
+   "tree": "Discipline",
+   "icon": "spell_shadow_manaburn",
+   "forever_status": "changed",
+   "max_rank": 5,
+   "talent": false,
+   "talent_only": false,
+   "reasons": [
+    "Ranks 1, 4, 5 differ from Classic"
+   ],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell_id": 8129,
+     "level": 24,
+     "text": "Drains 199 to 210 mana from a target. For each mana drained in this way, the target takes 0.5 Shadow damage.",
+     "cost": {
+      "amount": 95,
+      "resource": "mana"
+     },
+     "cast_time": 3.0,
+     "cooldown": 0.0,
+     "range_yd": 30,
+     "school": "shadow",
+     "differences_vs_classic": [
+      "199 to 210 instead of 198 to 211"
+     ],
+     "status": "sourced"
+    },
+    {
+     "rank": 2,
+     "spell_id": 8131,
+     "level": 32,
+     "text": "Drains 315 to 336 mana from a target. For each mana drained in this way, the target takes 0.5 Shadow damage.",
+     "cost": {
+      "amount": 140,
+      "resource": "mana"
+     },
+     "cast_time": 3.0,
+     "cooldown": 0.0,
+     "range_yd": 30,
+     "school": "shadow",
+     "differences_vs_classic": [],
+     "status": "sourced"
+    },
+    {
+     "rank": 3,
+     "spell_id": 10874,
+     "level": 40,
+     "text": "Drains 450 to 476 mana from a target. For each mana drained in this way, the target takes 0.5 Shadow damage.",
+     "cost": {
+      "amount": 185,
+      "resource": "mana"
+     },
+     "cast_time": 3.0,
+     "cooldown": 0.0,
+     "range_yd": 30,
+     "school": "shadow",
+     "differences_vs_classic": [],
+     "status": "sourced"
+    },
+    {
+     "rank": 4,
+     "spell_id": 10875,
+     "level": 48,
+     "text": "Drains 586 to 619 mana from a target. For each mana drained in this way, the target takes 0.5 Shadow damage.",
+     "cost": {
+      "amount": 225,
+      "resource": "mana"
+     },
+     "cast_time": 3.0,
+     "cooldown": 0.0,
+     "range_yd": 30,
+     "school": "shadow",
+     "differences_vs_classic": [
+      "586 to 619 instead of 585 to 620"
+     ],
+     "status": "sourced"
+    },
+    {
+     "rank": 5,
+     "spell_id": 10876,
+     "level": 56,
+     "text": "Drains 746 to 788 mana from a target. For each mana drained in this way, the target takes 0.5 Shadow damage.",
+     "cost": {
+      "amount": 270,
+      "resource": "mana"
+     },
+     "cast_time": 3.0,
+     "cooldown": 0.0,
+     "range_yd": 30,
+     "school": "shadow",
+     "differences_vs_classic": [
+      "746 to 788 instead of 746 to 789"
+     ],
+     "status": "sourced"
+    }
+   ]
+  },
+  {
+   "id": "priest-divine-spirit",
+   "name": "Divine Spirit",
+   "tree": "Discipline",
+   "icon": "spell_holy_divinespirit",
+   "forever_status": "baseline",
+   "max_rank": 4,
+   "talent": false,
+   "talent_only": false,
+   "reasons": [
+    "A Discipline talent in Classic; trained without one now"
+   ],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell_id": 14752,
+     "level": 30,
+     "text": "Holy power infuses the target, increasing their Spirit by 17 for 1 hr.",
+     "cost": {
+      "amount": 285,
+      "resource": "mana"
+     },
+     "cast_time": 0.0,
+     "cooldown": 0.0,
+     "range_yd": 30,
+     "school": null,
+     "effect": {
+      "duration": 3600.0
+     },
+     "differences_vs_classic": [
+      "1 hr instead of 30 min"
+     ],
+     "status": "sourced"
+    },
+    {
+     "rank": 2,
+     "spell_id": 14818,
+     "level": 40,
+     "text": "Holy power infuses the target, increasing their Spirit by 23 for 1 hr.",
+     "cost": {
+      "amount": 420,
+      "resource": "mana"
+     },
+     "cast_time": 0.0,
+     "cooldown": 0.0,
+     "range_yd": 30,
+     "school": null,
+     "effect": {
+      "duration": 3600.0
+     },
+     "differences_vs_classic": [
+      "1 hr instead of 30 min"
+     ],
+     "status": "sourced"
+    },
+    {
+     "rank": 3,
+     "spell_id": 14819,
+     "level": 50,
+     "text": "Holy power infuses the target, increasing their Spirit by 33 for 1 hr.",
+     "cost": {
+      "amount": 785,
+      "resource": "mana"
+     },
+     "cast_time": 0.0,
+     "cooldown": 0.0,
+     "range_yd": 30,
+     "school": null,
+     "effect": {
+      "duration": 3600.0
+     },
+     "differences_vs_classic": [
+      "1 hr instead of 30 min"
+     ],
+     "status": "sourced"
+    },
+    {
+     "rank": 4,
+     "spell_id": 27841,
+     "level": 60,
+     "text": "Holy power infuses the target, increasing their Spirit by 40 for 1 hr.",
+     "cost": {
+      "amount": 970,
+      "resource": "mana"
+     },
+     "cast_time": 0.0,
+     "cooldown": 0.0,
+     "range_yd": 30,
+     "school": null,
+     "effect": {
+      "duration": 3600.0
+     },
+     "differences_vs_classic": [
+      "1 hr instead of 30 min"
+     ],
+     "status": "sourced"
+    }
+   ]
+  },
+  {
+   "id": "priest-penance",
+   "name": "Penance",
+   "tree": "Discipline",
+   "icon": "spell_holy_penance",
+   "forever_status": "talent",
+   "max_rank": 4,
+   "talent": true,
+   "talent_only": false,
+   "reasons": [
+    "Not in Classic; its first rank comes from a Forever talent",
+    "Season of Discovery had a spell by this name"
+   ],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell_id": 402174,
+     "level": 30,
+     "text": "Launches a volley of holy light at the target, causing 45 Holy damage to an enemy, or 134 healing to an ally, instantly and every 1 sec for 2 sec.",
+     "cost": {
+      "amount": 150,
+      "resource": "mana"
+     },
+     "channeled": true,
+     "cooldown": 12.0,
+     "range_yd": 36,
+     "school": "holy",
+     "effect": {
+      "duration": 2.0
+     },
+     "differences_vs_classic": [],
+     "status": "sourced"
+    },
+    {
+     "rank": 2,
+     "spell_id": 1240720,
+     "level": 40,
+     "text": "Launches a volley of holy light at the target, causing 53 Holy damage to an enemy, or 209 healing to an ally, instantly and every 1 sec for 2 sec.",
+     "cost": {
+      "amount": 220,
+      "resource": "mana"
+     },
+     "channeled": true,
+     "cooldown": 12.0,
+     "range_yd": 36,
+     "school": "holy",
+     "effect": {
+      "duration": 2.0
+     },
+     "differences_vs_classic": [],
+     "status": "sourced"
+    },
+    {
+     "rank": 3,
+     "spell_id": 1240721,
+     "level": 50,
+     "text": "Launches a volley of holy light at the target, causing 72 Holy damage to an enemy, or 279 healing to an ally, instantly and every 1 sec for 2 sec.",
+     "cost": {
+      "amount": 270,
+      "resource": "mana"
+     },
+     "channeled": true,
+     "cooldown": 12.0,
+     "range_yd": 36,
+     "school": "holy",
+     "effect": {
+      "duration": 2.0
+     },
+     "differences_vs_classic": [],
+     "status": "sourced"
+    },
+    {
+     "rank": 4,
+     "spell_id": 1316995,
+     "level": 60,
+     "text": "Launches a volley of holy light at the target, causing 92 Holy damage to an enemy, or 425 healing to an ally, instantly and every 1 sec for 2 sec.",
+     "cost": {
+      "amount": 385,
+      "resource": "mana"
+     },
+     "channeled": true,
+     "cooldown": 12.0,
+     "range_yd": 36,
+     "school": "holy",
+     "effect": {
+      "duration": 2.0
+     },
+     "differences_vs_classic": [],
+     "status": "sourced"
+    }
+   ]
+  },
+  {
+   "id": "priest-levitate",
+   "name": "Levitate",
+   "tree": "Discipline",
+   "icon": "spell_holy_layonhands",
+   "forever_status": "changed",
+   "max_rank": null,
+   "talent": false,
+   "talent_only": false,
+   "reasons": [],
+   "ranks": [
+    {
+     "rank": null,
+     "spell_id": 1706,
+     "level": 34,
+     "text": "Allows the caster to levitate, floating a few feet above the ground. While levitating, you will fall at a reduced speed and travel over water-like surfaces. Mounting or any damage taken will cancel the effect. Lasts 2 min.",
+     "cost": {
+      "amount": 100,
+      "resource": "mana"
+     },
+     "cast_time": 0.0,
+     "cooldown": 0.0,
+     "range_yd": null,
+     "school": null,
+     "effect": {
+      "duration": 120.0
+     },
+     "differences_vs_classic": [
+      "Same numbers, reworded"
+     ],
+     "status": "sourced"
+    }
+   ]
+  },
+  {
+   "id": "priest-prayer-of-fortitude",
+   "name": "Prayer of Fortitude",
+   "tree": "Discipline",
+   "icon": "spell_holy_prayeroffortitude",
+   "forever_status": "changed",
+   "max_rank": 2,
+   "talent": false,
+   "talent_only": false,
+   "reasons": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell_id": 21562,
+     "level": 48,
+     "text": "Power infuses all party and raid members, increasing their Stamina by 56 for 1 hr.",
+     "cost": {
+      "amount": 2600,
+      "resource": "mana"
+     },
+     "cast_time": 0.0,
+     "cooldown": 0.0,
+     "range_yd": 40,
+     "school": null,
+     "effect": {
+      "duration": 3600.0
+     },
+     "differences_vs_classic": [
+      "Tooltip rewritten"
+     ],
+     "status": "sourced"
+    },
+    {
+     "rank": 2,
+     "spell_id": 21564,
+     "level": 60,
+     "text": "Power infuses all party and raid members, increasing their Stamina by 70 for 1 hr.",
+     "cost": {
+      "amount": 3400,
+      "resource": "mana"
+     },
+     "cast_time": 0.0,
+     "cooldown": 0.0,
+     "range_yd": 40,
+     "school": null,
+     "effect": {
+      "duration": 3600.0
+     },
+     "differences_vs_classic": [
+      "Tooltip rewritten"
+     ],
+     "status": "sourced"
+    }
+   ]
+  },
+  {
+   "id": "priest-prayer-of-spirit",
+   "name": "Prayer of Spirit",
+   "tree": "Discipline",
+   "icon": "spell_holy_prayerofspirit",
+   "forever_status": "changed",
+   "max_rank": 1,
+   "talent": false,
+   "talent_only": false,
+   "reasons": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell_id": 27681,
+     "level": 60,
+     "text": "Power infuses all party and raid members, increasing their Spirit by 40 for 1 hr.",
+     "cost": {
+      "amount": 1940,
+      "resource": "mana"
+     },
+     "cast_time": 0.0,
+     "cooldown": 0.0,
+     "range_yd": 40,
+     "school": null,
+     "effect": {
+      "duration": 3600.0
+     },
+     "differences_vs_classic": [
+      "Tooltip rewritten"
+     ],
+     "status": "sourced"
+    }
+   ]
+  },
+  {
+   "id": "priest-inner-focus",
+   "name": "Inner Focus",
+   "tree": "Discipline",
+   "icon": "spell_frost_windwalkon",
+   "forever_status": "talent",
+   "max_rank": 1,
+   "talent": true,
+   "talent_only": true,
+   "reasons": [
+    "A talent: it comes with the talent point, no trainer teaches it",
+    "A talent in Classic too"
+   ],
+   "ranks": [
+    {
+     "rank": null,
+     "spell_id": 14751,
+     "level": null,
+     "text": "When activated, reduces the Mana cost of your next spell by 100% and increases its critical effect chance by 25% if it is a non-periodic spell and capable of a critical effect.",
+     "cast_time": 0.0,
+     "cooldown": 180.0,
+     "range_yd": null,
+     "school": null,
+     "differences_vs_classic": [],
+     "status": "sourced"
+    }
+   ]
+  },
+  {
+   "id": "priest-power-infusion",
+   "name": "Power Infusion",
+   "tree": "Discipline",
+   "icon": "spell_holy_powerinfusion",
+   "forever_status": "talent",
+   "max_rank": 1,
+   "talent": true,
+   "talent_only": true,
+   "reasons": [
+    "A talent: it comes with the talent point, no trainer teaches it",
+    "A talent in Classic too"
+   ],
+   "ranks": [
+    {
+     "rank": null,
+     "spell_id": 10060,
+     "level": null,
+     "text": "Infuses the target with power, increasing their spell damage and healing done by 20% for 15 sec.",
+     "cost": {
+      "percent_of_base_mana": 20.0,
+      "resource": "mana"
+     },
+     "cast_time": 0.0,
+     "cooldown": 180.0,
+     "range_yd": 30,
+     "school": null,
+     "effect": {
+      "duration": 15.0
+     },
+     "differences_vs_classic": [],
+     "status": "sourced"
+    }
+   ]
+  },
+  {
+   "id": "priest-lesser-heal",
+   "name": "Lesser Heal",
+   "tree": "Holy",
+   "icon": "spell_holy_lesserheal",
+   "forever_status": "changed",
+   "max_rank": 3,
+   "talent": false,
+   "talent_only": false,
+   "reasons": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell_id": 2050,
+     "level": 1,
+     "text": "Heal your target for 47 to 57.",
+     "cost": {
+      "amount": 30,
+      "resource": "mana"
+     },
+     "cast_time": 1.5,
+     "cooldown": 0.0,
+     "range_yd": 40,
+     "school": "holy",
+     "effect": {
+      "heal_min": 47,
+      "heal_max": 57
+     },
+     "spell_power_coefficient_percent": {
+      "forever": 42.9,
+      "classic": 12.3
+     },
+     "differences_vs_classic": [
+      "47 to 57 instead of 47 to 58",
+      "Spell power bonus 42.9% instead of 12.3%"
+     ],
+     "status": "sourced"
+    },
+    {
+     "rank": 2,
+     "spell_id": 2052,
+     "level": 4,
+     "text": "Heal your target for 89 to 106.",
+     "cost": {
+      "amount": 45,
+      "resource": "mana"
+     },
+     "cast_time": 2.0,
+     "cooldown": 0.0,
+     "range_yd": 40,
+     "school": "holy",
+     "effect": {
+      "heal_min": 89,
+      "heal_max": 106
+     },
+     "spell_power_coefficient_percent": {
+      "forever": 57.1,
+      "classic": 22.9
+     },
+     "differences_vs_classic": [
+      "89 to 106 instead of 76 to 91",
+      "Spell power bonus 57.1% instead of 22.9%"
+     ],
+     "status": "sourced"
+    },
+    {
+     "rank": 3,
+     "spell_id": 2053,
+     "level": 10,
+     "text": "Heal your target for 157 to 181.",
+     "cost": {
+      "amount": 75,
+      "resource": "mana"
+     },
+     "cast_time": 2.5,
+     "cooldown": 0.0,
+     "range_yd": 40,
+     "school": "holy",
+     "effect": {
+      "heal_min": 157,
+      "heal_max": 181
+     },
+     "spell_power_coefficient_percent": {
+      "forever": 71.4,
+      "classic": 44.6
+     },
+     "differences_vs_classic": [
+      "157 to 181 instead of 143 to 165",
+      "Spell power bonus 71.4% instead of 44.6%"
+     ],
+     "status": "sourced"
+    }
+   ]
+  },
+  {
+   "id": "priest-smite",
+   "name": "Smite",
+   "tree": "Holy",
+   "icon": "spell_holy_holysmite",
+   "forever_status": "changed",
+   "max_rank": 8,
+   "talent": false,
+   "talent_only": false,
+   "reasons": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell_id": 585,
+     "level": 1,
+     "text": "Smite an enemy for 13 to 18 Holy damage.",
+     "cost": {
+      "amount": 20,
+      "resource": "mana"
+     },
+     "cast_time": 1.5,
+     "cooldown": 0.0,
+     "range_yd": 30,
+     "school": "holy",
+     "effect": {
+      "damage_min": 13,
+      "damage_max": 18
+     },
+     "spell_power_coefficient_percent": {
+      "forever": 42.9,
+      "classic": 12.3
+     },
+     "differences_vs_classic": [
+      "13 to 18 instead of 15 to 20",
+      "Usable in Shadowform too",
+      "Spell power bonus 42.9% instead of 12.3%"
+     ],
+     "status": "sourced"
+    },
+    {
+     "rank": 2,
+     "spell_id": 591,
+     "level": 6,
+     "text": "Smite an enemy for 26 to 31 Holy damage.",
+     "cost": {
+      "amount": 30,
+      "resource": "mana"
+     },
+     "cast_time": 2.0,
+     "cooldown": 0.0,
+     "range_yd": 30,
+     "school": "holy",
+     "effect": {
+      "damage_min": 26,
+      "damage_max": 31
+     },
+     "spell_power_coefficient_percent": {
+      "forever": 57.1,
+      "classic": 27.1
+     },
+     "differences_vs_classic": [
+      "26 to 31 instead of 28 to 34",
+      "Usable in Shadowform too",
+      "Spell power bonus 57.1% instead of 27.1%"
+     ],
+     "status": "sourced"
+    },
+    {
+     "rank": 3,
+     "spell_id": 598,
+     "level": 14,
+     "text": "Smite an enemy for 44 to 51 Holy damage.",
+     "cost": {
+      "amount": 60,
+      "resource": "mana"
+     },
+     "cast_time": 2.5,
+     "cooldown": 0.0,
+     "range_yd": 30,
+     "school": "holy",
+     "effect": {
+      "damage_min": 44,
+      "damage_max": 51
+     },
+     "spell_power_coefficient_percent": {
+      "forever": 71.4,
+      "classic": 55.4
+     },
+     "differences_vs_classic": [
+      "44 to 51 instead of 58 to 67",
+      "Usable in Shadowform too",
+      "Spell power bonus 71.4% instead of 55.4%"
+     ],
+     "status": "sourced"
+    },
+    {
+     "rank": 4,
+     "spell_id": 984,
+     "level": 22,
+     "text": "Smite an enemy for 59 to 68 Holy damage.",
+     "cost": {
+      "amount": 95,
+      "resource": "mana"
+     },
+     "cast_time": 2.5,
+     "cooldown": 0.0,
+     "range_yd": 30,
+     "school": "holy",
+     "effect": {
+      "damage_min": 59,
+      "damage_max": 68
+     },
+     "differences_vs_classic": [
+      "59 to 68 instead of 97 to 112",
+      "Usable in Shadowform too"
+     ],
+     "status": "sourced"
+    },
+    {
+     "rank": 5,
+     "spell_id": 1004,
+     "level": 30,
+     "text": "Smite an enemy for 81 to 91 Holy damage.",
+     "cost": {
+      "amount": 140,
+      "resource": "mana"
+     },
+     "cast_time": 2.5,
+     "cooldown": 0.0,
+     "range_yd": 30,
+     "school": "holy",
+     "effect": {
+      "damage_min": 81,
+      "damage_max": 91
+     },
+     "differences_vs_classic": [
+      "81 to 91 instead of 158 to 178",
+      "Usable in Shadowform too"
+     ],
+     "status": "sourced"
+    },
+    {
+     "rank": 6,
+     "spell_id": 6060,
+     "level": 38,
+     "text": "Smite an enemy for 94 to 105 Holy damage.",
+     "cost": {
+      "amount": 185,
+      "resource": "mana"
+     },
+     "cast_time": 2.5,
+     "cooldown": 0.0,
+     "range_yd": 30,
+     "school": "holy",
+     "effect": {
+      "damage_min": 94,
+      "damage_max": 105
+     },
+     "differences_vs_classic": [
+      "94 to 105 instead of 222 to 250",
+      "Usable in Shadowform too"
+     ],
+     "status": "sourced"
+    },
+    {
+     "rank": 7,
+     "spell_id": 10933,
+     "level": 46,
+     "text": "Smite an enemy for 124 to 139 Holy damage.",
+     "cost": {
+      "amount": 230,
+      "resource": "mana"
+     },
+     "cast_time": 2.5,
+     "cooldown": 0.0,
+     "range_yd": 30,
+     "school": "holy",
+     "effect": {
+      "damage_min": 124,
+      "damage_max": 139
+     },
+     "differences_vs_classic": [
+      "124 to 139 instead of 298 to 335",
+      "Usable in Shadowform too"
+     ],
+     "status": "sourced"
+    },
+    {
+     "rank": 8,
+     "spell_id": 10934,
+     "level": 54,
+     "text": "Smite an enemy for 167 to 186 Holy damage.",
+     "cost": {
+      "amount": 280,
+      "resource": "mana"
+     },
+     "cast_time": 2.5,
+     "cooldown": 0.0,
+     "range_yd": 30,
+     "school": "holy",
+     "effect": {
+      "damage_min": 167,
+      "damage_max": 186
+     },
+     "differences_vs_classic": [
+      "167 to 186 instead of 384 to 429",
+      "Usable in Shadowform too"
+     ],
+     "status": "sourced"
+    }
+   ]
+  },
+  {
+   "id": "priest-renew",
+   "name": "Renew",
+   "tree": "Holy",
+   "icon": "spell_holy_renew",
+   "forever_status": "changed",
+   "max_rank": 10,
+   "talent": false,
+   "talent_only": false,
+   "reasons": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell_id": 139,
+     "level": 8,
+     "text": "Heals the target of 45 damage over 15 sec.",
+     "cost": {
+      "amount": 30,
+      "resource": "mana"
+     },
+     "cast_time": 0.0,
+     "cooldown": 0.0,
+     "range_yd": 40,
+     "school": "holy",
+     "effect": {
+      "heal_over_time_total": 45,
+      "hot_duration": 15.0,
+      "duration": 15.0
+     },
+     "spell_power_coefficient_percent": {
+      "forever": 20.0,
+      "classic": 11.0
+     },
+     "differences_vs_classic": [
+      "Spell power bonus 20% instead of 11%"
+     ],
+     "status": "sourced"
+    },
+    {
+     "rank": 2,
+     "spell_id": 6074,
+     "level": 14,
+     "text": "Heals the target of 75 damage over 15 sec.",
+     "cost": {
+      "amount": 65,
+      "resource": "mana"
+     },
+     "cast_time": 0.0,
+     "cooldown": 0.0,
+     "range_yd": 40,
+     "school": "holy",
+     "effect": {
+      "heal_over_time_total": 75,
+      "hot_duration": 15.0,
+      "duration": 15.0
+     },
+     "spell_power_coefficient_percent": {
+      "forever": 20.0,
+      "classic": 15.5
+     },
+     "differences_vs_classic": [
+      "75 instead of 100",
+      "Spell power bonus 20% instead of 15.5%"
+     ],
+     "status": "sourced"
+    },
+    {
+     "rank": 3,
+     "spell_id": 6075,
+     "level": 20,
+     "text": "Heals the target of 125 damage over 15 sec.",
+     "cost": {
+      "amount": 105,
+      "resource": "mana"
+     },
+     "cast_time": 0.0,
+     "cooldown": 0.0,
+     "range_yd": 40,
+     "school": "holy",
+     "effect": {
+      "heal_over_time_total": 125,
+      "hot_duration": 15.0,
+      "duration": 15.0
+     },
+     "differences_vs_classic": [
+      "125 instead of 175"
+     ],
+     "status": "sourced"
+    },
+    {
+     "rank": 4,
+     "spell_id": 6076,
+     "level": 26,
+     "text": "Heals the target of 160 damage over 15 sec.",
+     "cost": {
+      "amount": 140,
+      "resource": "mana"
+     },
+     "cast_time": 0.0,
+     "cooldown": 0.0,
+     "range_yd": 40,
+     "school": "holy",
+     "effect": {
+      "heal_over_time_total": 160,
+      "hot_duration": 15.0,
+      "duration": 15.0
+     },
+     "differences_vs_classic": [
+      "160 instead of 245"
+     ],
+     "status": "sourced"
+    },
+    {
+     "rank": 5,
+     "spell_id": 6077,
+     "level": 32,
+     "text": "Heals the target of 205 damage over 15 sec.",
+     "cost": {
+      "amount": 170,
+      "resource": "mana"
+     },
+     "cast_time": 0.0,
+     "cooldown": 0.0,
+     "range_yd": 40,
+     "school": "holy",
+     "effect": {
+      "heal_over_time_total": 205,
+      "hot_duration": 15.0,
+      "duration": 15.0
+     },
+     "differences_vs_classic": [
+      "205 instead of 315"
+     ],
+     "status": "sourced"
+    },
+    {
+     "rank": 6,
+     "spell_id": 6078,
+     "level": 38,
+     "text": "Heals the target of 270 damage over 15 sec.",
+     "cost": {
+      "amount": 205,
+      "resource": "mana"
+     },
+     "cast_time": 0.0,
+     "cooldown": 0.0,
+     "range_yd": 40,
+     "school": "holy",
+     "effect": {
+      "heal_over_time_total": 270,
+      "hot_duration": 15.0,
+      "duration": 15.0
+     },
+     "differences_vs_classic": [
+      "270 instead of 400"
+     ],
+     "status": "sourced"
+    },
+    {
+     "rank": 7,
+     "spell_id": 10927,
+     "level": 44,
+     "text": "Heals the target of 370 damage over 15 sec.",
+     "cost": {
+      "amount": 250,
+      "resource": "mana"
+     },
+     "cast_time": 0.0,
+     "cooldown": 0.0,
+     "range_yd": 40,
+     "school": "holy",
+     "effect": {
+      "heal_over_time_total": 370,
+      "hot_duration": 15.0,
+      "duration": 15.0
+     },
+     "differences_vs_classic": [
+      "370 instead of 510"
+     ],
+     "status": "sourced"
+    },
+    {
+     "rank": 8,
+     "spell_id": 10928,
+     "level": 50,
+     "text": "Heals the target of 510 damage over 15 sec.",
+     "cost": {
+      "amount": 305,
+      "resource": "mana"
+     },
+     "cast_time": 0.0,
+     "cooldown": 0.0,
+     "range_yd": 40,
+     "school": "holy",
+     "effect": {
+      "heal_over_time_total": 510,
+      "hot_duration": 15.0,
+      "duration": 15.0
+     },
+     "differences_vs_classic": [
+      "510 instead of 650"
+     ],
+     "status": "sourced"
+    },
+    {
+     "rank": 9,
+     "spell_id": 10929,
+     "level": 56,
+     "text": "Heals the target of 670 damage over 15 sec.",
+     "cost": {
+      "amount": 365,
+      "resource": "mana"
+     },
+     "cast_time": 0.0,
+     "cooldown": 0.0,
+     "range_yd": 40,
+     "school": "holy",
+     "effect": {
+      "heal_over_time_total": 670,
+      "hot_duration": 15.0,
+      "duration": 15.0
+     },
+     "differences_vs_classic": [
+      "670 instead of 810"
+     ],
+     "status": "sourced"
+    },
+    {
+     "rank": 10,
+     "spell_id": 25315,
+     "level": 60,
+     "text": "Heals the target of 830 damage over 15 sec.",
+     "cost": {
+      "amount": 410,
+      "resource": "mana"
+     },
+     "cast_time": 0.0,
+     "cooldown": 0.0,
+     "range_yd": 40,
+     "school": "holy",
+     "effect": {
+      "heal_over_time_total": 830,
+      "hot_duration": 15.0,
+      "duration": 15.0
+     },
+     "differences_vs_classic": [
+      "830 instead of 970"
+     ],
+     "status": "sourced"
+    }
+   ]
+  },
+  {
+   "id": "priest-desperate-prayer",
+   "name": "Desperate Prayer",
+   "tree": "Holy",
+   "icon": "spell_holy_restoration",
+   "forever_status": "race",
+   "max_rank": 7,
+   "talent": false,
+   "talent_only": false,
+   "reasons": [
+    "No longer for Human"
+   ],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell_id": 13908,
+     "level": 10,
+     "text": "Instantly heals the caster for 146 to 181.",
+     "cast_time": 0.0,
+     "cooldown": 600.0,
+     "range_yd": null,
+     "school": "holy",
+     "effect": {
+      "heal_min": 146,
+      "heal_max": 181
+     },
+     "spell_power_coefficient_percent": {
+      "forever": 42.9,
+      "classic": 26.8
+     },
+     "differences_vs_classic": [
+      "146 to 181 instead of 148 to 185",
+      "Spell power bonus 42.9% instead of 26.8%"
+     ],
+     "status": "sourced"
+    },
+    {
+     "rank": 2,
+     "spell_id": 19236,
+     "level": 18,
+     "text": "Instantly heals the caster for 267 to 326.",
+     "cast_time": 0.0,
+     "cooldown": 600.0,
+     "range_yd": null,
+     "school": "holy",
+     "effect": {
+      "heal_min": 267,
+      "heal_max": 326
+     },
+     "spell_power_coefficient_percent": {
+      "forever": 42.9,
+      "classic": 39.6
+     },
+     "differences_vs_classic": [
+      "267 to 326 instead of 283 to 346",
+      "Spell power bonus 42.9% instead of 39.6%"
+     ],
+     "status": "sourced"
+    },
+    {
+     "rank": 3,
+     "spell_id": 19238,
+     "level": 26,
+     "text": "Instantly heals the caster for 441 to 529.",
+     "cast_time": 0.0,
+     "cooldown": 600.0,
+     "range_yd": null,
+     "school": "holy",
+     "effect": {
+      "heal_min": 441,
+      "heal_max": 529
+     },
+     "differences_vs_classic": [
+      "441 to 529 instead of 474 to 570"
+     ],
+     "status": "sourced"
+    },
+    {
+     "rank": 4,
+     "spell_id": 19240,
+     "level": 34,
+     "text": "Instantly heals the caster for 572 to 682.",
+     "cast_time": 0.0,
+     "cooldown": 600.0,
+     "range_yd": null,
+     "school": "holy",
+     "effect": {
+      "heal_min": 572,
+      "heal_max": 682
+     },
+     "differences_vs_classic": [
+      "572 to 682 instead of 619 to 740"
+     ],
+     "status": "sourced"
+    },
+    {
+     "rank": 5,
+     "spell_id": 19241,
+     "level": 42,
+     "text": "Instantly heals the caster for 819 to 969.",
+     "cast_time": 0.0,
+     "cooldown": 600.0,
+     "range_yd": null,
+     "school": "holy",
+     "effect": {
+      "heal_min": 819,
+      "heal_max": 969
+     },
+     "differences_vs_classic": [
+      "819 to 969 instead of 872 to 1033"
+     ],
+     "status": "sourced"
+    },
+    {
+     "rank": 6,
+     "spell_id": 19242,
+     "level": 50,
+     "text": "Instantly heals the caster for 1090 to 1284.",
+     "cast_time": 0.0,
+     "cooldown": 600.0,
+     "range_yd": null,
+     "school": "holy",
+     "effect": {
+      "heal_min": 1090,
+      "heal_max": 1284
+     },
+     "differences_vs_classic": [
+      "1090 to 1284 instead of 1145 to 1350"
+     ],
+     "status": "sourced"
+    },
+    {
+     "rank": 7,
+     "spell_id": 19243,
+     "level": 58,
+     "text": "Instantly heals the caster for 1285 to 1513.",
+     "cast_time": 0.0,
+     "cooldown": 600.0,
+     "range_yd": null,
+     "school": "holy",
+     "effect": {
+      "heal_min": 1285,
+      "heal_max": 1513
+     },
+     "differences_vs_classic": [
+      "1285 to 1513 instead of 1340 to 1579"
+     ],
+     "status": "sourced"
+    }
+   ],
+   "races": [
+    "Dwarf"
+   ]
+  },
+  {
+   "id": "priest-divine-grace",
+   "name": "Divine Grace",
+   "tree": "Holy",
+   "icon": "ability_priest_savinggrace",
+   "forever_status": "new",
+   "max_rank": 7,
+   "talent": false,
+   "talent_only": false,
+   "reasons": [
+    "Not in Classic"
+   ],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell_id": 1277370,
+     "level": 10,
+     "text": "Instantly heals a friendly target below 50% Health for 146 to 181 and removes Weakened Soul from that target. Cannot be cast on self.",
+     "cast_time": 0.0,
+     "cooldown": 600.0,
+     "range_yd": 40,
+     "school": "holy",
+     "effect": {
+      "heal_min": 146,
+      "heal_max": 181
+     },
+     "differences_vs_classic": [
+      "Not in Classic"
+     ],
+     "status": "sourced"
+    },
+    {
+     "rank": 2,
+     "spell_id": 1277371,
+     "level": 18,
+     "text": "Instantly heals a friendly target below 50% Health for 267 to 326 and removes Weakened Soul from that target. Cannot be cast on self.",
+     "cast_time": 0.0,
+     "cooldown": 600.0,
+     "range_yd": 40,
+     "school": "holy",
+     "effect": {
+      "heal_min": 267,
+      "heal_max": 326
+     },
+     "differences_vs_classic": [
+      "Not in Classic"
+     ],
+     "status": "sourced"
+    },
+    {
+     "rank": 3,
+     "spell_id": 1277372,
+     "level": 26,
+     "text": "Instantly heals a friendly target below 50% Health for 441 to 529 and removes Weakened Soul from that target. Cannot be cast on self.",
+     "cast_time": 0.0,
+     "cooldown": 600.0,
+     "range_yd": 40,
+     "school": "holy",
+     "effect": {
+      "heal_min": 441,
+      "heal_max": 529
+     },
+     "differences_vs_classic": [
+      "Not in Classic"
+     ],
+     "status": "sourced"
+    },
+    {
+     "rank": 4,
+     "spell_id": 1277374,
+     "level": 34,
+     "text": "Instantly heals a friendly target below 50% Health for 572 to 682 and removes Weakened Soul from that target. Cannot be cast on self.",
+     "cast_time": 0.0,
+     "cooldown": 600.0,
+     "range_yd": 40,
+     "school": "holy",
+     "effect": {
+      "heal_min": 572,
+      "heal_max": 682
+     },
+     "differences_vs_classic": [
+      "Not in Classic"
+     ],
+     "status": "sourced"
+    },
+    {
+     "rank": 5,
+     "spell_id": 1277376,
+     "level": 42,
+     "text": "Instantly heals a friendly target below 50% Health for 819 to 969 and removes Weakened Soul from that target. Cannot be cast on self.",
+     "cast_time": 0.0,
+     "cooldown": 600.0,
+     "range_yd": 40,
+     "school": "holy",
+     "effect": {
+      "heal_min": 819,
+      "heal_max": 969
+     },
+     "differences_vs_classic": [
+      "Not in Classic"
+     ],
+     "status": "sourced"
+    },
+    {
+     "rank": 6,
+     "spell_id": 1277377,
+     "level": 50,
+     "text": "Instantly heals a friendly target below 50% Health for 1090 to 1284 and removes Weakened Soul from that target. Cannot be cast on self.",
+     "cast_time": 0.0,
+     "cooldown": 600.0,
+     "range_yd": 40,
+     "school": "holy",
+     "effect": {
+      "heal_min": 1090,
+      "heal_max": 1284
+     },
+     "differences_vs_classic": [
+      "Not in Classic"
+     ],
+     "status": "sourced"
+    },
+    {
+     "rank": 7,
+     "spell_id": 1277378,
+     "level": 58,
+     "text": "Instantly heals a friendly target below 50% Health for 1285 to 1513 and removes Weakened Soul from that target. Cannot be cast on self.",
+     "cast_time": 0.0,
+     "cooldown": 600.0,
+     "range_yd": 40,
+     "school": "holy",
+     "effect": {
+      "heal_min": 1285,
+      "heal_max": 1513
+     },
+     "differences_vs_classic": [
+      "Not in Classic"
+     ],
+     "status": "sourced"
+    }
+   ],
+   "races": [
+    "Human"
+   ]
+  },
+  {
+   "id": "priest-resurrection",
+   "name": "Resurrection",
+   "tree": "Holy",
+   "icon": "spell_holy_resurrection",
+   "forever_status": "changed",
+   "max_rank": 5,
+   "talent": false,
+   "talent_only": false,
+   "reasons": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell_id": 2006,
+     "level": 10,
+     "text": "Brings a dead player back to life with 70 health and 135 mana. Cannot be cast when in combat.",
+     "cost": {
+      "percent_of_base_mana": 75.0,
+      "resource": "mana"
+     },
+     "cast_time": 10.0,
+     "cooldown": 0.0,
+     "range_yd": 30,
+     "school": "holy",
+     "differences_vs_classic": [
+      "Usable in Shadowform too"
+     ],
+     "status": "sourced"
+    },
+    {
+     "rank": 2,
+     "spell_id": 2010,
+     "level": 22,
+     "text": "Brings a dead player back to life with 160 health and 300 mana. Cannot be cast when in combat.",
+     "cost": {
+      "percent_of_base_mana": 75.0,
+      "resource": "mana"
+     },
+     "cast_time": 10.0,
+     "cooldown": 0.0,
+     "range_yd": 30,
+     "school": "holy",
+     "differences_vs_classic": [
+      "Usable in Shadowform too"
+     ],
+     "status": "sourced"
+    },
+    {
+     "rank": 3,
+     "spell_id": 10880,
+     "level": 34,
+     "text": "Brings a dead player back to life with 300 health and 520 mana. Cannot be cast when in combat.",
+     "cost": {
+      "percent_of_base_mana": 75.0,
+      "resource": "mana"
+     },
+     "cast_time": 10.0,
+     "cooldown": 0.0,
+     "range_yd": 30,
+     "school": "holy",
+     "differences_vs_classic": [
+      "Usable in Shadowform too"
+     ],
+     "status": "sourced"
+    },
+    {
+     "rank": 4,
+     "spell_id": 10881,
+     "level": 46,
+     "text": "Brings a dead player back to life with 500 health and 750 mana. Cannot be cast when in combat.",
+     "cost": {
+      "percent_of_base_mana": 75.0,
+      "resource": "mana"
+     },
+     "cast_time": 10.0,
+     "cooldown": 0.0,
+     "range_yd": 30,
+     "school": "holy",
+     "differences_vs_classic": [
+      "Usable in Shadowform too"
+     ],
+     "status": "sourced"
+    },
+    {
+     "rank": 5,
+     "spell_id": 20770,
+     "level": 58,
+     "text": "Brings a dead player back to life with 750 health and 1000 mana. Cannot be cast when in combat.",
+     "cost": {
+      "percent_of_base_mana": 75.0,
+      "resource": "mana"
+     },
+     "cast_time": 10.0,
+     "cooldown": 0.0,
+     "range_yd": 30,
+     "school": "holy",
+     "differences_vs_classic": [
+      "Usable in Shadowform too"
+     ],
+     "status": "sourced"
+    }
+   ]
+  },
+  {
+   "id": "priest-cure-disease",
+   "name": "Cure Disease",
+   "tree": "Holy",
+   "icon": "spell_holy_nullifydisease",
+   "forever_status": "changed",
+   "max_rank": null,
+   "talent": false,
+   "talent_only": false,
+   "reasons": [],
+   "ranks": [
+    {
+     "rank": null,
+     "spell_id": 528,
+     "level": 14,
+     "text": "Removes 1 disease from the friendly target.",
+     "cost": {
+      "percent_of_base_mana": 15.0,
+      "resource": "mana"
+     },
+     "cast_time": 0.0,
+     "cooldown": 0.0,
+     "range_yd": 30,
+     "school": "holy",
+     "differences_vs_classic": [
+      "Usable in Shadowform too"
+     ],
+     "status": "sourced"
+    }
+   ]
+  },
+  {
+   "id": "priest-heal",
+   "name": "Heal",
+   "tree": "Holy",
+   "icon": "spell_holy_heal02",
+   "forever_status": "changed",
+   "max_rank": 4,
+   "talent": false,
+   "talent_only": false,
+   "reasons": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell_id": 2054,
+     "level": 16,
+     "text": "Heal your target for 260 to 300.",
+     "cost": {
+      "amount": 155,
+      "resource": "mana"
+     },
+     "cast_time": 3.0,
+     "cooldown": 0.0,
+     "range_yd": 40,
+     "school": "holy",
+     "effect": {
+      "heal_min": 260,
+      "heal_max": 300
+     },
+     "spell_power_coefficient_percent": {
+      "forever": 85.7,
+      "classic": 72.9
+     },
+     "differences_vs_classic": [
+      "260 to 300 instead of 307 to 353",
+      "Spell power bonus 85.7% instead of 72.9%"
+     ],
+     "status": "sourced"
+    },
+    {
+     "rank": 2,
+     "spell_id": 2055,
+     "level": 22,
+     "text": "Heal your target for 364 to 415.",
+     "cost": {
+      "amount": 205,
+      "resource": "mana"
+     },
+     "cast_time": 3.0,
+     "cooldown": 0.0,
+     "range_yd": 40,
+     "school": "holy",
+     "effect": {
+      "heal_min": 364,
+      "heal_max": 415
+     },
+     "differences_vs_classic": [
+      "364 to 415 instead of 445 to 507"
+     ],
+     "status": "sourced"
+    },
+    {
+     "rank": 3,
+     "spell_id": 6063,
+     "level": 28,
+     "text": "Heal your target for 510 to 576.",
+     "cost": {
+      "amount": 255,
+      "resource": "mana"
+     },
+     "cast_time": 3.0,
+     "cooldown": 0.0,
+     "range_yd": 40,
+     "school": "holy",
+     "effect": {
+      "heal_min": 510,
+      "heal_max": 576
+     },
+     "differences_vs_classic": [
+      "510 to 576 instead of 586 to 662"
+     ],
+     "status": "sourced"
+    },
+    {
+     "rank": 4,
+     "spell_id": 6064,
+     "level": 34,
+     "text": "Heal your target for 634 to 713.",
+     "cost": {
+      "amount": 305,
+      "resource": "mana"
+     },
+     "cast_time": 3.0,
+     "cooldown": 0.0,
+     "range_yd": 40,
+     "school": "holy",
+     "effect": {
+      "heal_min": 634,
+      "heal_max": 713
+     },
+     "differences_vs_classic": [
+      "634 to 713 instead of 734 to 827"
+     ],
+     "status": "sourced"
+    }
+   ]
+  },
+  {
+   "id": "priest-chastise",
+   "name": "Chastise",
+   "tree": "Holy",
+   "icon": "spell_holy_chastise",
+   "forever_status": "new",
+   "max_rank": 5,
+   "talent": false,
+   "talent_only": false,
+   "reasons": [
+    "Not in Classic"
+   ],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell_id": 1277331,
+     "level": 20,
+     "text": "Chastise the target, causing 43 to 49 Holy damage and immobilizing them for up to 2 sec. Only works against Humanoids. This spell causes very low threat.",
+     "cost": {
+      "amount": 50,
+      "resource": "mana"
+     },
+     "cast_time": 0.0,
+     "cooldown": 120.0,
+     "range_yd": 20,
+     "school": "holy",
+     "effect": {
+      "damage_min": 43,
+      "damage_max": 49
+     },
+     "differences_vs_classic": [
+      "Not in Classic"
+     ],
+     "status": "sourced"
+    },
+    {
+     "rank": 2,
+     "spell_id": 1277332,
+     "level": 30,
+     "text": "Chastise the target, causing 87 to 99 Holy damage and immobilizing them for up to 2 sec. Only works against Humanoids. This spell causes very low threat.",
+     "cost": {
+      "amount": 100,
+      "resource": "mana"
+     },
+     "cast_time": 0.0,
+     "cooldown": 120.0,
+     "range_yd": 20,
+     "school": "holy",
+     "effect": {
+      "damage_min": 87,
+      "damage_max": 99
+     },
+     "differences_vs_classic": [
+      "Not in Classic"
+     ],
+     "status": "sourced"
+    },
+    {
+     "rank": 3,
+     "spell_id": 1277333,
+     "level": 40,
+     "text": "Chastise the target, causing 132 to 148 Holy damage and Immobilizing them for up to 2 sec. Only works against Humanoids. This spell causes very low threat.",
+     "cost": {
+      "amount": 135,
+      "resource": "mana"
+     },
+     "cast_time": 0.0,
+     "cooldown": 120.0,
+     "range_yd": 20,
+     "school": "holy",
+     "effect": {
+      "damage_min": 132,
+      "damage_max": 148
+     },
+     "differences_vs_classic": [
+      "Not in Classic"
+     ],
+     "status": "sourced"
+    },
+    {
+     "rank": 4,
+     "spell_id": 1277334,
+     "level": 50,
+     "text": "Chastise the target, causing 201 to 227 Holy damage and Immobilizing them for up to 2 sec. Only works against Humanoids. This spell causes very low threat.",
+     "cost": {
+      "amount": 180,
+      "resource": "mana"
+     },
+     "cast_time": 0.0,
+     "cooldown": 120.0,
+     "range_yd": 20,
+     "school": "holy",
+     "effect": {
+      "damage_min": 201,
+      "damage_max": 227
+     },
+     "differences_vs_classic": [
+      "Not in Classic"
+     ],
+     "status": "sourced"
+    },
+    {
+     "rank": 5,
+     "spell_id": 1277335,
+     "level": 60,
+     "text": "Chastise the target, causing 272 to 306 Holy damage and Immobilizing them for up to 2 sec. Only works against Humanoids. This spell causes very low threat.",
+     "cost": {
+      "amount": 225,
+      "resource": "mana"
+     },
+     "cast_time": 0.0,
+     "cooldown": 120.0,
+     "range_yd": 20,
+     "school": "holy",
+     "effect": {
+      "damage_min": 272,
+      "damage_max": 306
+     },
+     "differences_vs_classic": [
+      "Not in Classic"
+     ],
+     "status": "sourced"
+    }
+   ],
+   "races": [
+    "Dwarf"
+   ]
+  },
+  {
+   "id": "priest-fear-ward",
+   "name": "Fear Ward",
+   "tree": "Holy",
+   "icon": "spell_holy_excorcism",
+   "forever_status": "race",
+   "max_rank": null,
+   "talent": false,
+   "talent_only": false,
+   "reasons": [
+    "Human, Night Elf, Troll and Undead can learn it too (Classic: Dwarf only)"
+   ],
+   "ranks": [
+    {
+     "rank": null,
+     "spell_id": 6346,
+     "level": 20,
+     "text": "Wards the friendly target against Fear. The next Fear effect used against the target will fail, using up the ward. Lasts 3 min.",
+     "cost": {
+      "amount": 100,
+      "resource": "mana"
+     },
+     "cast_time": 0.0,
+     "cooldown": 180.0,
+     "range_yd": 30,
+     "school": "holy",
+     "effect": {
+      "duration": 180.0
+     },
+     "differences_vs_classic": [
+      "Cooldown 3 min instead of 30 sec",
+      "3 min instead of 10 min",
+      "Usable in Shadowform too"
+     ],
+     "status": "sourced"
+    }
+   ]
+  },
+  {
+   "id": "priest-flash-heal",
+   "name": "Flash Heal",
+   "tree": "Holy",
+   "icon": "spell_holy_flashheal",
+   "forever_status": "changed",
+   "max_rank": 7,
+   "talent": false,
+   "talent_only": false,
+   "reasons": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell_id": 2061,
+     "level": 20,
+     "text": "Heals a friendly target for 184 to 223.",
+     "cost": {
+      "amount": 125,
+      "resource": "mana"
+     },
+     "cast_time": 1.5,
+     "cooldown": 0.0,
+     "range_yd": 40,
+     "school": "holy",
+     "effect": {
+      "heal_min": 184,
+      "heal_max": 223
+     },
+     "differences_vs_classic": [
+      "184 to 223 instead of 202 to 247"
+     ],
+     "status": "sourced"
+    },
+    {
+     "rank": 2,
+     "spell_id": 9472,
+     "level": 26,
+     "text": "Heals a friendly target for 236 to 284.",
+     "cost": {
+      "amount": 155,
+      "resource": "mana"
+     },
+     "cast_time": 1.5,
+     "cooldown": 0.0,
+     "range_yd": 40,
+     "school": "holy",
+     "effect": {
+      "heal_min": 236,
+      "heal_max": 284
+     },
+     "differences_vs_classic": [
+      "236 to 284 instead of 269 to 325"
+     ],
+     "status": "sourced"
+    },
+    {
+     "rank": 3,
+     "spell_id": 9473,
+     "level": 32,
+     "text": "Heals a friendly target for 296 to 353.",
+     "cost": {
+      "amount": 185,
+      "resource": "mana"
+     },
+     "cast_time": 1.5,
+     "cooldown": 0.0,
+     "range_yd": 40,
+     "school": "holy",
+     "effect": {
+      "heal_min": 296,
+      "heal_max": 353
+     },
+     "differences_vs_classic": [
+      "296 to 353 instead of 339 to 406"
+     ],
+     "status": "sourced"
+    },
+    {
+     "rank": 4,
+     "spell_id": 9474,
+     "level": 38,
+     "text": "Heals a friendly target for 363 to 431.",
+     "cost": {
+      "amount": 215,
+      "resource": "mana"
+     },
+     "cast_time": 1.5,
+     "cooldown": 0.0,
+     "range_yd": 40,
+     "school": "holy",
+     "effect": {
+      "heal_min": 363,
+      "heal_max": 431
+     },
+     "differences_vs_classic": [
+      "363 to 431 instead of 414 to 492"
+     ],
+     "status": "sourced"
+    },
+    {
+     "rank": 5,
+     "spell_id": 10915,
+     "level": 44,
+     "text": "Heals a friendly target for 480 to 567.",
+     "cost": {
+      "amount": 265,
+      "resource": "mana"
+     },
+     "cast_time": 1.5,
+     "cooldown": 0.0,
+     "range_yd": 40,
+     "school": "holy",
+     "effect": {
+      "heal_min": 480,
+      "heal_max": 567
+     },
+     "differences_vs_classic": [
+      "480 to 567 instead of 534 to 633"
+     ],
+     "status": "sourced"
+    },
+    {
+     "rank": 6,
+     "spell_id": 10916,
+     "level": 50,
+     "text": "Heals a friendly target for 608 to 717.",
+     "cost": {
+      "amount": 315,
+      "resource": "mana"
+     },
+     "cast_time": 1.5,
+     "cooldown": 0.0,
+     "range_yd": 40,
+     "school": "holy",
+     "effect": {
+      "heal_min": 608,
+      "heal_max": 717
+     },
+     "differences_vs_classic": [
+      "608 to 717 instead of 662 to 783"
+     ],
+     "status": "sourced"
+    },
+    {
+     "rank": 7,
+     "spell_id": 10917,
+     "level": 56,
+     "text": "Heals a friendly target for 774 to 910.",
+     "cost": {
+      "amount": 380,
+      "resource": "mana"
+     },
+     "cast_time": 1.5,
+     "cooldown": 0.0,
+     "range_yd": 40,
+     "school": "holy",
+     "effect": {
+      "heal_min": 774,
+      "heal_max": 910
+     },
+     "differences_vs_classic": [
+      "774 to 910 instead of 828 to 975"
+     ],
+     "status": "sourced"
+    }
+   ]
+  },
+  {
+   "id": "priest-holy-fire",
+   "name": "Holy Fire",
+   "tree": "Holy",
+   "icon": "spell_holy_searinglight",
+   "forever_status": "changed",
+   "max_rank": 8,
+   "talent": false,
+   "talent_only": false,
+   "reasons": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell_id": 14914,
+     "level": 20,
+     "text": "Consumes the enemy in holy flames that cause 53 to 65 Holy damage and an additional 20 Holy damage over 10 sec.",
+     "cost": {
+      "amount": 85,
+      "resource": "mana"
+     },
+     "cast_time": 3.5,
+     "cooldown": 0.0,
+     "range_yd": 30,
+     "school": "holy",
+     "effect": {
+      "damage_min": 53,
+      "damage_max": 65,
+      "dot_total": 20,
+      "dot_duration": 10.0,
+      "duration": 10.0
+     },
+     "differences_vs_classic": [
+      "53 to 65 instead of 84 to 104, 20 instead of 30",
+      "Usable in Shadowform too"
+     ],
+     "status": "sourced"
+    },
+    {
+     "rank": 2,
+     "spell_id": 15262,
+     "level": 24,
+     "text": "Consumes the enemy in holy flames that cause 64 to 78 Holy damage and an additional 25 Holy damage over 10 sec.",
+     "cost": {
+      "amount": 95,
+      "resource": "mana"
+     },
+     "cast_time": 3.5,
+     "cooldown": 0.0,
+     "range_yd": 30,
+     "school": "holy",
+     "effect": {
+      "damage_min": 64,
+      "damage_max": 78,
+      "dot_total": 25,
+      "dot_duration": 10.0,
+      "duration": 10.0
+     },
+     "differences_vs_classic": [
+      "64 to 78 instead of 106 to 131, 25 instead of 40",
+      "Usable in Shadowform too"
+     ],
+     "status": "sourced"
+    },
+    {
+     "rank": 3,
+     "spell_id": 15263,
+     "level": 30,
+     "text": "Consumes the enemy in holy flames that cause 80 to 98 Holy damage and an additional 30 Holy damage over 10 sec.",
+     "cost": {
+      "amount": 125,
+      "resource": "mana"
+     },
+     "cast_time": 3.5,
+     "cooldown": 0.0,
+     "range_yd": 30,
+     "school": "holy",
+     "effect": {
+      "damage_min": 80,
+      "damage_max": 98,
+      "dot_total": 30,
+      "dot_duration": 10.0,
+      "duration": 10.0
+     },
+     "differences_vs_classic": [
+      "80 to 98 instead of 144 to 178, 30 instead of 55",
+      "Usable in Shadowform too"
+     ],
+     "status": "sourced"
+    },
+    {
+     "rank": 4,
+     "spell_id": 15264,
+     "level": 36,
+     "text": "Consumes the enemy in holy flames that cause 90 to 112 Holy damage and an additional 35 Holy damage over 10 sec.",
+     "cost": {
+      "amount": 145,
+      "resource": "mana"
+     },
+     "cast_time": 3.5,
+     "cooldown": 0.0,
+     "range_yd": 30,
+     "school": "holy",
+     "effect": {
+      "damage_min": 90,
+      "damage_max": 112,
+      "dot_total": 35,
+      "dot_duration": 10.0,
+      "duration": 10.0
+     },
+     "differences_vs_classic": [
+      "90 to 112 instead of 178 to 223, 35 instead of 65",
+      "Usable in Shadowform too"
+     ],
+     "status": "sourced"
+    },
+    {
+     "rank": 5,
+     "spell_id": 15265,
+     "level": 42,
+     "text": "Consumes the enemy in holy flames that cause 103 to 127 Holy damage and an additional 45 Holy damage over 10 sec.",
+     "cost": {
+      "amount": 170,
+      "resource": "mana"
+     },
+     "cast_time": 3.5,
+     "cooldown": 0.0,
+     "range_yd": 30,
+     "school": "holy",
+     "effect": {
+      "damage_min": 103,
+      "damage_max": 127,
+      "dot_total": 45,
+      "dot_duration": 10.0,
+      "duration": 10.0
+     },
+     "differences_vs_classic": [
+      "103 to 127 instead of 219 to 273, 45 instead of 85",
+      "Usable in Shadowform too"
+     ],
+     "status": "sourced"
+    },
+    {
+     "rank": 6,
+     "spell_id": 15266,
+     "level": 48,
+     "text": "Consumes the enemy in holy flames that cause 133 to 166 Holy damage and an additional 50 Holy damage over 10 sec.",
+     "cost": {
+      "amount": 200,
+      "resource": "mana"
+     },
+     "cast_time": 3.5,
+     "cooldown": 0.0,
+     "range_yd": 30,
+     "school": "holy",
+     "effect": {
+      "damage_min": 133,
+      "damage_max": 166,
+      "dot_total": 50,
+      "dot_duration": 10.0,
+      "duration": 10.0
+     },
+     "differences_vs_classic": [
+      "133 to 166 instead of 271 to 340, 50 instead of 100",
+      "Usable in Shadowform too"
+     ],
+     "status": "sourced"
+    },
+    {
+     "rank": 7,
+     "spell_id": 15267,
+     "level": 54,
+     "text": "Consumes the enemy in holy flames that cause 164 to 205 Holy damage and an additional 65 Holy damage over 10 sec.",
+     "cost": {
+      "amount": 230,
+      "resource": "mana"
+     },
+     "cast_time": 3.5,
+     "cooldown": 0.0,
+     "range_yd": 30,
+     "school": "holy",
+     "effect": {
+      "damage_min": 164,
+      "damage_max": 205,
+      "dot_total": 65,
+      "dot_duration": 10.0,
+      "duration": 10.0
+     },
+     "differences_vs_classic": [
+      "164 to 205 instead of 323 to 406, 65 instead of 125",
+      "Usable in Shadowform too"
+     ],
+     "status": "sourced"
+    },
+    {
+     "rank": 8,
+     "spell_id": 15261,
+     "level": 60,
+     "text": "Consumes the enemy in holy flames that cause 184 to 232 Holy damage and an additional 75 Holy damage over 10 sec.",
+     "cost": {
+      "amount": 255,
+      "resource": "mana"
+     },
+     "cast_time": 3.5,
+     "cooldown": 0.0,
+     "range_yd": 30,
+     "school": "holy",
+     "effect": {
+      "damage_min": 184,
+      "damage_max": 232,
+      "dot_total": 75,
+      "dot_duration": 10.0,
+      "duration": 10.0
+     },
+     "differences_vs_classic": [
+      "184 to 232 instead of 355 to 449, 75 instead of 145",
+      "Usable in Shadowform too"
+     ],
+     "status": "sourced"
+    }
+   ]
+  },
+  {
+   "id": "priest-holy-nova",
+   "name": "Holy Nova",
+   "tree": "Holy",
+   "icon": "spell_holy_holynova",
+   "forever_status": "talent",
+   "max_rank": 6,
+   "talent": true,
+   "talent_only": false,
+   "reasons": [
+    "A talent in Classic and in Forever"
+   ],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell_id": 15237,
+     "level": 20,
+     "text": "Causes an explosion of holy light around the caster, causing 26 to 30 Holy damage to all enemy targets within 10 yards and healing all party members within 10 yards for 50 to 57. These effects cause no threat.",
+     "cost": {
+      "amount": 185,
+      "resource": "mana"
+     },
+     "cast_time": 0.0,
+     "cooldown": 0.0,
+     "range_yd": null,
+     "school": "holy",
+     "effect": {
+      "damage_min": 26,
+      "damage_max": 30
+     },
+     "differences_vs_classic": [
+      "26 to 30 instead of 29 to 34, 50 to 57 instead of 54 to 63"
+     ],
+     "status": "sourced"
+    },
+    {
+     "rank": 2,
+     "spell_id": 15430,
+     "level": 28,
+     "text": "Causes an explosion of holy light around the caster, causing 48 to 55 Holy damage to all enemy targets within 10 yards and healing all party members within 10 yards for 80 to 90. These effects cause no threat.\n\nEach time Holy Fire deals damage, you have a 5% chance for your next Holy Nova to cost no Mana.",
+     "cost": {
+      "amount": 290,
+      "resource": "mana"
+     },
+     "cast_time": 0.0,
+     "cooldown": 0.0,
+     "range_yd": null,
+     "school": "holy",
+     "effect": {
+      "damage_min": 48,
+      "damage_max": 55
+     },
+     "differences_vs_classic": [
+      "Numbers and wording changed"
+     ],
+     "status": "sourced"
+    },
+    {
+     "rank": 3,
+     "spell_id": 15431,
+     "level": 36,
+     "text": "Causes an explosion of holy light around the caster, causing 73 to 84 Holy damage to all enemy targets within 10 yards and healing all party members within 10 yards for 112 to 128. These effects cause no threat.\n\nEach time Holy Fire deals damage, you have a 5% chance for your next Holy Nova to cost no Mana.",
+     "cost": {
+      "amount": 400,
+      "resource": "mana"
+     },
+     "cast_time": 0.0,
+     "cooldown": 0.0,
+     "range_yd": null,
+     "school": "holy",
+     "effect": {
+      "damage_min": 73,
+      "damage_max": 84
+     },
+     "differences_vs_classic": [
+      "Numbers and wording changed"
+     ],
+     "status": "sourced"
+    },
+    {
+     "rank": 4,
+     "spell_id": 27799,
+     "level": 44,
+     "text": "Causes an explosion of holy light around the caster, causing 103 to 118 Holy damage to all enemy targets within 10 yards and healing all party members within 10 yards for 151 to 175. These effects cause no threat.\n\nEach time Holy Fire deals damage, you have a 5% chance for your next Holy Nova to cost no Mana.",
+     "cost": {
+      "amount": 520,
+      "resource": "mana"
+     },
+     "cast_time": 0.0,
+     "cooldown": 0.0,
+     "range_yd": null,
+     "school": "holy",
+     "effect": {
+      "damage_min": 103,
+      "damage_max": 118
+     },
+     "differences_vs_classic": [
+      "Numbers and wording changed"
+     ],
+     "status": "sourced"
+    },
+    {
+     "rank": 5,
+     "spell_id": 27800,
+     "level": 52,
+     "text": "Causes an explosion of holy light around the caster, causing 139 to 159 Holy damage to all enemy targets within 10 yards and healing all party members within 10 yards for 226 to 260. These effects cause no threat.\n\nEach time Holy Fire deals damage, you have a 5% chance for your next Holy Nova to cost no Mana.",
+     "cost": {
+      "amount": 635,
+      "resource": "mana"
+     },
+     "cast_time": 0.0,
+     "cooldown": 0.0,
+     "range_yd": null,
+     "school": "holy",
+     "effect": {
+      "damage_min": 139,
+      "damage_max": 159
+     },
+     "differences_vs_classic": [
+      "Numbers and wording changed"
+     ],
+     "status": "sourced"
+    },
+    {
+     "rank": 6,
+     "spell_id": 27801,
+     "level": 60,
+     "text": "Causes an explosion of holy light around the caster, causing 174 to 200 Holy damage to all enemy targets within 10 yards and healing all party members within 10 yards for 288 to 334. These effects cause no threat.\n\nEach time Holy Fire deals damage, you have a 5% chance for your next Holy Nova to cost no Mana.",
+     "cost": {
+      "amount": 750,
+      "resource": "mana"
+     },
+     "cast_time": 0.0,
+     "cooldown": 0.0,
+     "range_yd": null,
+     "school": "holy",
+     "effect": {
+      "damage_min": 174,
+      "damage_max": 200
+     },
+     "differences_vs_classic": [
+      "Numbers and wording changed"
+     ],
+     "status": "sourced"
+    }
+   ]
+  },
+  {
+   "id": "priest-prayer-of-healing",
+   "name": "Prayer of Healing",
+   "tree": "Holy",
+   "icon": "spell_holy_prayerofhealing02",
+   "forever_status": "changed",
+   "max_rank": 5,
+   "talent": false,
+   "talent_only": false,
+   "reasons": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell_id": 596,
+     "level": 30,
+     "text": "A powerful prayer that heals the target and their party for 179 to 191. Party members must be within 40 yards of target.",
+     "cost": {
+      "amount": 410,
+      "resource": "mana"
+     },
+     "cast_time": 3.0,
+     "cooldown": 0.0,
+     "range_yd": 40,
+     "school": "holy",
+     "effect": {
+      "heal_min": 179,
+      "heal_max": 191
+     },
+     "differences_vs_classic": [
+      "Range 40 yd instead of none",
+      "Tooltip rewritten"
+     ],
+     "status": "sourced"
+    },
+    {
+     "rank": 2,
+     "spell_id": 996,
+     "level": 40,
+     "text": "A powerful prayer that heals the target and their party for 266 to 282. Party members must be within 40 yards of target.",
+     "cost": {
+      "amount": 560,
+      "resource": "mana"
+     },
+     "cast_time": 3.0,
+     "cooldown": 0.0,
+     "range_yd": 40,
+     "school": "holy",
+     "effect": {
+      "heal_min": 266,
+      "heal_max": 282
+     },
+     "differences_vs_classic": [
+      "Range 40 yd instead of none",
+      "Tooltip rewritten"
+     ],
+     "status": "sourced"
+    },
+    {
+     "rank": 3,
+     "spell_id": 10960,
+     "level": 50,
+     "text": "A powerful prayer that heals the target and their party for 401 to 424. Party members must be within 40 yards of target.",
+     "cost": {
+      "amount": 770,
+      "resource": "mana"
+     },
+     "cast_time": 3.0,
+     "cooldown": 0.0,
+     "range_yd": 40,
+     "school": "holy",
+     "effect": {
+      "heal_min": 401,
+      "heal_max": 424
+     },
+     "differences_vs_classic": [
+      "Range 40 yd instead of none",
+      "Tooltip rewritten"
+     ],
+     "status": "sourced"
+    },
+    {
+     "rank": 4,
+     "spell_id": 10961,
+     "level": 60,
+     "text": "A powerful prayer that heals the target and their party for 567 to 599. Party members must be within 40 yards of target.",
+     "cost": {
+      "amount": 1030,
+      "resource": "mana"
+     },
+     "cast_time": 3.0,
+     "cooldown": 0.0,
+     "range_yd": 40,
+     "school": "holy",
+     "effect": {
+      "heal_min": 567,
+      "heal_max": 599
+     },
+     "differences_vs_classic": [
+      "Range 40 yd instead of none",
+      "Tooltip rewritten"
+     ],
+     "status": "sourced"
+    },
+    {
+     "rank": 5,
+     "spell_id": 25316,
+     "level": 60,
+     "text": "A powerful prayer that heals the target and their party for 631 to 667. Party members must be within 40 yards of target.",
+     "cost": {
+      "amount": 1070,
+      "resource": "mana"
+     },
+     "cast_time": 3.0,
+     "cooldown": 0.0,
+     "range_yd": 40,
+     "school": "holy",
+     "effect": {
+      "heal_min": 631,
+      "heal_max": 667
+     },
+     "differences_vs_classic": [
+      "Range 40 yd instead of none",
+      "Tooltip rewritten"
+     ],
+     "status": "sourced"
+    }
+   ]
+  },
+  {
+   "id": "priest-abolish-disease",
+   "name": "Abolish Disease",
+   "tree": "Holy",
+   "icon": "spell_nature_nullifydisease",
+   "forever_status": "changed",
+   "max_rank": null,
+   "talent": false,
+   "talent_only": false,
+   "reasons": [],
+   "ranks": [
+    {
+     "rank": null,
+     "spell_id": 552,
+     "level": 32,
+     "text": "Attempts to cure 1 disease effect on the target, and 1 more disease effect every 5 seconds for 20 sec.",
+     "cost": {
+      "percent_of_base_mana": 15.0,
+      "resource": "mana"
+     },
+     "cast_time": 0.0,
+     "cooldown": 0.0,
+     "range_yd": 30,
+     "school": "holy",
+     "effect": {
+      "duration": 20.0
+     },
+     "differences_vs_classic": [
+      "Usable in Shadowform too"
+     ],
+     "status": "sourced"
+    }
+   ]
+  },
+  {
+   "id": "priest-greater-heal",
+   "name": "Greater Heal",
+   "tree": "Holy",
+   "icon": "spell_holy_greaterheal",
+   "forever_status": "changed",
+   "max_rank": 5,
+   "talent": false,
+   "talent_only": false,
+   "reasons": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell_id": 2060,
+     "level": 40,
+     "text": "A slow casting spell that heals a single target for 819 to 920.",
+     "cost": {
+      "amount": 370,
+      "resource": "mana"
+     },
+     "cast_time": 3.0,
+     "cooldown": 0.0,
+     "range_yd": 40,
+     "school": "holy",
+     "effect": {
+      "heal_min": 819,
+      "heal_max": 920
+     },
+     "differences_vs_classic": [
+      "819 to 920 instead of 924 to 1039"
+     ],
+     "status": "sourced"
+    },
+    {
+     "rank": 2,
+     "spell_id": 10963,
+     "level": 46,
+     "text": "A slow casting spell that heals a single target for 1065 to 1191.",
+     "cost": {
+      "amount": 455,
+      "resource": "mana"
+     },
+     "cast_time": 3.0,
+     "cooldown": 0.0,
+     "range_yd": 40,
+     "school": "holy",
+     "effect": {
+      "heal_min": 1065,
+      "heal_max": 1191
+     },
+     "differences_vs_classic": [
+      "1065 to 1191 instead of 1178 to 1318"
+     ],
+     "status": "sourced"
+    },
+    {
+     "rank": 3,
+     "spell_id": 10964,
+     "level": 52,
+     "text": "A slow casting spell that heals a single target for 1357 to 1515.",
+     "cost": {
+      "amount": 545,
+      "resource": "mana"
+     },
+     "cast_time": 3.0,
+     "cooldown": 0.0,
+     "range_yd": 40,
+     "school": "holy",
+     "effect": {
+      "heal_min": 1357,
+      "heal_max": 1515
+     },
+     "differences_vs_classic": [
+      "1357 to 1515 instead of 1470 to 1642"
+     ],
+     "status": "sourced"
+    },
+    {
+     "rank": 4,
+     "spell_id": 10965,
+     "level": 58,
+     "text": "A slow casting spell that heals a single target for 1700 to 1894.",
+     "cost": {
+      "amount": 655,
+      "resource": "mana"
+     },
+     "cast_time": 3.0,
+     "cooldown": 0.0,
+     "range_yd": 40,
+     "school": "holy",
+     "effect": {
+      "heal_min": 1700,
+      "heal_max": 1894
+     },
+     "differences_vs_classic": [
+      "1700 to 1894 instead of 1813 to 2021"
+     ],
+     "status": "sourced"
+    },
+    {
+     "rank": 5,
+     "spell_id": 25314,
+     "level": 60,
+     "text": "A slow casting spell that heals a single target for 1853 to 2067.",
+     "cost": {
+      "amount": 710,
+      "resource": "mana"
+     },
+     "cast_time": 3.0,
+     "cooldown": 0.0,
+     "range_yd": 40,
+     "school": "holy",
+     "effect": {
+      "heal_min": 1853,
+      "heal_max": 2067
+     },
+     "differences_vs_classic": [
+      "1853 to 2067 instead of 1966 to 2194"
+     ],
+     "status": "sourced"
+    }
+   ]
+  },
+  {
+   "id": "priest-lightwell",
+   "name": "Lightwell",
+   "tree": "Holy",
+   "icon": "spell_holy_summonlightwell",
+   "forever_status": "baseline",
+   "max_rank": 3,
+   "talent": false,
+   "talent_only": false,
+   "reasons": [
+    "A Holy talent in Classic; trained without one now"
+   ],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell_id": 724,
+     "level": 40,
+     "text": "Creates a holy Lightwell near the priest. Members of your raid or party can click the Lightwell to restore 800 health over 10 sec. Being attacked cancels the effect. Lightwell lasts for 3 min or 5 charges.",
+     "cost": {
+      "amount": 225,
+      "resource": "mana"
+     },
+     "cast_time": 1.5,
+     "cooldown": 600.0,
+     "range_yd": null,
+     "school": "holy",
+     "effect": {
+      "duration": 10.0
+     },
+     "differences_vs_classic": [],
+     "status": "sourced"
+    },
+    {
+     "rank": 2,
+     "spell_id": 27870,
+     "level": 50,
+     "text": "Creates a holy Lightwell near the priest. Members of your raid or party can click the Lightwell to restore 1165 health over 10 sec. Being attacked cancels the effect. Lightwell lasts for 3 min or 5 charges.",
+     "cost": {
+      "amount": 295,
+      "resource": "mana"
+     },
+     "cast_time": 1.5,
+     "cooldown": 600.0,
+     "range_yd": null,
+     "school": "holy",
+     "effect": {
+      "duration": 10.0
+     },
+     "differences_vs_classic": [],
+     "status": "sourced"
+    },
+    {
+     "rank": 3,
+     "spell_id": 27871,
+     "level": 60,
+     "text": "Creates a holy Lightwell near the priest. Members of your raid or party can click the Lightwell to restore 1600 health over 10 sec. Being attacked cancels the effect. Lightwell lasts for 3 min or 5 charges.",
+     "cost": {
+      "amount": 365,
+      "resource": "mana"
+     },
+     "cast_time": 1.5,
+     "cooldown": 600.0,
+     "range_yd": null,
+     "school": "holy",
+     "effect": {
+      "duration": 10.0
+     },
+     "differences_vs_classic": [],
+     "status": "sourced"
+    }
+   ]
+  },
+  {
+   "id": "priest-lightwell-renew",
+   "name": "Lightwell Renew",
+   "tree": "Holy",
+   "icon": "spell_holy_summonlightwell",
+   "forever_status": "same",
+   "max_rank": 3,
+   "talent": false,
+   "talent_only": false,
+   "reasons": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell_id": 7001,
+     "level": 40,
+     "text": "",
+     "cast_time": 0.0,
+     "cooldown": 0.0,
+     "range_yd": 5,
+     "school": "holy",
+     "differences_vs_classic": [],
+     "status": "sourced"
+    },
+    {
+     "rank": 2,
+     "spell_id": 27873,
+     "level": 50,
+     "text": "",
+     "cast_time": 0.0,
+     "cooldown": 0.0,
+     "range_yd": 5,
+     "school": "holy",
+     "differences_vs_classic": [],
+     "status": "sourced"
+    },
+    {
+     "rank": 3,
+     "spell_id": 27874,
+     "level": 60,
+     "text": "",
+     "cast_time": 0.0,
+     "cooldown": 0.0,
+     "range_yd": 5,
+     "school": "holy",
+     "differences_vs_classic": [],
+     "status": "sourced"
+    }
+   ]
+  },
+  {
+   "id": "priest-prayer-of-mending",
+   "name": "Prayer of Mending",
+   "tree": "Holy",
+   "icon": "spell_holy_prayerofmendingtga",
+   "forever_status": "talent",
+   "max_rank": 3,
+   "talent": true,
+   "talent_only": false,
+   "reasons": [
+    "Not in Classic; its first rank comes from a Forever talent",
+    "Season of Discovery had a spell by this name"
+   ],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell_id": 401859,
+     "level": 40,
+     "text": "Places a spell on the target that heals them for 172 the next time they take damage or receive non-periodic healing. When the heal occurs, Prayer of Mending jumps to a party or raid member within 20 yards. Jumps up to 5 times and lasts 30 sec after each jump. This spell can only be placed on one target at a time per caster.",
+     "cost": {
+      "amount": 210,
+      "resource": "mana"
+     },
+     "cast_time": 0.0,
+     "cooldown": 10.0,
+     "range_yd": 40,
+     "school": "holy",
+     "effect": {
+      "heal_min": 172,
+      "heal_max": 172,
+      "duration": 30.0
+     },
+     "differences_vs_classic": [],
+     "status": "sourced"
+    },
+    {
+     "rank": 2,
+     "spell_id": 1240826,
+     "level": 50,
+     "text": "Places a spell on the target that heals them for 298 the next time they take damage or receive non-periodic healing. When the heal occurs, Prayer of Mending jumps to a party or raid member within 20 yds. Jumps up to 5 times and lasts 30 sec after each jump. This spell can only be placed on one target at a time per caster.",
+     "cost": {
+      "amount": 305,
+      "resource": "mana"
+     },
+     "cast_time": 0.0,
+     "cooldown": 10.0,
+     "range_yd": 40,
+     "school": "holy",
+     "effect": {
+      "heal_min": 298,
+      "heal_max": 298,
+      "duration": 30.0
+     },
+     "differences_vs_classic": [],
+     "status": "sourced"
+    },
+    {
+     "rank": 3,
+     "spell_id": 1240827,
+     "level": 60,
+     "text": "Places a spell on the target that heals them for 413 the next time they take damage or receive non-periodic healing. When the heal occurs, Prayer of Mending jumps to a party or raid member within 20 yds. Jumps up to 5 times and lasts 30 sec after each jump. This spell can only be placed on one target at a time per caster.",
+     "cost": {
+      "amount": 390,
+      "resource": "mana"
+     },
+     "cast_time": 0.0,
+     "cooldown": 10.0,
+     "range_yd": 40,
+     "school": "holy",
+     "effect": {
+      "heal_min": 413,
+      "heal_max": 413,
+      "duration": 30.0
+     },
+     "differences_vs_classic": [],
+     "status": "sourced"
+    }
+   ]
+  },
+  {
+   "id": "priest-shadow-word-pain",
+   "name": "Shadow Word: Pain",
+   "tree": "Shadow Magic",
+   "icon": "spell_shadow_shadowwordpain",
+   "forever_status": "changed",
+   "max_rank": 8,
+   "talent": false,
+   "talent_only": false,
+   "reasons": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell_id": 589,
+     "level": 4,
+     "text": "A word of darkness that causes 30 Shadow damage over 18 sec.",
+     "cost": {
+      "amount": 25,
+      "resource": "mana"
+     },
+     "cast_time": 0.0,
+     "cooldown": 0.0,
+     "range_yd": 30,
+     "school": "shadow",
+     "effect": {
+      "dot_total": 30,
+      "dot_duration": 18.0,
+      "duration": 18.0
+     },
+     "spell_power_coefficient_percent": {
+      "forever": 20.0,
+      "classic": 6.7
+     },
+     "differences_vs_classic": [
+      "Spell power bonus 20% instead of 6.7%"
+     ],
+     "status": "sourced"
+    },
+    {
+     "rank": 2,
+     "spell_id": 594,
+     "level": 10,
+     "text": "A word of darkness that causes 60 Shadow damage over 18 sec.",
+     "cost": {
+      "amount": 50,
+      "resource": "mana"
+     },
+     "cast_time": 0.0,
+     "cooldown": 0.0,
+     "range_yd": 30,
+     "school": "shadow",
+     "effect": {
+      "dot_total": 60,
+      "dot_duration": 18.0,
+      "duration": 18.0
+     },
+     "spell_power_coefficient_percent": {
+      "forever": 20.0,
+      "classic": 10.4
+     },
+     "differences_vs_classic": [
+      "60 instead of 66",
+      "Spell power bonus 20% instead of 10.4%"
+     ],
+     "status": "sourced"
+    },
+    {
+     "rank": 3,
+     "spell_id": 970,
+     "level": 18,
+     "text": "A word of darkness that causes 108 Shadow damage over 18 sec.",
+     "cost": {
+      "amount": 95,
+      "resource": "mana"
+     },
+     "cast_time": 0.0,
+     "cooldown": 0.0,
+     "range_yd": 30,
+     "school": "shadow",
+     "effect": {
+      "dot_total": 108,
+      "dot_duration": 18.0,
+      "duration": 18.0
+     },
+     "spell_power_coefficient_percent": {
+      "forever": 20.0,
+      "classic": 15.4
+     },
+     "differences_vs_classic": [
+      "108 instead of 132",
+      "Spell power bonus 20% instead of 15.4%"
+     ],
+     "status": "sourced"
+    },
+    {
+     "rank": 4,
+     "spell_id": 992,
+     "level": 26,
+     "text": "A word of darkness that causes 180 Shadow damage over 18 sec.",
+     "cost": {
+      "amount": 155,
+      "resource": "mana"
+     },
+     "cast_time": 0.0,
+     "cooldown": 0.0,
+     "range_yd": 30,
+     "school": "shadow",
+     "effect": {
+      "dot_total": 180,
+      "dot_duration": 18.0,
+      "duration": 18.0
+     },
+     "spell_power_coefficient_percent": {
+      "forever": 20.0,
+      "classic": 16.7
+     },
+     "differences_vs_classic": [
+      "180 instead of 234",
+      "Spell power bonus 20% instead of 16.7%"
+     ],
+     "status": "sourced"
+    },
+    {
+     "rank": 5,
+     "spell_id": 2767,
+     "level": 34,
+     "text": "A word of darkness that causes 288 Shadow damage over 18 sec.",
+     "cost": {
+      "amount": 230,
+      "resource": "mana"
+     },
+     "cast_time": 0.0,
+     "cooldown": 0.0,
+     "range_yd": 30,
+     "school": "shadow",
+     "effect": {
+      "dot_total": 288,
+      "dot_duration": 18.0,
+      "duration": 18.0
+     },
+     "spell_power_coefficient_percent": {
+      "forever": 20.0,
+      "classic": 16.7
+     },
+     "differences_vs_classic": [
+      "288 instead of 366",
+      "Spell power bonus 20% instead of 16.7%"
+     ],
+     "status": "sourced"
+    },
+    {
+     "rank": 6,
+     "spell_id": 10892,
+     "level": 42,
+     "text": "A word of darkness that causes 426 Shadow damage over 18 sec.",
+     "cost": {
+      "amount": 305,
+      "resource": "mana"
+     },
+     "cast_time": 0.0,
+     "cooldown": 0.0,
+     "range_yd": 30,
+     "school": "shadow",
+     "effect": {
+      "dot_total": 426,
+      "dot_duration": 18.0,
+      "duration": 18.0
+     },
+     "spell_power_coefficient_percent": {
+      "forever": 20.0,
+      "classic": 16.7
+     },
+     "differences_vs_classic": [
+      "426 instead of 510",
+      "Spell power bonus 20% instead of 16.7%"
+     ],
+     "status": "sourced"
+    },
+    {
+     "rank": 7,
+     "spell_id": 10893,
+     "level": 50,
+     "text": "A word of darkness that causes 582 Shadow damage over 18 sec.",
+     "cost": {
+      "amount": 385,
+      "resource": "mana"
+     },
+     "cast_time": 0.0,
+     "cooldown": 0.0,
+     "range_yd": 30,
+     "school": "shadow",
+     "effect": {
+      "dot_total": 582,
+      "dot_duration": 18.0,
+      "duration": 18.0
+     },
+     "spell_power_coefficient_percent": {
+      "forever": 20.0,
+      "classic": 16.7
+     },
+     "differences_vs_classic": [
+      "582 instead of 672",
+      "Spell power bonus 20% instead of 16.7%"
+     ],
+     "status": "sourced"
+    },
+    {
+     "rank": 8,
+     "spell_id": 10894,
+     "level": 58,
+     "text": "A word of darkness that causes 762 Shadow damage over 18 sec.",
+     "cost": {
+      "amount": 470,
+      "resource": "mana"
+     },
+     "cast_time": 0.0,
+     "cooldown": 0.0,
+     "range_yd": 30,
+     "school": "shadow",
+     "effect": {
+      "dot_total": 762,
+      "dot_duration": 18.0,
+      "duration": 18.0
+     },
+     "spell_power_coefficient_percent": {
+      "forever": 20.0,
+      "classic": 16.7
+     },
+     "differences_vs_classic": [
+      "762 instead of 852",
+      "Spell power bonus 20% instead of 16.7%"
+     ],
+     "status": "sourced"
+    }
+   ]
+  },
+  {
+   "id": "priest-fade",
+   "name": "Fade",
+   "tree": "Shadow Magic",
+   "icon": "spell_magic_lesserinvisibilty",
+   "forever_status": "same",
+   "max_rank": 6,
+   "talent": false,
+   "talent_only": false,
+   "reasons": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell_id": 586,
+     "level": 8,
+     "text": "Fade out, discouraging enemies from attacking you for 10 sec.",
+     "cost": {
+      "amount": 40,
+      "resource": "mana"
+     },
+     "cast_time": 0.0,
+     "cooldown": 30.0,
+     "range_yd": null,
+     "school": "shadow",
+     "effect": {
+      "duration": 10.0
+     },
+     "differences_vs_classic": [],
+     "status": "sourced"
+    },
+    {
+     "rank": 2,
+     "spell_id": 9578,
+     "level": 20,
+     "text": "Fade out, discouraging enemies from attacking you for 10 sec. More effective than Fade (rank 1).",
+     "cost": {
+      "amount": 75,
+      "resource": "mana"
+     },
+     "cast_time": 0.0,
+     "cooldown": 30.0,
+     "range_yd": null,
+     "school": "shadow",
+     "effect": {
+      "duration": 10.0
+     },
+     "differences_vs_classic": [],
+     "status": "sourced"
+    },
+    {
+     "rank": 3,
+     "spell_id": 9579,
+     "level": 30,
+     "text": "Fade out, discouraging enemies from attacking you for 10 sec. More effective than Fade (rank 2).",
+     "cost": {
+      "amount": 125,
+      "resource": "mana"
+     },
+     "cast_time": 0.0,
+     "cooldown": 30.0,
+     "range_yd": null,
+     "school": "shadow",
+     "effect": {
+      "duration": 10.0
+     },
+     "differences_vs_classic": [],
+     "status": "sourced"
+    },
+    {
+     "rank": 4,
+     "spell_id": 9592,
+     "level": 40,
+     "text": "Fade out, discouraging enemies from attacking you for 10 sec. More effective than Fade (rank 3).",
+     "cost": {
+      "amount": 175,
+      "resource": "mana"
+     },
+     "cast_time": 0.0,
+     "cooldown": 30.0,
+     "range_yd": null,
+     "school": "shadow",
+     "effect": {
+      "duration": 10.0
+     },
+     "differences_vs_classic": [],
+     "status": "sourced"
+    },
+    {
+     "rank": 5,
+     "spell_id": 10941,
+     "level": 50,
+     "text": "Fade out, discouraging enemies from attacking you for 10 sec. More effective than Fade (rank 4).",
+     "cost": {
+      "amount": 225,
+      "resource": "mana"
+     },
+     "cast_time": 0.0,
+     "cooldown": 30.0,
+     "range_yd": null,
+     "school": "shadow",
+     "effect": {
+      "duration": 10.0
+     },
+     "differences_vs_classic": [],
+     "status": "sourced"
+    },
+    {
+     "rank": 6,
+     "spell_id": 10942,
+     "level": 60,
+     "text": "Fade out, discouraging enemies from attacking you for 10 sec. More effective than Fade (rank 5).",
+     "cost": {
+      "amount": 275,
+      "resource": "mana"
+     },
+     "cast_time": 0.0,
+     "cooldown": 30.0,
+     "range_yd": null,
+     "school": "shadow",
+     "effect": {
+      "duration": 10.0
+     },
+     "differences_vs_classic": [],
+     "status": "sourced"
+    }
+   ]
+  },
+  {
+   "id": "priest-hex-of-weakness",
+   "name": "Hex of Weakness",
+   "tree": "Shadow Magic",
+   "icon": "spell_shadow_fingerofdeath",
+   "forever_status": "changed",
+   "max_rank": 6,
+   "talent": false,
+   "talent_only": false,
+   "reasons": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell_id": 9035,
+     "level": 10,
+     "text": "Weakens the target enemy, reducing melee attack power by 43 and reducing the effectiveness of any healing by 20%. Lasts 2 min.",
+     "cost": {
+      "amount": 35,
+      "resource": "mana"
+     },
+     "cast_time": 0.0,
+     "cooldown": 0.0,
+     "range_yd": 30,
+     "school": "shadow",
+     "effect": {
+      "duration": 120.0
+     },
+     "differences_vs_classic": [
+      "43 instead of 2, reworded"
+     ],
+     "status": "sourced"
+    },
+    {
+     "rank": 2,
+     "spell_id": 19281,
+     "level": 20,
+     "text": "Weakens the target enemy, reducing melee attack power by 57 and reducing the effectiveness of any healing by 20%. Lasts 2 min",
+     "cost": {
+      "amount": 55,
+      "resource": "mana"
+     },
+     "cast_time": 0.0,
+     "cooldown": 0.0,
+     "range_yd": 30,
+     "school": "shadow",
+     "effect": {
+      "duration": 120.0
+     },
+     "differences_vs_classic": [
+      "57 instead of 4, reworded"
+     ],
+     "status": "sourced"
+    },
+    {
+     "rank": 3,
+     "spell_id": 19282,
+     "level": 30,
+     "text": "Weakens the target enemy, reducing melee attack power by 85 and reducing the effectiveness of any healing by 20%. Lasts 2 min",
+     "cost": {
+      "amount": 90,
+      "resource": "mana"
+     },
+     "cast_time": 0.0,
+     "cooldown": 0.0,
+     "range_yd": 30,
+     "school": "shadow",
+     "effect": {
+      "duration": 120.0
+     },
+     "differences_vs_classic": [
+      "85 instead of 7, reworded"
+     ],
+     "status": "sourced"
+    },
+    {
+     "rank": 4,
+     "spell_id": 19283,
+     "level": 40,
+     "text": "Weakens the target enemy, reducing melee attack power by 106 and reducing the effectiveness of any healing by 20%. Lasts 2 min",
+     "cost": {
+      "amount": 130,
+      "resource": "mana"
+     },
+     "cast_time": 0.0,
+     "cooldown": 0.0,
+     "range_yd": 30,
+     "school": "shadow",
+     "effect": {
+      "duration": 120.0
+     },
+     "differences_vs_classic": [
+      "106 instead of 11, reworded"
+     ],
+     "status": "sourced"
+    },
+    {
+     "rank": 5,
+     "spell_id": 19284,
+     "level": 50,
+     "text": "Weakens the target enemy, reducing melee attack power by 155 and reducing the effectiveness of any healing by 20%. Lasts 2 min",
+     "cost": {
+      "amount": 180,
+      "resource": "mana"
+     },
+     "cast_time": 0.0,
+     "cooldown": 0.0,
+     "range_yd": 30,
+     "school": "shadow",
+     "effect": {
+      "duration": 120.0
+     },
+     "differences_vs_classic": [
+      "155 instead of 15, reworded"
+     ],
+     "status": "sourced"
+    },
+    {
+     "rank": 6,
+     "spell_id": 19285,
+     "level": 60,
+     "text": "Weakens the target enemy, reducing melee attack power by 204 and reducing the effectiveness of any healing by 20%. Lasts 2 min",
+     "cost": {
+      "amount": 240,
+      "resource": "mana"
+     },
+     "cast_time": 0.0,
+     "cooldown": 0.0,
+     "range_yd": 30,
+     "school": "shadow",
+     "effect": {
+      "duration": 120.0
+     },
+     "differences_vs_classic": [
+      "204 instead of 20, reworded"
+     ],
+     "status": "sourced"
+    }
+   ],
+   "races": [
+    "Troll"
+   ]
+  },
+  {
+   "id": "priest-mind-blast",
+   "name": "Mind Blast",
+   "tree": "Shadow Magic",
+   "icon": "spell_shadow_unholyfrenzy",
+   "forever_status": "changed",
+   "max_rank": 9,
+   "talent": false,
+   "talent_only": false,
+   "reasons": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell_id": 8092,
+     "level": 10,
+     "text": "Blasts the target for 40 to 44 Shadow damage, but causes a high amount of threat.",
+     "cost": {
+      "amount": 50,
+      "resource": "mana"
+     },
+     "cast_time": 1.5,
+     "cooldown": 8.0,
+     "range_yd": 30,
+     "school": "shadow",
+     "effect": {
+      "damage_min": 40,
+      "damage_max": 44
+     },
+     "spell_power_coefficient_percent": {
+      "forever": 42.9,
+      "classic": 26.8
+     },
+     "differences_vs_classic": [
+      "40 to 44 instead of 42 to 46",
+      "Spell power bonus 42.9% instead of 26.8%"
+     ],
+     "status": "sourced"
+    },
+    {
+     "rank": 2,
+     "spell_id": 8102,
+     "level": 16,
+     "text": "Blasts the target for 70 to 75 Shadow damage, but causes a high amount of threat.",
+     "cost": {
+      "amount": 80,
+      "resource": "mana"
+     },
+     "cast_time": 1.5,
+     "cooldown": 8.0,
+     "range_yd": 30,
+     "school": "shadow",
+     "effect": {
+      "damage_min": 70,
+      "damage_max": 75
+     },
+     "spell_power_coefficient_percent": {
+      "forever": 42.9,
+      "classic": 36.4
+     },
+     "differences_vs_classic": [
+      "70 to 75 instead of 76 to 83",
+      "Spell power bonus 42.9% instead of 36.4%"
+     ],
+     "status": "sourced"
+    },
+    {
+     "rank": 3,
+     "spell_id": 8103,
+     "level": 22,
+     "text": "Blasts the target for 103 to 110 Shadow damage, but causes a high amount of threat.",
+     "cost": {
+      "amount": 110,
+      "resource": "mana"
+     },
+     "cast_time": 1.5,
+     "cooldown": 8.0,
+     "range_yd": 30,
+     "school": "shadow",
+     "effect": {
+      "damage_min": 103,
+      "damage_max": 110
+     },
+     "differences_vs_classic": [
+      "103 to 110 instead of 117 to 126"
+     ],
+     "status": "sourced"
+    },
+    {
+     "rank": 4,
+     "spell_id": 8104,
+     "level": 28,
+     "text": "Blasts the target for 154 to 162 Shadow damage, but causes a high amount of threat.",
+     "cost": {
+      "amount": 150,
+      "resource": "mana"
+     },
+     "cast_time": 1.5,
+     "cooldown": 8.0,
+     "range_yd": 30,
+     "school": "shadow",
+     "effect": {
+      "damage_min": 154,
+      "damage_max": 162
+     },
+     "differences_vs_classic": [
+      "154 to 162 instead of 174 to 184"
+     ],
+     "status": "sourced"
+    },
+    {
+     "rank": 5,
+     "spell_id": 8105,
+     "level": 34,
+     "text": "Blasts the target for 198 to 210 Shadow damage, but causes a high amount of threat.",
+     "cost": {
+      "amount": 185,
+      "resource": "mana"
+     },
+     "cast_time": 1.5,
+     "cooldown": 8.0,
+     "range_yd": 30,
+     "school": "shadow",
+     "effect": {
+      "damage_min": 198,
+      "damage_max": 210
+     },
+     "differences_vs_classic": [
+      "198 to 210 instead of 225 to 239"
+     ],
+     "status": "sourced"
+    },
+    {
+     "rank": 6,
+     "spell_id": 8106,
+     "level": 40,
+     "text": "Blasts the target for 259 to 276 Shadow damage, but causes a high amount of threat.",
+     "cost": {
+      "amount": 225,
+      "resource": "mana"
+     },
+     "cast_time": 1.5,
+     "cooldown": 8.0,
+     "range_yd": 30,
+     "school": "shadow",
+     "effect": {
+      "damage_min": 259,
+      "damage_max": 276
+     },
+     "differences_vs_classic": [
+      "259 to 276 instead of 288 to 307"
+     ],
+     "status": "sourced"
+    },
+    {
+     "rank": 7,
+     "spell_id": 10945,
+     "level": 46,
+     "text": "Blasts the target for 325 to 344 Shadow damage, but causes a high amount of threat.",
+     "cost": {
+      "amount": 265,
+      "resource": "mana"
+     },
+     "cast_time": 1.5,
+     "cooldown": 8.0,
+     "range_yd": 30,
+     "school": "shadow",
+     "effect": {
+      "damage_min": 325,
+      "damage_max": 344
+     },
+     "differences_vs_classic": [
+      "325 to 344 instead of 356 to 377"
+     ],
+     "status": "sourced"
+    },
+    {
+     "rank": 8,
+     "spell_id": 10946,
+     "level": 52,
+     "text": "Blasts the target for 406 to 428 Shadow damage, but causes a high amount of threat.",
+     "cost": {
+      "amount": 310,
+      "resource": "mana"
+     },
+     "cast_time": 1.5,
+     "cooldown": 8.0,
+     "range_yd": 30,
+     "school": "shadow",
+     "effect": {
+      "damage_min": 406,
+      "damage_max": 428
+     },
+     "differences_vs_classic": [
+      "406 to 428 instead of 437 to 461"
+     ],
+     "status": "sourced"
+    },
+    {
+     "rank": 9,
+     "spell_id": 10947,
+     "level": 58,
+     "text": "Blasts the target for 477 to 503 Shadow damage, but causes a high amount of threat.",
+     "cost": {
+      "amount": 350,
+      "resource": "mana"
+     },
+     "cast_time": 1.5,
+     "cooldown": 8.0,
+     "range_yd": 30,
+     "school": "shadow",
+     "effect": {
+      "damage_min": 477,
+      "damage_max": 503
+     },
+     "differences_vs_classic": [
+      "477 to 503 instead of 508 to 537"
+     ],
+     "status": "sourced"
+    }
+   ]
+  },
+  {
+   "id": "priest-touch-of-weakness",
+   "name": "Touch of Weakness",
+   "tree": "Shadow Magic",
+   "icon": "spell_shadow_deadofnight",
+   "forever_status": "changed",
+   "max_rank": 6,
+   "talent": false,
+   "talent_only": false,
+   "reasons": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell_id": 2652,
+     "level": 10,
+     "text": "The next melee attack against the caster will cause 8 Shadow damage and reduce the attacker's melee attack power by 43 for 2 min.",
+     "cost": {
+      "amount": 25,
+      "resource": "mana"
+     },
+     "cast_time": 0.0,
+     "cooldown": 0.0,
+     "range_yd": null,
+     "school": "shadow",
+     "effect": {
+      "duration": 120.0
+     },
+     "differences_vs_classic": [
+      "43 instead of 2, reworded"
+     ],
+     "status": "sourced"
+    },
+    {
+     "rank": 2,
+     "spell_id": 19261,
+     "level": 20,
+     "text": "The next melee attack against the caster will cause 12 Shadow damage and reduce the attacker's melee attack power by 57 for 2 min.",
+     "cost": {
+      "amount": 45,
+      "resource": "mana"
+     },
+     "cast_time": 0.0,
+     "cooldown": 0.0,
+     "range_yd": null,
+     "school": "shadow",
+     "effect": {
+      "duration": 120.0
+     },
+     "differences_vs_classic": [
+      "12 instead of 15, 57 instead of 4, reworded"
+     ],
+     "status": "sourced"
+    },
+    {
+     "rank": 3,
+     "spell_id": 19262,
+     "level": 30,
+     "text": "The next melee attack against the caster will cause 18 Shadow damage and reduce the attacker's melee attack power by 85 for 2 min.",
+     "cost": {
+      "amount": 75,
+      "resource": "mana"
+     },
+     "cast_time": 0.0,
+     "cooldown": 0.0,
+     "range_yd": null,
+     "school": "shadow",
+     "effect": {
+      "duration": 120.0
+     },
+     "differences_vs_classic": [
+      "18 instead of 24, 85 instead of 7, reworded"
+     ],
+     "status": "sourced"
+    },
+    {
+     "rank": 4,
+     "spell_id": 19264,
+     "level": 40,
+     "text": "The next melee attack against the caster will cause 28 Shadow damage and reduce the attacker's melee attack power by 106 for 2 min.",
+     "cost": {
+      "amount": 105,
+      "resource": "mana"
+     },
+     "cast_time": 0.0,
+     "cooldown": 0.0,
+     "range_yd": null,
+     "school": "shadow",
+     "effect": {
+      "duration": 120.0
+     },
+     "differences_vs_classic": [
+      "28 instead of 35, 106 instead of 11, reworded"
+     ],
+     "status": "sourced"
+    },
+    {
+     "rank": 5,
+     "spell_id": 19265,
+     "level": 50,
+     "text": "The next melee attack on the caster will cause 40 Shadow damage and reduce the attacker's melee attack power by the attacker by 155 for 2 min.",
+     "cost": {
+      "amount": 145,
+      "resource": "mana"
+     },
+     "cast_time": 0.0,
+     "cooldown": 0.0,
+     "range_yd": null,
+     "school": "shadow",
+     "effect": {
+      "duration": 120.0
+     },
+     "differences_vs_classic": [
+      "40 instead of 48, 155 instead of 15, reworded"
+     ],
+     "status": "sourced"
+    },
+    {
+     "rank": 6,
+     "spell_id": 19266,
+     "level": 60,
+     "text": "The next melee attack on the caster will cause 56 Shadow damage and reduce the attacker's melee attack power by the attacker by 204 for 2 min.",
+     "cost": {
+      "amount": 195,
+      "resource": "mana"
+     },
+     "cast_time": 0.0,
+     "cooldown": 0.0,
+     "range_yd": null,
+     "school": "shadow",
+     "effect": {
+      "duration": 120.0
+     },
+     "differences_vs_classic": [
+      "56 instead of 64, 204 instead of 20, reworded"
+     ],
+     "status": "sourced"
+    }
+   ],
+   "races": [
+    "Undead"
+   ]
+  },
+  {
+   "id": "priest-psychic-scream",
+   "name": "Psychic Scream",
+   "tree": "Shadow Magic",
+   "icon": "spell_shadow_psychicscream",
+   "forever_status": "same",
+   "max_rank": 4,
+   "talent": false,
+   "talent_only": false,
+   "reasons": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell_id": 8122,
+     "level": 14,
+     "text": "The caster lets out a psychic scream, causing 2 enemies within 8 yards to flee for 8 sec. Damage caused may interrupt the effect.",
+     "cost": {
+      "amount": 100,
+      "resource": "mana"
+     },
+     "cast_time": 0.0,
+     "cooldown": 30.0,
+     "range_yd": null,
+     "school": "shadow",
+     "effect": {
+      "duration": 8.0
+     },
+     "differences_vs_classic": [],
+     "status": "sourced"
+    },
+    {
+     "rank": 2,
+     "spell_id": 8124,
+     "level": 28,
+     "text": "The caster lets out a psychic scream, causing 3 enemies within 8 yards to flee for 8 sec. Damage caused may interrupt the effect.",
+     "cost": {
+      "amount": 140,
+      "resource": "mana"
+     },
+     "cast_time": 0.0,
+     "cooldown": 30.0,
+     "range_yd": null,
+     "school": "shadow",
+     "effect": {
+      "duration": 8.0
+     },
+     "differences_vs_classic": [],
+     "status": "sourced"
+    },
+    {
+     "rank": 3,
+     "spell_id": 10888,
+     "level": 42,
+     "text": "The caster lets out a psychic scream, causing 4 enemies within 8 yards to flee for 8 sec. Damage caused may interrupt the effect.",
+     "cost": {
+      "amount": 180,
+      "resource": "mana"
+     },
+     "cast_time": 0.0,
+     "cooldown": 30.0,
+     "range_yd": null,
+     "school": "shadow",
+     "effect": {
+      "duration": 8.0
+     },
+     "differences_vs_classic": [],
+     "status": "sourced"
+    },
+    {
+     "rank": 4,
+     "spell_id": 10890,
+     "level": 56,
+     "text": "The caster lets out a psychic scream, causing 5 enemies within 8 yards to flee for 8 sec. Damage caused may interrupt the effect.",
+     "cost": {
+      "amount": 210,
+      "resource": "mana"
+     },
+     "cast_time": 0.0,
+     "cooldown": 30.0,
+     "range_yd": null,
+     "school": "shadow",
+     "effect": {
+      "duration": 8.0
+     },
+     "differences_vs_classic": [],
+     "status": "sourced"
+    }
+   ]
+  },
+  {
+   "id": "priest-dark-sacrifice",
+   "name": "Dark Sacrifice",
+   "tree": "Shadow Magic",
+   "icon": "spell_holy_powerinfusion_shadow",
+   "forever_status": "new",
+   "max_rank": 5,
+   "talent": false,
+   "talent_only": false,
+   "reasons": [
+    "Not in Classic"
+   ],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell_id": 1277324,
+     "level": 20,
+     "text": "Cannibalize 440 of your own Health over 15 sec to gain 528 Mana.",
+     "cast_time": 0.0,
+     "cooldown": 600.0,
+     "range_yd": null,
+     "school": "shadow",
+     "effect": {
+      "duration": 15.0
+     },
+     "differences_vs_classic": [
+      "Not in Classic"
+     ],
+     "status": "sourced"
+    },
+    {
+     "rank": 2,
+     "spell_id": 1277325,
+     "level": 30,
+     "text": "Cannibalize 720 of your own Health over 15 sec to gain 864 Mana.",
+     "cast_time": 0.0,
+     "cooldown": 600.0,
+     "range_yd": null,
+     "school": "shadow",
+     "effect": {
+      "duration": 15.0
+     },
+     "differences_vs_classic": [
+      "Not in Classic"
+     ],
+     "status": "sourced"
+    },
+    {
+     "rank": 3,
+     "spell_id": 1277326,
+     "level": 40,
+     "text": "Cannibalize 1020 of your own Health over 15 sec to gain 1224 Mana.",
+     "cast_time": 0.0,
+     "cooldown": 600.0,
+     "range_yd": null,
+     "school": "shadow",
+     "effect": {
+      "duration": 15.0
+     },
+     "differences_vs_classic": [
+      "Not in Classic"
+     ],
+     "status": "sourced"
+    },
+    {
+     "rank": 4,
+     "spell_id": 1277327,
+     "level": 50,
+     "text": "Cannibalize 1330 of your own Health over 15 sec to gain 1596 Mana.",
+     "cast_time": 0.0,
+     "cooldown": 600.0,
+     "range_yd": null,
+     "school": "shadow",
+     "effect": {
+      "duration": 15.0
+     },
+     "differences_vs_classic": [
+      "Not in Classic"
+     ],
+     "status": "sourced"
+    },
+    {
+     "rank": 5,
+     "spell_id": 1277328,
+     "level": 60,
+     "text": "Cannibalize 1600 of your own Health over 15 sec to gain 1920 Mana.",
+     "cast_time": 0.0,
+     "cooldown": 600.0,
+     "range_yd": null,
+     "school": "shadow",
+     "effect": {
+      "duration": 15.0
+     },
+     "differences_vs_classic": [
+      "Not in Classic"
+     ],
+     "status": "sourced"
+    }
+   ],
+   "races": [
+    "Undead"
+   ]
+  },
+  {
+   "id": "priest-devouring-plague",
+   "name": "Devouring Plague",
+   "tree": "Shadow Magic",
+   "icon": "spell_shadow_devouringplague",
+   "forever_status": "race",
+   "max_rank": 6,
+   "talent": false,
+   "talent_only": false,
+   "reasons": [
+    "Dwarf, Human, Night Elf and Troll can learn it too (Classic: Undead only)"
+   ],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell_id": 2944,
+     "level": 20,
+     "text": "Afflicts the target with a disease that causes 128 Shadow damage over 24 sec. Damage caused by the Devouring Plague heals the caster.",
+     "cost": {
+      "amount": 215,
+      "resource": "mana"
+     },
+     "cast_time": 0.0,
+     "cooldown": 24.0,
+     "range_yd": 30,
+     "school": "shadow",
+     "effect": {
+      "dot_total": 128,
+      "dot_duration": 24.0,
+      "duration": 24.0
+     },
+     "differences_vs_classic": [
+      "Cooldown 24 sec instead of 3 min",
+      "128 instead of 152"
+     ],
+     "status": "sourced"
+    },
+    {
+     "rank": 2,
+     "spell_id": 19276,
+     "level": 28,
+     "text": "Afflicts the target with a disease that causes 232 Shadow damage over 24 sec. Damage caused by the Devouring Plague heals the caster.",
+     "cost": {
+      "amount": 350,
+      "resource": "mana"
+     },
+     "cast_time": 0.0,
+     "cooldown": 24.0,
+     "range_yd": 30,
+     "school": "shadow",
+     "effect": {
+      "dot_total": 232,
+      "dot_duration": 24.0,
+      "duration": 24.0
+     },
+     "differences_vs_classic": [
+      "Cooldown 24 sec instead of 3 min",
+      "232 instead of 272"
+     ],
+     "status": "sourced"
+    },
+    {
+     "rank": 3,
+     "spell_id": 19277,
+     "level": 36,
+     "text": "Afflicts the target with a disease that causes 344 Shadow damage over 24 sec. Damage caused by the Devouring Plague heals the caster.",
+     "cost": {
+      "amount": 495,
+      "resource": "mana"
+     },
+     "cast_time": 0.0,
+     "cooldown": 24.0,
+     "range_yd": 30,
+     "school": "shadow",
+     "effect": {
+      "dot_total": 344,
+      "dot_duration": 24.0,
+      "duration": 24.0
+     },
+     "differences_vs_classic": [
+      "Cooldown 24 sec instead of 3 min",
+      "344 instead of 400"
+     ],
+     "status": "sourced"
+    },
+    {
+     "rank": 4,
+     "spell_id": 19278,
+     "level": 44,
+     "text": "Afflicts the target with a disease that causes 488 Shadow damage over 24 sec. Damage caused by the Devouring Plague heals the caster.",
+     "cost": {
+      "amount": 645,
+      "resource": "mana"
+     },
+     "cast_time": 0.0,
+     "cooldown": 24.0,
+     "range_yd": 30,
+     "school": "shadow",
+     "effect": {
+      "dot_total": 488,
+      "dot_duration": 24.0,
+      "duration": 24.0
+     },
+     "differences_vs_classic": [
+      "Cooldown 24 sec instead of 3 min",
+      "488 instead of 544"
+     ],
+     "status": "sourced"
+    },
+    {
+     "rank": 5,
+     "spell_id": 19279,
+     "level": 52,
+     "text": "Afflicts the target with a disease that causes 656 Shadow damage over 24 sec. Damage caused by the Devouring Plague heals the caster.",
+     "cost": {
+      "amount": 810,
+      "resource": "mana"
+     },
+     "cast_time": 0.0,
+     "cooldown": 24.0,
+     "range_yd": 30,
+     "school": "shadow",
+     "effect": {
+      "dot_total": 656,
+      "dot_duration": 24.0,
+      "duration": 24.0
+     },
+     "differences_vs_classic": [
+      "Cooldown 24 sec instead of 3 min",
+      "656 instead of 712"
+     ],
+     "status": "sourced"
+    },
+    {
+     "rank": 6,
+     "spell_id": 19280,
+     "level": 60,
+     "text": "Afflicts the target with a disease that causes 848 Shadow damage over 24 sec. Damage caused by the Devouring Plague heals the caster.",
+     "cost": {
+      "amount": 985,
+      "resource": "mana"
+     },
+     "cast_time": 0.0,
+     "cooldown": 24.0,
+     "range_yd": 30,
+     "school": "shadow",
+     "effect": {
+      "dot_total": 848,
+      "dot_duration": 24.0,
+      "duration": 24.0
+     },
+     "differences_vs_classic": [
+      "Cooldown 24 sec instead of 3 min",
+      "848 instead of 904"
+     ],
+     "status": "sourced"
+    }
+   ]
+  },
+  {
+   "id": "priest-mind-flay",
+   "name": "Mind Flay",
+   "tree": "Shadow Magic",
+   "icon": "spell_shadow_siphonmana",
+   "forever_status": "talent",
+   "max_rank": 6,
+   "talent": true,
+   "talent_only": false,
+   "reasons": [
+    "A talent in Classic and in Forever"
+   ],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell_id": 15407,
+     "level": 20,
+     "text": "Assault the target's mind with Shadow energy, causing 63 Shadow damage over 3 sec and slowing their movement speed by 50%.",
+     "cost": {
+      "amount": 45,
+      "resource": "mana"
+     },
+     "channeled": true,
+     "cooldown": 0.0,
+     "range_yd": 20,
+     "school": "shadow",
+     "effect": {
+      "dot_total": 63,
+      "dot_duration": 3.0,
+      "duration": 3.0
+     },
+     "spell_power_coefficient_percent": {
+      "forever": 16.7,
+      "classic": 15.0
+     },
+     "differences_vs_classic": [
+      "63 instead of 75",
+      "Spell power bonus 16.7% instead of 15%"
+     ],
+     "status": "sourced"
+    },
+    {
+     "rank": 2,
+     "spell_id": 17311,
+     "level": 28,
+     "text": "Assault the target's mind with Shadow energy, causing 102 Shadow damage over 3 sec and slowing their movement speed by 50%.",
+     "cost": {
+      "amount": 70,
+      "resource": "mana"
+     },
+     "channeled": true,
+     "cooldown": 0.0,
+     "range_yd": 20,
+     "school": "shadow",
+     "effect": {
+      "dot_total": 102,
+      "dot_duration": 3.0,
+      "duration": 3.0
+     },
+     "spell_power_coefficient_percent": {
+      "forever": 16.7,
+      "classic": 15.0
+     },
+     "differences_vs_classic": [
+      "102 instead of 126",
+      "Spell power bonus 16.7% instead of 15%"
+     ],
+     "status": "sourced"
+    },
+    {
+     "rank": 3,
+     "spell_id": 17312,
+     "level": 36,
+     "text": "Assault the target's mind with Shadow energy, causing 153 Shadow damage over 3 sec and slowing their movement speed by 50%.",
+     "cost": {
+      "amount": 100,
+      "resource": "mana"
+     },
+     "channeled": true,
+     "cooldown": 0.0,
+     "range_yd": 20,
+     "school": "shadow",
+     "effect": {
+      "dot_total": 153,
+      "dot_duration": 3.0,
+      "duration": 3.0
+     },
+     "spell_power_coefficient_percent": {
+      "forever": 16.7,
+      "classic": 15.0
+     },
+     "differences_vs_classic": [
+      "153 instead of 186",
+      "Spell power bonus 16.7% instead of 15%"
+     ],
+     "status": "sourced"
+    },
+    {
+     "rank": 4,
+     "spell_id": 17313,
+     "level": 44,
+     "text": "Assault the target's mind with Shadow energy, causing 225 Shadow damage over 3 sec and slowing their movement speed by 50%.",
+     "cost": {
+      "amount": 135,
+      "resource": "mana"
+     },
+     "channeled": true,
+     "cooldown": 0.0,
+     "range_yd": 20,
+     "school": "shadow",
+     "effect": {
+      "dot_total": 225,
+      "dot_duration": 3.0,
+      "duration": 3.0
+     },
+     "spell_power_coefficient_percent": {
+      "forever": 16.7,
+      "classic": 15.0
+     },
+     "differences_vs_classic": [
+      "225 instead of 261",
+      "Spell power bonus 16.7% instead of 15%"
+     ],
+     "status": "sourced"
+    },
+    {
+     "rank": 5,
+     "spell_id": 17314,
+     "level": 52,
+     "text": "Assault the target's mind with Shadow energy, causing 294 Shadow damage over 3 sec and slowing their movement speed by 50%.",
+     "cost": {
+      "amount": 165,
+      "resource": "mana"
+     },
+     "channeled": true,
+     "cooldown": 0.0,
+     "range_yd": 20,
+     "school": "shadow",
+     "effect": {
+      "dot_total": 294,
+      "dot_duration": 3.0,
+      "duration": 3.0
+     },
+     "spell_power_coefficient_percent": {
+      "forever": 16.7,
+      "classic": 15.0
+     },
+     "differences_vs_classic": [
+      "294 instead of 330",
+      "Spell power bonus 16.7% instead of 15%"
+     ],
+     "status": "sourced"
+    },
+    {
+     "rank": 6,
+     "spell_id": 18807,
+     "level": 60,
+     "text": "Assault the target's mind with Shadow energy, causing 390 Shadow damage over 3 sec and slowing their movement speed by 50%.",
+     "cost": {
+      "amount": 205,
+      "resource": "mana"
+     },
+     "channeled": true,
+     "cooldown": 0.0,
+     "range_yd": 20,
+     "school": "shadow",
+     "effect": {
+      "dot_total": 390,
+      "dot_duration": 3.0,
+      "duration": 3.0
+     },
+     "spell_power_coefficient_percent": {
+      "forever": 16.7,
+      "classic": 15.0
+     },
+     "differences_vs_classic": [
+      "390 instead of 426",
+      "Spell power bonus 16.7% instead of 15%"
+     ],
+     "status": "sourced"
+    }
+   ]
+  },
+  {
+   "id": "priest-mind-soothe",
+   "name": "Mind Soothe",
+   "tree": "Shadow Magic",
+   "icon": "spell_holy_mindsooth",
+   "forever_status": "same",
+   "max_rank": 3,
+   "talent": false,
+   "talent_only": false,
+   "reasons": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell_id": 453,
+     "level": 20,
+     "text": "Soothes the target, reducing the range at which it will attack you by 10 yards. Only affects Humanoid targets level 40 or lower. Lasts 15 sec.",
+     "cost": {
+      "amount": 50,
+      "resource": "mana"
+     },
+     "cast_time": 0.0,
+     "cooldown": 0.0,
+     "range_yd": 40,
+     "school": "shadow",
+     "effect": {
+      "duration": 15.0
+     },
+     "differences_vs_classic": [],
+     "status": "sourced"
+    },
+    {
+     "rank": 2,
+     "spell_id": 8192,
+     "level": 36,
+     "text": "Soothes the target, reducing the range at which it will attack you by 10 yards. Only affects Humanoid targets level 55 or lower. Lasts 15 sec.",
+     "cost": {
+      "amount": 70,
+      "resource": "mana"
+     },
+     "cast_time": 0.0,
+     "cooldown": 0.0,
+     "range_yd": 40,
+     "school": "shadow",
+     "effect": {
+      "duration": 15.0
+     },
+     "differences_vs_classic": [],
+     "status": "sourced"
+    },
+    {
+     "rank": 3,
+     "spell_id": 10953,
+     "level": 52,
+     "text": "Soothes the target, reducing the range at which it will attack you by 10 yards. Only affects Humanoid targets level 70 or lower. Lasts 15 sec.",
+     "cost": {
+      "amount": 90,
+      "resource": "mana"
+     },
+     "cast_time": 0.0,
+     "cooldown": 0.0,
+     "range_yd": 40,
+     "school": "shadow",
+     "effect": {
+      "duration": 15.0
+     },
+     "differences_vs_classic": [],
+     "status": "sourced"
+    }
+   ]
+  },
+  {
+   "id": "priest-shadowguard",
+   "name": "Shadowguard",
+   "tree": "Shadow Magic",
+   "icon": "spell_nature_lightningshield",
+   "forever_status": "changed",
+   "max_rank": 6,
+   "talent": false,
+   "talent_only": false,
+   "reasons": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell_id": 18137,
+     "level": 20,
+     "text": "The caster is surrounded by shadows. When a spell, melee or ranged attack hits the caster, the attacker will be struck for 13 Shadow damage. Attackers can only be damaged once every few seconds. This damage causes no threat. 3 charges. Lasts 10 min.",
+     "cost": {
+      "amount": 50,
+      "resource": "mana"
+     },
+     "cast_time": 0.0,
+     "cooldown": 0.0,
+     "range_yd": null,
+     "school": "shadow",
+     "effect": {
+      "duration": 600.0
+     },
+     "differences_vs_classic": [
+      "13 instead of 20"
+     ],
+     "status": "sourced"
+    },
+    {
+     "rank": 2,
+     "spell_id": 19308,
+     "level": 28,
+     "text": "The caster is surrounded by shadows. When a spell, melee or ranged attack hits the caster, the attacker will be struck for 22 Shadow damage. Attackers can only be damaged once every few seconds. This damage causes no threat. 3 charges. Lasts 10 min.",
+     "cost": {
+      "amount": 85,
+      "resource": "mana"
+     },
+     "cast_time": 0.0,
+     "cooldown": 0.0,
+     "range_yd": null,
+     "school": "shadow",
+     "effect": {
+      "duration": 600.0
+     },
+     "differences_vs_classic": [
+      "22 instead of 35"
+     ],
+     "status": "sourced"
+    },
+    {
+     "rank": 3,
+     "spell_id": 19309,
+     "level": 36,
+     "text": "The caster is surrounded by shadows. When a spell, melee or ranged attack hits the caster, the attacker will be struck for 33 Shadow damage. Attackers can only be damaged once every few seconds. This damage causes no threat. 3 charges. Lasts 10 min.",
+     "cost": {
+      "amount": 120,
+      "resource": "mana"
+     },
+     "cast_time": 0.0,
+     "cooldown": 0.0,
+     "range_yd": null,
+     "school": "shadow",
+     "effect": {
+      "duration": 600.0
+     },
+     "differences_vs_classic": [
+      "33 instead of 51"
+     ],
+     "status": "sourced"
+    },
+    {
+     "rank": 4,
+     "spell_id": 19310,
+     "level": 44,
+     "text": "The caster is surrounded by shadows. When a spell, melee or ranged attack hits the caster, the attacker will be struck for 50 Shadow damage. Attackers can only be damaged once every few seconds. This damage causes no threat. 3 charges. Lasts 10 min.",
+     "cost": {
+      "amount": 160,
+      "resource": "mana"
+     },
+     "cast_time": 0.0,
+     "cooldown": 0.0,
+     "range_yd": null,
+     "school": "shadow",
+     "effect": {
+      "duration": 600.0
+     },
+     "differences_vs_classic": [
+      "50 instead of 70"
+     ],
+     "status": "sourced"
+    },
+    {
+     "rank": 5,
+     "spell_id": 19311,
+     "level": 52,
+     "text": "The caster is surrounded by shadows. When a spell, melee or ranged attack hits the caster, the attacker will be struck for 70 Shadow damage. Attackers can only be damaged once every few seconds. This damage causes no threat. 3 charges. Lasts 10 min.",
+     "cost": {
+      "amount": 200,
+      "resource": "mana"
+     },
+     "cast_time": 0.0,
+     "cooldown": 0.0,
+     "range_yd": null,
+     "school": "shadow",
+     "effect": {
+      "duration": 600.0
+     },
+     "differences_vs_classic": [
+      "70 instead of 90"
+     ],
+     "status": "sourced"
+    },
+    {
+     "rank": 6,
+     "spell_id": 19312,
+     "level": 60,
+     "text": "The caster is surrounded by shadows. When a spell, melee or ranged attack hits the caster, the attacker will be struck for 96 Shadow damage. Attackers can only be damaged once every few seconds. This damage causes no threat. 3 charges. Lasts 10 min.",
+     "cost": {
+      "amount": 250,
+      "resource": "mana"
+     },
+     "cast_time": 0.0,
+     "cooldown": 0.0,
+     "range_yd": null,
+     "school": "shadow",
+     "effect": {
+      "duration": 600.0
+     },
+     "differences_vs_classic": [
+      "96 instead of 116"
+     ],
+     "status": "sourced"
+    }
+   ],
+   "races": [
+    "Troll"
+   ]
+  },
+  {
+   "id": "priest-mind-vision",
+   "name": "Mind Vision",
+   "tree": "Shadow Magic",
+   "icon": "spell_holy_mindvision",
+   "forever_status": "same",
+   "max_rank": 2,
+   "talent": false,
+   "talent_only": false,
+   "reasons": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell_id": 2096,
+     "level": 22,
+     "text": "Allows the caster to see through the target's eyes for 1 min.",
+     "cost": {
+      "amount": 65,
+      "resource": "mana"
+     },
+     "channeled": true,
+     "cooldown": 0.0,
+     "range_yd": 100,
+     "school": "shadow",
+     "effect": {
+      "duration": 60.0
+     },
+     "differences_vs_classic": [],
+     "status": "sourced"
+    },
+    {
+     "rank": 2,
+     "spell_id": 10909,
+     "level": 44,
+     "text": "Allows the caster to see through the target's eyes for 1 min. Will not work if the target is in another instance or on another continent.",
+     "cost": {
+      "amount": 150,
+      "resource": "mana"
+     },
+     "channeled": true,
+     "cooldown": 0.0,
+     "range_yd": 50000,
+     "school": "shadow",
+     "effect": {
+      "duration": 60.0
+     },
+     "differences_vs_classic": [],
+     "status": "sourced"
+    }
+   ]
+  },
+  {
+   "id": "priest-mind-control",
+   "name": "Mind Control",
+   "tree": "Shadow Magic",
+   "icon": "spell_shadow_shadowworddominate",
+   "forever_status": "same",
+   "max_rank": 3,
+   "talent": false,
+   "talent_only": false,
+   "reasons": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell_id": 605,
+     "level": 30,
+     "text": "Controls a humanoid mind up to level 44, but increases the time between its attacks by 25%. Lasts up to 1 min.",
+     "cost": {
+      "amount": 350,
+      "resource": "mana"
+     },
+     "channeled": true,
+     "cooldown": 0.0,
+     "range_yd": 20,
+     "school": "shadow",
+     "differences_vs_classic": [],
+     "status": "sourced"
+    },
+    {
+     "rank": 2,
+     "spell_id": 10911,
+     "level": 44,
+     "text": "Controls a humanoid mind up to level 59, but increases the time between attacks by 25%. Lasts up to 1 min.",
+     "cost": {
+      "amount": 550,
+      "resource": "mana"
+     },
+     "channeled": true,
+     "cooldown": 0.0,
+     "range_yd": 20,
+     "school": "shadow",
+     "differences_vs_classic": [],
+     "status": "sourced"
+    },
+    {
+     "rank": 3,
+     "spell_id": 10912,
+     "level": 58,
+     "text": "Controls a humanoid mind up to level 64, but increases the time between attacks by 25%. Lasts up to 1 min.",
+     "cost": {
+      "amount": 750,
+      "resource": "mana"
+     },
+     "channeled": true,
+     "cooldown": 0.0,
+     "range_yd": 20,
+     "school": "shadow",
+     "differences_vs_classic": [],
+     "status": "sourced"
+    }
+   ]
+  },
+  {
+   "id": "priest-shadow-protection",
+   "name": "Shadow Protection",
+   "tree": "Shadow Magic",
+   "icon": "spell_shadow_antishadow",
+   "forever_status": "same",
+   "max_rank": 3,
+   "talent": false,
+   "talent_only": false,
+   "reasons": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell_id": 976,
+     "level": 30,
+     "text": "Increases the target's resistance to Shadow spells by 30 for 10 min.",
+     "cost": {
+      "amount": 250,
+      "resource": "mana"
+     },
+     "cast_time": 0.0,
+     "cooldown": 0.0,
+     "range_yd": 30,
+     "school": "shadow",
+     "effect": {
+      "duration": 600.0
+     },
+     "differences_vs_classic": [],
+     "status": "sourced"
+    },
+    {
+     "rank": 2,
+     "spell_id": 10957,
+     "level": 42,
+     "text": "Increases the target's resistance to Shadow spells by 45 for 10 min.",
+     "cost": {
+      "amount": 450,
+      "resource": "mana"
+     },
+     "cast_time": 0.0,
+     "cooldown": 0.0,
+     "range_yd": 30,
+     "school": "shadow",
+     "effect": {
+      "duration": 600.0
+     },
+     "differences_vs_classic": [],
+     "status": "sourced"
+    },
+    {
+     "rank": 3,
+     "spell_id": 10958,
+     "level": 56,
+     "text": "Increases the target's resistance to Shadow spells by 60 for 10 min.",
+     "cost": {
+      "amount": 650,
+      "resource": "mana"
+     },
+     "cast_time": 0.0,
+     "cooldown": 0.0,
+     "range_yd": 30,
+     "school": "shadow",
+     "effect": {
+      "duration": 600.0
+     },
+     "differences_vs_classic": [],
+     "status": "sourced"
+    }
+   ]
+  },
+  {
+   "id": "priest-shadow-word-death",
+   "name": "Shadow Word: Death",
+   "tree": "Shadow Magic",
+   "icon": "spell_shadow_demonicfortitude",
+   "forever_status": "new",
+   "max_rank": 4,
+   "talent": false,
+   "talent_only": false,
+   "reasons": [
+    "Not in Classic",
+    "Season of Discovery had a spell by this name"
+   ],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell_id": 1309595,
+     "level": 32,
+     "text": "A word of dark binding that inflicts 294 to 311 Shadow damage to the target. If your target is not killed by Shadow Word: Death, you take backlash damage equal to 30% of your maximum health.",
+     "cost": {
+      "amount": 175,
+      "resource": "mana"
+     },
+     "cast_time": 0.0,
+     "cooldown": 18.0,
+     "range_yd": 30,
+     "school": "shadow",
+     "effect": {
+      "damage_min": 294,
+      "damage_max": 311
+     },
+     "differences_vs_classic": [
+      "Not in Classic"
+     ],
+     "status": "sourced"
+    },
+    {
+     "rank": 2,
+     "spell_id": 1309633,
+     "level": 40,
+     "text": "A word of dark binding that inflicts 368 to 391 Shadow damage to the target. If your target is not killed by Shadow Word: Death, you take backlash damage equal to 30% of your maximum health.",
+     "cost": {
+      "amount": 205,
+      "resource": "mana"
+     },
+     "cast_time": 0.0,
+     "cooldown": 18.0,
+     "range_yd": 30,
+     "school": "shadow",
+     "effect": {
+      "damage_min": 368,
+      "damage_max": 391
+     },
+     "differences_vs_classic": [
+      "Not in Classic"
+     ],
+     "status": "sourced"
+    },
+    {
+     "rank": 3,
+     "spell_id": 1309635,
+     "level": 48,
+     "text": "A word of dark binding that inflicts 402 to 426 Shadow damage to the target. If your target is not killed by Shadow Word: Death, you take backlash damage equal to 30% of your maximum health.",
+     "cost": {
+      "amount": 250,
+      "resource": "mana"
+     },
+     "cast_time": 0.0,
+     "cooldown": 18.0,
+     "range_yd": 30,
+     "school": "shadow",
+     "effect": {
+      "damage_min": 402,
+      "damage_max": 426
+     },
+     "differences_vs_classic": [
+      "Not in Classic"
+     ],
+     "status": "sourced"
+    },
+    {
+     "rank": 4,
+     "spell_id": 1309636,
+     "level": 56,
+     "text": "A word of dark binding that inflicts 444 to 472 Shadow damage to the target. If your target is not killed by Shadow Word: Death, you take backlash damage equal to 30% of your maximum health.",
+     "cost": {
+      "amount": 340,
+      "resource": "mana"
+     },
+     "cast_time": 0.0,
+     "cooldown": 18.0,
+     "range_yd": 30,
+     "school": "shadow",
+     "effect": {
+      "damage_min": 444,
+      "damage_max": 472
+     },
+     "differences_vs_classic": [
+      "Not in Classic"
+     ],
+     "status": "sourced"
+    }
+   ]
+  },
+  {
+   "id": "priest-prayer-of-shadow-protection",
+   "name": "Prayer of Shadow Protection",
+   "tree": "Shadow Magic",
+   "icon": "spell_holy_prayerofshadowprotection",
+   "forever_status": "changed",
+   "max_rank": null,
+   "talent": false,
+   "talent_only": false,
+   "reasons": [],
+   "ranks": [
+    {
+     "rank": null,
+     "spell_id": 27683,
+     "level": 56,
+     "text": "Power infuses all party and raid members, increasing their Shadow resistance by 60 for 20 min.",
+     "cost": {
+      "amount": 1300,
+      "resource": "mana"
+     },
+     "cast_time": 0.0,
+     "cooldown": 0.0,
+     "range_yd": 40,
+     "school": "shadow",
+     "effect": {
+      "duration": 1200.0
+     },
+     "differences_vs_classic": [
+      "Tooltip rewritten"
+     ],
+     "status": "sourced"
+    }
+   ]
+  },
+  {
+   "id": "priest-vampiric-embrace",
+   "name": "Vampiric Embrace",
+   "tree": "Shadow Magic",
+   "icon": "spell_shadow_unsummonbuilding",
+   "forever_status": "talent",
+   "max_rank": 1,
+   "talent": true,
+   "talent_only": true,
+   "reasons": [
+    "A talent: it comes with the talent point, no trainer teaches it",
+    "A talent in Classic too"
+   ],
+   "ranks": [
+    {
+     "rank": null,
+     "spell_id": 15286,
+     "level": null,
+     "text": "Afflicts your target with Shadow energy that causes all party members to be healed for 10% of any Shadow spell damage you deal for 30 sec. You receive 100% increased healing on yourself from this effect.",
+     "cost": {
+      "amount": 40,
+      "resource": "mana"
+     },
+     "cast_time": 0.0,
+     "cooldown": 30.0,
+     "range_yd": 30,
+     "school": "shadow",
+     "effect": {
+      "duration": 30.0
+     },
+     "differences_vs_classic": [],
+     "status": "sourced"
+    }
+   ]
+  },
+  {
+   "id": "priest-silence",
+   "name": "Silence",
+   "tree": "Shadow Magic",
+   "icon": "spell_shadow_impphaseshift",
+   "forever_status": "talent",
+   "max_rank": 1,
+   "talent": true,
+   "talent_only": true,
+   "reasons": [
+    "A talent: it comes with the talent point, no trainer teaches it",
+    "A talent in Classic too"
+   ],
+   "ranks": [
+    {
+     "rank": null,
+     "spell_id": 15487,
+     "level": null,
+     "text": "Silences the target, preventing them from casting spells for 5 sec and interrupting their spellcasts for 3 sec.",
+     "cost": {
+      "amount": 225,
+      "resource": "mana"
+     },
+     "cast_time": 0.0,
+     "cooldown": 45.0,
+     "range_yd": 20,
+     "school": "shadow",
+     "effect": {
+      "duration": 5.0
+     },
+     "differences_vs_classic": [],
+     "status": "sourced"
+    }
+   ]
+  },
+  {
+   "id": "priest-shadowform",
+   "name": "Shadowform",
+   "tree": "Shadow Magic",
+   "icon": "spell_shadow_shadowform",
+   "forever_status": "talent",
+   "max_rank": 1,
+   "talent": true,
+   "talent_only": true,
+   "reasons": [
+    "A talent: it comes with the talent point, no trainer teaches it",
+    "A talent in Classic too"
+   ],
+   "ranks": [
+    {
+     "rank": null,
+     "spell_id": 15473,
+     "level": null,
+     "text": "Assume Shadowform, increasing your Shadow damage by 10%, reducing the Mana cost of all Shadow spells by 50%, increasing the critical strike damage bonus of your Shadow spells by 100%, and reducing Physical damage taken by you by 15%. However, you may not cast healing spells while in this form.",
+     "cost": {
+      "percent_of_base_mana": 40.0,
+      "resource": "mana"
+     },
+     "cast_time": 0.0,
+     "cooldown": 1.5,
+     "range_yd": null,
+     "school": "shadow",
+     "differences_vs_classic": [],
+     "status": "sourced"
+    }
+   ]
+  }
+ ]
+}

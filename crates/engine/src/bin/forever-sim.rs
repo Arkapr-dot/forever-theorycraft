@@ -7,7 +7,8 @@ const USAGE: &str = "usage:
   forever-sim stats   <character.json> [--data <class.json>]
   forever-sim sim     <character.json> [--data <class.json>] [--log]
   forever-sim weights <character.json> [--data <class.json>] [--csv <out.csv>]
-The data file defaults to data/<class>/class.json for the character's class.";
+The data file defaults to data/<class>/class.json for the character's class.
+A character with gear reads data/items.json.";
 
 fn main() -> ExitCode {
     match run(std::env::args().skip(1).collect()) {
@@ -44,10 +45,30 @@ fn run(args: Vec<String>) -> Result<(), String> {
         data = data.with_talents_json(&read(&talents_path.to_string_lossy())?)?;
     }
     println!("{} (level {} {})", c.name, c.level, data.class);
+    let mut gear = None;
+    let c = if c.gear.is_empty() && c.enchants.is_empty() {
+        c
+    } else {
+        let db = forever_engine::ItemDb::from_json(&read("data/items.json")?)?;
+        let (worn, summary) = forever_engine::apply_gear(&data, &c, &db)?;
+        gear = Some(summary);
+        worn
+    };
 
     let gaps = match cmd.as_str() {
         "stats" => {
             let s = derive_stats(&data, &c)?;
+            if let Some(g) = &gear {
+                for set in &g.active_sets {
+                    println!(
+                        "  Set {} ({} pieces, {} bonuses)",
+                        set.name, set.pieces, set.bonuses
+                    );
+                }
+                for e in &g.not_simulated {
+                    println!("  Not simulated: {e}");
+                }
+            }
             if c.race.is_some() {
                 println!(
                     "  Strength {:.0}  Agility {:.0}  Stamina {:.0}  Intellect {:.0}  Spirit {:.0}",
@@ -59,6 +80,31 @@ fn run(args: Vec<String>) -> Result<(), String> {
                 "  Weapon               {:.1}-{:.1}, {:.1} s, ammo {:.1} DPS",
                 s.weapon.min_damage, s.weapon.max_damage, s.weapon.speed, s.ammo_dps
             );
+            if let Some(m) = &s.melee {
+                if let Some(o) = &m.off_hand {
+                    println!(
+                        "  Off hand             {:.1}-{:.1}, {:.1} s, {:.0}% damage",
+                        o.min_damage,
+                        o.max_damage,
+                        o.speed,
+                        m.off_hand_damage_multiplier * 100.0
+                    );
+                }
+                println!(
+                    "  Attack table (auto)  miss {:.2}%, dodge {:.2}%, glance {:.2}% (hits for {:.0}-{:.0}%)",
+                    m.auto_miss_percent,
+                    m.dodge_percent,
+                    m.glance_percent,
+                    m.glance_low * 100.0,
+                    m.glance_high * 100.0
+                );
+            }
+            if let Some(e) = &s.energy {
+                println!(
+                    "  Energy               {:.0} max, +{:.0} every {:.0} s",
+                    e.max, e.per_tick, e.tick_seconds
+                );
+            }
             println!("  Attack power         {:.0}", s.attack_power);
             println!("  Crit chance          {:.2}%", s.crit_percent);
             println!(
@@ -74,16 +120,50 @@ fn run(args: Vec<String>) -> Result<(), String> {
                 "DPS {:.1} ± {:.1} (std dev, {} fights of {} s)",
                 r.dps_mean, r.dps_std_dev, r.iterations, r.duration_seconds
             );
+            let adds = r.sources.iter().any(|s| s.add_damage > 0.0);
+            if adds {
+                println!(
+                    "  Total DPS with adds {:.1} (boss {:.1})",
+                    r.total_dps_mean, r.dps_mean
+                );
+            }
             println!("  {:.1} actions per minute (rotation abilities)", r.apm);
+            let extra = |text: String| if adds { text } else { String::new() };
             println!(
-                "  {:<14} {:>8} {:>6} {:>6} {:>6} {:>6} {:>6}",
-                "source", "dps", "share", "casts", "crits", "miss", "ticks"
+                "  {:<14} {:>8} {:>6} {:>6} {:>6} {:>6} {:>6} {:>6} {:>6}{}",
+                "source",
+                "dps",
+                "share",
+                "casts",
+                "crits",
+                "miss",
+                "dodge",
+                "glance",
+                "ticks",
+                extra(format!(" {:>8}", "add dps"))
             );
             for s in &r.sources {
                 println!(
-                    "  {:<14} {:>8.1} {:>5.1}% {:>6.1} {:>6.1} {:>6.1} {:>6.1}",
-                    s.name, s.dps, s.share_percent, s.casts, s.crits, s.misses, s.ticks
+                    "  {:<14} {:>8.1} {:>5.1}% {:>6.1} {:>6.1} {:>6.1} {:>6.1} {:>6.1} {:>6.1}{}",
+                    s.name,
+                    s.dps,
+                    s.share_percent,
+                    s.casts,
+                    s.crits,
+                    s.misses,
+                    s.dodges,
+                    s.glances,
+                    s.ticks,
+                    extra(format!(" {:>8.1}", s.add_damage / r.duration_seconds))
                 );
+            }
+            if !r.buffs.is_empty() {
+                let b: Vec<String> = r
+                    .buffs
+                    .iter()
+                    .map(|b| format!("{} {:.1}%", b.name, b.uptime_percent))
+                    .collect();
+                println!("Buff uptime: {}", b.join("  "));
             }
             let m: Vec<String> = r
                 .mana
@@ -91,7 +171,9 @@ fn run(args: Vec<String>) -> Result<(), String> {
                 .step_by(6)
                 .map(|p| format!("{:.0}s:{:.0}", p.time, p.mana))
                 .collect();
-            println!("Mana (first fight): {}", m.join("  "));
+            if r.stats.mana > 0.0 {
+                println!("Mana (first fight): {}", m.join("  "));
+            }
             if show_log {
                 for e in &r.log {
                     println!(

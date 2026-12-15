@@ -100,9 +100,18 @@ export function CharacterCard({ c, cls, stats, manaOut, simulated, setC, openTal
           <div className="stat"><span>Critical strike</span><b>{s ? `${s.crit_percent.toFixed(2)}%` : "–"}</b></div>
           <div className="stat"><span>Hit chance</span><b>{s ? `${(100 - s.miss_percent).toFixed(1)}%` : "–"}</b></div>
           {s && <small className="hint">{hitBelowCap > 0.005 ? `${hitBelowCap.toFixed(1)} percentage points below hit cap` : "At the hit cap"}</small>}
+          {s?.melee && <div className="stat" title="Dual wield adds 19% miss to auto attacks; abilities use the hit chance above"><span>Auto-attack hit</span><b>{`${(100 - s.melee.auto_miss_percent).toFixed(1)}%`}</b></div>}
+          {s?.melee && <div className="stat"><span>Boss dodge</span><b>{`${s.melee.dodge_percent.toFixed(1)}%`}</b></div>}
           <div className="stat"><span>{data.auto_attack.ranged ? "Ranged speed" : "Attack speed"}</span><b>{s ? `${s.attack_interval.toFixed(2)} s` : "–"}</b></div>
         </section>
 
+        {s?.energy || (!s && data.values.energy_max) ? (
+          <section className="statblock">
+            <h3>Resources</h3>
+            <div className="stat"><span>Energy</span><b>{s?.energy ? s.energy.max.toFixed(0) : "–"}</b></div>
+            <div className="stat" title="No five-second rule: energy refills in fixed ticks"><span>Energy per second</span><b>{s?.energy ? (s.energy.per_tick / s.energy.tick_seconds).toFixed(1) : "–"}</b></div>
+          </section>
+        ) : (
         <section className="statblock">
           <h3>Resources</h3>
           <div className="stat"><span>Mana pool</span><b>{s ? s.mana.toLocaleString("en-US", { maximumFractionDigits: 0 }) : "–"}</b></div>
@@ -111,6 +120,7 @@ export function CharacterCard({ c, cls, stats, manaOut, simulated, setC, openTal
             <span>Mana runs out</span><b>{simulated ? (manaOut !== undefined ? clock(manaOut) : "Never") : "Simulate"}</b>
           </div>
         </section>
+        )}
 
         <button type="button" className="detailslink" onClick={openSheet} disabled={!stats}>
           <span className="row"><BookOpen size={17} aria-hidden /> Character details</span><ChevronRight size={16} aria-hidden />

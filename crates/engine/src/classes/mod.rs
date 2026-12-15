@@ -3,7 +3,15 @@
 //! Numbers stay in `data/<class>/class.json`; a rules module only says how to
 //! combine them. Add a class by adding its data folder and one module here.
 
+mod druid;
 mod hunter;
+mod mage;
+mod paladin;
+mod priest;
+mod rogue;
+mod shaman;
+mod warlock;
+mod warrior;
 
 use crate::data::{ClassData, Usage};
 use crate::stats::{Character, Stats};
@@ -28,9 +36,17 @@ pub trait ClassRules: Sync {
 /// Rules for a class id, or an error naming the classes that have rules.
 pub fn rules_for(class: &str) -> Result<&'static dyn ClassRules, String> {
     match class {
+        "druid" => Ok(&druid::Druid),
         "hunter" => Ok(&hunter::Hunter),
+        "mage" => Ok(&mage::Mage),
+        "paladin" => Ok(&paladin::Paladin),
+        "priest" => Ok(&priest::Priest),
+        "rogue" => Ok(&rogue::Rogue),
+        "shaman" => Ok(&shaman::Shaman),
+        "warlock" => Ok(&warlock::Warlock),
+        "warrior" => Ok(&warrior::Warrior),
         other => Err(format!(
-            "no simulation rules for class `{other}` yet; available: hunter"
+            "no simulation rules for class `{other}` yet; available: druid, hunter, mage, paladin, priest, rogue, shaman, warlock, warrior"
         )),
     }
 }
