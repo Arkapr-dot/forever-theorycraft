@@ -163,6 +163,8 @@ pub struct TalentBonuses {
 
 #[derive(Debug, Clone)]
 pub struct TriggeredEffect {
+    /// The talent's name.
+    pub name: String,
     pub kind: EffectKind,
     pub trigger: Trigger,
     pub amount: f64,
@@ -293,6 +295,7 @@ pub fn talent_bonuses(
                     .chance_percent_per_rank
                     .map_or(1.0, |c| (c * *rank as f64 / 100.0).clamp(0.0, 1.0));
                 out.triggered.push(TriggeredEffect {
+                    name: t.name.clone(),
                     kind: e.kind,
                     trigger: trigger.clone(),
                     amount: v,

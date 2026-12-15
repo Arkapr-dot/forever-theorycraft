@@ -554,3 +554,26 @@ fn timeline_adds_up_to_total_dps_with_adds() {
         r.total_dps_mean
     );
 }
+
+fn buff_uptime(r: &forever_engine::SimResult, name: &str) -> f64 {
+    r.buffs
+        .iter()
+        .find(|b| b.name == name)
+        .unwrap()
+        .uptime_percent
+}
+
+#[test]
+fn buff_uptime_hand_calculated() {
+    // Rapid Fire lasts 15 s on a 300 s cooldown: cast at 0 in a 60 s fight, 15 / 60.
+    let r = simulate(&data(), &solo("rapid_fire", 60.0)).unwrap();
+    assert!((buff_uptime(&r, "rapid_fire") - 25.0).abs() < 1e-9);
+    // Hunter's Mark lasts 120 s: it is recast the moment it ends, so it never drops.
+    let r = simulate(&data(), &solo("hunters_mark", 200.0)).unwrap();
+    assert!((buff_uptime(&r, "hunters_mark") - 100.0).abs() < 1e-9);
+    // Only time inside the fight counts: 120 s of mark in a 60 s fight is 100%.
+    let r = simulate(&data(), &solo("hunters_mark", 60.0)).unwrap();
+    assert!((buff_uptime(&r, "hunters_mark") - 100.0).abs() < 1e-9);
+    // Abilities without a buff are not listed.
+    assert!(r.buffs.iter().all(|b| b.name != "auto_shot"));
+}

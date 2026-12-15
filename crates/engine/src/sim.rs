@@ -149,6 +149,15 @@ pub struct SimResult {
     pub log: Vec<LogEntry>,
     /// Mana of the first fight every 5 seconds.
     pub mana: Vec<ManaPoint>,
+    /// Buffs from the rotation, then talent effects, with their mean uptime.
+    pub buffs: Vec<BuffUptime>,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct BuffUptime {
+    pub name: String,
+    /// Share of the fight the buff is active, in percent.
+    pub uptime_percent: f64,
 }
 
 /// Per-fight averages for one damage source.
@@ -245,6 +254,24 @@ pub fn simulate_with_progress(
         };
     }
 
+    let mut buffs: Vec<BuffUptime> = Vec::new();
+    let uptime =
+        |time: &dyn Fn(&RunOut) -> f64| 100.0 * runs.iter().map(|r| time(r)).sum::<f64>() / n / d;
+    for (i, (name, a)) in model.abilities.iter().enumerate() {
+        if a.buff.is_some() {
+            buffs.push(BuffUptime {
+                name: name.clone(),
+                uptime_percent: uptime(&|r| r.buff_time[i]),
+            });
+        }
+    }
+    for (k, e) in model.triggered.iter().enumerate() {
+        buffs.push(BuffUptime {
+            name: e.name.clone(),
+            uptime_percent: uptime(&|r| r.trigger_time[k]),
+        });
+    }
+
     let first = model.run(model.fight.seed, true);
     Ok(SimResult {
         iterations: model.fight.iterations,
@@ -260,6 +287,7 @@ pub fn simulate_with_progress(
         gaps: model.gaps.clone(),
         log: first.log,
         mana: first.mana,
+        buffs,
     })
 }
 
@@ -343,6 +371,10 @@ pub(crate) struct RunOut {
     mana: Vec<ManaPoint>,
     /// Damage per timeline bucket.
     timeline: Vec<f64>,
+    /// Seconds each ability's buff and each talent effect was active.
+    buff_time: Vec<f64>,
+    trigger_time: Vec<f64>,
+    end: f64,
 }
 
 impl RunOut {
@@ -356,6 +388,15 @@ impl RunOut {
         {
             *b += damage;
         }
+    }
+
+    /// Starts or refreshes an effect at `t` that lasts until `new_until`, replacing
+    /// what was left of the old one, and counts its time inside the fight.
+    fn refresh(&self, covered: &mut f64, until: &mut f64, t: f64, new_until: f64) {
+        let start = t.max(0.0);
+        *covered -= (until.min(self.end) - start).max(0.0);
+        *covered += (new_until.min(self.end) - start).max(0.0);
+        *until = new_until;
     }
 
     /// Damage to adds: in the timeline (which shows all damage) but not in `total`.
@@ -784,6 +825,9 @@ impl<'a> Model<'a> {
             log: Vec::new(),
             mana: Vec::new(),
             timeline: vec![0.0; (end / TIMELINE_SECONDS).ceil().max(1.0) as usize],
+            buff_time: vec![0.0; n],
+            trigger_time: vec![0.0; self.triggered.len()],
+            end,
         };
         let mut t = 0.0;
         let mut next_auto = 0.0;
@@ -1144,8 +1188,11 @@ impl<'a> Model<'a> {
             *combo = 0;
         }
         if let Some(b) = &a.buff {
-            buff_until[i] = t
+            let until = t
                 + (b.duration + b.duration_per_combo_point * points as f64) * self.duration_mult[i];
+            let mut covered = out.buff_time[i];
+            out.refresh(&mut covered, &mut buff_until[i], t, until);
+            out.buff_time[i] = covered;
         }
         if !a.deals_direct_damage() && a.dot.is_none() {
             log(out, t, i + 1, "buff", 0.0);
@@ -1208,7 +1255,14 @@ impl<'a> Model<'a> {
                 && e.trigger.abilities.iter().any(|a| a == name)
                 && (e.chance >= 1.0 || rng.unit() < e.chance)
             {
-                trigger_until[k] = t + e.trigger.seconds;
+                let mut covered = out.trigger_time[k];
+                out.refresh(
+                    &mut covered,
+                    &mut trigger_until[k],
+                    t,
+                    t + e.trigger.seconds,
+                );
+                out.trigger_time[k] = covered;
             }
         }
         out.tally[i + 1].damage += dmg;

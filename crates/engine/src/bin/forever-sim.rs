@@ -136,6 +136,14 @@ fn run(args: Vec<String>) -> Result<(), String> {
                     extra(format!(" {:>8.1}", s.add_damage / r.duration_seconds))
                 );
             }
+            if !r.buffs.is_empty() {
+                let b: Vec<String> = r
+                    .buffs
+                    .iter()
+                    .map(|b| format!("{} {:.1}%", b.name, b.uptime_percent))
+                    .collect();
+                println!("Buff uptime: {}", b.join("  "));
+            }
             let m: Vec<String> = r
                 .mana
                 .iter()
