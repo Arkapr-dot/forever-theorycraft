@@ -216,6 +216,33 @@ footer { display: flex; justify-content: space-between; gap: 12px; margin: 22px 
 .equiprow .detail { font-size: 12px; }
 .slotbox { width: 38px; height: 38px; border-radius: 6px; border: 1px dashed var(--rim); flex: none; }
 .slotbox.filled { border: 1px solid var(--mint); background: linear-gradient(135deg, var(--selected), var(--soft)); }
+button.equiprow { width: 100%; justify-content: flex-start; text-align: left; }
+button.equiprow:hover { background: var(--soft); }
+.equiprow .enchant { color: var(--mint); }
+.equiphead { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.gearnotes { margin-top: 16px; display: grid; gap: 6px; }
+.gearnotes h3 { font-size: 14px; }
+.gearnotes ul { margin: 0; padding-left: 18px; font-size: 13px; }
+/* Item quality colors (poor to artifact) */
+.q0 { color: #9d9d9d; } .q1 { color: var(--ink); } .q2 { color: #1eff00; } .q3 { color: #0070dd; } .q4 { color: #a335ee; } .q5 { color: #ff8000; } .q6 { color: #e6cc80; }
+[data-tone="day"] .q2 { color: #138a00; } [data-tone="day"] .q5 { color: #c45f00; } [data-tone="day"] .q6 { color: #9a7b2a; }
+.uptimes { margin-top: 18px; display: grid; gap: 4px; }
+.uptimes h3 { font-size: 15px; }
+.uptime { display: grid; grid-template-columns: minmax(140px, 1.4fr) minmax(60px, 2fr) 64px; align-items: center; gap: 14px; padding: 4px 0; }
+.picker { display: grid; gap: 10px; }
+.pickcurrent { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+.pickcurrent select { max-width: 100%; }
+.pickfilter { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+.pickfilter input[type="search"] { flex: 1 1 200px; min-width: 0; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); }
+.picklist { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.picklist button { width: 100%; display: flex; align-items: flex-start; justify-content: flex-start; gap: 12px; padding: 8px 6px; border-radius: 6px; text-align: left; }
+.picklist button:hover:not(:disabled), .picklist button.chosen { background: var(--soft); }
+.picklist button > span:last-child { display: flex; flex-direction: column; min-width: 0; gap: 1px; }
+.picklist small { font-size: 12px; overflow-wrap: anywhere; }
+.picklist .effect { color: var(--mint); }
+.picklist .effect em { color: var(--sub); }
+.picklist .set { color: var(--gold, #e6cc80); }
+.picklist .why { color: var(--loss); }
 
 /* Fight, rotation, weights */
 .fightpage { display: grid; gap: 18px; }
@@ -304,6 +331,8 @@ footer { display: flex; justify-content: space-between; gap: 12px; margin: 22px 
   .value { margin-top: 6px; }
   .bossname { font-size: 30px; }
   .slots { grid-template-columns: 1fr; }
+  .modal { width: 100vw; max-width: 100vw; height: 100dvh; max-height: 100dvh; border-radius: 0; margin: 0; }
+  .modalbody { max-height: calc(100dvh - 64px); }
   .damage.abil { grid-template-columns: minmax(120px, 1.4fr) minmax(40px, 1fr) 56px 60px; gap: 10px; }
   .damage.abil > :nth-child(5) { display: none; }
   .crest { top: 16px; right: 16px; }

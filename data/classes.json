@@ -3,47 +3,214 @@
   {
    "id": "warrior",
    "name": "Warrior",
-   "ready": false
+   "ready": false,
+   "proficiency": {
+    "status": "placeholder",
+    "note": "Classic trainer proficiencies; check the Forever trainers",
+    "armor": {
+     "Cloth": 1,
+     "Leather": 1,
+     "Mail": 1,
+     "Plate": 40,
+     "Shield": 1
+    },
+    "weapons": [
+     "Dagger",
+     "Sword",
+     "Two-Hand Sword",
+     "Axe",
+     "Two-Hand Axe",
+     "Mace",
+     "Two-Hand Mace",
+     "Polearm",
+     "Staff",
+     "Fist Weapon",
+     "Bow",
+     "Gun",
+     "Crossbow",
+     "Thrown"
+    ],
+    "dual_wield_level": 20
+   }
   },
   {
    "id": "paladin",
    "name": "Paladin",
-   "ready": false
+   "ready": false,
+   "proficiency": {
+    "status": "placeholder",
+    "note": "Classic trainer proficiencies; check the Forever trainers",
+    "armor": {
+     "Cloth": 1,
+     "Leather": 1,
+     "Mail": 1,
+     "Plate": 40,
+     "Shield": 1
+    },
+    "weapons": [
+     "Sword",
+     "Two-Hand Sword",
+     "Axe",
+     "Two-Hand Axe",
+     "Mace",
+     "Two-Hand Mace",
+     "Polearm",
+     "Libram"
+    ]
+   }
   },
   {
    "id": "hunter",
    "name": "Hunter",
-   "ready": true
+   "ready": true,
+   "proficiency": {
+    "status": "placeholder",
+    "note": "Classic trainer proficiencies; check the Forever trainers",
+    "armor": {
+     "Cloth": 1,
+     "Leather": 1,
+     "Mail": 40
+    },
+    "weapons": [
+     "Dagger",
+     "Sword",
+     "Two-Hand Sword",
+     "Axe",
+     "Two-Hand Axe",
+     "Polearm",
+     "Staff",
+     "Fist Weapon",
+     "Bow",
+     "Gun",
+     "Crossbow",
+     "Thrown"
+    ],
+    "dual_wield_level": 20
+   }
   },
   {
    "id": "rogue",
    "name": "Rogue",
-   "ready": true
+   "ready": true,
+   "proficiency": {
+    "status": "placeholder",
+    "note": "Classic trainer proficiencies; check the Forever trainers",
+    "armor": {
+     "Cloth": 1,
+     "Leather": 1
+    },
+    "weapons": [
+     "Dagger",
+     "Sword",
+     "Mace",
+     "Fist Weapon",
+     "Bow",
+     "Gun",
+     "Crossbow",
+     "Thrown"
+    ],
+    "dual_wield_level": 10
+   }
   },
   {
    "id": "priest",
    "name": "Priest",
-   "ready": false
+   "ready": false,
+   "proficiency": {
+    "status": "placeholder",
+    "note": "Classic trainer proficiencies; check the Forever trainers",
+    "armor": {
+     "Cloth": 1
+    },
+    "weapons": [
+     "Dagger",
+     "Mace",
+     "Staff",
+     "Wand"
+    ]
+   }
   },
   {
    "id": "shaman",
    "name": "Shaman",
-   "ready": false
+   "ready": false,
+   "proficiency": {
+    "status": "placeholder",
+    "note": "Classic trainer proficiencies; check the Forever trainers",
+    "armor": {
+     "Cloth": 1,
+     "Leather": 1,
+     "Mail": 40,
+     "Shield": 1
+    },
+    "weapons": [
+     "Dagger",
+     "Axe",
+     "Two-Hand Axe",
+     "Mace",
+     "Two-Hand Mace",
+     "Staff",
+     "Fist Weapon",
+     "Totem"
+    ]
+   }
   },
   {
    "id": "mage",
    "name": "Mage",
-   "ready": false
+   "ready": false,
+   "proficiency": {
+    "status": "placeholder",
+    "note": "Classic trainer proficiencies; check the Forever trainers",
+    "armor": {
+     "Cloth": 1
+    },
+    "weapons": [
+     "Dagger",
+     "Sword",
+     "Staff",
+     "Wand"
+    ]
+   }
   },
   {
    "id": "warlock",
    "name": "Warlock",
-   "ready": false
+   "ready": false,
+   "proficiency": {
+    "status": "placeholder",
+    "note": "Classic trainer proficiencies; check the Forever trainers",
+    "armor": {
+     "Cloth": 1
+    },
+    "weapons": [
+     "Dagger",
+     "Sword",
+     "Staff",
+     "Wand"
+    ]
+   }
   },
   {
    "id": "druid",
    "name": "Druid",
-   "ready": false
+   "ready": false,
+   "proficiency": {
+    "status": "placeholder",
+    "note": "Classic trainer proficiencies; check the Forever trainers",
+    "armor": {
+     "Cloth": 1,
+     "Leather": 1
+    },
+    "weapons": [
+     "Dagger",
+     "Mace",
+     "Two-Hand Mace",
+     "Staff",
+     "Fist Weapon",
+     "Idol"
+    ]
+   }
   }
  ]
 }

@@ -57,6 +57,19 @@ export function Overview({ data, sim, buffs, manaOut, openRotation }: { data: Cl
         <p className="muted small buffnote">Buffs show the DPS lost without them (same fights, ability taken out of the rotation). Their share is not part of the 100%: that damage is already in the other rows.</p>
       )}
 
+      {sim.buffs?.length > 0 && (
+        <div className="uptimes">
+          <div className="sectionhead spread"><h3>Buff uptime</h3><small>Share of the fight each buff is up, average of all fights</small></div>
+          {sim.buffs.map((b, i) => (
+            <div className="uptime" key={b.name}>
+              <span className="row"><GameIcon icon={iconOf(data, b.name)} name={label(b.name)} size={26} /><b>{label(b.name)}</b></span>
+              <Meter value={b.uptime_percent} max={100} color={`var(--bar${i % 4})`} />
+              <span className="num strong">{b.uptime_percent.toFixed(1)}%</span>
+            </div>
+          ))}
+        </div>
+      )}
+
       {open.length > 0 && (
         <div className="opening">
           <div><b>Opening sequence</b><small>First fight, in priority order</small></div>

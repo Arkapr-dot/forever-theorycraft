@@ -1,6 +1,7 @@
 // Calls the Rust engine (WebAssembly) with JSON, in a background worker.
 // The worker imports the engine with ?url, which gives the file a content hash,
 // so a cached page and engine never mix versions.
+import type { ItemDb } from "./items";
 import type { TalentTree } from "./talents";
 
 export type Status = "verified" | "sourced" | "conflict" | "placeholder";
@@ -30,6 +31,8 @@ export interface Character {
   talents?: Record<string, number>;
   /** Raid boss id from data/raids.json, or "custom"; a label, the fight fields carry its numbers. */
   boss?: string;
+  /** Equipped item ids by slot, and enchant names by slot; the engine applies them with the item database. */
+  gear?: Record<string, number>; enchants?: Record<string, string>;
   fight: { duration_seconds: number; target_armor: number; iterations: number; seed: number; uptime?: UptimeWindow[]; precast_percent?: number; targets?: TargetWindow[] };
 }
 export interface UptimeWindow { until_seconds: number; damage_factor: number }
@@ -49,7 +52,10 @@ export interface Stats {
   weapon: Weapon; ammo_dps: number;
   attack_power: number; crit_percent: number; miss_percent: number; hit_cap_percent: number; attack_interval: number;
   melee: MeleeStats | null; energy: EnergyStats | null;
+  /** What the gear adds beyond the numbers above (only with gear). */
+  gear?: GearSummary;
 }
+export interface GearSummary { active_sets: { name: string; pieces: number; bonuses: number }[]; not_simulated: string[]; other: Record<string, number> }
 export interface SourceResult {
   name: string; damage: number; dps: number; share_percent: number;
   casts: number; hits: number; crits: number; misses: number; ticks: number; dodges: number; glances: number;
@@ -63,6 +69,8 @@ export interface SimResult {
   stats: Stats; sources: SourceResult[]; gaps: Gap[];
   log: { time: number; source: string; event: string; damage: number }[];
   mana: { time: number; mana: number }[];
+  /** Share of the fight each buff was up, rotation buffs then talent procs. */
+  buffs: { name: string; uptime_percent: number }[];
 }
 /** DPS lost without each buff ability: the same fights (same seed) with it taken out of the rotation. */
 export type BuffValues = Record<string, number>;
@@ -91,17 +99,19 @@ function getWorker(): Worker {
 }
 
 export function call<T>(command: "stats" | "sim" | "weights", data: ClassData, character: Character,
-  progress?: (done: number, total: number) => void): Promise<T> {
+  progress?: (done: number, total: number) => void, items?: ItemDb): Promise<T> {
   const id = nextId++;
   return new Promise<T>((resolve, reject) => {
     waiting.set(id, { resolve: resolve as (v: unknown) => void, reject, progress });
-    getWorker().postMessage({ id, request: JSON.stringify({ command, data, character }) });
+    getWorker().postMessage({ id, request: JSON.stringify({ command, data, character, items }) });
   });
 }
 
 /** One simulation job: the result callbacks run only if no newer job arrived meanwhile. */
 export interface Job {
   data: ClassData; character: Character;
+  /** The worn part of the item database, when the character has gear. */
+  items?: ItemDb;
   onSim: (s: SimResult) => void; onBuffs: (b: BuffValues) => void; onWeights: (w: WeightsResult) => void; onError: (e: unknown) => void;
   /** Share of the whole job done, 0 to 1: the DPS run, a run without each buff, then the stat weights. */
   onProgress?: (fraction: number) => void;
@@ -132,7 +142,7 @@ async function pump() {
       const p = (from: number, size: number) => (done: number, total: number) => {
         if (!next) j.onProgress?.((from + size * done / total) / runs);
       };
-      const s = await call<SimResult>("sim", j.data, j.character, p(0, 1));
+      const s = await call<SimResult>("sim", j.data, j.character, p(0, 1), j.items);
       if (next) continue;
       j.onSim(s);
       const buffs = buffsOf(s, j.character.rotation);
@@ -141,13 +151,13 @@ async function pump() {
       const values: BuffValues = {};
       for (const [i, name] of buffs.entries()) {
         const without = { ...j.character, rotation: j.character.rotation.filter((r) => r !== name) };
-        const w = await call<SimResult>("sim", j.data, without, p(1 + i, 1));
+        const w = await call<SimResult>("sim", j.data, without, p(1 + i, 1), j.items);
         if (next) break;
         values[name] = s.total_dps_mean - w.total_dps_mean;
       }
       if (next) continue;
       j.onBuffs(values);
-      const w = await call<WeightsResult>("weights", j.data, j.character, p(1 + buffRuns, weightRuns));
+      const w = await call<WeightsResult>("weights", j.data, j.character, p(1 + buffRuns, weightRuns), j.items);
       if (next) continue;
       weightRuns = w.weights.length + 1;
       j.onWeights(w);

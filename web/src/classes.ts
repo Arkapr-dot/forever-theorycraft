@@ -1,5 +1,6 @@
 // Classes and races the app knows, and the character they make.
 import classList from "../../data/classes.json";
+import type { Proficiency } from "./items";
 import raceList from "../../data/races.json";
 import { defaultBoss, withBoss } from "./bosses";
 import type { Character, ClassData, Status } from "./engine";
@@ -33,6 +34,8 @@ export interface ClassInfo {
   defaultRace?: string;
   /** Spec family for boss uptime (shots, melee, casters, mobile_casters). */
   family: string;
+  /** Armor and weapon types the class may use, for the item picker. */
+  proficiency?: Proficiency;
   /** Talents a new level 60 character starts with; trimmed for lower levels. */
   talents: Build;
 }
@@ -78,7 +81,7 @@ const ui: Record<string, Pick<ClassInfo, "subtitle" | "rotation" | "defaultRace"
   },
 };
 
-export const classes: ClassInfo[] = classList.classes.map(({ id, name, ready }) => {
+export const classes: ClassInfo[] = classList.classes.map(({ id, name, ready, proficiency }) => {
   const file = dataFiles[`../../data/${id}/class.json`];
   const tree = talentFiles[`../../data/${id}/talents.json`];
   const data = file && { ...file, talents: tree };
@@ -90,8 +93,8 @@ export const classes: ClassInfo[] = classList.classes.map(({ id, name, ready }) 
     });
   const parts = ui[id];
   return parts && data && ready
-    ? { id, name, ready: true, data, races, ...parts }
-    : { id, name, ready: false, races, rotation: [], family: "", talents: {} };
+    ? { id, name, ready: true, data, races, proficiency: proficiency as Proficiency, ...parts }
+    : { id, name, ready: false, races, rotation: [], family: "", talents: {}, proficiency: proficiency as Proficiency };
 });
 
 export const defaultClass = classes.find((c) => c.ready)!;
@@ -135,6 +138,9 @@ export function newCharacter(cls: ClassInfo, race?: string, level = 60, keep?: P
     fight: { ...(keep?.fight ?? { duration_seconds: 180, target_armor: 3731, iterations: 1000, seed: 1 }), precast_percent: keep?.fight?.precast_percent ?? DEFAULT_PRECAST },
   };
   const sameClass = (keep?.class ?? "hunter") === cls.id;
+  // Gear stays with the class; the engine reports an item the new level cannot wear.
+  if (sameClass && keep?.gear && Object.keys(keep.gear).length) c.gear = { ...keep.gear };
+  if (sameClass && keep?.enchants && Object.keys(keep.enchants).length) c.enchants = { ...keep.enchants };
   const wanted = keep?.talents && sameClass ? keep.talents : cls.talents;
   c.talents = cls.data?.talents ? fit(cls.data.talents, cls.data, wanted, c.level) : {};
   return c.boss === CUSTOM ? c : withBoss(c, c.boss!, cls.family);

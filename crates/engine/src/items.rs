@@ -1,0 +1,362 @@
+//! Gear: items, item sets and enchants from `data/items.json`, and the rules
+//! for wearing them. `apply_gear` turns a character's equipped item ids into
+//! the gear bonuses the stats and the simulation read.
+
+use crate::data::ClassData;
+use crate::stats::{Character, Weapon};
+use serde::{Deserialize, Serialize};
+use std::collections::BTreeMap;
+
+/// The equipment slots a character fills, in sheet order.
+pub const SLOTS: [&str; 18] = [
+    "Head",
+    "Neck",
+    "Shoulder",
+    "Back",
+    "Chest",
+    "Wrist",
+    "Hands",
+    "Waist",
+    "Legs",
+    "Feet",
+    "Finger 1",
+    "Finger 2",
+    "Trinket 1",
+    "Trinket 2",
+    "Main Hand",
+    "Off Hand",
+    "Ranged",
+    "Ammo",
+];
+
+/// The item database, in the format `scripts/import_items.py` writes. Fields the
+/// engine does not read (sources, icons, quality) are ignored.
+#[derive(Debug, Clone, Default, Deserialize)]
+pub struct ItemDb {
+    #[serde(default)]
+    pub items: Vec<Item>,
+    #[serde(default)]
+    pub sets: Vec<ItemSet>,
+    #[serde(default)]
+    pub enchants: Vec<Enchant>,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+pub struct Item {
+    pub id: u32,
+    pub name: String,
+    /// Where the item goes: `Finger`, `One-Hand`, `Two-Hand`, `Ranged`, ...
+    pub slot: String,
+    /// Armor or weapon type: `Leather`, `Dagger`, `Bow`, ...
+    #[serde(default, rename = "type")]
+    pub kind: Option<String>,
+    #[serde(default)]
+    pub required_level: u32,
+    #[serde(default)]
+    pub stats: BTreeMap<String, f64>,
+    #[serde(default)]
+    pub weapon: Option<ItemWeapon>,
+    #[serde(default)]
+    pub ammo_dps: Option<f64>,
+    /// Classes that may use it; none means every class.
+    #[serde(default)]
+    pub classes: Option<Vec<String>>,
+    #[serde(default)]
+    pub unique: bool,
+    #[serde(default)]
+    pub unique_category: Option<String>,
+    #[serde(default)]
+    pub unique_count: Option<u32>,
+    #[serde(default)]
+    pub set_id: Option<u32>,
+    /// Use, proc and equip lines the stats do not cover.
+    #[serde(default)]
+    pub effects: Vec<String>,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+pub struct ItemWeapon {
+    /// A few site pages give only the speed; such a weapon cannot be simulated.
+    #[serde(default)]
+    pub min_damage: f64,
+    #[serde(default)]
+    pub max_damage: f64,
+    pub speed: f64,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+pub struct ItemSet {
+    pub id: u32,
+    pub name: String,
+    #[serde(default)]
+    pub items: Vec<u32>,
+    #[serde(default)]
+    pub bonuses: Vec<SetBonus>,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+pub struct SetBonus {
+    pub pieces: u32,
+    #[serde(default)]
+    pub stats: BTreeMap<String, f64>,
+    #[serde(default)]
+    pub effects: Vec<String>,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+pub struct Enchant {
+    pub name: String,
+    /// Item slots or types it fits: `Wrist`, `Two-Hand`, `Shield`, `Ranged`, ...
+    #[serde(default)]
+    pub slots: Vec<String>,
+    #[serde(default)]
+    pub stats: BTreeMap<String, f64>,
+    #[serde(default)]
+    pub effect: Option<String>,
+}
+
+impl ItemDb {
+    pub fn from_json(text: &str) -> Result<Self, String> {
+        serde_json::from_str(text).map_err(|e| format!("invalid item database: {e}"))
+    }
+
+    pub fn item(&self, id: u32) -> Option<&Item> {
+        self.items.iter().find(|i| i.id == id)
+    }
+}
+
+/// What the gear adds beyond the character's numbers: the sets it completes,
+/// effects the engine does not simulate yet, and stats no class reads yet.
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
+pub struct GearSummary {
+    pub active_sets: Vec<ActiveSet>,
+    pub not_simulated: Vec<String>,
+    pub other: BTreeMap<String, f64>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct ActiveSet {
+    pub name: String,
+    /// Pieces worn.
+    pub pieces: u32,
+    /// Bonuses that apply.
+    pub bonuses: usize,
+}
+
+/// Whether an item of `item_slot` goes in the character slot `slot`.
+pub fn fits(slot: &str, item_slot: &str) -> bool {
+    match item_slot {
+        "Finger" => matches!(slot, "Finger 1" | "Finger 2"),
+        "Trinket" => matches!(slot, "Trinket 1" | "Trinket 2"),
+        "Two-Hand" | "Main Hand" => slot == "Main Hand",
+        "One-Hand" => matches!(slot, "Main Hand" | "Off Hand"),
+        "Off Hand" | "Held In Off-hand" => slot == "Off Hand",
+        "Ranged" | "Thrown" | "Relic" => slot == "Ranged",
+        other => slot == other,
+    }
+}
+
+/// The weapon-skill name of a weapon: `dagger`, `two_handed_sword`, `fist_weapon`, ...
+fn skill_name(item: &Item) -> Option<String> {
+    let kind = item.kind.as_deref()?.to_lowercase().replace(' ', "_");
+    let two_handed = item.slot == "Two-Hand" && matches!(kind.as_str(), "sword" | "axe" | "mace");
+    Some(if two_handed {
+        format!("two_handed_{kind}")
+    } else {
+        kind
+    })
+}
+
+fn weapon_of(item: &Item, bonus: f64) -> Option<Weapon> {
+    item.weapon.as_ref().map(|w| Weapon {
+        min_damage: w.min_damage + bonus,
+        max_damage: w.max_damage + bonus,
+        speed: w.speed,
+        dagger: item.kind.as_deref() == Some("Dagger"),
+    })
+}
+
+/// Adds the equipped items, their set bonuses and enchants to the character's
+/// gear fields. The returned character has no `gear` or `enchants` left, so
+/// it goes straight to `derive_stats` and `simulate`. An empty weapon or ammo
+/// slot keeps the class's stand-in.
+pub fn apply_gear(
+    data: &ClassData,
+    c: &Character,
+    db: &ItemDb,
+) -> Result<(Character, GearSummary), String> {
+    let mut out = c.clone();
+    out.gear.clear();
+    out.enchants.clear();
+    let mut summary = GearSummary::default();
+    let mut stats: BTreeMap<String, f64> = BTreeMap::new();
+    let mut add = |from: &BTreeMap<String, f64>| {
+        for (k, v) in from {
+            *stats.entry(k.clone()).or_default() += v;
+        }
+    };
+
+    let mut worn: BTreeMap<&str, &Item> = BTreeMap::new();
+    for (slot, id) in &c.gear {
+        let slot = SLOTS
+            .iter()
+            .find(|s| **s == slot.as_str())
+            .ok_or_else(|| format!("unknown gear slot `{slot}`"))?;
+        let item = db
+            .item(*id)
+            .ok_or_else(|| format!("{slot}: item {id} is not in the item database"))?;
+        if !fits(slot, &item.slot) {
+            return Err(format!(
+                "{slot}: {} goes in the {} slot",
+                item.name, item.slot
+            ));
+        }
+        if item.weapon.as_ref().is_some_and(|w| w.max_damage <= 0.0) {
+            return Err(format!(
+                "{slot}: {} has no weapon damage in the item database",
+                item.name
+            ));
+        }
+        if item.required_level > c.level {
+            return Err(format!(
+                "{slot}: {} needs level {}",
+                item.name, item.required_level
+            ));
+        }
+        if let Some(classes) = &item.classes
+            && !classes.iter().any(|k| k.eq_ignore_ascii_case(&c.class))
+        {
+            return Err(format!(
+                "{slot}: {} is for {} only",
+                item.name,
+                classes.join(", ")
+            ));
+        }
+        add(&item.stats);
+        for e in &item.effects {
+            summary.not_simulated.push(format!("{}: {e}", item.name));
+        }
+        worn.insert(slot, item);
+    }
+
+    if worn.get("Main Hand").is_some_and(|i| i.slot == "Two-Hand") && worn.contains_key("Off Hand")
+    {
+        return Err("Off Hand: a two-handed weapon is equipped".into());
+    }
+    let mut count: BTreeMap<u32, u32> = BTreeMap::new();
+    let mut categories: BTreeMap<&str, (u32, u32)> = BTreeMap::new();
+    for item in worn.values() {
+        *count.entry(item.id).or_default() += 1;
+        if let (Some(cat), Some(n)) = (&item.unique_category, item.unique_count) {
+            let e = categories.entry(cat.as_str()).or_insert((0, n));
+            e.0 += 1;
+        }
+    }
+    for item in worn.values() {
+        if item.unique && count[&item.id] > 1 {
+            return Err(format!("{} is unique: equip it once", item.name));
+        }
+    }
+    for (cat, (n, max)) in categories {
+        if n > max {
+            return Err(format!("only {max} item(s) of \"{cat}\" can be equipped"));
+        }
+    }
+
+    for set in &db.sets {
+        let pieces = set.items.iter().filter(|id| count.contains_key(id)).count() as u32;
+        if pieces == 0 {
+            continue;
+        }
+        let active: Vec<&SetBonus> = set.bonuses.iter().filter(|b| b.pieces <= pieces).collect();
+        for b in &active {
+            add(&b.stats);
+            for e in &b.effects {
+                summary
+                    .not_simulated
+                    .push(format!("{} ({}): {e}", set.name, b.pieces));
+            }
+        }
+        if !active.is_empty() {
+            summary.active_sets.push(ActiveSet {
+                name: set.name.clone(),
+                pieces,
+                bonuses: active.len(),
+            });
+        }
+    }
+
+    let mut weapon_bonus: BTreeMap<&str, f64> = BTreeMap::new();
+    for (slot, name) in &c.enchants {
+        let item = worn
+            .get(slot.as_str())
+            .ok_or_else(|| format!("{slot}: an enchant needs an item in the slot"))?;
+        let e = db
+            .enchants
+            .iter()
+            .find(|e| &e.name == name)
+            .ok_or_else(|| format!("{slot}: no enchant named {name}"))?;
+        let fits = e
+            .slots
+            .iter()
+            .any(|s| *s == item.slot || Some(s.as_str()) == item.kind.as_deref());
+        if !fits {
+            return Err(format!("{slot}: {name} does not fit {}", item.name));
+        }
+        for (k, v) in &e.stats {
+            if k == "weapon_damage" {
+                *weapon_bonus.entry(slot.as_str()).or_default() += v;
+            } else {
+                *stats.entry(k.clone()).or_default() += v;
+            }
+        }
+        if let Some(effect) = &e.effect {
+            summary.not_simulated.push(format!("{name}: {effect}"));
+        }
+    }
+
+    // The weapon the auto attack swings, the off hand and the ammo.
+    let ranged = data.auto_attack.ranged;
+    let main_slot = if ranged { "Ranged" } else { "Main Hand" };
+    let main = worn.get(main_slot).copied();
+    if let Some(w) =
+        main.and_then(|i| weapon_of(i, weapon_bonus.get(main_slot).copied().unwrap_or(0.0)))
+    {
+        out.weapon = Some(w);
+        if data.auto_attack.uses_ammo && !worn.contains_key("Ammo") && c.ammo_dps == 0.0 {
+            // No ammo picked: keep the stand-in ammo the class uses without gear.
+            if let Some(v) = data.values.get("default_ammo_dps_per_level") {
+                out.ammo_dps = v.value * c.level as f64;
+            }
+        }
+    }
+    if data.auto_attack.dual_wield
+        && let Some(w) = worn
+            .get("Off Hand")
+            .and_then(|i| weapon_of(i, weapon_bonus.get("Off Hand").copied().unwrap_or(0.0)))
+    {
+        out.off_hand = Some(w);
+    }
+    if let Some(a) = worn.get("Ammo") {
+        out.ammo_dps = a.ammo_dps.unwrap_or(0.0);
+    }
+    let skill = main.and_then(skill_name).map(|s| format!("skill_{s}"));
+
+    for (k, v) in stats {
+        match k.as_str() {
+            "agility" => out.agility += v,
+            "strength" => out.strength += v,
+            "stamina" => out.stamina += v,
+            "intellect" => out.intellect += v,
+            "spirit" => out.spirit += v,
+            "mp5" => out.mp5 += v,
+            "attack_power" => out.gear_attack_power += v,
+            "ranged_attack_power" if ranged => out.gear_attack_power += v,
+            "crit_percent" => out.gear_crit_percent += v,
+            "hit_percent" => out.gear_hit_percent += v,
+            s if Some(s) == skill.as_deref() => out.weapon_skill += v,
+            _ => *summary.other.entry(k).or_default() += v,
+        }
+    }
+    Ok((out, summary))
+}

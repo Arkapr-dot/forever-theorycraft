@@ -1,0 +1,242 @@
+use forever_engine::items::{ItemDb, apply_gear};
+use forever_engine::{Character, ClassData, derive_stats, simulate};
+
+fn hunter() -> ClassData {
+    ClassData::from_json(include_str!("../../../data/hunter/class.json")).unwrap()
+}
+
+fn rogue() -> ClassData {
+    ClassData::from_json(include_str!("../../../data/rogue/class.json")).unwrap()
+}
+
+/// A tiny database: every number is easy to add by hand.
+fn db() -> ItemDb {
+    ItemDb::from_json(
+        r#"{
+        "items": [
+          {"id": 1, "name": "Helm", "slot": "Head", "type": "Mail", "required_level": 50, "quality": 4,
+           "stats": {"agility": 10, "attack_power": 20, "armor": 300}, "set_id": 9, "sources": []},
+          {"id": 2, "name": "Legs", "slot": "Legs", "type": "Mail", "required_level": 50,
+           "stats": {"stamina": 7, "hit_percent": 1, "ranged_attack_power": 30}, "set_id": 9},
+          {"id": 3, "name": "Bow", "slot": "Ranged", "type": "Bow", "required_level": 55,
+           "stats": {"skill_bow": 5}, "weapon": {"min_damage": 100, "max_damage": 200, "speed": 3.0}},
+          {"id": 4, "name": "Shiv", "slot": "One-Hand", "type": "Dagger", "required_level": 50,
+           "stats": {"skill_dagger": 4}, "weapon": {"min_damage": 50, "max_damage": 70, "speed": 1.8}},
+          {"id": 5, "name": "Greatsword", "slot": "Two-Hand", "type": "Sword", "required_level": 50,
+           "weapon": {"min_damage": 150, "max_damage": 230, "speed": 3.6}},
+          {"id": 6, "name": "Charm", "slot": "Trinket", "required_level": 40, "unique": true,
+           "effects": ["Use: Increases attack power by 260 for 20 sec."]},
+          {"id": 7, "name": "Band A", "slot": "Finger", "unique": true, "unique_category": "Band", "unique_count": 1,
+           "stats": {"crit_percent": 1}},
+          {"id": 8, "name": "Band B", "slot": "Finger", "unique": true, "unique_category": "Band", "unique_count": 1},
+          {"id": 10, "name": "Totem", "slot": "Relic", "type": "Totem", "classes": ["Shaman"]},
+          {"id": 11, "name": "Arrows", "slot": "Ammo", "type": "Arrow", "ammo_dps": 17.5},
+          {"id": 12, "name": "Ring", "slot": "Finger", "stats": {"agility": 3}}
+        ],
+        "sets": [
+          {"id": 9, "name": "Wild Set", "items": [1, 2, 99],
+           "bonuses": [{"pieces": 2, "stats": {"agility": 5}},
+                       {"pieces": 3, "stats": {"agility": 50}}]}
+        ],
+        "enchants": [
+          {"name": "Scope", "slots": ["Ranged"], "stats": {"weapon_damage": 7}},
+          {"name": "Crusader", "slots": ["One-Hand", "Two-Hand", "Main Hand"], "stats": {},
+           "effect": "Chance on hit to heal and gain 100 Strength."},
+          {"name": "Head Agility", "slots": ["Head"], "stats": {"agility": 8}}
+        ]
+      }"#,
+    )
+    .unwrap()
+}
+
+fn character(class: &str, gear: &[(&str, u32)]) -> Character {
+    let mut c = Character::from_json(&format!(
+        r#"{{"class":"{class}","race":"night_elf","level":60}}"#
+    ))
+    .unwrap();
+    for (slot, id) in gear {
+        c.gear.insert(slot.to_string(), *id);
+    }
+    c
+}
+
+fn close(a: f64, b: f64) {
+    assert!((a - b).abs() < 1e-9, "{a} != {b}");
+}
+
+#[test]
+fn items_set_bonus_and_enchant_add_up_hand_calculated() {
+    let mut c = character("hunter", &[("Head", 1), ("Legs", 2), ("Finger 1", 7)]);
+    c.enchants.insert("Head".into(), "Head Agility".into());
+    let (g, s) = apply_gear(&hunter(), &c, &db()).unwrap();
+    // agility 10 + 2-piece 5 + enchant 8; the 3-piece bonus needs a piece not worn.
+    close(g.agility, 23.0);
+    close(g.stamina, 7.0);
+    // attack power 20 + ranged attack power 30 (a hunter's auto attack is ranged).
+    close(g.gear_attack_power, 50.0);
+    close(g.gear_hit_percent, 1.0);
+    close(g.gear_crit_percent, 1.0);
+    assert_eq!(s.active_sets.len(), 1);
+    assert_eq!((s.active_sets[0].pieces, s.active_sets[0].bonuses), (2, 1));
+    assert_eq!(s.other.get("armor"), Some(&300.0));
+    assert!(g.gear.is_empty() && g.enchants.is_empty());
+    // The stats see the gear: agility and stamina add to the night elf's base.
+    let base = derive_stats(&hunter(), &character("hunter", &[])).unwrap();
+    let worn = derive_stats(&hunter(), &g).unwrap();
+    close(worn.agility - base.agility, 23.0);
+    close(worn.stamina - base.stamina, 7.0);
+}
+
+#[test]
+fn ranged_attack_power_counts_only_for_a_ranged_class() {
+    let (g, s) = apply_gear(&rogue(), &character("rogue", &[("Legs", 2)]), &db()).unwrap();
+    close(g.gear_attack_power, 0.0);
+    assert_eq!(s.other.get("ranged_attack_power"), Some(&30.0));
+}
+
+#[test]
+fn weapon_items_replace_the_stand_in() {
+    let mut c = character("hunter", &[("Ranged", 3), ("Ammo", 11)]);
+    c.enchants.insert("Ranged".into(), "Scope".into());
+    let (g, _) = apply_gear(&hunter(), &c, &db()).unwrap();
+    let w = g.weapon.unwrap();
+    // The scope adds 7 to both ends.
+    close(w.min_damage, 107.0);
+    close(w.max_damage, 207.0);
+    close(w.speed, 3.0);
+    assert!(!w.dagger);
+    close(g.ammo_dps, 17.5);
+    // Bow skill counts with a bow in hand.
+    close(g.weapon_skill, 305.0);
+
+    let c = character("rogue", &[("Main Hand", 4), ("Off Hand", 4)]);
+    let (g, _) = apply_gear(&rogue(), &c, &db()).unwrap();
+    assert!(g.weapon.unwrap().dagger);
+    assert!(g.off_hand.unwrap().dagger);
+    // Dagger skill: 4 from each dagger, as the main hand is a dagger.
+    close(g.weapon_skill, 308.0);
+}
+
+#[test]
+fn weapon_skill_needs_the_matching_weapon() {
+    // A hunter swings the ranged weapon, so a melee dagger's skill does not count.
+    let (g, s) = apply_gear(&hunter(), &character("hunter", &[("Main Hand", 4)]), &db()).unwrap();
+    close(g.weapon_skill, 300.0);
+    assert_eq!(s.other.get("skill_dagger"), Some(&4.0));
+}
+
+#[test]
+fn a_bow_without_ammo_keeps_the_stand_in_ammo() {
+    let (g, _) = apply_gear(&hunter(), &character("hunter", &[("Ranged", 3)]), &db()).unwrap();
+    let per_level = hunter().values["default_ammo_dps_per_level"].value;
+    close(g.ammo_dps, per_level * 60.0);
+}
+
+#[test]
+fn effects_are_listed_as_not_simulated() {
+    let mut c = character("rogue", &[("Trinket 1", 6), ("Main Hand", 4)]);
+    c.enchants.insert("Main Hand".into(), "Crusader".into());
+    let (_, s) = apply_gear(&rogue(), &c, &db()).unwrap();
+    assert_eq!(
+        s.not_simulated,
+        [
+            "Charm: Use: Increases attack power by 260 for 20 sec.",
+            "Crusader: Chance on hit to heal and gain 100 Strength."
+        ]
+    );
+}
+
+fn error(class: &str, data: &ClassData, gear: &[(&str, u32)], enchants: &[(&str, &str)]) -> String {
+    let mut c = character(class, gear);
+    for (slot, name) in enchants {
+        c.enchants.insert(slot.to_string(), name.to_string());
+    }
+    apply_gear(data, &c, &db()).unwrap_err()
+}
+
+#[test]
+fn gear_rules_are_enforced() {
+    let r = rogue();
+    let h = hunter();
+    assert!(error("rogue", &r, &[("Main Hand", 5), ("Off Hand", 4)], &[]).contains("two-handed"));
+    assert!(error("hunter", &h, &[("Trinket 1", 6), ("Trinket 2", 6)], &[]).contains("unique"));
+    assert!(error("hunter", &h, &[("Finger 1", 7), ("Finger 2", 8)], &[]).contains("\"Band\""));
+    assert!(error("hunter", &h, &[("Head", 2)], &[]).contains("Legs slot"));
+    assert!(error("hunter", &h, &[("Ranged", 10)], &[]).contains("Shaman only"));
+    assert!(error("hunter", &h, &[("Off Hand", 5)], &[]).contains("Two-Hand slot"));
+    assert!(
+        error(
+            "hunter",
+            &h,
+            &[("Ranged", 3)],
+            &[("Ranged", "Head Agility")]
+        )
+        .contains("does not fit")
+    );
+    assert!(error("hunter", &h, &[], &[("Head", "Head Agility")]).contains("needs an item"));
+    assert!(error("hunter", &h, &[("Shirt", 1)], &[]).contains("unknown gear slot"));
+    assert!(error("hunter", &h, &[("Head", 404)], &[]).contains("not in the item database"));
+    let mut low = character("hunter", &[("Ranged", 3)]);
+    low.level = 54;
+    assert!(
+        apply_gear(&h, &low, &db())
+            .unwrap_err()
+            .contains("needs level 55")
+    );
+    // Two different rings, and one item twice when it is not unique.
+    assert!(
+        apply_gear(
+            &h,
+            &character("hunter", &[("Finger 1", 7), ("Finger 2", 12)]),
+            &db()
+        )
+        .is_ok()
+    );
+    assert!(
+        apply_gear(
+            &h,
+            &character("hunter", &[("Finger 1", 12), ("Finger 2", 12)]),
+            &db()
+        )
+        .is_ok()
+    );
+}
+
+#[test]
+fn gear_must_be_applied_before_the_stats() {
+    let c = character("hunter", &[("Head", 1)]);
+    assert!(
+        derive_stats(&hunter(), &c)
+            .unwrap_err()
+            .contains("item database")
+    );
+}
+
+#[test]
+fn no_gear_changes_nothing() {
+    let c = character("hunter", &[]);
+    let (g, s) = apply_gear(&hunter(), &c, &db()).unwrap();
+    assert_eq!(
+        derive_stats(&hunter(), &g).unwrap(),
+        derive_stats(&hunter(), &c).unwrap()
+    );
+    assert_eq!(s, Default::default());
+}
+
+#[test]
+fn real_gear_golden() {
+    let data = ClassData::from_json(include_str!("../../../data/hunter/class.json"))
+        .unwrap()
+        .with_talents_json(include_str!("../../../data/hunter/talents.json"))
+        .unwrap();
+    let db = ItemDb::from_json(include_str!("../../../data/items.json")).unwrap();
+    let c = Character::from_json(include_str!(
+        "../../../examples/night-elf-hunter-60-gear.json"
+    ))
+    .unwrap();
+    let (g, _) = apply_gear(&data, &c, &db).unwrap();
+    let r = simulate(&data, &g).unwrap();
+    assert!((r.dps_mean - GOLDEN_DPS).abs() < 1e-6, "{}", r.dps_mean);
+}
+
+const GOLDEN_DPS: f64 = 175.224_574_234_954_13;

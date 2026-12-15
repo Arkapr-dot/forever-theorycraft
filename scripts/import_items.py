@@ -28,6 +28,7 @@ BUILD = "1.60.1.71427"
 # Gear optimisation matters from about level 50. Below it only items with a special effect
 # (on-use trinkets, procs) are kept; their pages are fetched only for trinkets.
 LEVEL_FLOOR = 50
+TEST_ITEM = re.compile(r"^\d+ (Epic|Rare|Green|Blue) ")
 ITEM_LEVEL_FLOOR = 50  # the list index gives item level, not required level
 ALWAYS_KEPT_SLOTS = ("Ammo", "Projectile", "Quiver")
 
@@ -264,6 +265,7 @@ EQUIP_PATTERNS = [
     (r"Equip: \+(\d+) ranged Attack Power\.?", ("ranged_attack_power",)),
     (r"Equip: \+(\d+) Attack Power\.?", ("attack_power",)),
     (r"Equip: Improves your chance to get a critical strike by (\d+(?:\.\d+)?)%\.?", ("crit_percent",)),
+    (r"Equip: Improves your chance to get a critical strike with melee and ranged attacks by (\d+(?:\.\d+)?)%\.?", ("crit_percent",)),
     (r"Equip: Improves your chance to hit by (\d+(?:\.\d+)?)%\.?", ("hit_percent",)),
     (r"Equip: Improves your chance to get a critical strike with spells by (\d+(?:\.\d+)?)%\.?", ("spell_crit_percent",)),
     (r"Equip: Improves your chance to hit with spells by (\d+(?:\.\d+)?)%\.?", ("spell_hit_percent",)),
@@ -554,7 +556,8 @@ def build(cache_dir, out_path):
         quality = p["q"] if p else li.get("quality", (pg or {}).get("quality"))
         if quality is None:
             quality = 1
-        if quality == 0:
+        # Poor items, and the game's internal test gear ("90 Epic Rogue Neck").
+        if quality == 0 or TEST_ITEM.match((p or {}).get("n") or li.get("name") or (pg or {}).get("name") or ""):
             skipped["junk"] += 1
             continue
         slot = t.get("slot") or (p or {}).get("s") or li.get("slot")

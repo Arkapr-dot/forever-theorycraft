@@ -36,6 +36,8 @@ pub struct Character {
     pub intellect: f64,
     #[serde(default)]
     pub spirit: f64,
+    #[serde(default)]
+    pub stamina: f64,
     #[serde(default, alias = "gear_ranged_attack_power")]
     pub gear_attack_power: f64,
     #[serde(default)]
@@ -75,6 +77,12 @@ pub struct Character {
     pub rotation_conditions: std::collections::BTreeMap<String, RotationCondition>,
     #[serde(default)]
     pub fight: Fight,
+    /// Equipped item ids by slot (`items::SLOTS`); `items::apply_gear` turns them into gear bonuses.
+    #[serde(default, skip_serializing_if = "std::collections::BTreeMap::is_empty")]
+    pub gear: std::collections::BTreeMap<String, u32>,
+    /// Enchant names by slot.
+    #[serde(default, skip_serializing_if = "std::collections::BTreeMap::is_empty")]
+    pub enchants: std::collections::BTreeMap<String, String>,
 }
 
 /// Limits on a rotation entry: used only with at least `min_targets` and at
@@ -180,7 +188,7 @@ pub fn attributes(data: &ClassData, c: &Character, used: &mut Usage) -> Result<A
         return Ok(Attributes {
             strength: c.strength,
             agility: c.agility,
-            stamina: 0.0,
+            stamina: c.stamina,
             intellect: c.intellect,
             spirit: c.spirit,
             health: 0.0,
@@ -200,7 +208,7 @@ pub fn attributes(data: &ClassData, c: &Character, used: &mut Usage) -> Result<A
         .ok_or_else(|| format!("level must be 1 to {}", r.levels.len()))?;
     used.note(&format!("race:{race}"), r.status, &r.source);
     let [st, ag, sta, int, spi, base_health, base_mana] = *row;
-    let stamina = sta;
+    let stamina = sta + c.stamina;
     let intellect = int + c.intellect;
     Ok(Attributes {
         strength: st + c.strength,
@@ -275,6 +283,9 @@ pub fn derive_stats(data: &ClassData, c: &Character) -> Result<Stats, String> {
     }
     if c.level == 0 {
         return Err("level must be at least 1".into());
+    }
+    if !c.gear.is_empty() || !c.enchants.is_empty() {
+        return Err("gear needs the item database: apply it with items::apply_gear first".into());
     }
     for w in c.weapon.iter().chain(&c.off_hand) {
         if w.speed <= 0.0 {

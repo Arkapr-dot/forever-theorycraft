@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Items: pick gear per slot from 3130 ForeverChanges items, with enchants and scopes. The engine adds item stats, weapons, ammo and set bonuses and enforces the slot rules (unique items once, a two-hander blocks the off hand, level and class limits); use and proc effects are listed as not simulated yet. The Overview shows buff uptime.
+
 - Hunter data now matches the current ForeverChanges spellbook (build 1.60.1.71427): Multi-Shot is instant, Aimed Shot adds 350 at level 60 (40 to 350 by rank), Serpent Sting 675, Arcane Shot 196 for 189 mana, Hunter's Mark and Trueshot Aura 90 ranged attack power. The 180 s night-elf hunter example moves from 116.5 to 120.4 DPS and Onyxia from 84.2 to 81.0. Sniper Shot's cast time conflicts (spellbook 4 s, in game 3.5 s) and stays at 3.5 s.
 - Buff uptime: each simulation reports how much of the fight every rotation buff (Slice and Dice, Rapid Fire, Hunter's Mark) and talent effect was active, and `forever-sim sim` prints it.
 - Rogue phase 2: Shank (with Flash of Steel and Venom), Rupture and Garrote bleeds (Hemorrhage's 40% debuff, Blood Splatter, Serrated Blades), a stealth opener at time 0 (Ambush or Garrote, with Poised's 10 Energy discount) and Death Mark with placeholder rules. The engine gained combo-point damage over time, flat-seconds duration talents, temporary poison bonuses and stored-damage finishers; Hunter results are unchanged. The Rogue example gains about 21 DPS (143.4 to 164.0), from the new rotation; a missed or dodged Rupture keeps its combo points.

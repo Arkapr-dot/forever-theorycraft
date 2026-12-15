@@ -7,7 +7,8 @@ const USAGE: &str = "usage:
   forever-sim stats   <character.json> [--data <class.json>]
   forever-sim sim     <character.json> [--data <class.json>] [--log]
   forever-sim weights <character.json> [--data <class.json>] [--csv <out.csv>]
-The data file defaults to data/<class>/class.json for the character's class.";
+The data file defaults to data/<class>/class.json for the character's class.
+A character with gear reads data/items.json.";
 
 fn main() -> ExitCode {
     match run(std::env::args().skip(1).collect()) {
@@ -44,10 +45,30 @@ fn run(args: Vec<String>) -> Result<(), String> {
         data = data.with_talents_json(&read(&talents_path.to_string_lossy())?)?;
     }
     println!("{} (level {} {})", c.name, c.level, data.class);
+    let mut gear = None;
+    let c = if c.gear.is_empty() && c.enchants.is_empty() {
+        c
+    } else {
+        let db = forever_engine::ItemDb::from_json(&read("data/items.json")?)?;
+        let (worn, summary) = forever_engine::apply_gear(&data, &c, &db)?;
+        gear = Some(summary);
+        worn
+    };
 
     let gaps = match cmd.as_str() {
         "stats" => {
             let s = derive_stats(&data, &c)?;
+            if let Some(g) = &gear {
+                for set in &g.active_sets {
+                    println!(
+                        "  Set {} ({} pieces, {} bonuses)",
+                        set.name, set.pieces, set.bonuses
+                    );
+                }
+                for e in &g.not_simulated {
+                    println!("  Not simulated: {e}");
+                }
+            }
             if c.race.is_some() {
                 println!(
                     "  Strength {:.0}  Agility {:.0}  Stamina {:.0}  Intellect {:.0}  Spirit {:.0}",

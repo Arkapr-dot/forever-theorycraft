@@ -76,6 +76,10 @@ class TooltipTests(unittest.TestCase):
             "hit_percent": 1, "crit_percent": 1, "dodge_percent": 0.5, "parry_percent": 1.2, "block_percent": 1,
             "block_value": 35, "mp5": 4, "spell_damage": 10, "healing": 20, "shadow_resistance": 5, "intellect": -20})
 
+    def test_melee_and_ranged_crit_line(self):
+        t = m.parse_tooltip(["Equip: Improves your chance to get a Critical Strike with Melee and Ranged attacks by 1.0%."])
+        self.assertEqual(t["stats"], {"crit_percent": 1})
+
     def test_attack_power_forms(self):
         t = m.parse_tooltip(["Equip: +10 Attack Power.", "Equip: +18 Attack Power against Undead.",
                              "Equip: Increased Skinning +4.", "Equip: Increased Daggers +3."])

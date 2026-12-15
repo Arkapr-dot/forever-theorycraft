@@ -4,7 +4,8 @@
 //! then reads `output_len` bytes from `output_ptr`.
 
 use forever_engine::{
-    Character, ClassData, derive_stats, simulate_with_progress, stat_weights_with_progress,
+    Character, ClassData, ItemDb, apply_gear, derive_stats, simulate_with_progress,
+    stat_weights_with_progress,
 };
 use serde::Deserialize;
 use std::cell::RefCell;
@@ -29,13 +30,35 @@ struct Request {
     command: String,
     data: ClassData,
     character: Character,
+    /// The items, sets and enchants the character wears (a subset of `data/items.json`).
+    #[serde(default)]
+    items: Option<ItemDb>,
 }
 
 fn handle(input: &[u8]) -> Result<String, String> {
     let req: Request =
         serde_json::from_slice(input).map_err(|e| format!("invalid request: {e}"))?;
+    let (character, gear) = if req.character.gear.is_empty() && req.character.enchants.is_empty() {
+        (req.character, None)
+    } else {
+        let db = req.items.unwrap_or_default();
+        let (c, g) = apply_gear(&req.data, &req.character, &db)?;
+        (c, Some(g))
+    };
+    let req = Request {
+        character,
+        items: None,
+        ..req
+    };
     let json = match req.command.as_str() {
-        "stats" => serde_json::to_string(&derive_stats(&req.data, &req.character)?),
+        "stats" => {
+            let mut v = serde_json::to_value(derive_stats(&req.data, &req.character)?)
+                .map_err(|e| e.to_string())?;
+            if let Some(g) = gear {
+                v["gear"] = serde_json::to_value(g).map_err(|e| e.to_string())?;
+            }
+            serde_json::to_string(&v)
+        }
         "sim" => serde_json::to_string(&simulate_with_progress(
             &req.data,
             &req.character,
