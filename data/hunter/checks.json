@@ -22,11 +22,23 @@
     "dodge_percent": 9.8
    },
    "known_differences": {
-    "health": "engine 56: base health or health per stamina differs at level 1",
-    "mana": "engine 83: base mana or mana per intellect differs at level 1",
-    "crit_percent": "engine 1.4%: agility per crit is the level-60 value (53); level 1 needs about 4.6",
+    "health": "engine 56: base health 26 matches, but 21 stamina gives 35 health in game (the Classic rule, 1 each for the first 20 and 10 after, gives 30)",
+    "mana": "engine 83: 20 intellect gives 20 mana in game, so base mana is 65, not 63",
+    "crit_percent": "engine 1.4%: 23 agility gives 5.0% crit at level 1 (about 4.6 agility per 1%), plus 1% Human racial; the data uses the level-60 value (53)",
     "haste_percent": "starting Light Quiver, not modelled for a character without gear"
+   },
+   "tooltips": {
+    "source": "user screenshots of the attribute tooltips, 15 Dec 2026",
+    "stamina_21_health": 35,
+    "intellect_20_mana": 20,
+    "agility_23_crit_percent": 5.0,
+    "agility_23_ranged_attack_power": 46,
+    "agility_23_dodge_percent": 10.0,
+    "spirit_23_mana_per_5s_not_casting": 28,
+    "spirit_23_health_per_5s_not_in_combat": 7,
+    "spirit_breakdown": "21 base + 2 green (Human +10% spirit)"
    }
   }
- ]
+ ],
+ "note_spirit": "The spirit tooltip says 28 mana per 5 s at 23 spirit; the engine's Classic rule (15 + spirit / 5 per 2 s tick) gives 49. Not changed on one level-1 point."
 }
