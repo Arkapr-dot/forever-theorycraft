@@ -16,7 +16,7 @@ pub mod weights;
 
 pub use buffs::{BuffDb, BuffSummary, apply_buffs};
 pub use classes::{ClassRules, rules_for};
-pub use data::{AutoAttack, ClassData, Gap, Status, Tagged};
+pub use data::{AutoAttack, ClassData, Gap, OnHitProc, Status, Tagged};
 pub use items::{GearSummary, ItemDb, apply_gear};
 pub use optimize::{
     RotationChange, RotationResult, RotationStep, optimize_rotation,

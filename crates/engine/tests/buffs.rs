@@ -30,7 +30,11 @@ fn db() -> BuffDb {
       {"id": "stone", "name": "Stone", "group": "consumable", "for": ["melee"], "weapon_damage": 8,
        "weapon_kinds": ["dagger"], "status": "verified", "source": "test"},
       {"id": "totem", "name": "Totem", "group": "raid", "for": ["melee"], "effect": "Extra attacks.",
-       "status": "verified", "source": "test"}
+       "status": "verified", "source": "test"},
+      {"id": "wind", "name": "Wind", "group": "raid", "for": ["melee"],
+       "proc": {"name": "windfury", "chance_percent": 20, "extra_attack_power": 246,
+                "main_hand_only": true, "status": "sourced", "source": "test"},
+       "status": "sourced", "source": "test"}
     ]}"#,
     )
     .unwrap()
@@ -159,4 +163,13 @@ fn the_buff_data_file_is_consistent() {
         c.buffs = preset.clone();
         apply_buffs(&class(name), &c, &db).unwrap();
     }
+}
+
+#[test]
+fn a_buff_proc_reaches_the_character() {
+    let (c, sum) = apply_buffs(&class("rogue"), &rogue(&["wind"]), &db()).unwrap();
+    assert!(sum.not_simulated.is_empty());
+    assert_eq!(c.procs.len(), 1);
+    assert_eq!(c.procs[0].extra_attack_power, Some(246.0));
+    assert!(c.procs[0].main_hand_only);
 }

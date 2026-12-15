@@ -3,7 +3,7 @@
 //! `apply_buffs` folds the buffs a character lists into its stat fields, the
 //! target's armor and the weapons, as `items::apply_gear` does for gear.
 
-use crate::data::{ClassData, Gap, Status};
+use crate::data::{ClassData, Gap, OnHitProc, Status};
 use crate::stats::Character;
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
@@ -45,6 +45,9 @@ pub struct BuffDef {
     #[serde(default)]
     pub effect: Option<String>,
     /// Buffs sharing a group do not stack.
+    /// A chance on weapon hits it gives (Windfury Totem).
+    #[serde(default, rename = "proc")]
+    pub on_hit: Option<OnHitProc>,
     #[serde(default)]
     pub exclusive: Option<String>,
     /// The web app preset that turns it on (`raid` or `consumables`).
@@ -131,6 +134,9 @@ pub fn apply_buffs(
                     .not_simulated
                     .push(format!("{}: fits no equipped weapon", b.name));
             }
+        }
+        if let Some(p) = &b.on_hit {
+            out.procs.push(p.clone());
         }
         if let Some(e) = &b.effect {
             summary.not_simulated.push(format!("{}: {e}", b.name));

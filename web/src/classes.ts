@@ -79,7 +79,7 @@ const ui: Record<string, Pick<ClassInfo, "subtitle" | "rotation" | "defaultRace"
     subtitle: "Subtlety rogue DPS simulator for WoW Forever",
     // Every spec in one list: abilities without their talent or weapon (Backstab needs a dagger) are skipped.
     rotation: ["ambush", "garrote", "blade_flurry", "adrenaline_rush", "slice_and_dice", "rupture", "cold_blood", "eviscerate",
-      "shank", "hemorrhage", "backstab", "sinister_strike", "instant_poison"],
+      "shank", "hemorrhage", "backstab", "sinister_strike", "instant_poison", "deadly_poison"],
   },
 };
 

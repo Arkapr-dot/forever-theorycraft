@@ -1,6 +1,7 @@
 // Raid buffs, boss debuffs and consumables from data/buffs.json; the engine applies the ones a character lists.
 import buffsJson from "../../data/buffs.json";
 import type { Status } from "./engine";
+import { procText, type OnHitProc } from "./items";
 
 export interface BuffDef {
   id: string; name: string; group: "raid" | "debuff" | "consumable";
@@ -10,6 +11,8 @@ export interface BuffDef {
   weapon_damage?: number; weapon_kinds?: string[];
   /** What it does that the engine does not simulate yet. */
   effect?: string;
+  /** A chance on hit the engine simulates (Windfury Totem). */
+  proc?: OnHitProc;
   /** Buffs sharing a group do not stack. */
   exclusive?: string;
   preset?: "raid" | "consumables";
@@ -76,6 +79,7 @@ export function describeBuff(b: BuffDef): string {
   if (b.stat_percent) parts.push(`+${b.stat_percent}% attributes`);
   if (b.armor_reduction) parts.push(`−${b.armor_reduction} target armor`);
   if (b.weapon_damage) parts.push(`+${b.weapon_damage} weapon damage (${(b.weapon_kinds ?? []).map((k) => k.replace("_", " ")).join(", ")})`);
+  if (b.proc) parts.push(procText(b.proc));
   if (b.effect) parts.push("not simulated yet");
   return parts.join(", ");
 }

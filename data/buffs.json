@@ -138,12 +138,19 @@
    "for": [
     "melee"
    ],
-   "effect": "Each main hand hit has a 20% chance of granting 1 extra attack with 246 extra melee attack power.",
+   "proc": {
+    "name": "windfury",
+    "chance_percent": 20.0,
+    "extra_attack_power": 246.0,
+    "main_hand_only": true,
+    "status": "sourced",
+    "source": "fc-site (foreverchanges.pro, build 1.60.1.71427) shaman spellbook, spell 10614"
+   },
    "exclusive": "air_totem",
    "preset": "raid",
    "status": "sourced",
    "source": "fc-site (foreverchanges.pro, build 1.60.1.71427) shaman spellbook, spell 10614",
-   "note": "Rank 3. Needs a Shaman in your group; one Air totem per Shaman."
+   "note": "Rank 3. Needs a Shaman in your group; one Air totem per Shaman. Simulated as a main-hand attack rolled like an ability (the log shows no glancing and no miss in 37). In the Tangleclaw log it came on 37 of about 144 landed main-hand hits (26%)."
   },
   {
    "id": "grace_of_air_totem",

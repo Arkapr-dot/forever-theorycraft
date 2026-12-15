@@ -9,6 +9,13 @@ export interface Item {
   stats: Record<string, number>; weapon?: { min_damage?: number; max_damage?: number; speed: number; school?: string };
   ammo_dps?: number; classes?: string[]; unique?: boolean; unique_category?: string; unique_count?: number;
   set?: string; set_id?: number; effects?: string[]; sources: ItemSource[]; forever: string; status: string;
+  /** A chance on hit the engine simulates in place of the effect text. */
+  proc?: OnHitProc;
+}
+/** A chance on a landed weapon hit: damage that ignores armor, or an extra main-hand attack. */
+export interface OnHitProc {
+  name: string; chance_percent: number; min_damage?: number; max_damage?: number; crit_multiplier?: number;
+  extra_attack_power?: number; main_hand_only?: boolean; status: string; source: string;
 }
 export interface ItemSet { id: number; name: string; items: number[]; bonuses: { pieces: number; stats: Record<string, number>; effects?: string[] }[] }
 export interface Enchant { name: string; profession: string; group: string; slots: string[]; stats: Record<string, number>; effect?: string; status: string }
@@ -101,3 +108,10 @@ const STAT_NAMES: Record<string, string> = {
 export const statText = (stats: Record<string, number>) =>
   Object.entries(stats).filter(([k]) => k !== "armor").map(([k, v]) =>
     `+${v} ${STAT_NAMES[k] ?? k.replace(/^skill_/, "skill ").replace(/_/g, " ").replace(/\b\w/g, (x) => x.toUpperCase())}`).join(", ");
+
+/** A proc in a few words. */
+export function procText(p: OnHitProc): string {
+  const hand = p.main_hand_only ? "main-hand " : "";
+  if (p.extra_attack_power !== undefined) return `${p.chance_percent}% chance on a ${hand}hit of an extra attack with +${p.extra_attack_power} attack power`;
+  return `${p.chance_percent}% chance on a ${hand}hit for ${p.min_damage ?? 0}–${p.max_damage ?? 0} damage`;
+}

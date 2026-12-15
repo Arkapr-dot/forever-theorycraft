@@ -1,0 +1,244 @@
+//! On-hit procs: Deadly Poison stacks, Windfury Totem and item damage procs.
+use forever_engine::{
+    Character, ClassData, OnHitProc, Status, UptimeWindow, derive_stats, simulate,
+};
+
+fn data() -> ClassData {
+    ClassData::from_json(include_str!("../../../data/rogue/class.json"))
+        .unwrap()
+        .with_talents_json(include_str!("../../../data/rogue/talents.json"))
+        .unwrap()
+}
+
+fn close(a: f64, b: f64) {
+    assert!((a - b).abs() < 1e-9, "{a} != {b}");
+}
+
+fn weapon(damage: f64, speed: f64) -> forever_engine::stats::Weapon {
+    forever_engine::stats::Weapon {
+        min_damage: damage,
+        max_damage: damage,
+        speed,
+        dagger: true,
+        kind: String::new(),
+    }
+}
+
+/// No miss, dodge, glance, armor, race, talents or crit: every swing lands for a fixed
+/// amount, with an off hand that swings once. Poisons always proc, are never resisted and do not crit.
+fn certain() -> (ClassData, Character) {
+    let mut d = data();
+    for name in [
+        "base_miss_percent",
+        "dual_wield_miss_percent",
+        "dodge_base_percent",
+        "glance_base_percent",
+    ] {
+        d.values.get_mut(name).unwrap().value = 0.0;
+    }
+    for id in ["instant_poison", "deadly_poison"] {
+        let p = d
+            .abilities
+            .get_mut(id)
+            .unwrap()
+            .value
+            .weapon_proc
+            .as_mut()
+            .unwrap();
+        p.chance_percent = 100.0;
+        p.resist_percent = 0.0;
+        p.crit_multiplier = 1.0;
+        if let Some(sd) = p.stack_dot.as_mut() {
+            sd.ap_per_tick = 0.0;
+        }
+    }
+    let mut c =
+        Character::from_json(include_str!("../../../examples/human-rogue-60.json")).unwrap();
+    c.race = None;
+    c.talents.clear();
+    c.target_level_diff = 0;
+    c.weapon_skill = 300.0;
+    c.fight.target_armor = 0.0;
+    c.fight.iterations = 2;
+    c.rotation.clear();
+    // The off hand swings only at 0 s.
+    c.off_hand = Some(weapon(100.0, 100.0));
+    (d, c)
+}
+
+fn source<'a>(
+    r: &'a forever_engine::SimResult,
+    name: &str,
+) -> &'a forever_engine::sim::SourceResult {
+    r.sources.iter().find(|s| s.name == name).unwrap()
+}
+
+fn proc(name: &str) -> OnHitProc {
+    OnHitProc {
+        name: name.into(),
+        chance_percent: 100.0,
+        min_damage: 0.0,
+        max_damage: 0.0,
+        crit_multiplier: 1.5,
+        extra_attack_power: None,
+        main_hand_only: false,
+        status: Status::Verified,
+        source: "test".into(),
+    }
+}
+
+#[test]
+fn deadly_poison_stacks_to_five_hand_calculated() {
+    // Rank V: 124 over 12 s in 4 ticks, 31 per stack. Both hands at 0 s and the main
+    // hand at 2.2, 4.4, 6.6, 8.8 and 11 s each add a stack (up to 5); the dot ticks at
+    // 3, 6, 9 and 12 s with 3, 4, 5 and 5 stacks.
+    let (d, mut c) = certain();
+    c.weapon = Some(weapon(100.0, 2.2));
+    c.rotation = vec!["deadly_poison".into()];
+    c.fight.duration_seconds = 12.5;
+    let r = simulate(&d, &c).unwrap();
+    let dp = source(&r, "deadly_poison");
+    assert_eq!(dp.ticks, 4.0);
+    assert_eq!(dp.hits, 7.0);
+    close(dp.damage, 17.0 * 31.0);
+}
+
+#[test]
+fn deadly_poison_ticks_once_more_when_it_expires_hand_calculated() {
+    // The target can be hit only until 10.5 s: 2 stacks at 0 s and one at 10 s. Two
+    // stacks tick at 3, 6 and 9 s; the refresh at 10 s runs to 22 s, so 3 stacks tick at
+    // 12, 15, 18 and 21 s and once more at 22 s. Ticks go on while the target is away.
+    let (d, mut c) = certain();
+    c.weapon = Some(weapon(100.0, 10.0));
+    c.rotation = vec!["deadly_poison".into()];
+    c.fight.duration_seconds = 30.0;
+    c.fight.uptime = vec![
+        UptimeWindow {
+            until_seconds: 10.5,
+            damage_factor: 1.0,
+        },
+        UptimeWindow {
+            until_seconds: 100.0,
+            damage_factor: 0.0,
+        },
+    ];
+    let r = simulate(&d, &c).unwrap();
+    let dp = source(&r, "deadly_poison");
+    assert_eq!(dp.hits, 3.0);
+    assert_eq!(dp.ticks, 8.0);
+    close(dp.damage, 21.0 * 31.0);
+    let ticks: Vec<f64> = r
+        .log
+        .iter()
+        .filter(|e| e.source == "deadly_poison" && e.event == "tick")
+        .map(|e| e.time)
+        .collect();
+    assert_eq!(ticks.len(), 8);
+    close(*ticks.last().unwrap(), 22.0);
+}
+
+#[test]
+fn deadly_poison_ticks_add_attack_power_hand_calculated() {
+    let (mut d, mut c) = certain();
+    let p = d
+        .abilities
+        .get_mut("deadly_poison")
+        .unwrap()
+        .value
+        .weapon_proc
+        .as_mut()
+        .unwrap();
+    p.stack_dot.as_mut().unwrap().ap_per_tick = 0.01;
+    c.weapon = Some(weapon(100.0, 20.0));
+    c.rotation = vec!["deadly_poison".into()];
+    c.fight.duration_seconds = 12.5;
+    let ap = derive_stats(&d, &c).unwrap().attack_power;
+    let r = simulate(&d, &c).unwrap();
+    // Two stacks (both hands at 0 s), 4 ticks of 31 + 1% of attack power each.
+    close(source(&r, "deadly_poison").damage, 8.0 * (31.0 + 0.01 * ap));
+}
+
+#[test]
+fn two_poisons_coat_one_hand_each_hand_calculated() {
+    let (mut d, mut c) = certain();
+    for r in &mut d.abilities.get_mut("instant_poison").unwrap().value.ranks {
+        r.proc_damage = Some([100.0, 100.0]);
+    }
+    c.weapon = Some(weapon(100.0, 20.0));
+    c.off_hand = Some(weapon(100.0, 20.0));
+    c.fight.duration_seconds = 12.5;
+    // One poison coats both hands: both swings at 0 s proc it.
+    c.rotation = vec!["instant_poison".into()];
+    let r = simulate(&d, &c).unwrap();
+    close(source(&r, "instant_poison").damage, 200.0);
+    // Two poisons: the first on the main hand, the second on the off hand.
+    c.rotation = vec!["instant_poison".into(), "deadly_poison".into()];
+    let r = simulate(&d, &c).unwrap();
+    close(source(&r, "instant_poison").damage, 100.0);
+    let dp = source(&r, "deadly_poison");
+    assert_eq!(dp.hits, 1.0);
+    close(dp.damage, 124.0);
+}
+
+#[test]
+fn windfury_is_one_main_hand_attack_with_bonus_attack_power_hand_calculated() {
+    let (d, mut c) = certain();
+    c.weapon = Some(weapon(100.0, 2.0));
+    c.off_hand = Some(weapon(100.0, 2.0));
+    c.fight.duration_seconds = 1.0;
+    c.procs = vec![OnHitProc {
+        extra_attack_power: Some(140.0),
+        main_hand_only: true,
+        ..proc("windfury")
+    }];
+    let ap = derive_stats(&d, &c).unwrap().attack_power;
+    let r = simulate(&d, &c).unwrap();
+    let wf = source(&r, "windfury");
+    // Only the main-hand swing at 0 s procs it, and an extra attack does not chain
+    // even at 100%.
+    assert_eq!(wf.casts, 1.0);
+    assert_eq!(wf.glances, 0.0);
+    close(wf.damage, 100.0 + (ap + 140.0) / 14.0 * 2.0);
+    // Procs are not actions.
+    assert_eq!(r.apm, 0.0);
+}
+
+#[test]
+fn item_damage_proc_ignores_armor_and_shows_its_status_hand_calculated() {
+    let (d, mut c) = certain();
+    c.weapon = Some(weapon(100.0, 2.0));
+    c.off_hand = Some(weapon(100.0, 2.0));
+    c.fight.duration_seconds = 1.0;
+    c.fight.target_armor = 3000.0;
+    c.procs = vec![OnHitProc {
+        min_damage: 50.0,
+        max_damage: 50.0,
+        status: Status::Placeholder,
+        ..proc("maelstrom")
+    }];
+    let r = simulate(&d, &c).unwrap();
+    // Both hands at 0 s, 50 each, armor does not matter.
+    close(source(&r, "maelstrom").damage, 100.0);
+    assert!(r.gaps.iter().any(|g| g.name == "proc:maelstrom"));
+}
+
+#[test]
+fn procs_golden() {
+    // Real chances: Deadly Poison V with Instant Poison and Windfury Totem.
+    let d = data();
+    let mut c =
+        Character::from_json(include_str!("../../../examples/human-rogue-60.json")).unwrap();
+    c.rotation.push("deadly_poison".into());
+    c.buffs = vec!["windfury_totem".into()];
+    let db = forever_engine::BuffDb::from_json(include_str!("../../../data/buffs.json")).unwrap();
+    let (c, _) = forever_engine::apply_buffs(&d, &c, &db).unwrap();
+    let a = simulate(&d, &c).unwrap();
+    let b = simulate(&d, &c).unwrap();
+    assert_eq!(a.dps_mean, b.dps_mean);
+    assert!(source(&a, "windfury").casts > 0.0);
+    assert!(source(&a, "deadly_poison").ticks > 0.0);
+    // Golden value: update deliberately when the model or data changes.
+    assert!((a.dps_mean - PROCS_DPS).abs() < 1e-6, "dps {}", a.dps_mean);
+}
+
+const PROCS_DPS: f64 = 211.782_420_901_404_04;

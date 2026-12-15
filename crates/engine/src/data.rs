@@ -315,13 +315,62 @@ impl ComboDamage {
 #[serde(deny_unknown_fields)]
 pub struct WeaponProc {
     pub chance_percent: f64,
+    #[serde(default)]
     pub min_damage: f64,
+    #[serde(default)]
     pub max_damage: f64,
     /// Chance in percent that the target resists it.
     #[serde(default)]
     pub resist_percent: f64,
     /// Crit damage multiplier of the proc.
     pub crit_multiplier: f64,
+    /// A poison that stacks a damage over time instead of hitting (Deadly Poison).
+    #[serde(default)]
+    pub stack_dot: Option<StackDot>,
+}
+
+/// A damage over time that each application stacks and refreshes; the ticks
+/// keep their rhythm through refreshes and one last tick lands when it expires.
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct StackDot {
+    /// Damage of one stack over `duration`.
+    pub total_damage: f64,
+    pub duration: f64,
+    pub tick_interval: f64,
+    pub max_stacks: u32,
+    /// Attack power added to each tick of one stack, as a share of attack power.
+    #[serde(default)]
+    pub ap_per_tick: f64,
+}
+
+/// A chance on a landed weapon hit, from an item or a buff: damage that
+/// ignores armor (Darkmoon Card: Maelstrom) or an extra main-hand attack with
+/// bonus attack power (Windfury Totem).
+#[derive(Debug, Clone, PartialEq, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct OnHitProc {
+    /// Name of the damage source in results.
+    pub name: String,
+    pub chance_percent: f64,
+    #[serde(default)]
+    pub min_damage: f64,
+    #[serde(default)]
+    pub max_damage: f64,
+    #[serde(default = "one_and_a_half")]
+    pub crit_multiplier: f64,
+    /// An extra main-hand attack with this much bonus attack power instead of damage.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub extra_attack_power: Option<f64>,
+    /// Only hits with the main hand can trigger it.
+    #[serde(default)]
+    pub main_hand_only: bool,
+    pub status: Status,
+    pub source: String,
+}
+
+fn one_and_a_half() -> f64 {
+    1.5
 }
 
 impl Ability {
@@ -363,6 +412,12 @@ impl Ability {
             }
             if let (Some(h), Some(b)) = (r.haste_percent, a.buff.as_mut()) {
                 b.haste_percent = h;
+            }
+            if let (Some(t), Some(sd)) = (
+                r.dot_total_damage,
+                a.weapon_proc.as_mut().and_then(|p| p.stack_dot.as_mut()),
+            ) {
+                sd.total_damage = t;
             }
             if let (Some([lo, hi]), Some(p)) = (r.proc_damage, a.weapon_proc.as_mut()) {
                 p.min_damage = lo;

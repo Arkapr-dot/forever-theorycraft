@@ -90,6 +90,9 @@ pub struct Character {
     /// Percent added to every attribute after all flat bonuses (Blessing of Kings: 10).
     #[serde(default, skip_serializing_if = "is_zero")]
     pub stat_percent: f64,
+    /// Chances on weapon hits from gear and buffs; `apply_gear` and `apply_buffs` fill it.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub procs: Vec<crate::data::OnHitProc>,
 }
 
 fn is_zero(x: &f64) -> bool {
