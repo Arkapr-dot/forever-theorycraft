@@ -12,10 +12,10 @@ pub mod weights;
 
 pub use classes::{ClassRules, rules_for};
 pub use data::{AutoAttack, ClassData, Gap, Status, Tagged};
-pub use sim::{Fight, SimResult, UptimeWindow, simulate};
+pub use sim::{Fight, Progress, SimResult, UptimeWindow, simulate, simulate_with_progress};
 pub use stats::{Character, Stats, derive_stats};
 pub use talents::{TalentTree, talent_points};
-pub use weights::{WeightsResult, stat_weights, weights_csv};
+pub use weights::{WeightsResult, stat_weights, stat_weights_with_progress, weights_csv};
 
 /// Engine version, shared by the CLI and the web app.
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");

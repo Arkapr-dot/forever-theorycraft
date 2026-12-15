@@ -40,7 +40,7 @@ export interface SourceResult {
   casts: number; hits: number; crits: number; misses: number; ticks: number;
 }
 export interface SimResult {
-  iterations: number; duration_seconds: number; dps_mean: number; dps_std_dev: number; uptime_percent: number;
+  iterations: number; duration_seconds: number; dps_mean: number; dps_std_dev: number; uptime_percent: number; apm: number;
   stats: Stats; sources: SourceResult[]; gaps: Gap[];
   log: { time: number; source: string; event: string; damage: number }[];
   mana: { time: number; mana: number }[];
@@ -53,12 +53,13 @@ export interface WeightsResult {
 // The engine runs in a worker (engine.worker.ts); calls are answered in order.
 let worker: Worker | undefined;
 let nextId = 0;
-const waiting = new Map<number, { resolve: (v: unknown) => void; reject: (e: Error) => void }>();
+const waiting = new Map<number, { resolve: (v: unknown) => void; reject: (e: Error) => void; progress?: (done: number, total: number) => void }>();
 
 function getWorker(): Worker {
   if (!worker) {
     worker = new Worker(new URL("./engine.worker.ts", import.meta.url), { type: "module" });
-    worker.onmessage = (m: MessageEvent<{ id: number; ok: boolean; text: string }>) => {
+    worker.onmessage = (m: MessageEvent<{ id: number; ok: boolean; text: string } | { id: number; done: number; total: number }>) => {
+      if ("done" in m.data) { waiting.get(m.data.id)?.progress?.(m.data.done, m.data.total); return; }
       const w = waiting.get(m.data.id);
       waiting.delete(m.data.id);
       const out = JSON.parse(m.data.text);
@@ -68,10 +69,11 @@ function getWorker(): Worker {
   return worker;
 }
 
-export function call<T>(command: "stats" | "sim" | "weights", data: ClassData, character: Character): Promise<T> {
+export function call<T>(command: "stats" | "sim" | "weights", data: ClassData, character: Character,
+  progress?: (done: number, total: number) => void): Promise<T> {
   const id = nextId++;
   return new Promise<T>((resolve, reject) => {
-    waiting.set(id, { resolve: resolve as (v: unknown) => void, reject });
+    waiting.set(id, { resolve: resolve as (v: unknown) => void, reject, progress });
     getWorker().postMessage({ id, request: JSON.stringify({ command, data, character }) });
   });
 }
@@ -80,7 +82,11 @@ export function call<T>(command: "stats" | "sim" | "weights", data: ClassData, c
 export interface Job {
   data: ClassData; character: Character;
   onSim: (s: SimResult) => void; onWeights: (w: WeightsResult) => void; onError: (e: unknown) => void;
+  /** Share of the whole job done, 0 to 1: the DPS run first, then the stat weights. */
+  onProgress?: (fraction: number) => void;
 }
+/** Stat weights run one copy of the fights per stat plus the base: their share of the job. */
+let weightsShare = 5 / 6;
 let next: Job | undefined;
 let running = false;
 
@@ -96,11 +102,15 @@ async function pump() {
     const j = next;
     next = undefined;
     try {
-      const s = await call<SimResult>("sim", j.data, j.character);
+      const p = (from: number, share: number) => (done: number, total: number) => {
+        if (!next) j.onProgress?.(from + share * done / total);
+      };
+      const s = await call<SimResult>("sim", j.data, j.character, p(0, 1 - weightsShare));
       if (next) continue;
       j.onSim(s);
-      const w = await call<WeightsResult>("weights", j.data, j.character);
+      const w = await call<WeightsResult>("weights", j.data, j.character, p(1 - weightsShare, weightsShare));
       if (next) continue;
+      weightsShare = (w.weights.length + 1) / (w.weights.length + 2);
       j.onWeights(w);
     } catch (e) {
       if (!next) j.onError(e);

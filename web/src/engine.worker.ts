@@ -10,13 +10,18 @@ interface Exports {
   output_len(): number;
 }
 
-const engine: Promise<Exports> = WebAssembly.instantiateStreaming(fetch(engineUrl), {})
+/** The request being run; the engine reports its progress through `env.progress`. */
+let current = -1;
+const imports = { env: { progress: (done: number, total: number) => self.postMessage({ id: current, done, total }) } };
+
+const engine: Promise<Exports> = WebAssembly.instantiateStreaming(fetch(engineUrl), imports)
   .then((r) => r.instance.exports as unknown as Exports);
 
 self.onmessage = async (msg: MessageEvent<{ id: number; request: string }>) => {
   const { id, request } = msg.data;
   try {
     const e = await engine;
+    current = id;
     const input = new TextEncoder().encode(request);
     const ptr = e.alloc(input.length);
     new Uint8Array(e.memory.buffer, ptr, input.length).set(input);

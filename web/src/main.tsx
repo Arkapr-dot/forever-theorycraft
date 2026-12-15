@@ -30,6 +30,8 @@ function App() {
   const [dragFrom, setDragFrom] = useState<number>();
   const [runs, setRuns] = useState(0);
   const [status, setStatus] = useState<{ running: boolean; ms?: number }>({ running: true });
+  /** Share of the current job done and when it started; shown only for jobs longer than a blink. */
+  const [progress, setProgress] = useState<{ fraction: number; started: number }>();
   const cls: ClassInfo = classById(c.class);
   const data = cls.data as ClassData;
   const abilities = Object.keys(data.abilities);
@@ -46,8 +48,10 @@ function App() {
     setStatus((s) => ({ ...s, running: true }));
     const t = setTimeout(() => {
       const started = performance.now();
+      setProgress(undefined);
       runLatest({
         data, character: c,
+        onProgress: (fraction) => setProgress({ fraction, started }),
         onSim: (s) => { setSim(s); setError(undefined); localStorage.setItem(STORAGE_KEY, JSON.stringify(c)); },
         onWeights: (w) => { setWeights(w); setStatus({ running: false, ms: performance.now() - started }); },
         onError: (e) => { setError(String(e).replace(/^Error: /, "")); setStatus({ running: false }); },
@@ -109,6 +113,7 @@ function App() {
             <button type="button" className="run" onClick={() => setRuns((x) => x + 1)} disabled={status.running}>
               {status.running ? "Simulating…" : "Simulate again"}
             </button>
+            {status.running && progress && performance.now() - progress.started > 250 && <SimProgress {...progress} />}
             <small className="muted">{status.ms !== undefined && !status.running
               ? `${c.fight.iterations} fights in ${(status.ms / 1000).toFixed(2)} s · reruns on every change`
               : "reruns on every change"}</small>
@@ -166,7 +171,7 @@ function App() {
             <>
               <section className="panel hero">
                 <div className="dps"><span className="big">{sim.dps_mean.toFixed(1)}</span><span className="unit">DPS</span></div>
-                <p className="muted">± {sim.dps_std_dev.toFixed(1)} between fights · average of {sim.iterations} fights of {sim.duration_seconds} s{findBoss(c.boss) ? ` against ${findBoss(c.boss)!.boss.name}` : ""}{sim.uptime_percent < 99.95 ? ` · ${sim.uptime_percent.toFixed(0)}% damage uptime` : ""}</p>
+                <p className="muted">± {sim.dps_std_dev.toFixed(1)} between fights · average of {sim.iterations} fights of {sim.duration_seconds} s{findBoss(c.boss) ? ` against ${findBoss(c.boss)!.boss.name}` : ""}{sim.uptime_percent < 99.95 ? ` · ${sim.uptime_percent.toFixed(0)}% damage uptime` : ""} · <span title="Actions per minute: abilities used from the rotation, not Auto Shot">{sim.apm.toFixed(1)} APM</span></p>
                 <div className="chips">
                   <Chip k="Attack power" v={sim.stats.attack_power.toFixed(0)} />
                   <Chip k="Crit" v={`${sim.stats.crit_percent.toFixed(2)}%`} />
@@ -321,6 +326,18 @@ function download(w: WeightsResult) {
   a.href = URL.createObjectURL(new Blob([rows.join("\n") + "\n"], { type: "text/csv" }));
   a.download = "stat-weights.csv";
   a.click();
+}
+
+/** Progress of a long simulation job, with the time left estimated from the pace so far. */
+function SimProgress({ fraction, started }: { fraction: number; started: number }) {
+  const elapsed = (performance.now() - started) / 1000;
+  const left = fraction > 0.05 ? (elapsed / fraction) * (1 - fraction) : undefined;
+  return (
+    <div className="progress" role="progressbar" aria-label="Simulation progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(fraction * 100)}>
+      <div className="track"><div className="fill" style={{ width: `${(fraction * 100).toFixed(1)}%` }} /></div>
+      <small className="muted">{Math.round(fraction * 100)}%{left !== undefined ? ` · ${left < 1 ? "<1" : left.toFixed(0)} s left` : ""}</small>
+    </div>
+  );
 }
 
 const groups: { status: Gap["status"]; title: string }[] = [
