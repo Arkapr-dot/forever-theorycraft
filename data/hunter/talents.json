@@ -235,7 +235,17 @@
    },
    "status": "sourced",
    "evidence": "client_data",
-   "sim_note": "mana regeneration while casting is not simulated"
+   "effects": {
+    "value": [
+     {
+      "kind": "regen_while_casting_percent",
+      "per_rank": 25
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/hunter (build 1.60.1.71427)",
+    "note": "Always on; the pet Focus part is not simulated."
+   }
   },
   {
    "id": "frenzy",
@@ -592,7 +602,24 @@
    },
    "status": "sourced",
    "evidence": "client_data",
-   "sim_note": "mana regeneration while casting is not simulated"
+   "effects": {
+    "value": [
+     {
+      "kind": "regen_while_casting_percent",
+      "per_rank": 25,
+      "trigger": {
+       "on": "hit",
+       "abilities": [
+        "serpent_sting"
+       ],
+       "seconds": 15
+      }
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/hunter (build 1.60.1.71427)",
+    "note": "Starts when Serpent Sting lands. The Rapid Killing upgrade needs a kill, so it never applies on a single boss."
+   }
   },
   {
    "id": "barrage",
@@ -930,7 +957,30 @@
    },
    "status": "sourced",
    "evidence": "client_data",
-   "sim_note": "mana regeneration while casting is not simulated"
+   "effects": {
+    "value": [
+     {
+      "kind": "regen_while_casting_percent",
+      "by_rank": [
+       50,
+       50
+      ],
+      "trigger": {
+       "on": "crit",
+       "abilities": [
+        "aimed_shot",
+        "multi_shot",
+        "arcane_shot"
+       ],
+       "seconds": 30,
+       "chance_percent_per_rank": 50
+      }
+     }
+    ],
+    "status": "placeholder",
+    "source": "fc-site: /talents/hunter (build 1.60.1.71427)",
+    "note": "50% (rank 1) or 100% (rank 2) chance on a direct ability crit. Assumed: Auto Shot and Serpent Sting ticks do not count. The melee and trap mana part is not simulated."
+   }
   },
   {
    "id": "expose_prey",

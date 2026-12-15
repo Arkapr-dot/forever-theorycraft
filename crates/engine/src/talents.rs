@@ -59,6 +59,30 @@ pub struct Effect {
     /// Damage sources (auto attack or ability names) it applies to; none means all.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub abilities: Option<Vec<String>>,
+    /// Makes the effect temporary: it starts when an ability hits or crits.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub trigger: Option<Trigger>,
+}
+
+/// When a temporary effect starts and how long it lasts.
+#[derive(Debug, Clone, PartialEq, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct Trigger {
+    pub on: TriggerEvent,
+    /// Abilities whose hits or crits start it.
+    pub abilities: Vec<String>,
+    pub seconds: f64,
+    /// Chance per rank in percent that a hit or crit starts it; none means always.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub chance_percent_per_rank: Option<f64>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum TriggerEvent {
+    /// Any hit or crit, including applying a damage over time.
+    Hit,
+    Crit,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, Serialize)]
@@ -82,6 +106,9 @@ pub enum EffectKind {
     ManaCostPercent,
     /// Cooldown, in seconds (negative is shorter).
     CooldownSeconds,
+    /// Share of spirit mana regeneration that continues within five
+    /// seconds of spending mana, in percent; shares add up to a cap.
+    RegenWhileCastingPercent,
 }
 
 impl Effect {
@@ -111,7 +138,19 @@ pub struct TalentBonuses {
     pub agility_percent: f64,
     pub attack_power: f64,
     pub attack_power_per_intellect: f64,
+    /// Regeneration while casting that is always on, in percent.
+    pub regen_while_casting_percent: f64,
+    /// Temporary effects: the trigger, the amount and the chance (0 to 1).
+    pub triggered: Vec<TriggeredEffect>,
     scoped: Vec<(Effect, f64)>,
+}
+
+#[derive(Debug, Clone)]
+pub struct TriggeredEffect {
+    pub kind: EffectKind,
+    pub trigger: Trigger,
+    pub amount: f64,
+    pub chance: f64,
 }
 
 impl TalentBonuses {
@@ -217,7 +256,26 @@ pub fn talent_bonuses(
         let Some(effects) = &t.effects else { continue };
         for e in used.read(&format!("talent:{id}"), effects) {
             let v = e.amount(*rank)?;
+            if let Some(trigger) = &e.trigger {
+                if e.kind != EffectKind::RegenWhileCastingPercent {
+                    return Err(format!(
+                        "{}: only regeneration effects can have a trigger",
+                        t.name
+                    ));
+                }
+                let chance = trigger
+                    .chance_percent_per_rank
+                    .map_or(1.0, |c| (c * *rank as f64 / 100.0).clamp(0.0, 1.0));
+                out.triggered.push(TriggeredEffect {
+                    kind: e.kind,
+                    trigger: trigger.clone(),
+                    amount: v,
+                    chance,
+                });
+                continue;
+            }
             match e.kind {
+                EffectKind::RegenWhileCastingPercent => out.regen_while_casting_percent += v,
                 EffectKind::CritPercent => out.crit_percent += v,
                 EffectKind::HitPercent => out.hit_percent += v,
                 EffectKind::AgilityPercent => out.agility_percent += v,

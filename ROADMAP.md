@@ -25,7 +25,7 @@ Close gaps by research: the remaining placeholders (mana costs, Multi-Shot bonus
 ### M7 · Talent tree
 The hunter talent trees (including the milestone talents such as Sniper Shot at 31 points and Lone Wolf) as data, a clickable tree in the app, and talent effects as modifiers in the simulation. Lone Wolf becomes a talent, not a fixed bonus. **Source:** ForeverChanges talents pages (allowed in this session). **Done:** change a talent and see DPS change.
 - **M7a (done):** Hunter tree in the app (click adds, right-click removes), build rules (first point at level 10, 51 at 60, 5 points per tier, prerequisites), 14 talents with simulated effects, a 51-point Lone Wolf build as the default.
-- **M7b:** talents that need new mechanics: Sniper Shot (cost and cooldown unknown), mana regeneration while casting (Rapid Recuperation, Resourcefulness), Aspect of the Hawk (Deadly Aspects), pets and hawks (Beast Mastery).
+- **M7b:** talents that need new mechanics. Done: spirit mana regeneration, the five-second rule, Rapid Recuperation, Resourcefulness, Bestial Discipline. Open: Sniper Shot (cost and cooldown unknown), Aspect of the Hawk (Deadly Aspects), pets and hawks (Beast Mastery).
 
 ### M8 · Items
 An item database for the Forever build and an item picker: slots, stats, weapon speed and damage, ammo, quivers, sets and enchants. Gear stat totals are computed from the selection, replacing the stand-in weapon a character without gear uses today. **Source:** ForeverChanges items, sets and BiS pages (allowed in this session). **Done:** pick a full gear set from a list and simulate it.
