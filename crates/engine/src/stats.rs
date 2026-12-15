@@ -1,22 +1,28 @@
 //! Characters and derived stats, shared by every class.
 
 use crate::classes::rules_for;
-use crate::data::{ClassData, Gap, Usage};
+use crate::data::{ClassData, Gap, Racials, Usage};
 use crate::sim::Fight;
 use serde::{Deserialize, Serialize};
 
-/// A character as read from its character sheet and gear.
+/// A character: class, race and level, plus bonuses from gear.
 ///
-/// Primary stats are sheet totals. The `gear_*` fields are bonuses from gear
-/// and buffs only, so no contribution is counted twice. A class reads only the
-/// fields it uses.
+/// With a `race`, base attributes, health and mana come from the class data
+/// and the attribute fields (`agility`, ...) count only gear and buffs. Without
+/// a race (older files) they are sheet totals and `mana` is the maximum mana.
+/// The `gear_*` fields are bonuses from gear and buffs only. A class reads
+/// only the fields it uses.
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct Character {
     /// Class id, matching `data/<class>/class.json`. Older files have none and are hunters.
     #[serde(default = "default_class")]
     pub class: String,
+    #[serde(default)]
     pub name: String,
+    /// Race id from `data/races.json`, e.g. `night_elf`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub race: Option<String>,
     pub level: u32,
     #[serde(default)]
     pub agility: f64,
@@ -35,7 +41,9 @@ pub struct Character {
     /// Weapon skill; 300 is the cap for a level 60 character.
     #[serde(default = "default_skill")]
     pub weapon_skill: f64,
-    pub weapon: Weapon,
+    /// The equipped weapon; without one the class's default weapon is used.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub weapon: Option<Weapon>,
     #[serde(default)]
     pub ammo_dps: f64,
     #[serde(default)]
@@ -61,7 +69,7 @@ fn default_skill() -> f64 {
     300.0
 }
 
-#[derive(Debug, Clone, Deserialize, Serialize)]
+#[derive(Debug, Clone, PartialEq, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct Weapon {
     pub min_damage: f64,
@@ -79,6 +87,17 @@ impl Character {
 /// Derived combat stats. Percentages are 0 to 100.
 #[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct Stats {
+    pub strength: f64,
+    pub agility: f64,
+    pub stamina: f64,
+    pub intellect: f64,
+    pub spirit: f64,
+    /// Maximum health; 0 when unknown (character without a race).
+    pub health: f64,
+    pub mana: f64,
+    /// The weapon and ammo the fight uses: equipped, or the class default.
+    pub weapon: Weapon,
+    pub ammo_dps: f64,
     pub attack_power: f64,
     /// Crit chance against the chosen target, after level suppression.
     pub crit_percent: f64,
@@ -92,6 +111,87 @@ pub struct Stats {
     pub gaps: Vec<Gap>,
 }
 
+/// Attributes after race, level, gear and racials.
+pub struct Attributes {
+    pub strength: f64,
+    pub agility: f64,
+    pub stamina: f64,
+    pub intellect: f64,
+    pub spirit: f64,
+    pub health: f64,
+    pub mana: f64,
+    pub racials: Racials,
+}
+
+/// 1 point each for the first 20, then `per_point` each (Classic health and mana).
+fn pool(points: f64, per_point: f64) -> f64 {
+    points.min(20.0).max(0.0) + (points - 20.0).max(0.0) * per_point
+}
+
+/// Reads base attributes for the character's race and level and adds gear and racials.
+pub fn attributes(data: &ClassData, c: &Character, used: &mut Usage) -> Result<Attributes, String> {
+    let Some(race) = &c.race else {
+        return Ok(Attributes {
+            strength: c.strength,
+            agility: c.agility,
+            stamina: 0.0,
+            intellect: c.intellect,
+            spirit: c.spirit,
+            health: 0.0,
+            mana: c.mana,
+            racials: Racials::default(),
+        });
+    };
+    let r = data.races.get(race).ok_or_else(|| {
+        format!(
+            "no base stats for {race} {}s yet; check them in game",
+            data.class
+        )
+    })?;
+    let row = r
+        .levels
+        .get((c.level as usize).wrapping_sub(1))
+        .ok_or_else(|| format!("level must be 1 to {}", r.levels.len()))?;
+    used.note(&format!("race:{race}"), r.status, &r.source);
+    let [st, ag, sta, int, spi, base_health, base_mana] = *row;
+    let stamina = sta;
+    let intellect = int + c.intellect;
+    Ok(Attributes {
+        strength: st + c.strength,
+        agility: ag + c.agility,
+        stamina,
+        intellect,
+        spirit: (spi + c.spirit) * (1.0 + r.racials.spirit_percent / 100.0),
+        health: base_health + pool(stamina, data.value(used, "health_per_stamina")?),
+        mana: base_mana + pool(intellect, data.value(used, "mana_per_intellect")?),
+        racials: r.racials.clone(),
+    })
+}
+
+/// The equipped weapon and ammo, or the class's default ones for the level.
+pub fn weapon(data: &ClassData, c: &Character, used: &mut Usage) -> Result<(Weapon, f64), String> {
+    if let Some(w) = &c.weapon {
+        return Ok((w.clone(), c.ammo_dps));
+    }
+    let level = c.level as f64;
+    let speed = data.value(used, "default_weapon_speed")?;
+    let average = data.value(used, "default_weapon_dps_per_level")? * level * speed;
+    let spread = data.value(used, "default_weapon_spread")?;
+    let ammo = if data.auto_attack.uses_ammo {
+        data.value(used, "default_ammo_dps_per_level")? * level
+    } else {
+        0.0
+    };
+    Ok((
+        Weapon {
+            min_damage: average * (1.0 - spread),
+            max_damage: average * (1.0 + spread),
+            speed,
+        },
+        ammo,
+    ))
+}
+
 /// Derives stats with the rules of the character's class.
 pub fn derive_stats(data: &ClassData, c: &Character) -> Result<Stats, String> {
     if data.class != c.class {
@@ -103,11 +203,13 @@ pub fn derive_stats(data: &ClassData, c: &Character) -> Result<Stats, String> {
     if c.level == 0 {
         return Err("level must be at least 1".into());
     }
-    if c.weapon.speed <= 0.0 {
-        return Err("weapon speed must be above 0".into());
-    }
-    if c.weapon.min_damage > c.weapon.max_damage {
-        return Err("weapon minimum damage is above its maximum".into());
+    if let Some(w) = &c.weapon {
+        if w.speed <= 0.0 {
+            return Err("weapon speed must be above 0".into());
+        }
+        if w.min_damage > w.max_damage {
+            return Err("weapon minimum damage is above its maximum".into());
+        }
     }
     let mut used = Usage::default();
     let mut s = rules_for(&c.class)?.derive_stats(data, c, &mut used)?;

@@ -15,8 +15,8 @@ fn plain() -> Character {
     c.gear_crit_percent = 0.0;
     c.gear_hit_percent = 9.0; // caps a +3 target (8% miss + 1% suppression)
     c.gear_attack_power = 0.0;
-    c.weapon.min_damage = 100.0;
-    c.weapon.max_damage = 100.0;
+    c.weapon.as_mut().unwrap().min_damage = 100.0;
+    c.weapon.as_mut().unwrap().max_damage = 100.0;
     c.ammo_dps = 0.0;
     c.quiver_haste_percent = 0.0;
     c.rotation.clear();
@@ -95,7 +95,7 @@ fn aimed_shot_uses_normalized_speed_hand_calculated() {
 #[test]
 fn auto_shot_keeps_firing_during_an_aimed_shot_cast() {
     let mut c = solo("aimed_shot", 8.0);
-    c.weapon.speed = 1.0; // shots at 0, 1, 2 s: one must land inside the first cast
+    c.weapon.as_mut().unwrap().speed = 1.0; // shots at 0, 1, 2 s: one must land inside the first cast
     let r = simulate(&data(), &c).unwrap();
     let cast_start = r
         .log
@@ -168,3 +168,19 @@ fn weights_are_positive_and_hit_is_zero_when_capped() {
     let w = stat_weights(&data(), &capped).unwrap();
     assert_eq!(w.weights[3].dps_per_point, 0.0);
 }
+
+#[test]
+fn night_elf_hunter_60_golden() {
+    let c =
+        Character::from_json(include_str!("../../../examples/night-elf-hunter-60.json")).unwrap();
+    let a = simulate(&data(), &c).unwrap();
+    let b = simulate(&data(), &c).unwrap();
+    assert_eq!(a.dps_mean, b.dps_mean);
+    assert!(
+        (a.dps_mean - NIGHT_ELF_DPS).abs() < 1e-6,
+        "dps {}",
+        a.dps_mean
+    );
+}
+
+const NIGHT_ELF_DPS: f64 = 71.846_920_218_851_45;

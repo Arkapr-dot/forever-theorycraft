@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Characters are now just class, race and level: base attributes, health and mana come from Classic 1.12 tables per race, class and level (cmangos), with Forever racials from ForeverChanges (Human +1% crit and +10% spirit, Dwarf +1% hit, Skyborne +2% haste). New Forever pairings such as Human Hunter use estimated stats, and Skyborne waits for in-game data. Until items exist, a stand-in weapon scaling with level is used. The presets and manual gear fields are gone from the web app, which now shows the character's stats. Known limit: abilities use their highest rank at every level.
+
 - Class picker and class-neutral engine (M10a): class data now lives in `data/<class>/` with values read by name, class-specific formulas sit behind `ClassRules`, and the web app lists all nine classes (Hunter ready, the rest coming soon). Hunter results are unchanged. Old character files and browser saves still load.
 - Fixed Auto Shot firing late during Aimed Shot and Multi-Shot casts; old browser saves no longer break the engine; added a Simulate again button. Imported 50 Hunter talents from ForeverChanges (build 1.60.1.71427).
 
