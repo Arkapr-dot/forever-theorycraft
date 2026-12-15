@@ -3,7 +3,7 @@
 import itemsUrl from "../../data/items.json?url";
 import type { Character } from "./engine";
 
-export interface ItemSource { type: "raid" | "dungeon" | "quest" | "reputation" | "crafted" | "vendor" | "world"; raid?: string; dungeon?: string; boss?: string; quest?: string; faction?: string; profession?: string; vendor?: string; zone?: string; creature?: string }
+export interface ItemSource { type: "raid" | "dungeon" | "quest" | "reputation" | "crafted" | "vendor" | "world" | "observed"; note?: string; raid?: string; dungeon?: string; boss?: string; quest?: string; faction?: string; profession?: string; vendor?: string; zone?: string; creature?: string }
 export interface Item {
   id: number; name: string; quality: number; item_level: number; required_level: number; slot: string; type?: string; icon?: string;
   stats: Record<string, number>; weapon?: { min_damage?: number; max_damage?: number; speed: number; school?: string };
@@ -92,7 +92,7 @@ export const sourceText = (s: ItemSource) =>
   s.type === "raid" ? `${s.raid}: ${s.boss}` : s.type === "dungeon" ? `${s.dungeon}${s.boss ? `: ${s.boss}` : ""}`
     : s.type === "quest" ? `Quest: ${s.quest}` : s.type === "crafted" ? `Crafted: ${cap(s.profession ?? "")}`
     : s.type === "vendor" ? `Vendor: ${s.vendor}${inZone(s)}` : s.type === "world" ? `World drop${s.creature ? `: ${s.creature}` : ""}${inZone(s)}`
-    : `Reputation: ${s.faction}`;
+    : s.type === "observed" ? `Source unknown (${s.note ?? "seen in game"})` : `Reputation: ${s.faction}`;
 
 const STAT_NAMES: Record<string, string> = {
   attack_power: "Attack Power", ranged_attack_power: "Ranged Attack Power", crit_percent: "Crit %", hit_percent: "Hit %",

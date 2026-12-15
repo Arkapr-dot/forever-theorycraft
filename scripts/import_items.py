@@ -48,6 +48,10 @@ CLOSED_QUESTS = {"The Path of the Conqueror", "The Path of the Invoker", "The Pa
 # Drops the site does not list, from the same in-game AtlasLoot page.
 EXTRA_SOURCES = {
     272403: [{"type": "raid", "raid": "Hyjal Summit", "boss": "Ancient of Decay"}],  # Valiant's Waistguard
+    # Forever's own Darkmantle pieces: the site confirms them in game but names no source.
+    # A level 60 Rogue wore them in a Forever combat log (Elder Tangleclaw, 2026-12-11).
+    **{iid: [{"type": "observed", "note": "Worn in a Forever combat log; source not yet known"}]
+       for iid in (226825, 226826, 226829, 226831)},  # Tunic, Spaulders, Cap, Footpads
 }
 # Vendors the site does not list for these items. Pix Xizzix in Booty Bay sells them for
 # Tarnished Undermine Reals (in-game AtlasLoot Classic Forever v1.7.0, "Tarnished Undermine Real",
