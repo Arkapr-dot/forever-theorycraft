@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- All Hyjal Summit bosses and five Barrow Deeps bosses can now be simulated. Each boss uses its typical kill time and the research package's mechanics model: moving, adds, target swaps and a double-damage window lower or raise damage for a few seconds, shown as bands on the chart and listed on the Fight tab. Level (+3) and armor (3731) are Classic stand-ins, and the mechanics are assumed, so all are marked as unverified; the engine now accepts damage factors above 1.
+- The boss picker is a menu of raids that fold open to their bosses (all folded at first), with each boss's kill time.
+- Fixed: learning a talent that grants an ability (Sniper Shot) adds it to the end of the rotation, and saves from before Sniper Shot get it on load.
 - Boss data for Hyjal Summit and the Barrow Deeps (from a research package by the user): health, typical kill time, the two fixed enrage timers and each encounter's NPCs with creature type, all with sources. The bosses stay "soon": their level and armor are still unknown.
 - Fight tab legend: explains fights to average, the random seed and, for a custom target, target level, armor and duration.
 - Talent tooltips: hovering a talent shows its name, rank, unmet requirements in red, this rank and the next, and whether it is simulated, instead of the browser's plain title box.

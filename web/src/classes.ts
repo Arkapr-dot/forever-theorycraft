@@ -83,6 +83,18 @@ export const classById = (id: string | undefined) => classes.find((c) => c.id ==
 /** Fight settings: a raid boss, or "custom" for a hand-set target. */
 export const CUSTOM = "custom";
 
+/**
+ * Adds abilities granted by talents learned since `before` (such as Sniper Shot) to the end of the rotation.
+ * The player can still remove or move them; unlearning keeps them, and the engine skips them without the talent.
+ */
+export function addTalentAbilities(c: Character, data: ClassData, before: Record<string, number> = {}): Character {
+  const learned = (t: string) => (c.talents?.[t] ?? 0) > 0 && (before[t] ?? 0) === 0;
+  const add = Object.entries(data.abilities)
+    .filter(([id, a]) => typeof a.value.talent === "string" && learned(a.value.talent) && !c.rotation.includes(id))
+    .map(([id]) => id);
+  return add.length ? { ...c, rotation: [...c.rotation, ...add] } : c;
+}
+
 export function newCharacter(cls: ClassInfo, race?: string, level = 60, keep?: Partial<Character>): Character {
   const usable = cls.races.filter((r) => r.status !== "missing");
   const pick = usable.find((r) => r.id === race) ?? usable.find((r) => r.id === cls.defaultRace)

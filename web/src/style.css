@@ -118,9 +118,21 @@ footer { display: flex; justify-content: space-between; gap: 12px; margin: 22px 
 /* Encounter */
 .report { border-bottom: 1px solid var(--line); padding-bottom: 14px; }
 .encounter { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
-.bossname { position: relative; display: inline-flex; align-items: center; gap: 10px; font: 38px/1.1 var(--serif); letter-spacing: -1.2px; cursor: pointer; }
+.bossmenu { position: relative; display: inline-block; }
+.bossname { display: inline-flex; align-items: center; gap: 10px; font: 38px/1.1 var(--serif); letter-spacing: -1.2px; cursor: pointer; padding: 0; color: var(--ink); }
 .bossname:hover { color: var(--mint); }
-.bossname select { position: absolute; inset: 0; opacity: 0; cursor: pointer; font-size: 16px; }
+.bosspop { position: absolute; z-index: 30; top: calc(100% + 8px); left: 0; width: min(380px, 90vw); max-height: min(70vh, 560px); overflow-y: auto; padding: 6px; background: var(--panel); border: 1px solid var(--rim); border-radius: 10px; box-shadow: 0 10px 28px var(--shadow); font: 14px/1.35 var(--sans); letter-spacing: 0; }
+.bosspophead { display: flex; justify-content: space-between; align-items: center; padding: 4px 8px 6px; }
+.raidrow { width: 100%; display: flex; justify-content: flex-start; align-items: center; gap: 8px; padding: 8px; border-radius: 6px; text-align: left; }
+.raidrow:hover, .raidgroup li button:hover:not(:disabled) { background: var(--soft); }
+.raidrow small { margin-left: auto; white-space: nowrap; }
+.raidrow svg { flex: none; color: var(--sub); transition: transform .15s; }
+.raidrow svg.turned { transform: rotate(90deg); }
+.raidrow.custom { border-top: 1px solid var(--line); border-radius: 0 0 6px 6px; margin-top: 4px; padding-left: 32px; }
+.raidrow.on, .raidgroup li button.on { color: var(--mint); background: var(--selected); }
+.raidgroup ol { list-style: none; margin: 0 0 4px; padding: 0 0 0 24px; }
+.raidgroup li button { width: 100%; display: flex; justify-content: space-between; gap: 10px; padding: 6px 8px; border-radius: 6px; text-align: left; }
+.raidgroup li button:disabled { color: var(--sub); opacity: .6; cursor: default; }
 .timing { margin-top: 6px; color: var(--sub); gap: 7px; font-size: 14px; }
 .timing:hover { color: var(--mint); }
 .runbox { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; min-width: 190px; }
@@ -147,6 +159,7 @@ footer { display: flex; justify-content: space-between; gap: 12px; margin: 22px 
 .chart .grid { stroke: var(--gridline); stroke-dasharray: 2 4; }
 .chart .axis { fill: var(--sub); font-size: 12px; }
 .chart .band { fill: var(--band); }
+.chart .band.bonus { fill: var(--accent); opacity: .14; }
 .chart .phaseline { stroke: var(--phase); stroke-dasharray: 2 3; }
 .chart .phaselabel { fill: var(--sub); font-size: 12px; }
 .chart .phaselabel.air { fill: var(--air); }
@@ -308,3 +321,4 @@ footer { display: flex; justify-content: space-between; gap: 12px; margin: 22px 
   .weightsrow > :nth-child(4) { display: none; }
   .sheet dl { grid-template-columns: 1fr; }
 }
+.mechlist { margin: 8px 0 0; padding-left: 18px; color: var(--sub); display: grid; gap: 3px; }

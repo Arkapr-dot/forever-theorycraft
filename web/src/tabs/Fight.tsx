@@ -4,6 +4,10 @@ import { CUSTOM, fightFields, type ClassInfo } from "../classes";
 import type { Character, SimResult } from "../engine";
 import { clock } from "../ui";
 
+const mechanicLabel: Record<string, string> = {
+  move: "Moving", adds: "On adds", pause: "Short pause", swap: "Target swap", range: "Out of range", off: "No target", double: "Takes double damage",
+};
+
 export function Fight({ c, cls, sim, update }: { c: Character; cls: ClassInfo; sim?: SimResult; update: (fn: (c: Character) => void) => void }) {
   const custom = c.boss === CUSTOM;
   const b = findBoss(c.boss)?.boss;
@@ -14,15 +18,22 @@ export function Fight({ c, cls, sim, update }: { c: Character; cls: ClassInfo; s
     <div className="fightpage">
       <section>
         <h2>{custom ? "Custom target" : b?.name}</h2>
-        {b?.ready && b.phase_seconds ? (() => {
-          const [ground, air] = phaseTimes(b);
-          return (
-            <p className="muted">
-              Level +{b.level_diff?.value} · armor {b.armor?.value} · kill time {clock(b.kill_seconds!.value)} (typical full raid) · enrage {clock(b.enrage_seconds?.value ?? 0)}.
-              Ground until {clock(ground)}, in the air until {clock(air)}, then ground again. Damage uptime over the fight: {sim ? `${sim.uptime_percent.toFixed(0)}%` : "–"}.
-            </p>
-          );
-        })() : <p className="muted">Set the target by hand. Pick a raid boss in the encounter header to use its level, armor and kill time.</p>}
+        {b?.ready ? (
+          <p className="muted">
+            Level +{b.level_diff?.value} · armor {b.armor?.value} · kill time {clock(b.kill_seconds!.value)} (typical kill)
+            {b.enrage_seconds ? ` · enrage ${clock(b.enrage_seconds.value)}` : ""}{b.health ? ` · ${(b.health.value / 1e6).toFixed(2)} million health` : ""}.
+            {b.phase_seconds && (() => { const [ground, air] = phaseTimes(b); return ` Ground until ${clock(ground)}, in the air until ${clock(air)}, then ground again.`; })()}
+            {" "}Damage uptime over the fight: {sim ? `${sim.uptime_percent.toFixed(0)}%` : "–"}.
+          </p>
+        ) : <p className="muted">Set the target by hand. Pick a raid boss in the encounter header to use its level, armor and kill time.</p>}
+        {b?.mechanics && (
+          <ul className="small mechlist">
+            {b.mechanics.value.map((m, i) => (
+              <li key={i}>{mechanicLabel[m.kind] ?? m.kind}: from {typeof m.start === "number" ? clock(m.start) : m.start.startsWith("end-") ? `${m.start.slice(4)} s before the end` : `${m.start} of the fight`}
+                {m.repeat_seconds ? `, every ${m.repeat_seconds} s` : ", once"}, {m.length_seconds} s, {Math.round(m.affected * 100)}% of players</li>
+            ))}
+          </ul>
+        )}
       </section>
       <section className="fields">
         {fields.map((fd) => (

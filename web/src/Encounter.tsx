@@ -1,6 +1,6 @@
 // The fight being simulated: boss picker, Simulate button, average DPS and the timeline.
-import { ChevronDown, Clock, Info, Play } from "lucide-react";
-import { useMemo, useState } from "react";
+import { ChevronDown, ChevronRight, Clock, Info, Play } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { Progress, Status } from "./App";
 import { findBoss, phaseTimes, raids, withBoss } from "./bosses";
 import { CUSTOM, type ClassInfo } from "./classes";
@@ -23,18 +23,7 @@ export function Encounter({ c, cls, sim, stale, status, progress, setC, rerun, o
     <section className="report">
       <div className="encounter">
         <div>
-          <label className="bossname">
-            <span>{boss ? boss.name : "Custom target"}</span>
-            <ChevronDown size={22} aria-hidden />
-            <select value={boss ? boss.id : CUSTOM} aria-label="Boss" onChange={(e) => pick(e.target.value)}>
-              {raids.map((r) => (
-                <optgroup key={r.id} label={`${r.name} (${r.players})`}>
-                  {r.bosses.map((b, i) => <option key={b.id} value={b.id} disabled={!b.ready}>{i + 1}. {b.name}{b.ready ? "" : " (soon)"}</option>)}
-                </optgroup>
-              ))}
-              <option value={CUSTOM}>Custom target</option>
-            </select>
-          </label>
+          <BossMenu current={boss ? boss.id : CUSTOM} label={boss ? boss.name : "Custom target"} pick={pick} />
           <button type="button" className="timing" onClick={openAssumptions}
             title={boss ? `Level +${boss.level_diff?.value} · armor ${boss.armor?.value} · enrage ${boss.enrage_seconds?.value} s. Typical full-raid kill time; see the model assumptions.` : "Set the target on the Fight tab"}>
             <Clock size={16} aria-hidden />
@@ -90,6 +79,66 @@ function niceMax(v: number): [number, number] {
   return [step * 4, step];
 }
 
+/** The boss picker: raids fold open to their bosses (all folded at first), plus a custom target. */
+function BossMenu({ current, label, pick }: { current: string; label: string; pick: (id: string) => void }) {
+  const [open, setOpen] = useState(false);
+  const [unfolded, setUnfolded] = useState<string[]>([]);
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const away = (e: MouseEvent) => { if (!ref.current?.contains(e.target as Node)) setOpen(false); };
+    const esc = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); };
+    document.addEventListener("mousedown", away);
+    document.addEventListener("keydown", esc);
+    return () => { document.removeEventListener("mousedown", away); document.removeEventListener("keydown", esc); };
+  }, [open]);
+  const toggle = (id: string) => setUnfolded((u) => (u.includes(id) ? u.filter((x) => x !== id) : [...u, id]));
+  const allOpen = unfolded.length === raids.length;
+  const choose = (id: string) => { pick(id); setOpen(false); };
+  return (
+    <div className="bossmenu" ref={ref}>
+      <button type="button" className="bossname" aria-haspopup="true" aria-expanded={open} aria-label={`Boss: ${label}`} onClick={() => setOpen((o) => !o)}>
+        <span>{label}</span><ChevronDown size={22} aria-hidden />
+      </button>
+      {open && (
+        <div className="bosspop">
+          <div className="bosspophead">
+            <small>Raids</small>
+            <button type="button" className="linkish" onClick={() => setUnfolded(allOpen ? [] : raids.map((r) => r.id))}>{allOpen ? "Collapse all" : "Expand all"}</button>
+          </div>
+          {raids.map((r) => {
+            const on = unfolded.includes(r.id);
+            const ready = r.bosses.filter((b) => b.ready).length;
+            return (
+              <div key={r.id} className="raidgroup">
+                <button type="button" className="raidrow" aria-expanded={on} onClick={() => toggle(r.id)}>
+                  <ChevronRight size={16} aria-hidden className={on ? "turned" : ""} />
+                  <b>{r.name}</b>
+                  <small>{r.players} players · {ready === r.bosses.length ? `${ready} ${ready === 1 ? "boss" : "bosses"}` : `${ready} of ${r.bosses.length} bosses`}</small>
+                </button>
+                {on && (
+                  <ol>
+                    {r.bosses.map((b, i) => (
+                      <li key={b.id}>
+                        <button type="button" disabled={!b.ready} className={b.id === current ? "on" : ""} onClick={() => choose(b.id)}>
+                          <span>{i + 1}. {b.name}</span><small>{b.ready ? clock(b.kill_seconds!.value) : "soon"}</small>
+                        </button>
+                      </li>
+                    ))}
+                  </ol>
+                )}
+              </div>
+            );
+          })}
+          <button type="button" className={`raidrow custom${current === CUSTOM ? " on" : ""}`} onClick={() => choose(CUSTOM)}>
+            <b>Custom target</b><small>set level, armor and length</small>
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
 /** DPS (mean of all fights) or mana (first fight) over the fight, with the boss phases behind it. */
 function Timeline({ sim, c, metric }: { sim: SimResult; c: Character; metric: "dps" | "mana" }) {
   const [ref, width] = useWidth<HTMLDivElement>();
@@ -132,6 +181,13 @@ function Timeline({ sim, c, metric }: { sim: SimResult; c: Character; metric: "d
               </g>
             ));
           })()}
+          {!phases && (c.fight.uptime ?? []).map((w, i, all) => {
+            const a = i ? all[i - 1].until_seconds : 0, b = Math.min(w.until_seconds, end);
+            if (b <= a || Math.abs(w.damage_factor - 1) < 0.02) return null;
+            return <rect key={i} x={x(a)} y={T} width={Math.max(1, x(b) - x(a))} height={H - T - B} className={w.damage_factor > 1 ? "band bonus" : "band"}>
+              <title>{clock(a)}–{clock(b)}: {(w.damage_factor * 100).toFixed(0)}% damage (assumed mechanic)</title>
+            </rect>;
+          })}
           {Array.from({ length: 5 }, (_, i) => i * ystep).map((v) => (
             <g key={v}>
               <line x1={L} x2={W - R} y1={y(v)} y2={y(v)} className="grid" />

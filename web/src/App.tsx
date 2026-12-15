@@ -1,7 +1,7 @@
 // The simulator page: character card on the left, the encounter and its tabs on the right.
 import { useEffect, useMemo, useState } from "react";
 import { CharacterCard } from "./CharacterCard";
-import { classById, newCharacter, type ClassInfo } from "./classes";
+import { addTalentAbilities, classById, newCharacter, type ClassInfo } from "./classes";
 import { Assumptions, CharacterSheet } from "./Dialogs";
 import { Encounter } from "./Encounter";
 import { call, runLatest, type Character, type ClassData, type BuffValues, type SimResult, type Stats, type WeightsResult } from "./engine";
@@ -33,7 +33,9 @@ function loadCharacter(): Character {
     // Older saves had gear and sheet stats; keep only class, race, level, name, rotation, talents and fight.
     if (saved) {
       const old = JSON.parse(saved) as Partial<Character>;
-      return newCharacter(classById(old.class), old.race, old.level ?? 60, old);
+      const cls = classById(old.class);
+      // Saves from before a talent ability existed (Sniper Shot) lack it in the rotation.
+      return addTalentAbilities(newCharacter(cls, old.race, old.level ?? 60, old), cls.data as ClassData);
     }
   } catch { /* ignore a corrupt save */ }
   return newCharacter(classById(undefined));
@@ -121,7 +123,7 @@ export function App() {
               {tab === "overview" && <Overview data={data} sim={sim} buffs={buffs} manaOut={manaOut} openRotation={() => setTab("rotation")} />}
               {tab === "equipment" && <Equipment stats={stats} />}
               {tab === "talents" && data.talents && <TalentPanel tree={data.talents} data={data} level={c.level} build={c.talents ?? {}} defaultBuild={cls.talents}
-                onChange={(b) => update((n) => { n.talents = b; })} />}
+                onChange={(b) => setC((old) => addTalentAbilities({ ...old, talents: b }, data, old.talents))} />}
               {tab === "fight" && <Fight c={c} cls={cls} sim={sim} update={update} />}
               {tab === "rotation" && <Rotation c={c} data={data} update={update} />}
               {tab === "weights" && <Weights weights={weights} running={status.running} />}
