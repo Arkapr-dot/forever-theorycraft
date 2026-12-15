@@ -153,6 +153,33 @@ class SetTests(unittest.TestCase):
         self.assertTrue(b[4]["effects"][0].startswith("Chance on hit to gain 5% attack speed"))
 
 
+class EnchantTests(unittest.TestCase):
+    def test_enchant_text(self):
+        self.assertEqual(m.enchant_stats("+6 Intellect and +5 Spirit"), ({"intellect": 6, "spirit": 5}, None))
+        self.assertEqual(m.enchant_stats("Healing Spells +35/Damage Spells +12"),
+                         ({"healing": 35, "spell_damage": 12}, None))
+        self.assertEqual(m.enchant_stats("All Stats +2")[0]["spirit"], 2)
+        self.assertEqual(m.enchant_stats("Mana Regen 4 per 5 sec."), ({"mp5": 4}, None))
+        self.assertEqual(m.enchant_stats("Beastslaying +6"), ({}, "Beastslaying +6"))
+
+    def test_enchanting_page(self):
+        e = {x["name"]: x for x in m.parse_enchanting_page(fixture("prof_enchanting.html"))}
+        self.assertEqual(e["Enchant Bracer - Inferior Stamina"]["stats"], {"stamina": 2})
+        self.assertEqual(e["Enchant Bracer - Inferior Stamina"]["slots"], ["Wrist"])
+        self.assertEqual(e["Enchant Cloak - Lesser Agility"]["stats"], {"agility": 3})
+        crusader = e["Enchant Weapon - Crusader"]
+        self.assertEqual(crusader["stats"], {})
+        self.assertTrue(crusader["effect"].startswith("Often when attacking in melee"))
+        self.assertEqual(e["Enchant Off-Hand - Wisdom"]["forever"], "new")
+
+    def test_scopes(self):
+        e = {x["name"]: x for x in m.parse_engineering_page(fixture("prof_engineering.html"))}
+        self.assertEqual(sorted(e), ["Biznicks 247x128 Accurascope", "Sniper Scope"])
+        self.assertEqual(e["Sniper Scope"]["stats"], {"weapon_damage": 7})
+        self.assertEqual(e["Biznicks 247x128 Accurascope"]["stats"], {"hit_percent": 3})
+        self.assertEqual(e["Sniper Scope"]["slots"], ["Ranged"])
+
+
 class BuildTests(unittest.TestCase):
     """Each source type, through a small cache made of the fixtures."""
 
@@ -174,6 +201,8 @@ class BuildTests(unittest.TestCase):
         put("/item/15853/windreaper", fixture("item_mace.html"))     # quest reward (page content stands in)
         put("/item/20131/battle-tabard-of-the-defilers", fixture("item_tabard.html"))
         put("/item/13950/detention-strap", fixture("item_hidden.html"))
+        put("/professions/enchanting", fixture("prof_enchanting.html"))
+        put("/professions/engineering", fixture("prof_engineering.html"))
         put("/sets", '<a href="/sets/1/the-gladiator">x</a>')
         put("/sets/1/the-gladiator", fixture("set_gladiator.html"))
         out = os.path.join(d, "items.json")
@@ -182,10 +211,14 @@ class BuildTests(unittest.TestCase):
             out = json.load(f)
         cls.items = {i["id"]: i for i in out["items"]}
         cls.sets = out["sets"]
+        cls.enchants = out["enchants"]
 
     @classmethod
     def tearDownClass(cls):
         cls.tmp.cleanup()
+
+    def test_enchants_are_written(self):
+        self.assertEqual(len(self.enchants), 6)
 
     def test_sets_are_written(self):
         self.assertEqual([s["name"] for s in self.sets], ["The Gladiator"])

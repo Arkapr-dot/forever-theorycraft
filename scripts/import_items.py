@@ -1,7 +1,7 @@
 """Item database importer for foreverchanges.pro (milestone M8, step 1).
 
 Usage (run with `python3 -I`):
-  scripts/import_items.py fetch <cache_dir> [--only dungeons,raids,quests,lists,items,sets] [--limit N]
+  scripts/import_items.py fetch <cache_dir> [--only dungeons,raids,quests,lists,items,sets,enchants] [--limit N]
       (--limit caps the new item pages fetched in this run)
   scripts/import_items.py build <cache_dir> data/items.json
 
@@ -22,7 +22,8 @@ BASE = "https://foreverchanges.pro"
 UA = "forever-theorycraft item importer"
 DELAY = 1.1
 DISALLOWED = ("/api/", "/search", "/spell/", "/admin")
-GROUPS = ("dungeons", "raids", "quests", "lists", "items", "sets")
+GROUPS = ("dungeons", "raids", "quests", "lists", "items", "sets", "enchants")
+ENCHANT_PAGES = ("/professions/enchanting", "/professions/engineering")
 BUILD = "1.60.1.71427"
 
 
@@ -384,6 +385,106 @@ def parse_tooltip(lines):
     return r
 
 
+# ---------------------------------------------------------------- enchants
+
+# Enchanting recipe group -> the item slots it can go on.
+ENCHANT_SLOTS = {"Bracer": ["Wrist"], "Chest": ["Chest"], "Cloak": ["Back"], "Boots": ["Feet"], "Gloves": ["Hands"],
+                 "Necklace": ["Neck"], "Shield": ["Shield"], "Off-Hand": ["Held In Off-hand"],
+                 "Weapon": ["One-Hand", "Main Hand", "Off Hand", "Two-Hand"], "2H Weapon": ["Two-Hand"]}
+ENCHANT_STATS = {"strength": "strength", "agility": "agility", "stamina": "stamina", "intellect": "intellect",
+                 "spirit": "spirit", "armor": "armor", "defense": "defense", "weapon damage": "weapon_damage",
+                 "attack power": "attack_power", "ranged attack power": "ranged_attack_power",
+                 "healing spells": "healing", "healing": "healing", "spell damage": "spell_damage",
+                 "damage spells": "spell_damage",
+                 "blocking": "block_percent", "dodge": "dodge_percent", "attack speed": "haste_percent",
+                 "haste": "haste_percent", "hit": "hit_percent", "critical strike": "crit_percent"}
+
+
+def enchant_stats(text):
+    """'+6 Intellect and +5 Spirit', 'Stamina +2', 'Mana Regen 4 per 5 sec.' -> (stats, leftover text or None)."""
+    stats = {}
+    for part in re.split(r",? and |, |/", text.strip().rstrip(".")):
+        part = part.strip()
+        if m := re.fullmatch(r"Mana Regen (\d+) per 5 sec", part):
+            stats["mp5"] = stats.get("mp5", 0) + int(m.group(1))
+            continue
+        m = re.fullmatch(r"\+(\d+)(%)? (.+)", part) or re.fullmatch(r"(.+?) \+(\d+)(%)?", part)
+        if not m:
+            return {}, text
+        if part.startswith("+"):
+            n, name = int(m.group(1)), m.group(3)
+        else:
+            name, n = m.group(1), int(m.group(2))
+        key = name.lower()
+        if key == "all stats":
+            for st in ("strength", "agility", "stamina", "intellect", "spirit"):
+                stats[st] = stats.get(st, 0) + n
+        elif key == "spell power":
+            for st in ("spell_damage", "healing"):
+                stats[st] = stats.get(st, 0) + n
+        elif key in ("all resistances", "all resistance"):
+            for sc in SCHOOLS:
+                stats[sc.lower() + "_resistance"] = n
+        elif key.removesuffix(" resistance").title() in SCHOOLS and key.endswith(" resistance"):
+            stats[key.replace(" ", "_")] = n
+        elif key.removesuffix(" spell damage").removesuffix(" damage").title() in SCHOOLS and key.endswith(" damage"):
+            stats[key.split()[0] + "_spell_damage"] = n
+        elif key in ENCHANT_STATS:
+            stats[ENCHANT_STATS[key]] = stats.get(ENCHANT_STATS[key], 0) + n
+        else:
+            return {}, text
+    return stats, None
+
+
+def parse_enchanting_page(page):
+    """The enchanting profession page -> enchant records."""
+    payload = next_payload(page)
+    i = payload.find('"enchants":[')
+    if i < 0:
+        return []
+    out = []
+    for e in json.JSONDecoder().raw_decode(payload, i + len('"enchants":'))[0]:
+        stats, effect = enchant_stats(e["text"])
+        r = {"name": e["name"], "profession": "enchanting", "group": e["group"],
+             "slots": ENCHANT_SLOTS.get(e["group"], []), "skill": e.get("learn"),
+             "forever": "new" if e.get("isNew") else "same", "status": "sourced", "stats": stats}
+        if effect:
+            r["effect"] = effect
+        out.append(r)
+    return out
+
+
+SCOPE_RE = (
+    (re.compile(r"increases its damage by (\d+)\."), "weapon_damage"),
+    (re.compile(r"increases its critical strike chance by (\d+)%\."), "crit_percent"),
+    (re.compile(r"increases its chance to hit by (\d+)%\."), "hit_percent"),
+)
+
+
+def parse_engineering_page(page):
+    """The engineering profession page -> scope records (permanent ranged weapon enchants)."""
+    payload = next_payload(page)
+    names = {int(k): json.loads('"' + v + '"') for k, v in re.findall(r'"(\d+)":\{"n":"((?:[^"\\]|\\.)*)"', payload)}
+    dec, out, seen = json.JSONDecoder(), [], set()
+    for m in re.finditer(r'\{"spell":', payload):
+        try:
+            rec, _ = dec.raw_decode(payload, m.start())
+        except ValueError:
+            continue
+        effect = rec.get("effect") or ""
+        if "permanent scope" not in effect or rec["id"] in seen:
+            continue
+        seen.add(rec["id"])
+        stats = {key: int(x.group(1)) for pat, key in SCOPE_RE if (x := pat.search(effect))}
+        r = {"name": names.get(rec["id"], f"Scope {rec['id']}"), "item_id": rec["id"], "profession": "engineering",
+             "group": "Scope", "slots": ["Ranged"], "skill": rec.get("learn"),
+             "forever": "new" if rec.get("isNew") else "same", "status": "sourced", "stats": stats}
+        if not stats:
+            r["effect"] = effect
+        out.append(r)
+    return out
+
+
 # ---------------------------------------------------------------- build
 
 def build(cache_dir, out_path):
@@ -502,10 +603,15 @@ def build(cache_dir, out_path):
     for rec in items:
         if rec["id"] in set_of:
             rec["set_id"] = set_of[rec["id"]]
+    enchants = []
+    for path, parse in zip(ENCHANT_PAGES, (parse_enchanting_page, parse_engineering_page)):
+        page = read_cached(cache_dir, path)
+        if page:
+            enchants += parse(page)
     out = {"source": "foreverchanges.pro", "build": BUILD,
            "note": "sourced = the Forever tooltip as listed by the site; placeholder = hidden item, Classic stats stand in. "
                    "Built by scripts/import_items.py; sources come from the site's dungeon, raid and quest pages.",
-           "items": items, "sets": sets}
+           "items": items, "sets": sets, "enchants": enchants}
     with open(out_path, "w", encoding="utf-8") as f:
         json.dump(out, f, indent=1, ensure_ascii=False)
         f.write("\n")
@@ -556,6 +662,9 @@ def fetch(cache_dir, only, limit):
     if "sets" in only:
         index = f.get("/sets")
         for path in links(index or "", "/sets/"):
+            f.get(path)
+    if "enchants" in only:
+        for path in ENCHANT_PAGES:
             f.get(path)
     if "lists" in only:
         for n in range(1, 26):
