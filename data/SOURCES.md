@@ -9,7 +9,7 @@ Every `sourced` value in the data files names one of these. Facts and numbers ar
 | `wowgg` | [wow.gg: Forever Marksmanship overview](https://wow.gg/guides/hunter-marksmanship-forever-overview) | read 14 Dec 2026 | Lone Wolf (20%) |
 | `fc-site` | [ForeverChanges](https://foreverchanges.pro/): races and racials (`/racials`, used for `data/races.json`), patch notes, talents, builds, spells, items, sets, raids, BiS for the current Forever build | build `1.60.1.71427`, Dec 14 2026 hotfix, read 14 Dec 2026 | Current talent tooltips (best source for patch-fresh values); item, raid and BiS data for M7 to M9 |
 | `cmangos` | [cmangos classic-db](https://github.com/cmangos/classic-db) (Classic 1.12 server data), tables `player_levelstats` and `player_classlevelstats` | commit `199a4bb`, read 15 Dec 2026 | Base strength, agility, stamina, intellect, spirit, health and mana per race, class and level 1 to 60. Converted by `scripts/import_base_stats.py` into `data/base-stats.json` and the `races` section of each class file. Race/class pairs new in Forever are estimated (placeholder); Skyborne has no data. |
-| `user` | Tooltip read by the project owner in game | 14 Dec 2026 | Lone Wolf (15%) |
+| `user` | Tooltip and character sheets read by the project owner in game | 14 and 15 Dec 2026 | Lone Wolf (15%); Human Hunter level 1 sheet (`data/hunter/checks.json`) |
 
 ## Using ForeverChanges
 

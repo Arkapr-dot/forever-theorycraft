@@ -1,0 +1,32 @@
+{
+ "note": "Character sheets read in game. tests/stats.rs compares the engine with every entry; `known_differences` lists fields the data cannot match yet.",
+ "checks": [
+  {
+   "source": "user screenshot, 15 Dec 2026",
+   "race": "human",
+   "level": 1,
+   "sheet": {
+    "strength": 20,
+    "agility": 23,
+    "stamina": 21,
+    "intellect": 20,
+    "spirit": 23,
+    "health": 61,
+    "mana": 85,
+    "ranged_attack_power": 28,
+    "melee_attack_power": 25,
+    "crit_percent": 6.0,
+    "haste_percent": 10.0,
+    "ranged_weapon": "10-14",
+    "armor": 46,
+    "dodge_percent": 9.8
+   },
+   "known_differences": {
+    "health": "engine 56: base health or health per stamina differs at level 1",
+    "mana": "engine 83: base mana or mana per intellect differs at level 1",
+    "crit_percent": "engine 1.4%: agility per crit is the level-60 value (53); level 1 needs about 4.6",
+    "haste_percent": "starting Light Quiver, not modelled for a character without gear"
+   }
+  }
+ ]
+}
