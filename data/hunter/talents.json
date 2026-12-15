@@ -1,15 +1,15 @@
 {
  "source": "foreverchanges.pro/talents/hunter",
  "build": "1.60.1.71427",
- "note": "client_data = read from the game client by the site; not yet checked in game",
+ "note": "client_data = read from the game client by the site; not yet checked in game. effects: hand-written from the rank texts (per rank), kept by scripts/import_talents.py; sim_note says why a talent has no effect in the simulation.",
  "talents": [
   {
-   "id": "calc-hunter-beast-mastery-deadly-aspects",
+   "id": "deadly_aspects",
    "name": "Deadly Aspects",
    "tree": "Beast Mastery",
    "tier": 0,
    "col": 1,
-   "requires": {},
+   "requires": null,
    "max_rank": 5,
    "rank_texts": {
     "1": "While Aspect of the Hawk is active, Auto Shot has a 2% chance of increasing ranged attack speed by 30% for 12 sec. While Aspect of the Beast is active, all melee auto attacks have a 2% chance of increasing melee attack speed by 30% for 12 sec.",
@@ -19,15 +19,16 @@
     "5": "While Aspect of the Hawk is active, Auto Shot has a 10% chance of increasing ranged attack speed by 30% for 12 sec. While Aspect of the Beast is active, all melee auto attacks have a 10% chance of increasing melee attack speed by 30% for 12 sec."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "sim_note": "Aspect of the Hawk is not simulated yet"
   },
   {
-   "id": "calc-hunter-beast-mastery-endurance-training",
+   "id": "endurance_training",
    "name": "Endurance Training",
    "tree": "Beast Mastery",
    "tier": 0,
    "col": 2,
-   "requires": {},
+   "requires": null,
    "max_rank": 5,
    "rank_texts": {
     "1": "Increases the Health and Armor of your pets by 3%.",
@@ -37,30 +38,32 @@
     "5": "Increases the Health and Armor of your pets by 15%."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "sim_note": "no effect on single-target damage"
   },
   {
-   "id": "calc-hunter-beast-mastery-focused-fire",
+   "id": "focused_fire",
    "name": "Focused Fire",
    "tree": "Beast Mastery",
    "tier": 1,
    "col": 0,
-   "requires": {},
+   "requires": null,
    "max_rank": 2,
    "rank_texts": {
     "1": "Increases all damage you and your pet deal by 1% while your pet is active.",
     "2": "Increases all damage you and your pet deal by 2% while your pet is active."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "sim_note": "needs an active pet; pets are not simulated (Lone Wolf build)"
   },
   {
-   "id": "calc-hunter-beast-mastery-improved-aspect-of-the-monkey",
+   "id": "improved_aspect_of_the_monkey",
    "name": "Improved Aspect of the Monkey",
    "tree": "Beast Mastery",
    "tier": 1,
    "col": 1,
-   "requires": {},
+   "requires": null,
    "max_rank": 3,
    "rank_texts": {
     "1": "Increases the Dodge bonus of your Aspect of the Monkey by 2%. Additionally, your pet gains 50% of the effect of your Aspect of the Monkey ability.",
@@ -68,59 +71,63 @@
     "3": "Increases the Dodge bonus of your Aspect of the Monkey by 6%. Additionally, your pet gains 50% of the effect of your Aspect of the Monkey ability."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "sim_note": "no effect on single-target damage"
   },
   {
-   "id": "calc-hunter-beast-mastery-improved-revive-pet",
+   "id": "improved_revive_pet",
    "name": "Improved Revive Pet",
    "tree": "Beast Mastery",
    "tier": 1,
    "col": 2,
-   "requires": {},
+   "requires": null,
    "max_rank": 2,
    "rank_texts": {
     "1": "Revive Pet's casting time is reduced by 3 sec, mana cost is reduced by 20%, and increases the health your pet returns with by an additional 15%.",
     "2": "Revive Pet's casting time is reduced by 6 sec, mana cost is reduced by 40%, and increases the health your pet returns with by an additional 30%."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "sim_note": "no effect on single-target damage"
   },
   {
-   "id": "calc-hunter-beast-mastery-pathfinding",
+   "id": "pathfinding",
    "name": "Pathfinding",
    "tree": "Beast Mastery",
    "tier": 2,
    "col": 0,
-   "requires": {},
+   "requires": null,
    "max_rank": 2,
    "rank_texts": {
     "1": "Increases the speed bonus of your Aspect of the Cheetah and Aspect of the Pack by 3%.",
     "2": "Increases the speed bonus of your Aspect of the Cheetah and Aspect of the Pack by 6%."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "sim_note": "no effect on single-target damage"
   },
   {
-   "id": "calc-hunter-beast-mastery-bestial-swiftness",
+   "id": "bestial_swiftness",
    "name": "Bestial Swiftness",
    "tree": "Beast Mastery",
    "tier": 2,
    "col": 1,
-   "requires": {},
+   "requires": null,
    "max_rank": 1,
    "rank_texts": {
     "1": "Increases the movement speed of your pets by 30%."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "sim_note": "no effect on single-target damage"
   },
   {
-   "id": "calc-hunter-beast-mastery-unleashed-fury",
+   "id": "unleashed_fury",
    "name": "Unleashed Fury",
    "tree": "Beast Mastery",
    "tier": 2,
    "col": 2,
-   "requires": {},
+   "requires": null,
    "max_rank": 5,
    "rank_texts": {
     "1": "Increases the damage done by your pets and hawks by 3%.",
@@ -130,30 +137,32 @@
     "5": "Increases the damage done by your pets and hawks by 15%."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "sim_note": "pet and hawk damage are not simulated"
   },
   {
-   "id": "calc-hunter-beast-mastery-improved-mend-pet",
+   "id": "improved_mend_pet",
    "name": "Improved Mend Pet",
    "tree": "Beast Mastery",
    "tier": 3,
    "col": 0,
-   "requires": {},
+   "requires": null,
    "max_rank": 2,
    "rank_texts": {
     "1": "Gives your Mend Pet spell a 15% chance of cleansing 1 Curse, Disease, Magic, or Poison effect from your pet each time it heals and reduces the Mana cost by 10%.",
     "2": "Gives your Mend Pet spell a 50% chance of cleansing 1 Curse, Disease, Magic, or Poison effect from your pet each time it heals and reduces the Mana cost by 20%."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "sim_note": "no effect on single-target damage"
   },
   {
-   "id": "calc-hunter-beast-mastery-ferocity",
+   "id": "ferocity",
    "name": "Ferocity",
    "tree": "Beast Mastery",
    "tier": 3,
    "col": 2,
-   "requires": {},
+   "requires": null,
    "max_rank": 5,
    "rank_texts": {
     "1": "Increases the critical strike chance of your pets and hawks by 2%.",
@@ -163,77 +172,78 @@
     "5": "Increases the critical strike chance of your pets and hawks by 10%."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "sim_note": "pet and hawk damage are not simulated"
   },
   {
-   "id": "calc-hunter-beast-mastery-summon-hawk",
+   "id": "summon_hawk",
    "name": "Summon Hawk",
    "tree": "Beast Mastery",
    "tier": 3,
    "col": 3,
-   "requires": {},
+   "requires": null,
    "max_rank": 1,
    "rank_texts": {
     "1": "Command a hawk to dive-bomb your targeted enemy, dealing 25 Physical damage and continuing its assault for 18 sec. Only 2 hawks can be active at once. Summon Hawk shares its cooldown with Arcane Shot."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "sim_note": "hawk damage is not simulated"
   },
   {
-   "id": "calc-hunter-beast-mastery-spirit-bond",
+   "id": "spirit_bond",
    "name": "Spirit Bond",
    "tree": "Beast Mastery",
    "tier": 4,
    "col": 0,
-   "requires": {},
+   "requires": null,
    "max_rank": 2,
    "rank_texts": {
     "1": "While your pet is active, you and your pet will regenerate 1% of total health every 10 sec.",
     "2": "While your pet is active, you and your pet will regenerate 1% of total health every 5 sec."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "sim_note": "no effect on single-target damage"
   },
   {
-   "id": "calc-hunter-beast-mastery-intimidation",
+   "id": "intimidation",
    "name": "Intimidation",
    "tree": "Beast Mastery",
    "tier": 4,
    "col": 1,
-   "requires": {
-    "reported_prerequisite": "Bestial Swiftness"
-   },
+   "requires": "bestial_swiftness",
    "max_rank": 1,
    "rank_texts": {
     "1": "Command your pet to Stun the target for 3 sec on its next successful attack, which also gains 100% increased critical strike chance. Generates high threat."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "sim_note": "pets are not simulated"
   },
   {
-   "id": "calc-hunter-beast-mastery-bestial-discipline",
+   "id": "bestial_discipline",
    "name": "Bestial Discipline",
    "tree": "Beast Mastery",
    "tier": 4,
    "col": 3,
-   "requires": {},
+   "requires": null,
    "max_rank": 2,
    "rank_texts": {
     "1": "Increases the Focus regeneration of your pets by 10% and allows 25% of your Mana regeneration to continue while casting.",
     "2": "Increases the Focus regeneration of your pets by 20% and allows 50% of your Mana regeneration to continue while casting."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "sim_note": "mana regeneration while casting is not simulated"
   },
   {
-   "id": "calc-hunter-beast-mastery-frenzy",
+   "id": "frenzy",
    "name": "Frenzy",
    "tree": "Beast Mastery",
    "tier": 5,
    "col": 2,
-   "requires": {
-    "reported_prerequisite": "Ferocity"
-   },
+   "requires": "ferocity",
    "max_rank": 5,
    "rank_texts": {
     "1": "Gives your pet a 20% chance to gain a 30% attack speed increase for 8 sec after dealing a critical strike.",
@@ -243,31 +253,31 @@
     "5": "Gives your pet a 100% chance to gain a 30% attack speed increase for 8 sec after dealing a critical strike."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "sim_note": "pets are not simulated"
   },
   {
-   "id": "calc-hunter-beast-mastery-bestial-wrath",
+   "id": "bestial_wrath",
    "name": "Bestial Wrath",
    "tree": "Beast Mastery",
    "tier": 6,
    "col": 1,
-   "requires": {
-    "reported_prerequisite": "Intimidation"
-   },
+   "requires": "intimidation",
    "max_rank": 1,
    "rank_texts": {
     "1": "Send your pet into a rage causing 50% additional damage for 18 sec. While enraged, the beast does not feel pity or remorse or fear and it cannot be stopped unless killed."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "sim_note": "pets are not simulated"
   },
   {
-   "id": "calc-hunter-marksmanship-hawk-eye",
+   "id": "hawk_eye",
    "name": "Hawk Eye",
    "tree": "Marksmanship",
    "tier": 0,
    "col": 0,
-   "requires": {},
+   "requires": null,
    "max_rank": 3,
    "rank_texts": {
     "1": "Increases the range of your ranged weapons by 2 yards.",
@@ -275,15 +285,16 @@
     "3": "Increases the range of your ranged weapons by 6 yards."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "sim_note": "no effect on single-target damage"
   },
   {
-   "id": "calc-hunter-marksmanship-improved-concussive-shot",
+   "id": "improved_concussive_shot",
    "name": "Improved Concussive Shot",
    "tree": "Marksmanship",
    "tier": 0,
    "col": 1,
-   "requires": {},
+   "requires": null,
    "max_rank": 5,
    "rank_texts": {
     "1": "Gives your Concussive Shot a 4% chance to stun the target for 3 sec.",
@@ -293,15 +304,16 @@
     "5": "Gives your Concussive Shot a 20% chance to stun the target for 3 sec."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "sim_note": "no effect on single-target damage"
   },
   {
-   "id": "calc-hunter-marksmanship-lethal-attacks",
+   "id": "lethal_attacks",
    "name": "Lethal Attacks",
    "tree": "Marksmanship",
    "tier": 0,
    "col": 2,
-   "requires": {},
+   "requires": null,
    "max_rank": 5,
    "rank_texts": {
     "1": "Increases your critical strike chance with all attacks by 1%.",
@@ -311,15 +323,26 @@
     "5": "Increases your critical strike chance with all attacks by 5%."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "effects": {
+    "value": [
+     {
+      "kind": "crit_percent",
+      "per_rank": 1
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/hunter (build 1.60.1.71427)",
+    "note": "Talent crit is suppressed against higher-level targets like gear crit."
+   }
   },
   {
-   "id": "calc-hunter-marksmanship-improved-stings",
+   "id": "improved_stings",
    "name": "Improved Stings",
    "tree": "Marksmanship",
    "tier": 1,
    "col": 0,
-   "requires": {},
+   "requires": null,
    "max_rank": 3,
    "rank_texts": {
     "1": "Increases the damage of your Serpent Sting ability by 6%, reduces the cooldown of your Viper Sting ability by 2 sec, and increases the duration of your Scorpid Sting ability by 15 sec.",
@@ -327,15 +350,33 @@
     "3": "Increases the damage of your Serpent Sting ability by 20%, reduces the cooldown of your Viper Sting ability by 6 sec, and increases the duration of your Scorpid Sting ability by 45 sec."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "effects": {
+    "value": [
+     {
+      "kind": "damage_percent",
+      "abilities": [
+       "serpent_sting"
+      ],
+      "by_rank": [
+       6,
+       13,
+       20
+      ]
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/hunter (build 1.60.1.71427)",
+    "note": "Only the Serpent Sting part is simulated."
+   }
   },
   {
-   "id": "calc-hunter-marksmanship-efficiency",
+   "id": "efficiency",
    "name": "Efficiency",
    "tree": "Marksmanship",
    "tier": 1,
    "col": 1,
-   "requires": {},
+   "requires": null,
    "max_rank": 5,
    "rank_texts": {
     "1": "Reduces the Mana cost of your Shots, Stings, and melee abilities by 3%.",
@@ -345,15 +386,32 @@
     "5": "Reduces the Mana cost of your Shots, Stings, and melee abilities by 15%."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "effects": {
+    "value": [
+     {
+      "kind": "mana_cost_percent",
+      "per_rank": -3,
+      "abilities": [
+       "aimed_shot",
+       "multi_shot",
+       "arcane_shot",
+       "serpent_sting"
+      ]
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/hunter (build 1.60.1.71427)",
+    "note": "Shots and stings; Hunter's Mark and Rapid Fire are neither."
+   }
   },
   {
-   "id": "calc-hunter-marksmanship-careful-aim",
+   "id": "careful_aim",
    "name": "Careful Aim",
    "tree": "Marksmanship",
    "tier": 1,
    "col": 2,
-   "requires": {},
+   "requires": null,
    "max_rank": 5,
    "rank_texts": {
     "1": "Increases your Attack Power by 20% of your Intellect.",
@@ -363,30 +421,54 @@
     "5": "Increases your Attack Power by 100% of your Intellect."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "effects": {
+    "value": [
+     {
+      "kind": "attack_power_per_intellect",
+      "per_rank": 0.2
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/hunter (build 1.60.1.71427)"
+   }
   },
   {
-   "id": "calc-hunter-marksmanship-rapid-killing",
+   "id": "rapid_killing",
    "name": "Rapid Killing",
    "tree": "Marksmanship",
    "tier": 2,
    "col": 0,
-   "requires": {},
+   "requires": null,
    "max_rank": 2,
    "rank_texts": {
     "1": "Reduces the cooldown on your Rapid Fire ability by 1 min. In addition, when you kill a non-trivial enemy or it dies while afflicted by your Serpent Sting, you gain Rapid Killing, increasing the damage of your next Shot ability within 20 sec by 10%.",
     "2": "Reduces the cooldown on your Rapid Fire ability by 2 min. In addition, when you kill a non-trivial enemy or it dies while afflicted by your Serpent Sting, you gain Rapid Killing, increasing the damage of your next Shot ability within 20 sec by 20%."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "effects": {
+    "value": [
+     {
+      "kind": "cooldown_seconds",
+      "per_rank": -60,
+      "abilities": [
+       "rapid_fire"
+      ]
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/hunter (build 1.60.1.71427)",
+    "note": "The kill buff does not apply to a single boss."
+   }
   },
   {
-   "id": "calc-hunter-marksmanship-improved-arcane-shot",
+   "id": "improved_arcane_shot",
    "name": "Improved Arcane Shot",
    "tree": "Marksmanship",
    "tier": 2,
    "col": 1,
-   "requires": {},
+   "requires": null,
    "max_rank": 5,
    "rank_texts": {
     "1": "Reduces the cooldown of your Arcane Shot by 0.3 sec. Does not affect the cooldown of abilities which share a cooldown with Arcane Shot.",
@@ -396,45 +478,78 @@
     "5": "Reduces the cooldown of your Arcane Shot by 1.5 sec. Does not affect the cooldown of abilities which share a cooldown with Arcane Shot."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "effects": {
+    "value": [
+     {
+      "kind": "cooldown_seconds",
+      "per_rank": -0.3,
+      "abilities": [
+       "arcane_shot"
+      ]
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/hunter (build 1.60.1.71427)"
+   }
   },
   {
-   "id": "calc-hunter-marksmanship-lone-wolf",
+   "id": "lone_wolf",
    "name": "Lone Wolf",
    "tree": "Marksmanship",
    "tier": 2,
    "col": 3,
-   "requires": {},
+   "requires": null,
    "max_rank": 1,
    "rank_texts": {
     "1": "You deal 15% increased damage with all attacks while you do not have an active pet."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "effects": {
+    "value": [
+     {
+      "kind": "damage_percent",
+      "per_rank": 15
+     }
+    ],
+    "status": "verified",
+    "source": "user tooltip; fc-site build 1.60.1.71427",
+    "note": "15% more damage with all attacks; no pet is simulated."
+   }
   },
   {
-   "id": "calc-hunter-marksmanship-trueshot-aura",
+   "id": "trueshot_aura",
    "name": "Trueshot Aura",
    "tree": "Marksmanship",
    "tier": 3,
    "col": 1,
-   "requires": {},
+   "requires": null,
    "max_rank": 1,
    "rank_texts": {
     "1": "Increases the Ranged Attack Power of party or raid members within 45 yds by 15."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "effects": {
+    "value": [
+     {
+      "kind": "attack_power",
+      "per_rank": 15
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/hunter (build 1.60.1.71427)",
+    "note": "Counts for the hunter only; the raid benefit is not simulated."
+   }
   },
   {
-   "id": "calc-hunter-marksmanship-mortal-shots",
+   "id": "mortal_shots",
    "name": "Mortal Shots",
    "tree": "Marksmanship",
    "tier": 3,
    "col": 2,
-   "requires": {
-    "reported_prerequisite": "Careful Aim"
-   },
+   "requires": "careful_aim",
    "max_rank": 5,
    "rank_texts": {
     "1": "Increases the critical strike damage bonus on all ranged abilities by 6%.",
@@ -444,32 +559,48 @@
     "5": "Increases the critical strike damage bonus on all ranged abilities by 30%."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "effects": {
+    "value": [
+     {
+      "kind": "crit_damage_percent",
+      "per_rank": 6,
+      "abilities": [
+       "auto_shot",
+       "aimed_shot",
+       "multi_shot",
+       "arcane_shot"
+      ]
+     }
+    ],
+    "status": "placeholder",
+    "source": "fc-site: /talents/hunter (build 1.60.1.71427)",
+    "note": "Crit bonus +30% at 5 ranks (2x becomes 2.3x). Assumed to cover Auto Shot and the three shots but not Serpent Sting ticks: check in game."
+   }
   },
   {
-   "id": "calc-hunter-marksmanship-rapid-recuperation",
+   "id": "rapid_recuperation",
    "name": "Rapid Recuperation",
    "tree": "Marksmanship",
    "tier": 4,
    "col": 0,
-   "requires": {
-    "reported_prerequisite": "Rapid Killing"
-   },
+   "requires": "rapid_killing",
    "max_rank": 2,
    "rank_texts": {
     "1": "Afflicting a target with Serpent Sting allows 25% of your Mana Regeneration to continue while casting for 15 sec, increased to 50% when Rapid Killing is consumed.",
     "2": "Afflicting a target with Serpent Sting allows 50% of your Mana Regeneration to continue while casting for 15 sec, increased to 100% when Rapid Killing is consumed."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "sim_note": "mana regeneration while casting is not simulated"
   },
   {
-   "id": "calc-hunter-marksmanship-barrage",
+   "id": "barrage",
    "name": "Barrage",
    "tree": "Marksmanship",
    "tier": 4,
    "col": 2,
-   "requires": {},
+   "requires": null,
    "max_rank": 3,
    "rank_texts": {
     "1": "Increases the damage done by your Multi-Shot, Aimed Shot, and Volley abilities by 5%.",
@@ -477,29 +608,45 @@
     "3": "Increases the damage done by your Multi-Shot, Aimed Shot, and Volley abilities by 15%."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "effects": {
+    "value": [
+     {
+      "kind": "damage_percent",
+      "per_rank": 5,
+      "abilities": [
+       "aimed_shot",
+       "multi_shot"
+      ]
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/hunter (build 1.60.1.71427)",
+    "note": "Volley is not simulated."
+   }
   },
   {
-   "id": "calc-hunter-marksmanship-scatter-shot",
+   "id": "scatter_shot",
    "name": "Scatter Shot",
    "tree": "Marksmanship",
    "tier": 4,
    "col": 3,
-   "requires": {},
+   "requires": null,
    "max_rank": 1,
    "rank_texts": {
     "1": "A short-range shot that deals 50% weapon damage and disorients the target for 4 sec. Any damage caused will remove the effect. Turns off your attack when used."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "sim_note": "crowd control, no damage gain on a boss"
   },
   {
-   "id": "calc-hunter-marksmanship-ranged-weapon-specialization",
+   "id": "ranged_weapon_specialization",
    "name": "Ranged Weapon Specialization",
    "tree": "Marksmanship",
    "tier": 5,
    "col": 2,
-   "requires": {},
+   "requires": null,
    "max_rank": 5,
    "rank_texts": {
     "1": "Increases the damage you deal with ranged weapons by 1%.",
@@ -509,31 +656,46 @@
     "5": "Increases the damage you deal with ranged weapons by 5%."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "effects": {
+    "value": [
+     {
+      "kind": "damage_percent",
+      "per_rank": 1,
+      "abilities": [
+       "auto_shot",
+       "aimed_shot",
+       "multi_shot"
+      ]
+     }
+    ],
+    "status": "placeholder",
+    "source": "fc-site: /talents/hunter (build 1.60.1.71427)",
+    "note": "Assumed to cover attacks that use the weapon (Auto Shot, Aimed Shot, Multi-Shot), not Arcane Shot or stings: check in game."
+   }
   },
   {
-   "id": "calc-hunter-marksmanship-sniper-shot",
+   "id": "sniper_shot",
    "name": "Sniper Shot",
    "tree": "Marksmanship",
    "tier": 6,
    "col": 1,
-   "requires": {
-    "reported_prerequisite": "Trueshot Aura"
-   },
+   "requires": "trueshot_aura",
    "max_rank": 1,
    "rank_texts": {
     "1": "A long-range shot that deals ranged damage plus 320 and increases the range of your next 3 Shots by 10 yards for 10 sec."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "sim_note": "Sniper Shot's cooldown, mana cost and cast time are not known yet"
   },
   {
-   "id": "calc-hunter-survival-improved-tracking",
+   "id": "improved_tracking",
    "name": "Improved Tracking",
    "tree": "Survival",
    "tier": 0,
    "col": 1,
-   "requires": {},
+   "requires": null,
    "max_rank": 5,
    "rank_texts": {
     "1": "While tracking Beasts, Demons, Dragonkin, Elementals, Giants, Humanoids, or Undead, all damage you deal to the tracked creature type is increased by 1%.",
@@ -543,15 +705,26 @@
     "5": "While tracking Beasts, Demons, Dragonkin, Elementals, Giants, Humanoids, or Undead, all damage you deal to the tracked creature type is increased by 5%."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "effects": {
+    "value": [
+     {
+      "kind": "damage_percent",
+      "per_rank": 1
+     }
+    ],
+    "status": "placeholder",
+    "source": "fc-site: /talents/hunter (build 1.60.1.71427)",
+    "note": "Assumes the boss is a trackable type (Onyxia is a dragonkin) and the matching tracking is on."
+   }
   },
   {
-   "id": "calc-hunter-survival-deflection",
+   "id": "deflection",
    "name": "Deflection",
    "tree": "Survival",
    "tier": 0,
    "col": 2,
-   "requires": {},
+   "requires": null,
    "max_rank": 5,
    "rank_texts": {
     "1": "Increases your Parry chance by 1%.",
@@ -561,15 +734,16 @@
     "5": "Increases your Parry chance by 5%."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "sim_note": "no effect on single-target damage"
   },
   {
-   "id": "calc-hunter-survival-entrapment",
+   "id": "entrapment",
    "name": "Entrapment",
    "tree": "Survival",
    "tier": 1,
    "col": 0,
-   "requires": {},
+   "requires": null,
    "max_rank": 5,
    "rank_texts": {
     "1": "When your traps are triggered, all affected targets are Entrapped, preventing them from moving for 1 sec.",
@@ -579,30 +753,32 @@
     "5": "When your traps are triggered, all affected targets are Entrapped, preventing them from moving for 5 sec."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "sim_note": "no effect on single-target damage"
   },
   {
-   "id": "calc-hunter-survival-savage-strikes",
+   "id": "savage_strikes",
    "name": "Savage Strikes",
    "tree": "Survival",
    "tier": 1,
    "col": 1,
-   "requires": {},
+   "requires": null,
    "max_rank": 2,
    "rank_texts": {
     "1": "Increases the critical strike chance of all your melee abilities by 2%.",
     "2": "Increases the critical strike chance of all your melee abilities by 4%."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "sim_note": "no effect on single-target damage"
   },
   {
-   "id": "calc-hunter-survival-survivalist",
+   "id": "survivalist",
    "name": "Survivalist",
    "tree": "Survival",
    "tier": 1,
    "col": 2,
-   "requires": {},
+   "requires": null,
    "max_rank": 5,
    "rank_texts": {
     "1": "Increases your total Health by 2%.",
@@ -612,15 +788,16 @@
     "5": "Increases your total Health by 10%."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "sim_note": "no effect on single-target damage"
   },
   {
-   "id": "calc-hunter-survival-improved-wing-clip",
+   "id": "improved_wing_clip",
    "name": "Improved Wing Clip",
    "tree": "Survival",
    "tier": 1,
    "col": 3,
-   "requires": {},
+   "requires": null,
    "max_rank": 3,
    "rank_texts": {
     "1": "Gives your Wing Clip ability a 7% chance to immobilize the target for 5 sec.",
@@ -628,30 +805,32 @@
     "3": "Gives your Wing Clip ability a 20% chance to immobilize the target for 5 sec."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "sim_note": "no effect on single-target damage"
   },
   {
-   "id": "calc-hunter-survival-clever-traps",
+   "id": "clever_traps",
    "name": "Clever Traps",
    "tree": "Survival",
    "tier": 2,
    "col": 0,
-   "requires": {},
+   "requires": null,
    "max_rank": 2,
    "rank_texts": {
     "1": "Increases the duration of Freezing and Frost trap effects by 15% and the damage of Immolation and Explosive trap effects by 15%.",
     "2": "Increases the duration of Freezing and Frost trap effects by 30% and the damage of Immolation and Explosive trap effects by 30%."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "sim_note": "no effect on single-target damage"
   },
   {
-   "id": "calc-hunter-survival-surefooted",
+   "id": "surefooted",
    "name": "Surefooted",
    "tree": "Survival",
    "tier": 2,
    "col": 1,
-   "requires": {},
+   "requires": null,
    "max_rank": 3,
    "rank_texts": {
     "1": "Increases your hit chance by 1% and reduces the duration of movement impairing effects on you by 10%.",
@@ -659,44 +838,57 @@
     "3": "Increases your hit chance by 3% and reduces the duration of movement impairing effects on you by 30%."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "effects": {
+    "value": [
+     {
+      "kind": "hit_percent",
+      "per_rank": 1
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/hunter (build 1.60.1.71427)",
+    "note": "Talent hit is suppressed against far higher targets like gear hit."
+   }
   },
   {
-   "id": "calc-hunter-survival-deterrence",
+   "id": "deterrence",
    "name": "Deterrence",
    "tree": "Survival",
    "tier": 2,
    "col": 2,
-   "requires": {},
+   "requires": null,
    "max_rank": 1,
    "rank_texts": {
     "1": "When activated, increases your Dodge and Parry chance by 25% for 10 sec."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "sim_note": "no effect on single-target damage"
   },
   {
-   "id": "calc-hunter-survival-survival-tactics",
+   "id": "survival_tactics",
    "name": "Survival Tactics",
    "tree": "Survival",
    "tier": 3,
    "col": 0,
-   "requires": {},
+   "requires": null,
    "max_rank": 2,
    "rank_texts": {
     "1": "Increases your chance to hit with your Trap and Feign Death abilities by 5%.",
     "2": "Increases your chance to hit with your Trap and Feign Death abilities by 10%."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "sim_note": "no effect on single-target damage"
   },
   {
-   "id": "calc-hunter-survival-predator-s-edge",
+   "id": "predator_s_edge",
    "name": "Predator's Edge",
    "tree": "Survival",
    "tier": 3,
    "col": 1,
-   "requires": {},
+   "requires": null,
    "max_rank": 5,
    "rank_texts": {
     "1": "Increases your melee ability critical strike damage by 6% and your Off Hand weapon damage by 10%.",
@@ -706,90 +898,94 @@
     "5": "Increases your melee ability critical strike damage by 30% and your Off Hand weapon damage by 50%."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "sim_note": "no effect on single-target damage"
   },
   {
-   "id": "calc-hunter-survival-counterattack",
+   "id": "counterattack",
    "name": "Counterattack",
    "tree": "Survival",
    "tier": 3,
    "col": 2,
-   "requires": {
-    "reported_prerequisite": "Deterrence"
-   },
+   "requires": "deterrence",
    "max_rank": 1,
    "rank_texts": {
     "1": "A strike that becomes active after parrying an opponent's attack. This attack deals 50% weapon damage plus 26 and immobilizes the target for 5 sec. Counterattack cannot be blocked, dodged, or parried."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "sim_note": "no effect on single-target damage"
   },
   {
-   "id": "calc-hunter-survival-resourcefulness",
+   "id": "resourcefulness",
    "name": "Resourcefulness",
    "tree": "Survival",
    "tier": 4,
    "col": 0,
-   "requires": {},
+   "requires": null,
    "max_rank": 2,
    "rank_texts": {
     "1": "Reduces the Mana cost of your Trap and melee abilities by 30%, and grants your melee and ranged ability Critical Strikes a 50% chance to allow 50% of your Mana Regeneration to continue while casting for 30 sec.",
     "2": "Reduces the Mana cost of your Trap and melee abilities by 60%, and grants your melee and ranged ability Critical Strikes a 100% chance to allow 50% of your Mana Regeneration to continue while casting for 30 sec."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "sim_note": "mana regeneration while casting is not simulated"
   },
   {
-   "id": "calc-hunter-survival-expose-prey",
+   "id": "expose_prey",
    "name": "Expose Prey",
    "tree": "Survival",
    "tier": 4,
    "col": 1,
-   "requires": {},
+   "requires": null,
    "max_rank": 2,
    "rank_texts": {
     "1": "Grants your melee and ranged attacks against enemies afflicted by Hunter's Mark a 5% chance to allow an activation of Mongoose Bite. Lasts 10 sec.",
     "2": "Grants your melee and ranged attacks against enemies afflicted by Hunter's Mark a 10% chance to allow an activation of Mongoose Bite. Lasts 10 sec."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "sim_note": "no effect on single-target damage"
   },
   {
-   "id": "calc-hunter-survival-survivalist-s-discipline",
+   "id": "survivalist_s_discipline",
    "name": "Survivalist's Discipline",
    "tree": "Survival",
    "tier": 4,
    "col": 2,
-   "requires": {},
+   "requires": null,
    "max_rank": 2,
    "rank_texts": {
     "1": "Reduces the cooldown of your Trap and Deterrence abilities by 20%.",
     "2": "Reduces the cooldown of your Trap and Deterrence abilities by 40%."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "sim_note": "no effect on single-target damage"
   },
   {
-   "id": "calc-hunter-survival-strider-kick",
+   "id": "strider_kick",
    "name": "Strider Kick",
    "tree": "Survival",
    "tier": 4,
    "col": 3,
-   "requires": {},
+   "requires": null,
    "max_rank": 1,
    "rank_texts": {
     "1": "A powerful kick that deals 100% melee weapon damage and increases movement speed by 30% for 3 sec. Strider Kick shares its cooldown with Aimed Shot and Multi-Shot."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "sim_note": "no effect on single-target damage"
   },
   {
-   "id": "calc-hunter-survival-lightning-reflexes",
+   "id": "lightning_reflexes",
    "name": "Lightning Reflexes",
    "tree": "Survival",
    "tier": 5,
    "col": 2,
-   "requires": {},
+   "requires": null,
    "max_rank": 5,
    "rank_texts": {
     "1": "Increases your Agility by 3%.",
@@ -799,23 +995,33 @@
     "5": "Increases your Agility by 15%."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "effects": {
+    "value": [
+     {
+      "kind": "agility_percent",
+      "per_rank": 3
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/hunter (build 1.60.1.71427)",
+    "note": "Applies to total agility."
+   }
   },
   {
-   "id": "calc-hunter-survival-lacerating-strikes",
+   "id": "lacerating_strikes",
    "name": "Lacerating Strikes",
    "tree": "Survival",
    "tier": 6,
    "col": 1,
-   "requires": {
-    "reported_prerequisite": "Expose Prey"
-   },
+   "requires": "expose_prey",
    "max_rank": 1,
    "rank_texts": {
     "1": "Your Mongoose Bite also causes the target to Bleed for damage equal to 40% of the damage done by Mongoose Bite over 21 sec"
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "sim_note": "no effect on single-target damage"
   }
  ]
 }

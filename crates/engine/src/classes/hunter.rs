@@ -1,8 +1,9 @@
-//! Hunter rules: ranged attack power, the ranged attack table and Lone Wolf.
+//! Hunter rules: ranged attack power and the ranged attack table.
 
 use super::{Apply, ClassRules};
 use crate::data::{ClassData, Usage};
 use crate::stats::{Character, Stats, attributes, weapon};
+use crate::talents::talent_bonuses;
 
 pub struct Hunter;
 
@@ -13,7 +14,9 @@ impl ClassRules for Hunter {
         c: &Character,
         used: &mut Usage,
     ) -> Result<Stats, String> {
-        let a = attributes(data, c, used)?;
+        let mut a = attributes(data, c, used)?;
+        let t = talent_bonuses(data, c, used)?;
+        a.agility *= 1.0 + t.agility_percent / 100.0;
         let (weapon, ammo_dps) = weapon(data, c, used)?;
         let mut v = |name: &str| data.value(used, name);
         let diff = c.target_level_diff as f64;
@@ -21,11 +24,13 @@ impl ClassRules for Hunter {
         let attack_power = v("rap_per_level")? * c.level as f64
             + v("rap_per_agility")? * a.agility
             + v("rap_offset")?
-            + c.gear_attack_power;
+            + c.gear_attack_power
+            + t.attack_power
+            + t.attack_power_per_intellect * a.intellect;
 
         // Level suppression: all crit loses 1% per level; crit from gear,
         // talents and racials loses extra.
-        let bonus_crit = (c.gear_crit_percent + a.racials.crit_percent
+        let bonus_crit = (c.gear_crit_percent + a.racials.crit_percent + t.crit_percent
             - v("crit_gear_suppression_per_level")? * diff)
             .max(0.0);
         let crit_percent =
@@ -45,7 +50,7 @@ impl ClassRules for Hunter {
         let base_miss = (v("base_miss_percent")? + gap * per_point).max(0.0);
         let suppression = ((gap - suppression_gap) * v("hit_suppression_per_skill")?).max(0.0);
         let hit_cap_percent = base_miss + suppression;
-        let hit = c.gear_hit_percent + a.racials.hit_percent;
+        let hit = c.gear_hit_percent + a.racials.hit_percent + t.hit_percent;
         let miss_percent = (base_miss - (hit - suppression).max(0.0)).max(0.0);
 
         let attack_interval = weapon.speed
@@ -69,10 +74,6 @@ impl ClassRules for Hunter {
             attack_interval,
             gaps: Vec::new(),
         })
-    }
-
-    fn damage_multiplier(&self, data: &ClassData, used: &mut Usage) -> Result<f64, String> {
-        Ok(1.0 + data.value(used, "lone_wolf_damage_percent")? / 100.0)
     }
 
     fn weight_stats(&self) -> &'static [(&'static str, f64, Apply)] {

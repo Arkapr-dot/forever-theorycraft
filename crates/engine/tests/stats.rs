@@ -1,11 +1,18 @@
 use forever_engine::{Character, ClassData, Status, derive_stats};
 
 fn data() -> ClassData {
-    ClassData::from_json(include_str!("../../../data/hunter/class.json")).unwrap()
+    ClassData::from_json(include_str!("../../../data/hunter/class.json"))
+        .unwrap()
+        .with_talents_json(include_str!("../../../data/hunter/talents.json"))
+        .unwrap()
 }
 
+/// The example without talents: these tests check the base formulas.
 fn example() -> Character {
-    Character::from_json(include_str!("../../../examples/lone-wolf-hunter.json")).unwrap()
+    let mut c =
+        Character::from_json(include_str!("../../../examples/lone-wolf-hunter.json")).unwrap();
+    c.talents.clear();
+    c
 }
 
 fn close(a: f64, b: f64) {
@@ -128,6 +135,7 @@ fn night_elf() -> Character {
     let mut c =
         Character::from_json(include_str!("../../../examples/night-elf-hunter-60.json")).unwrap();
     c.target_level_diff = 0;
+    c.talents.clear();
     c
 }
 

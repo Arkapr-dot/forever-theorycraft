@@ -24,3 +24,6 @@ None. Lone Wolf (15% vs 20%) was resolved: `user` and `fc-site` (build 1.60.1.71
 ## Talent data (M7)
 
 - `data/hunter/talents.json`: 50 Hunter talents (positions, max rank, rank texts, prerequisites) from the foreverchanges.pro `/talents/hunter` page, build 1.60.1.71427, saved by the user as a .har file and converted with `scripts/import_talents.py`. The site marks all 50 as read from the game client (`client_data`), so they are `sourced`, not yet `verified` in game. The .har itself is not committed.
+- Talent ids are shortened (`calc-hunter-marksmanship-lone-wolf` becomes `lone_wolf`) and `requires` names the prerequisite's id.
+- `effects` are written by hand from the rank texts (amount per rank, or per rank as a list when not linear, like Improved Stings 6/13/20%); a test checks every rank against its tooltip. Scope assumptions (which attacks Mortal Shots and Ranged Weapon Specialization cover, Improved Tracking on a boss) are `placeholder`. Lone Wolf is `verified` (in-game tooltip).
+- Build rules: first talent point at level 10, one per level, 51 at 60 (`verified`, user, 15 Dec 2026); 5 points per tier and prerequisites at full rank are Classic rules (`placeholder`).

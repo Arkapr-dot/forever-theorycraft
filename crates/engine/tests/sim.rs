@@ -1,7 +1,10 @@
 use forever_engine::{Character, ClassData, simulate, stat_weights, weights_csv};
 
 fn data() -> ClassData {
-    ClassData::from_json(include_str!("../../../data/hunter/class.json")).unwrap()
+    ClassData::from_json(include_str!("../../../data/hunter/class.json"))
+        .unwrap()
+        .with_talents_json(include_str!("../../../data/hunter/talents.json"))
+        .unwrap()
 }
 
 fn example() -> Character {
@@ -20,6 +23,18 @@ fn plain() -> Character {
     c.ammo_dps = 0.0;
     c.quiver_haste_percent = 0.0;
     c.rotation.clear();
+    // The shortest path to Lone Wolf (10 Marksmanship points first). Hawk Eye
+    // and Improved Concussive Shot add no damage; 2% talent crit is fully
+    // suppressed against a +3 target, so only Lone Wolf's 15% counts here.
+    c.talents = [
+        ("hawk_eye", 3),
+        ("improved_concussive_shot", 5),
+        ("lethal_attacks", 2),
+        ("lone_wolf", 1),
+    ]
+    .into_iter()
+    .map(|(k, v)| (k.to_string(), v))
+    .collect();
     c.fight.target_armor = 0.0;
     c.fight.duration_seconds = 29.0;
     c.fight.iterations = 3;
@@ -55,7 +70,7 @@ fn same_seed_same_result_golden() {
     assert!((a.dps_mean - GOLDEN_DPS).abs() < 1e-6, "dps {}", a.dps_mean);
 }
 
-const GOLDEN_DPS: f64 = 147.880_766_730_632_3;
+const GOLDEN_DPS: f64 = 193.556_969_627_140_83;
 
 #[test]
 fn no_mana_means_no_abilities_with_cost() {
@@ -183,7 +198,7 @@ fn night_elf_hunter_60_golden() {
     );
 }
 
-const NIGHT_ELF_DPS: f64 = 73.714_154_103_265_46;
+const NIGHT_ELF_DPS: f64 = 92.838_976_736_711_63;
 
 #[test]
 fn night_elf_hunter_onyxia_golden() {
@@ -202,7 +217,7 @@ fn night_elf_hunter_onyxia_golden() {
     assert!((r.dps_mean - ONYXIA_DPS).abs() < 1e-6, "dps {}", r.dps_mean);
 }
 
-const ONYXIA_DPS: f64 = 46.539_999_377_321_33;
+const ONYXIA_DPS: f64 = 58.091_689_676_212_9;
 
 #[test]
 fn uptime_windows_scale_damage_hand_calculated() {

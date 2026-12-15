@@ -1,6 +1,7 @@
 // Loads the Rust engine (WebAssembly) and calls it with JSON.
 // The ?url import gives the file a content hash, so a cached page and engine never mix versions.
 import engineUrl from "./generated/engine.wasm?url";
+import type { TalentTree } from "./talents";
 
 export type Status = "verified" | "sourced" | "conflict" | "placeholder";
 export interface Tagged<T> { value: T; status: Status; source?: string; note?: string }
@@ -12,6 +13,8 @@ export interface ClassData {
   values: Record<string, Tagged<unknown>>;
   abilities: Record<string, Tagged<Record<string, unknown>>>;
   races?: Record<string, { status: Status; source?: string; note?: string; racials: Record<string, number>; levels: number[][] }>;
+  /** Talent trees from data/<class>/talents.json, attached by classes.ts. */
+  talents?: TalentTree;
 }
 export interface Character {
   class: string; name: string; race?: string; level: number; agility: number; strength?: number; intellect?: number; spirit?: number;
@@ -19,6 +22,8 @@ export interface Character {
   weapon?: Weapon;
   weapon_skill: number; ammo_dps: number; quiver_haste_percent: number; target_level_diff: number;
   mana: number; mp5: number; rotation: string[];
+  /** Talent id to rank. */
+  talents?: Record<string, number>;
   /** Raid boss id from data/raids.json, or "custom"; a label, the fight fields carry its numbers. */
   boss?: string;
   fight: { duration_seconds: number; target_armor: number; iterations: number; seed: number; uptime?: UptimeWindow[] };

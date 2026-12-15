@@ -20,9 +20,6 @@ pub trait ClassRules: Sync {
         used: &mut Usage,
     ) -> Result<Stats, String>;
 
-    /// Multiplier on all damage the character deals (talents such as Lone Wolf).
-    fn damage_multiplier(&self, data: &ClassData, used: &mut Usage) -> Result<f64, String>;
-
     /// Stats measured by stat weights: name, step size and how to apply it.
     /// The first entry is the reference stat the others are compared with.
     fn weight_stats(&self) -> &'static [(&'static str, f64, Apply)];

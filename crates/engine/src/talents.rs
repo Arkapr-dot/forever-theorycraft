@@ -1,0 +1,231 @@
+//! Talent trees: checking a build and summing its effects, the same for every class.
+//!
+//! The tree and each talent's effects live in `data/<class>/talents.json`.
+//! Effects are numbers per rank; the class rules and the simulation read the
+//! totals from `TalentBonuses`.
+
+use crate::data::{ClassData, Status, Tagged, Usage};
+use crate::stats::Character;
+use serde::{Deserialize, Serialize};
+use std::collections::BTreeMap;
+
+/// A class's talent trees, as `scripts/import_talents.py` writes them.
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct TalentTree {
+    pub source: String,
+    pub build: String,
+    #[serde(default)]
+    pub note: String,
+    pub talents: Vec<Talent>,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Talent {
+    pub id: String,
+    pub name: String,
+    pub tree: String,
+    pub tier: u32,
+    pub col: u32,
+    /// Id of the talent this one needs.
+    #[serde(default)]
+    pub requires: Option<String>,
+    pub max_rank: u32,
+    /// Tooltip per rank, keyed "1", "2", ...
+    #[serde(default)]
+    pub rank_texts: BTreeMap<String, String>,
+    pub status: Status,
+    #[serde(default)]
+    pub evidence: String,
+    /// What the talent changes in the simulation; none means no effect.
+    #[serde(default)]
+    pub effects: Option<Tagged<Vec<Effect>>>,
+    /// Why a talent has no effect in the simulation.
+    #[serde(default)]
+    pub sim_note: Option<String>,
+}
+
+/// One change a talent makes, growing with its rank.
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct Effect {
+    pub kind: EffectKind,
+    /// Amount per rank (rank 3 gives 3x); or `by_rank` when not linear.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub per_rank: Option<f64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub by_rank: Option<Vec<f64>>,
+    /// Damage sources (auto attack or ability names) it applies to; none means all.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub abilities: Option<Vec<String>>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum EffectKind {
+    /// Damage dealt, in percent; separate talents multiply.
+    DamagePercent,
+    /// Crit chance in percent points, suppressed like crit from gear.
+    CritPercent,
+    /// Hit chance in percent points, suppressed like hit from gear.
+    HitPercent,
+    /// Total agility, in percent.
+    AgilityPercent,
+    /// Flat attack power.
+    AttackPower,
+    /// Attack power per point of intellect.
+    AttackPowerPerIntellect,
+    /// Crit damage bonus, in percent of the bonus (2x with +30% becomes 2.3x).
+    CritDamagePercent,
+    /// Mana cost, in percent (negative is cheaper).
+    ManaCostPercent,
+    /// Cooldown, in seconds (negative is shorter).
+    CooldownSeconds,
+}
+
+impl Effect {
+    pub fn amount(&self, rank: u32) -> Result<f64, String> {
+        match (&self.per_rank, &self.by_rank) {
+            (Some(p), None) => Ok(p * rank as f64),
+            (None, Some(v)) => v
+                .get(rank as usize - 1)
+                .copied()
+                .ok_or_else(|| format!("effect has no value for rank {rank}")),
+            _ => Err("a talent effect needs either per_rank or by_rank".into()),
+        }
+    }
+
+    fn covers(&self, source: &str) -> bool {
+        self.abilities
+            .as_ref()
+            .is_none_or(|a| a.iter().any(|x| x == source))
+    }
+}
+
+/// Totals of a character's talent effects.
+#[derive(Debug, Clone, Default)]
+pub struct TalentBonuses {
+    pub crit_percent: f64,
+    pub hit_percent: f64,
+    pub agility_percent: f64,
+    pub attack_power: f64,
+    pub attack_power_per_intellect: f64,
+    scoped: Vec<(Effect, f64)>,
+}
+
+impl TalentBonuses {
+    fn sum(&self, kind: EffectKind, source: &str) -> f64 {
+        self.scoped
+            .iter()
+            .filter(|(e, _)| e.kind == kind && e.covers(source))
+            .map(|(_, v)| v)
+            .sum()
+    }
+
+    /// Multiplier on damage from `source` (the auto attack or an ability).
+    pub fn damage_multiplier(&self, source: &str) -> f64 {
+        self.scoped
+            .iter()
+            .filter(|(e, _)| e.kind == EffectKind::DamagePercent && e.covers(source))
+            .map(|(_, v)| 1.0 + v / 100.0)
+            .product()
+    }
+
+    pub fn crit_damage_percent(&self, source: &str) -> f64 {
+        self.sum(EffectKind::CritDamagePercent, source)
+    }
+
+    pub fn mana_cost_percent(&self, source: &str) -> f64 {
+        self.sum(EffectKind::ManaCostPercent, source)
+    }
+
+    pub fn cooldown_seconds(&self, source: &str) -> f64 {
+        self.sum(EffectKind::CooldownSeconds, source)
+    }
+}
+
+/// Talent points available at `level`.
+pub fn talent_points(data: &ClassData, level: u32, used: &mut Usage) -> Result<u32, String> {
+    let first = data.value(used, "talent_points_first_level")?;
+    Ok((level as f64 - first + 1.0).max(0.0) as u32)
+}
+
+/// Checks the character's talents and sums their effects.
+pub fn talent_bonuses(
+    data: &ClassData,
+    c: &Character,
+    used: &mut Usage,
+) -> Result<TalentBonuses, String> {
+    let mut out = TalentBonuses::default();
+    let picked: Vec<(&String, u32)> = c
+        .talents
+        .iter()
+        .filter(|(_, r)| **r > 0)
+        .map(|(k, r)| (k, *r))
+        .collect();
+    if picked.is_empty() {
+        return Ok(out);
+    }
+    let tree = data
+        .talents
+        .as_ref()
+        .ok_or_else(|| format!("no talent data for {}s is loaded", data.class))?;
+    let find = |id: &str| tree.talents.iter().find(|t| t.id == id);
+
+    let mut spent = 0;
+    for (id, rank) in &picked {
+        let t = find(id).ok_or_else(|| format!("unknown talent: {id}"))?;
+        if *rank > t.max_rank {
+            return Err(format!("{} has {} ranks, not {rank}", t.name, t.max_rank));
+        }
+        spent += rank;
+    }
+    let available = talent_points(data, c.level, used)?;
+    if spent > available {
+        return Err(format!(
+            "{spent} talent points spent but a level {} character has {available}",
+            c.level
+        ));
+    }
+
+    let per_tier = data.value(used, "talent_points_per_tier")?;
+    let full_rank = data.value(used, "talent_prerequisite_full_rank")? >= 0.5;
+    let rank_of = |id: &str| c.talents.get(id).copied().unwrap_or(0);
+    for (id, rank) in &picked {
+        let t = find(id).expect("checked above");
+        let below: u32 = tree
+            .talents
+            .iter()
+            .filter(|x| x.tree == t.tree && x.tier < t.tier)
+            .map(|x| rank_of(&x.id))
+            .sum();
+        let needed = per_tier * t.tier as f64;
+        if (below as f64) < needed {
+            return Err(format!(
+                "{} needs {needed} points in {} first ({below} spent)",
+                t.name, t.tree
+            ));
+        }
+        if let Some(req) = &t.requires {
+            let r = find(req).ok_or_else(|| format!("unknown talent: {req}"))?;
+            let have = rank_of(req);
+            if have == 0 || (full_rank && have < r.max_rank) {
+                return Err(format!("{} needs {} first", t.name, r.name));
+            }
+        }
+        let Some(effects) = &t.effects else { continue };
+        for e in used.read(&format!("talent:{id}"), effects) {
+            let v = e.amount(*rank)?;
+            match e.kind {
+                EffectKind::CritPercent => out.crit_percent += v,
+                EffectKind::HitPercent => out.hit_percent += v,
+                EffectKind::AgilityPercent => out.agility_percent += v,
+                EffectKind::AttackPower => out.attack_power += v,
+                EffectKind::AttackPowerPerIntellect => out.attack_power_per_intellect += v,
+                _ => out.scoped.push((e.clone(), v)),
+            }
+        }
+    }
+    Ok(out)
+}

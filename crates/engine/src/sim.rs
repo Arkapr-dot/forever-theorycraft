@@ -1,8 +1,8 @@
 //! Event-driven combat simulation, the same for every class.
 
-use crate::classes::rules_for;
 use crate::data::{Ability, AutoAttack, ClassData, Gap, Usage};
 use crate::stats::{Character, Stats, derive_stats};
+use crate::talents::talent_bonuses;
 use serde::{Deserialize, Serialize};
 
 const EPS: f64 = 1e-9;
@@ -222,7 +222,7 @@ struct DotState {
     ticks_left: u32,
     tick_damage: f64,
     rap_per_tick: f64,
-    /// Class damage multiplier and armor, fixed when the damage over time is applied.
+    /// Talent damage multiplier and armor, fixed when the damage over time is applied.
     modifier: f64,
     can_crit: bool,
 }
@@ -240,9 +240,11 @@ pub(crate) struct Model<'a> {
     fight: &'a Fight,
     stats: Stats,
     auto: &'a AutoAttack,
-    abilities: Vec<(String, &'a Ability)>,
-    crit_mult: f64,
-    damage_mult: f64,
+    /// Abilities after talents (mana cost, cooldown).
+    abilities: Vec<(String, Ability)>,
+    /// Per damage source (auto attack first, then the rotation): crit and talent multipliers.
+    crit_mult: Vec<f64>,
+    damage_mult: Vec<f64>,
     armor_mult: f64,
     rap_divisor: f64,
     gcd: f64,
@@ -273,9 +275,9 @@ impl<'a> Model<'a> {
             return Err("iterations must be at least 1".into());
         }
         let stats = derive_stats(data, c)?;
-        let rules = rules_for(&c.class)?;
         let mut used = Usage::default();
         used.add(&stats.gaps);
+        let talents = talent_bonuses(data, c, &mut used)?;
 
         let mut abilities = Vec::new();
         for name in &c.rotation {
@@ -283,7 +285,9 @@ impl<'a> Model<'a> {
                 .abilities
                 .get(name)
                 .ok_or_else(|| format!("unknown ability in rotation: {name}"))?;
-            let a = used.read(&format!("ability:{name}"), tagged);
+            let mut a = used.read(&format!("ability:{name}"), tagged).clone();
+            a.mana_cost = (a.mana_cost * (1.0 + talents.mana_cost_percent(name) / 100.0)).max(0.0);
+            a.cooldown = (a.cooldown + talents.cooldown_seconds(name)).max(0.0);
             if a.cooldown <= 0.0 && !a.on_gcd && a.cast_time <= 0.0 {
                 return Err(format!(
                     "{name} needs a cooldown, a cast time or the global cooldown"
@@ -304,8 +308,18 @@ impl<'a> Model<'a> {
         } else {
             1.0
         };
-        let damage_mult = rules.damage_multiplier(data, &mut used)?;
-        let crit_mult = data.value(&mut used, "crit_damage_multiplier")?;
+        let base_crit = data.value(&mut used, "crit_damage_multiplier")?;
+        let sources: Vec<&str> = std::iter::once(data.auto_attack.name.as_str())
+            .chain(abilities.iter().map(|(n, _)| n.as_str()))
+            .collect();
+        let damage_mult = sources
+            .iter()
+            .map(|s| talents.damage_multiplier(s))
+            .collect();
+        let crit_mult = sources
+            .iter()
+            .map(|s| base_crit + talents.crit_damage_percent(s) / 100.0 * (base_crit - 1.0))
+            .collect();
         let rap_divisor = data.value(&mut used, "rap_damage_divisor")?;
         let gcd = if abilities.iter().any(|(_, a)| a.on_gcd) {
             data.value(&mut used, "gcd_seconds")?
@@ -465,13 +479,13 @@ impl<'a> Model<'a> {
                     Outcome::Hit | Outcome::Crit => {
                         let crit = if o == Outcome::Crit {
                             tl.crits += 1.0;
-                            self.crit_mult
+                            self.crit_mult[0]
                         } else {
                             tl.hits += 1.0;
                             1.0
                         };
                         self.weapon_hit(&mut rng, rap, false)
-                            * self.damage_mult
+                            * self.damage_mult[0]
                             * self.armor_mult
                             * crit
                             * self.fight.damage_factor(t)
@@ -491,7 +505,7 @@ impl<'a> Model<'a> {
                             * d.modifier
                             * self.fight.damage_factor(t);
                         if d.can_crit && rng.unit() * 100.0 < self.stats.crit_percent {
-                            dmg *= self.crit_mult;
+                            dmg *= self.crit_mult[i + 1];
                             out.tally[i + 1].crits += 1.0;
                         }
                         d.ticks_left -= 1;
@@ -529,7 +543,7 @@ impl<'a> Model<'a> {
             // Rotation: first usable ability in priority order.
             while casting.is_none() {
                 let pick = (0..n).find(|&i| {
-                    let a = self.abilities[i].1;
+                    let a = &self.abilities[i].1;
                     cd_ready[i] <= t + EPS
                         && mana + EPS >= a.mana_cost
                         && !(a.on_gcd && gcd_ready > t + EPS)
@@ -537,7 +551,7 @@ impl<'a> Model<'a> {
                         && !(a.dot.is_some() && dots[i].is_some())
                 });
                 let Some(i) = pick else { break };
-                let a = self.abilities[i].1;
+                let a = &self.abilities[i].1;
                 mana -= a.mana_cost;
                 cd_ready[i] = t + a.cooldown;
                 if let Some(g) = &a.cooldown_group {
@@ -607,7 +621,7 @@ impl<'a> Model<'a> {
         buff_until: &mut [f64],
         log: &impl Fn(&mut RunOut, f64, usize, &str, f64),
     ) -> f64 {
-        let a = self.abilities[i].1;
+        let a = &self.abilities[i].1;
         if let Some(b) = &a.buff {
             buff_until[i] = t + b.duration;
         }
@@ -636,12 +650,12 @@ impl<'a> Model<'a> {
                     0.0
                 };
                 let crit = if o == Outcome::Crit {
-                    self.crit_mult
+                    self.crit_mult[i + 1]
                 } else {
                     1.0
                 };
                 dmg = (weapon + a.flat_damage + a.rap_coefficient * rap)
-                    * self.damage_mult
+                    * self.damage_mult[i + 1]
                     * armor
                     * crit
                     * self.fight.damage_factor(t);
@@ -653,7 +667,7 @@ impl<'a> Model<'a> {
                     ticks_left: ticks,
                     tick_damage: d.total_damage / ticks as f64,
                     rap_per_tick: d.rap_total_coefficient / ticks as f64,
-                    modifier: self.damage_mult * armor,
+                    modifier: self.damage_mult[i + 1] * armor,
                     can_crit: d.can_crit,
                 });
             }
