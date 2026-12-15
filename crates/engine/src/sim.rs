@@ -9,6 +9,33 @@ const EPS: f64 = 1e-9;
 const LOG_LIMIT: usize = 300;
 const MANA_SAMPLE_SECONDS: f64 = 5.0;
 
+/// Counts finished fights and passes `(done, total)` to a callback about 100
+/// times per job, so a caller can show progress without slowing the fights.
+pub struct Progress<'a> {
+    done: u64,
+    total: u64,
+    every: u64,
+    report: &'a mut dyn FnMut(u64, u64),
+}
+
+impl<'a> Progress<'a> {
+    pub fn new(total: u64, report: &'a mut dyn FnMut(u64, u64)) -> Self {
+        Self {
+            done: 0,
+            total,
+            every: (total / 100).max(1),
+            report,
+        }
+    }
+
+    fn fight(&mut self) {
+        self.done += 1;
+        if self.done % self.every == 0 || self.done == self.total {
+            (self.report)(self.done, self.total);
+        }
+    }
+}
+
 /// Fight settings, read from the character file.
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[serde(deny_unknown_fields, default)]
@@ -78,6 +105,8 @@ pub struct SimResult {
     pub dps_std_dev: f64,
     /// Time-weighted share of normal damage the fight allows, in percent.
     pub uptime_percent: f64,
+    /// Actions per minute: rotation abilities used, not the automatic attack.
+    pub apm: f64,
     pub stats: Stats,
     /// Damage sources, the auto attack first, then the rotation in priority order.
     pub sources: Vec<SourceResult>,
@@ -118,8 +147,17 @@ pub struct ManaPoint {
 
 /// Simulates `fight.iterations` fights and averages them.
 pub fn simulate(data: &ClassData, c: &Character) -> Result<SimResult, String> {
+    simulate_with_progress(data, c, &mut |_, _| {})
+}
+
+/// `simulate`, reporting `(fights done, total)` to `report` as it goes.
+pub fn simulate_with_progress(
+    data: &ClassData,
+    c: &Character,
+    report: &mut dyn FnMut(u64, u64),
+) -> Result<SimResult, String> {
     let model = Model::new(data, c)?;
-    let runs = model.run_all();
+    let runs = model.run_all(&mut Progress::new(model.fight.iterations as u64, report));
     let n = runs.len() as f64;
     let d = c.fight.duration_seconds;
     let dps: Vec<f64> = runs.iter().map(|r| r.total / d).collect();
@@ -160,6 +198,7 @@ pub fn simulate(data: &ClassData, c: &Character) -> Result<SimResult, String> {
         dps_mean,
         dps_std_dev,
         uptime_percent: 100.0 * model.fight.mean_damage_factor(),
+        apm: sources.iter().skip(1).map(|s| s.casts).sum::<f64>() / (d / 60.0),
         stats: model.stats.clone(),
         sources,
         gaps: model.gaps.clone(),
@@ -382,9 +421,13 @@ impl<'a> Model<'a> {
             .collect()
     }
 
-    pub(crate) fn run_all(&self) -> Vec<RunOut> {
+    pub(crate) fn run_all(&self, progress: &mut Progress) -> Vec<RunOut> {
         (0..self.fight.iterations as u64)
-            .map(|i| self.run(self.fight.seed.wrapping_add(i), false))
+            .map(|i| {
+                let out = self.run(self.fight.seed.wrapping_add(i), false);
+                progress.fight();
+                out
+            })
             .collect()
     }
 

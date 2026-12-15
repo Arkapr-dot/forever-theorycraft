@@ -74,6 +74,7 @@ fn run(args: Vec<String>) -> Result<(), String> {
                 "DPS {:.1} ± {:.1} (std dev, {} fights of {} s)",
                 r.dps_mean, r.dps_std_dev, r.iterations, r.duration_seconds
             );
+            println!("  {:.1} actions per minute (rotation abilities)", r.apm);
             println!(
                 "  {:<14} {:>8} {:>6} {:>6} {:>6} {:>6} {:>6}",
                 "source", "dps", "share", "casts", "crits", "miss", "ticks"

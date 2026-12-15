@@ -239,3 +239,22 @@ fn uptime_windows_scale_damage_hand_calculated() {
     // (10 * 0 + 10 * 0.5 + 9 * 1) / 29
     assert!((r.uptime_percent - 100.0 * 14.0 / 29.0).abs() < 1e-9);
 }
+
+#[test]
+fn progress_reaches_the_total_and_keeps_the_result() {
+    use forever_engine::{simulate_with_progress, stat_weights_with_progress};
+    let c = example();
+    let mut seen = Vec::new();
+    let r = simulate_with_progress(&data(), &c, &mut |d, t| seen.push((d, t))).unwrap();
+    let n = c.fight.iterations as u64;
+    assert_eq!(seen.last(), Some(&(n, n)));
+    assert!(seen.len() <= 101 && seen.windows(2).all(|w| w[0].0 < w[1].0));
+    assert_eq!(r.dps_mean, simulate(&data(), &c).unwrap().dps_mean);
+
+    let mut last = (0, 0);
+    let w = stat_weights_with_progress(&data(), &c, &mut |d, t| last = (d, t)).unwrap();
+    // The base fights plus one copy per weighted stat.
+    let total = n * (w.weights.len() as u64 + 1);
+    assert_eq!(last, (total, total));
+    assert_eq!(w.base_dps, stat_weights(&data(), &c).unwrap().base_dps);
+}

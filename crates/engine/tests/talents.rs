@@ -444,3 +444,12 @@ fn sniper_shot_rank_follows_level_hand_calculated() {
         close(r.sources[1].damage, 2.0 * shot);
     }
 }
+
+#[test]
+fn apm_counts_rotation_abilities_hand_calculated() {
+    let mut c = plain();
+    c.rotation = vec!["arcane_shot".into()];
+    let r = simulate(&data(), &c).unwrap();
+    // 5 Arcane Shots (0, 6, ..., 24 s) in 29 s; Auto Shot is not an action.
+    close(r.apm, 5.0 / (29.0 / 60.0));
+}

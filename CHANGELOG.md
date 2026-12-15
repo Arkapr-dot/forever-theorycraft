@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Progress bar and APM: a job that takes longer than a quarter second shows a bar under the Simulate button with the percent done and the seconds left. The DPS run and the stat weights count as one job. The engine reports finished fights (`simulate_with_progress`, `stat_weights_with_progress`; the web worker gives it `env.progress`). Results show actions per minute: rotation abilities used per minute, without Auto Shot (4.7 APM for the default Hunter against Onyxia).
 - Sniper Shot: the talent now grants the ability, with the in-game tooltip values (365 mana, 3.5 s cast, 15 s cooldown, weapon damage plus 320, 450 from level 48 and 590 from level 58). Abilities can now need a talent (the rotation skips them without it and the app marks them "needs talent") and gain ranks by level. Efficiency, Mortal Shots, Ranged Weapon Specialization and Resourcefulness cover it. It is last in the default rotation, where it adds the most when mana runs short: Night Elf 60 rises from 115.5 to 116.5 DPS and against Onyxia from 82.3 to 84.2. Assumed like Aimed Shot: normalized weapon speed and armor (marked as placeholder).
 - Talent reset buttons: "Reset all" on the talent tree and a Reset beside each tree name, so a build can be cleared without removing ranks one by one.
 - The web app no longer freezes while simulating: the engine runs in a background worker, only the newest build is simulated, and DPS shows before the stat weights. Fast talent clicks now register one by one instead of jumping to the last rank after a pause.

@@ -2,7 +2,7 @@
 
 use crate::classes::rules_for;
 use crate::data::{ClassData, Gap};
-use crate::sim::{Model, mean_sd};
+use crate::sim::{Model, Progress, mean_sd};
 use crate::stats::Character;
 use serde::Serialize;
 
@@ -29,16 +29,28 @@ pub struct WeightsResult {
 /// Runs the base character and one changed copy per stat with the same seeds,
 /// so random noise mostly cancels out in the paired differences.
 pub fn stat_weights(data: &ClassData, c: &Character) -> Result<WeightsResult, String> {
+    stat_weights_with_progress(data, c, &mut |_, _| {})
+}
+
+/// `stat_weights`, reporting `(fights done, total)` to `report` as it goes.
+pub fn stat_weights_with_progress(
+    data: &ClassData,
+    c: &Character,
+    report: &mut dyn FnMut(u64, u64),
+) -> Result<WeightsResult, String> {
+    let stats = rules_for(&c.class)?.weight_stats();
+    let total = c.fight.iterations as u64 * (stats.len() as u64 + 1);
+    let mut progress = Progress::new(total, report);
     let base_model = Model::new(data, c)?;
-    let base: Vec<f64> = dps_per_run(&base_model, c);
+    let base: Vec<f64> = dps_per_run(&base_model, c, &mut progress);
     let (base_dps, _) = mean_sd(&base);
     let gaps = base_model.gaps().to_vec();
 
     let mut weights = Vec::new();
-    for &(stat, step, apply) in rules_for(&c.class)?.weight_stats() {
+    for &(stat, step, apply) in stats {
         let mut changed = c.clone();
         apply(&mut changed, step);
-        let runs = dps_per_run(&Model::new(data, &changed)?, &changed);
+        let runs = dps_per_run(&Model::new(data, &changed)?, &changed, &mut progress);
         let diffs: Vec<f64> = runs
             .iter()
             .zip(&base)
@@ -69,9 +81,9 @@ pub fn stat_weights(data: &ClassData, c: &Character) -> Result<WeightsResult, St
     })
 }
 
-fn dps_per_run(model: &Model, c: &Character) -> Vec<f64> {
+fn dps_per_run(model: &Model, c: &Character, progress: &mut Progress) -> Vec<f64> {
     model
-        .run_all()
+        .run_all(progress)
         .iter()
         .map(|r| r.total / c.fight.duration_seconds)
         .collect()
