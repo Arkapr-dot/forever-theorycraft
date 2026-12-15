@@ -292,7 +292,13 @@ impl<'a> Model<'a> {
                 .abilities
                 .get(name)
                 .ok_or_else(|| format!("unknown ability in rotation: {name}"))?;
+            if let Some(t) = &tagged.value.talent {
+                if c.talents.get(t).copied().unwrap_or(0) == 0 {
+                    continue; // talent not taken: the rotation skips the ability
+                }
+            }
             let mut a = used.read(&format!("ability:{name}"), tagged).clone();
+            a.flat_damage = a.flat_damage_at(c.level);
             a.mana_cost = (a.mana_cost * (1.0 + talents.mana_cost_percent(name) / 100.0)).max(0.0);
             a.cooldown = (a.cooldown + talents.cooldown_seconds(name)).max(0.0);
             if a.cooldown <= 0.0 && !a.on_gcd && a.cast_time <= 0.0 {

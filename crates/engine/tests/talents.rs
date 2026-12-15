@@ -388,3 +388,59 @@ fn regen_while_casting_is_capped_at_100_percent() {
         (4310.0, 4400.0)
     );
 }
+
+/// 31 Marksmanship points that reach Sniper Shot; only Ranged Weapon
+/// Specialization changes its damage.
+const TO_SNIPER: [(&str, u32); 12] = [
+    ("hawk_eye", 3),
+    ("improved_concussive_shot", 5),
+    ("improved_stings", 3),
+    ("efficiency", 1),
+    ("rapid_killing", 2),
+    ("improved_arcane_shot", 5),
+    ("trueshot_aura", 1),
+    ("rapid_recuperation", 2),
+    ("scatter_shot", 1),
+    ("barrage", 3),
+    ("ranged_weapon_specialization", 5),
+    ("sniper_shot", 1),
+];
+
+#[test]
+fn sniper_shot_needs_its_talent() {
+    let mut c = plain();
+    c.rotation = vec!["sniper_shot".into()];
+    let r = simulate(&data(), &c).unwrap();
+    assert_eq!(r.sources.len(), 1, "skipped without the talent");
+    c.talents = build(&TO_SNIPER);
+    let r = simulate(&data(), &c).unwrap();
+    assert_eq!(r.sources[1].name, "sniper_shot");
+    // 15 s cooldown in 29 s: casts at 0 and 15 s.
+    assert_eq!(r.sources[1].casts, 2.0);
+}
+
+#[test]
+fn sniper_shot_rank_follows_level_hand_calculated() {
+    let mut c = plain();
+    c.target_level_diff = 0;
+    c.gear_hit_percent = 5.0; // no misses against an equal-level target
+    c.gear_crit_percent = -50.0; // no crits
+    c.rotation = vec!["sniper_shot".into()];
+    c.talents = build(&TO_SNIPER);
+    for (level, bonus) in [
+        (47, 320.0),
+        (48, 450.0),
+        (57, 450.0),
+        (58, 590.0),
+        (60, 590.0),
+    ] {
+        c.level = level;
+        c.agility = 0.0;
+        let s = derive_stats(&data(), &c).unwrap();
+        let r = simulate(&data(), &c).unwrap();
+        // Weapon 100, attack power at the normalized 2.8 s, the rank's bonus;
+        // Ranged Weapon Specialization 5%; no armor.
+        let shot = (100.0 + s.attack_power / 14.0 * 2.8 + bonus) * 1.05;
+        close(r.sources[1].damage, 2.0 * shot);
+    }
+}

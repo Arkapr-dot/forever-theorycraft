@@ -123,6 +123,31 @@ pub struct Ability {
     pub dot: Option<Dot>,
     #[serde(default)]
     pub buff: Option<Buff>,
+    /// Usable only with at least one rank of this talent; without it the rotation skips it.
+    #[serde(default)]
+    pub talent: Option<String>,
+    /// Higher ranks the character trains by level; the highest rank at or below the level wins.
+    #[serde(default)]
+    pub ranks: Vec<AbilityRank>,
+}
+
+/// A trained rank of an ability: from `level` on, `flat_damage` replaces the base value.
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct AbilityRank {
+    pub level: u32,
+    pub flat_damage: f64,
+}
+
+impl Ability {
+    /// Bonus damage at `level`: the highest trained rank, else the base value.
+    pub fn flat_damage_at(&self, level: u32) -> f64 {
+        self.ranks
+            .iter()
+            .filter(|r| r.level <= level)
+            .max_by_key(|r| r.level)
+            .map_or(self.flat_damage, |r| r.flat_damage)
+    }
 }
 
 fn yes() -> bool {
