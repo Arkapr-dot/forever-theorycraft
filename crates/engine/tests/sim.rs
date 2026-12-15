@@ -217,7 +217,7 @@ fn night_elf_hunter_onyxia_golden() {
     assert!((r.dps_mean - ONYXIA_DPS).abs() < 1e-6, "dps {}", r.dps_mean);
 }
 
-const ONYXIA_DPS: f64 = 81.04258154306886;
+const ONYXIA_DPS: f64 = 83.73817529868288;
 
 #[test]
 fn uptime_windows_scale_damage_hand_calculated() {
@@ -233,9 +233,10 @@ fn uptime_windows_scale_damage_hand_calculated() {
         },
     ];
     let r = simulate(&data(), &c).unwrap();
-    // Shots at 0, 3, 6, 9 s deal nothing; 12, 15, 18 s half; 21, 24, 27 s full.
+    // Nothing can be hit before 10 s, so Auto Shot starts there:
+    // 10, 13, 16, 19 s deal half; 22, 25, 28 s full.
     let shot = (100.0 + 100.0 / 14.0 * 3.0) * 1.15;
-    assert!((r.dps_mean - 4.5 * shot / 29.0).abs() < 1e-9);
+    assert!((r.dps_mean - 5.0 * shot / 29.0).abs() < 1e-9);
     // (10 * 0 + 10 * 0.5 + 9 * 1) / 29
     assert!((r.uptime_percent - 100.0 * 14.0 / 29.0).abs() < 1e-9);
 }
@@ -653,4 +654,46 @@ fn hittable_seconds_hand_calculated() {
     assert!((f.hittable_seconds(5.0, 15.0) - 0.5).abs() < 1e-9);
     assert!((f.hittable_seconds(35.0, 40.0) - 5.0).abs() < 1e-9);
     assert!(f.hittable_seconds(40.0, 35.0).abs() < 1e-9);
+}
+
+#[test]
+fn a_dot_keeps_its_rate_after_the_target_gets_harder_to_reach_hand_calculated() {
+    use forever_engine::UptimeWindow;
+    // Serpent Sting at 0 ticks at 3, 6, 9, 12, 15 s. The caster keeps only 10%
+    // of its damage after 5 s, but the sting stays on the target at full rate.
+    let mut c = solo("serpent_sting", 16.0);
+    c.fight.uptime = vec![
+        UptimeWindow {
+            until_seconds: 5.0,
+            damage_factor: 1.0,
+        },
+        UptimeWindow {
+            until_seconds: 16.0,
+            damage_factor: 0.1,
+        },
+    ];
+    let r = simulate(&data(), &c).unwrap();
+    let full = 5.0 * (675.0 / 5.0 + 0.15 / 5.0 * 100.0) * 1.15;
+    assert!((source(&r, "serpent_sting").damage - full).abs() < 1e-9);
+    // Applied while the caster keeps 10%, it ticks at 10% for its whole length.
+    c.fight.uptime = vec![UptimeWindow {
+        until_seconds: 16.0,
+        damage_factor: 0.1,
+    }];
+    let r = simulate(&data(), &c).unwrap();
+    assert!((source(&r, "serpent_sting").damage - 0.1 * full).abs() < 1e-9);
+    // Extra damage the target takes counts at each tick: double after 5 s.
+    c.fight.uptime = vec![
+        UptimeWindow {
+            until_seconds: 5.0,
+            damage_factor: 1.0,
+        },
+        UptimeWindow {
+            until_seconds: 16.0,
+            damage_factor: 2.0,
+        },
+    ];
+    let r = simulate(&data(), &c).unwrap();
+    // The tick at 3 s is normal, the four after 5 s double: 9 of 5 tick shares.
+    assert!((source(&r, "serpent_sting").damage - 9.0 / 5.0 * full).abs() < 1e-9);
 }

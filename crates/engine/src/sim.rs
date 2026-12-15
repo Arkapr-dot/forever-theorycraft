@@ -123,6 +123,18 @@ impl Fight {
         sum + (b - start.max(a)).max(0.0)
     }
 
+    /// The pull: the end of the no-damage opening (Onyxia's first seconds), else 0.
+    pub fn pull_seconds(&self) -> f64 {
+        let mut open = 0.0;
+        for w in &self.uptime {
+            if w.damage_factor > 0.0 {
+                break;
+            }
+            open = w.until_seconds;
+        }
+        open
+    }
+
     /// Time-weighted mean damage factor over the fight; above 1 when the target takes extra damage.
     pub fn mean_damage_factor(&self) -> f64 {
         let end = self.duration_seconds;
@@ -385,6 +397,10 @@ struct DotState {
     can_crit: bool,
     /// A bleed takes extra damage while the target carries the caster's bleed debuff.
     bleed: bool,
+    /// How much of the target the caster could reach when applying it (damage
+    /// factor, at most 1): the debuff stays on the target, so it keeps ticking
+    /// at this rate through phases the caster cannot reach (Onyxia's air phase).
+    reach: f64,
 }
 
 /// A target marked by a stored-damage finisher (Death Mark).
@@ -1002,7 +1018,9 @@ impl<'a> Model<'a> {
             mark: None,
         };
         let mut t = 0.0;
-        let mut next_auto = 0.0;
+        // Auto attacks start at the pull: nothing can be hit before it.
+        let pull = self.fight.pull_seconds();
+        let mut next_auto = pull;
         let mut casting: Option<(f64, usize)> = None;
         // Adds in reach when the current cast started.
         let mut cast_adds = 0;
@@ -1021,7 +1039,7 @@ impl<'a> Model<'a> {
             .melee
             .as_ref()
             .is_some_and(|m| m.off_hand.is_some());
-        let mut next_off = 0.0;
+        let mut next_off = pull;
         let mut energy = self.energy_max;
         let mut next_energy_tick = self.energy_tick;
         let mut combo: u32 = 0;
@@ -1084,13 +1102,7 @@ impl<'a> Model<'a> {
             if let Some(i) = first {
                 let a = &self.abilities[i].1;
                 let early = a.cast_time * self.fight.precast_percent / 100.0;
-                let mut open = 0.0;
-                for w in &self.fight.uptime {
-                    if w.damage_factor > 0.0 {
-                        break;
-                    }
-                    open = w.until_seconds;
-                }
+                let open = pull;
                 casting = Some((open + a.cast_time - early, i));
                 cast_adds = self.fight.extra_targets(0.0);
                 for j in 0..n {
@@ -1218,7 +1230,8 @@ impl<'a> Model<'a> {
                     if d.next_tick <= t + EPS {
                         let mut dmg = (d.tick_damage + d.rap_per_tick * rap)
                             * d.modifier
-                            * self.fight.damage_factor(t);
+                            * d.reach
+                            * self.fight.damage_factor(t).max(1.0);
                         if d.bleed && extra.bleed_until > t + EPS {
                             dmg *= 1.0 + extra.bleed_percent / 100.0;
                         }
@@ -1297,6 +1310,9 @@ impl<'a> Model<'a> {
                         && !(a.on_gcd && gcd_ready > t + EPS)
                         && !(a.buff.is_some() && buff_until[i] > t + EPS)
                         && !(a.dot.is_some() && dots[i].is_some())
+                        // Damage waits while nobody can hit the target (pull delay, landing).
+                        && !((a.dot.is_some() || a.deals_direct_damage())
+                            && self.fight.damage_factor(t) <= 0.0)
                 });
                 let Some(i) = pick else { break };
                 let a = &self.abilities[i].1;
@@ -1345,7 +1361,10 @@ impl<'a> Model<'a> {
                 ooc = false;
                 stealthed = false;
             }
-            defer_swings = false;
+            // The opener has had its chance once the target can be hit.
+            if t + EPS >= pull {
+                defer_swings = false;
+            }
 
             // Advance to the next event.
             let mut next = f64::INFINITY;
@@ -1364,7 +1383,10 @@ impl<'a> Model<'a> {
                 next = next.min(m.until);
             }
             let later = |x: f64| if x > t + EPS { x } else { f64::INFINITY };
-            next = next.min(later(gcd_ready)).min(next_mana_tick);
+            next = next
+                .min(later(gcd_ready))
+                .min(later(pull))
+                .min(next_mana_tick);
             for i in 0..n {
                 next = next.min(later(cd_ready[i])).min(later(buff_until[i]));
                 if let Some(d) = &dots[i] {
@@ -1492,6 +1514,7 @@ impl<'a> Model<'a> {
                     modifier: self.damage_mult[i + 1] * armor,
                     can_crit: d.can_crit,
                     bleed: a.bleed,
+                    reach: self.fight.damage_factor(t).min(1.0),
                 });
             }
             if let Some(db) = &a.target_debuff {

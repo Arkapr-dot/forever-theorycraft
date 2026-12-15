@@ -678,3 +678,24 @@ fn venom_boosts_poison_damage_for_six_seconds_after_shank_hand_calculated() {
         8.0 * 156.0 + 10.0 * 120.0,
     );
 }
+
+#[test]
+fn the_opener_waits_for_the_pull() {
+    // Nothing can be hit for the first 10 s (Onyxia): no swing breaks stealth,
+    // and Ambush opens at the pull with the same damage as at time 0.
+    let (d, mut c) = certain();
+    c.weapon = Some(weapon(100.0, 2.0));
+    c.off_hand = Some(weapon(100.0, 2.0));
+    c.rotation = vec!["ambush".into(), "hemorrhage".into()];
+    c.fight.duration_seconds = 12.5;
+    c.fight.uptime = vec![forever_engine::UptimeWindow {
+        until_seconds: 10.0,
+        damage_factor: 0.0,
+    }];
+    let r = simulate(&d, &c).unwrap();
+    assert_eq!(r.log[0].source, "ambush");
+    close(r.log[0].time, 10.0);
+    close(r.log[0].damage, (100.0 + 100.0 / 14.0 * 1.7) * 2.5 + 290.0);
+    assert_eq!(r.log[1].source, "melee");
+    close(r.log[1].time, 10.0);
+}
