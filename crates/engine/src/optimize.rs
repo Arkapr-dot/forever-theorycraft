@@ -1,0 +1,372 @@
+//! Rotation search (M11, first part): the best order, entries and conditions of
+//! the rotation for one character, gear and fight, found by simulating.
+//!
+//! A greedy coordinate search. Every candidate runs the same fights (the same
+//! seeds), so the paired differences hold little noise; a change is kept only
+//! when it beats the current best by more than two standard errors and 0.1%.
+
+use crate::data::{Ability, ClassData, Gap};
+use crate::sim::{Model, mean_sd};
+use crate::stats::{Character, RotationCondition};
+use serde::Serialize;
+use std::collections::BTreeMap;
+
+/// Fights per candidate during the search.
+pub const SEARCH_FIGHTS: u64 = 200;
+/// Most candidates one search simulates.
+pub const MAX_CANDIDATES: usize = 300;
+/// Rounds of all passes, at most.
+const ROUNDS: usize = 3;
+/// The search fights start this far from the character's seed, so the final
+/// comparison runs on fights the search did not tune for.
+const SEARCH_SEED_OFFSET: u64 = 1_000_003;
+
+#[derive(Debug, Clone, Serialize)]
+pub struct RotationStep {
+    /// What changed, in words.
+    pub change: String,
+    /// Mean total DPS over the search fights after this change.
+    pub dps: f64,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct RotationResult {
+    pub rotation: Vec<String>,
+    pub rotation_conditions: BTreeMap<String, RotationCondition>,
+    /// Mean total DPS of the starting and the found rotation, over the
+    /// character's own fights (`iterations` from its seed).
+    pub dps_before: f64,
+    pub dps_after: f64,
+    /// Mean total DPS of the start over the search fights; `steps` continue from it.
+    pub search_start_dps: f64,
+    pub steps: Vec<RotationStep>,
+    /// Candidates simulated.
+    pub evaluations: usize,
+    pub iterations: u32,
+    pub gaps: Vec<Gap>,
+}
+
+pub fn optimize_rotation(data: &ClassData, c: &Character) -> Result<RotationResult, String> {
+    optimize_rotation_with_progress(data, c, &mut |_, _| {})
+}
+
+/// `optimize_rotation`, reporting `(fights done, total)` to `report` as it goes.
+/// The total assumes the whole candidate budget; a search that stops early jumps to the end.
+pub fn optimize_rotation_with_progress(
+    data: &ClassData,
+    c: &Character,
+    report: &mut dyn FnMut(u64, u64),
+) -> Result<RotationResult, String> {
+    let full = c.fight.iterations as u64;
+    let total = (MAX_CANDIDATES as u64 + 1) * SEARCH_FIGHTS + 2 * full;
+    let mut s = Search {
+        data,
+        done: 0,
+        total,
+        report,
+        evaluations: 0,
+    };
+    let start = c.clone();
+    let mut best = start.clone();
+    let mut best_runs = s
+        .score(&best, SEARCH_FIGHTS, true)?
+        .ok_or("the rotation cannot run")?;
+    let search_start_dps = mean_sd(&best_runs).0;
+    let mut steps = Vec::new();
+
+    for _ in 0..ROUNDS {
+        let mut improved = false;
+        for pass in [Pass::Remove, Pass::Add, Pass::Order, Pass::Conditions] {
+            let mut k = 0;
+            loop {
+                if s.evaluations >= MAX_CANDIDATES {
+                    break;
+                }
+                let Some((cand, change)) = candidate(data, &best, pass, k) else {
+                    break;
+                };
+                k += 1;
+                let Some(runs) = s.score(&cand, SEARCH_FIGHTS, true)? else {
+                    continue;
+                };
+                if better(&runs, &best_runs) {
+                    let dps = mean_sd(&runs).0;
+                    let gain = dps - mean_sd(&best_runs).0;
+                    steps.push(RotationStep {
+                        change: format!("{change} ({gain:+.1} DPS)"),
+                        dps,
+                    });
+                    best = cand;
+                    best_runs = runs;
+                    improved = true;
+                    // Candidates are numbered on the current best: start the pass over.
+                    k = 0;
+                }
+            }
+        }
+        if !improved || s.evaluations >= MAX_CANDIDATES {
+            break;
+        }
+    }
+
+    s.done = total - 2 * full;
+    let before = s
+        .score(&start, full, false)?
+        .ok_or("the rotation cannot run")?;
+    let after = s
+        .score(&best, full, false)?
+        .ok_or("the rotation cannot run")?;
+    let gaps = Model::new(data, &best)?.gaps().to_vec();
+    Ok(RotationResult {
+        rotation: best.rotation,
+        rotation_conditions: best.rotation_conditions,
+        dps_before: mean_sd(&before).0,
+        dps_after: mean_sd(&after).0,
+        search_start_dps,
+        steps,
+        evaluations: s.evaluations,
+        iterations: c.fight.iterations,
+        gaps,
+    })
+}
+
+struct Search<'a, 'r> {
+    data: &'a ClassData,
+    done: u64,
+    total: u64,
+    report: &'r mut dyn FnMut(u64, u64),
+    evaluations: usize,
+}
+
+impl Search<'_, '_> {
+    /// Total DPS per fight, or `None` when the candidate is not a valid rotation.
+    fn score(
+        &mut self,
+        c: &Character,
+        fights: u64,
+        search: bool,
+    ) -> Result<Option<Vec<f64>>, String> {
+        if search {
+            self.evaluations += 1;
+        }
+        let Ok(model) = Model::new(self.data, c) else {
+            self.done += fights;
+            (self.report)(self.done.min(self.total), self.total);
+            return Ok(None);
+        };
+        let first = if search {
+            c.fight.seed.wrapping_add(SEARCH_SEED_OFFSET)
+        } else {
+            c.fight.seed
+        };
+        let d = c.fight.duration_seconds;
+        let runs = (0..fights)
+            .map(|i| {
+                let r = model.run(first.wrapping_add(i), false);
+                (r.total + r.adds) / d
+            })
+            .collect();
+        self.done += fights;
+        (self.report)(self.done.min(self.total), self.total);
+        Ok(Some(runs))
+    }
+}
+
+/// Paired comparison on the same fights: more than two standard errors and 0.1% better.
+fn better(cand: &[f64], best: &[f64]) -> bool {
+    let diffs: Vec<f64> = cand.iter().zip(best).map(|(a, b)| a - b).collect();
+    let (m, sd) = mean_sd(&diffs);
+    let se = sd / (diffs.len() as f64).sqrt();
+    let base = mean_sd(best).0;
+    m > 2.0 * se && m > 0.001 * base.abs()
+}
+
+#[derive(Clone, Copy)]
+enum Pass {
+    Remove,
+    Add,
+    Order,
+    Conditions,
+}
+
+fn name(id: &str) -> String {
+    let s = id.replace('_', " ");
+    let mut ch = s.chars();
+    ch.next()
+        .map(|f| f.to_uppercase().collect::<String>() + ch.as_str())
+        .unwrap_or_default()
+}
+
+fn ability<'a>(data: &'a ClassData, id: &str) -> Option<&'a Ability> {
+    data.abilities.get(id).map(|a| &a.value)
+}
+
+/// An ability the search may add: the talent is there, and it is not a weapon proc.
+fn usable(data: &ClassData, c: &Character, id: &str) -> bool {
+    ability(data, id).is_some_and(|a| {
+        a.weapon_proc.is_none()
+            && a.talent
+                .as_ref()
+                .is_none_or(|t| c.talents.get(t).copied().unwrap_or(0) > 0)
+    })
+}
+
+fn lasts(a: &Ability) -> bool {
+    a.buff.is_some() || a.dot.is_some()
+}
+
+fn uses_points(a: &Ability) -> bool {
+    a.finisher || a.needs_combo_points
+}
+
+/// Where an added ability goes: openers first, then cooldowns, then finishers,
+/// then the rest, and always before a weapon proc at the end.
+fn insert_at(data: &ClassData, rotation: &[String], a: &Ability) -> usize {
+    let rank = |x: &Ability| {
+        if x.requires_stealth {
+            0
+        } else if x.weapon_proc.is_some() {
+            4
+        } else if uses_points(x) {
+            2
+        } else if x.cooldown > 0.0 && !x.deals_direct_damage() && x.dot.is_none() {
+            1
+        } else {
+            3
+        }
+    };
+    let r = rank(a);
+    rotation
+        .iter()
+        .position(|id| ability(data, id).is_some_and(|x| rank(x) > r))
+        .unwrap_or(rotation.len())
+}
+
+/// The `k`-th candidate of a pass on `c`, with its description; `None` past the last one.
+fn candidate(data: &ClassData, c: &Character, pass: Pass, k: usize) -> Option<(Character, String)> {
+    let mut all = Vec::new();
+    let rot = &c.rotation;
+    match pass {
+        Pass::Remove => {
+            for (i, id) in rot.iter().enumerate() {
+                if ability(data, id).is_some_and(|a| a.weapon_proc.is_none()) {
+                    let mut n = c.clone();
+                    n.rotation.remove(i);
+                    n.rotation_conditions.remove(id);
+                    drop_links(&mut n, id);
+                    all.push((n, format!("{}: removed", name(id))));
+                }
+            }
+        }
+        Pass::Add => {
+            for (id, a) in &data.abilities {
+                if rot.contains(id) || !usable(data, c, id) {
+                    continue;
+                }
+                let mut n = c.clone();
+                let at = insert_at(data, rot, &a.value);
+                n.rotation.insert(at, id.clone());
+                all.push((n, format!("{}: added at place {}", name(id), at + 1)));
+            }
+        }
+        Pass::Order => {
+            for i in 0..rot.len().saturating_sub(1) {
+                let mut n = c.clone();
+                n.rotation.swap(i, i + 1);
+                all.push((
+                    n,
+                    format!("{}: moved above {}", name(&rot[i + 1]), name(&rot[i])),
+                ));
+            }
+        }
+        Pass::Conditions => {
+            for id in rot {
+                let Some(a) = ability(data, id) else { continue };
+                if a.weapon_proc.is_some() {
+                    continue;
+                }
+                let now = c.rotation_conditions.get(id).cloned().unwrap_or_default();
+                let mut set = |f: &dyn Fn(&mut RotationCondition), text: String| {
+                    let mut k = now.clone();
+                    f(&mut k);
+                    if k != now {
+                        let mut n = c.clone();
+                        n.rotation_conditions.insert(id.clone(), k);
+                        all.push((n, format!("{}: {text}", name(id))));
+                    }
+                };
+                if uses_points(a) {
+                    for p in 1..=5u32 {
+                        set(
+                            &|k| k.min_combo_points = Some(p),
+                            format!("use at {p}+ combo points"),
+                        );
+                    }
+                }
+                if lasts(a) {
+                    for s in [1.0, 2.0, 3.0] {
+                        set(
+                            &|k| k.refresh_below = Some(s),
+                            format!("refresh with {s} s left"),
+                        );
+                    }
+                }
+                if uses_points(a) {
+                    for other in rot {
+                        if other != id && ability(data, other).is_some_and(lasts) {
+                            let o = other.clone();
+                            set(
+                                &move |k| k.buff_up = Some(o.clone()),
+                                format!("only while {} is up", name(other)),
+                            );
+                        }
+                    }
+                }
+                if a.energy_cost > 0.0 {
+                    for e in [40.0, 60.0, 80.0] {
+                        set(&|k| k.min_energy = Some(e), format!("wait for {e} energy"));
+                    }
+                }
+                let boosts = a
+                    .buff
+                    .as_ref()
+                    .is_some_and(|b| b.energy_regen_percent > 0.0 || b.haste_percent > 0.0);
+                if boosts && a.cooldown > 0.0 {
+                    for e in [30.0, 50.0] {
+                        set(
+                            &|k| k.max_energy = Some(e),
+                            format!("use at {e} energy or less"),
+                        );
+                    }
+                }
+                if a.max_targets > 1 && c.fight.targets.iter().any(|w| w.extra_targets > 0) {
+                    set(&|k| k.min_targets = Some(2), "only with 2+ targets".into());
+                }
+                if now != RotationCondition::default() {
+                    let mut n = c.clone();
+                    n.rotation_conditions.remove(id);
+                    all.push((n, format!("{}: no conditions", name(id))));
+                }
+            }
+        }
+    }
+    all.into_iter().nth(k)
+}
+
+/// Clears conditions that name a removed ability.
+fn drop_links(c: &mut Character, id: &str) {
+    for k in c.rotation_conditions.values_mut() {
+        for f in [
+            &mut k.buff_up,
+            &mut k.buff_down,
+            &mut k.ready,
+            &mut k.not_ready,
+        ] {
+            if f.as_deref() == Some(id) {
+                *f = None;
+            }
+        }
+    }
+    c.rotation_conditions
+        .retain(|_, k| *k != RotationCondition::default());
+}

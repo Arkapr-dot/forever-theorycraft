@@ -1,0 +1,101 @@
+use forever_engine::optimize::MAX_CANDIDATES;
+use forever_engine::{Character, ClassData, optimize_rotation, simulate};
+
+fn rogue() -> ClassData {
+    ClassData::from_json(include_str!("../../../data/rogue/class.json"))
+        .unwrap()
+        .with_talents_json(include_str!("../../../data/rogue/talents.json"))
+        .unwrap()
+}
+
+fn hunter() -> ClassData {
+    ClassData::from_json(include_str!("../../../data/hunter/class.json"))
+        .unwrap()
+        .with_talents_json(include_str!("../../../data/hunter/talents.json"))
+        .unwrap()
+}
+
+fn subtlety() -> Character {
+    Character::from_json(include_str!("../../../examples/human-rogue-60.json")).unwrap()
+}
+
+fn combat() -> (ClassData, Character) {
+    let db =
+        forever_engine::items::ItemDb::from_json(include_str!("../../../data/items.json")).unwrap();
+    let c =
+        Character::from_json(include_str!("../../../examples/human-rogue-60-combat.json")).unwrap();
+    let (g, _) = forever_engine::items::apply_gear(&rogue(), &c, &db).unwrap();
+    (rogue(), g)
+}
+
+fn dps(d: &ClassData, c: &Character) -> f64 {
+    let r = simulate(d, c).unwrap();
+    r.total_dps_mean
+}
+
+#[test]
+fn the_search_is_deterministic() {
+    let (d, c) = (rogue(), subtlety());
+    let a = optimize_rotation(&d, &c).unwrap();
+    let b = optimize_rotation(&d, &c).unwrap();
+    assert_eq!(a.rotation, b.rotation);
+    assert_eq!(a.dps_after, b.dps_after);
+    assert_eq!(a.steps.len(), b.steps.len());
+}
+
+#[test]
+fn every_kept_step_raises_dps_on_the_search_fights() {
+    let (d, c) = combat();
+    let r = optimize_rotation(&d, &c).unwrap();
+    let mut last = r.search_start_dps;
+    for s in &r.steps {
+        assert!(s.dps > last, "{} did not raise DPS", s.change);
+        last = s.dps;
+    }
+    assert!(r.dps_after >= r.dps_before);
+    assert!(r.evaluations <= MAX_CANDIDATES);
+}
+
+#[test]
+fn subtlety_search_beats_the_rotation_without_slice_and_dice() {
+    let (d, c) = (rogue(), subtlety());
+    let mut without = c.clone();
+    without.rotation.retain(|id| id != "slice_and_dice");
+    let floor = dps(&d, &without);
+    let r = optimize_rotation(&d, &c).unwrap();
+    let mut found = c.clone();
+    found.rotation = r.rotation.clone();
+    found.rotation_conditions = r.rotation_conditions.clone();
+    // The result as the simulator sees it matches what the search reports.
+    assert!((dps(&d, &found) - r.dps_after).abs() < 1e-9);
+    assert!(r.dps_after >= floor, "{} < {floor}", r.dps_after);
+}
+
+#[test]
+fn a_hunter_rotation_with_serpent_sting_above_sniper_shot_is_fixed() {
+    let d = hunter();
+    let mut c =
+        Character::from_json(include_str!("../../../examples/lone-wolf-hunter.json")).unwrap();
+    c.rotation = ["hunters_mark", "serpent_sting", "sniper_shot"]
+        .map(String::from)
+        .to_vec();
+    let r = optimize_rotation(&d, &c).unwrap();
+    let at = |id: &str| r.rotation.iter().position(|x| x == id).unwrap();
+    assert!(at("sniper_shot") < at("serpent_sting"), "{:?}", r.rotation);
+    assert!(r.dps_after > r.dps_before);
+}
+
+/// Fixed-seed golden for the Combat example's search.
+const COMBAT_SEARCH_DPS: f64 = 442.272_502_484_098_5;
+
+#[test]
+fn combat_search_matches_its_golden() {
+    let (d, c) = combat();
+    let r = optimize_rotation(&d, &c).unwrap();
+    assert!(r.rotation.iter().any(|id| id == "shank"));
+    assert!(
+        (r.dps_after - COMBAT_SEARCH_DPS).abs() < 1e-6,
+        "{}",
+        r.dps_after
+    );
+}

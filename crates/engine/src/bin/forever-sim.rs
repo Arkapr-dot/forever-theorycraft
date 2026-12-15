@@ -1,5 +1,6 @@
 use forever_engine::{
-    Character, ClassData, Status, derive_stats, simulate, stat_weights, weights_csv,
+    Character, ClassData, Status, derive_stats, optimize_rotation, simulate, stat_weights,
+    weights_csv,
 };
 use std::process::ExitCode;
 
@@ -7,6 +8,7 @@ const USAGE: &str = "usage:
   forever-sim stats   <character.json> [--data <class.json>]
   forever-sim sim     <character.json> [--data <class.json>] [--log]
   forever-sim weights <character.json> [--data <class.json>] [--csv <out.csv>]
+  forever-sim rotation <character.json> [--data <class.json>]
 The data file defaults to data/<class>/class.json for the character's class.
 A character with gear reads data/items.json.";
 
@@ -202,6 +204,30 @@ fn run(args: Vec<String>) -> Result<(), String> {
                 println!("Wrote {p}");
             }
             w.gaps
+        }
+        "rotation" => {
+            let r = optimize_rotation(&data, &c)?;
+            println!(
+                "Search: {} candidates, {} fights each; start {:.1} DPS on the search fights",
+                r.evaluations,
+                forever_engine::optimize::SEARCH_FIGHTS,
+                r.search_start_dps
+            );
+            for s in &r.steps {
+                println!("  {:<60} {:>8.1}", s.change, s.dps);
+            }
+            println!("Rotation: {}", r.rotation.join(", "));
+            for (id, k) in &r.rotation_conditions {
+                println!(
+                    "  {id}: {}",
+                    serde_json::to_string(k).map_err(|e| e.to_string())?
+                );
+            }
+            println!(
+                "DPS {:.1} -> {:.1} ({} fights)",
+                r.dps_before, r.dps_after, r.iterations
+            );
+            r.gaps
         }
         _ => return Err(USAGE.into()),
     };

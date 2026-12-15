@@ -7,6 +7,7 @@ pub mod classes;
 pub mod data;
 pub mod items;
 pub mod melee;
+pub mod optimize;
 pub mod sim;
 pub mod stats;
 pub mod talents;
@@ -15,6 +16,9 @@ pub mod weights;
 pub use classes::{ClassRules, rules_for};
 pub use data::{AutoAttack, ClassData, Gap, Status, Tagged};
 pub use items::{GearSummary, ItemDb, apply_gear};
+pub use optimize::{
+    RotationResult, RotationStep, optimize_rotation, optimize_rotation_with_progress,
+};
 pub use sim::{
     Fight, Progress, SimResult, TargetWindow, UptimeWindow, simulate, simulate_with_progress,
 };
