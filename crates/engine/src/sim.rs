@@ -160,8 +160,10 @@ impl Fight {
             .map_or(0, |w| w.extra_targets)
     }
 
-    /// The window at time `t`, if any.
+    /// The window at time `t`, if any. At the fight's last moment the window
+    /// that runs to the end still holds, so held actions don't all fire there.
     fn window(&self, t: f64) -> Option<&UptimeWindow> {
+        let t = t.min(self.duration_seconds - 2.0 * EPS);
         self.uptime.iter().find(|w| t < w.until_seconds - EPS)
     }
 
@@ -182,8 +184,18 @@ impl Fight {
         self.window(t).map_or(Access::All, UptimeWindow::access)
     }
 
-    /// The first time from `t` on whose access passes `keep`.
+    /// The first time from `t` on whose access passes `keep`; infinity when a
+    /// window that fails it runs to the fight's end.
     pub fn first_time_with(&self, t: f64, keep: impl Fn(Access) -> bool) -> f64 {
+        let at = self.first_time_with_inner(t, keep);
+        if at > t + EPS && at >= self.duration_seconds - EPS {
+            f64::INFINITY
+        } else {
+            at
+        }
+    }
+
+    fn first_time_with_inner(&self, t: f64, keep: impl Fn(Access) -> bool) -> f64 {
         let mut at = t;
         let mut start = 0.0_f64;
         for w in &self.uptime {

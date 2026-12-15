@@ -252,6 +252,15 @@ fn access_windows_hand_calculated() {
         times,
         [0.0, 3.0, 8.0, 11.0, 14.0, 17.0, 20.0, 23.0, 26.0, 29.0]
     );
+    // A window that runs to the fight's end (29 s) holds at the end too: the shot
+    // held since 20 s does not fire at 29 s.
+    c.fight.uptime = vec![
+        UptimeWindow::new(20.0, Access::All),
+        UptimeWindow::new(29.0, Access::None),
+    ];
+    let r = simulate(&data(), &c).unwrap();
+    let times: Vec<f64> = r.log.iter().map(|e| e.time).collect();
+    assert_eq!(times, [0.0, 3.0, 6.0, 9.0, 12.0, 15.0, 18.0]);
     // An older file's window with factor 0 means no access.
     c.fight.uptime = vec![UptimeWindow::factor(10.0, 0.0)];
     assert_eq!(c.fight.access(5.0), Access::None);
