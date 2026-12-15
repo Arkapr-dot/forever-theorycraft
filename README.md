@@ -10,7 +10,7 @@ A DPS simulator for World of Warcraft Forever. It starts with a petless hunter u
 
 ## How numbers work
 
-Every game number lives in a data file under [`data/`](data/README.md) and is marked `verified` (measured in WoW Forever) or `placeholder` (a reasonable guess). Results list the placeholders they used, so the simulator runs now and gets more accurate as values are verified.
+Every game number lives in a data file under [`data/`](data/README.md) and is marked `verified` (checked in game), `sourced` (public source linked in [data/SOURCES.md](data/SOURCES.md)), `conflict` (sources disagree) or `placeholder` (a guess). Results list every non-verified value they used, so the simulator runs now and gets more accurate as values are checked.
 
 ## Run it
 

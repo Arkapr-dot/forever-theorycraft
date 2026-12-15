@@ -1,10 +1,10 @@
 # Game data
 
-Game numbers live here, one file per class, never in code. Each number is marked `verified` (measured in WoW Forever) or `placeholder` (a reasonable guess to replace later). See [`hunter.json`](hunter.json); a value's `note` says where it comes from.
+Game numbers live here, one file per class, never in code. Each number has a status: `verified` (checked in game or in a combat log), `sourced` (public source linked, see [SOURCES.md](SOURCES.md)), `conflict` (sources disagree) or `placeholder` (a guess). See [`hunter.json`](hunter.json); a value's `note` says where it comes from.
 
-## Measuring placeholders in game (M6)
+## Checking values in game (M6)
 
-Change a value's `status` to `verified` and update its `note` with the build and method once measured.
+Only values with no source, or with conflicting sources, need this. Change a value's `status` to `verified` and update its `note` with the build and method once checked.
 
 | Value | How to measure |
 | --- | --- |

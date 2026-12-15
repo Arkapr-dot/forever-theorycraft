@@ -8,7 +8,7 @@ pub mod sim;
 pub mod stats;
 pub mod weights;
 
-pub use data::{HunterData, Status, Tagged};
+pub use data::{Gap, HunterData, Status, Tagged};
 pub use sim::{Fight, SimResult, simulate};
 pub use stats::{Character, HunterStats, derive_hunter_stats};
 pub use weights::{WeightsResult, stat_weights, weights_csv};

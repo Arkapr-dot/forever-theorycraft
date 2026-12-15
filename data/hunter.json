@@ -1,157 +1,34 @@
 {
   "class": "hunter",
-  "game_build": "WoW Forever, build not yet recorded",
+  "game_build": "WoW Forever; sources read December 2026, build not yet recorded",
   "values": {
-    "rap_per_level": {
-      "value": 2.0,
-      "status": "placeholder",
-      "note": "Ranged attack power per character level (Classic hunter rule)."
-    },
-    "rap_per_agility": {
-      "value": 2.0,
-      "status": "placeholder",
-      "note": "Ranged attack power per point of agility (Classic hunter rule)."
-    },
-    "rap_offset": {
-      "value": -10.0,
-      "status": "placeholder",
-      "note": "Constant added to ranged attack power (Classic hunter rule)."
-    },
-    "agility_per_crit_percent": {
-      "value": 53.0,
-      "status": "placeholder",
-      "note": "Agility for 1% ranged crit at level 60 in Classic. The real ratio depends on level."
-    },
-    "base_crit_percent": {
-      "value": 0.0,
-      "status": "placeholder",
-      "note": "Ranged crit before agility and gear."
-    },
-    "miss_percent_by_level_diff": {
-      "value": [
-        5.0,
-        5.5,
-        6.0,
-        9.0
-      ],
-      "status": "placeholder",
-      "note": "Ranged miss chance against a target 0 to 3 levels above the hunter, with maximum weapon skill (Classic). Hit suppression against +3 targets is not modelled."
-    },
-    "lone_wolf_damage_percent": {
-      "value": 15.0,
-      "status": "verified",
-      "note": "Lone Wolf tooltip: 15% increased damage with all attacks while no pet is active. Used from M2."
-    },
-    "crit_damage_multiplier": {
-      "value": 2.0,
-      "status": "placeholder",
-      "note": "Ranged crits deal this multiple of normal damage (Classic, without talents)."
-    },
-    "rap_damage_divisor": {
-      "value": 14.0,
-      "status": "placeholder",
-      "note": "Each point of ranged attack power adds 1/14 damage per second of weapon speed (Classic)."
-    },
-    "armor_constant_base": {
-      "value": 400.0,
-      "status": "placeholder",
-      "note": "Armor reduction = armor / (armor + base + per_level * attacker level) (Classic)."
-    },
-    "armor_constant_per_level": {
-      "value": 85.0,
-      "status": "placeholder",
-      "note": "See armor_constant_base."
-    },
-    "gcd_seconds": {
-      "value": 1.5,
-      "status": "placeholder",
-      "note": "Global cooldown for hunter abilities, not affected by haste (Classic)."
-    },
-    "mana_tick_seconds": {
-      "value": 2.0,
-      "status": "placeholder",
-      "note": "Mana regenerates in ticks; each tick restores mp5 * tick / 5. Spirit regeneration is not modelled."
-    }
+    "rap_per_agility": {"value": 2.0, "status": "sourced", "source": "fh-wiki: Stat Mechanics", "note": "1 agility = 2 ranged attack power."},
+    "rap_per_level": {"value": 2.0, "status": "placeholder", "note": "Ranged attack power per level (Classic rule); no Forever source found."},
+    "rap_offset": {"value": -10.0, "status": "placeholder", "note": "Constant in the Classic ranged attack power formula; no Forever source found."},
+    "agility_per_crit_percent": {"value": 53.0, "status": "sourced", "source": "fh-wiki: Stat Mechanics", "note": "53 agility = 1% crit at level 60."},
+    "base_crit_percent": {"value": 0.0, "status": "placeholder", "note": "Ranged crit before agility and gear."},
+    "rap_damage_divisor": {"value": 14.0, "status": "sourced", "source": "fh-wiki: Attack Formulas", "note": "14 ranged attack power = 1 damage per second of weapon speed."},
+    "rap_normalized_speed": {"value": 2.8, "status": "sourced", "source": "fh-wiki: Attack Formulas", "note": "Aimed Shot and Multi-Shot scale attack power with 2.8 s instead of weapon speed."},
+    "crit_damage_multiplier": {"value": 2.0, "status": "placeholder", "note": "Ranged crits deal 2x; the wiki says crit bonuses add to the base multiplier, not verified."},
+    "base_miss_percent": {"value": 5.0, "status": "sourced", "source": "fh-wiki: Ranged Attack Table", "note": "Miss chance at equal level."},
+    "miss_per_skill_gap_near": {"value": 0.1, "status": "sourced", "source": "fh-wiki: Ranged Attack Table", "note": "Extra miss % per point of defense above weapon skill, while the gap is 10 or less."},
+    "miss_per_skill_gap_far": {"value": 0.2, "status": "sourced", "source": "fh-wiki: Ranged Attack Table", "note": "Extra miss % per point of gap when the gap is 11 or more."},
+    "hit_suppression_gap": {"value": 10.0, "status": "sourced", "source": "fh-wiki: Ranged Attack Table", "note": "Hit is suppressed by (gap - 10) x 0.2% when the gap is above this."},
+    "hit_suppression_per_skill": {"value": 0.2, "status": "sourced", "source": "fh-wiki: Ranged Attack Table", "note": "See hit_suppression_gap."},
+    "crit_suppression_per_level": {"value": 1.0, "status": "sourced", "source": "fh-wiki: Ranged Attack Table", "note": "Crit chance falls 1% per level the target is above you."},
+    "crit_gear_suppression_per_level": {"value": 0.6, "status": "sourced", "source": "fh-wiki: Ranged Attack Table", "note": "Crit from gear, talents and buffs is suppressed about 1.8% more against +3 targets; assumed linear (0.6 per level)."},
+    "armor_constant_base": {"value": 400.0, "status": "placeholder", "note": "Armor reduction = armor / (armor + base + per_level * level) (Classic)."},
+    "armor_constant_per_level": {"value": 85.0, "status": "placeholder", "note": "See armor_constant_base."},
+    "gcd_seconds": {"value": 1.5, "status": "placeholder", "note": "Global cooldown (Classic)."},
+    "mana_tick_seconds": {"value": 2.0, "status": "placeholder", "note": "Mana regeneration tick; spirit regeneration is not modelled."},
+    "lone_wolf_damage_percent": {"value": 15.0, "status": "verified", "source": "user tooltip; fc-site build 1.60.1.71427", "note": "15% increased damage with all attacks while no pet is active (Marksmanship talent). The wiki and two guides say 20%, from older patches."}
   },
   "abilities": {
-    "hunters_mark": {
-      "value": {
-        "cast_time": 0.0,
-        "cooldown": 0.0,
-        "mana_cost": 60.0,
-        "buff": {
-          "duration": 120.0,
-          "rap_bonus": 110.0
-        }
-      },
-      "status": "placeholder",
-      "note": "Classic rank 4: +110 ranged attack power against the target for 2 minutes."
-    },
-    "rapid_fire": {
-      "value": {
-        "cast_time": 0.0,
-        "cooldown": 300.0,
-        "mana_cost": 100.0,
-        "on_gcd": false,
-        "buff": {
-          "duration": 15.0,
-          "haste_percent": 40.0
-        }
-      },
-      "status": "placeholder",
-      "note": "Classic: 40% ranged attack speed for 15 s, 5 minute cooldown."
-    },
-    "serpent_sting": {
-      "value": {
-        "cast_time": 0.0,
-        "cooldown": 0.0,
-        "mana_cost": 250.0,
-        "dot": {
-          "total_damage": 555.0,
-          "duration": 15.0,
-          "tick_interval": 3.0
-        }
-      },
-      "status": "placeholder",
-      "note": "Classic rank 9: 555 nature damage over 15 s in 5 ticks. No crit, no armor."
-    },
-    "aimed_shot": {
-      "value": {
-        "cast_time": 3.0,
-        "cooldown": 6.0,
-        "mana_cost": 310.0,
-        "weapon_damage": true,
-        "flat_damage": 600.0,
-        "armor_applies": true,
-        "can_crit": true,
-        "resets_auto_shot": true
-      },
-      "status": "placeholder",
-      "note": "Classic rank 6: weapon damage + 600, 3 s cast, 6 s cooldown, resets the Auto Shot timer."
-    },
-    "multi_shot": {
-      "value": {
-        "cast_time": 0.0,
-        "cooldown": 10.0,
-        "mana_cost": 230.0,
-        "weapon_damage": true,
-        "flat_damage": 150.0,
-        "armor_applies": true,
-        "can_crit": true
-      },
-      "status": "placeholder",
-      "note": "Classic rank 5: weapon damage + 150 to the primary target, 10 s cooldown."
-    },
-    "arcane_shot": {
-      "value": {
-        "cast_time": 0.0,
-        "cooldown": 6.0,
-        "mana_cost": 230.0,
-        "flat_damage": 183.0,
-        "can_crit": true
-      },
-      "status": "placeholder",
-      "note": "Classic rank 8: 183 arcane damage, 6 s cooldown, ignores armor."
-    }
+    "hunters_mark": {"value": {"cast_time": 0.0, "cooldown": 0.0, "mana_cost": 60.0, "buff": {"duration": 120.0, "rap_bonus": 110.0}}, "status": "placeholder", "note": "Classic rank 4 values; the wiki says Improved Hunter's Mark became baseline but gives no numbers."},
+    "rapid_fire": {"value": {"cast_time": 0.0, "cooldown": 300.0, "mana_cost": 100.0, "on_gcd": false, "buff": {"duration": 15.0, "haste_percent": 40.0}}, "status": "sourced", "source": "fh-wiki: Patch Notes", "note": "+40% ranged and melee attack speed for 15 s. Cooldown and cost are Classic placeholders."},
+    "serpent_sting": {"value": {"cast_time": 0.0, "cooldown": 0.0, "mana_cost": 250.0, "dot": {"total_damage": 555.0, "duration": 15.0, "tick_interval": 3.0, "rap_total_coefficient": 0.15, "can_crit": true}}, "status": "sourced", "source": "fh-wiki: Patch Notes, Attack Formulas", "note": "Rank 9 total 555 plus 15% ranged attack power over 5 ticks; ticks can crit and follow current attack power. Mana cost is a placeholder."},
+    "aimed_shot": {"value": {"cast_time": 2.0, "cooldown": 6.0, "mana_cost": 310.0, "weapon_damage": true, "normalized_speed": true, "flat_damage": 166.0, "armor_applies": true, "can_crit": true, "cooldown_group": "aimed_multi"}, "status": "sourced", "source": "fh-wiki: Patch Notes, Attack Formulas; gamerguides (310 mana)", "note": "Rank 6 bonus 166, 2 s cast, shares its cooldown with Multi-Shot. Auto Shot keeps firing during the cast. The 6 s cooldown comes from the shared Multi-Shot value."},
+    "multi_shot": {"value": {"cast_time": 0.5, "cooldown": 6.0, "mana_cost": 230.0, "weapon_damage": true, "normalized_speed": true, "flat_damage": 150.0, "armor_applies": true, "can_crit": true, "cooldown_group": "aimed_multi"}, "status": "placeholder", "source": "fh-wiki: Patch Notes", "note": "One rank, 0.5 s cast, 6 s cooldown shared with Aimed Shot (sourced). Bonus damage 150 and mana 230 (13.9% of base mana) are not found: check in game."},
+    "arcane_shot": {"value": {"cast_time": 0.0, "cooldown": 6.0, "mana_cost": 230.0, "flat_damage": 217.0, "rap_coefficient": 0.10, "can_crit": true}, "status": "sourced", "source": "fh-wiki: Patch Notes, Attack Formulas", "note": "Rank 8 base 217 plus 10% ranged attack power, ignores armor. Cooldown 6 s and mana 230 are Classic placeholders."}
   }
 }

@@ -28,5 +28,6 @@
     "target_armor": 3731,
     "iterations": 1000,
     "seed": 1
-  }
+  },
+  "weapon_skill": 300
 }

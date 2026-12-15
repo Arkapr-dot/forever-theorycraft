@@ -1,7 +1,8 @@
 // Loads the Rust engine (WebAssembly) and calls it with JSON.
 
-export type Status = "verified" | "placeholder";
-export interface Tagged<T> { value: T; status: Status; note?: string }
+export type Status = "verified" | "sourced" | "conflict" | "placeholder";
+export interface Tagged<T> { value: T; status: Status; source?: string; note?: string }
+export interface Gap { name: string; status: Status; source: string }
 export interface HunterData {
   class: string;
   game_build: string;
@@ -12,12 +13,12 @@ export interface Character {
   name: string; level: number; agility: number;
   gear_ranged_attack_power: number; gear_crit_percent: number; gear_hit_percent: number;
   weapon: { min_damage: number; max_damage: number; speed: number };
-  ammo_dps: number; quiver_haste_percent: number; target_level_diff: number;
+  weapon_skill: number; ammo_dps: number; quiver_haste_percent: number; target_level_diff: number;
   mana: number; mp5: number; rotation: string[];
   fight: { duration_seconds: number; target_armor: number; iterations: number; seed: number };
 }
 export interface HunterStats {
-  ranged_attack_power: number; crit_percent: number; miss_percent: number; attack_interval: number;
+  ranged_attack_power: number; crit_percent: number; miss_percent: number; hit_cap_percent: number; attack_interval: number;
 }
 export interface SourceResult {
   name: string; damage: number; dps: number; share_percent: number;
@@ -25,12 +26,12 @@ export interface SourceResult {
 }
 export interface SimResult {
   iterations: number; duration_seconds: number; dps_mean: number; dps_std_dev: number;
-  stats: HunterStats; sources: SourceResult[]; placeholders: string[];
+  stats: HunterStats; sources: SourceResult[]; gaps: Gap[];
   log: { time: number; source: string; event: string; damage: number }[];
   mana: { time: number; mana: number }[];
 }
 export interface WeightsResult {
-  base_dps: number; iterations: number; placeholders: string[];
+  base_dps: number; iterations: number; gaps: Gap[];
   weights: { stat: string; step: number; dps_per_point: number; ci95: number; relative_to_agility: number }[];
 }
 

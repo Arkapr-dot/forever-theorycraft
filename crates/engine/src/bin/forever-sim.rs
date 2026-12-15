@@ -1,5 +1,5 @@
 use forever_engine::{
-    Character, HunterData, derive_hunter_stats, simulate, stat_weights, weights_csv,
+    Character, HunterData, Status, derive_hunter_stats, simulate, stat_weights, weights_csv,
 };
 use std::process::ExitCode;
 
@@ -39,7 +39,7 @@ fn run(args: Vec<String>) -> Result<(), String> {
     let c = Character::from_json(&read(character_path)?)?;
     println!("{} (level {} {})", c.name, c.level, data.class);
 
-    let placeholders = match cmd.as_str() {
+    let gaps = match cmd.as_str() {
         "stats" => {
             let s = derive_hunter_stats(&data, &c)?;
             println!("  Ranged attack power  {:.0}", s.ranged_attack_power);
@@ -49,7 +49,7 @@ fn run(args: Vec<String>) -> Result<(), String> {
                 s.miss_percent, c.target_level_diff
             );
             println!("  Auto Shot interval   {:.3} s", s.attack_interval);
-            s.placeholders
+            s.gaps
         }
         "sim" => {
             let r = simulate(&data, &c)?;
@@ -82,7 +82,7 @@ fn run(args: Vec<String>) -> Result<(), String> {
                     );
                 }
             }
-            r.placeholders
+            r.gaps
         }
         "weights" => {
             let w = stat_weights(&data, &c)?;
@@ -101,14 +101,37 @@ fn run(args: Vec<String>) -> Result<(), String> {
                     .map_err(|e| format!("cannot write {p}: {e}"))?;
                 println!("Wrote {p}");
             }
-            w.placeholders
+            w.gaps
         }
         _ => return Err(USAGE.into()),
     };
-    if placeholders.is_empty() {
+    let names = |want: &[Status]| -> Vec<String> {
+        gaps.iter()
+            .filter(|g| want.contains(&g.status))
+            .map(|g| g.name.clone())
+            .collect()
+    };
+    if gaps.is_empty() {
         println!("All values verified.");
     } else {
-        println!("Placeholders used: {}", placeholders.join(", "));
+        for (title, list) in [
+            (
+                "Conflicting sources (check in game)",
+                names(&[Status::Conflict]),
+            ),
+            (
+                "Placeholders (no source found)",
+                names(&[Status::Placeholder]),
+            ),
+            (
+                "Public source, not yet checked in game",
+                names(&[Status::Sourced]),
+            ),
+        ] {
+            if !list.is_empty() {
+                println!("{title}: {}", list.join(", "));
+            }
+        }
     }
     Ok(())
 }

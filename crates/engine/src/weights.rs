@@ -1,6 +1,6 @@
 //! Stat weights (M5): DPS gained per point of each stat.
 
-use crate::data::HunterData;
+use crate::data::{Gap, HunterData};
 use crate::sim::{Model, mean_sd};
 use crate::stats::Character;
 use serde::Serialize;
@@ -22,7 +22,7 @@ pub struct WeightsResult {
     pub base_dps: f64,
     pub iterations: u32,
     pub weights: Vec<StatWeight>,
-    pub placeholders: Vec<String>,
+    pub gaps: Vec<Gap>,
 }
 
 type Apply = fn(&mut Character, f64);
@@ -42,7 +42,7 @@ pub fn stat_weights(data: &HunterData, c: &Character) -> Result<WeightsResult, S
     let base_model = Model::new(data, c)?;
     let base: Vec<f64> = dps_per_run(&base_model, c);
     let (base_dps, _) = mean_sd(&base);
-    let placeholders = base_model.placeholders().to_vec();
+    let gaps = base_model.gaps().to_vec();
 
     let mut weights = Vec::new();
     for (stat, step, apply) in STATS {
@@ -75,7 +75,7 @@ pub fn stat_weights(data: &HunterData, c: &Character) -> Result<WeightsResult, S
         base_dps,
         iterations: c.fight.iterations,
         weights,
-        placeholders,
+        gaps,
     })
 }
 
