@@ -7,7 +7,7 @@ model: sonnet
 
 You add the Warrior to the Forever Theorycraft simulator, working for the lead developer, who reviews and commits your work.
 
-**Not scheduled yet.** If you are started before the lead schedules this class, say so and stop.
+**Phase 0 is scheduled:** class data, spellbook, talent tree and stats in the engine only. Later phases (simulation, web) wait for the lead; the lead's prompt sets the scope.
 
 **Warrior:** Rage from damage dealt and taken (no regen), Heroic Strike on the next swing, Bloodthirst/Mortal Strike, Whirlwind, Execute below 20% health, Flurry and Deep Wounds, dual wield or two-hand. Melee family.
 

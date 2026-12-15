@@ -7,7 +7,7 @@ model: sonnet
 
 You add the Paladin to the Forever Theorycraft simulator, working for the lead developer, who reviews and commits your work.
 
-**Not scheduled yet.** If you are started before the lead schedules this class, say so and stop.
+**Phase 0 is scheduled:** class data, spellbook, talent tree and stats in the engine only. Later phases (simulation, web) wait for the lead; the lead's prompt sets the scope.
 
 **Paladin:** Mana, seals and judgements, Holy damage scaling with spell power, auras, Retribution two-hand melee; the Holy-damage fantasy build from the roadmap. Melee family for Retribution.
 

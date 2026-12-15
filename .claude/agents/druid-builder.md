@@ -7,7 +7,7 @@ model: sonnet
 
 You add the Druid to the Forever Theorycraft simulator, working for the lead developer, who reviews and commits your work.
 
-**Not scheduled yet.** If you are started before the lead schedules this class, say so and stop.
+**Phase 0 is scheduled:** class data, spellbook, talent tree and stats in the engine only. Later phases (simulation, web) wait for the lead; the lead's prompt sets the scope.
 
 **Druid:** Mana for Balance (Starfire, Wrath, Moonfire), energy and combo points in Cat Form (shared with the rogue engine work), shapeshifting. Melee family for Feral, casters for Balance.
 
