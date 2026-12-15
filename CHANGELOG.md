@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Talent reset buttons: "Reset all" on the talent tree and a Reset beside each tree name, so a build can be cleared without removing ranks one by one.
 - The web app no longer freezes while simulating: the engine runs in a background worker, only the newest build is simulated, and DPS shows before the stat weights. Fast talent clicks now register one by one instead of jumping to the last rank after a pause.
 - Mana regeneration from spirit: 15 + spirit / 5 mana every 2 s (Classic formula), paused for 5 s after spending mana (the five-second rule); mp5 keeps ticking. Rapid Recuperation (after Serpent Sting), Resourcefulness (after ability crits) and Bestial Discipline let part of it continue while casting, adding up to 100%. Mana for a cast-time shot is taken when the cast finishes, which also starts the five-second rule (as on the Classic server). Hunters now recover mana in long fights: Night Elf 60 rises from 92.8 to 115.5 DPS and against Onyxia from 58.1 to 82.3. The mana chart now samples the exact second.
 - Talent icons: the tree shows each talent's game icon, loaded from Blizzard's icon server (only icon names are stored); talents without points are grey, and initials stand in when an icon cannot load.
