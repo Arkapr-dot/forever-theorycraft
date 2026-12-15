@@ -1,7 +1,7 @@
 """Item database importer for foreverchanges.pro (milestone M8, step 1).
 
 Usage (run with `python3 -I`):
-  scripts/import_items.py fetch <cache_dir> [--only dungeons,raids,quests,lists,items] [--limit N]
+  scripts/import_items.py fetch <cache_dir> [--only dungeons,raids,quests,lists,items,sets] [--limit N]
       (--limit caps the new item pages fetched in this run)
   scripts/import_items.py build <cache_dir> data/items.json
 
@@ -22,7 +22,7 @@ BASE = "https://foreverchanges.pro"
 UA = "forever-theorycraft item importer"
 DELAY = 1.1
 DISALLOWED = ("/api/", "/search", "/spell/", "/admin")
-GROUPS = ("dungeons", "raids", "quests", "lists", "items")
+GROUPS = ("dungeons", "raids", "quests", "lists", "items", "sets")
 BUILD = "1.60.1.71427"
 
 
@@ -115,6 +115,29 @@ def parse_loot_page(page):
         return page_title(page), []
     bosses, _ = json.JSONDecoder().raw_decode(payload, i + len('"bosses":'))
     return page_title(page), bosses
+
+
+def parse_set_page(page):
+    """A /sets/<id>/<slug> page -> {id, name, items, bonuses}, or None."""
+    payload = next_payload(page)
+    i = payload.find('"sets":[')
+    if i < 0:
+        return None
+    sets, _ = json.JSONDecoder().raw_decode(payload, i + len('"sets":'))
+    if not sets:
+        return None
+    s = sets[0]
+    bonuses = []
+    for text in s.get("bonus", []):
+        m = re.fullmatch(r"\((\d+)\) Set: (.+)", text.strip())
+        if not m:
+            continue
+        t = parse_tooltip(["Equip: " + m.group(2)])
+        b = {"pieces": int(m.group(1)), "stats": t["stats"]}
+        if t.get("effects"):
+            b["effects"] = [e.removeprefix("Equip: ") for e in t["effects"]]
+        bonuses.append(b)
+    return {"id": s["id"], "name": s["name"], "items": [p[0] for p in s.get("pieces", [])], "bonuses": bonuses}
 
 
 def links(page, prefix):
@@ -468,10 +491,21 @@ def build(cache_dir, out_path):
             src.append({"type": "reputation", "faction": f})
         rec["sources"] = src
         items.append(rec)
+    sets = []
+    index = read_cached(cache_dir, "/sets")
+    for path in links(index or "", "/sets/"):
+        page = read_cached(cache_dir, path)
+        if page and (st := parse_set_page(page)):
+            sets.append(st)
+    sets.sort(key=lambda st: st["id"])
+    set_of = {iid: st["id"] for st in sets for iid in st["items"]}
+    for rec in items:
+        if rec["id"] in set_of:
+            rec["set_id"] = set_of[rec["id"]]
     out = {"source": "foreverchanges.pro", "build": BUILD,
            "note": "sourced = the Forever tooltip as listed by the site; placeholder = hidden item, Classic stats stand in. "
                    "Built by scripts/import_items.py; sources come from the site's dungeon, raid and quest pages.",
-           "items": items}
+           "items": items, "sets": sets}
     with open(out_path, "w", encoding="utf-8") as f:
         json.dump(out, f, indent=1, ensure_ascii=False)
         f.write("\n")
@@ -519,6 +553,10 @@ def fetch(cache_dir, only, limit):
             index = f.get("/" + group)
             for path in links(index or "", "/" + group + "/"):
                 f.get(path)
+    if "sets" in only:
+        index = f.get("/sets")
+        for path in links(index or "", "/sets/"):
+            f.get(path)
     if "lists" in only:
         for n in range(1, 26):
             f.get(f"/items/list/{n}")

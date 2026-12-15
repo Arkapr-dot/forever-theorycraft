@@ -140,6 +140,19 @@ class PageTests(unittest.TestCase):
         self.assertEqual(entries[-1]["item_level"], 56)
 
 
+class SetTests(unittest.TestCase):
+    def test_set_page_bonuses(self):
+        s = m.parse_set_page(fixture("set_gladiator.html"))
+        self.assertEqual((s["id"], s["name"]), (1, "The Gladiator"))
+        self.assertEqual(s["items"][:2], [11726, 11728])
+        self.assertEqual(len(s["items"]), 6)
+        b = {x["pieces"]: x for x in s["bonuses"]}
+        self.assertEqual(b[3]["stats"], {"attack_power": 20})
+        self.assertEqual(b[5]["stats"], {"crit_percent": 1})
+        self.assertEqual(b[2]["stats"], {})
+        self.assertTrue(b[4]["effects"][0].startswith("Chance on hit to gain 5% attack speed"))
+
+
 class BuildTests(unittest.TestCase):
     """Each source type, through a small cache made of the fixtures."""
 
@@ -161,14 +174,21 @@ class BuildTests(unittest.TestCase):
         put("/item/15853/windreaper", fixture("item_mace.html"))     # quest reward (page content stands in)
         put("/item/20131/battle-tabard-of-the-defilers", fixture("item_tabard.html"))
         put("/item/13950/detention-strap", fixture("item_hidden.html"))
+        put("/sets", '<a href="/sets/1/the-gladiator">x</a>')
+        put("/sets/1/the-gladiator", fixture("set_gladiator.html"))
         out = os.path.join(d, "items.json")
         m.build(d, out)
         with open(out, encoding="utf-8") as f:
-            cls.items = {i["id"]: i for i in json.load(f)["items"]}
+            out = json.load(f)
+        cls.items = {i["id"]: i for i in out["items"]}
+        cls.sets = out["sets"]
 
     @classmethod
     def tearDownClass(cls):
         cls.tmp.cleanup()
+
+    def test_sets_are_written(self):
+        self.assertEqual([s["name"] for s in self.sets], ["The Gladiator"])
 
     def test_dungeon_source(self):
         self.assertEqual(self.items[16734]["sources"], [{"type": "dungeon", "dungeon": "Scholomance", "boss": "Kirtonos the Herald"}])
