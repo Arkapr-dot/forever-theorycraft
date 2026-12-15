@@ -466,6 +466,8 @@ struct PoisonDot {
     stacks: u32,
     until: f64,
     next_tick: f64,
+    /// Share of the damage that reaches the target, from the last application (as `Dot`).
+    reach: f64,
 }
 
 impl RunOut {
@@ -1328,6 +1330,7 @@ impl<'a> Model<'a> {
                 Some(d) if d.source == i => {
                     d.stacks = (d.stacks + 1).min(sd.max_stacks);
                     d.until = t + sd.duration;
+                    d.reach = self.fight.damage_factor(t).min(1.0);
                 }
                 _ => {
                     out.poison_dot = Some(PoisonDot {
@@ -1335,6 +1338,7 @@ impl<'a> Model<'a> {
                         stacks: 1,
                         until: t + sd.duration,
                         next_tick: t + sd.tick_interval,
+                        reach: self.fight.damage_factor(t).min(1.0),
                     })
                 }
             }
@@ -1419,6 +1423,14 @@ impl<'a> Model<'a> {
                     && energy + EPS >= self.energy_cost(i, ooc)
                     && self.targets_allow(i, 0.0)
             });
+        // Swings wait at most a global cooldown per ability that keeps stealth, and one for
+        // the opener, after the pull: a rotation condition may never let the opener go.
+        let hold_until = pull
+            + self.gcd
+                * (1.0
+                    + (0..n)
+                        .filter(|&i| self.abilities[i].1.keeps_stealth)
+                        .count() as f64);
 
         let log = |out: &mut RunOut, t: f64, src: usize, event: &str, damage: f64| {
             if record && out.log.len() < LOG_LIMIT {
@@ -1635,12 +1647,23 @@ impl<'a> Model<'a> {
                 let i = d.source;
                 let p = self.abilities[i].1.weapon_proc.as_ref().expect("a poison");
                 let sd = p.stack_dot.as_ref().expect("a stacking poison");
+                // Temporary poison damage bonuses (Venom) running at the tick.
+                let venom: f64 = self
+                    .triggered
+                    .iter()
+                    .zip(&trigger_until)
+                    .filter(|(e, until)| {
+                        e.kind == EffectKind::PoisonDamagePercent && **until > t + EPS
+                    })
+                    .map(|(e, _)| e.amount)
+                    .sum();
                 let per_stack = sd.total_damage / (sd.duration / sd.tick_interval).round().max(1.0)
                     + sd.ap_per_tick * rap;
                 let mut dmg = per_stack
                     * d.stacks as f64
                     * self.damage_mult[i + 1]
-                    * (1.0 + self.poison_damage_bonus / 100.0)
+                    * (1.0 + (self.poison_damage_bonus + venom) / 100.0)
+                    * d.reach
                     * self.fight.damage_factor(t).max(1.0);
                 let crit = rng.unit() * 100.0 < self.stats.crit_percent;
                 if crit {
@@ -1804,7 +1827,7 @@ impl<'a> Model<'a> {
                     let a = &self.abilities[i].1;
                     a.requires_stealth && (dagger || !a.requires_dagger) && self.targets_allow(i, t)
                 });
-            if defer_swings && t + EPS >= pull && !opener_possible {
+            if defer_swings && t + EPS >= pull && (!opener_possible || t + EPS >= hold_until) {
                 defer_swings = false;
                 // Swings held past their time start now, not back in time.
                 next_auto = next_auto.max(t);
@@ -1817,7 +1840,10 @@ impl<'a> Model<'a> {
                 next = next.min(e);
             }
             // Auto Shot keeps its own clock unless the current cast blocks it.
-            // A held-back swing waits for the opener; other events wake the loop meanwhile.
+            // A held-back swing waits for the opener, at most until `hold_until`.
+            if defer_swings && hold_until > t + EPS {
+                next = next.min(hold_until);
+            }
             let held = |x: f64| {
                 if defer_swings && x <= t + EPS {
                     f64::INFINITY

@@ -76,6 +76,12 @@ pub fn apply_buffs(
     c: &Character,
     db: &BuffDb,
 ) -> Result<(Character, BuffSummary), String> {
+    // Poisons in the rotation take the weapons' temporary enchant, so a stone has no room.
+    let poisoned = c.rotation.iter().any(|id| {
+        data.abilities
+            .get(id)
+            .is_some_and(|a| a.value.weapon_proc.is_some())
+    });
     let mut out = c.clone();
     out.buffs.clear();
     let mut summary = BuffSummary::default();
@@ -117,7 +123,11 @@ pub fn apply_buffs(
         out.stat_percent += b.stat_percent;
         out.fight.target_armor = (out.fight.target_armor - b.armor_reduction).max(0.0);
 
-        if b.weapon_damage != 0.0 {
+        if b.weapon_damage != 0.0 && poisoned {
+            summary
+                .not_simulated
+                .push(format!("{}: the weapons carry poisons", b.name));
+        } else if b.weapon_damage != 0.0 {
             let mut hit = false;
             for w in [out.weapon.as_mut(), out.off_hand.as_mut()]
                 .into_iter()

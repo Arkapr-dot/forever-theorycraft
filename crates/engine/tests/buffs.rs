@@ -173,3 +173,12 @@ fn a_buff_proc_reaches_the_character() {
     assert_eq!(c.procs[0].extra_attack_power, Some(246.0));
     assert!(c.procs[0].main_hand_only);
 }
+
+#[test]
+fn a_stone_has_no_room_on_poisoned_weapons() {
+    let mut c = rogue(&["stone"]);
+    c.rotation = vec!["instant_poison".into()];
+    let (g, sum) = apply_buffs(&class("rogue"), &c, &db()).unwrap();
+    assert_eq!(g.weapon.unwrap().min_damage, 50.0);
+    assert_eq!(sum.not_simulated, ["Stone: the weapons carry poisons"]);
+}

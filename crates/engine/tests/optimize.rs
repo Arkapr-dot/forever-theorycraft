@@ -86,7 +86,7 @@ fn a_hunter_rotation_with_serpent_sting_above_sniper_shot_is_fixed() {
 }
 
 /// Fixed-seed golden for the Combat example's search.
-const COMBAT_SEARCH_DPS: f64 = 348.718_740_981_612_2;
+const COMBAT_SEARCH_DPS: f64 = 355.722_395_658_366_34;
 
 #[test]
 fn combat_search_matches_its_golden() {

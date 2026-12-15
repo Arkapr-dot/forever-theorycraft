@@ -159,6 +159,42 @@ fn deadly_poison_ticks_add_attack_power_hand_calculated() {
 }
 
 #[test]
+fn deadly_poison_rank_crit_and_reach_hand_calculated() {
+    let (mut d, mut c) = certain();
+    c.weapon = Some(weapon(100.0, 20.0));
+    c.rotation = vec!["deadly_poison".into()];
+    c.fight.duration_seconds = 12.5;
+    // Level 54 trains rank IV: 96 over 4 ticks, 24 per stack; 2 stacks from 0 s.
+    c.level = 54;
+    let r = simulate(&d, &c).unwrap();
+    close(source(&r, "deadly_poison").damage, 8.0 * 24.0);
+    c.level = 60;
+    // Every tick crits for 1.5x.
+    d.values.get_mut("base_crit_percent").unwrap().value = 100.0;
+    let p = d
+        .abilities
+        .get_mut("deadly_poison")
+        .unwrap()
+        .value
+        .weapon_proc
+        .as_mut()
+        .unwrap();
+    p.crit_multiplier = 1.5;
+    let r = simulate(&d, &c).unwrap();
+    let dp = source(&r, "deadly_poison");
+    assert_eq!(dp.crits, 4.0);
+    close(dp.damage, 8.0 * 31.0 * 1.5);
+    // Applied while only a tenth of the damage reaches the target: ticks keep that share.
+    d.values.get_mut("base_crit_percent").unwrap().value = 0.0;
+    c.fight.uptime = vec![forever_engine::UptimeWindow {
+        until_seconds: 100.0,
+        damage_factor: 0.1,
+    }];
+    let r = simulate(&d, &c).unwrap();
+    close(source(&r, "deadly_poison").damage, 8.0 * 31.0 * 0.1);
+}
+
+#[test]
 fn two_poisons_coat_one_hand_each_hand_calculated() {
     let (mut d, mut c) = certain();
     for r in &mut d.abilities.get_mut("instant_poison").unwrap().value.ranks {
@@ -241,4 +277,4 @@ fn procs_golden() {
     assert!((a.dps_mean - PROCS_DPS).abs() < 1e-6, "dps {}", a.dps_mean);
 }
 
-const PROCS_DPS: f64 = 211.782_420_901_404_04;
+const PROCS_DPS: f64 = 220.140_910_240_549_77;
