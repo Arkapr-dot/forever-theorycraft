@@ -17,3 +17,7 @@ Its `robots.txt` allows the public pages but disallows `/api/`, `/search` and `/
 ## Open conflicts
 
 None. Lone Wolf (15% vs 20%) was resolved: `user` and `fc-site` (build 1.60.1.71427) say 15%, while `fh-wiki`, `gamerguides` and `wowgg` say 20% from older patches.
+
+## Talent data (M7)
+
+- `data/hunter-talents.json`: 50 Hunter talents (positions, max rank, rank texts, prerequisites) from the foreverchanges.pro `/talents/hunter` page, build 1.60.1.71427, saved by the user as a .har file and converted with `scripts/import_talents.py`. The site marks all 50 as read from the game client (`client_data`), so they are `sourced`, not yet `verified` in game. The .har itself is not committed.
