@@ -1,6 +1,7 @@
 {
   "class": "hunter",
   "game_build": "WoW Forever; sources read December 2026, build not yet recorded",
+  "auto_attack": {"name": "auto_shot", "ranged": true, "uses_ammo": true},
   "values": {
     "rap_per_agility": {"value": 2.0, "status": "sourced", "source": "fh-wiki: Stat Mechanics", "note": "1 agility = 2 ranged attack power."},
     "rap_per_level": {"value": 2.0, "status": "placeholder", "note": "Ranged attack power per level (Classic rule); no Forever source found."},

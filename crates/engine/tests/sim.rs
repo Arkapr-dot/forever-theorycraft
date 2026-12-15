@@ -1,7 +1,7 @@
-use forever_engine::{Character, HunterData, simulate, stat_weights, weights_csv};
+use forever_engine::{Character, ClassData, simulate, stat_weights, weights_csv};
 
-fn data() -> HunterData {
-    HunterData::from_json(include_str!("../../../data/hunter.json")).unwrap()
+fn data() -> ClassData {
+    ClassData::from_json(include_str!("../../../data/hunter/class.json")).unwrap()
 }
 
 fn example() -> Character {
@@ -14,7 +14,7 @@ fn plain() -> Character {
     c.agility = 0.0;
     c.gear_crit_percent = 0.0;
     c.gear_hit_percent = 9.0; // caps a +3 target (8% miss + 1% suppression)
-    c.gear_ranged_attack_power = 0.0;
+    c.gear_attack_power = 0.0;
     c.weapon.min_damage = 100.0;
     c.weapon.max_damage = 100.0;
     c.ammo_dps = 0.0;

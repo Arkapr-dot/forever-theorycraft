@@ -29,43 +29,32 @@ pub struct Tagged<T> {
     pub note: String,
 }
 
-/// Hunter game rules, loaded from `data/hunter.json`.
+/// One class's game rules, loaded from `data/<class>/class.json`.
 #[derive(Debug, Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
-pub struct HunterData {
+pub struct ClassData {
     pub class: String,
     pub game_build: String,
-    pub values: HunterValues,
+    pub auto_attack: AutoAttack,
+    /// Numbers the class rules read by name; see `ClassData::value`.
+    pub values: BTreeMap<String, Tagged<f64>>,
     #[serde(default)]
     pub abilities: BTreeMap<String, Tagged<Ability>>,
 }
 
+/// The white-damage attack that runs on its own timer (Auto Shot, melee swings).
 #[derive(Debug, Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
-pub struct HunterValues {
-    pub rap_per_level: Tagged<f64>,
-    pub rap_per_agility: Tagged<f64>,
-    pub rap_offset: Tagged<f64>,
-    pub agility_per_crit_percent: Tagged<f64>,
-    pub base_crit_percent: Tagged<f64>,
-    pub rap_damage_divisor: Tagged<f64>,
-    pub rap_normalized_speed: Tagged<f64>,
-    pub crit_damage_multiplier: Tagged<f64>,
-    pub base_miss_percent: Tagged<f64>,
-    pub miss_per_skill_gap_near: Tagged<f64>,
-    pub miss_per_skill_gap_far: Tagged<f64>,
-    pub hit_suppression_gap: Tagged<f64>,
-    pub hit_suppression_per_skill: Tagged<f64>,
-    pub crit_suppression_per_level: Tagged<f64>,
-    pub crit_gear_suppression_per_level: Tagged<f64>,
-    pub armor_constant_base: Tagged<f64>,
-    pub armor_constant_per_level: Tagged<f64>,
-    pub gcd_seconds: Tagged<f64>,
-    pub mana_tick_seconds: Tagged<f64>,
-    pub lone_wolf_damage_percent: Tagged<f64>,
+pub struct AutoAttack {
+    pub name: String,
+    #[serde(default)]
+    pub ranged: bool,
+    /// Adds ammo damage per second times weapon speed.
+    #[serde(default)]
+    pub uses_ammo: bool,
 }
 
-/// A hunter ability. Times are seconds; damage is before modifiers.
+/// An ability. Times are seconds; damage is before modifiers.
 #[derive(Debug, Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Ability {
@@ -138,9 +127,18 @@ impl Ability {
     }
 }
 
-impl HunterData {
+impl ClassData {
     pub fn from_json(text: &str) -> Result<Self, String> {
-        serde_json::from_str(text).map_err(|e| format!("invalid hunter data: {e}"))
+        serde_json::from_str(text).map_err(|e| format!("invalid class data: {e}"))
+    }
+
+    /// Reads a named value and records it in `used` unless it is verified.
+    pub fn value(&self, used: &mut Usage, name: &str) -> Result<f64, String> {
+        let tagged = self
+            .values
+            .get(name)
+            .ok_or_else(|| format!("{} data is missing the value `{name}`", self.class))?;
+        Ok(*used.read(name, tagged))
     }
 }
 

@@ -2,17 +2,19 @@
 
 ```mermaid
 flowchart LR
-    Data[data/*.json<br>verified or placeholder] --> Engine[crates/engine<br>Rust simulation]
+    Data[data/&lt;class&gt;/*.json<br>status per value] --> Engine[crates/engine<br>Rust simulation]
     Engine --> CLI[forever-sim CLI]
     Engine -->|WASM, from M4| Web[web/ React app]
 ```
 
 | Part | Owns |
 | --- | --- |
-| `data/` | Game numbers per class, each marked `verified` or `placeholder`. |
-| `crates/engine` | Stat derivation and the event-driven combat simulation. No UI code; deterministic for a given seed. |
+| `data/` | `classes.json` lists all classes; `data/<class>/class.json` holds that class's numbers and abilities, `talents.json` its talents. Every value has a status: `verified`, `sourced`, `conflict` or `placeholder`. |
+| `crates/engine` | The event-driven combat simulation, shared by all classes; `classes/<class>.rs` implements `ClassRules` (stat derivation, class damage multiplier, stats to weigh). No UI code; deterministic for a given seed. |
 | `forever-sim` | Command line over the engine, for quick runs and tests. |
-| `web/` | React app. From M4 it runs the engine in the browser and is published on GitHub Pages. |
+| `web/` | React app running the engine as WebAssembly, published on GitHub Pages. `classes.ts` holds each class's input fields and presets; the class picker offers a class once it has data, rules and UI parts. |
+
+**Adding a class:** add `data/<class>/class.json`, a rules module in `crates/engine/src/classes/`, its entry in `rules_for`, UI parts in `web/src/classes.ts`, then set `ready` in `data/classes.json`.
 
 **Results** carry DPS, a per-ability breakdown and the list of placeholders used.
 

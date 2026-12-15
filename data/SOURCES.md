@@ -20,4 +20,4 @@ None. Lone Wolf (15% vs 20%) was resolved: `user` and `fc-site` (build 1.60.1.71
 
 ## Talent data (M7)
 
-- `data/hunter-talents.json`: 50 Hunter talents (positions, max rank, rank texts, prerequisites) from the foreverchanges.pro `/talents/hunter` page, build 1.60.1.71427, saved by the user as a .har file and converted with `scripts/import_talents.py`. The site marks all 50 as read from the game client (`client_data`), so they are `sourced`, not yet `verified` in game. The .har itself is not committed.
+- `data/hunter/talents.json`: 50 Hunter talents (positions, max rank, rank texts, prerequisites) from the foreverchanges.pro `/talents/hunter` page, build 1.60.1.71427, saved by the user as a .har file and converted with `scripts/import_talents.py`. The site marks all 50 as read from the game client (`client_data`), so they are `sourced`, not yet `verified` in game. The .har itself is not committed.

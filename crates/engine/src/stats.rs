@@ -1,26 +1,38 @@
-//! Hunter stat derivation (M1).
+//! Characters and derived stats, shared by every class.
 
-use crate::data::{Gap, HunterData, Usage};
+use crate::classes::rules_for;
+use crate::data::{ClassData, Gap, Usage};
 use crate::sim::Fight;
 use serde::{Deserialize, Serialize};
 
 /// A character as read from its character sheet and gear.
 ///
-/// `agility` is the sheet total. The `gear_*` fields are bonuses from gear
-/// and buffs only, so no contribution is counted twice.
+/// Primary stats are sheet totals. The `gear_*` fields are bonuses from gear
+/// and buffs only, so no contribution is counted twice. A class reads only the
+/// fields it uses.
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct Character {
+    /// Class id, matching `data/<class>/class.json`. Older files have none and are hunters.
+    #[serde(default = "default_class")]
+    pub class: String,
     pub name: String,
     pub level: u32,
+    #[serde(default)]
     pub agility: f64,
     #[serde(default)]
-    pub gear_ranged_attack_power: f64,
+    pub strength: f64,
+    #[serde(default)]
+    pub intellect: f64,
+    #[serde(default)]
+    pub spirit: f64,
+    #[serde(default, alias = "gear_ranged_attack_power")]
+    pub gear_attack_power: f64,
     #[serde(default)]
     pub gear_crit_percent: f64,
     #[serde(default)]
     pub gear_hit_percent: f64,
-    /// Ranged weapon skill; 300 is the cap for a level 60 character.
+    /// Weapon skill; 300 is the cap for a level 60 character.
     #[serde(default = "default_skill")]
     pub weapon_skill: f64,
     pub weapon: Weapon,
@@ -41,6 +53,10 @@ pub struct Character {
     pub fight: Fight,
 }
 
+fn default_class() -> String {
+    "hunter".into()
+}
+
 fn default_skill() -> f64 {
     300.0
 }
@@ -50,7 +66,7 @@ fn default_skill() -> f64 {
 pub struct Weapon {
     pub min_damage: f64,
     pub max_damage: f64,
-    /// Seconds between shots before haste.
+    /// Seconds between attacks before haste.
     pub speed: f64,
 }
 
@@ -60,23 +76,30 @@ impl Character {
     }
 }
 
-/// Derived ranged stats. Percentages are 0 to 100.
+/// Derived combat stats. Percentages are 0 to 100.
 #[derive(Debug, Clone, PartialEq, Serialize)]
-pub struct HunterStats {
-    pub ranged_attack_power: f64,
+pub struct Stats {
+    pub attack_power: f64,
     /// Crit chance against the chosen target, after level suppression.
     pub crit_percent: f64,
     /// Miss chance against the chosen target, after hit.
     pub miss_percent: f64,
     /// Hit needed to reach 0% miss against the chosen target.
     pub hit_cap_percent: f64,
-    /// Seconds between Auto Shots after quiver haste.
+    /// Seconds between auto attacks after haste from gear.
     pub attack_interval: f64,
     /// Non-verified values this result used.
     pub gaps: Vec<Gap>,
 }
 
-pub fn derive_hunter_stats(data: &HunterData, c: &Character) -> Result<HunterStats, String> {
+/// Derives stats with the rules of the character's class.
+pub fn derive_stats(data: &ClassData, c: &Character) -> Result<Stats, String> {
+    if data.class != c.class {
+        return Err(format!(
+            "character is a {} but the data file is for {}",
+            c.class, data.class
+        ));
+    }
     if c.level == 0 {
         return Err("level must be at least 1".into());
     }
@@ -86,53 +109,8 @@ pub fn derive_hunter_stats(data: &HunterData, c: &Character) -> Result<HunterSta
     if c.weapon.min_damage > c.weapon.max_damage {
         return Err("weapon minimum damage is above its maximum".into());
     }
-
-    let v = &data.values;
     let mut used = Usage::default();
-    let diff = c.target_level_diff as f64;
-
-    let ranged_attack_power = used.read("rap_per_level", &v.rap_per_level) * c.level as f64
-        + used.read("rap_per_agility", &v.rap_per_agility) * c.agility
-        + used.read("rap_offset", &v.rap_offset)
-        + c.gear_ranged_attack_power;
-
-    // Level suppression: all crit loses 1% per level, crit from gear loses extra.
-    let gear_crit = (c.gear_crit_percent
-        - used.read(
-            "crit_gear_suppression_per_level",
-            &v.crit_gear_suppression_per_level,
-        ) * diff)
-        .max(0.0);
-    let crit_percent = (used.read("base_crit_percent", &v.base_crit_percent)
-        + c.agility / used.read("agility_per_crit_percent", &v.agility_per_crit_percent)
-        + gear_crit
-        - used.read("crit_suppression_per_level", &v.crit_suppression_per_level) * diff)
-        .max(0.0);
-
-    // Attack table: defense is 5 per target level; skill closes the gap.
-    let defense = (c.level as f64 + diff) * 5.0;
-    let gap = defense - c.weapon_skill;
-    let per_point = if gap <= *used.read("hit_suppression_gap", &v.hit_suppression_gap) {
-        *used.read("miss_per_skill_gap_near", &v.miss_per_skill_gap_near)
-    } else {
-        *used.read("miss_per_skill_gap_far", &v.miss_per_skill_gap_far)
-    };
-    let base_miss =
-        (used.read("base_miss_percent", &v.base_miss_percent) + gap * per_point).max(0.0);
-    let suppression = ((gap - v.hit_suppression_gap.value)
-        * used.read("hit_suppression_per_skill", &v.hit_suppression_per_skill))
-    .max(0.0);
-    let hit_cap_percent = base_miss + suppression;
-    let miss_percent = (base_miss - (c.gear_hit_percent - suppression).max(0.0)).max(0.0);
-
-    let attack_interval = c.weapon.speed / (1.0 + c.quiver_haste_percent / 100.0);
-
-    Ok(HunterStats {
-        ranged_attack_power,
-        crit_percent,
-        miss_percent,
-        hit_cap_percent,
-        attack_interval,
-        gaps: used.into_gaps(),
-    })
+    let mut s = rules_for(&c.class)?.derive_stats(data, c, &mut used)?;
+    s.gaps = used.into_gaps();
+    Ok(s)
 }

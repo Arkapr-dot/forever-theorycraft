@@ -1,12 +1,13 @@
 use forever_engine::{
-    Character, HunterData, Status, derive_hunter_stats, simulate, stat_weights, weights_csv,
+    Character, ClassData, Status, derive_stats, simulate, stat_weights, weights_csv,
 };
 use std::process::ExitCode;
 
 const USAGE: &str = "usage:
-  forever-sim stats   <character.json> [--data <hunter.json>]
-  forever-sim sim     <character.json> [--data <hunter.json>] [--log]
-  forever-sim weights <character.json> [--data <hunter.json>] [--csv <out.csv>]";
+  forever-sim stats   <character.json> [--data <class.json>]
+  forever-sim sim     <character.json> [--data <class.json>] [--log]
+  forever-sim weights <character.json> [--data <class.json>] [--csv <out.csv>]
+The data file defaults to data/<class>/class.json for the character's class.";
 
 fn main() -> ExitCode {
     match run(std::env::args().skip(1).collect()) {
@@ -22,33 +23,34 @@ fn run(args: Vec<String>) -> Result<(), String> {
     let [cmd, character_path, rest @ ..] = args.as_slice() else {
         return Err(USAGE.into());
     };
-    let mut data_path = "data/hunter.json".to_string();
+    let mut data_path = None;
     let mut csv_path = None;
     let mut show_log = false;
     let mut it = rest.iter();
     while let Some(a) = it.next() {
         match a.as_str() {
-            "--data" => data_path = it.next().ok_or(USAGE)?.clone(),
+            "--data" => data_path = Some(it.next().ok_or(USAGE)?.clone()),
             "--csv" => csv_path = Some(it.next().ok_or(USAGE)?.clone()),
             "--log" => show_log = true,
             _ => return Err(USAGE.into()),
         }
     }
     let read = |p: &str| std::fs::read_to_string(p).map_err(|e| format!("cannot read {p}: {e}"));
-    let data = HunterData::from_json(&read(&data_path)?)?;
     let c = Character::from_json(&read(character_path)?)?;
+    let data_path = data_path.unwrap_or_else(|| format!("data/{}/class.json", c.class));
+    let data = ClassData::from_json(&read(&data_path)?)?;
     println!("{} (level {} {})", c.name, c.level, data.class);
 
     let gaps = match cmd.as_str() {
         "stats" => {
-            let s = derive_hunter_stats(&data, &c)?;
-            println!("  Ranged attack power  {:.0}", s.ranged_attack_power);
+            let s = derive_stats(&data, &c)?;
+            println!("  Attack power         {:.0}", s.attack_power);
             println!("  Crit chance          {:.2}%", s.crit_percent);
             println!(
                 "  Miss chance          {:.2}% (target +{} levels)",
                 s.miss_percent, c.target_level_diff
             );
-            println!("  Auto Shot interval   {:.3} s", s.attack_interval);
+            println!("  Auto attack interval {:.3} s", s.attack_interval);
             s.gaps
         }
         "sim" => {

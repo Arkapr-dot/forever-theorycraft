@@ -1,11 +1,9 @@
 import { StrictMode, useEffect, useMemo, useState } from "react";
 import { createRoot } from "react-dom/client";
-import hunterJson from "../../data/hunter.json";
-import { call, type Character, type Gap, type HunterData, type SimResult, type WeightsResult } from "./engine";
-import { presets } from "./presets";
+import { classById, classes, type ClassInfo } from "./classes";
+import { call, type Character, type ClassData, type Gap, type SimResult, type WeightsResult } from "./engine";
 import "./style.css";
 
-const data = hunterJson as unknown as HunterData;
 const STORAGE_KEY = "forever-theorycraft:character";
 const label = (s: string) => s.replace(/_/g, " ").replace(/^\w/, (c) => c.toUpperCase());
 
@@ -14,44 +12,15 @@ function loadCharacter(): Character {
     const saved = localStorage.getItem(STORAGE_KEY);
     // Fill fields added since the save was made; drop fields the engine no longer knows.
     if (saved) {
-      const base = structuredClone(presets[0].character);
-      const old = JSON.parse(saved) as Partial<Character>;
+      const old = JSON.parse(saved) as Partial<Character> & { gear_ranged_attack_power?: number };
+      const base = structuredClone(classById(old.class).presets[0].character);
+      if (old.gear_ranged_attack_power !== undefined) old.gear_attack_power ??= old.gear_ranged_attack_power;
       const known = Object.fromEntries(Object.entries(old).filter(([k]) => k in base));
-      return { ...base, ...known, weapon: { ...base.weapon, ...old.weapon }, fight: { ...base.fight, ...old.fight } };
+      return { ...base, ...known, class: base.class, weapon: { ...base.weapon, ...old.weapon }, fight: { ...base.fight, ...old.fight } };
     }
   } catch { /* ignore a corrupt save */ }
-  return structuredClone(presets[0].character);
+  return structuredClone(classById(undefined).presets[0].character);
 }
-
-type Field = { name: string; hint?: string; get: (c: Character) => number; set: (c: Character, v: number) => void; step?: number };
-const f = (name: string, get: Field["get"], set: Field["set"], hint?: string, step?: number): Field => ({ name, get, set, hint, step });
-
-const sections: { title: string; open?: boolean; fields: Field[] }[] = [
-  { title: "Stats", open: true, fields: [
-    f("Level", (c) => c.level, (c, v) => (c.level = v)),
-    f("Agility", (c) => c.agility, (c, v) => (c.agility = v), "sheet total"),
-    f("Attack power", (c) => c.gear_ranged_attack_power, (c, v) => (c.gear_ranged_attack_power = v), "from gear"),
-    f("Crit", (c) => c.gear_crit_percent, (c, v) => (c.gear_crit_percent = v), "% from gear", 0.1),
-    f("Hit", (c) => c.gear_hit_percent, (c, v) => (c.gear_hit_percent = v), "% from gear", 0.1),
-    f("Weapon skill", (c) => c.weapon_skill, (c, v) => (c.weapon_skill = v), "300 at level 60"),
-    f("Mana", (c) => c.mana, (c, v) => (c.mana = v)),
-    f("Mana per 5 s", (c) => c.mp5, (c, v) => (c.mp5 = v)),
-  ] },
-  { title: "Weapon & ammo", fields: [
-    f("Min damage", (c) => c.weapon.min_damage, (c, v) => (c.weapon.min_damage = v)),
-    f("Max damage", (c) => c.weapon.max_damage, (c, v) => (c.weapon.max_damage = v)),
-    f("Speed", (c) => c.weapon.speed, (c, v) => (c.weapon.speed = v), "seconds", 0.1),
-    f("Ammo DPS", (c) => c.ammo_dps, (c, v) => (c.ammo_dps = v), undefined, 0.1),
-    f("Quiver haste", (c) => c.quiver_haste_percent, (c, v) => (c.quiver_haste_percent = v), "%"),
-  ] },
-  { title: "Fight", fields: [
-    f("Target levels above you", (c) => c.target_level_diff, (c, v) => (c.target_level_diff = Math.max(0, Math.min(3, Math.round(v)))), "0 to 3"),
-    f("Target armor", (c) => c.fight.target_armor, (c, v) => (c.fight.target_armor = v)),
-    f("Duration", (c) => c.fight.duration_seconds, (c, v) => (c.fight.duration_seconds = v), "seconds"),
-    f("Fights to average", (c) => c.fight.iterations, (c, v) => (c.fight.iterations = Math.max(1, Math.round(v)))),
-    f("Random seed", (c) => c.fight.seed, (c, v) => (c.fight.seed = Math.round(v))),
-  ] },
-];
 
 function App() {
   const [c, setC] = useState<Character>(loadCharacter);
@@ -62,6 +31,8 @@ function App() {
   const [dragFrom, setDragFrom] = useState<number>();
   const [runs, setRuns] = useState(0);
   const [status, setStatus] = useState<{ running: boolean; ms?: number }>({ running: true });
+  const cls: ClassInfo = classById(c.class);
+  const data = cls.data as ClassData;
   const abilities = Object.keys(data.abilities);
 
   const update = (fn: (c: Character) => void) => setC((old) => { const n = structuredClone(old); fn(n); return n; });
@@ -100,15 +71,23 @@ function App() {
       <header className="top">
         <div>
           <h1>Forever Theorycraft</h1>
-          <p>Lone Wolf hunter DPS simulator for WoW Forever</p>
+          <p>{cls.subtitle ?? `${cls.name} DPS simulator for WoW Forever`}</p>
         </div>
         <a href="https://github.com/Arkapr-dot/forever-theorycraft">GitHub</a>
       </header>
 
       <div className="layout">
         <aside className="panel inputs">
+          <label className="classpick">
+            <span>Class</span>
+            <select value={cls.id} onChange={(e) => setC(structuredClone(classById(e.target.value).presets[0].character))}>
+              {classes.map((k) => (
+                <option key={k.id} value={k.id} disabled={!k.ready}>{k.name}{k.ready ? "" : " (coming soon)"}</option>
+              ))}
+            </select>
+          </label>
           <div className="presets" role="group" aria-label="Presets">
-            {presets.map((p) => (
+            {cls.presets.map((p) => (
               <button key={p.label} type="button" onClick={() => setC(structuredClone(p.character))}>{p.label}</button>
             ))}
           </div>
@@ -122,7 +101,7 @@ function App() {
           </div>
           <input className="name" aria-label="Character name" value={c.name} onChange={(e) => update((n) => (n.name = e.target.value))} />
 
-          {sections.map((s) => (
+          {cls.sections.map((s) => (
             <details key={s.title} open={s.open}>
               <summary>{s.title}</summary>
               <div className="fields">
@@ -170,16 +149,16 @@ function App() {
                 <div className="dps"><span className="big">{sim.dps_mean.toFixed(1)}</span><span className="unit">DPS</span></div>
                 <p className="muted">± {sim.dps_std_dev.toFixed(1)} between fights · average of {sim.iterations} fights of {sim.duration_seconds} s</p>
                 <div className="chips">
-                  <Chip k="Attack power" v={sim.stats.ranged_attack_power.toFixed(0)} />
+                  <Chip k="Attack power" v={sim.stats.attack_power.toFixed(0)} />
                   <Chip k="Crit" v={`${sim.stats.crit_percent.toFixed(2)}%`} />
                   <Chip k="Miss" v={`${sim.stats.miss_percent.toFixed(2)}% (cap ${sim.stats.hit_cap_percent.toFixed(1)}% hit)`} />
-                  <Chip k="Auto Shot" v={`${sim.stats.attack_interval.toFixed(2)} s`} />
+                  <Chip k={label(data.auto_attack.name)} v={`${sim.stats.attack_interval.toFixed(2)} s`} />
                 </div>
                 {manaOut !== undefined && <p className="note">⚠ Out of mana after about {manaOut.toFixed(0)} s. Remove expensive shots or add mana regeneration.</p>}
                 <button type="button" className={`gaps ${gaps.length ? "" : "ok"}`} onClick={() => setShowGaps((x) => !x)} aria-expanded={showGaps}>
                   {gaps.length ? `⚠ ${toCheck} values to check in game · ${gaps.length - toCheck} from public sources` : "✓ All values verified"}
                 </button>
-                {showGaps && <Placeholders gaps={gaps} />}
+                {showGaps && <Placeholders gaps={gaps} data={data} />}
               </section>
 
               <section className="panel">
@@ -226,7 +205,7 @@ function App() {
           )}
         </main>
       </div>
-      <footer className="muted">Every number comes from <code>data/hunter.json</code> and is marked verified, sourced, conflict or placeholder. Results are estimates until every value is checked in WoW Forever.</footer>
+      <footer className="muted">Every number comes from <code>data/{cls.id}/class.json</code> and is marked verified, sourced, conflict or placeholder. Results are estimates until every value is checked in WoW Forever.</footer>
     </div>
   );
 }
@@ -250,7 +229,7 @@ const groups: { status: Gap["status"]; title: string }[] = [
   { status: "sourced", title: "From a public source, not yet checked in game" },
 ];
 
-function Placeholders({ gaps }: { gaps: Gap[] }) {
+function Placeholders({ gaps, data }: { gaps: Gap[]; data: ClassData }) {
   const info = (g: Gap) => (g.name.startsWith("ability:") ? data.abilities[g.name.slice(8)] : data.values[g.name]);
   return (
     <div className="gaplist">

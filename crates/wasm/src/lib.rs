@@ -3,7 +3,7 @@
 //! JS calls `alloc`, writes a UTF-8 request into that memory, calls `run`,
 //! then reads `output_len` bytes from `output_ptr`.
 
-use forever_engine::{Character, HunterData, derive_hunter_stats, simulate, stat_weights};
+use forever_engine::{Character, ClassData, derive_stats, simulate, stat_weights};
 use serde::Deserialize;
 use std::cell::RefCell;
 
@@ -14,7 +14,7 @@ thread_local! {
 #[derive(Deserialize)]
 struct Request {
     command: String,
-    data: HunterData,
+    data: ClassData,
     character: Character,
 }
 
@@ -22,7 +22,7 @@ fn handle(input: &[u8]) -> Result<String, String> {
     let req: Request =
         serde_json::from_slice(input).map_err(|e| format!("invalid request: {e}"))?;
     let json = match req.command.as_str() {
-        "stats" => serde_json::to_string(&derive_hunter_stats(&req.data, &req.character)?),
+        "stats" => serde_json::to_string(&derive_stats(&req.data, &req.character)?),
         "sim" => serde_json::to_string(&simulate(&req.data, &req.character)?),
         "weights" => serde_json::to_string(&stat_weights(&req.data, &req.character)?),
         other => return Err(format!("unknown command: {other}")),

@@ -1,6 +1,6 @@
 # Game data
 
-Game numbers live here, one file per class, never in code. Each number has a status: `verified` (checked in game or in a combat log), `sourced` (public source linked, see [SOURCES.md](SOURCES.md)), `conflict` (sources disagree) or `placeholder` (a guess). See [`hunter.json`](hunter.json); a value's `note` says where it comes from.
+Game numbers live here, one folder per class, never in code. Each number has a status: `verified` (checked in game or in a combat log), `sourced` (public source linked, see [SOURCES.md](SOURCES.md)), `conflict` (sources disagree) or `placeholder` (a guess). See [`hunter/class.json`](hunter/class.json); a value's `note` says where it comes from.
 
 ## Checking values in game (M6)
 

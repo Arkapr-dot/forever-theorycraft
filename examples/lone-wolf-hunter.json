@@ -2,7 +2,7 @@
   "name": "Example Lone Wolf hunter",
   "level": 60,
   "agility": 300,
-  "gear_ranged_attack_power": 200,
+  "gear_attack_power": 200,
   "gear_crit_percent": 3.0,
   "gear_hit_percent": 3.0,
   "weapon": {

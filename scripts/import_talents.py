@@ -1,4 +1,4 @@
-"""Turn a saved foreverchanges.pro talent page (.har) into data/hunter-talents.json.
+"""Turn a saved foreverchanges.pro talent page (.har) into data/hunter/talents.json.
 
 Usage: python3 -I scripts/import_talents.py <page.har> <out.json>
 The page embeds its talent records in the Next.js payload; only facts are kept.

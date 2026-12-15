@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Class picker and class-neutral engine (M10a): class data now lives in `data/<class>/` with values read by name, class-specific formulas sit behind `ClassRules`, and the web app lists all nine classes (Hunter ready, the rest coming soon). Hunter results are unchanged. Old character files and browser saves still load.
+- Fixed Auto Shot firing late during Aimed Shot and Multi-Shot casts; old browser saves no longer break the engine; added a Simulate again button. Imported 50 Hunter talents from ForeverChanges (build 1.60.1.71427).
+
 - Replaced guessed formulas with values from the Forever hunter wiki: weapon-skill attack table with hit and crit suppression, normalized attack power for Aimed Shot and Multi-Shot, shared Aimed/Multi cooldown, Auto Shot firing during casts, Arcane Shot and Serpent Sting attack power scaling and Serpent Sting crits. Values now carry a status (`verified`, `sourced`, `conflict`, `placeholder`) and a source register ([data/SOURCES.md](data/SOURCES.md)); Lone Wolf (15%) is verified against the in-game tooltip and ForeverChanges, which supersedes the older 20% in the wiki. New roadmap for talents, items, bosses, more classes, an optimizer and an AI builder.
 - Redesigned the web app: results update live as you type, three preset hunters, characters saved in the browser, a DPS-first layout with grouped inputs, a drag-and-drop rotation, an out-of-mana warning, collapsible placeholder list and a phone-friendly layout.
 - Added the web app (M4, M5): the Rust engine compiled to WebAssembly runs in the browser; enter a hunter, edit the rotation, simulate, see DPS, damage by source, mana and stat weights with a CSV download, and every placeholder used with its note. A manual GitHub Pages workflow is ready.
