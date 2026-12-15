@@ -74,7 +74,7 @@ const ui: Record<string, Pick<ClassInfo, "subtitle" | "rotation" | "defaultRace"
     },
     defaultRace: "human",
     subtitle: "Subtlety rogue DPS simulator for WoW Forever",
-    rotation: ["slice_and_dice", "eviscerate", "hemorrhage", "instant_poison"],
+    rotation: ["ambush", "garrote", "slice_and_dice", "rupture", "eviscerate", "shank", "hemorrhage", "instant_poison"],
   },
 };
 

@@ -122,6 +122,17 @@ pub enum EffectKind {
     DurationPercent,
     /// Share of the target's armor attacks ignore, in percent.
     ArmorIgnorePercent,
+    /// Energy a hit of an ability gives back, in points.
+    EnergyGain,
+    /// Duration of an ability's damage over time or buff, in seconds.
+    DurationSeconds,
+    /// Damage of the character's weapon poisons, in percent; with a trigger, for a while.
+    PoisonDamagePercent,
+    /// Chance to apply poisons, in percentage points; with a trigger, for a while.
+    PoisonChancePercent,
+    /// Energy cost of the first ability out of combat at full energy, in points
+    /// (more is cheaper): adds to the class's own opener discount.
+    OpenerEnergyDiscount,
 }
 
 impl Effect {
@@ -156,6 +167,9 @@ pub struct TalentBonuses {
     pub off_hand_damage_percent: f64,
     pub max_energy: f64,
     pub armor_ignore_percent: f64,
+    pub poison_chance_percent: f64,
+    pub poison_damage_percent: f64,
+    pub opener_energy_discount: f64,
     /// Temporary effects: the trigger, the amount and the chance (0 to 1).
     pub triggered: Vec<TriggeredEffect>,
     scoped: Vec<(Effect, f64)>,
@@ -204,6 +218,16 @@ impl TalentBonuses {
     /// Energy cost change of `source`, in points.
     pub fn energy_cost(&self, source: &str) -> f64 {
         self.sum(EffectKind::EnergyCost, source)
+    }
+
+    /// Energy a hit of `source` gives back, in points.
+    pub fn energy_gain(&self, source: &str) -> f64 {
+        self.sum(EffectKind::EnergyGain, source)
+    }
+
+    /// Duration change of `source`, in seconds.
+    pub fn duration_seconds(&self, source: &str) -> f64 {
+        self.sum(EffectKind::DurationSeconds, source)
     }
 
     /// Duration change of `source`, in percent.
@@ -285,9 +309,14 @@ pub fn talent_bonuses(
         for e in used.read(&format!("talent:{id}"), effects) {
             let v = e.amount(*rank)?;
             if let Some(trigger) = &e.trigger {
-                if e.kind != EffectKind::RegenWhileCastingPercent {
+                if !matches!(
+                    e.kind,
+                    EffectKind::RegenWhileCastingPercent
+                        | EffectKind::PoisonDamagePercent
+                        | EffectKind::PoisonChancePercent
+                ) {
                     return Err(format!(
-                        "{}: only regeneration effects can have a trigger",
+                        "{}: only regeneration and poison effects can have a trigger",
                         t.name
                     ));
                 }
@@ -313,6 +342,9 @@ pub fn talent_bonuses(
                 EffectKind::OffHandDamagePercent => out.off_hand_damage_percent += v,
                 EffectKind::MaxEnergy => out.max_energy += v,
                 EffectKind::ArmorIgnorePercent => out.armor_ignore_percent += v,
+                EffectKind::PoisonChancePercent => out.poison_chance_percent += v,
+                EffectKind::PoisonDamagePercent => out.poison_damage_percent += v,
+                EffectKind::OpenerEnergyDiscount => out.opener_energy_discount += v,
                 _ => out.scoped.push((e.clone(), v)),
             }
         }

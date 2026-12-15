@@ -115,6 +115,31 @@ pub struct Ability {
     /// Spends all combo points; needs `min_combo_points` of them (default 5).
     #[serde(default)]
     pub finisher: bool,
+    /// Energy a landed hit gives back.
+    #[serde(default)]
+    pub energy_gain: f64,
+    /// Strikes with the off-hand weapon, for the off hand's share of damage.
+    #[serde(default)]
+    pub off_hand: bool,
+    /// Never misses or gets dodged; it can still crit.
+    #[serde(default)]
+    pub cannot_miss: bool,
+    /// Usable only while the character is stealthed: at the start of a fight
+    /// that begins in stealth (`starts_stealthed`), until the first ability or swing.
+    #[serde(default)]
+    pub requires_stealth: bool,
+    /// Needs a dagger in the main hand.
+    #[serde(default)]
+    pub requires_dagger: bool,
+    /// Its damage over time is a bleed: it ignores armor and a `target_debuff` raises it.
+    #[serde(default)]
+    pub bleed: bool,
+    /// A landed hit puts this debuff on the target.
+    #[serde(default)]
+    pub target_debuff: Option<TargetDebuff>,
+    /// Marks the target and pays back part of the damage dealt in the meantime.
+    #[serde(default)]
+    pub stored_damage: Option<StoredDamage>,
     /// Damage that grows with the combo points spent.
     #[serde(default)]
     pub combo_damage: Option<ComboDamage>,
@@ -186,6 +211,59 @@ pub struct AbilityRank {
     /// Replaces the weapon proc's damage range.
     #[serde(default)]
     pub proc_damage: Option<[f64; 2]>,
+    /// Replaces the energy a hit gives back.
+    #[serde(default)]
+    pub energy_gain: Option<f64>,
+    /// Replaces the damage over time's total damage.
+    #[serde(default)]
+    pub dot_total_damage: Option<f64>,
+    /// Replaces the damage over time's table by combo points.
+    #[serde(default)]
+    pub dot_by_points: Option<Vec<DotPoints>>,
+    /// Replaces the stored-damage cap: `[one point, per extra point]`.
+    #[serde(default)]
+    pub stored_cap: Option<[f64; 2]>,
+}
+
+/// A debuff a hit puts on the target.
+#[derive(Debug, Clone, Copy, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct TargetDebuff {
+    pub duration: f64,
+    /// Extra damage in percent the target takes from the caster's bleeds.
+    #[serde(default)]
+    pub bleed_damage_percent: f64,
+}
+
+/// A finisher that stores part of the damage dealt over `duration` seconds and
+/// deals it when the time is up, up to a cap.
+#[derive(Debug, Clone, Copy, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct StoredDamage {
+    pub duration: f64,
+    /// Share stored per combo point spent, in percent.
+    pub percent_per_point: f64,
+    /// Multiplier on the share stored from damage over time.
+    pub dot_multiplier: f64,
+    /// Cap with one combo point, and added per extra point.
+    pub cap_one_point: f64,
+    pub cap_per_extra_point: f64,
+    /// Attack power added to the cap per combo point spent.
+    pub cap_ap_per_point: f64,
+    /// The cap grows by the character's crit chance (cap x (1 + crit)).
+    #[serde(default)]
+    pub cap_crit_scaling: bool,
+}
+
+/// Damage over time at one combo point count.
+#[derive(Debug, Clone, Copy, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct DotPoints {
+    pub total_damage: f64,
+    pub duration: f64,
+    /// Attack power added per tick, as a share of attack power.
+    #[serde(default)]
+    pub rap_per_tick: f64,
 }
 
 /// Finisher damage: a range for one combo point that grows by `per_point` for
@@ -245,6 +323,21 @@ impl Ability {
             if r.combo_damage.is_some() {
                 a.combo_damage = r.combo_damage;
             }
+            if let Some(g) = r.energy_gain {
+                a.energy_gain = g;
+            }
+            if let Some(d) = a.dot.as_mut() {
+                if let Some(t) = r.dot_total_damage {
+                    d.total_damage = t;
+                }
+                if let Some(v) = &r.dot_by_points {
+                    d.by_points = v.clone();
+                }
+            }
+            if let (Some([one, extra]), Some(sd)) = (r.stored_cap, a.stored_damage.as_mut()) {
+                sd.cap_one_point = one;
+                sd.cap_per_extra_point = extra;
+            }
             if let (Some(h), Some(b)) = (r.haste_percent, a.buff.as_mut()) {
                 b.haste_percent = h;
             }
@@ -276,6 +369,10 @@ pub struct Dot {
     pub rap_total_coefficient: f64,
     #[serde(default)]
     pub can_crit: bool,
+    /// Total damage, duration and attack power per tick by combo points spent
+    /// (index 0 is one point); replaces `total_damage` and `duration` for finishers.
+    #[serde(default)]
+    pub by_points: Vec<DotPoints>,
 }
 
 #[derive(Debug, Clone, Deserialize)]

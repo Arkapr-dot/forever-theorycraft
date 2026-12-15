@@ -175,7 +175,27 @@
    },
    "status": "sourced",
    "evidence": "client_data",
-   "sim_note": "Lengthens Rupture and Garrote, which are not simulated in phase 1."
+   "effects": {
+    "value": [
+     {
+      "kind": "duration_seconds",
+      "per_rank": 6,
+      "abilities": [
+       "rupture"
+      ]
+     },
+     {
+      "kind": "duration_seconds",
+      "per_rank": 9,
+      "abilities": [
+       "garrote"
+      ]
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/rogue (build 1.60.1.71427)",
+    "note": "More ticks at the same damage per tick (assumed: the tooltip gives only the duration)."
+   }
   },
   {
    "id": "lethality",
@@ -274,7 +294,17 @@
    },
    "status": "sourced",
    "evidence": "client_data",
-   "sim_note": "Needs a poison-proc-chance modifier the engine does not have yet; not simulated in phase 1."
+   "effects": {
+    "value": [
+     {
+      "kind": "poison_chance_percent",
+      "per_rank": 2
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/rogue (build 1.60.1.71427)",
+    "note": "Charges are not simulated, so the 'does not consume a charge' part has no effect."
+   }
   },
   {
    "id": "relentless_strikes",
@@ -310,7 +340,35 @@
    },
    "status": "sourced",
    "evidence": "client_data",
-   "sim_note": "Depends on Shank, which is not simulated in phase 1."
+   "effects": {
+    "value": [
+     {
+      "kind": "poison_damage_percent",
+      "per_rank": 30,
+      "trigger": {
+       "on": "hit",
+       "abilities": [
+        "shank"
+       ],
+       "seconds": 6
+      }
+     },
+     {
+      "kind": "poison_chance_percent",
+      "per_rank": 20,
+      "trigger": {
+       "on": "hit",
+       "abilities": [
+        "shank"
+       ],
+       "seconds": 6
+      }
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/rogue (build 1.60.1.71427)",
+    "note": "Poison chance +20 percentage points (added to the poison's 20%) for 6 s after Shank lands; read as points, as for Improved Poisons."
+   }
   },
   {
    "id": "improved_kidney_shot",
@@ -384,7 +442,8 @@
      {
       "kind": "damage_percent",
       "abilities": [
-       "eviscerate"
+       "eviscerate",
+       "death_mark"
       ],
       "by_rank": [
        7,
@@ -395,7 +454,7 @@
     ],
     "status": "sourced",
     "source": "fc-site: /talents/rogue (build 1.60.1.71427)",
-    "note": "The Death Mark part is not simulated."
+    "note": "Also raises Death Mark's storage rate and payout."
    }
   },
   {
@@ -580,7 +639,17 @@
    },
    "status": "sourced",
    "evidence": "client_data",
-   "sim_note": "Needs Poised, which is not simulated in phase 1 (it only works out of combat)."
+   "effects": {
+    "value": [
+     {
+      "kind": "opener_energy_discount",
+      "per_rank": 5
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/rogue (build 1.60.1.71427)",
+    "note": "Adds to Poised's 10 Energy, for the first ability of a fight that starts in stealth at full Energy."
+   }
   },
   {
    "id": "improved_kick",
@@ -757,7 +826,27 @@
    },
    "status": "sourced",
    "evidence": "client_data",
-   "sim_note": "Needs Shank, which is not simulated in phase 1."
+   "effects": {
+    "value": [
+     {
+      "kind": "energy_gain",
+      "per_rank": 3,
+      "abilities": [
+       "shank"
+      ]
+     },
+     {
+      "kind": "cooldown_seconds",
+      "per_rank": -0.4,
+      "abilities": [
+       "shank"
+      ]
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/rogue (build 1.60.1.71427)",
+    "note": ""
+   }
   },
   {
    "id": "adrenaline_rush",
@@ -829,7 +918,21 @@
    },
    "status": "sourced",
    "evidence": "client_data",
-   "sim_note": "Boosts Backstab, Garrote, Ambush and Mutilate, none of which is in the rotation (Hemorrhage is the builder)."
+   "effects": {
+    "value": [
+     {
+      "kind": "damage_percent",
+      "per_rank": 4,
+      "abilities": [
+       "garrote",
+       "ambush"
+      ]
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/rogue (build 1.60.1.71427)",
+    "note": "Backstab and Mutilate are not simulated."
+   }
   },
   {
    "id": "dirty_deeds",
@@ -846,7 +949,23 @@
    },
    "status": "sourced",
    "evidence": "client_data",
-   "sim_note": "Stealth opener costs; openers are not simulated."
+   "effects": {
+    "value": [
+     {
+      "kind": "energy_cost",
+      "by_rank": [
+       -10,
+       -20
+      ],
+      "abilities": [
+       "garrote"
+      ]
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/rogue (build 1.60.1.71427)",
+    "note": "Cheap Shot is not simulated; Garrote needing stealth is not changed (the opener is always stealthed)."
+   }
   },
   {
    "id": "camouflage",
@@ -882,7 +1001,7 @@
    },
    "status": "sourced",
    "evidence": "client_data",
-   "sim_note": "Ambush (stealth opener) is not simulated."
+   "sim_note": "Not simulated: a crit bonus for one ability is not modelled."
   },
   {
    "id": "dirty_tricks",
@@ -917,7 +1036,7 @@
    },
    "status": "sourced",
    "evidence": "client_data",
-   "sim_note": "Stealth openers are not simulated."
+   "sim_note": "Not simulated: the chance of an extra combo point from the opener is not modelled."
   },
   {
    "id": "premeditation",
@@ -933,7 +1052,7 @@
    },
    "status": "sourced",
    "evidence": "client_data",
-   "sim_note": "Active opener from stealth; not simulated in phase 1."
+   "sim_note": "Not simulated: adds 2 combo points at the start with a 20 s timer (not modelled)."
   },
   {
    "id": "serrated_blades",
@@ -956,11 +1075,18 @@
      {
       "kind": "armor_ignore_percent",
       "per_rank": 3
+     },
+     {
+      "kind": "damage_percent",
+      "per_rank": 10,
+      "abilities": [
+       "rupture"
+      ]
      }
     ],
     "status": "sourced",
     "source": "fc-site: /talents/rogue (build 1.60.1.71427)",
-    "note": "Armor ignored by all attacks; the Rupture damage part is not simulated (no Rupture in v1)."
+    "note": "Armor ignored by all attacks, and Rupture damage up 10% per rank."
    }
   },
   {
@@ -994,7 +1120,7 @@
    },
    "status": "sourced",
    "evidence": "client_data",
-   "sim_note": "Extra builder with dodge and Ambush effects; not simulated in phase 1."
+   "sim_note": "Not simulated: extra builder with dodge and Ambush effects."
   },
   {
    "id": "quick_getaway",
@@ -1080,7 +1206,7 @@
    },
    "status": "sourced",
    "evidence": "client_data",
-   "sim_note": "Needs Shank, which is not simulated in phase 1."
+   "sim_note": "Not simulated: Shank's chance to add 2 combo points and make the next finisher 10 Energy cheaper (a finisher discount is not modelled)."
   },
   {
    "id": "death_mark",
@@ -1096,7 +1222,7 @@
    },
    "status": "sourced",
    "evidence": "client_data",
-   "sim_note": "Death Mark (stored-damage finisher) is not simulated in phase 1."
+   "sim_note": "Teaches Death Mark (data/rogue/class.json, placeholder rules: see its note); the talent itself has no stat effect."
   }
  ]
 }

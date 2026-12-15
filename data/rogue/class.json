@@ -225,6 +225,17 @@
    "status": "sourced",
    "source": "fc-site spellbook: Eviscerate (1 to 5 points)"
   },
+  "starts_stealthed": {
+   "value": 1.0,
+   "status": "placeholder",
+   "note": "The fight starts out of combat and in stealth, so a stealth opener (Ambush or Garrote) can open it at time 0. A choice of the simulator, not a game fact."
+  },
+  "poised_energy_discount": {
+   "value": 10.0,
+   "status": "sourced",
+   "source": "fc-site spellbook: foreverchanges.pro/spellbook/rogue, build 1.60.1.71427 (Poised, spell id 1328825)",
+   "note": "Poised: at maximum Energy and out of combat, the next ability costs 10 less Energy. Talent Composure adds 5 per rank. Applied only to the first ability of a fight that starts in stealth."
+  },
   "default_weapon_dps_base": {
    "value": 3.5,
    "status": "placeholder",
@@ -332,11 +343,15 @@
     "armor_applies": true,
     "can_crit": true,
     "procs_weapon_proc": true,
-    "talent": "hemorrhage"
+    "talent": "hemorrhage",
+    "target_debuff": {
+     "duration": 15.0,
+     "bleed_damage_percent": 40.0
+    }
    },
    "status": "sourced",
    "source": "fc-site spellbook: foreverchanges.pro/spellbook/rogue, build 1.60.1.71427 (spell id 16511)",
-   "note": "Reworked in Forever: 145% weapon damage (210% with a dagger), and the target takes 40% more Rupture and Garrote damage for 15 s (the debuff is not simulated: no Rupture in v1). Normalized weapon speed and poison procs on the main hand are Classic assumptions."
+   "note": "Reworked in Forever: 145% weapon damage (210% with a dagger), and the target takes 40% more Rupture and Garrote damage for 15 s (a debuff that the bleeds read at each tick). Normalized weapon speed and poison procs on the main hand are Classic assumptions."
   },
   "eviscerate": {
    "value": {
@@ -498,6 +513,399 @@
    "status": "sourced",
    "source": "fc-site spellbook: foreverchanges.pro/spellbook/rogue, build 1.60.1.71427 (Instant Poison VI, spell id 11343)",
    "note": "Forever rank VI: 20% chance per strike, 91 to 121 nature damage (Classic 112-148). Applied to both weapons. The 17% resist chance (Classic spell miss against a +3 boss) and the 1.5x crit multiplier are placeholders; procs on white hits and Hemorrhage, not on Eviscerate."
+  },
+  "shank": {
+   "value": {
+    "icon": "ability_theblackarrow",
+    "energy_cost": 5.0,
+    "cooldown": 10.0,
+    "energy_gain": 15.0,
+    "off_hand": true,
+    "cannot_miss": true,
+    "weapon_damage": true,
+    "normalized_speed": true,
+    "weapon_percent": 50.0,
+    "armor_applies": true,
+    "can_crit": true,
+    "procs_weapon_proc": true,
+    "ranks": [
+     {
+      "level": 24,
+      "energy_gain": 15.0
+     },
+     {
+      "level": 44,
+      "energy_gain": 25.0
+     }
+    ]
+   },
+   "status": "sourced",
+   "source": "fc-site spellbook: foreverchanges.pro/spellbook/rogue, build 1.60.1.71427 (Shank, spell ids 1329283, 1329549)",
+   "note": "New in Forever: 5 Energy, 10 s cooldown, an off-hand strike for 50% weapon damage that cannot miss and generates 15 Energy (25 from rank 2 at level 44). Assumed, not in the tooltip: it uses the global cooldown, takes the off hand's damage share (50%, more with Dual Wield Specialization), uses normalized weapon speed, can crit and starts weapon poisons."
+  },
+  "rupture": {
+   "value": {
+    "icon": "ability_rogue_rupture",
+    "energy_cost": 25.0,
+    "finisher": true,
+    "bleed": true,
+    "dot": {
+     "total_damage": 0.0,
+     "duration": 0.0,
+     "tick_interval": 2.0,
+     "by_points": [
+      {
+       "total_damage": 186,
+       "duration": 8,
+       "rap_per_tick": 0.01
+      },
+      {
+       "total_damage": 261,
+       "duration": 10,
+       "rap_per_tick": 0.02
+      },
+      {
+       "total_damage": 346,
+       "duration": 12,
+       "rap_per_tick": 0.03
+      },
+      {
+       "total_damage": 443,
+       "duration": 14,
+       "rap_per_tick": 0.03
+      },
+      {
+       "total_damage": 551,
+       "duration": 16,
+       "rap_per_tick": 0.03
+      }
+     ]
+    },
+    "ranks": [
+     {
+      "level": 20,
+      "dot_by_points": [
+       {
+        "total_damage": 30,
+        "duration": 8,
+        "rap_per_tick": 0.01
+       },
+       {
+        "total_damage": 44,
+        "duration": 10,
+        "rap_per_tick": 0.02
+       },
+       {
+        "total_damage": 61,
+        "duration": 12,
+        "rap_per_tick": 0.03
+       },
+       {
+        "total_damage": 81,
+        "duration": 14,
+        "rap_per_tick": 0.03
+       },
+       {
+        "total_damage": 104,
+        "duration": 16,
+        "rap_per_tick": 0.03
+       }
+      ]
+     },
+     {
+      "level": 28,
+      "dot_by_points": [
+       {
+        "total_damage": 40,
+        "duration": 8,
+        "rap_per_tick": 0.01
+       },
+       {
+        "total_damage": 61,
+        "duration": 10,
+        "rap_per_tick": 0.02
+       },
+       {
+        "total_damage": 86,
+        "duration": 12,
+        "rap_per_tick": 0.03
+       },
+       {
+        "total_damage": 115,
+        "duration": 14,
+        "rap_per_tick": 0.03
+       },
+       {
+        "total_damage": 148,
+        "duration": 16,
+        "rap_per_tick": 0.03
+       }
+      ]
+     },
+     {
+      "level": 36,
+      "dot_by_points": [
+       {
+        "total_damage": 63,
+        "duration": 8,
+        "rap_per_tick": 0.01
+       },
+       {
+        "total_damage": 93,
+        "duration": 10,
+        "rap_per_tick": 0.02
+       },
+       {
+        "total_damage": 128,
+        "duration": 12,
+        "rap_per_tick": 0.03
+       },
+       {
+        "total_damage": 169,
+        "duration": 14,
+        "rap_per_tick": 0.03
+       },
+       {
+        "total_damage": 216,
+        "duration": 16,
+        "rap_per_tick": 0.03
+       }
+      ]
+     },
+     {
+      "level": 44,
+      "dot_by_points": [
+       {
+        "total_damage": 90,
+        "duration": 8,
+        "rap_per_tick": 0.01
+       },
+       {
+        "total_damage": 130,
+        "duration": 10,
+        "rap_per_tick": 0.02
+       },
+       {
+        "total_damage": 177,
+        "duration": 12,
+        "rap_per_tick": 0.03
+       },
+       {
+        "total_damage": 231,
+        "duration": 14,
+        "rap_per_tick": 0.03
+       },
+       {
+        "total_damage": 292,
+        "duration": 16,
+        "rap_per_tick": 0.03
+       }
+      ]
+     },
+     {
+      "level": 52,
+      "dot_by_points": [
+       {
+        "total_damage": 124,
+        "duration": 8,
+        "rap_per_tick": 0.01
+       },
+       {
+        "total_damage": 179,
+        "duration": 10,
+        "rap_per_tick": 0.02
+       },
+       {
+        "total_damage": 244,
+        "duration": 12,
+        "rap_per_tick": 0.03
+       },
+       {
+        "total_damage": 319,
+        "duration": 14,
+        "rap_per_tick": 0.03
+       },
+       {
+        "total_damage": 404,
+        "duration": 16,
+        "rap_per_tick": 0.03
+       }
+      ]
+     },
+     {
+      "level": 60,
+      "dot_by_points": [
+       {
+        "total_damage": 186,
+        "duration": 8,
+        "rap_per_tick": 0.01
+       },
+       {
+        "total_damage": 261,
+        "duration": 10,
+        "rap_per_tick": 0.02
+       },
+       {
+        "total_damage": 346,
+        "duration": 12,
+        "rap_per_tick": 0.03
+       },
+       {
+        "total_damage": 443,
+        "duration": 14,
+        "rap_per_tick": 0.03
+       },
+       {
+        "total_damage": 551,
+        "duration": 16,
+        "rap_per_tick": 0.03
+       }
+      ]
+     }
+    ]
+   },
+   "status": "sourced",
+   "source": "fc-site spellbook: foreverchanges.pro/spellbook/rogue, build 1.60.1.71427 (Rupture, spell ids 1943 to 11275, rank 6 at level 60); cmangos mangos-classic: Aura::HandlePeriodicDamage (Rupture)",
+   "note": "Damage over time that lasts 8 s at one point plus 2 s per extra point (Forever's numbers are lower than Classic's: 551 over 16 s at 5 points against 800). Attack power per tick is min(points, 3)% from cmangos; the Forever tooltip says only 'increased by your Attack Power', so check it in game. Tick every 2 s, a bleed that ignores armor and cannot crit (Classic). Hemorrhage's debuff, Serrated Blades and Blood Splatter act on it."
+  },
+  "garrote": {
+   "value": {
+    "icon": "ability_rogue_garrote",
+    "energy_cost": 50.0,
+    "combo_points": 1,
+    "requires_stealth": true,
+    "bleed": true,
+    "dot": {
+     "total_damage": 654.0,
+     "duration": 18.0,
+     "tick_interval": 3.0
+    },
+    "ranks": [
+     {
+      "level": 14,
+      "dot_total_damage": 168.0
+     },
+     {
+      "level": 22,
+      "dot_total_damage": 240.0
+     },
+     {
+      "level": 30,
+      "dot_total_damage": 330.0
+     },
+     {
+      "level": 38,
+      "dot_total_damage": 420.0
+     },
+     {
+      "level": 46,
+      "dot_total_damage": 522.0
+     },
+     {
+      "level": 54,
+      "dot_total_damage": 654.0
+     }
+    ]
+   },
+   "status": "sourced",
+   "source": "fc-site spellbook: foreverchanges.pro/spellbook/rogue, build 1.60.1.71427 (Garrote, spell ids 703 to 11290, rank 6: 654 over 18 s)",
+   "note": "Stealth opener (needs stealth; the simulator allows it only before the first ability or swing). 654 damage over 18 s at rank 6, 1 combo point. A tick every 3 s and no attack power are Classic assumptions: the Forever tooltip says 'increased by your Attack Power' without a number and cmangos has none, so check it in game. A bleed that ignores armor, no crit."
+  },
+  "ambush": {
+   "value": {
+    "icon": "ability_rogue_ambush",
+    "energy_cost": 60.0,
+    "combo_points": 1,
+    "weapon_damage": true,
+    "normalized_speed": true,
+    "weapon_percent": 250.0,
+    "flat_damage": 290.0,
+    "armor_applies": true,
+    "can_crit": true,
+    "procs_weapon_proc": true,
+    "requires_stealth": true,
+    "requires_dagger": true,
+    "ranks": [
+     {
+      "level": 18,
+      "flat_damage": 70.0
+     },
+     {
+      "level": 26,
+      "flat_damage": 100.0
+     },
+     {
+      "level": 34,
+      "flat_damage": 125.0
+     },
+     {
+      "level": 42,
+      "flat_damage": 185.0
+     },
+     {
+      "level": 50,
+      "flat_damage": 230.0
+     },
+     {
+      "level": 58,
+      "flat_damage": 290.0
+     }
+    ]
+   },
+   "status": "sourced",
+   "source": "fc-site spellbook: foreverchanges.pro/spellbook/rogue, build 1.60.1.71427 (Ambush, spell ids 8676 to 11269, rank 6: 250% weapon damage plus 290)",
+   "note": "Stealth opener; needs a dagger in the main hand and stealth (the simulator allows it only before the first ability or swing). Same as Classic. Normalized weapon speed, being behind the target and poison procs are Classic assumptions."
+  },
+  "death_mark": {
+   "value": {
+    "icon": "ability_creature_cursed_02",
+    "energy_cost": 25.0,
+    "cooldown": 10.0,
+    "finisher": true,
+    "talent": "death_mark",
+    "stored_damage": {
+     "duration": 6.0,
+     "percent_per_point": 12.0,
+     "dot_multiplier": 2.0,
+     "cap_one_point": 601.5,
+     "cap_per_extra_point": 367.5,
+     "cap_ap_per_point": 0.06,
+     "cap_crit_scaling": true
+    },
+    "ranks": [
+     {
+      "level": 40,
+      "stored_cap": [
+       247.5,
+       153.0
+      ]
+     },
+     {
+      "level": 48,
+      "stored_cap": [
+       384.0,
+       237.0
+      ]
+     },
+     {
+      "level": 56,
+      "stored_cap": [
+       532.5,
+       325.5
+      ]
+     },
+     {
+      "level": 60,
+      "stored_cap": [
+       601.5,
+       367.5
+      ]
+     }
+    ]
+   },
+   "status": "placeholder",
+   "source": "fc-site spellbook: foreverchanges.pro/spellbook/rogue, build 1.60.1.71427 (Death Mark, spell ids 1316709, 1325756 to 1325758, rank 4 at level 60)",
+   "note": "Numbers are from the tooltip: 25 Energy, 10 s cooldown, 12% of the damage dealt per combo point stored for 6 s (Garrote and Rupture damage at twice the rate), then dealt up to a cap of 601.5 + 367.5 per extra point, plus 6% attack power per point. The rules are guesses: all damage to the target in the window counts (auto attacks, abilities, poisons, bleeds); it cannot miss; the payout ignores armor and crit; the cap grows with the crit chance (the talent page shows the cap 3% higher than the spellbook, read as a crit factor); Coup de Grace raises both the storage rate and the payout."
   }
  },
  "races": {

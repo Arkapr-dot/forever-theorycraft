@@ -15,7 +15,7 @@
     "dual_wield_specialization": 2,
     "malice": 5, "improved_slice_and_dice": 2
   },
-  "rotation": ["slice_and_dice", "eviscerate", "hemorrhage", "instant_poison"],
+  "rotation": ["ambush", "garrote", "slice_and_dice", "rupture", "eviscerate", "shank", "hemorrhage", "instant_poison"],
   "fight": {
     "duration_seconds": 180,
     "target_armor": 3731,
