@@ -42,6 +42,7 @@ for m in re.finditer(r'\{"id":"(calc-hunter-[a-z0-9-]+)","name"', payload):
         "id": short(o["id"]), "name": o["name"], "tree": o["tree_name"],
         "tier": st.get("tier"), "col": st.get("col"),
         "requires": st.get("reported_prerequisite"),
+        "icon": o.get("icon"),
         "max_rank": o["max_rank"], "rank_texts": o["rank_texts"],
         "status": "sourced" if o["evidence_status"] == "client_data" else "placeholder",
         "evidence": o["evidence_status"],

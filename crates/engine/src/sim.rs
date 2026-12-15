@@ -482,6 +482,13 @@ impl<'a> Model<'a> {
             if let Some((cast_end, i)) = casting {
                 if cast_end <= t + EPS {
                     casting = None;
+                    // Mana is taken when the cast finishes (checked when it starts),
+                    // which is also when the five-second rule starts.
+                    let cost = self.abilities[i].1.mana_cost;
+                    mana -= cost;
+                    if cost > 0.0 {
+                        last_mana_use = t;
+                    }
                     let dealt = self.resolve(
                         i,
                         t,
@@ -590,9 +597,11 @@ impl<'a> Model<'a> {
                 });
                 let Some(i) = pick else { break };
                 let a = &self.abilities[i].1;
-                mana -= a.mana_cost;
-                if a.mana_cost > 0.0 {
-                    last_mana_use = t;
+                if a.cast_time <= 0.0 {
+                    mana -= a.mana_cost;
+                    if a.mana_cost > 0.0 {
+                        last_mana_use = t;
+                    }
                 }
                 cd_ready[i] = t + a.cooldown;
                 if let Some(g) = &a.cooldown_group {

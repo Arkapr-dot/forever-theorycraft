@@ -5,6 +5,8 @@ import type { ClassData, Tagged } from "./engine";
 export interface Effect { kind: string; per_rank?: number; by_rank?: number[]; abilities?: string[] }
 export interface Talent {
   id: string; name: string; tree: string; tier: number; col: number; requires?: string | null; max_rank: number;
+  /** Game icon file name, e.g. ability_mount_whitedirewolf. */
+  icon?: string | null;
   rank_texts: Record<string, string>; status: string; evidence?: string;
   effects?: Tagged<Effect[]>; sim_note?: string;
 }
@@ -56,6 +58,9 @@ export function fit(t: TalentTree, d: ClassData, b: Build, level: number): Build
   }
   return cur;
 }
+
+/** Blizzard's public icon server; only names are stored in this repository. */
+export const iconUrl = (name: string) => `https://render.worldofwarcraft.com/us/icons/56/${name}.jpg`;
 
 /** Tooltip text for a rank (1 = first rank). */
 export const rankText = (x: Talent, rank: number) => x.rank_texts[String(Math.max(1, Math.min(rank, x.max_rank)))] ?? "";

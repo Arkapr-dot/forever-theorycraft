@@ -104,6 +104,10 @@ code { background: var(--raised); padding: 0.05rem 0.3rem; border-radius: 4px; }
 .talent { position: relative; width: 48px; height: 48px; padding: 0; display: grid; place-items: center; border-radius: 8px; background: var(--raised); }
 .talent .ab { font-size: 0.78rem; font-weight: 700; letter-spacing: 0.02em; }
 .talent .rk { position: absolute; right: -6px; bottom: -6px; font-size: 0.68rem; background: var(--bg); border: 1px solid var(--border); border-radius: 6px; padding: 0 3px; font-variant-numeric: tabular-nums; }
+.talent { overflow: visible; }
+.talent .icon { width: 44px; height: 44px; border-radius: 6px; display: block; }
+.talent.locked .icon, .talent.open .icon { filter: grayscale(1); }
+.talentinfo .icon.small { width: 28px; height: 28px; border-radius: 4px; }
 .talent.locked { opacity: 0.35; }
 .talent.open { border-color: #4a6a30; }
 .talent.some { border-color: var(--accent); }

@@ -31,6 +31,9 @@ pub struct Talent {
     /// Id of the talent this one needs.
     #[serde(default)]
     pub requires: Option<String>,
+    /// Game icon file name, e.g. `ability_mount_whitedirewolf`; the web app shows it.
+    #[serde(default)]
+    pub icon: Option<String>,
     pub max_rank: u32,
     /// Tooltip per rank, keyed "1", "2", ...
     #[serde(default)]

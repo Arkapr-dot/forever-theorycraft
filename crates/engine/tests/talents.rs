@@ -337,3 +337,54 @@ fn resourcefulness_starts_on_an_ability_crit() {
     c.talents = build(&sv[..5]);
     assert_eq!(mana_at_5_and_10(&c).0, 4270.0);
 }
+
+#[test]
+fn mana_for_a_cast_is_spent_when_it_finishes() {
+    // Aimed Shot: 2 s cast from 0 s, 310 mana taken at 2 s. The five-second
+    // rule then blocks the ticks at 2, 4 and 6 s; 8 and 10 s give 30 each.
+    let c = regen_char("aimed_shot", &PATH);
+    let r = simulate(&data(), &c).unwrap();
+    let at = |s: f64| r.mana.iter().find(|p| p.time == s).unwrap().mana;
+    assert_eq!(at(0.0), 4500.0);
+    assert_eq!(at(5.0), 4190.0);
+    // The next Aimed Shot starts at 6 s (cooldown) and finishes at 8 s. The cast
+    // finishes before the 8 s tick at the same moment, so that tick is blocked too:
+    // 4190 - 310 = 3880.
+    assert_eq!(at(10.0), 3880.0);
+}
+
+#[test]
+fn mp5_keeps_ticking_during_the_five_second_rule() {
+    // 25 mp5 gives 10 mana per 2 s tick, even right after spending mana.
+    let mut c = regen_char("rapid_fire", &PATH);
+    c.mp5 = 25.0;
+    // 4400 at 0 s, +10 at 2 and 4 s; then +40 (30 + 10) at 6, 8 and 10 s, capped at 4500.
+    assert_eq!(mana_at_5_and_10(&c), (4420.0, 4500.0));
+}
+
+#[test]
+fn regen_while_casting_is_capped_at_100_percent() {
+    // Bestial Discipline 50% + Rapid Recuperation 50% = 100%: Serpent Sting's
+    // five-second rule costs nothing. 4250 at 0 s, then 30 per tick.
+    let t = [
+        ("hawk_eye", 3),
+        ("improved_concussive_shot", 5),
+        ("lethal_attacks", 2),
+        ("careful_aim", 5),
+        ("rapid_killing", 2),
+        ("improved_arcane_shot", 3),
+        ("rapid_recuperation", 2),
+        ("deadly_aspects", 5),
+        ("endurance_training", 5),
+        ("focused_fire", 2),
+        ("improved_aspect_of_the_monkey", 3),
+        ("improved_revive_pet", 2),
+        ("pathfinding", 2),
+        ("bestial_swiftness", 1),
+        ("bestial_discipline", 2),
+    ];
+    assert_eq!(
+        mana_at_5_and_10(&regen_char("serpent_sting", &t)),
+        (4310.0, 4400.0)
+    );
+}
