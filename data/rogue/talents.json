@@ -452,7 +452,7 @@
     ],
     "status": "sourced",
     "source": "fc-site: /talents/rogue (build 1.60.1.71427)",
-    "note": "Crits of Sinister Strike, Backstab, Hemorrhage and Ambush; Garrote cannot crit and Shank and Mutilate are not simulated. Tooltip chances 33, 66, 100%."
+    "note": "Crits of Sinister Strike, Backstab, Hemorrhage, Ambush and Ghostly Strike; Garrote cannot crit and Shank and Mutilate are not simulated. Tooltip chances 33, 66, 100%."
    }
   },
   {

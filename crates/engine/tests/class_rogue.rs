@@ -1403,6 +1403,22 @@ fn ghostly_strike_hits_for_125_percent_or_180_with_a_dagger_hand_calculated() {
     assert_eq!(source(&r, "eviscerate").casts, 0.0);
 }
 
+#[test]
+fn a_ghostly_strike_crit_takes_lethality_hand_calculated() {
+    let (mut d, mut c) = certain();
+    crits_and_energy(&mut d);
+    take(&mut d, &mut c, &[("lethality", 2)]);
+    c.rotation = vec!["ghostly_strike".into()];
+    c.fight.duration_seconds = 25.0;
+    c.weapon = Some(weapon(100.0, 2.0)); // a dagger
+    let r = simulate(&d, &c).unwrap();
+    // Lethality 2/2 (Forever) adds 20% to the crit bonus: 2 + 0.2 x (2 - 1) = 2.2 times the 180% hit.
+    let hit = (100.0 + 100.0 / 14.0 * 2.0) * 1.8;
+    let s = source(&r, "ghostly_strike");
+    assert_eq!(s.crits, 2.0);
+    close(s.damage, 2.0 * hit * 2.2);
+}
+
 fn window_fight(seconds: f64, duration: f64) -> forever_engine::SimResult {
     let (mut d, mut c) = certain();
     set(&mut d, "starts_stealthed", 0.0);
@@ -1451,6 +1467,14 @@ fn the_ghostly_strike_window_ends_after_its_seconds() {
         source(&r, "ambush").casts + source(&r, "garrote").casts,
         0.0
     );
+}
+
+#[test]
+fn the_ghostly_strike_window_closes_at_exactly_its_seconds() {
+    // The next global cooldown ends at 1 s: a 1 s window is already closed then, a slightly
+    // longer one is not.
+    assert_eq!(source(&window_fight(1.0, 5.0), "ambush").casts, 0.0);
+    assert_eq!(times(&window_fight(1.01, 5.0), "ambush"), vec![1.0]);
 }
 
 #[test]

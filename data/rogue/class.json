@@ -1035,9 +1035,9 @@
      "seconds": 7.0
     }
    },
-   "status": "sourced",
+   "status": "placeholder",
    "source": "fc-site spellbook: foreverchanges.pro/spellbook/rogue, build 1.60.1.71427, fetched 2026-12-15 (Ghostly Strike, spell id 14278: 40 Energy, instant, melee range, 20 sec cooldown, 125% weapon damage, 180% with a Dagger in the main hand, 1 combo point; Classic had 125% only)",
-   "note": "Stated numbers are from the tooltip. A landed hit lets the next Ambush or Garrote within 7 s skip the Stealth requirement (new in Forever); that cast uses the window up, and Ambush still needs a dagger. The +15% dodge for 7 s is not simulated (the boss does not attack). Assumed, not in the tooltip: the weapon damage is not normalized (Classic's Ghostly Strike used the weapon's own speed), it uses the global cooldown, takes the main hand, can crit and starts weapon poisons."
+   "note": "Stated numbers are from the tooltip. A landed hit lets the next Ambush or Garrote within 7 s skip the Stealth requirement (new in Forever); that cast uses the window up, and Ambush still needs a dagger. The +15% dodge for 7 s is not simulated (the boss does not attack). Placeholder because part of the rule is assumed, not in the tooltip: the weapon damage is not normalized (unlike Ambush and Backstab), it uses the global cooldown, takes the main hand, can crit and starts weapon poisons, and any Ambush or Garrote cast uses the window up. The costs, cooldown and percentages are from the tooltip."
   },
   "cold_blood": {
    "value": {

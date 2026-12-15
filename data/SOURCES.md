@@ -48,7 +48,7 @@ None. Lone Wolf (15% vs 20%) was resolved: `user` and `fc-site` (build 1.60.1.71
 
 ## Rogue: Ghostly Strike
 
-- foreverchanges.pro/spellbook/rogue, build 1.60.1.71427, fetched 15 Dec 2026 (spell id 14278; robots.txt obeyed, no /api/, /search, /spell/ or /admin): 40 Energy, instant, melee range, 20 sec cooldown, 125% weapon damage (180% with a Dagger in the main hand), +15% dodge for 7 sec, the next Ambush or Garrote within 7 sec needs no Stealth, 1 combo point. Classic had 125% and the dodge only. `sourced`; unnormalized weapon damage, global cooldown, poison procs and crit are assumptions (`class.json` note). The dodge is not simulated.
+- foreverchanges.pro/spellbook/rogue, build 1.60.1.71427, fetched 15 Dec 2026 (spell id 14278; robots.txt obeyed, no /api/, /search, /spell/ or /admin): 40 Energy, instant, melee range, 20 sec cooldown, 125% weapon damage (180% with a Dagger in the main hand), +15% dodge for 7 sec, the next Ambush or Garrote within 7 sec needs no Stealth, 1 combo point. Classic had 125% and the dodge only. `placeholder`: the numbers are from the tooltip, but unnormalized weapon damage, the global cooldown, poison procs, crit and one cast using the window up are assumptions (`class.json` note). Checked by the formula-verifier agent on 15 Dec 2026: the damage and window match this rule. The dodge is not simulated.
 
 ## Rogue data (phase 2)
 
