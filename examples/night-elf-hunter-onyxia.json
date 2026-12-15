@@ -1,0 +1,44 @@
+{
+  "class": "hunter",
+  "name": "Night Elf hunter vs Onyxia",
+  "race": "night_elf",
+  "level": 60,
+  "target_level_diff": 3,
+  "rotation": [
+    "hunters_mark",
+    "rapid_fire",
+    "serpent_sting",
+    "aimed_shot",
+    "multi_shot",
+    "arcane_shot"
+  ],
+  "fight": {
+    "duration_seconds": 607,
+    "target_armor": 4691,
+    "iterations": 1000,
+    "seed": 1,
+    "uptime": [
+      {
+        "until_seconds": 10,
+        "damage_factor": 0
+      },
+      {
+        "until_seconds": 160.7,
+        "damage_factor": 1
+      },
+      {
+        "until_seconds": 410.48,
+        "damage_factor": 0.86
+      },
+      {
+        "until_seconds": 416.48,
+        "damage_factor": 0
+      },
+      {
+        "until_seconds": 607,
+        "damage_factor": 0.92
+      }
+    ]
+  },
+  "boss": "onyxia"
+}

@@ -184,3 +184,43 @@ fn night_elf_hunter_60_golden() {
 }
 
 const NIGHT_ELF_DPS: f64 = 73.714_154_103_265_46;
+
+#[test]
+fn night_elf_hunter_onyxia_golden() {
+    let c = Character::from_json(include_str!(
+        "../../../examples/night-elf-hunter-onyxia.json"
+    ))
+    .unwrap();
+    assert_eq!(c.boss.as_deref(), Some("onyxia"));
+    let r = simulate(&data(), &c).unwrap();
+    // Model mean for ranged shots over 607 s: 0.8909 (data/raw/onyxia-model.md).
+    assert!(
+        (r.uptime_percent - 89.092).abs() < 0.01,
+        "uptime {}",
+        r.uptime_percent
+    );
+    assert!((r.dps_mean - ONYXIA_DPS).abs() < 1e-6, "dps {}", r.dps_mean);
+}
+
+const ONYXIA_DPS: f64 = 46.539_999_377_321_33;
+
+#[test]
+fn uptime_windows_scale_damage_hand_calculated() {
+    let mut c = plain();
+    c.fight.uptime = vec![
+        forever_engine::UptimeWindow {
+            until_seconds: 10.0,
+            damage_factor: 0.0,
+        },
+        forever_engine::UptimeWindow {
+            until_seconds: 20.0,
+            damage_factor: 0.5,
+        },
+    ];
+    let r = simulate(&data(), &c).unwrap();
+    // Shots at 0, 3, 6, 9 s deal nothing; 12, 15, 18 s half; 21, 24, 27 s full.
+    let shot = (100.0 + 100.0 / 14.0 * 3.0) * 1.15;
+    assert!((r.dps_mean - 4.5 * shot / 29.0).abs() < 1e-9);
+    // (10 * 0 + 10 * 0.5 + 9 * 1) / 29
+    assert!((r.uptime_percent - 100.0 * 14.0 / 29.0).abs() < 1e-9);
+}

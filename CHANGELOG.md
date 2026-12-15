@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Raid boss benchmark (M9a): pick a raid, then a boss in order; Onyxia's Lair is ready, the Barrow Deeps and Hyjal Summit are listed as coming soon. Onyxia sets level +3, armor 4691 and the typical full-raid kill time (607 s), and lowers damage while she flies, during the landing and in phase 3 (Hunters keep about 89% over the fight; model values, marked in the app). The engine gains damage-uptime windows (`fight.uptime`) and reports the mean uptime; a "Custom target" keeps the manual fields. [Example](examples/night-elf-hunter-onyxia.json)
+
 - First in-game character check (Human Hunter, level 1, `data/hunter/checks.json`, compared by a test): attributes match; ranged attack power is 2 x level + 2 x agility - 20 in Forever (Classic: -10), now verified at level 1; Human Hunter base spirit corrected; the stand-in weapon now matches the starting weapon. Health, mana and crit at level 1 still differ and are listed as known differences.
 
 - Characters are now just class, race and level: base attributes, health and mana come from Classic 1.12 tables per race, class and level (cmangos), with Forever racials from ForeverChanges (Human +1% crit and +10% spirit, Dwarf +1% hit, Skyborne +2% haste). New Forever pairings such as Human Hunter use estimated stats, and Skyborne waits for in-game data. Until items exist, a stand-in weapon scaling with level is used. The presets and manual gear fields are gone from the web app, which now shows the character's stats. Known limit: abilities use their highest rank at every level.

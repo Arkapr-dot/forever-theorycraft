@@ -1,0 +1,227 @@
+{
+ "note": "Raids of WoW Forever and their bosses, in the order ForeverChanges lists them (not confirmed as kill order). A boss is selectable once it has stats and a kill time.",
+ "source": "fc-site: /raids, build 1.60.1.71427",
+ "raids": [
+  {
+   "id": "barrow_deeps",
+   "name": "The Barrow Deeps",
+   "players": 10,
+   "bosses": [
+    {
+     "id": "chillhowl",
+     "name": "Chillhowl",
+     "ready": false
+    },
+    {
+     "id": "well_of_sorrow",
+     "name": "Well of Sorrow",
+     "ready": false
+    },
+    {
+     "id": "amethrax",
+     "name": "Amethrax",
+     "ready": false
+    },
+    {
+     "id": "khalith_the_dreadspinner",
+     "name": "Khalith the Dreadspinner",
+     "ready": false
+    },
+    {
+     "id": "elder_tangleclaw",
+     "name": "Elder Tangleclaw",
+     "ready": false
+    },
+    {
+     "id": "sonya_darkhallow",
+     "name": "Sonya Darkhallow",
+     "ready": false
+    },
+    {
+     "id": "dellynar_songwood",
+     "name": "Del'lynar Songwood",
+     "ready": false
+    },
+    {
+     "id": "ravus_and_darlissa",
+     "name": "Ravus and Darlissa",
+     "ready": false
+    }
+   ]
+  },
+  {
+   "id": "hyjal_summit",
+   "name": "Hyjal Summit",
+   "players": 20,
+   "bosses": [
+    {
+     "id": "bandalar",
+     "name": "Bandalar",
+     "ready": false
+    },
+    {
+     "id": "old_gloomlurker",
+     "name": "Old Gloomlurker",
+     "ready": false
+    },
+    {
+     "id": "time-lost_battalion",
+     "name": "Time-Lost Battalion",
+     "ready": false
+    },
+    {
+     "id": "sylvestris_dusksong",
+     "name": "Sylvestris Dusksong",
+     "ready": false
+    },
+    {
+     "id": "anara_chillwind",
+     "name": "Anara Chillwind",
+     "ready": false
+    },
+    {
+     "id": "elder_minderel",
+     "name": "Elder Minderel",
+     "ready": false
+    },
+    {
+     "id": "tracker_stillwind",
+     "name": "Tracker Stillwind",
+     "ready": false
+    },
+    {
+     "id": "ancient_of_decay",
+     "name": "Ancient of Decay",
+     "ready": false
+    },
+    {
+     "id": "gharalis_the_abyssal",
+     "name": "Gharalis the Abyssal",
+     "ready": false
+    },
+    {
+     "id": "kathris_the_haunted",
+     "name": "Kathris the Haunted",
+     "ready": false
+    },
+    {
+     "id": "council_of_thorns",
+     "name": "Council of Thorns",
+     "ready": false
+    },
+    {
+     "id": "nythus_the_dreambound",
+     "name": "Nythus the Dreambound",
+     "ready": false
+    },
+    {
+     "id": "the_wild_king",
+     "name": "The Wild King",
+     "ready": false
+    }
+   ]
+  },
+  {
+   "id": "onyxias_lair",
+   "name": "Onyxia's Lair",
+   "players": 40,
+   "bosses": [
+    {
+     "id": "onyxia",
+     "name": "Onyxia",
+     "ready": true,
+     "level_diff": {
+      "value": 3,
+      "status": "sourced",
+      "source": "cmangos: creature_template 10184 (Classic 1.12)",
+      "note": "Level 63, three above a level 60 player."
+     },
+     "armor": {
+      "value": 4691,
+      "status": "sourced",
+      "source": "cmangos: creature_template 10184 (Classic 1.12)",
+      "note": "Classic armor; Forever not checked."
+     },
+     "nature_resistance": {
+      "value": 100,
+      "status": "sourced",
+      "source": "cmangos: creature_template 10184 (Classic 1.12)",
+      "note": "Not used yet: the hunter deals no nature damage."
+     },
+     "kill_seconds": {
+      "value": 607,
+      "status": "sourced",
+      "source": "onyxia-model (data/raw/onyxia-model.md)",
+      "note": "Median of 29 kills by 25 guilds that ended before the 720 s timer (mean 597 s, middle half 546-643 s). Biased low: 18 older kills above 720 s were dropped under a timer that did not exist then."
+     },
+     "enrage_seconds": {
+      "value": 720,
+      "status": "sourced",
+      "source": "onyxia-model (data/raw/onyxia-model.md)",
+      "note": "Current timer; the benchmark kill ends before it."
+     },
+     "phase_seconds": {
+      "value": [
+       175,
+       272,
+       214
+      ],
+      "status": "sourced",
+      "source": "onyxia-model (data/raw/onyxia-model.md); PullPlan filmed kill",
+      "note": "Phase 1 ground (100-65%), phase 2 air (65-40%), phase 3 ground (40-0%) in a 661 s kill; scaled to kill_seconds."
+     },
+     "start_delay_seconds": {
+      "value": 10,
+      "status": "placeholder",
+      "source": "onyxia-model (data/raw/onyxia-model.md)",
+      "note": "Seconds before anyone attacks (tank threat). Demonstration value."
+     },
+     "landing_gap_seconds": {
+      "value": 6,
+      "status": "placeholder",
+      "source": "onyxia-model (data/raw/onyxia-model.md)",
+      "note": "Seconds without damage while Onyxia lands. Demonstration value."
+     },
+     "families": {
+      "melee": {
+       "value": {
+        "air_output": 0.1,
+        "phase3_loss": 0.11
+       },
+       "status": "placeholder",
+       "source": "onyxia-model (data/raw/onyxia-model.md)",
+       "note": "Melee keeps 10% of its damage while Onyxia flies and loses 11% in phase 3. Demonstration values, not fitted to logs."
+      },
+      "shots": {
+       "value": {
+        "air_output": 0.86,
+        "phase3_loss": 0.08
+       },
+       "status": "placeholder",
+       "source": "onyxia-model (data/raw/onyxia-model.md)",
+       "note": "Hunters keep 86% of their damage while Onyxia flies and lose 8% in phase 3. Demonstration values, not fitted to logs."
+      },
+      "casters": {
+       "value": {
+        "air_output": 0.8,
+        "phase3_loss": 0.08
+       },
+       "status": "placeholder",
+       "source": "onyxia-model (data/raw/onyxia-model.md)",
+       "note": "Hard casters. Demonstration values."
+      },
+      "mobile_casters": {
+       "value": {
+        "air_output": 0.85,
+        "phase3_loss": 0.08
+       },
+       "status": "placeholder",
+       "source": "onyxia-model (data/raw/onyxia-model.md)",
+       "note": "Shadow priests and affliction warlocks. Demonstration values."
+      }
+     }
+    }
+   ]
+  }
+ ]
+}
