@@ -1,7 +1,7 @@
 // Clickable talent trees. Click adds a rank, right-click (or the − button) removes one.
 import { useState } from "react";
 import type { ClassData } from "./engine";
-import { budget, change, iconUrl, inTree, problem, rankText, spent, treeNames, type Build, type Talent, type TalentTree } from "./talents";
+import { budget, change, iconUrl, inTree, problem, rankText, resetTree, spent, treeNames, type Build, type Talent, type TalentTree } from "./talents";
 
 interface Props {
   tree: TalentTree;
@@ -50,7 +50,10 @@ export function TalentPanel({ tree, data, level, build, onChange }: Props) {
 
   return (
     <section className="panel talents" id="talents">
-      <h2>Talents <small>{left} of {budget(data, level)} points left · click adds, right-click removes</small></h2>
+      <div className="talenthead">
+        <h2>Talents <small>{left} of {budget(data, level)} points left · click adds, right-click removes</small></h2>
+        <button type="button" onClick={() => onChange({})} disabled={spent(build) === 0}>Reset all</button>
+      </div>
       {issue && <p className="note">⚠ {issue}</p>}
       <div className="trees">
         {treeNames(tree).map((name) => {
@@ -58,7 +61,10 @@ export function TalentPanel({ tree, data, level, build, onChange }: Props) {
           const tiers = Math.max(...items.map((x) => x.tier)) + 1;
           return (
             <div className="tree" key={name}>
-              <h3>{name} <small>{inTree(tree, build, name)}</small></h3>
+              <h3>{name} <small>{inTree(tree, build, name)}</small>
+                <button type="button" className="treereset" aria-label={`Reset ${name}`} title={`Reset ${name}`}
+                  disabled={inTree(tree, build, name) === 0} onClick={() => onChange(resetTree(tree, build, name))}>Reset</button>
+              </h3>
               <div className="grid" style={{ gridTemplateRows: `repeat(${tiers}, auto)` }}>
                 {items.map((x) => {
                   const r = rank(x);

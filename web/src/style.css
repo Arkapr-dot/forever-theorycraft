@@ -100,6 +100,10 @@ code { background: var(--raised); padding: 0.05rem 0.3rem; border-radius: 4px; }
 .trees { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 1rem; }
 .tree h3 { margin: 0 0 0.5rem; font-size: 0.95rem; }
 .tree h3 small { color: var(--accent); }
+.talenthead { display: flex; align-items: baseline; gap: 0.6rem; flex-wrap: wrap; }
+.talenthead h2 { margin-right: auto; }
+.tree h3 { display: flex; align-items: baseline; gap: 0.4rem; }
+.treereset { margin-left: auto; font-size: 0.75rem; padding: 0.1rem 0.45rem; }
 .tree .grid { display: grid; grid-template-columns: repeat(4, 48px); gap: 8px; justify-content: start; }
 .talent { position: relative; width: 48px; height: 48px; padding: 0; display: grid; place-items: center; border-radius: 8px; background: var(--raised); }
 .talent .ab { font-size: 0.78rem; font-weight: 700; letter-spacing: 0.02em; }

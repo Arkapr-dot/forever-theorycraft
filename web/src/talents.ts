@@ -47,6 +47,10 @@ export function change(t: TalentTree, d: ClassData, b: Build, level: number, id:
   return (b[id] ?? 0) + by >= 0 && !problem(t, d, next, level) ? next : undefined;
 }
 
+/** The build without any points in `tree`. Tier and prerequisite rules count only points in the same tree, so the rest stays legal. */
+export const resetTree = (t: TalentTree, b: Build, tree: string): Build =>
+  Object.fromEntries(Object.entries(b).filter(([id]) => t.talents.find((x) => x.id === id)?.tree !== tree));
+
 /** Drops points from the highest tiers until the build is legal at `level`. */
 export function fit(t: TalentTree, d: ClassData, b: Build, level: number): Build {
   let cur = clean(Object.fromEntries(Object.entries(b).filter(([id]) => t.talents.some((x) => x.id === id))));
