@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Fight tab legend: explains fights to average, the random seed and, for a custom target, target level, armor and duration.
 - Talent tooltips: hovering a talent shows its name, rank, unmet requirements in red, this rank and the next, and whether it is simulated, instead of the browser's plain title box.
 - Buff value: Hunter's Mark and Rapid Fire now show the DPS lost without them, measured on the same fights with the ability taken out of the rotation (Hunter's Mark +5.4, Rapid Fire +0.4 against Onyxia). The value counts the freed GCD and mana, and it is not part of the 100% share.
 - Redesigned the web app after the new mockup: a header with the simulator and coming pages, dark and day themes (follows the system, remembered), a character card (placeholder portrait in the class colour, editable name, level, race and class, talent summary, offense and mana), a boss header with a DPS or mana timeline over the fight and Onyxia's ground and flight phases, and tabs for overview (damage by ability with game icons, opening sequence), equipment slots, talents, fight, rotation and stat weights. "Export build" downloads the character file the CLI reads. Simulations now run only on Simulate: the card stats update live, and results are marked as changed after an edit. The engine reports mean DPS per 5 s (`dps_timeline`), and abilities carry icon names from the ForeverChanges spellbook.

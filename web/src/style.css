@@ -179,6 +179,10 @@ footer { display: flex; justify-content: space-between; gap: 12px; margin: 22px 
 .damage.buff .num.strong { color: var(--accent); }
 .tag { font-size: 11px; padding: 1px 6px; border: 1px solid var(--line); border-radius: 999px; color: var(--sub); font-weight: 500; }
 .buffnote { margin: 8px 0 0; }
+.legendlist { margin: 0; display: grid; grid-template-columns: minmax(140px, max-content) 1fr; gap: 8px 18px; }
+.legendlist dt { font-weight: 600; color: var(--ink); }
+.legendlist dd { margin: 0; color: var(--sub); }
+@media (max-width: 560px) { .legendlist { grid-template-columns: 1fr; gap: 2px; } .legendlist dd { margin-bottom: 8px; } }
 .gicon { display: inline-block; flex: none; border-radius: 6px; box-shadow: 0 0 0 1px #ffffff26 inset; object-fit: cover; }
 .gicon.fallback { display: inline-grid; place-items: center; background: var(--hi); color: var(--sub); font-size: 11px; font-weight: 700; }
 .gicon.dim { filter: grayscale(1); opacity: .55; }
