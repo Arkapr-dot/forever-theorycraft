@@ -52,7 +52,8 @@ pub struct Fight {
 }
 
 /// From the previous window's end (or 0) until `until_seconds`, damage is
-/// multiplied by `damage_factor`. After the last window the factor is 1.
+/// multiplied by `damage_factor` (0 means no damage, 2 a target taking double
+/// damage). After the last window the factor is 1.
 #[derive(Debug, Clone, PartialEq, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct UptimeWindow {
@@ -81,7 +82,7 @@ impl Fight {
             .map_or(1.0, |w| w.damage_factor)
     }
 
-    /// Time-weighted mean damage factor over the fight, 0 to 1.
+    /// Time-weighted mean damage factor over the fight; above 1 when the target takes extra damage.
     pub fn mean_damage_factor(&self) -> f64 {
         let end = self.duration_seconds;
         let mut start = 0.0;
@@ -336,9 +337,9 @@ impl<'a> Model<'a> {
         let f = &c.fight;
         if f.uptime
             .iter()
-            .any(|w| !(0.0..=1.0).contains(&w.damage_factor))
+            .any(|w| !(w.damage_factor.is_finite() && w.damage_factor >= 0.0))
         {
-            return Err("uptime damage factors must be 0 to 1".into());
+            return Err("uptime damage factors must be 0 or more".into());
         }
         if f.uptime
             .windows(2)

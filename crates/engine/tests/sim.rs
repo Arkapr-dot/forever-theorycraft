@@ -241,6 +241,21 @@ fn uptime_windows_scale_damage_hand_calculated() {
 }
 
 #[test]
+fn double_damage_window_hand_calculated() {
+    let mut c = plain();
+    c.fight.uptime = vec![forever_engine::UptimeWindow {
+        until_seconds: 10.0,
+        damage_factor: 2.0,
+    }];
+    let r = simulate(&data(), &c).unwrap();
+    // Shots at 0, 3, 6, 9 s deal double; 12 to 27 s (6 shots) normal: 14 shot-equivalents.
+    let shot = (100.0 + 100.0 / 14.0 * 3.0) * 1.15;
+    assert!((r.dps_mean - 14.0 * shot / 29.0).abs() < 1e-9);
+    // (10 * 2 + 19 * 1) / 29
+    assert!((r.uptime_percent - 100.0 * 39.0 / 29.0).abs() < 1e-9);
+}
+
+#[test]
 fn progress_reaches_the_total_and_keeps_the_result() {
     use forever_engine::{simulate_with_progress, stat_weights_with_progress};
     let c = example();
