@@ -184,7 +184,7 @@ fn human_hunter_gets_ruthless_and_is_marked_estimated() {
 }
 
 /// Every in-game character sheet in data/hunter/checks.json must match the
-/// engine, except fields listed under `known_differences`.
+/// engine, except fields listed under `known_differences` or missing from it.
 #[test]
 fn in_game_character_sheets_match() {
     let checks: serde_json::Value =
@@ -213,7 +213,10 @@ fn in_game_character_sheets_match() {
             if known.get(field).is_some() {
                 continue;
             }
-            let want = sheet[field].as_f64().unwrap();
+            // A sheet read only in part leaves out the fields it did not show.
+            let Some(want) = sheet[field].as_f64() else {
+                continue;
+            };
             assert!(
                 (value - want).abs() < 0.05,
                 "{} level {}: {field} is {value}, the game shows {want}",

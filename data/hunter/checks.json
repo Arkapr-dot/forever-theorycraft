@@ -37,7 +37,29 @@
     "spirit_23_mana_per_5s_not_casting": 28,
     "spirit_23_health_per_5s_not_in_combat": 7,
     "spirit_breakdown": "21 base + 2 green (Human +10% spirit)"
+   },
+   "auto_shot": {
+    "source": "user combat text, 15 Dec 2026, Worn Shortbow (2-5, speed 2.30) on a Young Wolf",
+    "hits": [
+     12,
+     13,
+     11
+    ],
+    "note": "Inside the sheet's ranged range of 10-14."
    }
+  },
+  {
+   "source": "user screenshot, 15 Dec 2026 (attributes only)",
+   "race": "human",
+   "level": 2,
+   "sheet": {
+    "strength": 20,
+    "agility": 24,
+    "stamina": 22,
+    "intellect": 20,
+    "spirit": 24
+   },
+   "known_differences": {}
   }
  ],
  "note_spirit": "The spirit tooltip says 28 mana per 5 s at 23 spirit; the engine's Classic rule (15 + spirit / 5 per 2 s tick) gives 49. Not changed on one level-1 point."

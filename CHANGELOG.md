@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- The Human Hunter's level 2 attributes are checked in game (Intellect 20, Spirit 22 before the racial) and tested with the level 1 sheet.
 - The level 1 Hunter tooltips from the game are recorded: 21 Stamina gives 35 health, base mana is 65, and Spirit gives 28 mana per 5 s, so the Hunter spirit regeneration rule is now marked as a conflict.
 - The 30 items Pix Xizzix sells in Booty Bay for Tarnished Undermine Reals are kept with a vendor source (from the in-game AtlasLoot list): 2004 items.
 - The Rogue talent Ghostly Strike is simulated: 125% weapon damage (180% with a dagger) for 40 Energy, 20 s cooldown, 1 combo point, and a 7 s window in which the next Ambush or Garrote needs no Stealth (the dodge bonus is not simulated). The rotation search can add it, and on the Subtlety example it finds Garrote after Ghostly Strike (169.3 to 218.7 DPS).

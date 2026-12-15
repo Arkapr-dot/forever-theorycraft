@@ -51,10 +51,10 @@
       "racials": {"crit_percent": 1.0, "spirit_percent": 10.0},
       "status": "placeholder",
       "source": "cmangos classic-db (Classic 1.12): player_levelstats, player_classlevelstats",
-      "note": "New in Forever: estimated from the race's offset on other classes (within about 4 points at 60). Level 1 attributes checked in game (spirit corrected to 21); health and mana still differ, see checks.json.",
+      "note": "New in Forever: estimated from the race's offset on other classes (within about 4 points at 60). Level 1 and 2 attributes checked in game (level 1 spirit corrected to 21; level 2 intellect to 20 and spirit to 22); health and mana still differ, see checks.json.",
       "levels": [
         [20, 23, 21, 20, 21, 26, 63],
-        [20, 24, 22, 21, 23, 33, 70],
+        [20, 24, 22, 20, 22, 33, 70],
         [21, 25, 23, 21, 23, 40, 91],
         [21, 27, 23, 22, 24, 57, 98],
         [22, 28, 24, 22, 24, 64, 121],
