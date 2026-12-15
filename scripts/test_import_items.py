@@ -224,8 +224,9 @@ class BuildTests(unittest.TestCase):
     def test_enchants_are_written(self):
         self.assertEqual(len(self.enchants), 6)
 
-    def test_sets_are_written(self):
-        self.assertEqual([s["name"] for s in self.sets], ["The Gladiator"])
+    def test_a_set_without_a_kept_item_is_left_out(self):
+        # The Gladiator pieces have no fixture source, so they and their set are left out.
+        self.assertEqual(self.sets, [])
 
     def test_dungeon_source(self):
         self.assertEqual(self.items[16734]["sources"], [{"type": "dungeon", "dungeon": "Scholomance", "boss": "Kirtonos the Herald"}])
@@ -244,12 +245,20 @@ class BuildTests(unittest.TestCase):
         # The Defilers tabard has no stats and no effect: not worth keeping.
         self.assertNotIn(20131, self.items)
 
-    def test_hidden_item_is_placeholder(self):
-        self.assertEqual((self.items[13950]["forever"], self.items[13950]["status"]), ("hidden", "placeholder"))
-        self.assertEqual(self.items[13950]["sources"], [])
+    def test_an_item_without_a_source_is_left_out(self):
+        # Detention Strap: hidden in Forever and on no fixture loot table, quest or recipe.
+        self.assertNotIn(13950, self.items)
 
     def test_blood_of_innocents_quest_item_dropped(self):
         self.assertNotIn(13523, self.items)
+
+
+class CraftedTests(unittest.TestCase):
+    def test_a_recipe_link_marks_the_item_crafted(self):
+        chunk = json.dumps('{"formula":{"id":12701,"q":2},"source":{"skill":270},"favorHref":"/professions/blacksmithing#favor"}')[1:-1]
+        page = '<script>self.__next_f.push([1,"' + chunk + '"])</script>'
+        self.assertEqual(m.parse_item_page(page)["crafted"], "blacksmithing")
+        self.assertIsNone(m.parse_item_page(fixture("item_boots.html"))["crafted"])
 
 
 class FetchTests(unittest.TestCase):

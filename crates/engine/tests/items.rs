@@ -239,4 +239,4 @@ fn real_gear_golden() {
     assert!((r.dps_mean - GOLDEN_DPS).abs() < 1e-6, "{}", r.dps_mean);
 }
 
-const GOLDEN_DPS: f64 = 175.224_574_234_954_13;
+const GOLDEN_DPS: f64 = 192.516_808_240_213_32;

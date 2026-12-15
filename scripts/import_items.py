@@ -34,6 +34,18 @@ TEST_ITEM = re.compile(r"^\d+ (Epic|Rare|Green|Blue) ")
 UNOBTAINABLE = {13262, 17142, 18582}
 ITEM_LEVEL_FLOOR = 50  # the list index gives item level, not required level
 ALWAYS_KEPT_SLOTS = ("Ammo", "Projectile", "Quiver")
+# Quest categories of Classic raids that Forever does not have (its raids are the site's
+# /raids list: Hyjal Summit, the Barrow Deeps, Onyxia's Lair). Their rewards, such as the
+# Naxxramas tier 3 quests, cannot be obtained.
+CLOSED_QUEST_PAGES = {"/quests/naxxramas", "/quests/ahnqiraj", "/quests/ahnqiraj-war", "/quests/ruins-of-ahnqiraj",
+                      "/quests/molten-core", "/quests/molten-core-dungeon", "/quests/blackwing-lair",
+                      "/quests/zulgurub"}
+# Ahn'Qiraj rewards listed elsewhere: the Silithus quest chains and the Brood of Nozdormu.
+CLOSED_QUESTS = {"The Path of the Conqueror", "The Path of the Invoker", "The Path of the Protector",
+                 "The Qiraji Conqueror", "The Grand Invoker", "The Protector of Kalimdor",
+                 "The Changing of Paths - Conqueror No More", "The Changing of Paths - Invoker No More",
+                 "The Changing of Paths - Protector No More", "Treasure of the Timeless One"}
+CLOSED_FACTIONS = {"Brood of Nozdormu"}
 
 
 # ---------------------------------------------------------------- cache and fetch
@@ -194,7 +206,11 @@ def line_text(inner):
 def parse_item_page(page):
     """An /item/<id>/<slug> page -> {forever: [...]|None, classic: [...]|None, hidden, verdict, icon}."""
     res = {"forever": None, "classic": None, "hidden": False, "verdict": None, "icon": None,
-           "name": None, "quality": None, "item_level": None}
+           "name": None, "quality": None, "item_level": None, "crafted": None}
+    # A crafted item links its recipe ("formula") and the profession page.
+    m = re.search(r'"formula":\{"id":\d+.{0,600}?"favorHref":"/professions/([a-z-]+)', next_payload(page), re.S)
+    if m:
+        res["crafted"] = m.group(1)
     m = re.search(r'class="it-verdict it-status-(\w+)', page)
     if m:
         res["verdict"] = m.group(1)
@@ -523,10 +539,14 @@ def build(cache_dir, out_path):
     qindex = read_cached(cache_dir, "/quests")
     if qindex is not None:
         for path in links(qindex, "/quests/"):
+            if path in CLOSED_QUEST_PAGES:
+                continue
             page = read_cached(cache_dir, path)
             if page is None:
                 continue
             for qname, items in parse_quest_rows(page):
+                if qname in CLOSED_QUESTS:
+                    continue
                 for iid, _ in items:
                     s = {"type": "quest", "quest": qname}
                     if s not in quest_src.setdefault(iid, []):
@@ -544,7 +564,7 @@ def build(cache_dir, out_path):
                 pages[int(m.group(1))] = parse_item_page(f.read())
 
     items, skipped = [], {"no_tooltip": 0, "not_equippable": 0, "junk": 0, "plain_white_or_green": 0,
-                         "below_level_50": 0}
+                         "below_level_50": 0, "no_source": 0}
     for iid in sorted(set(payload_items) | set(pages) | set(quest_src) | set(listed)):
         p, pg, li = payload_items.get(iid), pages.get(iid), listed.get(iid, {})
         # hidden: the page says so, or the loot table marks the item as missing in Forever
@@ -620,7 +640,16 @@ def build(cache_dir, out_path):
                 rec[k] = t[k]
         src = list(drops.get(iid, [])) + [s for s in quest_src.get(iid, []) if s not in drops.get(iid, [])]
         for f in t.get("reputation", []):
+            if f in CLOSED_FACTIONS:
+                continue
             src.append({"type": "reputation", "faction": f})
+        if pg and pg.get("crafted"):
+            src.append({"type": "crafted", "profession": pg["crafted"]})
+        # Only gear obtainable in Forever now: a drop in a Forever dungeon or raid, a quest
+        # reward, a reputation reward or a recipe. Classic raid, world and PvP loot have none.
+        if not src and slot not in ALWAYS_KEPT_SLOTS:
+            skipped["no_source"] += 1
+            continue
         rec["sources"] = src
         items.append(rec)
     sets = []
@@ -629,6 +658,8 @@ def build(cache_dir, out_path):
         page = read_cached(cache_dir, path)
         if page and (st := parse_set_page(page)):
             sets.append(st)
+    kept = {rec["id"] for rec in items}
+    sets = [st for st in sets if any(i in kept for i in st["items"])]
     sets.sort(key=lambda st: st["id"])
     set_of = {iid: st["id"] for st in sets for iid in st["items"]}
     for rec in items:
@@ -641,7 +672,8 @@ def build(cache_dir, out_path):
             enchants += parse(page)
     out = {"source": "foreverchanges.pro", "build": BUILD,
            "note": "sourced = the Forever tooltip as listed by the site; placeholder = hidden item, Classic stats stand in. "
-                   "Built by scripts/import_items.py; sources come from the site's dungeon, raid and quest pages.",
+                   "Built by scripts/import_items.py; sources come from the site's dungeon, raid and quest pages, "
+                   "reputation lines and recipes. Items with none of these are left out as not obtainable in Forever.",
            "items": items, "sets": sets, "enchants": enchants}
     with open(out_path, "w", encoding="utf-8") as f:
         json.dump(out, f, indent=1, ensure_ascii=False)
