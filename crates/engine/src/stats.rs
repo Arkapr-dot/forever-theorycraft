@@ -53,6 +53,16 @@ pub struct Character {
     /// The off-hand weapon of a dual-wielding class; without one the class's default is used.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub off_hand: Option<Weapon>,
+    /// A melee class's ranged weapon, for Shoot while only ranged attacks are possible.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub ranged_weapon: Option<Weapon>,
+    /// For a melee class: attack power from buffs that only melee attacks get
+    /// (Battle Shout; inside `gear_attack_power`), and ranged attack power
+    /// from gear and buffs that only Shoot gets.
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub melee_only_attack_power: f64,
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub ranged_only_attack_power: f64,
     #[serde(default)]
     pub ammo_dps: f64,
     #[serde(default)]
@@ -69,6 +79,14 @@ pub struct Character {
     /// Ability names in priority order.
     #[serde(default)]
     pub rotation: Vec<String>,
+    /// Poisons put on the weapons before the fight: [main hand, off hand]. Older
+    /// files list them in `rotation` instead (see `ClassData::coatings`).
+    #[serde(default, skip_serializing_if = "no_coatings")]
+    pub weapon_poisons: [Option<String>; 2],
+    /// A lower rank to use, by ability: the level the rank is learned at. Not listed
+    /// means the highest rank trained at the character's level.
+    #[serde(default, skip_serializing_if = "std::collections::BTreeMap::is_empty")]
+    pub ability_ranks: std::collections::BTreeMap<String, u32>,
     /// Combo points a finisher waits for before it is used (5 when not listed).
     #[serde(default, skip_serializing_if = "std::collections::BTreeMap::is_empty")]
     pub min_combo_points: std::collections::BTreeMap<String, u32>,
@@ -178,6 +196,10 @@ impl Weapon {
 
 fn is_false(b: &bool) -> bool {
     !*b
+}
+
+fn no_coatings(c: &[Option<String>; 2]) -> bool {
+    c.iter().all(Option::is_none)
 }
 
 impl Character {
@@ -354,7 +376,7 @@ pub fn derive_stats(data: &ClassData, c: &Character) -> Result<Stats, String> {
     if !c.gear.is_empty() || !c.enchants.is_empty() {
         return Err("gear needs the item database: apply it with items::apply_gear first".into());
     }
-    for w in c.weapon.iter().chain(&c.off_hand) {
+    for w in c.weapon.iter().chain(&c.off_hand).chain(&c.ranged_weapon) {
         if w.speed <= 0.0 {
             return Err("weapon speed must be above 0".into());
         }

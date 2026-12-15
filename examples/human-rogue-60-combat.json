@@ -33,7 +33,10 @@
     "slice_and_dice",
     "cold_blood",
     "eviscerate",
-    "sinister_strike",
+    "sinister_strike"
+  ],
+  "weapon_poisons": [
+    "instant_poison",
     "instant_poison"
   ],
   "min_combo_points": {

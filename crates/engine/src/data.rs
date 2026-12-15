@@ -36,6 +36,10 @@ pub struct ClassData {
     pub class: String,
     pub game_build: String,
     pub auto_attack: AutoAttack,
+    /// A melee class's attack with its ranged weapon, used only while just
+    /// ranged attacks are possible (Onyxia in the air).
+    #[serde(default)]
+    pub shoot: Option<Shoot>,
     /// Numbers the class rules read by name; see `ClassData::value`.
     pub values: BTreeMap<String, Tagged<f64>>,
     #[serde(default)]
@@ -92,10 +96,26 @@ pub struct AutoAttack {
     pub dual_wield: bool,
 }
 
+/// Shoot (Bow, Gun, Crossbow) or Throw for a melee class: an automatic ranged
+/// attack on the ranged weapon's own timer, with ranged attack power from
+/// the class values `shoot_rap_per_level`, `shoot_rap_per_agility` and
+/// `shoot_rap_offset`.
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Shoot {
+    pub name: String,
+    /// Game icon name, for display.
+    #[serde(default)]
+    pub icon: Option<String>,
+}
+
 /// An ability. Times are seconds; damage is before modifiers.
 #[derive(Debug, Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Ability {
+    /// Usable from range (a spell, a shot). Unset: as the class's auto attack.
+    #[serde(default)]
+    pub ranged: Option<bool>,
     #[serde(default)]
     pub cast_time: f64,
     #[serde(default)]
@@ -223,6 +243,12 @@ pub struct StealthWindow {
 #[serde(deny_unknown_fields)]
 pub struct AbilityRank {
     pub level: u32,
+    /// The rank's number in the spellbook, for display.
+    #[serde(default)]
+    pub rank: Option<u32>,
+    /// Replaces the ability's mana cost.
+    #[serde(default)]
+    pub mana_cost: Option<f64>,
     #[serde(default)]
     pub flat_damage: f64,
     /// Replaces the ability's combo damage.
@@ -381,6 +407,11 @@ impl Ability {
             .max_by_key(|r| r.level)
     }
 
+    /// Whether a rank is learned at `level` (a chosen rank must be one).
+    pub fn has_rank(&self, level: u32) -> bool {
+        self.ranks.iter().any(|r| r.level == level)
+    }
+
     /// Bonus damage at `level`: the highest trained rank, else the base value.
     pub fn flat_damage_at(&self, level: u32) -> f64 {
         self.rank_at(level)
@@ -389,9 +420,19 @@ impl Ability {
 
     /// This ability with the values of its highest trained rank at `level`.
     pub fn at_level(&self, level: u32) -> Ability {
+        self.at_rank(level, None)
+    }
+
+    /// This ability at a chosen rank, given by the level it is learned at (a lower
+    /// rank to save mana); `None` or a rank above `level` gives the highest trained one.
+    pub fn at_rank(&self, level: u32, chosen: Option<u32>) -> Ability {
+        let level = chosen.map_or(level, |r| r.min(level));
         let mut a = self.clone();
         a.flat_damage = self.flat_damage_at(level);
         if let Some(r) = self.rank_at(level) {
+            if let Some(m) = r.mana_cost {
+                a.mana_cost = m;
+            }
             if r.combo_damage.is_some() {
                 a.combo_damage = r.combo_damage;
             }
@@ -479,6 +520,31 @@ impl Ability {
 }
 
 impl ClassData {
+    /// The poisons on [main hand, off hand]: `weapon_poisons`, or for older files the
+    /// weapon procs in the rotation: the first on the main hand, the second (else the
+    /// first) on the off hand.
+    pub fn coatings(&self, c: &crate::stats::Character) -> [Option<String>; 2] {
+        if c.weapon_poisons.iter().any(Option::is_some) {
+            return c.weapon_poisons.clone();
+        }
+        let p: Vec<&String> = c
+            .rotation
+            .iter()
+            .filter(|id| self.is_weapon_proc(id))
+            .collect();
+        [
+            p.first().map(|s| s.to_string()),
+            p.get(1).or(p.first()).map(|s| s.to_string()),
+        ]
+    }
+
+    /// Whether `id` is a poison or other coating of the weapons, not a rotation ability.
+    pub fn is_weapon_proc(&self, id: &str) -> bool {
+        self.abilities
+            .get(id)
+            .is_some_and(|a| a.value.weapon_proc.is_some())
+    }
+
     pub fn from_json(text: &str) -> Result<Self, String> {
         serde_json::from_str(text).map_err(|e| format!("invalid class data: {e}"))
     }

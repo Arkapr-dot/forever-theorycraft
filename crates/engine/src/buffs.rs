@@ -76,12 +76,8 @@ pub fn apply_buffs(
     c: &Character,
     db: &BuffDb,
 ) -> Result<(Character, BuffSummary), String> {
-    // Poisons in the rotation take the weapons' temporary enchant, so a stone has no room.
-    let poisoned = c.rotation.iter().any(|id| {
-        data.abilities
-            .get(id)
-            .is_some_and(|a| a.value.weapon_proc.is_some())
-    });
+    // A poison takes its weapon's temporary enchant, so a stone has no room on that hand.
+    let coats = data.coatings(c);
     let mut out = c.clone();
     out.buffs.clear();
     let mut summary = BuffSummary::default();
@@ -114,35 +110,44 @@ pub fn apply_buffs(
                 "mp5" => out.mp5 += v,
                 "crit_percent" => out.gear_crit_percent += v,
                 "hit_percent" => out.gear_hit_percent += v,
-                "melee_attack_power" if !ranged => out.gear_attack_power += v,
+                "melee_attack_power" if !ranged => {
+                    out.gear_attack_power += v;
+                    out.melee_only_attack_power += v;
+                }
                 "ranged_attack_power" if ranged => out.gear_attack_power += v,
-                "melee_attack_power" | "ranged_attack_power" => {}
+                "ranged_attack_power" => out.ranged_only_attack_power += v,
+                "melee_attack_power" => {}
                 _ => *summary.other.entry(k.clone()).or_default() += v,
             }
         }
         out.stat_percent += b.stat_percent;
         out.fight.target_armor = (out.fight.target_armor - b.armor_reduction).max(0.0);
 
-        if b.weapon_damage != 0.0 && poisoned {
-            summary
-                .not_simulated
-                .push(format!("{}: the weapons carry poisons", b.name));
-        } else if b.weapon_damage != 0.0 {
-            let mut hit = false;
-            for w in [out.weapon.as_mut(), out.off_hand.as_mut()]
+        if b.weapon_damage != 0.0 {
+            let (mut hit, mut coated) = (false, false);
+            for (h, w) in [out.weapon.as_mut(), out.off_hand.as_mut()]
                 .into_iter()
-                .flatten()
+                .enumerate()
             {
-                if b.weapon_kinds.iter().any(|k| k == w.kind_name()) {
-                    w.min_damage += b.weapon_damage;
-                    w.max_damage += b.weapon_damage;
-                    hit = true;
+                let Some(w) = w else { continue };
+                if !b.weapon_kinds.iter().any(|k| k == w.kind_name()) {
+                    continue;
                 }
+                if coats[h].is_some() {
+                    coated = true;
+                    continue;
+                }
+                w.min_damage += b.weapon_damage;
+                w.max_damage += b.weapon_damage;
+                hit = true;
             }
             if !hit {
-                summary
-                    .not_simulated
-                    .push(format!("{}: fits no equipped weapon", b.name));
+                let why = if coated {
+                    "the weapons carry poisons"
+                } else {
+                    "fits no equipped weapon"
+                };
+                summary.not_simulated.push(format!("{}: {why}", b.name));
             }
         }
         if let Some(p) = &b.on_hit {

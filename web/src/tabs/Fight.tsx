@@ -24,7 +24,7 @@ export function Fight({ c, cls, sim, update }: { c: Character; cls: ClassInfo; s
             Level +{b.level_diff?.value} · armor {b.armor?.value} · kill time {clock(b.kill_seconds!.value)} (typical kill)
             {b.enrage_seconds ? ` · enrage ${clock(b.enrage_seconds.value)}` : ""}{b.health ? ` · ${(b.health.value / 1e6).toFixed(2)} million health` : ""}.
             {b.phase_seconds && (() => { const [ground, air] = phaseTimes(b); return ` Ground until ${clock(ground)}, in the air until ${clock(air)}, then ground again.`; })()}
-            {" "}Damage uptime over the fight: {sim ? `${sim.uptime_percent.toFixed(0)}%` : "–"}.
+            {" "}Time with full access: {sim ? `${sim.uptime_percent.toFixed(0)}%` : "–"}, ranged only: {sim ? `${(sim.ranged_only_percent ?? 0).toFixed(0)}%` : "–"}, no access: {sim ? `${Math.max(0, 100 - sim.uptime_percent - (sim.ranged_only_percent ?? 0)).toFixed(0)}%` : "–"}.
           </p>
         ) : <p className="muted">Set the target by hand. Pick a raid boss in the encounter header to use its level, armor and kill time.</p>}
         {b?.mechanics && (

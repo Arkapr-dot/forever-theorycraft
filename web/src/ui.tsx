@@ -30,6 +30,7 @@ export function GameIcon({ icon, name, size = 32, dim = false }: { icon?: string
 /** Icon name of a damage source or ability, from the class data. */
 export function iconOf(data: ClassData, source: string): string | undefined {
   if (source === data.auto_attack.name) return data.auto_attack.icon;
+  if (source === data.shoot?.name) return data.shoot.icon;
   const v = data.abilities[source]?.value.icon;
   return typeof v === "string" ? v : undefined;
 }

@@ -348,6 +348,14 @@ pub fn apply_gear(
     {
         out.off_hand = Some(w);
     }
+    // A melee class keeps its ranged weapon for Shoot.
+    if !ranged
+        && let Some(w) = worn
+            .get("Ranged")
+            .and_then(|i| weapon_of(i, weapon_bonus.get("Ranged").copied().unwrap_or(0.0)))
+    {
+        out.ranged_weapon = Some(w);
+    }
     if let Some(a) = worn.get("Ammo") {
         out.ammo_dps = a.ammo_dps.unwrap_or(0.0);
     }
@@ -363,6 +371,7 @@ pub fn apply_gear(
             "mp5" => out.mp5 += v,
             "attack_power" => out.gear_attack_power += v,
             "ranged_attack_power" if ranged => out.gear_attack_power += v,
+            "ranged_attack_power" => out.ranged_only_attack_power += v,
             "crit_percent" => out.gear_crit_percent += v,
             "hit_percent" => out.gear_hit_percent += v,
             s if Some(s) == skill.as_deref() => out.weapon_skill += v,

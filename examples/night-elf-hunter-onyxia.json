@@ -4,7 +4,22 @@
   "race": "night_elf",
   "level": 60,
   "target_level_diff": 3,
-  "talents": {"lethal_attacks": 5, "careful_aim": 5, "efficiency": 5, "lone_wolf": 1, "improved_arcane_shot": 5, "rapid_killing": 2, "trueshot_aura": 1, "mortal_shots": 5, "barrage": 3, "ranged_weapon_specialization": 5, "sniper_shot": 1, "improved_tracking": 5, "survivalist": 5, "surefooted": 3},
+  "talents": {
+    "lethal_attacks": 5,
+    "careful_aim": 5,
+    "efficiency": 5,
+    "lone_wolf": 1,
+    "improved_arcane_shot": 5,
+    "rapid_killing": 2,
+    "trueshot_aura": 1,
+    "mortal_shots": 5,
+    "barrage": 3,
+    "ranged_weapon_specialization": 5,
+    "sniper_shot": 1,
+    "improved_tracking": 5,
+    "survivalist": 5,
+    "surefooted": 3
+  },
   "rotation": [
     "hunters_mark",
     "rapid_fire",
@@ -22,23 +37,63 @@
     "uptime": [
       {
         "until_seconds": 10,
-        "damage_factor": 0
+        "access": "none"
       },
       {
-        "until_seconds": 160.7,
-        "damage_factor": 1
+        "until_seconds": 160.7
       },
       {
         "until_seconds": 410.48,
-        "damage_factor": 0.86
+        "access": "ranged"
       },
       {
-        "until_seconds": 416.48,
-        "damage_factor": 0
+        "until_seconds": 419.48,
+        "access": "none"
       },
       {
-        "until_seconds": 607,
-        "damage_factor": 0.92
+        "until_seconds": 446.48
+      },
+      {
+        "until_seconds": 449.48,
+        "access": "none"
+      },
+      {
+        "until_seconds": 476.48
+      },
+      {
+        "until_seconds": 479.48,
+        "access": "none"
+      },
+      {
+        "until_seconds": 506.48
+      },
+      {
+        "until_seconds": 509.48,
+        "access": "none"
+      },
+      {
+        "until_seconds": 536.48
+      },
+      {
+        "until_seconds": 539.48,
+        "access": "none"
+      },
+      {
+        "until_seconds": 566.48
+      },
+      {
+        "until_seconds": 569.48,
+        "access": "none"
+      },
+      {
+        "until_seconds": 596.48
+      },
+      {
+        "until_seconds": 599.48,
+        "access": "none"
+      },
+      {
+        "until_seconds": 607
       }
     ]
   },

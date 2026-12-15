@@ -1,10 +1,9 @@
-// Raid bosses as fight settings: level, armor, kill time and damage uptime.
+// Raid bosses as fight settings: level, armor, kill time and what can be used when.
 import raidsJson from "../../data/raids.json";
 import { presetBuffs } from "./buffs";
-import type { Character, Status, TargetWindow, UptimeWindow } from "./engine";
+import type { Access, Character, Status, TargetWindow, UptimeWindow } from "./engine";
 
 type Tagged<T> = { value: T; status: Status; source?: string; note?: string };
-type Family = { air_output: number; phase3_loss: number };
 
 export interface Boss {
   id: string;
@@ -17,7 +16,10 @@ export interface Boss {
   phase_seconds?: Tagged<number[]>;
   start_delay_seconds?: Tagged<number>;
   landing_gap_seconds?: Tagged<number>;
-  families?: Record<string, Tagged<Family>>;
+  /** Onyxia: what reaches her while she flies, Bellowing Roar's rhythm and its fear. */
+  air_access?: Tagged<Access>;
+  roar_every_seconds?: Tagged<number>;
+  fear_seconds?: Tagged<number>;
   /** Assumed mechanics: when they start, how often and how long, what they do and the share of players they hit. */
   mechanics?: Tagged<Mechanic[]>;
   /** Onyxia's whelp waves: start in seconds after phase 2 begins, on the `phase_seconds` basis. */
@@ -75,10 +77,10 @@ export function targetWindows(b: Boss): TargetWindow[] {
   return out;
 }
 
-const file = raidsJson as unknown as { raids: Raid[]; mechanic_rates: Tagged<Record<string, Record<string, number>>> };
+const file = raidsJson as unknown as { raids: Raid[]; mechanic_access: Tagged<Record<string, Record<string, Access | "double">>> };
 export const raids = file.raids;
-/** Share of damage each spec family keeps while a mechanic affects it. */
-export const mechanicRates = file.mechanic_rates;
+/** What each spec family can do while a mechanic affects it. */
+export const mechanicAccess = file.mechanic_access;
 export const findBoss = (id?: string) => raids.flatMap((r) => r.bosses.map((b) => ({ raid: r, boss: b }))).find((x) => x.boss.id === id);
 export const defaultBoss = "onyxia";
 
@@ -90,56 +92,68 @@ export function phaseTimes(b: Boss): [number, number, number] {
   return [p1 * s, (p1 + p2) * s, kill];
 }
 
-/**
- * Onyxia model g(t): nothing before the start delay, full damage in phase 1,
- * `air_output` while she flies, nothing while she lands, then 1 - `phase3_loss`.
- */
-export function uptimeWindows(b: Boss, family: string): UptimeWindow[] {
-  if (b.mechanics) return mechanicWindows(b, family);
-  const f = b.families?.[family]?.value;
-  if (!f || !b.phase_seconds || !b.kill_seconds) return [];
-  const [a, l, kill] = phaseTimes(b);
-  const d = b.start_delay_seconds?.value ?? 0;
-  const gap = b.landing_gap_seconds?.value ?? 0;
-  const raw: UptimeWindow[] = [
-    { until_seconds: d, damage_factor: 0 },
-    { until_seconds: a, damage_factor: 1 },
-    { until_seconds: l, damage_factor: f.air_output },
-    { until_seconds: l + gap, damage_factor: 0 },
-    { until_seconds: kill, damage_factor: 1 - f.phase3_loss },
-  ];
-  // The start delay wins over the phases it overlaps.
-  return raw.map((w) => ({ ...w, until_seconds: Math.max(w.until_seconds, d) })).filter((w, i, all) => i === 0 || w.until_seconds > all[i - 1].until_seconds);
-}
+/** How limiting an access is: overlapping windows keep the most limiting one. */
+const rank: Record<Access, number> = { all: 0, ranged: 1, none: 2 };
 
-/**
- * Research scenario model: each mechanic hits a share p of players, who keep rate r of their damage,
- * so the family keeps 1 - p (1 - r). Overlapping losses keep the lowest; bonuses (r > 1) multiply.
- */
-export function mechanicWindows(b: Boss, family: string): UptimeWindow[] {
-  const kill = b.kill_seconds!.value;
-  const spans: { a: number; b: number; kind: string; p: number }[] = [];
-  for (const m of b.mechanics!.value) {
-    // Adds in reach are cleaved from the boss (`targetWindows`), not a loss.
-    if (inReach(m)) continue;
-    for (const [x, y] of spansOf(m, kill)) spans.push({ a: x, b: y, kind: m.kind, p: m.affected });
-  }
+/** Windows from spans on [0, kill]; time outside every span has full access. */
+function windowsOf(kill: number, spans: { a: number; b: number; access: Access; factor: number }[]): UptimeWindow[] {
   const edges = [...new Set([0, kill, ...spans.flatMap((x) => [x.a, x.b])])].filter((t) => t >= 0 && t <= kill).sort((x, y) => x - y);
   const out: UptimeWindow[] = [];
   for (let i = 1; i < edges.length; i++) {
     const mid = (edges[i - 1] + edges[i]) / 2;
-    let keep = 1, bonus = 1;
+    let access: Access = "all", factor = 1;
     for (const x of spans) {
       if (mid < x.a || mid >= x.b) continue;
-      const r = mechanicRates.value[x.kind]?.[family] ?? 1;
-      if (r > 1) bonus *= 1 + x.p * (r - 1);
-      else keep = Math.min(keep, Math.max(0, 1 - x.p * (1 - r)));
+      if (rank[x.access] > rank[access]) access = x.access;
+      factor *= x.factor;
     }
-    const factor = keep * bonus;
-    if (out.length && Math.abs(out[out.length - 1].damage_factor - factor) < 1e-9) out[out.length - 1].until_seconds = edges[i];
-    else out.push({ until_seconds: edges[i], damage_factor: factor });
+    const last = out[out.length - 1];
+    if (last && last.access === access && Math.abs((last.damage_factor ?? 1) - factor) < 1e-9) last.until_seconds = edges[i];
+    else out.push({ until_seconds: edges[i], damage_factor: factor, access });
   }
-  return out.length === 1 && out[0].damage_factor === 1 ? [] : out;
+  return out.length === 1 && out[0].access === "all" && out[0].damage_factor === 1 ? [] : out;
+}
+
+/**
+ * Onyxia: nobody attacks before the start delay; everything in phase 1; only ranged
+ * attacks while she flies; nothing while she lands; in phase 3 everything except
+ * while Bellowing Roar fears (right after landing, then every `roar_every_seconds`).
+ */
+export function uptimeWindows(b: Boss, family: string): UptimeWindow[] {
+  if (b.mechanics) return mechanicWindows(b, family);
+  if (!b.phase_seconds || !b.kill_seconds) return [];
+  const [air, land, kill] = phaseTimes(b);
+  const d = b.start_delay_seconds?.value ?? 0;
+  const gap = b.landing_gap_seconds?.value ?? 0;
+  const spans = [
+    { a: 0, b: d, access: "none" as Access, factor: 1 },
+    { a: air, b: land, access: b.air_access?.value ?? "ranged", factor: 1 },
+    { a: land, b: land + gap, access: "none" as Access, factor: 1 },
+  ];
+  const every = b.roar_every_seconds?.value ?? 0;
+  const fear = b.fear_seconds?.value ?? 0;
+  if (every > 0 && fear > 0) for (let t = land + gap; t < kill; t += every) spans.push({ a: t, b: Math.min(t + fear, kill), access: "none", factor: 1 });
+  return windowsOf(kill, spans.filter((x) => x.b > x.a));
+}
+
+/**
+ * Research scenario model: while a mechanic runs, the family's access follows
+ * `mechanic_access`. Each window lasts length x affected (the share of players it
+ * hits), the time one player loses on average. "double" doubles damage instead.
+ */
+export function mechanicWindows(b: Boss, family: string): UptimeWindow[] {
+  const kill = b.kill_seconds!.value;
+  const spans: { a: number; b: number; access: Access; factor: number }[] = [];
+  for (const m of b.mechanics!.value) {
+    // Adds in reach are cleaved from the boss (`targetWindows`), not a loss.
+    if (inReach(m)) continue;
+    const what = mechanicAccess.value[m.kind]?.[family] ?? "all";
+    for (const [x, y] of spansOf(m, kill)) {
+      if (what === "double") spans.push({ a: x, b: y, access: "all", factor: 1 + m.affected });
+      else if (what !== "all") spans.push({ a: x, b: Math.min(x + (y - x) * m.affected, kill), access: what, factor: 1 });
+    }
+  }
+  return windowsOf(kill, spans.filter((x) => x.b > x.a));
 }
 
 /** The character fighting `boss`, keeping its iterations and seed. */
@@ -160,8 +174,9 @@ export function withBoss(c: Character, bossId: string, family: string): Characte
 export function bossGaps(b: Boss, family: string) {
   const entries: [string, Tagged<unknown> | undefined][] = [
     ["Level", b.level_diff], ["Armor", b.armor], ["Kill time", b.kill_seconds], ["Phase lengths", b.phase_seconds],
-    ["Start delay", b.start_delay_seconds], ["Landing gap", b.landing_gap_seconds], [`Uptime (${family})`, b.families?.[family]],
-    ["Mechanics", b.mechanics], ["Mechanic losses", b.mechanics ? mechanicRates : undefined], ["Whelp waves", b.adds],
+    ["Start delay", b.start_delay_seconds], ["Landing gap", b.landing_gap_seconds], ["In the air", b.air_access],
+    ["Bellowing Roar", b.roar_every_seconds], ["Fear length", b.fear_seconds],
+    ["Mechanics", b.mechanics], [`Mechanic access (${family})`, b.mechanics ? mechanicAccess : undefined], ["Whelp waves", b.adds],
   ];
   const guessed = b.mechanics?.value.filter((m) => m.kind === "adds" && m.add_status && m.add_status !== "verified") ?? [];
   if (guessed.length) entries.push(["Add counts", { value: null, status: guessed[0].add_status!, source: guessed[0].add_source, note: `${guessed.length} adds event(s): ${guessed.map((m) => `${m.count} adds${m.cleave ? " in cleave reach" : " elsewhere"}`).join(", ")}; assumed until checked in game.` }]);

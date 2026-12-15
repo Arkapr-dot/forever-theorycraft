@@ -4,6 +4,7 @@
 //! A greedy coordinate search. Every candidate runs the same fights (the same
 //! seeds), so the paired differences hold little noise; a change is kept only
 //! when it beats the current best by more than two standard errors and 0.1%.
+//! An entry the rotation never uses is removed: taking it out changes no fight.
 
 use crate::data::{Ability, ClassData, Gap};
 use crate::sim::{Model, mean_sd};
@@ -14,7 +15,7 @@ use std::collections::{BTreeMap, BTreeSet};
 /// Fights per candidate during the search.
 pub const SEARCH_FIGHTS: u64 = 200;
 /// Most candidates one search simulates.
-pub const MAX_CANDIDATES: usize = 300;
+pub const MAX_CANDIDATES: usize = 400;
 /// Rounds of all passes, at most.
 const ROUNDS: usize = 3;
 /// The search fights start this far from the character's seed, so the final
@@ -43,6 +44,8 @@ pub struct RotationChange {
 pub struct RotationResult {
     pub rotation: Vec<String>,
     pub rotation_conditions: BTreeMap<String, RotationCondition>,
+    /// The chosen rank per ability (learn level); a missing ability uses its highest rank.
+    pub ability_ranks: BTreeMap<String, u32>,
     /// Mean total DPS of the starting and the found rotation, over the
     /// character's own fights (`iterations` from its seed).
     pub dps_before: f64,
@@ -92,7 +95,14 @@ pub fn optimize_rotation_with_progress(
 
     for _ in 0..ROUNDS {
         let mut improved = false;
-        for pass in [Pass::Remove, Pass::Add, Pass::Order, Pass::Conditions] {
+        for pass in [
+            // Ranks first: a spell too dear at its highest rank is never used and would be removed.
+            Pass::Ranks,
+            Pass::Remove,
+            Pass::Add,
+            Pass::Order,
+            Pass::Conditions,
+        ] {
             let mut k = 0;
             loop {
                 if s.evaluations >= MAX_CANDIDATES {
@@ -105,15 +115,26 @@ pub fn optimize_rotation_with_progress(
                 let Some(runs) = s.score(&cand, SEARCH_FIGHTS, true)? else {
                     continue;
                 };
-                if better(&runs, &best_runs) {
+                // Removing an entry the rotation never used gives the very same fights.
+                let unused = matches!(pass, Pass::Remove)
+                    && cand.rotation.len() < best.rotation.len()
+                    && runs == best_runs;
+                if unused || better(&runs, &best_runs) {
                     let dps = mean_sd(&runs).0;
                     let gain = dps - mean_sd(&best_runs).0;
                     *gains.entry(id.clone()).or_default() += gain;
-                    if matches!(pass, Pass::Order) {
+                    // A place change, also when an entry comes back after it was removed.
+                    if matches!(pass, Pass::Order)
+                        || matches!(pass, Pass::Add) && start.rotation.contains(&id)
+                    {
                         moved.insert(id);
                     }
                     steps.push(RotationStep {
-                        change: format!("{change} ({gain:+.1} DPS)"),
+                        change: if unused {
+                            format!("{change} (never used)")
+                        } else {
+                            format!("{change} ({gain:+.1} DPS)")
+                        },
                         dps,
                     });
                     best = cand;
@@ -137,10 +158,11 @@ pub fn optimize_rotation_with_progress(
         .score(&best, full, false)?
         .ok_or("the rotation cannot run")?;
     let gaps = Model::new(data, &best)?.gaps().to_vec();
-    let changes = net_changes(&start, &best, &gains, &moved);
+    let changes = net_changes(data, &start, &best, &gains, &moved);
     Ok(RotationResult {
         rotation: best.rotation,
         rotation_conditions: best.rotation_conditions,
+        ability_ranks: best.ability_ranks,
         dps_before: mean_sd(&before).0,
         dps_after: mean_sd(&after).0,
         search_start_dps,
@@ -208,6 +230,8 @@ enum Pass {
     Remove,
     Add,
     Order,
+    /// A lower rank (less mana), or back to the highest.
+    Ranks,
     Conditions,
 }
 
@@ -231,6 +255,33 @@ fn usable(data: &ClassData, c: &Character, id: &str) -> bool {
                 .as_ref()
                 .is_none_or(|t| c.talents.get(t).copied().unwrap_or(0) > 0)
     })
+}
+
+/// The ranks of `a` trained at `level`: (learn level, words), lowest first.
+fn trained_ranks(a: &Ability, level: u32) -> Vec<(u32, String)> {
+    let mut r: Vec<(u32, String)> = a
+        .ranks
+        .iter()
+        .filter(|r| r.level <= level)
+        .map(|r| {
+            let words = r.rank.map_or(format!("the level {} rank", r.level), |n| {
+                format!("rank {n}")
+            });
+            (r.level, words)
+        })
+        .collect();
+    r.sort_by_key(|x| x.0);
+    r
+}
+
+/// The rank `c` uses for `id` in words, `None` for the highest.
+fn rank_words(data: &ClassData, c: &Character, id: &str) -> Option<String> {
+    let chosen = *c.ability_ranks.get(id)?;
+    let a = ability(data, id)?;
+    trained_ranks(a, c.level)
+        .into_iter()
+        .find(|(l, _)| *l == chosen)
+        .map(|(_, w)| w)
 }
 
 fn lasts(a: &Ability) -> bool {
@@ -279,7 +330,22 @@ fn candidate(
     match pass {
         Pass::Remove => {
             for (i, id) in rot.iter().enumerate() {
-                if ability(data, id).is_some_and(|a| a.weapon_proc.is_none()) {
+                let Some(a) = ability(data, id) else { continue };
+                if a.weapon_proc.is_some() {
+                    continue;
+                }
+                // A spell that drains the mana may do better held back than removed: try that first.
+                let now = c.rotation_conditions.get(id).cloned().unwrap_or_default();
+                if a.mana_cost > 0.0 && now.min_mana_percent.is_none() {
+                    for m in [20.0, 40.0, 60.0] {
+                        let mut n = c.clone();
+                        let mut k = now.clone();
+                        k.min_mana_percent = Some(m);
+                        n.rotation_conditions.insert(id.clone(), k);
+                        all.push((n, id.clone(), format!("{}: only with {m}%+ mana", name(id))));
+                    }
+                }
+                {
                     let mut n = c.clone();
                     n.rotation.remove(i);
                     n.rotation_conditions.remove(id);
@@ -304,14 +370,50 @@ fn candidate(
             }
         }
         Pass::Order => {
-            for i in 0..rot.len().saturating_sub(1) {
-                let mut n = c.clone();
-                n.rotation.swap(i, i + 1);
-                all.push((
-                    n,
-                    rot[i + 1].clone(),
-                    format!("{}: moved above {}", name(&rot[i + 1]), name(&rot[i])),
-                ));
+            // Each entry to every other place; moving `i` just below its neighbour
+            // is the same as moving the neighbour up, so it is left out.
+            let moves = |id: &String| ability(data, id).is_some_and(|a| a.weapon_proc.is_none());
+            for i in 0..rot.len() {
+                if !moves(&rot[i]) {
+                    continue;
+                }
+                for j in 0..rot.len() {
+                    if j == i || j == i + 1 && moves(&rot[j]) {
+                        continue;
+                    }
+                    let mut n = c.clone();
+                    let id = n.rotation.remove(i);
+                    n.rotation.insert(j, id);
+                    let way = if j < i { "above" } else { "below" };
+                    all.push((
+                        n,
+                        rot[i].clone(),
+                        format!("{}: moved {way} {}", name(&rot[i]), name(&rot[j])),
+                    ));
+                }
+            }
+        }
+        Pass::Ranks => {
+            for id in rot {
+                let Some(a) = ability(data, id) else { continue };
+                let ranks = trained_ranks(a, c.level);
+                if a.weapon_proc.is_some() || ranks.len() < 2 {
+                    continue;
+                }
+                let top = ranks.last().map(|r| r.0);
+                let now = c.ability_ranks.get(id).copied().or(top);
+                for (level, words) in &ranks {
+                    if Some(*level) == now {
+                        continue;
+                    }
+                    let mut n = c.clone();
+                    if Some(*level) == top {
+                        n.ability_ranks.remove(id);
+                    } else {
+                        n.ability_ranks.insert(id.clone(), *level);
+                    }
+                    all.push((n, id.clone(), format!("{}: {words}", name(id))));
+                }
             }
         }
         Pass::Conditions => {
@@ -357,6 +459,14 @@ fn candidate(
                         }
                     }
                 }
+                if a.mana_cost > 0.0 {
+                    for m in [20.0, 40.0, 60.0] {
+                        set(
+                            &|k| k.min_mana_percent = Some(m),
+                            format!("only with {m}%+ mana"),
+                        );
+                    }
+                }
                 if a.energy_cost > 0.0 {
                     for e in [40.0, 60.0, 80.0] {
                         set(&|k| k.min_energy = Some(e), format!("wait for {e} energy"));
@@ -390,6 +500,7 @@ fn candidate(
 
 /// Each changed ability once, as it differs between `start` and `best`.
 fn net_changes(
+    data: &ClassData,
     start: &Character,
     best: &Character,
     gains: &BTreeMap<String, f64>,
@@ -404,6 +515,7 @@ fn net_changes(
         let was = start.rotation.iter().position(|x| x == id);
         let now = best.rotation.iter().position(|x| x == id);
         let mut parts = Vec::new();
+        let ranks = (rank_words(data, start, id), rank_words(data, best, id));
         match (was, now) {
             (None, Some(b)) => parts.push(format!("added at place {}", b + 1)),
             (Some(_), None) => parts.push("removed".to_string()),
@@ -411,6 +523,14 @@ fn net_changes(
                 parts.push(format!("moved to place {} (was {})", b + 1, a + 1))
             }
             _ => {}
+        }
+        if now.is_some() && ranks.0 != ranks.1 {
+            let top = "the highest rank".to_string();
+            parts.push(format!(
+                "{} (was {})",
+                ranks.1.unwrap_or(top.clone()),
+                ranks.0.unwrap_or(top)
+            ));
         }
         if now.is_some() {
             let old = condition_words(start.rotation_conditions.get(id));
@@ -490,4 +610,5 @@ fn drop_links(c: &mut Character, id: &str) {
     }
     c.rotation_conditions
         .retain(|_, k| *k != RotationCondition::default());
+    c.ability_ranks.remove(id);
 }

@@ -69,6 +69,10 @@ pub struct Effect {
     /// A second number the effect needs, such as the energy a chance restores.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub magnitude: Option<f64>,
+    /// With `combo_point_chance_percent`: the next finisher costs this much less energy
+    /// when the chance adds its points (Boot Knife).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub next_finisher_discount: Option<f64>,
     /// Makes the effect temporary: it starts when an ability hits or crits.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub trigger: Option<Trigger>,
@@ -144,7 +148,8 @@ pub enum EffectKind {
     DodgePercent,
     /// Chance in percent that a critical hit of a combo-point ability adds one more combo point.
     ComboPointOnCritPercent,
-    /// Chance in percent that a landed hit of a combo-point ability adds one more combo point.
+    /// Chance in percent that a landed hit of the listed abilities adds `magnitude`
+    /// combo points (1 when not set), and maybe a finisher discount (`next_finisher_discount`).
     ComboPointChancePercent,
     /// Chance in percent that a finisher adds a combo point to the target after it.
     FinisherComboPointPercent,
@@ -206,6 +211,15 @@ pub struct TalentBonuses {
     scoped: Vec<(Effect, f64)>,
 }
 
+/// A chance that a hit adds combo points.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct ComboChance {
+    pub percent: f64,
+    pub points: u32,
+    /// Energy the next finisher costs less when the chance comes up.
+    pub finisher_discount: f64,
+}
+
 #[derive(Debug, Clone)]
 pub struct TriggeredEffect {
     /// The talent's name.
@@ -244,9 +258,17 @@ impl TalentBonuses {
         self.sum(EffectKind::ComboPointOnCritPercent, source)
     }
 
-    /// Chance in percent that a hit of `source` adds a combo point.
-    pub fn combo_on_hit_percent(&self, source: &str) -> f64 {
-        self.sum(EffectKind::ComboPointChancePercent, source)
+    /// Chances that a landed hit of `source` adds combo points (Initiative, Boot Knife).
+    pub fn combo_on_hit(&self, source: &str) -> Vec<ComboChance> {
+        self.scoped
+            .iter()
+            .filter(|(e, _)| e.kind == EffectKind::ComboPointChancePercent && e.covers(source))
+            .map(|(e, v)| ComboChance {
+                percent: *v,
+                points: e.magnitude.unwrap_or(1.0).max(0.0) as u32,
+                finisher_discount: e.next_finisher_discount.unwrap_or(0.0),
+            })
+            .collect()
     }
 
     pub fn crit_damage_percent(&self, source: &str) -> f64 {

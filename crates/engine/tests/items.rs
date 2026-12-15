@@ -92,9 +92,11 @@ fn items_set_bonus_and_enchant_add_up_hand_calculated() {
 
 #[test]
 fn ranged_attack_power_counts_only_for_a_ranged_class() {
+    // A melee class keeps it apart, for Shoot only.
     let (g, s) = apply_gear(&rogue(), &character("rogue", &[("Legs", 2)]), &db()).unwrap();
     close(g.gear_attack_power, 0.0);
-    assert_eq!(s.other.get("ranged_attack_power"), Some(&30.0));
+    close(g.ranged_only_attack_power, 30.0);
+    assert_eq!(s.other.get("ranged_attack_power"), None);
 }
 
 #[test]

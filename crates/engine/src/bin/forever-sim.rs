@@ -243,6 +243,9 @@ fn run(args: Vec<String>) -> Result<(), String> {
                     serde_json::to_string(k).map_err(|e| e.to_string())?
                 );
             }
+            for (id, level) in &r.ability_ranks {
+                println!("  {id}: the rank learned at level {level}");
+            }
             println!(
                 "DPS {:.1} -> {:.1} ({} fights)",
                 r.dps_before, r.dps_after, r.iterations

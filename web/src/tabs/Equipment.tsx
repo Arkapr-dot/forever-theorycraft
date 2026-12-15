@@ -4,7 +4,7 @@ import { classes, type ClassInfo } from "../classes";
 import type { Character, Stats, Weapon, WeightsResult } from "../engine";
 import { epOf, itemEp, type Ep } from "../ep";
 import { LEFT_SLOTS, RIGHT_SLOTS, cannotUse, enchantsFor, fits, procText, sourceText, statText, type Item, type ItemDb } from "../items";
-import { GameIcon, Modal } from "../ui";
+import { GameIcon, Modal, label } from "../ui";
 
 const weaponText = (w: Weapon) => `${w.min_damage.toFixed(0)}–${w.max_damage.toFixed(0)} damage · speed ${w.speed.toFixed(2)}${w.dagger ? " · dagger" : ""}`;
 const itemWeaponText = (i: Item) => i.weapon ? `${i.weapon.min_damage ?? "?"}–${i.weapon.max_damage ?? "?"} damage · speed ${i.weapon.speed.toFixed(2)}` : "";
@@ -19,7 +19,16 @@ export function Equipment({ c, cls, stats: s, db, weights, error, update }: Prop
   const byId = useMemo(() => new Map(db?.items.map((i) => [i.id, i]) ?? []), [db]);
   const worn = (slot: string) => byId.get(c.gear?.[slot] ?? -1);
   const gearCount = Object.keys(c.gear ?? {}).length;
-  const right = ranged ? RIGHT_SLOTS : RIGHT_SLOTS.filter((n) => n !== "Ammo");
+  // A melee class with Shoot uses ammo for a bow, gun or crossbow too.
+  const right = ranged || cls.data?.shoot ? RIGHT_SLOTS : RIGHT_SLOTS.filter((n) => n !== "Ammo");
+  // Poisons the class can put on its weapons before the fight.
+  const poisons = Object.entries(cls.data?.abilities ?? {}).filter(([, a]) => a.value.weapon_proc).map(([id]) => id);
+  const coatOf = (slot: string) => slot === "Main Hand" ? c.weapon_poisons?.[0] : slot === "Off Hand" ? c.weapon_poisons?.[1] : undefined;
+  const setCoat = (h: 0 | 1, id: string) => update((n) => {
+    const w: [string | null, string | null] = [...(n.weapon_poisons ?? [null, null])];
+    w[h] = id || null;
+    if (w.some(Boolean)) n.weapon_poisons = w; else delete n.weapon_poisons;
+  });
 
   const standIn = (slot: string): string | undefined => {
     if (!s) return undefined;
@@ -42,6 +51,7 @@ export function Equipment({ c, cls, stats: s, db, weights, error, update }: Prop
           {item && <small className="detail">{[itemWeaponText(item), statText(item.stats)].filter(Boolean).join(" · ")}</small>}
           {stand && <small className="detail">{stand}</small>}
           {enchant && <small className="detail enchant">{enchant}</small>}
+          {coatOf(slot) && <small className="detail enchant">{label(coatOf(slot)!)}</small>}
         </span>
       </button>
     );
@@ -58,6 +68,20 @@ export function Equipment({ c, cls, stats: s, db, weights, error, update }: Prop
         <div>{LEFT_SLOTS.map(row)}</div>
         <div>{right.map(row)}</div>
       </div>
+      {poisons.length > 0 && (
+        <div className="gearnotes coatings">
+          <h3>Weapon poisons</h3>
+          <p className="muted small">Put on the weapons before the fight. A poison takes the place of a sharpening stone or weightstone on its weapon.</p>
+          {(["Main hand", "Off hand"] as const).map((name, h) => (
+            <label key={name} className="cond">{name}{" "}
+              <select value={c.weapon_poisons?.[h] ?? ""} onChange={(e) => setCoat(h as 0 | 1, e.target.value)}>
+                <option value="">None</option>
+                {poisons.map((p) => <option key={p} value={p}>{label(p)}</option>)}
+              </select>
+            </label>
+          ))}
+        </div>
+      )}
       {s?.gear && (s.gear.active_sets.length > 0 || s.gear.not_simulated.length > 0) && (
         <div className="gearnotes">
           {s.gear.active_sets.length > 0 && <>

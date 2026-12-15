@@ -42,10 +42,11 @@ function Search({ c, update, status, progress, found, setFound, find }: {
   const r = found?.result;
   const changed = found !== undefined && found.setup !== setupOf(c);
   const inUse = r !== undefined && JSON.stringify(c.rotation) === JSON.stringify(r.rotation)
-    && JSON.stringify(c.rotation_conditions ?? {}) === JSON.stringify(r.rotation_conditions);
+    && JSON.stringify(c.rotation_conditions ?? {}) === JSON.stringify(r.rotation_conditions)
+    && JSON.stringify(c.ability_ranks ?? {}) === JSON.stringify(r.ability_ranks ?? {});
   const apply = () => {
     if (!found || !r) return;
-    update((n) => { n.rotation = [...r.rotation]; n.rotation_conditions = structuredClone(r.rotation_conditions); });
+    update((n) => { n.rotation = [...r.rotation]; n.rotation_conditions = structuredClone(r.rotation_conditions); n.ability_ranks = { ...(r.ability_ranks ?? {}) }; });
     setFound({ ...found, applied: true });
   };
   const gain = r ? r.dps_after - r.dps_before : 0;
@@ -119,7 +120,41 @@ export function Rotation({ c, data, update, status, progress, found, setFound, f
       </select>
     </label>
   );
-  const abilities = Object.keys(data.abilities);
+  /** The ranks of `a` learned by the character's level, lowest first. */
+  const ranksOf = (a: string) => ((data.abilities[a]?.value.ranks ?? []) as Record<string, number>[])
+    .filter((r) => r.level <= c.level);
+  /** "rank 6" when a lower rank than the highest is chosen. */
+  const rankText = (a: string) => {
+    const chosen = c.ability_ranks?.[a];
+    if (chosen === undefined) return "";
+    const ranks = ranksOf(a).filter((r) => r.level <= chosen);
+    return ranks.length ? `rank ${ranks[ranks.length - 1].rank ?? ranks.length}` : "";
+  };
+  const rankPick = (a: string) => {
+    const ranks = ranksOf(a);
+    if (ranks.length < 2) return null;
+    const top = ranks[ranks.length - 1].level;
+    const text = (r: Record<string, number>, i: number) => {
+      const dmg = r.dot_total_damage ?? r.damage ?? r.flat_damage;
+      return [`Rank ${r.rank ?? i + 1}`, dmg !== undefined ? `${dmg} dmg` : "", r.mana_cost !== undefined ? `${r.mana_cost} mana` : ""]
+        .filter(Boolean).join(" · ");
+    };
+    return (
+      <label className="cond">
+        <span>Rank</span>
+        <select value={c.ability_ranks?.[a] ?? top} onChange={(e) => update((n) => {
+          const all = { ...(n.ability_ranks ?? {}) };
+          const level = Number(e.target.value);
+          if (level >= top) delete all[a]; else all[a] = level;
+          n.ability_ranks = all;
+        })}>
+          {ranks.map((r, i) => <option key={r.level} value={r.level}>{text(r, i)}{r.level === top ? " (highest)" : ""}</option>)}
+        </select>
+      </label>
+    );
+  };
+  // Weapon poisons are put on the weapons in Equipment, not used from the rotation.
+  const abilities = Object.keys(data.abilities).filter((a) => !data.abilities[a].value.weapon_proc);
   /** An ability granted by a talent the build lacks: the engine skips it. */
   const needsTalent = (a: string) => {
     const t = data.abilities[a]?.value.talent;
@@ -143,7 +178,8 @@ export function Rotation({ c, data, update, status, progress, found, setFound, f
             <span className="rank">{i + 1}</span>
             <GameIcon icon={iconOf(data, a)} name={label(a)} size={30} dim={needsTalent(a)} />
             <span className="abname">{label(a)}{needsTalent(a) && <small> · needs talent</small>}
-              {summary(c.rotation_conditions?.[a]) && <small className="condsum">{summary(c.rotation_conditions?.[a])}</small>}</span>
+              {(summary(c.rotation_conditions?.[a]) || c.ability_ranks?.[a] !== undefined) && <small className="condsum">
+                {[rankText(a), summary(c.rotation_conditions?.[a])].filter(Boolean).join(" · ")}</small>}</span>
             {!data.abilities[a]?.value.weapon_proc && (
               <select className="when" aria-label={`When to use ${label(a)}`} value={whenOf(c.rotation_conditions?.[a])}
                 title="Adds in reach count as extra targets; the boss counts as one"
@@ -168,6 +204,7 @@ export function Rotation({ c, data, update, status, progress, found, setFound, f
             <button type="button" className="iconbtn" aria-label={`Remove ${label(a)}`} onClick={() => update((n) => { n.rotation.splice(i, 1); })}><X size={16} /></button>
             {editing === a && (
               <div className="conds" draggable onDragStart={(e) => { e.preventDefault(); e.stopPropagation(); }}>
+                {rankPick(a)}
                 {usesEnergy && num(a, "min_energy", "Energy at least")}
                 {usesEnergy && num(a, "max_energy", "Energy at most")}
                 {usesCombo && num(a, "min_combo_points", "Combo points at least")}
