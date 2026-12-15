@@ -1,4 +1,6 @@
 // Loads the Rust engine (WebAssembly) and calls it with JSON.
+// The ?url import gives the file a content hash, so a cached page and engine never mix versions.
+import engineUrl from "./generated/engine.wasm?url";
 
 export type Status = "verified" | "sourced" | "conflict" | "placeholder";
 export interface Tagged<T> { value: T; status: Status; source?: string; note?: string }
@@ -51,7 +53,7 @@ interface Exports {
 let engine: Promise<Exports> | undefined;
 
 function load(): Promise<Exports> {
-  engine ??= WebAssembly.instantiateStreaming(fetch(`${import.meta.env.BASE_URL}engine.wasm`), {})
+  engine ??= WebAssembly.instantiateStreaming(fetch(engineUrl), {})
     .then((r) => r.instance.exports as unknown as Exports);
   return engine;
 }
