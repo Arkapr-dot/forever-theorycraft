@@ -22,7 +22,6 @@
     "dodge_percent": 9.8
    },
    "known_differences": {
-    "health": "engine 56: base health 26 matches, but 21 stamina gives 35 health in game (the Classic rule, 1 each for the first 20 and 10 after, gives 30)",
     "mana": "engine 83: 20 intellect gives 20 mana in game, so base mana is 65, not 63",
     "crit_percent": "engine 1.4%: 23 agility gives 5.0% crit at level 1 (about 4.6 agility per 1%), plus 1% Human racial; the data uses the level-60 value (53)",
     "haste_percent": "starting Light Quiver, not modelled for a character without gear"
@@ -45,11 +44,11 @@
      13,
      11
     ],
-    "note": "Inside the sheet's ranged range of 10-14."
+    "note": "Rough Arrow adds 1.5 damage per second: 2-5 + (28 / 14 + 1.5) x 2.3 gives 10.05-13.05, which the sheet shows as 10-14 (lower end rounded down, upper end up). The engine uses the same formula."
    }
   },
   {
-   "source": "user screenshot, 15 Dec 2026 (attributes only)",
+   "source": "user screenshots, 15 Dec 2026 (attributes and tooltips)",
    "race": "human",
    "level": 2,
    "sheet": {
@@ -57,10 +56,17 @@
     "agility": 24,
     "stamina": 22,
     "intellect": 20,
-    "spirit": 24
+    "spirit": 24,
+    "ranged_attack_power": 32
    },
-   "known_differences": {}
+   "known_differences": {},
+   "tooltips": {
+    "stamina_22_health": 50,
+    "spirit_24_mana_per_5s_not_casting": 30,
+    "spirit_24_health_per_5s_not_in_combat": 8,
+    "rough_arrow_dps": 1.5
+   }
   }
  ],
- "note_spirit": "The spirit tooltip says 28 mana per 5 s at 23 spirit; the engine's Classic rule (15 + spirit / 5 per 2 s tick) gives 49. Not changed on one level-1 point."
+ "note_spirit": "The spirit tooltip says 28 mana per 5 s at 23 spirit (level 1) and 30 at 24 (level 2), both with 20 intellect; the engine's Classic rule (15 + spirit / 5 per 2 s tick) gives 49 and 49.5. Both points fit 1.25 x spirit rounded down, and also a rule that grows with intellect; a level 60 reading is needed before changing it."
 }

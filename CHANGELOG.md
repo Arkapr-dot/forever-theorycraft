@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Hunter health per Stamina is 15 in Forever, not 10, and ranged attack power per level is 2 (both checked in game at levels 1 and 2). The ranged damage formula matches the in-game sheet with Rough Arrows.
 - The Human Hunter's level 2 attributes are checked in game (Intellect 20, Spirit 22 before the racial) and tested with the level 1 sheet.
 - The level 1 Hunter tooltips from the game are recorded: 21 Stamina gives 35 health, base mana is 65, and Spirit gives 28 mana per 5 s, so the Hunter spirit regeneration rule is now marked as a conflict.
 - The 30 items Pix Xizzix sells in Booty Bay for Tarnished Undermine Reals are kept with a vendor source (from the in-game AtlasLoot list): 2004 items.

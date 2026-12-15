@@ -70,7 +70,12 @@ fn gaps_carry_status_and_verified_values_drop_out() {
     let s = derive_stats(&d, &example()).unwrap();
     let status =
         |s: &forever_engine::Stats, n: &str| s.gaps.iter().find(|g| g.name == n).map(|g| g.status);
-    assert_eq!(status(&s, "rap_per_level"), Some(Status::Placeholder));
+    assert_eq!(status(&s, "base_crit_percent"), Some(Status::Placeholder));
+    assert_eq!(
+        status(&s, "rap_per_level"),
+        None,
+        "checked in game, so not listed"
+    );
     assert_eq!(
         status(&s, "rap_offset"),
         None,
@@ -81,13 +86,16 @@ fn gaps_carry_status_and_verified_values_drop_out() {
         Some(Status::Sourced)
     );
     assert_eq!(
-        s.gaps.iter().filter(|g| g.name == "rap_per_level").count(),
+        s.gaps
+            .iter()
+            .filter(|g| g.name == "base_crit_percent")
+            .count(),
         1
     );
 
-    d.values.get_mut("rap_per_level").unwrap().status = Status::Verified;
+    d.values.get_mut("base_crit_percent").unwrap().status = Status::Verified;
     let s = derive_stats(&d, &example()).unwrap();
-    assert_eq!(status(&s, "rap_per_level"), None);
+    assert_eq!(status(&s, "base_crit_percent"), None);
 }
 
 #[test]
@@ -150,7 +158,7 @@ fn night_elf_hunter_60_from_base_stats() {
     assert!((s.attack_power - (2.0 * 60.0 + 2.0 * 130.0 - 20.0)).abs() < 1e-9);
     assert!((s.crit_percent - 130.0 / 53.0).abs() < 1e-9);
     assert_eq!(s.mana, 1720.0 + 20.0 + 15.0 * 45.0);
-    assert_eq!(s.health, 1467.0 + 20.0 + 10.0 * 69.0);
+    assert_eq!(s.health, 1467.0 + 20.0 + 15.0 * 69.0);
     // Default weapon: (3.5 + 0.55 x 60) DPS x 3.0 s = 109.5 average, +-25%.
     assert!((s.weapon.min_damage - 82.125).abs() < 1e-9);
     assert!((s.weapon.max_damage - 136.875).abs() < 1e-9);
