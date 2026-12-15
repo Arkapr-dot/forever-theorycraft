@@ -8,6 +8,8 @@ use serde::{Deserialize, Serialize};
 const EPS: f64 = 1e-9;
 const LOG_LIMIT: usize = 300;
 const MANA_SAMPLE_SECONDS: f64 = 5.0;
+/// Width of one DPS timeline bucket.
+pub const TIMELINE_SECONDS: f64 = 5.0;
 
 /// Counts finished fights and passes `(done, total)` to a callback about 100
 /// times per job, so a caller can show progress without slowing the fights.
@@ -107,6 +109,9 @@ pub struct SimResult {
     pub uptime_percent: f64,
     /// Actions per minute: rotation abilities used, not the automatic attack.
     pub apm: f64,
+    /// Mean DPS of all fights in each `TIMELINE_SECONDS` bucket; the last
+    /// bucket divides by its real width.
+    pub dps_timeline: Vec<f64>,
     pub stats: Stats,
     /// Damage sources, the auto attack first, then the rotation in priority order.
     pub sources: Vec<SourceResult>,
@@ -181,6 +186,16 @@ pub fn simulate_with_progress(
             s.ticks += t.ticks / n;
         }
     }
+    let mut dps_timeline = vec![0.0; runs.first().map_or(0, |r| r.timeline.len())];
+    for r in &runs {
+        for (x, b) in dps_timeline.iter_mut().zip(&r.timeline) {
+            *x += b / n;
+        }
+    }
+    for (i, x) in dps_timeline.iter_mut().enumerate() {
+        let start = i as f64 * TIMELINE_SECONDS;
+        *x /= (d - start).min(TIMELINE_SECONDS);
+    }
     let total: f64 = sources.iter().map(|s| s.damage).sum();
     for s in &mut sources {
         s.dps = s.damage / d;
@@ -198,6 +213,7 @@ pub fn simulate_with_progress(
         dps_mean,
         dps_std_dev,
         uptime_percent: 100.0 * model.fight.mean_damage_factor(),
+        dps_timeline,
         apm: sources.iter().skip(1).map(|s| s.casts).sum::<f64>() / (d / 60.0),
         stats: model.stats.clone(),
         sources,
@@ -271,6 +287,22 @@ pub(crate) struct RunOut {
     tally: Vec<Tally>,
     log: Vec<LogEntry>,
     mana: Vec<ManaPoint>,
+    /// Damage per timeline bucket.
+    timeline: Vec<f64>,
+}
+
+impl RunOut {
+    /// Adds damage dealt at time `t` to the total and to its timeline bucket.
+    fn add(&mut self, t: f64, damage: f64) {
+        self.total += damage;
+        let last = self.timeline.len().saturating_sub(1);
+        if let Some(b) = self
+            .timeline
+            .get_mut(((t / TIMELINE_SECONDS) as usize).min(last))
+        {
+            *b += damage;
+        }
+    }
 }
 
 /// Everything fixed for one character and data file.
@@ -469,6 +501,7 @@ impl<'a> Model<'a> {
             tally: vec![Tally::default(); n + 1],
             log: Vec::new(),
             mana: Vec::new(),
+            timeline: vec![0.0; (end / TIMELINE_SECONDS).ceil().max(1.0) as usize],
         };
         let mut t = 0.0;
         let mut next_auto = 0.0;
@@ -549,7 +582,7 @@ impl<'a> Model<'a> {
                         &mut trigger_until,
                         &log,
                     );
-                    out.total += dealt;
+                    out.add(t, dealt);
                     if self.abilities[i].1.resets_auto_shot {
                         next_auto = t + interval;
                     }
@@ -583,7 +616,7 @@ impl<'a> Model<'a> {
                     }
                 };
                 out.tally[0].damage += dmg;
-                out.total += dmg;
+                out.add(t, dmg);
                 log(&mut out, t, 0, outcome_name(o), dmg);
                 next_auto = t + interval;
             }
@@ -610,7 +643,7 @@ impl<'a> Model<'a> {
                         }
                         out.tally[i + 1].damage += dmg;
                         out.tally[i + 1].ticks += 1.0;
-                        out.total += dmg;
+                        out.add(t, dmg);
                         log(&mut out, t, i + 1, "tick", dmg);
                     }
                 }
@@ -679,7 +712,7 @@ impl<'a> Model<'a> {
                         &mut trigger_until,
                         &log,
                     );
-                    out.total += dealt;
+                    out.add(t, dealt);
                 }
             }
 

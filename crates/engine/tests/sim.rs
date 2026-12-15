@@ -258,3 +258,27 @@ fn progress_reaches_the_total_and_keeps_the_result() {
     assert_eq!(last, (total, total));
     assert_eq!(w.base_dps, stat_weights(&data(), &c).unwrap().base_dps);
 }
+
+#[test]
+fn dps_timeline_adds_up_to_the_mean_damage() {
+    // 607 s against Onyxia: 121 full 5 s buckets and a 2 s one.
+    let c = Character::from_json(include_str!(
+        "../../../examples/night-elf-hunter-onyxia.json"
+    ))
+    .unwrap();
+    let r = simulate(&data(), &c).unwrap();
+    assert_eq!(r.dps_timeline.len(), 122);
+    let d = c.fight.duration_seconds;
+    let damage: f64 = r
+        .dps_timeline
+        .iter()
+        .enumerate()
+        .map(|(i, x)| x * (d - 5.0 * i as f64).min(5.0))
+        .sum();
+    let mean: f64 = r.sources.iter().map(|s| s.damage).sum();
+    assert!((damage - mean).abs() < 1e-6 * mean, "{damage} vs {mean}");
+    // Nobody attacks during the 10 s pull delay; damage starts after it.
+    assert_eq!(r.dps_timeline[0], 0.0);
+    assert_eq!(r.dps_timeline[1], 0.0);
+    assert!(r.dps_timeline[2] > 0.0);
+}

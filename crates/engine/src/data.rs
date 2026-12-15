@@ -78,6 +78,9 @@ pub struct Racials {
 #[serde(deny_unknown_fields)]
 pub struct AutoAttack {
     pub name: String,
+    /// Game icon name, for display.
+    #[serde(default)]
+    pub icon: Option<String>,
     #[serde(default)]
     pub ranged: bool,
     /// Adds ammo damage per second times weapon speed.
@@ -129,6 +132,9 @@ pub struct Ability {
     /// Higher ranks the character trains by level; the highest rank at or below the level wins.
     #[serde(default)]
     pub ranks: Vec<AbilityRank>,
+    /// Game icon name, for display.
+    #[serde(default)]
+    pub icon: Option<String>,
 }
 
 /// A trained rank of an ability: from `level` on, `flat_damage` replaces the base value.

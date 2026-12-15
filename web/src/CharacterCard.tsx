@@ -1,0 +1,121 @@
+// The active character: portrait, name, level/race/class, talent summary and key stats.
+import { ChevronDown, ChevronRight, BookOpen, Pencil, Network } from "lucide-react";
+import { useState } from "react";
+import { classById, classes, newCharacter, type ClassInfo } from "./classes";
+import type { Character, ClassData, Stats } from "./engine";
+import { budget, inTree, spent, treeNames } from "./talents";
+import { classColor, clock, GameIcon } from "./ui";
+
+interface Props {
+  c: Character; cls: ClassInfo; stats?: Stats; manaOut?: number;
+  /** True when the shown simulation matches the current character. */
+  simulated: boolean;
+  setC: (f: (old: Character) => Character) => void;
+  openTalents: () => void; openSheet: () => void;
+}
+
+const num = (d: ClassData, name: string) => {
+  const v = d.values[name]?.value;
+  return typeof v === "number" ? v : 0;
+};
+
+/** Mana per 5 s from spirit while not casting, plus mp5 (the engine's formula, from the class data). */
+function manaPer5(d: ClassData, spirit: number, mp5: number) {
+  const tick = num(d, "mana_tick_seconds") || 2;
+  return ((num(d, "spirit_regen_base") + num(d, "spirit_regen_per_spirit") * spirit) * 5) / tick + mp5;
+}
+
+export function CharacterCard({ c, cls, stats, manaOut, simulated, setC, openTalents, openSheet }: Props) {
+  const [editing, setEditing] = useState(false);
+  const data = cls.data as ClassData;
+  const tree = data.talents;
+  const names = tree ? treeNames(tree) : [];
+  const per = tree ? names.map((n) => inTree(tree, c.talents ?? {}, n)) : [];
+  const top = per.length ? names[per.indexOf(Math.max(...per))] : undefined;
+  const total = budget(data, c.level);
+  const s = stats;
+  const hitBelowCap = s ? s.miss_percent : 0;
+
+  return (
+    <aside className="profile" aria-label="Active character">
+      <div className="portrait" style={{ ["--cls" as string]: classColor[cls.id] ?? "#8a98ca" }}>
+        <div className="crest" aria-hidden><GameIcon icon={`classicon_${cls.id}`} name={cls.name} size={72} /></div>
+        <div className="identity">
+          {editing ? (
+            <input className="nameinput" autoFocus defaultValue={c.name} aria-label="Character name" maxLength={40}
+              onBlur={(e) => { const v = e.target.value.trim(); setC((o) => ({ ...o, name: v || o.name })); setEditing(false); }}
+              onKeyDown={(e) => { if (e.key === "Enter" || e.key === "Escape") e.currentTarget.blur(); }} />
+          ) : (
+            <div className="namerow">
+              <h2 className="who">{c.name}</h2>
+              <button type="button" className="iconbtn" aria-label="Rename" title="Rename" onClick={() => setEditing(true)}><Pencil size={16} /></button>
+            </div>
+          )}
+          <div className="idline">
+            <label className="inline">
+              Level
+              <input type="number" min={1} max={60} value={c.level} aria-label="Level"
+                onChange={(e) => setC((o) => newCharacter(cls, o.race, Number(e.target.value) || 1, o))} />
+            </label>
+            <span aria-hidden>·</span>
+            <label className="inline pick">
+              <span>{cls.races.find((r) => r.id === c.race)?.name ?? "Race"}</span>
+              <ChevronDown size={14} aria-hidden />
+              <select value={c.race ?? ""} aria-label="Race" onChange={(e) => setC((o) => newCharacter(cls, e.target.value, o.level, o))}>
+                {cls.races.map((r) => (
+                  <option key={r.id} value={r.id} disabled={r.status === "missing"} title={r.note}>
+                    {r.name}{r.status === "missing" ? " (no data yet)" : r.status === "placeholder" ? " (estimated)" : ""}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="inline pick classname" style={{ color: classColor[cls.id] }}>
+              <span>{cls.name}</span>
+              <ChevronDown size={14} aria-hidden />
+              <select value={cls.id} aria-label="Class" onChange={(e) => setC((o) => newCharacter(classById(e.target.value), o.race, o.level, o))}>
+                {classes.map((k) => <option key={k.id} value={k.id} disabled={!k.ready}>{k.name}{k.ready ? "" : " (coming soon)"}</option>)}
+              </select>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div className="cardbody">
+        {tree && (
+          <button type="button" className="spec" onClick={openTalents} aria-label="Open the talent tree">
+            <span className="spread">
+              <span className="row"><Network size={17} aria-hidden /><b>{spent(c.talents ?? {}) ? top : "No talents"}</b></span>
+              <span className="row sub">{per.join(" / ")} <ChevronRight size={15} aria-hidden /></span>
+            </span>
+            <span className="treebar" aria-hidden>
+              {per.map((p, i) => <span key={names[i]} style={{ width: `${total ? (100 * p) / Math.max(total, 51) : 0}%`, background: `var(--bar${i})` }} />)}
+            </span>
+            <small>{c.level < 10 ? "Talent points start at level 10" : `${spent(c.talents ?? {})} of ${total} points spent`}</small>
+          </button>
+        )}
+
+        <section className="statblock">
+          <h3>Offense</h3>
+          <div className="stat"><span>Attack power</span><b>{s ? s.attack_power.toFixed(0) : "–"}</b></div>
+          <div className="stat"><span>Critical strike</span><b>{s ? `${s.crit_percent.toFixed(2)}%` : "–"}</b></div>
+          <div className="stat"><span>Hit chance</span><b>{s ? `${(100 - s.miss_percent).toFixed(1)}%` : "–"}</b></div>
+          {s && <small className="hint">{hitBelowCap > 0.005 ? `${hitBelowCap.toFixed(1)} percentage points below hit cap` : "At the hit cap"}</small>}
+          <div className="stat"><span>{data.auto_attack.ranged ? "Ranged speed" : "Attack speed"}</span><b>{s ? `${s.attack_interval.toFixed(2)} s` : "–"}</b></div>
+        </section>
+
+        <section className="statblock">
+          <h3>Resources</h3>
+          <div className="stat"><span>Mana pool</span><b>{s ? s.mana.toLocaleString("en-US", { maximumFractionDigits: 0 }) : "–"}</b></div>
+          <div className="stat" title="Spirit regeneration while not casting, plus mp5"><span>Mana per 5 sec</span><b>{s ? manaPer5(data, s.spirit, c.mp5).toFixed(1) : "–"}</b></div>
+          <div className={`stat${manaOut !== undefined ? " warn" : ""}`} title="First fight: when mana first drops below 250">
+            <span>Mana runs out</span><b>{simulated ? (manaOut !== undefined ? clock(manaOut) : "Never") : "Simulate"}</b>
+          </div>
+        </section>
+
+        <button type="button" className="detailslink" onClick={openSheet} disabled={!stats}>
+          <span className="row"><BookOpen size={17} aria-hidden /> Character details</span><ChevronRight size={16} aria-hidden />
+        </button>
+      </div>
+    </aside>
+  );
+}

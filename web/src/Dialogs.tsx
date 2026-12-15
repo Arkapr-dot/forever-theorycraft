@@ -1,0 +1,60 @@
+// Dialog contents: the full character sheet and the list of values not yet verified.
+import { bossGaps, findBoss } from "./bosses";
+import type { ClassInfo } from "./classes";
+import type { Character, ClassData, Gap, Stats } from "./engine";
+import { label } from "./ui";
+
+export function CharacterSheet({ s, race }: { s: Stats; race?: string }) {
+  const rows: [string, string][] = [
+    ["Strength", s.strength.toFixed(0)], ["Agility", s.agility.toFixed(0)], ["Stamina", s.stamina.toFixed(0)],
+    ["Intellect", s.intellect.toFixed(0)], ["Spirit", s.spirit.toFixed(0)],
+    ["Health", s.health.toFixed(0)], ["Mana", s.mana.toFixed(0)],
+    ["Attack power", s.attack_power.toFixed(0)], ["Critical strike", `${s.crit_percent.toFixed(2)}%`],
+    ["Miss chance", `${s.miss_percent.toFixed(2)}%`], ["Hit to cap", `${s.hit_cap_percent.toFixed(1)}%`],
+    ["Attack interval", `${s.attack_interval.toFixed(2)} s`],
+  ];
+  return (
+    <div className="sheet">
+      <p className="muted small">No gear yet{race === "placeholder" ? "; base stats are estimated for this race and class" : ""}. Against the current target, after level suppression.</p>
+      <dl>{rows.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+      <p className="muted small">Weapon (stand-in until items exist): {s.weapon.min_damage.toFixed(0)}–{s.weapon.max_damage.toFixed(0)} damage, {s.weapon.speed.toFixed(1)} s{s.ammo_dps > 0 ? `, ammo ${s.ammo_dps.toFixed(1)} DPS` : ""}.</p>
+    </div>
+  );
+}
+
+const groups: { status: Gap["status"]; title: string }[] = [
+  { status: "conflict", title: "Sources disagree: check in game" },
+  { status: "placeholder", title: "No source found: check in game" },
+  { status: "sourced", title: "From a public source, not yet checked in game" },
+];
+
+export function Assumptions({ c, cls, gaps, data }: { c: Character; cls: ClassInfo; gaps: Gap[]; data: ClassData }) {
+  const info = (g: Gap) => (g.name.startsWith("ability:") ? data.abilities[g.name.slice(8)] : data.values[g.name]);
+  const b = findBoss(c.boss)?.boss;
+  const boss = b?.ready ? bossGaps(b, cls.family) : [];
+  return (
+    <div className="gaplist">
+      <p className="muted small">Every number comes from <code>data/{cls.id}/class.json</code> and is marked verified, sourced, conflict or placeholder. Results are estimates until every value is checked in WoW Forever.</p>
+      {gaps.length === 0 && boss.length === 0 && <p>All values used are verified.</p>}
+      {groups.map(({ status, title }) => {
+        const list = gaps.filter((g) => g.status === status);
+        return list.length === 0 ? null : (
+          <section key={status}>
+            <h3>{title} <small>{list.length}</small></h3>
+            <ul>
+              {list.map((g) => (
+                <li key={g.name}><b>{label(g.name.replace("ability:", ""))}</b> {info(g)?.note}{g.source && <small> ({g.source})</small>}</li>
+              ))}
+            </ul>
+          </section>
+        );
+      })}
+      {boss.length > 0 && (
+        <section>
+          <h3>{b!.name} model <small>{boss.length}</small></h3>
+          <ul>{boss.map((g) => <li key={g.name}><b>{g.name}</b> <span className={`tag ${g.status}`}>{g.status}</span> {g.note}</li>)}</ul>
+        </section>
+      )}
+    </div>
+  );
+}

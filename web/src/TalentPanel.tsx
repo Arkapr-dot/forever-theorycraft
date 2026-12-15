@@ -1,7 +1,7 @@
 // Clickable talent trees. Click adds a rank, right-click (or the − button) removes one.
 import { useState } from "react";
 import type { ClassData } from "./engine";
-import { budget, change, iconUrl, inTree, problem, rankText, resetTree, spent, treeNames, type Build, type Talent, type TalentTree } from "./talents";
+import { budget, change, fit, iconUrl, inTree, problem, rankText, resetTree, spent, treeNames, type Build, type Talent, type TalentTree } from "./talents";
 
 interface Props {
   tree: TalentTree;
@@ -21,22 +21,7 @@ function TalentIcon({ t }: { t: Talent }) {
   return <img className="icon" src={iconUrl(t.icon)} alt="" loading="lazy" referrerPolicy="no-referrer" onError={() => setFailed(true)} />;
 }
 
-export function TalentSummary({ tree, data, level, build, onChange, defaultBuild }: Props) {
-  const per = treeNames(tree).map((t) => inTree(tree, build, t)).join(" / ");
-  return (
-    <details open>
-      <summary>Talents <small>{per} · {spent(build)} of {budget(data, level)} points</small></summary>
-      <div className="talentbar">
-        <a href="#talents">Edit the tree ↓</a>
-        <button type="button" onClick={() => onChange(defaultBuild)}>Lone Wolf build</button>
-        <button type="button" onClick={() => onChange({})} disabled={spent(build) === 0}>Reset</button>
-      </div>
-      {level < 10 && <p className="muted small">Talent points start at level 10.</p>}
-    </details>
-  );
-}
-
-export function TalentPanel({ tree, data, level, build, onChange }: Props) {
+export function TalentPanel({ tree, data, level, build, onChange, defaultBuild }: Props) {
   const [selected, setSelected] = useState<string>();
   const left = budget(data, level) - spent(build);
   const apply = (x: Talent, by: 1 | -1) => {
@@ -49,11 +34,13 @@ export function TalentPanel({ tree, data, level, build, onChange }: Props) {
   const issue = problem(tree, data, build, level);
 
   return (
-    <section className="panel talents" id="talents">
+    <section className="talents" id="talents">
       <div className="talenthead">
         <h2>Talents <small>{left} of {budget(data, level)} points left · click adds, right-click removes</small></h2>
-        <button type="button" onClick={() => onChange({})} disabled={spent(build) === 0}>Reset all</button>
+        <button type="button" className="btn" onClick={() => onChange(fit(tree, data, defaultBuild, level))} title="The default 38/13 Lone Wolf build, trimmed to your level">Lone Wolf build</button>
+        <button type="button" className="btn" onClick={() => onChange({})} disabled={spent(build) === 0}>Reset all</button>
       </div>
+      {level < 10 && <p className="muted small">Talent points start at level 10.</p>}
       {issue && <p className="note">⚠ {issue}</p>}
       <div className="trees">
         {treeNames(tree).map((name) => {
@@ -107,7 +94,7 @@ export function TalentPanel({ tree, data, level, build, onChange }: Props) {
           </p>
         </div>
       )}
-      <p className="muted small">Talents from ForeverChanges (build {tree.build}), read from the game client by the site. Icons load from Blizzard's icon server. Dashed talents do not change the simulation yet (pets, utility, Sniper Shot).</p>
+      <p className="muted small">Talents from ForeverChanges (build {tree.build}), read from the game client by the site. Icons load from Blizzard's icon server. Dashed talents do not change the simulation yet (pets, Aspect of the Hawk, utility).</p>
     </section>
   );
 }

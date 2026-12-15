@@ -9,7 +9,7 @@ export interface Gap { name: string; status: Status; source: string }
 export interface ClassData {
   class: string;
   game_build: string;
-  auto_attack: { name: string; ranged: boolean; uses_ammo: boolean };
+  auto_attack: { name: string; ranged: boolean; uses_ammo: boolean; icon?: string };
   values: Record<string, Tagged<unknown>>;
   abilities: Record<string, Tagged<Record<string, unknown>>>;
   races?: Record<string, { status: Status; source?: string; note?: string; racials: Record<string, number>; levels: number[][] }>;
@@ -41,6 +41,8 @@ export interface SourceResult {
 }
 export interface SimResult {
   iterations: number; duration_seconds: number; dps_mean: number; dps_std_dev: number; uptime_percent: number; apm: number;
+  /** Mean DPS of all fights per 5 s bucket (the last bucket may be shorter). */
+  dps_timeline: number[];
   stats: Stats; sources: SourceResult[]; gaps: Gap[];
   log: { time: number; source: string; event: string; damage: number }[];
   mana: { time: number; mana: number }[];
