@@ -194,7 +194,7 @@ function Timeline({ sim, c, metric }: { sim: SimResult; c: Character; metric: "d
               <text x={L - 8} y={y(v) + 4} textAnchor="end" className="axis">{v.toLocaleString("en-US")}</text>
             </g>
           ))}
-          {xticks.map((t, i) => <text key={i} x={x(t)} y={H - 6} textAnchor={i === 0 ? "start" : i === 6 ? "end" : "middle"} className="axis">{clock(t)}</text>)}
+          {xticks.map((t, i) => <text key={i} x={x(t)} y={H - 6} textAnchor={i === 0 ? "start" : i === 6 ? "end" : "middle"} className={i % 2 ? "axis odd" : "axis"}>{clock(t)}</text>)}
           <path d={path} className={`line ${metric}`} />
           {hp && (
             <g>
