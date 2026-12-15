@@ -6,7 +6,7 @@ A DPS simulator for World of Warcraft Forever. It starts with a petless hunter u
 
 **Live demo:** https://arkapr-dot.github.io/forever-theorycraft/
 
-**Status:** reset in December 2026 (M0). The simulator is being built milestone by milestone. [Roadmap](ROADMAP.md) · [Architecture](ARCHITECTURE.md) · [Changelog](CHANGELOG.md)
+**Status:** the Hunter is simulated with talents, against Onyxia or a custom target. Items (M8) come next. [Roadmap](ROADMAP.md) · [Architecture](ARCHITECTURE.md) · [Changelog](CHANGELOG.md)
 
 ## How numbers work
 
