@@ -1,5 +1,6 @@
-// Fight settings: the target for a custom fight, and how many fights to average.
+// Fight settings: the target for a custom fight, buffs and debuffs, and how many fights to average.
 import { bossGaps, findBoss, phaseTimes } from "../bosses";
+import { buffsFor, describeBuff, presetBuffs, presetOf, presets, toggleBuff, type BuffDef } from "../buffs";
 import { CUSTOM, fightFields, type ClassInfo } from "../classes";
 import type { Character, SimResult } from "../engine";
 import { clock } from "../ui";
@@ -46,6 +47,7 @@ export function Fight({ c, cls, sim, update }: { c: Character; cls: ClassInfo; s
           </label>
         ))}
       </section>
+      <Buffs c={c} family={cls.family} update={update} />
       <section>
         <h3>What these mean</h3>
         <dl className="legendlist small">
@@ -71,5 +73,42 @@ export function Fight({ c, cls, sim, update }: { c: Character; cls: ClassInfo; s
         </section>
       )}
     </div>
+  );
+}
+
+const groupTitle: [BuffDef["group"], string][] = [["raid", "Raid buffs"], ["debuff", "Boss debuffs"], ["consumable", "Consumables"]];
+
+/** Raid buffs, boss debuffs and consumables: a preset or one by one. */
+function Buffs({ c, family, update }: { c: Character; family: string; update: (fn: (c: Character) => void) => void }) {
+  const on = c.buffs ?? [];
+  const list = buffsFor(family);
+  const current = presetOf(family, on);
+  return (
+    <section className="bufflist">
+      <h3>Buffs and debuffs</h3>
+      <p className="muted small">What the rest of the raid gives you. Buffs that do not stack replace each other. Values marked sourced or placeholder are not checked in game yet.</p>
+      <div className="seg" role="group" aria-label="Buff preset">
+        {presets.map(([id, name]) => (
+          <button key={id} type="button" className={current === id ? "chosen" : ""} aria-pressed={current === id}
+            onClick={() => update((n) => { n.buffs = presetBuffs(family, id); })}>{name}</button>
+        ))}
+      </div>
+      <div className="buffgroups">
+        {groupTitle.map(([group, title]) => {
+          const items = list.filter((b) => b.group === group);
+          return items.length > 0 && (
+            <fieldset key={group}>
+              <legend>{title}</legend>
+              {items.map((b) => (
+                <label key={b.id} className="buff" title={[b.note, b.effect, b.source].filter(Boolean).join("\n")}>
+                  <input type="checkbox" checked={on.includes(b.id)} onChange={() => update((n) => { n.buffs = toggleBuff(n.buffs ?? [], b.id); })} />
+                  <span><b>{b.name}</b> {b.status !== "verified" && <span className={`tag ${b.status}`}>{b.status}</span>}<small>{describeBuff(b)}</small></span>
+                </label>
+              ))}
+            </fieldset>
+          );
+        })}
+      </div>
+    </section>
   );
 }

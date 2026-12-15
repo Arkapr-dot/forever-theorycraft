@@ -2,7 +2,7 @@
 //! for wearing them. `apply_gear` turns a character's equipped item ids into
 //! the gear bonuses the stats and the simulation read.
 
-use crate::data::ClassData;
+use crate::data::{ClassData, OnHitProc};
 use crate::stats::{Character, Weapon};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
@@ -72,6 +72,9 @@ pub struct Item {
     /// Use, proc and equip lines the stats do not cover.
     #[serde(default)]
     pub effects: Vec<String>,
+    /// The simulated form of its chance-on-hit effect; its effects are then not listed as missing.
+    #[serde(default, rename = "proc")]
+    pub on_hit: Option<OnHitProc>,
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -237,8 +240,12 @@ pub fn apply_gear(
             ));
         }
         add(&item.stats);
-        for e in &item.effects {
-            summary.not_simulated.push(format!("{}: {e}", item.name));
+        if let Some(p) = &item.on_hit {
+            out.procs.push(p.clone());
+        } else {
+            for e in &item.effects {
+                summary.not_simulated.push(format!("{}: {e}", item.name));
+            }
         }
         worn.insert(slot, item);
     }

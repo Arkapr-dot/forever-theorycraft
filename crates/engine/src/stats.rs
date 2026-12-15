@@ -83,6 +83,20 @@ pub struct Character {
     /// Enchant names by slot.
     #[serde(default, skip_serializing_if = "std::collections::BTreeMap::is_empty")]
     pub enchants: std::collections::BTreeMap<String, String>,
+    /// Raid buffs, boss debuffs and consumables by id (`data/buffs.json`);
+    /// `buffs::apply_buffs` folds them into the fields above.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub buffs: Vec<String>,
+    /// Percent added to every attribute after all flat bonuses (Blessing of Kings: 10).
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub stat_percent: f64,
+    /// Chances on weapon hits from gear and buffs; `apply_gear` and `apply_buffs` fill it.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub procs: Vec<crate::data::OnHitProc>,
+}
+
+fn is_zero(x: &f64) -> bool {
+    *x == 0.0
 }
 
 /// Limits on a rotation entry: used only with at least `min_targets` and at
@@ -234,13 +248,15 @@ fn pool(points: f64, per_point: f64) -> f64 {
 
 /// Reads base attributes for the character's race and level and adds gear and racials.
 pub fn attributes(data: &ClassData, c: &Character, used: &mut Usage) -> Result<Attributes, String> {
+    // Blessing of Kings and the like: a share of every attribute, after all flat bonuses.
+    let m = 1.0 + c.stat_percent / 100.0;
     let Some(race) = &c.race else {
         return Ok(Attributes {
-            strength: c.strength,
-            agility: c.agility,
-            stamina: c.stamina,
-            intellect: c.intellect,
-            spirit: c.spirit,
+            strength: c.strength * m,
+            agility: c.agility * m,
+            stamina: c.stamina * m,
+            intellect: c.intellect * m,
+            spirit: c.spirit * m,
             health: 0.0,
             mana: c.mana,
             racials: Racials::default(),
@@ -258,14 +274,14 @@ pub fn attributes(data: &ClassData, c: &Character, used: &mut Usage) -> Result<A
         .ok_or_else(|| format!("level must be 1 to {}", r.levels.len()))?;
     used.note(&format!("race:{race}"), r.status, &r.source);
     let [st, ag, sta, int, spi, base_health, base_mana] = *row;
-    let stamina = sta + c.stamina;
-    let intellect = int + c.intellect;
+    let stamina = (sta + c.stamina) * m;
+    let intellect = (int + c.intellect) * m;
     Ok(Attributes {
-        strength: st + c.strength,
-        agility: ag + c.agility,
+        strength: (st + c.strength) * m,
+        agility: (ag + c.agility) * m,
         stamina,
         intellect,
-        spirit: (spi + c.spirit) * (1.0 + r.racials.spirit_percent / 100.0),
+        spirit: (spi + c.spirit) * (1.0 + r.racials.spirit_percent / 100.0) * m,
         health: base_health + pool(stamina, data.value(used, "health_per_stamina")?),
         mana: base_mana + pool(intellect, data.value(used, "mana_per_intellect")?),
         racials: r.racials.clone(),

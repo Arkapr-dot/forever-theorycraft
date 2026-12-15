@@ -48,6 +48,20 @@ CLOSED_QUESTS = {"The Path of the Conqueror", "The Path of the Invoker", "The Pa
 # Drops the site does not list, from the same in-game AtlasLoot page.
 EXTRA_SOURCES = {
     272403: [{"type": "raid", "raid": "Hyjal Summit", "boss": "Ancient of Decay"}],  # Valiant's Waistguard
+    # Forever's own Darkmantle pieces: the site confirms them in game but names no source.
+    # A level 60 Rogue wore them in a Forever combat log (Elder Tangleclaw, 2026-12-11).
+    **{iid: [{"type": "observed", "note": "Worn in a Forever combat log; source not yet known"}]
+       for iid in (226825, 226826, 226829, 226831)},  # Tunic, Spaulders, Cap, Footpads
+}
+# Chance-on-hit effects the engine simulates, by item id. The tooltips give damage but no chance;
+# the chances are estimates from one Forever combat log (Elder Tangleclaw, 2026-12-11): procs per
+# landed weapon hit (308 hits, both hands and Windfury), so they stay placeholders.
+LOG_SOURCE = "wcl-log (Elder Tangleclaw, 11 Dec 2026): {n} procs in 308 landed weapon hits"
+ITEM_PROCS = {
+    19289: {"name": "maelstrom", "chance_percent": 1.6, "min_damage": 200, "max_damage": 300,
+            "status": "placeholder", "source": LOG_SOURCE.format(n=5)},  # Darkmoon Card: Maelstrom
+    22321: {"name": "heart_of_wyrmthalak", "chance_percent": 1.9, "min_damage": 112, "max_damage": 168,
+            "status": "placeholder", "source": LOG_SOURCE.format(n=6)},  # Heart of Wyrmthalak
 }
 # Vendors the site does not list for these items. Pix Xizzix in Booty Bay sells them for
 # Tarnished Undermine Reals (in-game AtlasLoot Classic Forever v1.7.0, "Tarnished Undermine Real",
@@ -698,6 +712,8 @@ def build(cache_dir, out_path):
         for k in ("unique", "unique_count", "unique_category"):
             if k in t:
                 rec[k] = t[k]
+        if iid in ITEM_PROCS:
+            rec["proc"] = ITEM_PROCS[iid]
         src = list(drops.get(iid, [])) + [s for s in quest_src.get(iid, []) if s not in drops.get(iid, [])]
         for f in t.get("reputation", []):
             if f in CLOSED_FACTIONS:

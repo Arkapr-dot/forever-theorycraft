@@ -1,6 +1,7 @@
 // Calls the Rust engine (WebAssembly) with JSON, in a background worker.
 // The worker imports the engine with ?url, which gives the file a content hash,
 // so a cached page and engine never mix versions.
+import { buffSubset, type BuffSummary } from "./buffs";
 import type { ItemDb } from "./items";
 import type { TalentTree } from "./talents";
 
@@ -33,6 +34,8 @@ export interface Character {
   boss?: string;
   /** Equipped item ids by slot, and enchant names by slot; the engine applies them with the item database. */
   gear?: Record<string, number>; enchants?: Record<string, string>;
+  /** Raid buffs, boss debuffs and consumables by id from data/buffs.json; a build saved before them has none. */
+  buffs?: string[];
   fight: { duration_seconds: number; target_armor: number; iterations: number; seed: number; uptime?: UptimeWindow[]; precast_percent?: number; targets?: TargetWindow[] };
 }
 export interface UptimeWindow { until_seconds: number; damage_factor: number }
@@ -83,6 +86,8 @@ export interface SimResult {
   /** Mean DPS of all fights per 5 s bucket (the last bucket may be shorter). */
   dps_timeline: number[];
   stats: Stats; sources: SourceResult[]; gaps: Gap[];
+  /** The character's raid buffs, debuffs and consumables as the engine applied them. */
+  raid_buffs?: BuffSummary;
   /** The first fight's events; a buff carries the time it stays up `until`. */
   log: { time: number; source: string; event: string; damage: number; until?: number }[];
   mana: { time: number; mana: number }[];
@@ -129,7 +134,7 @@ export function call<T>(command: "stats" | "sim" | "weights" | "rotation", data:
   const id = nextId++;
   return new Promise<T>((resolve, reject) => {
     waiting.set(id, { resolve: resolve as (v: unknown) => void, reject, progress });
-    getWorker().postMessage({ id, request: JSON.stringify({ command, data, character, items }) });
+    getWorker().postMessage({ id, request: JSON.stringify({ command, data, character, items, buffs: character.buffs?.length ? buffSubset(character.buffs) : undefined }) });
   });
 }
 

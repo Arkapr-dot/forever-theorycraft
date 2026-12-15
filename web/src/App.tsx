@@ -47,12 +47,13 @@ export type Tab = (typeof TABS)[number][0];
 function loadCharacter(): Character {
   try {
     const saved = localStorage.getItem(STORAGE_KEY);
-    // Older saves had sheet stats; keep only class, race, level, name, rotation, talents, gear and fight.
+    // Older saves had sheet stats; keep only class, race, level, name, rotation, talents, gear, buffs and fight.
     if (saved) {
       const old = JSON.parse(saved) as Partial<Character>;
       const cls = classById(old.class);
       // Saves from before a talent ability existed (Sniper Shot) lack it in the rotation.
-      return addTalentAbilities(newCharacter(cls, old.race, old.level ?? 60, old), cls.data as ClassData);
+      // Saves from before raid buffs keep fighting alone, so their DPS does not jump.
+      return addTalentAbilities(newCharacter(cls, old.race, old.level ?? 60, { ...old, buffs: old.buffs ?? [] }), cls.data as ClassData);
     }
   } catch { /* ignore a corrupt save */ }
   return newCharacter(classById(undefined));

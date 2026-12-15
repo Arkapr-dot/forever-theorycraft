@@ -215,7 +215,7 @@ fn rogue_golden() {
     assert!((a.dps_mean - GOLDEN_DPS).abs() < 1e-6, "dps {}", a.dps_mean);
 }
 
-const GOLDEN_DPS: f64 = 169.309_660_878_167_73;
+const GOLDEN_DPS: f64 = 173.948_166_010_324_03;
 
 #[test]
 fn example_build_is_a_legal_51_point_build() {
@@ -552,6 +552,27 @@ fn garrote_lasts_eighteen_seconds_and_blood_splatter_adds_nine() {
     close(source(&r, "garrote").damage, 9.0 * 654.0 / 6.0);
 }
 
+#[test]
+fn bleed_ticks_crit_for_the_crit_multiplier_hand_calculated() {
+    // Forever combat log: Garrote and Rupture ticks crit for about 2x.
+    let (mut d, mut c) = certain();
+    set(&mut d, "base_crit_percent", 100.0);
+    c.rotation = vec!["garrote".into()];
+    c.fight.duration_seconds = 30.0;
+    let r = simulate(&d, &c).unwrap();
+    let g = source(&r, "garrote");
+    assert_eq!(g.ticks, 6.0);
+    assert_eq!(g.crits, 6.0);
+    close(g.damage, 654.0 * 2.0);
+    // Rupture as in `rupture_ticks_by_combo_points_hand_calculated`, every tick a crit.
+    c.rotation = vec!["rupture".into(), "hemorrhage".into()];
+    c.fight.duration_seconds = 26.5;
+    let r = simulate(&d, &c).unwrap();
+    let rupture = source(&r, "rupture");
+    assert_eq!(rupture.crits, 8.0);
+    close(rupture.damage, 8.0 * (551.0 / 8.0 + 3.0) * 1.4 * 2.0);
+}
+
 /// 51 points down to Death Mark: 31 Subtlety points below tier 6, Preparation and the talent.
 const MARK: &[(&str, u32)] = &[
     ("setup", 3),
@@ -678,6 +699,50 @@ fn venom_boosts_poison_damage_for_six_seconds_after_shank_hand_calculated() {
     close(
         source(&r, "instant_poison").damage,
         8.0 * 156.0 + 10.0 * 120.0,
+    );
+}
+
+#[test]
+fn venom_boosts_deadly_poison_ticks_while_it_runs_hand_calculated() {
+    let (mut d, mut c) = certain();
+    let p = d
+        .abilities
+        .get_mut("deadly_poison")
+        .unwrap()
+        .value
+        .weapon_proc
+        .as_mut()
+        .unwrap();
+    p.chance_percent = 100.0;
+    p.resist_percent = 0.0;
+    p.crit_multiplier = 1.0;
+    p.stack_dot.as_mut().unwrap().ap_per_tick = 0.0;
+    c.weapon = Some(weapon(100.0, 2.0));
+    c.off_hand = Some(weapon(100.0, 2.0));
+    c.rotation = vec!["shank".into(), "deadly_poison".into()];
+    c.fight.duration_seconds = 14.0;
+    picks(
+        &mut c,
+        &[
+            ("improved_gouge", 3),
+            ("remorseless_attacks", 2),
+            ("ruthlessness", 3),
+            ("improved_expose_armor", 2),
+            ("improved_slice_and_dice", 3),
+            ("vigor", 2),
+            ("blood_splatter", 1),
+            ("cold_blood", 1),
+            ("vile_poisons", 5),
+            ("improved_poisons", 5),
+            ("venom", 1),
+        ],
+    );
+    let r = simulate(&d, &c).unwrap();
+    // 5 stacks of 31 from the first swings. Vile Poisons gives x1.2, Venom x1.3 on the
+    // ticks at 3 s (Shank at 0 s, to 6 s) and 12 s (Shank at 10 s, to 16 s).
+    close(
+        source(&r, "deadly_poison").damage,
+        2.0 * 155.0 * 1.2 * 1.3 + 2.0 * 155.0 * 1.2,
     );
 }
 
@@ -1082,7 +1147,7 @@ fn combat_example_is_legal_and_matches_its_golden() {
     assert!((a.dps_mean - COMBAT_DPS).abs() < 1e-6, "dps {}", a.dps_mean);
 }
 
-const COMBAT_DPS: f64 = 298.304_268_512_738_13;
+const COMBAT_DPS: f64 = 303.852_627_626_260_24;
 
 #[test]
 fn dagger_example_is_legal_and_matches_its_golden() {
@@ -1098,7 +1163,7 @@ fn dagger_example_is_legal_and_matches_its_golden() {
     );
 }
 
-const DAGGERS_DPS: f64 = 283.390_105_581_652_8;
+const DAGGERS_DPS: f64 = 289.893_864_660_919_63;
 
 fn cond(c: &mut Character, id: &str, k: forever_engine::stats::RotationCondition) {
     c.rotation_conditions.insert(id.into(), k);
@@ -1360,7 +1425,7 @@ fn combat_example_with_rotation_conditions_matches_its_golden() {
     );
 }
 
-const COMBAT_CONDITIONS_DPS: f64 = 297.439_181_982_529_8;
+const COMBAT_CONDITIONS_DPS: f64 = 302.861_871_656_689_4;
 
 #[test]
 fn sheet_hit_and_crit_hand_calculated() {
@@ -1417,6 +1482,44 @@ fn a_ghostly_strike_crit_takes_lethality_hand_calculated() {
     let s = source(&r, "ghostly_strike");
     assert_eq!(s.crits, 2.0);
     close(s.damage, 2.0 * hit * 2.2);
+}
+
+#[test]
+fn premeditation_keeps_stealth_so_ambush_can_follow() {
+    let (d, mut c) = certain();
+    c.weapon = Some(weapon(100.0, 2.0));
+    c.rotation = vec!["premeditation".into(), "ambush".into(), "hemorrhage".into()];
+    c.fight.duration_seconds = 3.0;
+    let r = simulate(&d, &c).unwrap();
+    // Premeditation at 0 s leaves the Rogue stealthed: Ambush at the next global cooldown.
+    assert_eq!(times(&r, "premeditation"), vec![0.0]);
+    assert_eq!(times(&r, "ambush"), vec![1.0]);
+    // Swings wait for the opener and then start at its time, not back at 0 s.
+    let first_swing = r.log.iter().find(|e| e.source == "melee").unwrap();
+    close(first_swing.time, 1.0);
+    assert!(r.log.windows(2).all(|w| w[0].time <= w[1].time + 1e-9));
+}
+
+#[test]
+fn swings_stop_waiting_for_an_opener_a_condition_blocks() {
+    use forever_engine::stats::RotationCondition;
+    let (d, mut c) = certain();
+    c.weapon = Some(weapon(100.0, 2.0));
+    c.rotation = vec!["premeditation".into(), "garrote".into()];
+    // Full Energy at the pull and Garrote only below 40: it never comes.
+    c.rotation_conditions.insert(
+        "garrote".into(),
+        RotationCondition {
+            max_energy: Some(40.0),
+            ..Default::default()
+        },
+    );
+    c.fight.duration_seconds = 10.0;
+    let r = simulate(&d, &c).unwrap();
+    // One global cooldown for Premeditation and one for the opener, then the swings start.
+    let first_swing = r.log.iter().find(|e| e.source == "melee").unwrap();
+    close(first_swing.time, 2.0);
+    assert!(source(&r, "melee").damage > 0.0);
 }
 
 fn window_fight(seconds: f64, duration: f64) -> forever_engine::SimResult {
@@ -1539,4 +1642,4 @@ fn ghostly_strike_rotation_matches_its_golden() {
     );
 }
 
-const GHOSTLY_DPS: f64 = 195.850_594_681_971_78;
+const GHOSTLY_DPS: f64 = 202.576_233_015_811_48;

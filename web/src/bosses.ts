@@ -1,5 +1,6 @@
 // Raid bosses as fight settings: level, armor, kill time and damage uptime.
 import raidsJson from "../../data/raids.json";
+import { presetBuffs } from "./buffs";
 import type { Character, Status, TargetWindow, UptimeWindow } from "./engine";
 
 type Tagged<T> = { value: T; status: Status; source?: string; note?: string };
@@ -148,6 +149,8 @@ export function withBoss(c: Character, bossId: string, family: string): Characte
   return {
     ...c,
     boss: b.id,
+    // A build without a buff list gets the raid's buffs and debuffs; one the player set stays.
+    buffs: c.buffs ?? presetBuffs(family, "raid"),
     target_level_diff: b.level_diff!.value,
     fight: { ...c.fight, target_armor: b.armor!.value, duration_seconds: b.kill_seconds!.value, uptime: uptimeWindows(b, family), targets: targetWindows(b) },
   };

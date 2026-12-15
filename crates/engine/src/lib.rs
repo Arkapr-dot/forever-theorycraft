@@ -3,6 +3,7 @@
 //! The engine holds no UI code. The `forever-sim` CLI and the web app call it
 //! the same way. See ROADMAP.md for the milestones that fill it in.
 
+pub mod buffs;
 pub mod classes;
 pub mod data;
 pub mod items;
@@ -13,8 +14,9 @@ pub mod stats;
 pub mod talents;
 pub mod weights;
 
+pub use buffs::{BuffDb, BuffSummary, apply_buffs};
 pub use classes::{ClassRules, rules_for};
-pub use data::{AutoAttack, ClassData, Gap, Status, Tagged};
+pub use data::{AutoAttack, ClassData, Gap, OnHitProc, Status, Tagged};
 pub use items::{GearSummary, ItemDb, apply_gear};
 pub use optimize::{
     RotationChange, RotationResult, RotationStep, optimize_rotation,

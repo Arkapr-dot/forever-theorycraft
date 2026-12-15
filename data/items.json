@@ -25417,6 +25417,14 @@
     "Equip: Chance to strike your melee target with lightning for 200 to 300 Nature damage. Deals 2 times as much damage to Aquatic enemies."
    ],
    "unique": true,
+   "proc": {
+    "name": "maelstrom",
+    "chance_percent": 1.6,
+    "min_damage": 200,
+    "max_damage": 300,
+    "status": "placeholder",
+    "source": "wcl-log (Elder Tangleclaw, 11 Dec 2026): 5 procs in 308 landed weapon hits"
+   },
    "sources": [
     {
      "type": "quest",
@@ -34285,6 +34293,14 @@
     "Equip: Melee and Ranged attacks have a chance to deal 112 to 168 Fire damage. Deals 3 times as much damage to Orcs."
    ],
    "unique": true,
+   "proc": {
+    "name": "heart_of_wyrmthalak",
+    "chance_percent": 1.9,
+    "min_damage": 112,
+    "max_damage": 168,
+    "status": "placeholder",
+    "source": "wcl-log (Elder Tangleclaw, 11 Dec 2026): 6 procs in 308 landed weapon hits"
+   },
    "sources": [
     {
      "type": "dungeon",
@@ -37195,6 +37211,63 @@
    "set_id": 1667
   },
   {
+   "id": 226825,
+   "name": "Darkmantle Tunic",
+   "quality": 4,
+   "item_level": 60,
+   "required_level": 0,
+   "slot": "Chest",
+   "type": "Leather",
+   "forever": "new",
+   "status": "sourced",
+   "stats": {
+    "agility": 31,
+    "armor": 185,
+    "hit_percent": 1.5,
+    "spirit": 10,
+    "stamina": 15
+   },
+   "classes": [
+    "Rogue"
+   ],
+   "set": "Darkmantle Armor",
+   "sources": [
+    {
+     "type": "observed",
+     "note": "Worn in a Forever combat log; source not yet known"
+    }
+   ],
+   "set_id": 1676
+  },
+  {
+   "id": 226826,
+   "name": "Darkmantle Spaulders",
+   "quality": 3,
+   "item_level": 65,
+   "required_level": 0,
+   "slot": "Shoulder",
+   "type": "Leather",
+   "forever": "new",
+   "status": "sourced",
+   "stats": {
+    "agility": 23,
+    "armor": 136,
+    "hit_percent": 0.6,
+    "stamina": 10
+   },
+   "classes": [
+    "Rogue"
+   ],
+   "set": "Darkmantle Armor",
+   "sources": [
+    {
+     "type": "observed",
+     "note": "Worn in a Forever combat log; source not yet known"
+    }
+   ],
+   "set_id": 1676
+  },
+  {
    "id": 226828,
    "name": "Darkmantle Grips",
    "quality": 4,
@@ -37220,6 +37293,38 @@
      "type": "vendor",
      "vendor": "Mokvar",
      "zone": "Orgrimmar"
+    }
+   ],
+   "set_id": 1676
+  },
+  {
+   "id": 226829,
+   "name": "Darkmantle Cap",
+   "quality": 4,
+   "item_level": 60,
+   "required_level": 0,
+   "slot": "Head",
+   "type": "Leather",
+   "forever": "new",
+   "status": "sourced",
+   "stats": {
+    "agility": 25,
+    "armor": 150,
+    "crit_percent": 1,
+    "spirit": 10,
+    "stamina": 21
+   },
+   "classes": [
+    "Rogue"
+   ],
+   "set": "Darkmantle Armor",
+   "effects": [
+    "Equip: Increases your effective stealth level by 1.6."
+   ],
+   "sources": [
+    {
+     "type": "observed",
+     "note": "Worn in a Forever combat log; source not yet known"
     }
    ],
    "set_id": 1676
@@ -37257,6 +37362,37 @@
      "type": "vendor",
      "vendor": "Deliana",
      "zone": "Ironforge"
+    }
+   ],
+   "set_id": 1676
+  },
+  {
+   "id": 226831,
+   "name": "Darkmantle Footpads",
+   "quality": 4,
+   "item_level": 60,
+   "required_level": 0,
+   "slot": "Feet",
+   "type": "Leather",
+   "forever": "new",
+   "status": "sourced",
+   "stats": {
+    "agility": 24,
+    "armor": 127,
+    "hit_percent": 0.7,
+    "stamina": 15
+   },
+   "classes": [
+    "Rogue"
+   ],
+   "set": "Darkmantle Armor",
+   "effects": [
+    "Equip: Increases your effective stealth level by 1."
+   ],
+   "sources": [
+    {
+     "type": "observed",
+     "note": "Worn in a Forever combat log; source not yet known"
     }
    ],
    "set_id": 1676

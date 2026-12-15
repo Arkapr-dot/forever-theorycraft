@@ -264,7 +264,8 @@
       "kind": "damage_percent",
       "per_rank": 4,
       "abilities": [
-       "instant_poison"
+       "instant_poison",
+       "deadly_poison"
       ]
      }
     ],
@@ -452,7 +453,7 @@
     ],
     "status": "sourced",
     "source": "fc-site: /talents/rogue (build 1.60.1.71427)",
-    "note": "Crits of Sinister Strike, Backstab, Hemorrhage, Ambush and Ghostly Strike; Garrote cannot crit and Shank and Mutilate are not simulated. Tooltip chances 33, 66, 100%."
+    "note": "Crits of Sinister Strike, Backstab, Hemorrhage, Ambush and Ghostly Strike; Shank and Mutilate are not simulated (Garrote ticks crit on their own, see class.json). Tooltip chances 33, 66, 100%."
    }
   },
   {

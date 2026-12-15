@@ -3,7 +3,7 @@ import { useMemo, useState } from "react";
 import { classes, type ClassInfo } from "../classes";
 import type { Character, Stats, Weapon, WeightsResult } from "../engine";
 import { epOf, itemEp, type Ep } from "../ep";
-import { LEFT_SLOTS, RIGHT_SLOTS, cannotUse, enchantsFor, fits, sourceText, statText, type Item, type ItemDb } from "../items";
+import { LEFT_SLOTS, RIGHT_SLOTS, cannotUse, enchantsFor, fits, procText, sourceText, statText, type Item, type ItemDb } from "../items";
 import { GameIcon, Modal } from "../ui";
 
 const weaponText = (w: Weapon) => `${w.min_damage.toFixed(0)}–${w.max_damage.toFixed(0)} damage · speed ${w.speed.toFixed(2)}${w.dagger ? " · dagger" : ""}`;
@@ -66,7 +66,7 @@ export function Equipment({ c, cls, stats: s, db, weights, error, update }: Prop
           </>}
           {s.gear.not_simulated.length > 0 && <>
             <h3>Not simulated yet</h3>
-            <p className="muted small">These effects do not count in the DPS yet: use and proc effects come next.</p>
+            <p className="muted small">These effects do not count in the DPS yet.</p>
             <ul>{s.gear.not_simulated.map((x) => <li key={x}>{x}</li>)}</ul>
           </>}
         </div>
@@ -157,7 +157,7 @@ function Picker({ slot, c, cls, db, byId, ep, update, close }: {
                 <b className={`q${i.quality}`}>{i.name}</b>{ep && <span className="ep">{points.toFixed(0)} EP</span>}
                 <small>Item level {i.item_level}{i.required_level ? ` · level ${i.required_level}` : ""}{i.type ? ` · ${i.type}` : ""}{i.unique ? " · unique" : ""}</small>
                 {(i.weapon || Object.keys(i.stats).length > 0 || i.ammo_dps) && <small>{[itemWeaponText(i), i.ammo_dps ? `+${i.ammo_dps} damage per second` : "", statText(i.stats)].filter(Boolean).join(" · ")}</small>}
-                {i.effects?.map((e) => <small key={e} className="effect">{e} <em>(not simulated)</em></small>)}
+                {i.effects?.map((e) => <small key={e} className="effect">{e} <em>{i.proc ? `(simulated as ${procText(i.proc)}, ${i.proc.status})` : "(not simulated)"}</em></small>)}
                 {i.set_id !== undefined && <small className="set">Set: {setNames.get(i.set_id) ?? i.set}</small>}
                 {i.sources.length > 0 && <small className="muted">{i.sources.slice(0, 2).map(sourceText).join(" · ")}{i.sources.length > 2 ? ` · +${i.sources.length - 2} more` : ""}</small>}
                 {why && <small className="why">{why}</small>}

@@ -56,8 +56,24 @@ fn run(args: Vec<String>) -> Result<(), String> {
         gear = Some(summary);
         worn
     };
+    let mut buff_gaps = Vec::new();
+    let c = if c.buffs.is_empty() {
+        c
+    } else {
+        let db = forever_engine::BuffDb::from_json(&read("data/buffs.json")?)?;
+        let (buffed, summary) = forever_engine::apply_buffs(&data, &c, &db)?;
+        println!("  Buffs: {}", summary.applied.join(", "));
+        for e in &summary.not_simulated {
+            println!("  Not simulated: {e}");
+        }
+        for (k, v) in &summary.other {
+            println!("  Not used by this class: {k} {v}");
+        }
+        buff_gaps = summary.gaps;
+        buffed
+    };
 
-    let gaps = match cmd.as_str() {
+    let mut gaps = match cmd.as_str() {
         "stats" => {
             let s = derive_stats(&data, &c)?;
             if let Some(g) = &gear {
@@ -235,6 +251,7 @@ fn run(args: Vec<String>) -> Result<(), String> {
         }
         _ => return Err(USAGE.into()),
     };
+    gaps.extend(buff_gaps);
     let names = |want: &[Status]| -> Vec<String> {
         gaps.iter()
             .filter(|g| want.contains(&g.status))

@@ -1,0 +1,509 @@
+{
+ "note": "Raid buffs, boss debuffs and consumables. Character.buffs lists ids; apply_buffs (crates/engine/src/buffs.rs) folds them in. Values are Forever's from foreverchanges.pro; 'effect' marks what the engine does not simulate yet. Buffs sharing 'exclusive' do not stack. 'preset' marks the web app's Raid and Raid + consumables picks.",
+ "buffs": [
+  {
+   "id": "battle_shout",
+   "name": "Battle Shout",
+   "group": "raid",
+   "for": [
+    "melee"
+   ],
+   "stats": {
+    "melee_attack_power": 139
+   },
+   "preset": "raid",
+   "status": "sourced",
+   "source": "fc-site (foreverchanges.pro, build 1.60.1.71427) warrior spellbook, spell 25289",
+   "note": "Rank 7. Forever: 139 instead of Classic's 232."
+  },
+  {
+   "id": "blessing_of_might",
+   "name": "Blessing of Might",
+   "group": "raid",
+   "for": [
+    "melee"
+   ],
+   "stats": {
+    "melee_attack_power": 133
+   },
+   "preset": "raid",
+   "status": "sourced",
+   "source": "fc-site (foreverchanges.pro, build 1.60.1.71427) paladin spellbook, spell 25291",
+   "note": "Rank 7. Forever: 133 instead of 185. One Blessing per Paladin."
+  },
+  {
+   "id": "blessing_of_kings",
+   "name": "Blessing of Kings",
+   "group": "raid",
+   "for": [
+    "melee",
+    "ranged",
+    "caster"
+   ],
+   "stat_percent": 10,
+   "preset": "raid",
+   "status": "sourced",
+   "source": "fc-site (foreverchanges.pro, build 1.60.1.71427) paladin spellbook, spell 20217",
+   "note": "Total attributes +10%. One Blessing per Paladin."
+  },
+  {
+   "id": "mark_of_the_wild",
+   "name": "Mark of the Wild",
+   "group": "raid",
+   "for": [
+    "melee",
+    "ranged",
+    "caster"
+   ],
+   "stats": {
+    "strength": 16,
+    "agility": 16,
+    "stamina": 16,
+    "intellect": 16,
+    "spirit": 16
+   },
+   "preset": "raid",
+   "status": "sourced",
+   "source": "fc-site (foreverchanges.pro, build 1.60.1.71427) druid spellbook, spell 9885",
+   "note": "Rank 7: all attributes +16 (armor and resistances are not simulated). The Improved Mark of the Wild talent is not included."
+  },
+  {
+   "id": "power_word_fortitude",
+   "name": "Power Word: Fortitude",
+   "group": "raid",
+   "for": [
+    "melee",
+    "ranged",
+    "caster"
+   ],
+   "stats": {
+    "stamina": 70
+   },
+   "preset": "raid",
+   "status": "sourced",
+   "source": "fc-site (foreverchanges.pro, build 1.60.1.71427) priest spellbook, spell 10938"
+  },
+  {
+   "id": "arcane_intellect",
+   "name": "Arcane Intellect",
+   "group": "raid",
+   "for": [
+    "melee",
+    "ranged",
+    "caster"
+   ],
+   "stats": {
+    "intellect": 31
+   },
+   "preset": "raid",
+   "status": "sourced",
+   "source": "fc-site (foreverchanges.pro, build 1.60.1.71427) mage spellbook, spell 10157"
+  },
+  {
+   "id": "divine_spirit",
+   "name": "Divine Spirit",
+   "group": "raid",
+   "for": [
+    "melee",
+    "ranged",
+    "caster"
+   ],
+   "stats": {
+    "spirit": 40
+   },
+   "preset": "raid",
+   "status": "sourced",
+   "source": "fc-site (foreverchanges.pro, build 1.60.1.71427) priest spellbook, spell 27841"
+  },
+  {
+   "id": "strength_of_earth_totem",
+   "name": "Strength of Earth Totem",
+   "group": "raid",
+   "for": [
+    "melee"
+   ],
+   "stats": {
+    "strength": 53
+   },
+   "exclusive": "earth_totem",
+   "preset": "raid",
+   "status": "sourced",
+   "source": "fc-site (foreverchanges.pro, build 1.60.1.71427) shaman spellbook, spell 25361",
+   "note": "Needs a Shaman in your group."
+  },
+  {
+   "id": "windfury_totem",
+   "name": "Windfury Totem",
+   "group": "raid",
+   "for": [
+    "melee"
+   ],
+   "proc": {
+    "name": "windfury",
+    "chance_percent": 20.0,
+    "extra_attack_power": 246.0,
+    "main_hand_only": true,
+    "status": "sourced",
+    "source": "fc-site (foreverchanges.pro, build 1.60.1.71427) shaman spellbook, spell 10614"
+   },
+   "exclusive": "air_totem",
+   "preset": "raid",
+   "status": "sourced",
+   "source": "fc-site (foreverchanges.pro, build 1.60.1.71427) shaman spellbook, spell 10614",
+   "note": "Rank 3. Needs a Shaman in your group; one Air totem per Shaman. Simulated as a main-hand attack rolled like an ability (the log shows no glancing and no miss in 37). In the Tangleclaw log it came on 37 of about 144 landed main-hand hits (26%)."
+  },
+  {
+   "id": "grace_of_air_totem",
+   "name": "Grace of Air Totem",
+   "group": "raid",
+   "for": [
+    "melee",
+    "ranged"
+   ],
+   "stats": {
+    "agility": 89
+   },
+   "exclusive": "air_totem",
+   "preset": "raid",
+   "status": "sourced",
+   "source": "fc-site (foreverchanges.pro, build 1.60.1.71427) shaman spellbook, spell 25359",
+   "note": "Rank 3. Needs a Shaman in your group; one Air totem per Shaman."
+  },
+  {
+   "id": "trueshot_aura",
+   "name": "Trueshot Aura",
+   "group": "raid",
+   "for": [
+    "ranged"
+   ],
+   "stats": {
+    "ranged_attack_power": 90
+   },
+   "status": "sourced",
+   "source": "fc-site spellbook, spell 20906 (see data/hunter/talents.json)",
+   "note": "From another Hunter. A Hunter with the talent already has it: don't add both."
+  },
+  {
+   "id": "leader_of_the_pack",
+   "name": "Leader of the Pack",
+   "group": "raid",
+   "for": [
+    "melee",
+    "ranged"
+   ],
+   "stats": {
+    "crit_percent": 3
+   },
+   "status": "sourced",
+   "source": "fc-site (foreverchanges.pro, build 1.60.1.71427) druid talents",
+   "note": "Needs a feral Druid in your group."
+  },
+  {
+   "id": "sunder_armor",
+   "name": "Sunder Armor (5)",
+   "group": "debuff",
+   "for": [
+    "melee",
+    "ranged"
+   ],
+   "armor_reduction": 2250,
+   "exclusive": "major_armor",
+   "preset": "raid",
+   "status": "sourced",
+   "source": "fc-site (foreverchanges.pro, build 1.60.1.71427) warrior spellbook, spell 11597",
+   "note": "5 applications of 450."
+  },
+  {
+   "id": "faerie_fire",
+   "name": "Faerie Fire",
+   "group": "debuff",
+   "for": [
+    "melee",
+    "ranged"
+   ],
+   "armor_reduction": 505,
+   "preset": "raid",
+   "status": "sourced",
+   "source": "fc-site (foreverchanges.pro, build 1.60.1.71427) druid spellbook, spell 9907",
+   "note": "Rank 4."
+  },
+  {
+   "id": "curse_of_recklessness",
+   "name": "Curse of Recklessness",
+   "group": "debuff",
+   "for": [
+    "melee",
+    "ranged"
+   ],
+   "armor_reduction": 505,
+   "preset": "raid",
+   "status": "sourced",
+   "source": "fc-site (foreverchanges.pro, build 1.60.1.71427) warlock spellbook, spell 11717",
+   "note": "Rank 4. One curse per Warlock."
+  },
+  {
+   "id": "curse_of_the_elements",
+   "name": "Curse of the Elements",
+   "group": "debuff",
+   "for": [
+    "caster"
+   ],
+   "effect": "Magic resistances -75 and magic damage taken +10%.",
+   "preset": "raid",
+   "status": "sourced",
+   "source": "fc-site (foreverchanges.pro, build 1.60.1.71427) warlock spellbook, spell 1311680",
+   "note": "One curse per Warlock."
+  },
+  {
+   "id": "elixir_of_the_mongoose",
+   "name": "Elixir of the Mongoose",
+   "group": "consumable",
+   "for": [
+    "melee",
+    "ranged"
+   ],
+   "stats": {
+    "agility": 25,
+    "crit_percent": 2
+   },
+   "exclusive": "agility_elixir",
+   "preset": "consumables",
+   "status": "sourced",
+   "source": "fc-site (foreverchanges.pro, build 1.60.1.71427) item 13452, read 15 Dec 2026",
+   "note": "Forever: lasts 1 hr."
+  },
+  {
+   "id": "elixir_of_greater_agility",
+   "name": "Elixir of Greater Agility",
+   "group": "consumable",
+   "for": [
+    "melee",
+    "ranged"
+   ],
+   "stats": {
+    "agility": 25
+   },
+   "exclusive": "agility_elixir",
+   "status": "sourced",
+   "source": "fc-site (foreverchanges.pro, build 1.60.1.71427) item 9187, read 15 Dec 2026"
+  },
+  {
+   "id": "juju_power",
+   "name": "Juju Power",
+   "group": "consumable",
+   "for": [
+    "melee"
+   ],
+   "stats": {
+    "strength": 30
+   },
+   "exclusive": "strength_elixir",
+   "preset": "consumables",
+   "status": "sourced",
+   "source": "fc-site (foreverchanges.pro, build 1.60.1.71427) item 12451, read 15 Dec 2026",
+   "note": "Does not stack with Elixir of Greater Strength (Classic rule)."
+  },
+  {
+   "id": "elixir_of_greater_strength",
+   "name": "Elixir of Greater Strength",
+   "group": "consumable",
+   "for": [
+    "melee"
+   ],
+   "stats": {
+    "strength": 25
+   },
+   "exclusive": "strength_elixir",
+   "status": "sourced",
+   "source": "fc-site (foreverchanges.pro, build 1.60.1.71427) item 9206, read 15 Dec 2026",
+   "note": "Classic's Elixir of Giants item; Forever names it Elixir of Greater Strength."
+  },
+  {
+   "id": "juju_might",
+   "name": "Juju Might",
+   "group": "consumable",
+   "for": [
+    "melee"
+   ],
+   "stats": {
+    "melee_attack_power": 40
+   },
+   "exclusive": "attack_power_elixir",
+   "preset": "consumables",
+   "status": "sourced",
+   "source": "fc-site (foreverchanges.pro, build 1.60.1.71427) item 12460, read 15 Dec 2026",
+   "note": "Does not stack with Winterfall Firewater (Classic rule)."
+  },
+  {
+   "id": "winterfall_firewater",
+   "name": "Winterfall Firewater",
+   "group": "consumable",
+   "for": [
+    "melee"
+   ],
+   "stats": {
+    "melee_attack_power": 35
+   },
+   "exclusive": "attack_power_elixir",
+   "status": "sourced",
+   "source": "fc-site (foreverchanges.pro, build 1.60.1.71427) item 12820, read 15 Dec 2026",
+   "note": "Forever: 35 attack power."
+  },
+  {
+   "id": "grilled_squid",
+   "name": "Grilled Squid",
+   "group": "consumable",
+   "for": [
+    "melee",
+    "ranged"
+   ],
+   "stats": {
+    "crit_percent": 1
+   },
+   "exclusive": "food",
+   "preset": "consumables",
+   "status": "sourced",
+   "source": "fc-site (foreverchanges.pro, build 1.60.1.71427) item 13928, read 15 Dec 2026",
+   "note": "Forever: well fed gives 1% crit (Classic: 10 Agility)."
+  },
+  {
+   "id": "smoked_desert_dumplings",
+   "name": "Smoked Desert Dumplings",
+   "group": "consumable",
+   "for": [
+    "melee"
+   ],
+   "stats": {
+    "strength": 20
+   },
+   "exclusive": "food",
+   "status": "sourced",
+   "source": "fc-site (foreverchanges.pro, build 1.60.1.71427) item 20452, read 15 Dec 2026"
+  },
+  {
+   "id": "blessed_sunfruit",
+   "name": "Blessed Sunfruit",
+   "group": "consumable",
+   "for": [
+    "melee"
+   ],
+   "stats": {
+    "strength": 10
+   },
+   "exclusive": "food",
+   "status": "sourced",
+   "source": "fc-site (foreverchanges.pro, build 1.60.1.71427) item 13810, read 15 Dec 2026",
+   "note": "Argent Dawn, Revered."
+  },
+  {
+   "id": "dense_sharpening_stone",
+   "name": "Dense Sharpening Stone",
+   "group": "consumable",
+   "for": [
+    "melee"
+   ],
+   "weapon_damage": 8,
+   "weapon_kinds": [
+    "dagger",
+    "sword",
+    "axe",
+    "polearm"
+   ],
+   "preset": "consumables",
+   "status": "sourced",
+   "source": "fc-site (foreverchanges.pro, build 1.60.1.71427) item 12404, read 15 Dec 2026",
+   "note": "+8 damage on each sharp weapon (daggers, swords, axes, polearms)."
+  },
+  {
+   "id": "dense_weightstone",
+   "name": "Dense Weightstone",
+   "group": "consumable",
+   "for": [
+    "melee"
+   ],
+   "weapon_damage": 8,
+   "weapon_kinds": [
+    "mace",
+    "staff",
+    "fist_weapon"
+   ],
+   "preset": "consumables",
+   "status": "placeholder",
+   "source": "fc-site (foreverchanges.pro, build 1.60.1.71427) item 12643, read 15 Dec 2026",
+   "note": "+8 damage on each blunt weapon. Which weapon kinds count as blunt (fist weapons) is a guess."
+  },
+  {
+   "id": "greater_arcane_elixir",
+   "name": "Greater Arcane Elixir",
+   "group": "consumable",
+   "for": [
+    "caster"
+   ],
+   "stats": {
+    "spell_damage": 35
+   },
+   "preset": "consumables",
+   "status": "sourced",
+   "source": "fc-site (foreverchanges.pro, build 1.60.1.71427) item 13454, read 15 Dec 2026"
+  },
+  {
+   "id": "flask_of_supreme_power",
+   "name": "Flask of Supreme Power",
+   "group": "consumable",
+   "for": [
+    "caster"
+   ],
+   "stats": {
+    "spell_damage": 150
+   },
+   "status": "sourced",
+   "source": "fc-site (foreverchanges.pro, build 1.60.1.71427) item 13512, read 15 Dec 2026"
+  },
+  {
+   "id": "brilliant_wizard_oil",
+   "name": "Brilliant Wizard Oil",
+   "group": "consumable",
+   "for": [
+    "caster"
+   ],
+   "stats": {
+    "spell_damage": 36,
+    "spell_crit_percent": 1
+   },
+   "preset": "consumables",
+   "status": "sourced",
+   "source": "fc-site (foreverchanges.pro, build 1.60.1.71427) item 20749, read 15 Dec 2026"
+  },
+  {
+   "id": "runn_tum_tuber_surprise",
+   "name": "Runn Tum Tuber Surprise",
+   "group": "consumable",
+   "for": [
+    "caster"
+   ],
+   "stats": {
+    "intellect": 15
+   },
+   "exclusive": "food",
+   "preset": "consumables",
+   "status": "sourced",
+   "source": "fc-site (foreverchanges.pro, build 1.60.1.71427) item 18254, read 15 Dec 2026",
+   "note": "Forever: 15 Intellect."
+  },
+  {
+   "id": "nightfin_soup",
+   "name": "Nightfin Soup",
+   "group": "consumable",
+   "for": [
+    "caster"
+   ],
+   "stats": {
+    "spell_damage": 22
+   },
+   "exclusive": "food",
+   "status": "sourced",
+   "source": "fc-site (foreverchanges.pro, build 1.60.1.71427) item 13931, read 15 Dec 2026",
+   "note": "Forever: 22 spell damage (Classic: mana regeneration)."
+  }
+ ]
+}

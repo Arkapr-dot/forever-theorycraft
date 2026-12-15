@@ -19,7 +19,7 @@ export function Encounter({ c, cls, sim, stale, status, progress, setC, rerun, o
   const [metric, setMetric] = useState<"dps" | "mana">("dps");
   const found = findBoss(c.boss);
   const boss = found?.boss.ready ? found.boss : undefined;
-  const pick = (id: string) => setC((old) => (id === CUSTOM ? { ...old, boss: CUSTOM, fight: { ...old.fight, uptime: [], targets: [] } } : withBoss(old, id, cls.family)));
+  const pick = (id: string) => setC((old) => (id === CUSTOM ? { ...old, boss: CUSTOM, buffs: old.buffs ?? [], fight: { ...old.fight, uptime: [], targets: [] } } : withBoss(old, id, cls.family)));
   const simulating = status.running && status.kind === "sim";
   const other = status.kind === "rotation" ? "Finding rotation…" : "Calculating EP…";
   const showBar = simulating && progress && performance.now() - progress.started > 250;

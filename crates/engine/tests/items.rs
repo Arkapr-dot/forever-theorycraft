@@ -31,7 +31,10 @@ fn db() -> ItemDb {
           {"id": 8, "name": "Band B", "slot": "Finger", "unique": true, "unique_category": "Band", "unique_count": 1},
           {"id": 10, "name": "Totem", "slot": "Relic", "type": "Totem", "classes": ["Shaman"]},
           {"id": 11, "name": "Arrows", "slot": "Ammo", "type": "Arrow", "ammo_dps": 17.5},
-          {"id": 12, "name": "Ring", "slot": "Finger", "stats": {"agility": 3}}
+          {"id": 12, "name": "Ring", "slot": "Finger", "stats": {"agility": 3}},
+          {"id": 13, "name": "Card", "slot": "Trinket", "effects": ["Equip: Chance on hit to strike."],
+           "proc": {"name": "card", "chance_percent": 2, "min_damage": 200, "max_damage": 300,
+                    "status": "placeholder", "source": "test"}}
         ],
         "sets": [
           {"id": 9, "name": "Wild Set", "items": [1, 2, 99],
@@ -144,6 +147,16 @@ fn effects_are_listed_as_not_simulated() {
             "Crusader: Chance on hit to heal and gain 100 Strength."
         ]
     );
+}
+
+#[test]
+fn an_item_proc_is_simulated_instead_of_listed() {
+    let c = character("rogue", &[("Trinket 1", 13)]);
+    let (g, s) = apply_gear(&rogue(), &c, &db()).unwrap();
+    assert!(s.not_simulated.is_empty());
+    assert_eq!(g.procs.len(), 1);
+    assert_eq!(g.procs[0].name, "card");
+    assert_eq!(g.procs[0].crit_multiplier, 1.5);
 }
 
 fn error(class: &str, data: &ClassData, gear: &[(&str, u32)], enchants: &[(&str, &str)]) -> String {

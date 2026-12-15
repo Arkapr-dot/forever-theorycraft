@@ -1,6 +1,6 @@
 //! Event-driven combat simulation, the same for every class.
 
-use crate::data::{Ability, AutoAttack, ClassData, Gap, Usage};
+use crate::data::{Ability, AutoAttack, ClassData, Gap, OnHitProc, Status, Usage};
 use crate::stats::{Character, Stats, derive_stats};
 use crate::talents::{EffectKind, TriggerEvent, TriggeredEffect, talent_bonuses};
 use serde::{Deserialize, Serialize};
@@ -320,7 +320,13 @@ pub fn simulate_with_progress(
         total_dps_mean,
         uptime_percent: 100.0 * model.fight.mean_damage_factor(),
         dps_timeline,
-        apm: sources.iter().skip(1).map(|s| s.casts).sum::<f64>() / (d / 60.0),
+        apm: sources
+            .iter()
+            .skip(1)
+            .take(model.abilities.len())
+            .map(|s| s.casts)
+            .sum::<f64>()
+            / (d / 60.0),
         stats: model.stats.clone(),
         sources,
         gaps: model.gaps.clone(),
@@ -450,6 +456,18 @@ pub(crate) struct RunOut {
     end: f64,
     /// The active mark that stores damage dealt to the target.
     mark: Option<Mark>,
+    /// The stacking poison on the target (Deadly Poison).
+    poison_dot: Option<PoisonDot>,
+}
+
+/// A stacking poison on the target: its ability, stacks, expiry and next tick.
+struct PoisonDot {
+    source: usize,
+    stacks: u32,
+    until: f64,
+    next_tick: f64,
+    /// Share of the damage that reaches the target, from the last application (as `Dot`).
+    reach: f64,
 }
 
 impl RunOut {
@@ -558,8 +576,12 @@ pub(crate) struct Model<'a> {
     has_finisher: bool,
     /// Buff duration multiplier per ability (talents).
     duration_mult: Vec<f64>,
-    /// Index of the weapon proc (poison) in `abilities`, if the rotation has one.
-    poison: Option<usize>,
+    /// Index in `abilities` of the poison on each hand [main, off]: with two
+    /// poisons in the rotation and two weapons, the first coats the main hand
+    /// and the second the off hand; otherwise the first coats both.
+    poisons: [Option<usize>; 2],
+    /// Chances on weapon hits from gear and buffs; each has a result row after the abilities.
+    procs: Vec<OnHitProc>,
     /// Flat seconds added to an ability's damage over time (talents).
     duration_bonus: Vec<f64>,
     /// Energy a landed hit gives back, per ability (talents included).
@@ -762,7 +784,23 @@ impl<'a> Model<'a> {
             .iter()
             .map(|(n, _)| 1.0 + talents.duration_percent(n) / 100.0)
             .collect();
-        let poison = abilities.iter().position(|(_, a)| a.weapon_proc.is_some());
+        let coated: Vec<usize> = (0..abilities.len())
+            .filter(|&i| abilities[i].1.weapon_proc.is_some())
+            .collect();
+        let poisons = match coated[..] {
+            [main, off, ..]
+                if c.off_hand.is_some()
+                    || stats.melee.as_ref().is_some_and(|m| m.off_hand.is_some()) =>
+            {
+                [Some(main), Some(off)]
+            }
+            _ => [coated.first().copied(); 2],
+        };
+        let procs: Vec<OnHitProc> = if stats.melee.is_some() {
+            c.procs.clone()
+        } else {
+            Vec::new()
+        };
         if let Some((n, _)) = abilities.iter().find(|(_, a)| {
             a.dot
                 .as_ref()
@@ -911,7 +949,7 @@ impl<'a> Model<'a> {
             target_limits,
             has_finisher,
             duration_mult,
-            poison,
+            poisons,
             duration_bonus,
             energy_gain,
             starts_stealthed,
@@ -927,7 +965,20 @@ impl<'a> Model<'a> {
             finisher_combo_percent: talents.finisher_combo_percent,
             finisher_energy: talents.finisher_energy.clone(),
             hand_extra_attack: talents.hand_extra_attack_percent,
-            gaps: used.into_gaps(),
+            gaps: {
+                let mut g = used.into_gaps();
+                for p in &procs {
+                    if p.status != Status::Verified {
+                        g.push(Gap {
+                            name: format!("proc:{}", p.name),
+                            status: p.status,
+                            source: p.source.clone(),
+                        });
+                    }
+                }
+                g
+            },
+            procs,
         })
     }
 
@@ -938,6 +989,7 @@ impl<'a> Model<'a> {
     fn source_names(&self) -> Vec<String> {
         std::iter::once(self.auto.name.clone())
             .chain(self.abilities.iter().map(|(n, _)| n.clone()))
+            .chain(self.procs.iter().map(|p| p.name.clone()))
             .collect()
     }
 
@@ -1103,10 +1155,101 @@ impl<'a> Model<'a> {
         out.add(t, dmg);
         log(out, t, 0, outcome_name(o), dmg);
         if landed(o) {
-            self.poison_proc(t, rng, out, trigger_until, log);
+            self.poison_proc(off_hand, t, rng, out, trigger_until, log);
+            self.hit_procs(off_hand, t, rap, rng, out, trigger_until, log, extra_ok);
             if extra_ok {
                 self.extra_attack(off_hand, t, rap, rng, out, trigger_until, log);
             }
+        }
+    }
+
+    /// Chances on a landed weapon hit from gear and buffs: damage that ignores
+    /// armor, or an extra main-hand attack (not from an extra attack).
+    #[allow(clippy::too_many_arguments)]
+    fn hit_procs(
+        &self,
+        off_hand: bool,
+        t: f64,
+        rap: f64,
+        rng: &mut Rng,
+        out: &mut RunOut,
+        trigger_until: &[f64],
+        log: &impl Fn(&mut RunOut, f64, usize, &str, f64),
+        extra_ok: bool,
+    ) {
+        let row0 = self.abilities.len() + 1;
+        for (k, p) in self.procs.iter().enumerate() {
+            if (p.main_hand_only && off_hand) || (p.extra_attack_power.is_some() && !extra_ok) {
+                continue;
+            }
+            if rng.unit() * 100.0 >= p.chance_percent {
+                continue;
+            }
+            if let Some(bonus) = p.extra_attack_power {
+                self.proc_attack(row0 + k, t, rap + bonus, rng, out, trigger_until, log);
+                continue;
+            }
+            let mut dmg = p.min_damage + rng.unit() * (p.max_damage - p.min_damage);
+            let crit = rng.unit() * 100.0 < self.stats.crit_percent;
+            if crit {
+                dmg *= p.crit_multiplier;
+            }
+            dmg *= self.fight.damage_factor(t);
+            let tl = &mut out.tally[row0 + k];
+            tl.casts += 1.0;
+            if crit {
+                tl.crits += 1.0;
+            } else {
+                tl.hits += 1.0;
+            }
+            tl.damage += dmg;
+            out.add(t, dmg);
+            log(out, t, row0 + k, if crit { "crit" } else { "hit" }, dmg);
+        }
+    }
+
+    /// An extra main-hand attack from a proc (Windfury Totem) with its bonus
+    /// attack power in `rap`: rolled like an ability, so it cannot glance.
+    fn proc_attack(
+        &self,
+        row: usize,
+        t: f64,
+        rap: f64,
+        rng: &mut Rng,
+        out: &mut RunOut,
+        trigger_until: &[f64],
+        log: &impl Fn(&mut RunOut, f64, usize, &str, f64),
+    ) {
+        let o = self.roll_table(rng, false, true, 0.0);
+        let tl = &mut out.tally[row];
+        tl.casts += 1.0;
+        match o {
+            Outcome::Miss => tl.misses += 1.0,
+            Outcome::Dodge => tl.dodges += 1.0,
+            Outcome::Glance => tl.glances += 1.0,
+            Outcome::Hit => tl.hits += 1.0,
+            Outcome::Crit => tl.crits += 1.0,
+        }
+        let mut dmg = 0.0;
+        if landed(o) {
+            let w = &self.stats.weapon;
+            let base = w.min_damage
+                + rng.unit() * (w.max_damage - w.min_damage)
+                + rap / self.rap_divisor * w.speed;
+            let shape = if o == Outcome::Crit {
+                self.crit_mult[0]
+            } else {
+                1.0
+            };
+            dmg =
+                base * self.damage_mult[0] * self.armor_mult * shape * self.fight.damage_factor(t);
+        }
+        out.tally[row].damage += dmg;
+        out.add(t, dmg);
+        log(out, t, row, outcome_name(o), dmg);
+        if landed(o) {
+            self.poison_proc(false, t, rng, out, trigger_until, log);
+            self.hit_procs(false, t, rap, rng, out, trigger_until, log, false);
         }
     }
 
@@ -1145,13 +1288,16 @@ impl<'a> Model<'a> {
     /// chance the target resists it, then nature damage that ignores armor.
     fn poison_proc(
         &self,
+        off_hand: bool,
         t: f64,
         rng: &mut Rng,
         out: &mut RunOut,
         trigger_until: &[f64],
         log: &impl Fn(&mut RunOut, f64, usize, &str, f64),
     ) {
-        let Some(i) = self.poison else { return };
+        let Some(i) = self.poisons[off_hand as usize] else {
+            return;
+        };
         let Some(p) = &self.abilities[i].1.weapon_proc else {
             return;
         };
@@ -1172,6 +1318,32 @@ impl<'a> Model<'a> {
         if rng.unit() * 100.0 < p.resist_percent {
             out.tally[i + 1].misses += 1.0;
             log(out, t, i + 1, "resist", 0.0);
+            return;
+        }
+        if let Some(sd) = &p.stack_dot {
+            // Nothing sticks while nobody can hit the target.
+            if self.fight.damage_factor(t) <= 0.0 {
+                return;
+            }
+            // A new stack refreshes the duration; the ticks keep their rhythm.
+            match &mut out.poison_dot {
+                Some(d) if d.source == i => {
+                    d.stacks = (d.stacks + 1).min(sd.max_stacks);
+                    d.until = t + sd.duration;
+                    d.reach = self.fight.damage_factor(t).min(1.0);
+                }
+                _ => {
+                    out.poison_dot = Some(PoisonDot {
+                        source: i,
+                        stacks: 1,
+                        until: t + sd.duration,
+                        next_tick: t + sd.tick_interval,
+                        reach: self.fight.damage_factor(t).min(1.0),
+                    })
+                }
+            }
+            out.tally[i + 1].hits += 1.0;
+            log(out, t, i + 1, "apply", 0.0);
             return;
         }
         let mut dmg = p.min_damage + rng.unit() * (p.max_damage - p.min_damage);
@@ -1200,7 +1372,7 @@ impl<'a> Model<'a> {
         let mut out = RunOut {
             total: 0.0,
             adds: 0.0,
-            tally: vec![Tally::default(); n + 1],
+            tally: vec![Tally::default(); n + 1 + self.procs.len()],
             log: Vec::new(),
             record,
             mana: Vec::new(),
@@ -1209,6 +1381,7 @@ impl<'a> Model<'a> {
             trigger_time: vec![0.0; self.triggered.len()],
             end,
             mark: None,
+            poison_dot: None,
         };
         let mut t = 0.0;
         // Auto attacks start at the pull: nothing can be hit before it.
@@ -1250,13 +1423,23 @@ impl<'a> Model<'a> {
                     && energy + EPS >= self.energy_cost(i, ooc)
                     && self.targets_allow(i, 0.0)
             });
+        // Swings wait at most a global cooldown per ability that keeps stealth, and one for
+        // the opener, after the pull: a rotation condition may never let the opener go.
+        let hold_until = pull
+            + self.gcd
+                * (1.0
+                    + (0..n)
+                        .filter(|&i| self.abilities[i].1.keeps_stealth)
+                        .count() as f64);
 
         let log = |out: &mut RunOut, t: f64, src: usize, event: &str, damage: f64| {
             if record && out.log.len() < LOG_LIMIT {
                 let source = if src == 0 {
                     self.auto.name.clone()
-                } else {
+                } else if src <= n {
                     self.abilities[src - 1].0.clone()
+                } else {
+                    self.procs[src - 1 - n].name.clone()
                 };
                 out.log.push(LogEntry {
                     time: t,
@@ -1459,6 +1642,48 @@ impl<'a> Model<'a> {
                 }
             }
 
+            // The stacking poison ticks on its rhythm, and once more when it expires.
+            if let Some(d) = out.poison_dot.as_mut().filter(|d| d.next_tick <= t + EPS) {
+                let i = d.source;
+                let p = self.abilities[i].1.weapon_proc.as_ref().expect("a poison");
+                let sd = p.stack_dot.as_ref().expect("a stacking poison");
+                // Temporary poison damage bonuses (Venom) running at the tick.
+                let venom: f64 = self
+                    .triggered
+                    .iter()
+                    .zip(&trigger_until)
+                    .filter(|(e, until)| {
+                        e.kind == EffectKind::PoisonDamagePercent && **until > t + EPS
+                    })
+                    .map(|(e, _)| e.amount)
+                    .sum();
+                let per_stack = sd.total_damage / (sd.duration / sd.tick_interval).round().max(1.0)
+                    + sd.ap_per_tick * rap;
+                let mut dmg = per_stack
+                    * d.stacks as f64
+                    * self.damage_mult[i + 1]
+                    * (1.0 + (self.poison_damage_bonus + venom) / 100.0)
+                    * d.reach
+                    * self.fight.damage_factor(t).max(1.0);
+                let crit = rng.unit() * 100.0 < self.stats.crit_percent;
+                if crit {
+                    dmg *= p.crit_multiplier;
+                }
+                if d.next_tick >= d.until - EPS {
+                    out.poison_dot = None;
+                } else {
+                    d.next_tick = (d.next_tick + sd.tick_interval).min(d.until);
+                }
+                let tl = &mut out.tally[i + 1];
+                tl.ticks += 1.0;
+                if crit {
+                    tl.crits += 1.0;
+                }
+                tl.damage += dmg;
+                out.add_dot(t, dmg);
+                log(&mut out, t, i + 1, "tick", dmg);
+            }
+
             // A mark pays out the damage it stored, up to its cap.
             if out.mark.as_ref().is_some_and(|m| m.until <= t + EPS) {
                 let m = out.mark.take().expect("checked above");
@@ -1590,12 +1815,23 @@ impl<'a> Model<'a> {
                     energy = (energy + extra.energy_gain).min(self.energy_max);
                     extra.energy_gain = 0.0;
                 }
-                ooc = false;
-                stealthed = false;
+                if !a.keeps_stealth {
+                    ooc = false;
+                    stealthed = false;
+                }
             }
-            // The opener has had its chance once the target can be hit.
-            if t + EPS >= pull {
+            // The opener has had its chance once the target can be hit, unless an ability that
+            // keeps stealth (Premeditation) was used first: swings then wait while it is still possible.
+            let opener_possible = stealthed
+                && (0..n).any(|i| {
+                    let a = &self.abilities[i].1;
+                    a.requires_stealth && (dagger || !a.requires_dagger) && self.targets_allow(i, t)
+                });
+            if defer_swings && t + EPS >= pull && (!opener_possible || t + EPS >= hold_until) {
                 defer_swings = false;
+                // Swings held past their time start now, not back in time.
+                next_auto = next_auto.max(t);
+                next_off = next_off.max(t);
             }
 
             // Advance to the next event.
@@ -1604,15 +1840,29 @@ impl<'a> Model<'a> {
                 next = next.min(e);
             }
             // Auto Shot keeps its own clock unless the current cast blocks it.
+            // A held-back swing waits for the opener, at most until `hold_until`.
+            if defer_swings && hold_until > t + EPS {
+                next = next.min(hold_until);
+            }
+            let held = |x: f64| {
+                if defer_swings && x <= t + EPS {
+                    f64::INFINITY
+                } else {
+                    x
+                }
+            };
             if !casting.is_some_and(|(_, i)| self.abilities[i].1.blocks_auto_shot) {
-                next = next.min(next_auto);
+                next = next.min(held(next_auto));
             }
             if dual_wield {
-                next = next.min(next_off);
+                next = next.min(held(next_off));
             }
             next = next.min(next_energy_tick);
             if let Some(m) = &out.mark {
                 next = next.min(m.until);
+            }
+            if let Some(d) = &out.poison_dot {
+                next = next.min(d.next_tick);
             }
             let later = |x: f64| if x > t + EPS { x } else { f64::INFINITY };
             next = next
@@ -1824,7 +2074,8 @@ impl<'a> Model<'a> {
                 }
             }
             if a.procs_weapon_proc {
-                self.poison_proc(t, rng, out, trigger_until, log);
+                self.poison_proc(a.off_hand, t, rng, out, trigger_until, log);
+                self.hit_procs(a.off_hand, t, rap, rng, out, trigger_until, log, true);
             }
         }
         // Talent effects started by this ability's hit or crit.
