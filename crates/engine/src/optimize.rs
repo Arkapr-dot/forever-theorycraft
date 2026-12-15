@@ -9,7 +9,7 @@ use crate::data::{Ability, ClassData, Gap};
 use crate::sim::{Model, mean_sd};
 use crate::stats::{Character, RotationCondition};
 use serde::Serialize;
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 /// Fights per candidate during the search.
 pub const SEARCH_FIGHTS: u64 = 200;
@@ -29,6 +29,16 @@ pub struct RotationStep {
     pub dps: f64,
 }
 
+/// One ability's net change from the starting to the found rotation.
+#[derive(Debug, Clone, Serialize)]
+pub struct RotationChange {
+    /// What is different now, in words, for example "Serpent sting: refresh with 3 s left".
+    pub change: String,
+    /// The search gains of every step that changed this ability, added up
+    /// (search fights; the steps build on each other, so this is a share, not a test of its own).
+    pub gain: f64,
+}
+
 #[derive(Debug, Clone, Serialize)]
 pub struct RotationResult {
     pub rotation: Vec<String>,
@@ -39,7 +49,11 @@ pub struct RotationResult {
     pub dps_after: f64,
     /// Mean total DPS of the start over the search fights; `steps` continue from it.
     pub search_start_dps: f64,
+    /// The kept changes in the order the search found them; a later step can
+    /// undo or overwrite an earlier one.
     pub steps: Vec<RotationStep>,
+    /// The net difference per ability, in the order of the found rotation, removed abilities last.
+    pub changes: Vec<RotationChange>,
     /// Candidates simulated.
     pub evaluations: usize,
     pub iterations: u32,
@@ -73,6 +87,8 @@ pub fn optimize_rotation_with_progress(
         .ok_or("the rotation cannot run")?;
     let search_start_dps = mean_sd(&best_runs).0;
     let mut steps = Vec::new();
+    let mut gains: BTreeMap<String, f64> = BTreeMap::new();
+    let mut moved = BTreeSet::new();
 
     for _ in 0..ROUNDS {
         let mut improved = false;
@@ -82,7 +98,7 @@ pub fn optimize_rotation_with_progress(
                 if s.evaluations >= MAX_CANDIDATES {
                     break;
                 }
-                let Some((cand, change)) = candidate(data, &best, pass, k) else {
+                let Some((cand, id, change)) = candidate(data, &best, pass, k) else {
                     break;
                 };
                 k += 1;
@@ -92,6 +108,10 @@ pub fn optimize_rotation_with_progress(
                 if better(&runs, &best_runs) {
                     let dps = mean_sd(&runs).0;
                     let gain = dps - mean_sd(&best_runs).0;
+                    *gains.entry(id.clone()).or_default() += gain;
+                    if matches!(pass, Pass::Order) {
+                        moved.insert(id);
+                    }
                     steps.push(RotationStep {
                         change: format!("{change} ({gain:+.1} DPS)"),
                         dps,
@@ -117,6 +137,7 @@ pub fn optimize_rotation_with_progress(
         .score(&best, full, false)?
         .ok_or("the rotation cannot run")?;
     let gaps = Model::new(data, &best)?.gaps().to_vec();
+    let changes = net_changes(&start, &best, &gains, &moved);
     Ok(RotationResult {
         rotation: best.rotation,
         rotation_conditions: best.rotation_conditions,
@@ -124,6 +145,7 @@ pub fn optimize_rotation_with_progress(
         dps_after: mean_sd(&after).0,
         search_start_dps,
         steps,
+        changes,
         evaluations: s.evaluations,
         iterations: c.fight.iterations,
         gaps,
@@ -242,8 +264,14 @@ fn insert_at(data: &ClassData, rotation: &[String], a: &Ability) -> usize {
         .unwrap_or(rotation.len())
 }
 
-/// The `k`-th candidate of a pass on `c`, with its description; `None` past the last one.
-fn candidate(data: &ClassData, c: &Character, pass: Pass, k: usize) -> Option<(Character, String)> {
+/// The `k`-th candidate of a pass on `c`, with the ability it changes and its
+/// description; `None` past the last one.
+fn candidate(
+    data: &ClassData,
+    c: &Character,
+    pass: Pass,
+    k: usize,
+) -> Option<(Character, String, String)> {
     let mut all = Vec::new();
     let rot = &c.rotation;
     match pass {
@@ -254,7 +282,7 @@ fn candidate(data: &ClassData, c: &Character, pass: Pass, k: usize) -> Option<(C
                     n.rotation.remove(i);
                     n.rotation_conditions.remove(id);
                     drop_links(&mut n, id);
-                    all.push((n, format!("{}: removed", name(id))));
+                    all.push((n, id.clone(), format!("{}: removed", name(id))));
                 }
             }
         }
@@ -266,7 +294,11 @@ fn candidate(data: &ClassData, c: &Character, pass: Pass, k: usize) -> Option<(C
                 let mut n = c.clone();
                 let at = insert_at(data, rot, &a.value);
                 n.rotation.insert(at, id.clone());
-                all.push((n, format!("{}: added at place {}", name(id), at + 1)));
+                all.push((
+                    n,
+                    id.clone(),
+                    format!("{}: added at place {}", name(id), at + 1),
+                ));
             }
         }
         Pass::Order => {
@@ -275,6 +307,7 @@ fn candidate(data: &ClassData, c: &Character, pass: Pass, k: usize) -> Option<(C
                 n.rotation.swap(i, i + 1);
                 all.push((
                     n,
+                    rot[i + 1].clone(),
                     format!("{}: moved above {}", name(&rot[i + 1]), name(&rot[i])),
                 ));
             }
@@ -292,7 +325,7 @@ fn candidate(data: &ClassData, c: &Character, pass: Pass, k: usize) -> Option<(C
                     if k != now {
                         let mut n = c.clone();
                         n.rotation_conditions.insert(id.clone(), k);
-                        all.push((n, format!("{}: {text}", name(id))));
+                        all.push((n, id.clone(), format!("{}: {text}", name(id))));
                     }
                 };
                 if uses_points(a) {
@@ -345,12 +378,98 @@ fn candidate(data: &ClassData, c: &Character, pass: Pass, k: usize) -> Option<(C
                 if now != RotationCondition::default() {
                     let mut n = c.clone();
                     n.rotation_conditions.remove(id);
-                    all.push((n, format!("{}: no conditions", name(id))));
+                    all.push((n, id.clone(), format!("{}: no conditions", name(id))));
                 }
             }
         }
     }
     all.into_iter().nth(k)
+}
+
+/// Each changed ability once, as it differs between `start` and `best`.
+fn net_changes(
+    start: &Character,
+    best: &Character,
+    gains: &BTreeMap<String, f64>,
+    moved: &BTreeSet<String>,
+) -> Vec<RotationChange> {
+    let removed = start
+        .rotation
+        .iter()
+        .filter(|id| !best.rotation.contains(id));
+    let mut out = Vec::new();
+    for id in best.rotation.iter().chain(removed) {
+        let was = start.rotation.iter().position(|x| x == id);
+        let now = best.rotation.iter().position(|x| x == id);
+        let mut parts = Vec::new();
+        match (was, now) {
+            (None, Some(b)) => parts.push(format!("added at place {}", b + 1)),
+            (Some(_), None) => parts.push("removed".to_string()),
+            (Some(a), Some(b)) if a != b && moved.contains(id) => {
+                parts.push(format!("moved to place {} (was {})", b + 1, a + 1))
+            }
+            _ => {}
+        }
+        if now.is_some() {
+            let old = condition_words(start.rotation_conditions.get(id));
+            let new = condition_words(best.rotation_conditions.get(id));
+            if old != new {
+                parts.push(match (old.is_empty(), new.is_empty()) {
+                    (_, true) => format!("no conditions (was {})", old.join(", ")),
+                    (true, false) => new.join(", "),
+                    _ => format!("{} (was {})", new.join(", "), old.join(", ")),
+                });
+            }
+        }
+        if !parts.is_empty() {
+            out.push(RotationChange {
+                change: format!("{}: {}", name(id), parts.join("; ")),
+                gain: gains.get(id).copied().unwrap_or(0.0),
+            });
+        }
+    }
+    out
+}
+
+/// A condition in words, one part per field set.
+fn condition_words(k: Option<&RotationCondition>) -> Vec<String> {
+    let Some(k) = k else { return Vec::new() };
+    let mut w = Vec::new();
+    if let Some(n) = k.min_targets {
+        w.push(format!("only with {n}+ targets"));
+    }
+    if let Some(n) = k.max_targets {
+        w.push(format!("only with at most {n} targets"));
+    }
+    if let Some(e) = k.min_energy {
+        w.push(format!("wait for {e} energy"));
+    }
+    if let Some(e) = k.max_energy {
+        w.push(format!("use at {e} energy or less"));
+    }
+    if let Some(p) = k.min_combo_points {
+        w.push(format!("use at {p}+ combo points"));
+    }
+    if let Some(p) = k.max_combo_points {
+        w.push(format!("use at {p} combo points or less"));
+    }
+    if let Some(m) = k.min_mana_percent {
+        w.push(format!("only with {m}%+ mana"));
+    }
+    if let Some(s) = k.refresh_below {
+        w.push(format!("refresh with {s} s left"));
+    }
+    for (f, text) in [
+        (&k.buff_up, "is up"),
+        (&k.buff_down, "is down"),
+        (&k.ready, "is ready"),
+        (&k.not_ready, "is on cooldown"),
+    ] {
+        if let Some(o) = f {
+            w.push(format!("only while {} {text}", name(o)));
+        }
+    }
+    w
 }
 
 /// Clears conditions that name a removed ability.

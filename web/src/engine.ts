@@ -100,6 +100,8 @@ export interface RotationResult {
   rotation: string[]; rotation_conditions: Record<string, RotationCondition>;
   dps_before: number; dps_after: number; search_start_dps: number;
   steps: { change: string; dps: number }[];
+  /** Net difference per ability against the starting rotation (missing in searches saved before it existed). */
+  changes?: { change: string; gain: number }[];
   evaluations: number; iterations: number; gaps: Gap[];
 }
 
