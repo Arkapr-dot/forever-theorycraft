@@ -4,8 +4,8 @@
 //! then reads `output_len` bytes from `output_ptr`.
 
 use forever_engine::{
-    Character, ClassData, ItemDb, apply_gear, derive_stats, simulate_with_progress,
-    stat_weights_with_progress,
+    Character, ClassData, ItemDb, apply_gear, derive_stats, optimize_rotation_with_progress,
+    simulate_with_progress, stat_weights_with_progress,
 };
 use serde::Deserialize;
 use std::cell::RefCell;
@@ -65,6 +65,11 @@ fn handle(input: &[u8]) -> Result<String, String> {
             &mut report,
         )?),
         "weights" => serde_json::to_string(&stat_weights_with_progress(
+            &req.data,
+            &req.character,
+            &mut report,
+        )?),
+        "rotation" => serde_json::to_string(&optimize_rotation_with_progress(
             &req.data,
             &req.character,
             &mut report,

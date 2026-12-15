@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Find best rotation (Rotation tab, and `forever-sim rotation` in the CLI) searches the entries, their order and their conditions for the current talents, gear and fight, keeping only changes that beat noise on the same fights, then shows each change before you apply it. It takes about 1 s in the CLI and 8 s in the browser; the Combat example gains 386.6 to 442.3 DPS by adding Shank. A note asks to search again after talents, gear or the fight change.
 - EP is calculated on request with a Calculate EP button on the EP tab, not after every simulation, so Simulate finishes sooner. The last EP stays in use, and the Equipment sort keeps using it, until you recalculate; a note marks it when the setup has changed since.
 - Rotation conditions: each entry can wait for energy, combo points or a mana share, refresh its own buff or damage over time before it runs out, and depend on another ability's buff or cooldown, edited under a new button in the Rotation tab. With Slice and Dice refreshed at 2 s left from 2 combo points, its uptime in the default Rogue setup rises from 67.7% to 94.7%. No candidate condition raised DPS in all three Rogue examples, so the class defaults are unchanged.
 - The Overview now names each class's own resources in the buff note (energy and combo points for a Rogue, mana for a Hunter), and suggests removing a buff that lowered DPS, with a link to the rotation.

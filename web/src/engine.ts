@@ -92,6 +92,13 @@ export interface WeightsResult {
   base_dps: number; iterations: number; gaps: Gap[];
   weights: { stat: string; step: number; dps_per_point: number; ci95: number; relative_to_agility: number }[];
 }
+/** The rotation search: what it changed and the DPS before and after on the character's own fights. */
+export interface RotationResult {
+  rotation: string[]; rotation_conditions: Record<string, RotationCondition>;
+  dps_before: number; dps_after: number; search_start_dps: number;
+  steps: { change: string; dps: number }[];
+  evaluations: number; iterations: number; gaps: Gap[];
+}
 
 // The engine runs in a worker (engine.worker.ts); calls are answered in order.
 let worker: Worker | undefined;
@@ -112,7 +119,7 @@ function getWorker(): Worker {
   return worker;
 }
 
-export function call<T>(command: "stats" | "sim" | "weights", data: ClassData, character: Character,
+export function call<T>(command: "stats" | "sim" | "weights" | "rotation", data: ClassData, character: Character,
   progress?: (done: number, total: number) => void, items?: ItemDb): Promise<T> {
   const id = nextId++;
   return new Promise<T>((resolve, reject) => {
@@ -122,13 +129,15 @@ export function call<T>(command: "stats" | "sim" | "weights", data: ClassData, c
 }
 
 /** One job for the worker: the result callbacks run only if no newer job arrived meanwhile.
- * "sim" runs the fights and then one run without each buff; "ep" runs the stat weights (EP). */
+ * "sim" runs the fights and then one run without each buff; "ep" runs the stat weights (EP);
+ * "rotation" searches for the best rotation. */
 export interface Job {
-  kind: "sim" | "ep";
+  kind: "sim" | "ep" | "rotation";
   data: ClassData; character: Character;
   /** The worn part of the item database, when the character has gear. */
   items?: ItemDb;
   onSim?: (s: SimResult) => void; onBuffs?: (b: BuffValues) => void; onWeights?: (w: WeightsResult) => void;
+  onRotation?: (r: RotationResult) => void;
   /** The whole job finished. */
   onDone: () => void;
   onError: (e: unknown) => void;
@@ -157,6 +166,15 @@ async function pump() {
     const j = next;
     next = undefined;
     try {
+      if (j.kind === "rotation") {
+        const r = await call<RotationResult>("rotation", j.data, j.character, (done, total) => {
+          if (!next) j.onProgress?.(done / total);
+        }, j.items);
+        if (next) continue;
+        j.onRotation?.(r);
+        j.onDone();
+        continue;
+      }
       if (j.kind === "ep") {
         // Progress counts copies of the fights: one per weighted stat and the base.
         const w = await call<WeightsResult>("weights", j.data, j.character, (done, total) => {
