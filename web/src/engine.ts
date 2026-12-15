@@ -29,7 +29,7 @@ export interface Character {
   talents?: Record<string, number>;
   /** Raid boss id from data/raids.json, or "custom"; a label, the fight fields carry its numbers. */
   boss?: string;
-  fight: { duration_seconds: number; target_armor: number; iterations: number; seed: number; uptime?: UptimeWindow[] };
+  fight: { duration_seconds: number; target_armor: number; iterations: number; seed: number; uptime?: UptimeWindow[]; precast_percent?: number };
 }
 export interface UptimeWindow { until_seconds: number; damage_factor: number }
 export interface Weapon { min_damage: number; max_damage: number; speed: number; dagger?: boolean }

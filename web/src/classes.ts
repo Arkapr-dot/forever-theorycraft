@@ -37,10 +37,14 @@ export interface ClassInfo {
   talents: Build;
 }
 
+/** Share of the first cast-time ability cast before the pull (the user's game rule, 15 Dec 2026). */
+export const DEFAULT_PRECAST = 50;
+
 export const fightFields: Field[] = [
   f("Target levels above you", (c) => c.target_level_diff, (c, v) => (c.target_level_diff = Math.max(0, Math.min(3, Math.round(v)))), "0 to 3, bosses are +3"),
   f("Target armor", (c) => c.fight.target_armor, (c, v) => (c.fight.target_armor = v)),
   f("Duration", (c) => c.fight.duration_seconds, (c, v) => (c.fight.duration_seconds = v), "seconds"),
+  f("Precast", (c) => c.fight.precast_percent ?? 0, (c, v) => (c.fight.precast_percent = Math.max(0, Math.min(100, v))), "% of the first cast"),
   f("Fights to average", (c) => c.fight.iterations, (c, v) => (c.fight.iterations = Math.max(1, Math.round(v)))),
   f("Random seed", (c) => c.fight.seed, (c, v) => (c.fight.seed = Math.round(v))),
 ];
@@ -128,7 +132,7 @@ export function newCharacter(cls: ClassInfo, race?: string, level = 60, keep?: P
     rotation: keep?.rotation && (keep.class ?? "hunter") === cls.id ? [...keep.rotation] : [...cls.rotation],
     talents: {},
     boss: keep?.boss ?? defaultBoss,
-    fight: keep?.fight ?? { duration_seconds: 180, target_armor: 3731, iterations: 1000, seed: 1 },
+    fight: { ...(keep?.fight ?? { duration_seconds: 180, target_armor: 3731, iterations: 1000, seed: 1 }), precast_percent: keep?.fight?.precast_percent ?? DEFAULT_PRECAST },
   };
   const sameClass = (keep?.class ?? "hunter") === cls.id;
   const wanted = keep?.talents && sameClass ? keep.talents : cls.talents;

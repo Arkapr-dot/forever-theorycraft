@@ -52,6 +52,8 @@ export function Fight({ c, cls, sim, update }: { c: Character; cls: ClassInfo; s
             <dt>Target armor</dt><dd>Armor reduces physical damage (Auto Shot, Aimed Shot, Multi-Shot, Sniper Shot). Serpent Sting and Arcane Shot ignore it.</dd>
             <dt>Duration</dt><dd>How long the fight lasts. Longer fights depend more on mana.</dd>
           </>}
+          <dt>Precast</dt>
+          <dd>How much of your first cast-time ability you start before the pull. At 50%, a 2 s Aimed Shot lands 1 s into the fight, and its cooldown counts from the real start. 0 turns it off; it does nothing for a rotation without cast times.</dd>
           <dt>Fights to average</dt>
           <dd>The simulator plays the same fight many times. Each fight has its own random hits, crits and misses, and the DPS shown is the average. More fights give a steadier number (a smaller ±) but take longer. 1,000 is enough for most uses; use 10,000 or more to compare two builds that are close.</dd>
           <dt>Random seed</dt>

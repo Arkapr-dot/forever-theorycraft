@@ -49,6 +49,9 @@ pub struct Fight {
     /// Share of normal damage the character can deal over time, for boss
     /// phases (an airborne boss, a landing). Empty means always full damage.
     pub uptime: Vec<UptimeWindow>,
+    /// Share of the first cast-time ability in the rotation (0 to 100) that is
+    /// cast before the pull: at 50 a 2 s cast lands 1 s into the fight.
+    pub precast_percent: f64,
 }
 
 /// From the previous window's end (or 0) until `until_seconds`, damage is
@@ -69,6 +72,7 @@ impl Default for Fight {
             iterations: 1000,
             seed: 1,
             uptime: Vec::new(),
+            precast_percent: 0.0,
         }
     }
 }
@@ -376,6 +380,9 @@ impl<'a> Model<'a> {
         }
         if !(f.duration_seconds > 0.0) {
             return Err("fight duration must be above 0".into());
+        }
+        if !(0.0..=100.0).contains(&f.precast_percent) {
+            return Err("precast_percent must be between 0 and 100".into());
         }
         if f.iterations == 0 {
             return Err("iterations must be at least 1".into());
@@ -765,6 +772,49 @@ impl<'a> Model<'a> {
                 *next_sample += MANA_SAMPLE_SECONDS;
             }
         };
+
+        // Precast: the first cast-time ability in the rotation, timed so that
+        // `precast_percent` of it is cast before damage may start: the pull, or
+        // the end of a no-damage opening (Onyxia's first seconds). Until it lands
+        // the rotation waits. Its cooldown runs from the real start; the cost is
+        // paid when it lands, as for any cast.
+        if self.fight.precast_percent > 0.0 {
+            let first = (0..n).find(|&i| {
+                let a = &self.abilities[i].1;
+                a.cast_time > 0.0
+                    && a.weapon_proc.is_none()
+                    && mana + EPS >= a.mana_cost
+                    && energy + EPS >= a.energy_cost
+            });
+            if let Some(i) = first {
+                let a = &self.abilities[i].1;
+                let early = a.cast_time * self.fight.precast_percent / 100.0;
+                let mut open = 0.0;
+                for w in &self.fight.uptime {
+                    if w.damage_factor > 0.0 {
+                        break;
+                    }
+                    open = w.until_seconds;
+                }
+                casting = Some((open + a.cast_time - early, i));
+                for j in 0..n {
+                    let b = &self.abilities[j].1;
+                    if j == i
+                        || (a.cooldown_group.is_some() && b.cooldown_group == a.cooldown_group)
+                    {
+                        cd_ready[j] = open + a.cooldown - early;
+                    }
+                }
+                out.tally[i + 1].casts += 1.0;
+                log(
+                    &mut out,
+                    (open - early).max(0.0),
+                    i + 1,
+                    "cast start (precast)",
+                    0.0,
+                );
+            }
+        }
 
         loop {
             if record {

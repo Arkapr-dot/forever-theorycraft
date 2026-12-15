@@ -297,3 +297,94 @@ fn dps_timeline_adds_up_to_the_mean_damage() {
     assert_eq!(r.dps_timeline[1], 0.0);
     assert!(r.dps_timeline[2] > 0.0);
 }
+
+#[test]
+fn precast_lands_the_first_cast_early_hand_calculated() {
+    // Aimed Shot: 2 s cast, 6 s cooldown. Half of it is cast before the pull,
+    // so it lands at 1 s and its cooldown (from the start at -1 s) ends at 5 s.
+    let mut c = solo("aimed_shot", 12.0);
+    c.fight.precast_percent = 50.0;
+    let r = simulate(&data(), &c).unwrap();
+    let aimed: Vec<_> = r.log.iter().filter(|e| e.source == "aimed_shot").collect();
+    assert_eq!(aimed[0].event, "cast start (precast)");
+    assert!(aimed[0].time.abs() < 1e-9);
+    assert!(
+        (aimed[1].time - 1.0).abs() < 1e-9,
+        "landed at {}",
+        aimed[1].time
+    );
+    let starts: Vec<f64> = aimed
+        .iter()
+        .filter(|e| e.event == "cast start")
+        .map(|e| e.time)
+        .collect();
+    assert!(
+        (starts[0] - 5.0).abs() < 1e-9,
+        "second cast at {}",
+        starts[0]
+    );
+    assert!(
+        (starts[1] - 11.0).abs() < 1e-9,
+        "third cast at {}",
+        starts[1]
+    );
+    // Casts at -1 (precast), 5 and 11 s.
+    assert!((source(&r, "aimed_shot").casts - 3.0).abs() < 1e-9);
+}
+
+#[test]
+fn no_precast_without_cast_time_abilities_and_bad_values_fail() {
+    let mut c = solo("arcane_shot", 12.0);
+    let base = simulate(&data(), &c).unwrap().dps_mean;
+    c.fight.precast_percent = 50.0;
+    assert_eq!(simulate(&data(), &c).unwrap().dps_mean, base);
+    for bad in [-1.0, 101.0] {
+        c.fight.precast_percent = bad;
+        let e = simulate(&data(), &c).unwrap_err();
+        assert!(
+            e.contains("precast_percent must be between 0 and 100"),
+            "{e}"
+        );
+    }
+}
+
+#[test]
+fn night_elf_hunter_60_precast_golden() {
+    let mut c =
+        Character::from_json(include_str!("../../../examples/night-elf-hunter-60.json")).unwrap();
+    c.fight.precast_percent = 50.0;
+    let r = simulate(&data(), &c).unwrap();
+    assert!(
+        r.dps_mean > NIGHT_ELF_DPS,
+        "precast should help: {}",
+        r.dps_mean
+    );
+    assert!(
+        (r.dps_mean - NIGHT_ELF_PRECAST_DPS).abs() < 1e-6,
+        "dps {}",
+        r.dps_mean
+    );
+}
+
+const NIGHT_ELF_PRECAST_DPS: f64 = 119.400_790_452_088_57;
+
+#[test]
+fn precast_waits_for_a_no_damage_opening() {
+    // No damage for the first 10 s (Onyxia's opening): the precast Aimed Shot
+    // lands at 10 + 1 s, and nothing else is cast before it.
+    let mut c = solo("aimed_shot", 20.0);
+    c.rotation = vec!["arcane_shot".into(), "aimed_shot".into()];
+    c.fight.precast_percent = 50.0;
+    c.fight.uptime = vec![forever_engine::UptimeWindow {
+        until_seconds: 10.0,
+        damage_factor: 0.0,
+    }];
+    let r = simulate(&data(), &c).unwrap();
+    let first = r
+        .log
+        .iter()
+        .find(|e| e.source != "auto_shot" && !e.event.starts_with("cast start"))
+        .unwrap();
+    assert_eq!(first.source, "aimed_shot");
+    assert!((first.time - 11.0).abs() < 1e-9, "landed at {}", first.time);
+}
