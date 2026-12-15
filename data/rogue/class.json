@@ -554,6 +554,7 @@
      "total_damage": 0.0,
      "duration": 0.0,
      "tick_interval": 2.0,
+     "can_crit": true,
      "by_points": [
       {
        "total_damage": 186,
@@ -767,7 +768,7 @@
    },
    "status": "sourced",
    "source": "fc-site spellbook: foreverchanges.pro/spellbook/rogue, build 1.60.1.71427 (Rupture, spell ids 1943 to 11275, rank 6 at level 60); cmangos mangos-classic: Aura::HandlePeriodicDamage (Rupture)",
-   "note": "Damage over time that lasts 8 s at one point plus 2 s per extra point (Forever's numbers are lower than Classic's: 551 over 16 s at 5 points against 800). Attack power per tick is min(points, 3)% from cmangos; the Forever tooltip says only 'increased by your Attack Power', so check it in game. Tick every 2 s, a bleed that ignores armor and cannot crit (Classic). Hemorrhage's debuff, Serrated Blades and Blood Splatter act on it."
+   "note": "Damage over time that lasts 8 s at one point plus 2 s per extra point (Forever's numbers are lower than Classic's: 551 over 16 s at 5 points against 800). Attack power per tick is min(points, 3)% from cmangos; the Forever tooltip says only 'increased by your Attack Power', so check it in game. Tick every 2 s, a bleed that ignores armor. Hemorrhage's debuff, Serrated Blades and Blood Splatter act on it. Ticks can crit (verified: Forever combat log, Elder Tangleclaw 11 Dec 2026, 13 of 56 ticks crit, about 2x damage)."
   },
   "garrote": {
    "value": {
@@ -779,7 +780,8 @@
     "dot": {
      "total_damage": 654.0,
      "duration": 18.0,
-     "tick_interval": 3.0
+     "tick_interval": 3.0,
+     "can_crit": true
     },
     "ranks": [
      {
@@ -810,7 +812,7 @@
    },
    "status": "sourced",
    "source": "fc-site spellbook: foreverchanges.pro/spellbook/rogue, build 1.60.1.71427 (Garrote, spell ids 703 to 11290, rank 6: 654 over 18 s)",
-   "note": "Stealth opener (needs stealth; the simulator allows it only before the first ability or swing). 654 damage over 18 s at rank 6, 1 combo point. A tick every 3 s and no attack power are Classic assumptions: the Forever tooltip says 'increased by your Attack Power' without a number and cmangos has none, so check it in game. A bleed that ignores armor, no crit."
+   "note": "Stealth opener (needs stealth; the simulator allows it only before the first ability or swing). 654 damage over 18 s at rank 6, 1 combo point. A tick every 3 s and no attack power are Classic assumptions: the Forever tooltip says 'increased by your Attack Power' without a number and cmangos has none, so check it in game. A bleed that ignores armor. Ticks can crit (verified: Forever combat log, Elder Tangleclaw 11 Dec 2026, 11 of 36 ticks crit, about 2x damage)."
   },
   "ambush": {
    "value": {

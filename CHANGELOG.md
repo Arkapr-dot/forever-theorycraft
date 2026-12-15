@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Garrote and Rupture ticks can crit, as a Forever combat log shows (24 crit ticks for about double damage). Counts and averages from that log are kept in `data/rogue/checks.json` for later comparisons.
 - Forever's Darkmantle Cap, Spaulders, Tunic and Footpads are in the item database; their source is not known yet, so they show "Source unknown" (seen worn in a combat log).
 - Premeditation, Slice and Dice and Cold Blood no longer break Stealth, so Ambush or Garrote can follow them; auto attacks wait for that opener and then start at its time.
 - Hunter health per Stamina is 15 in Forever, not 10, and ranged attack power per level is 2 (both checked in game at levels 1 and 2). The ranged damage formula matches the in-game sheet with Rough Arrows.

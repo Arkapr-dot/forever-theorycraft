@@ -215,7 +215,7 @@ fn rogue_golden() {
     assert!((a.dps_mean - GOLDEN_DPS).abs() < 1e-6, "dps {}", a.dps_mean);
 }
 
-const GOLDEN_DPS: f64 = 169.309_660_878_167_73;
+const GOLDEN_DPS: f64 = 169.931_292_341_605_29;
 
 #[test]
 fn example_build_is_a_legal_51_point_build() {
@@ -550,6 +550,27 @@ fn garrote_lasts_eighteen_seconds_and_blood_splatter_adds_nine() {
     let r = simulate(&d, &c).unwrap();
     assert_eq!(source(&r, "garrote").ticks, 9.0);
     close(source(&r, "garrote").damage, 9.0 * 654.0 / 6.0);
+}
+
+#[test]
+fn bleed_ticks_crit_for_the_crit_multiplier_hand_calculated() {
+    // Forever combat log: Garrote and Rupture ticks crit for about 2x.
+    let (mut d, mut c) = certain();
+    set(&mut d, "base_crit_percent", 100.0);
+    c.rotation = vec!["garrote".into()];
+    c.fight.duration_seconds = 30.0;
+    let r = simulate(&d, &c).unwrap();
+    let g = source(&r, "garrote");
+    assert_eq!(g.ticks, 6.0);
+    assert_eq!(g.crits, 6.0);
+    close(g.damage, 654.0 * 2.0);
+    // Rupture as in `rupture_ticks_by_combo_points_hand_calculated`, every tick a crit.
+    c.rotation = vec!["rupture".into(), "hemorrhage".into()];
+    c.fight.duration_seconds = 26.5;
+    let r = simulate(&d, &c).unwrap();
+    let rupture = source(&r, "rupture");
+    assert_eq!(rupture.crits, 8.0);
+    close(rupture.damage, 8.0 * (551.0 / 8.0 + 3.0) * 1.4 * 2.0);
 }
 
 /// 51 points down to Death Mark: 31 Subtlety points below tier 6, Preparation and the talent.
@@ -1555,4 +1576,4 @@ fn ghostly_strike_rotation_matches_its_golden() {
     );
 }
 
-const GHOSTLY_DPS: f64 = 195.850_594_681_971_78;
+const GHOSTLY_DPS: f64 = 199.175_134_684_517_05;

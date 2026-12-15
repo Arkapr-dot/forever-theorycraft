@@ -1,0 +1,184 @@
+{
+ "note": "Numbers derived from Forever combat logs the project owner provided. Only counts and averages are kept: no raw log and no player names. Use them to compare the engine with real fights; one kill sets no tolerance.",
+ "logs": [
+  {
+   "source": "Warcraft Logs Forever export, Elder Tangleclaw (Barrow Deeps, 10-man), 11 Dec 2026, provided by the user on 15 Dec 2026",
+   "character": {
+    "race": "night_elf",
+    "level": 60,
+    "spec": "Subtlety",
+    "talent_split": [
+     12,
+     8,
+     31
+    ],
+    "sheet_with_raid_buffs": {
+     "strength": 105,
+     "agility": 458,
+     "stamina": 321,
+     "intellect": 93,
+     "spirit": 146,
+     "armor": 3114
+    },
+    "gear_ids": [
+     226829,
+     15411,
+     226826,
+     226825,
+     272395,
+     15062,
+     226831,
+     226830,
+     15063,
+     272408,
+     19325,
+     22321,
+     19289,
+     272414,
+     280021,
+     18392,
+     18323
+    ],
+    "note": "Race from the Night Elf racial Elune's Light in the log. Talent names are inferred from the export's node ranks; Blood Splatter fits the 9 Garrote and 11 Rupture ticks."
+   },
+   "duration_seconds": 174.246,
+   "damage": {
+    "boss": 91472,
+    "adds": 30724,
+    "boss_dps": 525.0,
+    "total_dps": 701.3
+   },
+   "melee_on_boss": {
+    "swings": 143,
+    "miss": 15,
+    "dodge": 4,
+    "parry": 3,
+    "glancing": 56,
+    "crit": 50,
+    "normal": 15,
+    "average": {
+     "normal": 111.9,
+     "crit": 222.6,
+     "glancing": 87.7
+    }
+   },
+   "boss_hits": {
+    "hemorrhage": {
+     "normal": [
+      17,
+      371.2
+     ],
+     "crit": [
+      10,
+      679.2
+     ]
+    },
+    "ghostly_strike": {
+     "normal": [
+      2,
+      343.0
+     ]
+    },
+    "shank": {
+     "normal": [
+      7,
+      39.9
+     ],
+     "crit": [
+      2,
+      70.0
+     ]
+    },
+    "instant_poison": {
+     "normal": [
+      19,
+      115.8
+     ],
+     "crit": [
+      6,
+      171.8
+     ]
+    },
+    "garrote_tick": {
+     "normal": [
+      25,
+      246.4
+     ],
+     "crit": [
+      11,
+      504.0
+     ]
+    },
+    "rupture_tick": {
+     "normal": [
+      43,
+      192.8
+     ],
+     "crit": [
+      13,
+      371.4
+     ]
+    },
+    "deadly_poison_tick": {
+     "normal": [
+      29,
+      138.0
+     ],
+     "crit": [
+      4,
+      198.8
+     ]
+    },
+    "death_mark_payout": {
+     "normal": [
+      7,
+      2956.9
+     ]
+    },
+    "windfury_totem": {
+     "normal": [
+      11,
+      198.6
+     ],
+     "crit": [
+      7,
+      387.7
+     ]
+    },
+    "format": "[count, average damage]"
+   },
+   "casts": {
+    "hemorrhage": 49,
+    "shank": 15,
+    "death_mark": 8,
+    "rupture": 8,
+    "garrote": 5,
+    "eviscerate": 5,
+    "ghostly_strike": 4,
+    "slice_and_dice": 2,
+    "premeditation": 2,
+    "vanish": 1
+   },
+   "dps_by_source_all_targets": {
+    "melee": 157.4,
+    "hemorrhage": 119.6,
+    "death_mark": 118.8,
+    "rupture": 75.3,
+    "garrote": 67.2,
+    "windfury_totem": 48.1,
+    "eviscerate": 34.3,
+    "instant_poison": 31.3,
+    "deadly_poison": 27.5,
+    "lightning_strike": 7.9,
+    "ghostly_strike": 5.3,
+    "flame_lash": 5.3,
+    "shank": 3.3
+   },
+   "findings": [
+    "Garrote and Rupture ticks crit, for about 2x (11 of 36 and 13 of 56 ticks).",
+    "Weapon hits are 1.6 to 1.8x the engine's at 3731 armor while poison is 1.12x: the boss armor was likely cut by raid debuffs.",
+    "Melee crits on 35% of swings against the boss (engine 21.5% with the same agility): not explained yet."
+   ]
+  }
+ ]
+}
