@@ -572,12 +572,12 @@
     "value": [
      {
       "kind": "attack_power",
-      "per_rank": 15
+      "per_rank": 90
      }
     ],
     "status": "sourced",
-    "source": "fc-site: /talents/hunter (build 1.60.1.71427)",
-    "note": "Counts for the hunter only; the raid benefit is not simulated."
+    "source": "fc-site spellbook (build 1.60.1.71427, read 15 Dec 2026): spell 20906, patch 71139",
+    "note": "The talent tooltip shows rank 1 (15); the effect is the level-60 rank 5, 90 ranged attack power (patch 71139 nerf), also at lower levels where the aura ranks are 15 / 30 / 45 / 65 (levels 25 / 32 / 40 / 50). Counts for the hunter only; the raid benefit is not simulated."
    }
   },
   {

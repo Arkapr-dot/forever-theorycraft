@@ -70,7 +70,7 @@ fn same_seed_same_result_golden() {
     assert!((a.dps_mean - GOLDEN_DPS).abs() < 1e-6, "dps {}", a.dps_mean);
 }
 
-const GOLDEN_DPS: f64 = 207.702_514_479_431_4;
+const GOLDEN_DPS: f64 = 220.18303157784035;
 
 #[test]
 fn no_mana_means_no_abilities_with_cost() {
@@ -101,9 +101,9 @@ fn source<'a>(
 #[test]
 fn aimed_shot_uses_normalized_speed_hand_calculated() {
     // Weapon speed is 3.0, but attack power scales with 2.8 for Aimed Shot.
-    // (100 weapon + 100 / 14 * 2.8 + 166 bonus) * 1.15 Lone Wolf, cast at 0, lands at 2.0.
+    // (100 weapon + 100 / 14 * 2.8 + 350 bonus) * 1.15 Lone Wolf, cast at 0, lands at 2.0.
     let r = simulate(&data(), &solo("aimed_shot", 2.5)).unwrap();
-    let expected = (100.0 + 100.0 / 14.0 * 2.8 + 166.0) * 1.15;
+    let expected = (100.0 + 100.0 / 14.0 * 2.8 + 350.0) * 1.15;
     assert!((source(&r, "aimed_shot").damage - expected).abs() < 1e-9);
 }
 
@@ -147,9 +147,9 @@ fn aimed_and_multi_share_one_cooldown() {
 
 #[test]
 fn serpent_sting_scales_with_attack_power_hand_calculated() {
-    // 5 ticks of (555 / 5 + 0.15 / 5 * 100 RAP) * 1.15 Lone Wolf; no armor, no crit.
+    // 5 ticks of (675 / 5 + 0.15 / 5 * 100 RAP) * 1.15 Lone Wolf; no armor, no crit.
     let r = simulate(&data(), &solo("serpent_sting", 16.0)).unwrap();
-    let expected = 5.0 * (555.0 / 5.0 + 0.15 / 5.0 * 100.0) * 1.15;
+    let expected = 5.0 * (675.0 / 5.0 + 0.15 / 5.0 * 100.0) * 1.15;
     assert!((source(&r, "serpent_sting").damage - expected).abs() < 1e-9);
     assert_eq!(source(&r, "serpent_sting").ticks, 5.0);
 }
@@ -157,7 +157,7 @@ fn serpent_sting_scales_with_attack_power_hand_calculated() {
 #[test]
 fn arcane_shot_adds_ten_percent_attack_power() {
     let r = simulate(&data(), &solo("arcane_shot", 1.0)).unwrap();
-    let expected = (217.0 + 0.10 * 100.0) * 1.15;
+    let expected = (196.0 + 0.10 * 100.0) * 1.15;
     assert!((source(&r, "arcane_shot").damage - expected).abs() < 1e-9);
 }
 
@@ -198,7 +198,7 @@ fn night_elf_hunter_60_golden() {
     );
 }
 
-const NIGHT_ELF_DPS: f64 = 116.457_295_350_903_04;
+const NIGHT_ELF_DPS: f64 = 120.3746497059169;
 
 #[test]
 fn night_elf_hunter_onyxia_golden() {
@@ -217,7 +217,7 @@ fn night_elf_hunter_onyxia_golden() {
     assert!((r.dps_mean - ONYXIA_DPS).abs() < 1e-6, "dps {}", r.dps_mean);
 }
 
-const ONYXIA_DPS: f64 = 84.180_925_339_613_21;
+const ONYXIA_DPS: f64 = 81.04258154306886;
 
 #[test]
 fn uptime_windows_scale_damage_hand_calculated() {
@@ -366,7 +366,7 @@ fn night_elf_hunter_60_precast_golden() {
     );
 }
 
-const NIGHT_ELF_PRECAST_DPS: f64 = 119.400_790_452_088_57;
+const NIGHT_ELF_PRECAST_DPS: f64 = 121.31218355135897;
 
 #[test]
 fn precast_waits_for_a_no_damage_opening() {
@@ -476,33 +476,34 @@ fn rotation_conditions_follow_the_target_count() {
 
 #[test]
 fn night_elf_hunter_60_adds_golden() {
-    // 20 s of two adds every minute of the 180 s fight.
+    // Two adds for the first 30 s (Multi-Shot is cast at about 22 s; later the mana is spent on
+    // Arcane Shot, which is cheaper), then two adds from 80 to 100 s and from 140 to 160 s.
     let mut c =
         Character::from_json(include_str!("../../../examples/night-elf-hunter-60.json")).unwrap();
     c.fight.targets = vec![
         forever_engine::TargetWindow {
-            until_seconds: 40.0,
-            extra_targets: 0,
+            until_seconds: 30.0,
+            extra_targets: 2,
         },
         forever_engine::TargetWindow {
-            until_seconds: 60.0,
-            extra_targets: 2,
+            until_seconds: 80.0,
+            extra_targets: 0,
         },
         forever_engine::TargetWindow {
             until_seconds: 100.0,
-            extra_targets: 0,
+            extra_targets: 2,
         },
         forever_engine::TargetWindow {
-            until_seconds: 120.0,
-            extra_targets: 2,
+            until_seconds: 140.0,
+            extra_targets: 0,
         },
         forever_engine::TargetWindow {
             until_seconds: 160.0,
-            extra_targets: 0,
+            extra_targets: 2,
         },
         forever_engine::TargetWindow {
             until_seconds: 180.0,
-            extra_targets: 2,
+            extra_targets: 0,
         },
     ];
     let r = simulate(&data(), &c).unwrap();
@@ -520,13 +521,12 @@ fn night_elf_hunter_60_adds_golden() {
     );
 }
 
-const NIGHT_ELF_ADDS_BOSS_DPS: f64 = 116.448_491_161_806_79;
-const NIGHT_ELF_ADDS_TOTAL_DPS: f64 = 124.514_073_191_082_47;
+const NIGHT_ELF_ADDS_BOSS_DPS: f64 = 120.24846088696586;
+const NIGHT_ELF_ADDS_TOTAL_DPS: f64 = 123.831_666_281_376_77;
 
 #[test]
 fn adds_are_counted_when_the_cast_starts() {
-    // Multi-Shot (0.5 s cast) starts at 0 s with two adds in reach until 0.25 s and lands
-    // at 0.5 s after they left: it still hits them, as the rotation chose it for them.
+    // Multi-Shot is instant: cast at 0 s with two adds in reach until 0.25 s, it hits them.
     let mut c = solo("multi_shot", 1.0);
     c.fight.targets = adds(0.25, 2);
     let r = simulate(&data(), &c).unwrap();
@@ -576,4 +576,36 @@ fn buff_uptime_hand_calculated() {
     assert!((buff_uptime(&r, "hunters_mark") - 100.0).abs() < 1e-9);
     // Abilities without a buff are not listed.
     assert!(r.buffs.iter().all(|b| b.name != "auto_shot"));
+}
+
+#[test]
+fn aimed_shot_rank_follows_level_hand_calculated() {
+    // Plain hunter, no miss, no crit: damage = (100 weapon + 100 / 14 * 2.8 + rank bonus) * 1.15.
+    // Rank bonus by level: 40 (20), 70 (28), 115 (36), 185 (44), 260 (52), 350 (60).
+    let mut c = solo("aimed_shot", 2.5);
+    c.target_level_diff = 0;
+    c.gear_hit_percent = 5.0; // no misses against an equal-level target
+    c.gear_crit_percent = -50.0; // no crits
+    for (level, bonus) in [
+        (20, 40.0),
+        (27, 40.0),
+        (28, 70.0),
+        (36, 115.0),
+        (44, 185.0),
+        (52, 260.0),
+        (59, 260.0),
+        (60, 350.0),
+    ] {
+        c.level = level;
+        let r = simulate(&data(), &c).unwrap();
+        let rap = forever_engine::derive_stats(&data(), &c)
+            .unwrap()
+            .attack_power;
+        let expected = (100.0 + rap / 14.0 * 2.8 + bonus) * 1.15;
+        assert!(
+            (source(&r, "aimed_shot").damage - expected).abs() < 1e-9,
+            "level {level}: {} vs {expected}",
+            source(&r, "aimed_shot").damage
+        );
+    }
 }

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Hunter data now matches the current ForeverChanges spellbook (build 1.60.1.71427): Multi-Shot is instant, Aimed Shot adds 350 at level 60 (40 to 350 by rank), Serpent Sting 675, Arcane Shot 196 for 189 mana, Hunter's Mark and Trueshot Aura 90 ranged attack power. The 180 s night-elf hunter example moves from 116.5 to 120.4 DPS and Onyxia from 84.2 to 81.0. Sniper Shot's cast time conflicts (spellbook 4 s, in game 3.5 s) and stays at 3.5 s.
 - Buff uptime: each simulation reports how much of the fight every rotation buff (Slice and Dice, Rapid Fire, Hunter's Mark) and talent effect was active, and `forever-sim sim` prints it.
 - Rogue phase 2: Shank (with Flash of Steel and Venom), Rupture and Garrote bleeds (Hemorrhage's 40% debuff, Blood Splatter, Serrated Blades), a stealth opener at time 0 (Ambush or Garrote, with Poised's 10 Energy discount) and Death Mark with placeholder rules. The engine gained combo-point damage over time, flat-seconds duration talents, temporary poison bonuses and stored-damage finishers; Hunter results are unchanged. The Rogue example gains about 19 DPS (143.4 to 162.5), all from the new rotation (the old rotation gives the old 143.4).
 - Adds: bosses with adds in reach now give extra targets, Multi-Shot hits up to 3 of them, and the result shows total DPS (boss and adds) first with boss DPS beside it. Each rotation entry has a “When” (always, 2+ targets, single target only). Add counts are placeholders (2 per event) except Onyxia's whelps from the Classic script; the chart marks add windows.

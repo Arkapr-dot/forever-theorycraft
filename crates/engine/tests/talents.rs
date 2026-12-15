@@ -43,8 +43,8 @@ fn example_build_stats_hand_calculated() {
     let c = night_elf();
     assert_eq!(c.talents.values().sum::<u32>(), 51);
     let s = derive_stats(&data(), &c).unwrap();
-    // 2*60 + 2*130 - 20, Trueshot Aura +15, Careful Aim 100% of 65 intellect.
-    close(s.attack_power, 360.0 + 15.0 + 65.0);
+    // 2*60 + 2*130 - 20, Trueshot Aura +90, Careful Aim 100% of 65 intellect.
+    close(s.attack_power, 360.0 + 90.0 + 65.0);
     // 130/53 from agility; Lethal Attacks 5% loses 0.6*3; all crit loses 3.
     close(s.crit_percent, 130.0 / 53.0 + (5.0 - 1.8) - 3.0);
     // Miss 8%; Surefooted 3% hit minus 1% suppression.
@@ -137,9 +137,9 @@ fn mortal_shots_and_weapon_specialization_hand_calculated() {
     ]);
     c.talents = build(&t);
     let r = simulate(&data(), &c).unwrap();
-    // RAP 100 + Trueshot 15 (no intellect without a race). Crit 2x + 30% of the bonus.
+    // RAP 100 + Trueshot 90 (no intellect without a race). Crit 2x + 30% of the bonus.
     // Lone Wolf 15% and Weapon Specialization 5% multiply; Barrage does not touch Auto Shot.
-    let shot = (100.0 + 115.0 / 14.0 * 3.0) * 1.15 * 1.05 * 2.3;
+    let shot = (100.0 + 190.0 / 14.0 * 3.0) * 1.15 * 1.05 * 2.3;
     close(r.dps_mean, 10.0 * shot / 29.0);
 }
 
@@ -156,14 +156,14 @@ fn improved_arcane_shot_and_efficiency_change_the_ability() {
     // 4.5 s: casts at 0, 4.5, ..., 27.
     assert_eq!(simulate(&data(), &c).unwrap().sources[1].casts, 7.0);
 
-    // Efficiency 15%: Arcane Shot costs 195.5 instead of 230. Shots at 0 and
+    // Efficiency 15%: Arcane Shot costs 160.65 instead of 189 (11% of 1720). Shots at 0 and
     // 4.5 s; the five-second rule blocks the regeneration ticks at 2 and 4 s.
     c.mp5 = 0.0;
     let at5 = |c: &Character| simulate(&data(), c).unwrap().mana[1].mana;
-    assert_eq!(at5(&c), 4500.0 - 2.0 * 230.0);
+    assert_eq!(at5(&c), 4500.0 - 2.0 * 189.0);
     t.push(("efficiency", 5));
     c.talents = build(&t);
-    assert_eq!(at5(&c), 4500.0 - 2.0 * 195.5);
+    close(at5(&c), 4500.0 - 2.0 * 160.65);
 }
 
 #[test]
@@ -188,6 +188,10 @@ fn every_effect_matches_its_tooltip() {
                     _ => format!("{}%", n(v)),
                 };
                 let text = &t.rank_texts[&rank.to_string()];
+                if t.id == "trueshot_aura" {
+                    // The talent tooltip shows aura rank 1 (15); the effect is the level-60 rank 5 (90).
+                    continue;
+                }
                 assert!(
                     text.contains(&shown),
                     "{} rank {rank}: `{shown}` not in {text}",
@@ -332,10 +336,10 @@ fn resourcefulness_starts_on_an_ability_crit() {
     c.target_level_diff = 0;
     c.gear_hit_percent = 5.0;
     c.gear_crit_percent = 100.0; // every Arcane Shot crits; rank 2 always triggers
-    // Arcane Shot at 0 s costs 230: 4270, then 15 at 2 and 4 s while casting.
-    assert_eq!(mana_at_5_and_10(&c).0, 4300.0);
+    // Arcane Shot at 0 s costs 189 (11% of 1720): 4311, then 15 at 2 and 4 s while casting.
+    assert_eq!(mana_at_5_and_10(&c).0, 4341.0);
     c.talents = build(&sv[..5]);
-    assert_eq!(mana_at_5_and_10(&c).0, 4270.0);
+    assert_eq!(mana_at_5_and_10(&c).0, 4311.0);
 }
 
 #[test]
