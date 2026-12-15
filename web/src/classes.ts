@@ -56,7 +56,7 @@ const ui: Record<string, Pick<ClassInfo, "subtitle" | "rotation" | "defaultRace"
     },
     defaultRace: "night_elf",
     subtitle: "Lone Wolf hunter DPS simulator for WoW Forever",
-    rotation: ["hunters_mark", "rapid_fire", "serpent_sting", "aimed_shot", "multi_shot", "arcane_shot"],
+    rotation: ["hunters_mark", "rapid_fire", "serpent_sting", "aimed_shot", "multi_shot", "arcane_shot", "sniper_shot"],
   },
 };
 

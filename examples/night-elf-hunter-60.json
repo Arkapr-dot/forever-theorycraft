@@ -11,7 +11,8 @@
     "serpent_sting",
     "aimed_shot",
     "multi_shot",
-    "arcane_shot"
+    "arcane_shot",
+    "sniper_shot"
   ],
   "fight": {
     "duration_seconds": 180,

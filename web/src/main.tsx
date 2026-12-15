@@ -33,6 +33,11 @@ function App() {
   const cls: ClassInfo = classById(c.class);
   const data = cls.data as ClassData;
   const abilities = Object.keys(data.abilities);
+  /** An ability granted by a talent the build lacks: the engine skips it. */
+  const needsTalent = (a: string) => {
+    const t = data.abilities[a]?.value.talent;
+    return typeof t === "string" && !(c.talents?.[t] ?? 0);
+  };
 
   const update = (fn: (c: Character) => void) => setC((old) => { const n = structuredClone(old); fn(n); return n; });
 
@@ -139,7 +144,7 @@ function App() {
                   onDrop={() => { if (dragFrom !== undefined) move(dragFrom, i); setDragFrom(undefined); }}>
                   <span className="grip" aria-hidden>⋮⋮</span>
                   <span className="rank">{i + 1}</span>
-                  <span className="abname">{label(a)}</span>
+                  <span className="abname">{label(a)}{needsTalent(a) && <small className="muted"> · needs talent</small>}</span>
                   <button type="button" aria-label={`Move ${label(a)} up`} disabled={i === 0} onClick={() => move(i, i - 1)}>↑</button>
                   <button type="button" aria-label={`Move ${label(a)} down`} disabled={i === c.rotation.length - 1} onClick={() => move(i, i + 1)}>↓</button>
                   <button type="button" aria-label={`Remove ${label(a)}`} onClick={() => update((n) => { n.rotation.splice(i, 1); })}>✕</button>
