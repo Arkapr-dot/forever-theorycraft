@@ -2,7 +2,7 @@
 import { bossGaps, findBoss, phaseTimes } from "../bosses";
 import { buffsFor, describeBuff, presetBuffs, presetOf, presets, toggleBuff, type BuffDef } from "../buffs";
 import { CUSTOM, fightFields, type ClassInfo } from "../classes";
-import type { Character, SimResult } from "../engine";
+import type { Character, Goal, SimResult } from "../engine";
 import { clock } from "../ui";
 
 const mechanicLabel: Record<string, string> = {
@@ -46,6 +46,13 @@ export function Fight({ c, cls, sim, update }: { c: Character; cls: ClassInfo; s
               onChange={(e) => update((n) => fd.set(n, Number(e.target.value) || 0))} />
           </label>
         ))}
+        <label>
+          <span>Optimize for<small> EP and rotation search</small></span>
+          <select value={c.fight.goal ?? "all_targets"} onChange={(e) => update((n) => { n.fight.goal = e.target.value as Goal; })}>
+            <option value="all_targets">Total damage (boss and adds)</option>
+            <option value="boss">Boss damage only</option>
+          </select>
+        </label>
       </section>
       <Buffs c={c} family={cls.family} update={update} />
       <section>
@@ -57,7 +64,7 @@ export function Fight({ c, cls, sim, update }: { c: Character; cls: ClassInfo; s
             <dt>Duration</dt><dd>How long the fight lasts. Longer fights depend more on mana.</dd>
           </>}
           <dt>Total and boss DPS</dt>
-          <dd>When adds stand in reach of the boss, abilities that hit several targets (Multi-Shot: up to 3) also hit them. The big number is then total DPS (boss and adds); boss DPS stands beside it. Each rotation entry's “When” decides whether it is used with adds up, alone, or always.</dd>
+          <dd>When adds stand in reach of the boss, abilities that hit several targets (Multi-Shot: up to 3) also hit them. The big number is then total DPS (boss and adds); boss DPS stands beside it. Each rotation entry's “When” decides whether it is used with adds up, alone, or always. “Optimize for” sets which of the two EP and the rotation search maximise.</dd>
           <dt>Precast</dt>
           <dd>How much of your first cast-time ability you start before the pull. At 50%, a 2 s Aimed Shot lands 1 s into the fight, and its cooldown counts from the real start. 0 turns it off; it does nothing for a rotation without cast times.</dd>
           <dt>Fights to average</dt>

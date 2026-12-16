@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- EP and the rotation search now measure the same damage, chosen under "Optimize for" on the Fight tab: total damage to the boss and its adds (the default, as Warcraft Logs counts it) or the boss alone. EP used to count only the boss.
 - A hunter with the Trueshot Aura talent no longer gets the raid's Trueshot Aura on top of it; the results say the buff was skipped.
 - A saved build keeps its rotation conditions, ability ranks and combo point thresholds after a reload or a race or level change, and a talent ability you took out stays out. Builds now carry a format version; older saves are upgraded once. `npm run e2e` checks this in a browser.
 - A rogue always starts the fight in stealth, and a stealth opener in the rotation (Ambush or Garrote) now opens it even when other abilities stand above it.

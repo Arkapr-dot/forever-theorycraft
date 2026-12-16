@@ -20,6 +20,8 @@ export interface ClassData {
   /** Talent trees from data/<class>/talents.json, attached by classes.ts. */
   talents?: TalentTree;
 }
+/** The damage EP and the rotation search maximise: boss and adds (default), or the boss alone. */
+export type Goal = "all_targets" | "boss";
 export interface Character {
   /** The saved build format (`BUILD_VERSION`); none in older saves. */
   version?: number;
@@ -44,7 +46,7 @@ export interface Character {
   gear?: Record<string, number>; enchants?: Record<string, string>;
   /** Raid buffs, boss debuffs and consumables by id from data/buffs.json; a build saved before them has none. */
   buffs?: string[];
-  fight: { duration_seconds: number; target_armor: number; iterations: number; seed: number; uptime?: UptimeWindow[]; precast_percent?: number; targets?: TargetWindow[] };
+  fight: { duration_seconds: number; target_armor: number; iterations: number; seed: number; uptime?: UptimeWindow[]; precast_percent?: number; targets?: TargetWindow[]; goal?: Goal };
 }
 /** What the character can do: everything, only ranged attacks (a melee class shoots), or nothing. */
 export type Access = "all" | "ranged" | "none";

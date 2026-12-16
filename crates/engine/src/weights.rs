@@ -85,7 +85,7 @@ fn dps_per_run(model: &Model, c: &Character, progress: &mut Progress) -> Vec<f64
     model
         .run_all(progress)
         .iter()
-        .map(|r| r.total / c.fight.duration_seconds)
+        .map(|r| c.fight.goal_dps(r))
         .collect()
 }
 

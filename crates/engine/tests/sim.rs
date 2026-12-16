@@ -1,4 +1,6 @@
-use forever_engine::{Character, ClassData, simulate, stat_weights, weights_csv};
+use forever_engine::{
+    Character, ClassData, Goal, TargetWindow, simulate, stat_weights, weights_csv,
+};
 
 fn data() -> ClassData {
     ClassData::from_json(include_str!("../../../data/hunter/class.json"))
@@ -183,6 +185,23 @@ fn weights_are_positive_and_hit_is_zero_when_capped() {
     capped.gear_hit_percent = 20.0;
     let w = stat_weights(&data(), &capped).unwrap();
     assert_eq!(w.weights[3].dps_per_point, 0.0);
+}
+
+#[test]
+fn ep_measures_the_fight_goal() {
+    let mut c = example();
+    c.fight.iterations = 100;
+    c.fight.targets = vec![TargetWindow {
+        until_seconds: c.fight.duration_seconds,
+        extra_targets: 2,
+    }];
+    let r = simulate(&data(), &c).unwrap();
+    assert!(r.total_dps_mean > r.dps_mean, "Multi-Shot hits the adds");
+    let all = stat_weights(&data(), &c).unwrap();
+    assert!((all.base_dps - r.total_dps_mean).abs() < 1e-9);
+    c.fight.goal = Goal::Boss;
+    let boss = stat_weights(&data(), &c).unwrap();
+    assert!((boss.base_dps - r.dps_mean).abs() < 1e-9);
 }
 
 #[test]

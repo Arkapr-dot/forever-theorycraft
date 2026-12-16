@@ -56,6 +56,29 @@ pub struct Fight {
     /// Extra targets in reach (adds next to the boss), piecewise like `uptime`:
     /// from the previous window's end until `until_seconds`. Empty means the boss alone.
     pub targets: Vec<TargetWindow>,
+    /// The damage the EP calculator and the rotation search maximise.
+    pub goal: Goal,
+}
+
+/// The damage that counts for EP and the rotation search.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Deserialize, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Goal {
+    /// The boss and its adds, as Warcraft Logs counts damage done.
+    #[default]
+    AllTargets,
+    /// The boss alone.
+    Boss,
+}
+
+impl Fight {
+    /// One fight's damage per second toward the goal.
+    pub(crate) fn goal_dps(&self, r: &RunOut) -> f64 {
+        match self.goal {
+            Goal::AllTargets => (r.total + r.adds) / self.duration_seconds,
+            Goal::Boss => r.total / self.duration_seconds,
+        }
+    }
 }
 
 /// From the previous window's end (or 0) until `until_seconds`, `extra_targets`
@@ -147,6 +170,7 @@ impl Default for Fight {
             uptime: Vec::new(),
             precast_percent: 0.0,
             targets: Vec::new(),
+            goal: Goal::AllTargets,
         }
     }
 }
