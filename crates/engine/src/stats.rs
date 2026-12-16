@@ -45,6 +45,9 @@ pub struct Character {
     pub gear_attack_power: f64,
     #[serde(default)]
     pub gear_crit_percent: f64,
+    /// Attack speed from gear, in percent; it multiplies with other haste.
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub gear_haste_percent: f64,
     #[serde(default)]
     pub gear_hit_percent: f64,
     /// Lowers the target's dodge (and parry) chance, from gear: Forever's
@@ -125,6 +128,9 @@ pub struct Character {
     /// Chances on weapon hits from gear and buffs; `apply_gear` and `apply_buffs` fill it.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub procs: Vec<crate::data::OnHitProc>,
+    /// On-use buffs from gear (trinkets), used on cooldown from the pull; `apply_gear` fills it.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub uses: Vec<crate::items::OnUse>,
 }
 
 fn is_zero(x: &f64) -> bool {

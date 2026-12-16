@@ -42,6 +42,19 @@ pub(super) struct Extra {
     pub(super) finisher_discount: f64,
 }
 
+/// Damage over time from a proc (Bloodrazor's bleed): a new proc replaces it.
+#[derive(Clone)]
+pub(super) struct ProcDot {
+    pub(super) next_tick: f64,
+    pub(super) ticks_left: u32,
+    pub(super) tick_damage: f64,
+    pub(super) interval: f64,
+}
+
+/// Seconds between ticks of an item's damage over time when the text gives only
+/// the total: 3, the most common Classic period, fitted to the duration.
+const PROC_DOT_PERIOD: f64 = 3.0;
+
 /// A stacking poison on the target: its ability, stacks, expiry and next tick.
 pub(super) struct PoisonDot {
     pub(super) source: usize,
@@ -51,8 +64,30 @@ pub(super) struct PoisonDot {
 }
 
 impl<'a> Model<'a> {
-    /// Chances on a landed weapon hit from gear and buffs: damage that ignores
-    /// armor, or an extra main-hand attack (not from an extra attack).
+    /// Whether on-use buff `u` runs `x` seconds after the pull: it is used at
+    /// the pull and again each time its cooldown is ready.
+    pub(super) fn use_active(&self, u: usize, x: f64) -> bool {
+        let d = &self.uses[u];
+        x >= -EPS && x.max(0.0) % d.cooldown < d.duration - EPS
+    }
+
+    /// The next start or end of on-use buff `u` after `x` seconds from the pull.
+    pub(super) fn use_edge(&self, u: usize, x: f64) -> f64 {
+        let d = &self.uses[u];
+        if x < 0.0 {
+            return 0.0;
+        }
+        let start = (x / d.cooldown).floor() * d.cooldown;
+        if x < start + d.duration - EPS {
+            start + d.duration
+        } else {
+            start + d.cooldown
+        }
+    }
+
+    /// Chances on a landed weapon hit from gear and buffs: damage (physical
+    /// damage meets armor), damage over time, a buff, energy, or extra
+    /// main-hand attacks (not from an extra attack).
     #[allow(clippy::too_many_arguments)]
     pub(super) fn hit_procs(
         &self,
@@ -71,18 +106,29 @@ impl<'a> Model<'a> {
             if (p.main_hand_only && off_hand)
                 || (p.off_hand_only && !off_hand)
                 || (p.swings_only && !white)
-                || (p.extra_attack_power.is_some() && !extra_ok)
+                || ((p.extra_attack_power.is_some() || p.extra_attacks > 0) && !extra_ok)
             {
                 continue;
             }
             let chance = match p.procs_per_minute {
                 Some(ppm) => ppm * self.hand_speed(off_hand) / 60.0 * 100.0,
+                None if p.normalized => {
+                    // cmangos Unit::GetWeaponProcChance: 1.8 x speed main hand, 1.6 x off hand.
+                    let per_second = if off_hand { 1.6 } else { 1.8 };
+                    per_second * self.hand_speed(off_hand)
+                }
                 None => p.chance_percent,
             };
             if rng.unit() * 100.0 >= chance {
                 continue;
             }
-            if p.strength > 0.0 || p.energy > 0.0 {
+            if p.extra_attacks > 0 {
+                for _ in 0..p.extra_attacks {
+                    self.proc_attack(row0 + k, t, rap, rng, out, trigger_until, log);
+                }
+                continue;
+            }
+            if p.strength > 0.0 || p.energy > 0.0 || p.attack_power > 0.0 || p.haste_percent > 0.0 {
                 // A buff or energy, no damage of its own.
                 if p.duration > 0.0 {
                     out.proc_until[k] = t + p.duration;
@@ -98,12 +144,32 @@ impl<'a> Model<'a> {
                 self.proc_attack(row0 + k, t, rap + bonus, rng, out, trigger_until, log);
                 continue;
             }
+            if p.dot_damage > 0.0 {
+                let ticks = (p.dot_seconds / PROC_DOT_PERIOD).round().max(1.0);
+                let interval = p.dot_seconds / ticks;
+                out.proc_dots[k] = Some(ProcDot {
+                    next_tick: t + interval,
+                    ticks_left: ticks as u32,
+                    tick_damage: p.dot_damage / ticks,
+                    interval,
+                });
+                if p.max_damage <= 0.0 {
+                    let tl = &mut out.tally[row0 + k];
+                    tl.casts += 1.0;
+                    tl.hits += 1.0;
+                    log(out, t, row0 + k, "proc", 0.0);
+                    continue;
+                }
+            }
             let mut dmg = p.min_damage + rng.unit() * (p.max_damage - p.min_damage);
             let crit = rng.unit() * 100.0 < self.stats.crit_percent;
             if crit {
                 dmg *= p.crit_multiplier;
             }
             dmg *= self.fight.damage_factor(t);
+            if p.school.as_deref() == Some("physical") {
+                dmg *= self.hand_armor(off_hand, t);
+            }
             let tl = &mut out.tally[row0 + k];
             tl.casts += 1.0;
             if crit {

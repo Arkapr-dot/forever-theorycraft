@@ -30,6 +30,9 @@ pub struct Fight {
     /// last step, `target_armor`. `apply_buffs` fills it from the debuff timings.
     #[serde(skip)]
     pub armor_ramp: Vec<ArmorStep>,
+    /// The boss's creature type (`dragonkin`, `humanoid`, ...): attack power against it counts.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub creature_type: Option<String>,
 }
 
 /// From the previous step's end (or 0) until `until_seconds`, the target has `armor`.
@@ -152,6 +155,7 @@ impl Default for Fight {
             goal: Goal::AllTargets,
             energy_tick_phase: None,
             armor_ramp: Vec::new(),
+            creature_type: None,
         }
     }
 }

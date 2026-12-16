@@ -27,31 +27,33 @@ fn db() -> ItemDb {
           {"id": 5, "name": "Greatsword", "slot": "Two-Hand", "type": "Sword", "required_level": 50,
            "weapon": {"min_damage": 150, "max_damage": 230, "speed": 3.6}},
           {"id": 6, "name": "Charm", "slot": "Trinket", "required_level": 40, "unique": true,
-           "effects": ["Use: Increases attack power by 260 for 20 sec."]},
+           "effects": [{"text": "Use: Increases attack power by 260 for 20 sec.", "kind": "on_use"}]},
           {"id": 7, "name": "Band A", "slot": "Finger", "unique": true, "unique_category": "Band", "unique_count": 1,
            "stats": {"crit_percent": 1}},
           {"id": 8, "name": "Band B", "slot": "Finger", "unique": true, "unique_category": "Band", "unique_count": 1},
           {"id": 10, "name": "Totem", "slot": "Relic", "type": "Totem", "classes": ["Shaman"]},
           {"id": 11, "name": "Arrows", "slot": "Ammo", "type": "Arrow", "ammo_dps": 17.5},
           {"id": 12, "name": "Ring", "slot": "Finger", "stats": {"agility": 3}},
-          {"id": 13, "name": "Card", "slot": "Trinket", "effects": ["Equip: Chance on hit to strike."],
+          {"id": 13, "name": "Card", "slot": "Trinket", "effects": [{"text": "Equip: Chance on hit to strike.", "kind": "damage_proc", "simulated": true}],
            "proc": {"name": "card", "chance_percent": 2, "min_damage": 200, "max_damage": 300,
                     "status": "placeholder", "source": "test"}},
           {"id": 14, "name": "Cowl", "slot": "Head", "type": "Leather", "set_id": 20},
           {"id": 15, "name": "Vest", "slot": "Chest", "type": "Leather", "set_id": 20},
           {"id": 16, "name": "New Gloves", "slot": "Hands", "type": "Leather", "set_id": 21},
-          {"id": 17, "name": "New Boots", "slot": "Feet", "type": "Leather", "set_id": 21}
+          {"id": 17, "name": "New Boots", "slot": "Feet", "type": "Leather", "set_id": 21},
+          {"id": 19, "name": "Wyrm Mantle", "slot": "Shoulder", "type": "Leather",
+           "stats": {"attack_power": 10, "attack_power_vs_dragonkin": 30}}
         ],
         "sets": [
           {"id": 9, "name": "Wild Set", "items": [1, 2, 99],
            "bonuses": [{"pieces": 2, "stats": {"agility": 5}},
                        {"pieces": 3, "stats": {"agility": 50}}]},
           {"id": 20, "name": "Shadow Set", "items": [14, 15],
-           "bonuses": [{"pieces": 2, "effects": ["Chance on melee attack to restore 20 Energy."],
+           "bonuses": [{"pieces": 2, "effects": [{"text": "Chance on melee attack to restore 20 Energy.", "kind": "stat_proc", "simulated": true}],
                         "proc": {"name": "energize", "procs_per_minute": 3, "energy": 20,
                                  "swings_only": true, "status": "sourced", "source": "test"}}]},
           {"id": 21, "name": "Shadow Set", "items": [16, 17],
-           "bonuses": [{"pieces": 2, "effects": ["Chance on melee attack to restore 20 Energy."],
+           "bonuses": [{"pieces": 2, "effects": [{"text": "Chance on melee attack to restore 20 Energy.", "kind": "stat_proc", "simulated": true}],
                         "proc": {"name": "energize", "procs_per_minute": 3, "energy": 20,
                                  "swings_only": true, "status": "sourced", "source": "test"}}]}
         ],
@@ -339,3 +341,52 @@ fn weapon_enchant_and_set_bonus_procs_are_simulated_instead_of_listed() {
             .is_empty()
     );
 }
+
+#[test]
+fn attack_power_against_a_creature_counts_only_on_that_boss() {
+    let mut c = character("rogue", &[("Shoulder", 19)]);
+    let (g, _) = apply_gear(&rogue(), &c, &db()).unwrap();
+    close(g.gear_attack_power, 10.0);
+    c.fight.creature_type = Some("humanoid".into());
+    let (g, _) = apply_gear(&rogue(), &c, &db()).unwrap();
+    close(g.gear_attack_power, 10.0);
+    c.fight.creature_type = Some("dragonkin".into());
+    let (g, s) = apply_gear(&rogue(), &c, &db()).unwrap();
+    close(g.gear_attack_power, 40.0);
+    assert!(s.not_simulated.is_empty());
+}
+
+#[test]
+fn item_procs_uses_and_creature_attack_power_golden() {
+    // Real items: Bloodrazor (bleed), Hand of Justice (extra attack),
+    // Earthstrike (on use) and Wyrmhide Spaulders against a dragon.
+    let data = rogue()
+        .with_talents_json(include_str!("../../../data/rogue/talents.json"))
+        .unwrap();
+    let db = ItemDb::from_json(include_str!("../../../data/items.json")).unwrap();
+    let mut c =
+        Character::from_json(include_str!("../../../examples/human-rogue-60-combat.json")).unwrap();
+    for (slot, id) in [
+        ("Main Hand", 809),
+        ("Trinket 1", 11815),
+        ("Trinket 2", 21180),
+        ("Shoulder", 12082),
+    ] {
+        c.gear.insert(slot.into(), id);
+    }
+    c.fight.creature_type = Some("dragonkin".into());
+    c.fight.iterations = 300;
+    let (g, s) = apply_gear(&data, &c, &db).unwrap();
+    assert!(s.not_simulated.is_empty(), "{:?}", s.not_simulated);
+    assert_eq!(g.uses.len(), 1);
+    let r = simulate(&data, &g).unwrap();
+    for name in ["bloodrazor", "hand_of_justice"] {
+        assert!(
+            r.sources.iter().any(|x| x.name == name && x.casts > 0.0),
+            "{name}"
+        );
+    }
+    assert!((r.dps_mean - ITEM_PROCS_DPS).abs() < 1e-6, "{}", r.dps_mean);
+}
+
+const ITEM_PROCS_DPS: f64 = 295.751_223_720_375_15;

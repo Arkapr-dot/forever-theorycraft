@@ -4,7 +4,10 @@ Usage (run with `python3 -I`):
   scripts/import_items.py fetch <cache_dir> [--only dungeons,raids,quests,lists,items,sets,enchants] [--limit N]
       (--limit caps the new item pages fetched in this run)
   scripts/import_items.py build <cache_dir> data/items.json
-      (then splits the data files into the tables of data/db; run `cargo run -p forever-data -- export` after)
+      (then splits the data files into the tables of data/db; run `cargo run -p forever-data -- export` after,
+       then `scripts/db_tables.py` and the export once more, so the rows keep the export's key order)
+  scripts/cmangos_procs.py <classic-db dump>
+      (writes data/raw/cmangos-item-procs.json, the Classic proc rates `build` reads)
 
 `fetch` downloads pages into <cache_dir> (one file per URL, resumable, 1.1 s between requests) and
 never requests /api/, /search, /spell/ or /admin (robots.txt). `build` parses whatever is cached and
@@ -18,6 +21,9 @@ import sys
 import time
 import urllib.error
 import urllib.request
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from item_effects import PROC_KINDS, classify  # noqa: E402
 
 BASE = "https://foreverchanges.pro"
 UA = "forever-theorycraft item importer"
@@ -72,14 +78,26 @@ DARKMANTLE_ENERGY = {
     "status": "sourced",
     "source": f"{CMANGOS}: spell_proc_event 27787 Rogue Armor Energize (3 per minute, melee swings); "
               "fc-site set page: 20 Energy (Classic 35)"}
-SET_PROCS = {(512, 4): DARKMANTLE_ENERGY, (1676, 4): DARKMANTLE_ENERGY}
+# Shadowcraft's bonus is the same aura in Classic (the only Rogue Armor Energize) and gives 20 Energy in Forever.
+SET_PROCS = {(512, 4): DARKMANTLE_ENERGY, (1676, 4): DARKMANTLE_ENERGY, (184, 5): DARKMANTLE_ENERGY}
 ENCHANT_PROCS = {
     "Enchant Weapon - Crusader": {
         "name": "crusader", "procs_per_minute": 1, "strength": 100, "duration": 15,
         "status": "sourced",
         "source": f"{CMANGOS}: spell_proc_item_enchant 20007 (1 per minute), spell 20007 Holy Strength "
                   "(+100 Strength for 15 s); fc-site enchanting: same in Forever"},
+    "Enchant Weapon - Fiery Weapon": {
+        "name": "fiery_weapon", "procs_per_minute": 6, "min_damage": 40, "max_damage": 40, "school": "fire",
+        "status": "sourced",
+        "source": f"{CMANGOS}: spell_proc_item_enchant 13897 (6 per minute), spell 13897 Fiery Weapon "
+                  "(40 Fire damage); fc-site enchanting: 40 Fire damage in Forever"},
 }
+# Classic proc rates of the items, written by scripts/cmangos_procs.py.
+RAW_PROCS = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data", "raw",
+                         "cmangos-item-procs.json")
+PROC_FIELDS = ("min_damage", "max_damage", "school", "dot_damage", "dot_seconds", "extra_attacks", "attack_power",
+               "strength", "haste_percent", "energy", "creature", "creature_attack_power", "duration")
+NOT_CHECKED = "Forever's rate not checked"
 # Vendors the site does not list for these items. Pix Xizzix in Booty Bay sells them for
 # Tarnished Undermine Reals (in-game AtlasLoot Classic Forever v1.7.0, "Tarnished Undermine Real",
 # page 1 of 2, checked by the user on 2026-12-15).
@@ -93,6 +111,64 @@ VENDOR_ITEMS = {
     },
 }
 CLOSED_FACTIONS = {"Brood of Nozdormu"}
+
+
+def load_rates(path=RAW_PROCS):
+    """Item id -> its cmangos proc row."""
+    with open(path, encoding="utf-8") as f:
+        return {r["item_id"]: r for r in json.load(f)["items"]}
+
+
+def make_proc(name, effect, rate, where):
+    """A sorted proc effect and its Classic rate (or None) -> a proc record.
+
+    The chance written in the tooltip is Forever's own and comes first; then the cmangos rate;
+    an item cmangos lacks gets the Classic default for a chance on hit (placeholder)."""
+    p = {"name": name}
+    if "chance_percent" in effect:
+        p["chance_percent"] = effect["chance_percent"]
+        status, source = "sourced", f"{where}: {effect['chance_percent']}% chance"
+    elif rate and rate.get("procs_per_minute"):
+        p["procs_per_minute"] = rate["procs_per_minute"]
+        status, source = "sourced", (f"{CMANGOS}: spell {rate['spell_id']} {rate['spell']} "
+                                     f"({rate['procs_per_minute']:g} per minute); {where}: the effect; {NOT_CHECKED}")
+    elif rate and rate["proc_chance"] <= 100:
+        p["chance_percent"] = rate["proc_chance"]
+        status, source = "sourced", (f"{CMANGOS}: spell {rate['spell_id']} {rate['spell']} "
+                                     f"({rate['proc_chance']}% chance); {where}: the effect; {NOT_CHECKED}")
+    elif rate:
+        p["normalized"] = True
+        status, source = "sourced", (f"{CMANGOS}: spell {rate['spell_id']} {rate['spell']} (chance 101: "
+                                     f"1.8 x weapon speed % in the main hand, 1.6 x in the off hand); {where}: the effect; "
+                                     f"{NOT_CHECKED}")
+    else:
+        p["normalized"] = True
+        status, source = "placeholder", (f"{where}: the effect; no rate known: the Classic default for a chance on hit "
+                                         "(1.8 x weapon speed % in the main hand, 1.6 x in the off hand)")
+    p.update({k: effect[k] for k in PROC_FIELDS if k in effect})
+    p["status"], p["source"] = status, source
+    return p
+
+
+def sort_effects(texts, owner, rate, proc=None, ranged=False, where="fc-site tooltip"):
+    """Effect lines -> ([{text, kind, simulated}], proc, use). The first proc the engine can run
+    becomes `proc` (unless one is given), an on-use stat buff becomes `use`. A ranged weapon's
+    proc is not simulated: the engine has no procs on ranged attacks."""
+    out, use, claimed = [], None, False
+    for text in texts:
+        c = classify(text)
+        e = {"text": text, "kind": c["kind"]}
+        if c["kind"] in PROC_KINDS and not ranged and not claimed:
+            proc = proc or make_proc(owner, c, rate, where)
+            claimed = e["simulated"] = True
+        elif c["kind"] == "on_use" and use is None:
+            use = {k: c[k] for k in ("attack_power", "strength", "haste_percent", "duration", "cooldown") if k in c}
+            use.update(status="sourced", source=f"{where}: the effect and its cooldown")
+            e["simulated"] = True
+        elif c["kind"] == "creature_attack_power":
+            e["simulated"] = True  # read into an attack_power_vs_<creature> stat
+        out.append(e)
+    return out, (proc if claimed else None), use
 
 
 # ---------------------------------------------------------------- cache and fetch
@@ -370,6 +446,8 @@ EQUIP_PATTERNS = [
     (r"Equip: \+(\d+) Attack Power\.?", ("attack_power",)),
     (r"Equip: Improves your chance to get a critical strike by (\d+(?:\.\d+)?)%\.?", ("crit_percent",)),
     (r"Equip: Improves your chance to get a critical strike with melee and ranged attacks by (\d+(?:\.\d+)?)%\.?", ("crit_percent",)),
+    (r"Equip: Improves your chance to get a critical strike with melee attacks by (\d+(?:\.\d+)?)%\.?", ("melee_crit_percent",)),
+    (r"Equip: Increases your attack speed and casting speed by (\d+(?:\.\d+)?)%\.?", ("haste_percent",)),
     (r"Equip: Improves your chance to hit by (\d+(?:\.\d+)?)%\.?", ("hit_percent",)),
     (r"Equip: Improves your chance to get a critical strike with spells by (\d+(?:\.\d+)?)%\.?", ("spell_crit_percent",)),
     (r"Equip: Improves your chance to hit with spells by (\d+(?:\.\d+)?)%\.?", ("spell_hit_percent",)),
@@ -389,7 +467,7 @@ EQUIP_PATTERNS = [
     (r"Equip: Increases your chance to block attacks with a shield by (\d+(?:\.\d+)?)%\.?", ("block_percent",)),
     (r"Equip: Increases the block value of your shield by (\d+)\.?", ("block_value",)),
     # Forever's expertise: the target dodges and parries less.
-    (r"Equip: Reduces (?:the )?chance (?:for your melee attacks )?to be Dodged or Parried by (\d+(?:\.\d+)?)%\.?",
+    (r"Equip: Reduces (?:the )?chance (?:for your (?:melee )?attacks )?to be Dodged or Parried by (\d+(?:\.\d+)?)%\.?",
      ("dodge_reduction_percent",)),
 ]
 EQUIP_PATTERNS = [(re.compile(p + "$", re.I), k) for p, k in EQUIP_PATTERNS]
@@ -401,6 +479,8 @@ PLAIN_NAMES = {"ranged attack power": "ranged_attack_power", "attack power": "at
                "defense": "defense", "healing": "healing", "healing spells": "healing",
                "spell damage": "spell_damage", "damage and healing spells": None,
                "mana per 5 sec": "mp5", "mana every 5 sec": "mp5"}
+# Stats read from "Equip:" lines that once stayed effects; such an item still counts as special.
+EQUIP_ONLY_STATS = ("dodge_reduction_percent", "melee_crit_percent", "haste_percent")
 EFFECT_PREFIXES = ("Equip:", "Use:", "Chance on hit:", "Chance on")
 USE_OR_PROC = ("Use:", "Chance on")
 
@@ -485,6 +565,14 @@ def parse_tooltip(lines):
             else:
                 if (m := SKILL_RE.match(line)) and skill_key(m.group(1))[6:] in WEAPON_SKILLS:
                     add(skill_key(m.group(1)), int(m.group(2)))
+                elif m := re.fullmatch(r"Equip: ([+-]\d+) (Strength|Agility|Stamina|Intellect|Spirit)\.?", line):
+                    add(STATS[m.group(2).lower()], int(m.group(1)))
+                elif (c := classify(line))["kind"] == "creature_attack_power":
+                    # Attack power against one creature type, as a stat; a further sentence
+                    # (Scourgestones) keeps the line.
+                    add("attack_power_vs_" + c["creature"], c["attack_power"])
+                    if re.search(r"\.\s+\S", line):
+                        effects.append(line)
                 else:
                     effects.append(line)
         elif line.startswith(EFFECT_PREFIXES):
@@ -651,6 +739,7 @@ def build(cache_dir, out_path):
             with open(os.path.join(cache_dir, fn), encoding="utf-8") as f:
                 pages[int(m.group(1))] = parse_item_page(f.read())
 
+    rates, proc_names = load_rates(), {}
     items, skipped = [], {"no_tooltip": 0, "not_equippable": 0, "junk": 0, "plain_white_or_green": 0,
                          "below_level_50": 0, "no_source": 0}
     for iid in sorted(set(payload_items) | set(pages) | set(quest_src) | set(listed)):
@@ -683,8 +772,9 @@ def build(cache_dir, out_path):
         # proc effect, such as an on-use trinket. Random-suffix greens ("of the Falcon") show
         # no bonus on the site, so they fall out too. Ammo and quivers are always kept.
         effects = t.get("effects", [])
-        # An effect read into a stat (Forever's expertise) still makes the item special.
-        special = any(e.startswith(EFFECT_PREFIXES) for e in effects) or "dodge_reduction_percent" in t["stats"]
+        # An effect read into a stat (Forever's expertise, creature attack power) still makes the item special.
+        special = any(e.startswith(EFFECT_PREFIXES) for e in effects) or any(
+            k in EQUIP_ONLY_STATS or k.startswith("attack_power_vs_") for k in t["stats"])
         use_or_proc = any(e.startswith(USE_OR_PROC) for e in effects)
         req = t.get("required_level", (p or {}).get("r") or 0)
         # Forever tooltips leave out the level line for much of the gear (Darkmantle, Mark of
@@ -727,14 +817,22 @@ def build(cache_dir, out_path):
                     rec["ammo_dps_source"] = "classic"
             if dps is not None:
                 rec["ammo_dps"] = dps
-        for k in ("weapon", "bag_slots", "classes", "set", "effects"):
+        for k in ("weapon", "bag_slots", "classes", "set"):
             if k in t:
                 rec[k] = t[k]
         for k in ("unique", "unique_count", "unique_category"):
             if k in t:
                 rec[k] = t[k]
-        if iid in ITEM_PROCS:
-            rec["proc"] = ITEM_PROCS[iid]
+        if t.get("effects"):
+            name = snake(rec["name"])
+            if proc_names.setdefault(name, iid) != iid:
+                name = f"{name}_{iid}"
+            rec["effects"], proc, use = sort_effects(t["effects"], name, rates.get(iid), ITEM_PROCS.get(iid),
+                                                    ranged=slot == "Ranged")
+            if proc:
+                rec["proc"] = proc
+            if use:
+                rec["use"] = use
         src = list(drops.get(iid, [])) + [s for s in quest_src.get(iid, []) if s not in drops.get(iid, [])]
         for f in t.get("reputation", []):
             if f in CLOSED_FACTIONS:
@@ -769,8 +867,12 @@ def build(cache_dir, out_path):
     sets.sort(key=lambda st: st["id"])
     for st in sets:
         for b in st["bonuses"]:
-            if (st["id"], b["pieces"]) in SET_PROCS:
-                b["proc"] = SET_PROCS[(st["id"], b["pieces"])]
+            if b.get("effects"):
+                name = f"{snake(st['name'])}_{b['pieces']}"
+                b["effects"], proc, _ = sort_effects(b["effects"], name, None, SET_PROCS.get((st["id"], b["pieces"])),
+                                                     where="fc-site set page")
+                if proc:
+                    b["proc"] = proc
     set_of = {iid: st["id"] for st in sets for iid in st["items"]}
     for rec in items:
         if rec["id"] in set_of:

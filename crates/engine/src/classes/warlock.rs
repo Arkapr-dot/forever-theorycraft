@@ -47,7 +47,9 @@ impl ClassRules for Warlock {
         let miss_percent = (base_miss - hit).max(floor);
         let hit_cap_percent = (base_miss - floor).max(0.0);
 
-        let attack_interval = weapon.speed / (1.0 + a.racials.haste_percent / 100.0);
+        let attack_interval = weapon.speed
+            / (1.0 + a.racials.haste_percent / 100.0)
+            / (1.0 + c.gear_haste_percent / 100.0);
 
         Ok(Stats {
             strength: a.strength,

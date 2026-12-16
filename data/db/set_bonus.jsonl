@@ -1,6 +1,6 @@
 {"set_id":1,"position":0,"pieces":2}
 {"set_id":1,"position":1,"pieces":3}
-{"set_id":1,"position":2,"pieces":4}
+{"set_id":1,"position":2,"pieces":4,"proc":"the_gladiator_4"}
 {"set_id":1,"position":3,"pieces":5}
 {"set_id":121,"position":0,"pieces":3}
 {"set_id":121,"position":1,"pieces":3}
@@ -11,16 +11,16 @@
 {"set_id":122,"position":2,"pieces":4}
 {"set_id":122,"position":3,"pieces":5}
 {"set_id":123,"position":0,"pieces":2}
-{"set_id":123,"position":1,"pieces":3}
+{"set_id":123,"position":1,"pieces":3,"proc":"bloodmail_regalia_3"}
 {"set_id":123,"position":2,"pieces":4}
 {"set_id":123,"position":3,"pieces":5}
 {"set_id":124,"position":0,"pieces":2}
 {"set_id":124,"position":1,"pieces":3}
 {"set_id":124,"position":2,"pieces":4}
 {"set_id":124,"position":3,"pieces":5}
-{"set_id":141,"position":0,"pieces":3}
-{"set_id":142,"position":0,"pieces":2}
-{"set_id":142,"position":1,"pieces":3}
+{"set_id":141,"position":0,"pieces":3,"proc":"volcanic_armor_3"}
+{"set_id":142,"position":0,"pieces":2,"proc":"stormshroud_armor_2"}
+{"set_id":142,"position":1,"pieces":3,"proc":"stormshroud_armor_3"}
 {"set_id":142,"position":2,"pieces":4}
 {"set_id":143,"position":0,"pieces":2}
 {"set_id":144,"position":0,"pieces":2}
@@ -88,7 +88,7 @@
 {"set_id":184,"position":0,"pieces":2}
 {"set_id":184,"position":1,"pieces":3}
 {"set_id":184,"position":2,"pieces":4}
-{"set_id":184,"position":3,"pieces":5}
+{"set_id":184,"position":3,"pieces":5,"proc":"darkmantle_energy"}
 {"set_id":184,"position":4,"pieces":6}
 {"set_id":185,"position":0,"pieces":2}
 {"set_id":185,"position":1,"pieces":3}

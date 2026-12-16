@@ -126,6 +126,10 @@ erDiagram
         INTEGER item_id PK, FK
         INTEGER position PK
     }
+    "item_use" {
+        INTEGER item_id PK, FK
+        TEXT source_id FK
+    }
     "item_class" {
         INTEGER item_id PK, FK
         TEXT class PK, FK
@@ -251,6 +255,8 @@ erDiagram
     "stat" ||--o{ "item_stat" : "stat"
     "item" ||--o{ "item_stat" : "item_id"
     "item" ||--o{ "item_effect" : "item_id"
+    "source" ||--o{ "item_use" : "source_id"
+    "item" ||--o{ "item_use" : "item_id"
     "class" ||--o{ "item_class" : "class"
     "item" ||--o{ "item_class" : "item_id"
     "item" ||--o{ "item_source" : "item_id"

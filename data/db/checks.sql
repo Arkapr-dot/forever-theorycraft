@@ -9,6 +9,7 @@ UNION ALL SELECT 'talent effects ' || class || '.' || id FROM talent WHERE effec
 UNION ALL SELECT 'race ' || id FROM race WHERE status IN ('sourced', 'verified') AND source IS NOT NULL AND source_id IS NULL
 UNION ALL SELECT 'class_race ' || class || '.' || race FROM class_race WHERE status IN ('sourced', 'verified') AND source IS NOT NULL AND source_id IS NULL
 UNION ALL SELECT 'proc ' || name FROM proc WHERE status IN ('sourced', 'verified') AND source_id IS NULL
+UNION ALL SELECT 'item_use ' || item_id FROM item_use WHERE status IN ('sourced', 'verified') AND source_id IS NULL
 UNION ALL SELECT 'buff ' || id FROM buff WHERE status IN ('sourced', 'verified') AND source_id IS NULL
 UNION ALL SELECT 'buff_ramp ' || buff FROM buff_ramp WHERE status IN ('sourced', 'verified') AND source_id IS NULL
 UNION ALL SELECT 'boss_value ' || boss_id || '.' || key FROM boss_value WHERE status IN ('sourced', 'verified') AND source IS NOT NULL AND source_id IS NULL

@@ -59,6 +59,8 @@ TRIGGER = re.compile(
     re.I,
 )
 NUM = r"(\d+(?:\.\d+)?)"
+# Kinds the engine simulates as a chance on hit.
+PROC_KINDS = ("damage_proc", "dot_proc", "extra_attack", "stat_proc")
 
 
 def _n(s):
@@ -137,7 +139,7 @@ def classify(text):
         res["chance_percent"] = _n(chance.group(1))
 
     m = re.match(r"^(?:Equip: )?\+" + NUM + r" Attack Power (?:against|when fighting) (\w+)(?: units| targets)?\.", t) or re.match(
-        r"^Increases Attack Power against (\w+) by " + NUM + r"\.$", t
+        r"^(?:Equip: )?Increases Attack Power against (\w+) by " + NUM + r"\.$", t
     )
     if m:
         a, b = m.groups()
@@ -174,6 +176,8 @@ def classify(text):
             m = re.search(r"(\d+) extra attacks", low)
             res.update(kind="extra_attack", extra_attacks=int(m.group(1)) if m else 1)
             return res
+        if not re.search(r"\d", t) and re.search(r"reducing their", low):
+            return {"kind": "utility"}  # a debuff on the target that does not change our damage
         buff = _buff(t)
         if re.search(r"damage", low) and re.search(r"granting|strength", low):
             return {"kind": "unknown", **res}  # either damage or a buff (Wax or Wane)
@@ -184,7 +188,7 @@ def classify(text):
             res.update(kind="stat_proc", **buff)
             return res
         # Direct damage: "for 74 to 122 Nature damage", "causing 28 Shadow damage", "dealing 300 Nature damage".
-        direct = re.search(NUM + r"(?: to " + NUM + r")? (?:(" + "|".join(SCHOOLS) + r") )?damage(?! over| every)", t)
+        direct = re.search(NUM + r"(?: to " + NUM + r")? (?:additional )?(?:(" + "|".join(SCHOOLS) + r") )?damage(?! over| every)", t, re.I)
         dot = re.search(r"(?:bleed for |causing |for |additional )?" + NUM + r" (?:(?:" + "|".join(SCHOOLS) + r") )?damage over " + NUM + r" sec", t)
         every = re.search(NUM + r" (?:(" + "|".join(SCHOOLS) + r") )?damage every " + NUM + r" sec for " + NUM + r" sec", t)
         if every:

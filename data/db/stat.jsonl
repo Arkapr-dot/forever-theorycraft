@@ -3,6 +3,13 @@
 {"id":"arcane_spell_damage"}
 {"id":"armor"}
 {"id":"attack_power"}
+{"id":"attack_power_vs_beast"}
+{"id":"attack_power_vs_demon"}
+{"id":"attack_power_vs_dragonkin"}
+{"id":"attack_power_vs_elemental"}
+{"id":"attack_power_vs_humanoid"}
+{"id":"attack_power_vs_mechanical"}
+{"id":"attack_power_vs_undead"}
 {"id":"block_percent"}
 {"id":"block_value"}
 {"id":"crit_percent"}
@@ -20,6 +27,7 @@
 {"id":"holy_spell_damage"}
 {"id":"intellect"}
 {"id":"melee_attack_power"}
+{"id":"melee_crit_percent"}
 {"id":"mp5"}
 {"id":"nature_resistance"}
 {"id":"nature_spell_damage"}

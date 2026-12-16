@@ -415,6 +415,31 @@ pub struct OnHitProc {
     /// Energy restored instead of damage.
     #[serde(default, skip_serializing_if = "is_zero")]
     pub energy: f64,
+    /// The Classic default chance instead of a fixed one: 1.8 x the hitting
+    /// weapon's speed in percent in the main hand, 1.6 x in the off hand.
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub normalized: bool,
+    /// Damage school; physical damage is reduced by armor. None means magic.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub school: Option<String>,
+    /// Damage over time: the total over `dot_seconds`; a new proc replaces it.
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub dot_damage: f64,
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub dot_seconds: f64,
+    /// Extra main-hand attacks (Hand of Justice, Thrash Blade); they cannot trigger more.
+    #[serde(default, skip_serializing_if = "is_zero_u32")]
+    pub extra_attacks: u32,
+    /// Attack power and attack speed for `duration` seconds.
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub attack_power: f64,
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub haste_percent: f64,
+    /// More attack power while the boss is this creature type (Quel'Serrar against dragonkin).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub creature: Option<String>,
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub creature_attack_power: f64,
     pub status: Status,
     pub source: String,
 }
@@ -429,6 +454,10 @@ fn is_false(b: &bool) -> bool {
 
 fn is_zero(x: &f64) -> bool {
     *x == 0.0
+}
+
+fn is_zero_u32(x: &u32) -> bool {
+    *x == 0
 }
 
 impl Ability {
