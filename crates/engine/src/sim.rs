@@ -1851,7 +1851,22 @@ impl<'a> Model<'a> {
 
             // Finish a cast.
             if let Some((cast_end, i)) = casting {
-                if cast_end <= t + EPS {
+                if cast_end <= t + EPS && !self.reachable(i, t) {
+                    // The target left reach (took off, feared, despawned): the cast
+                    // fails, costs nothing and leaves the cooldown ready.
+                    casting = None;
+                    out.tally[i + 1].casts -= 1.0;
+                    let group = self.abilities[i].1.cooldown_group.as_ref();
+                    for j in 0..n {
+                        if j == i
+                            || (group.is_some()
+                                && self.abilities[j].1.cooldown_group.as_ref() == group)
+                        {
+                            cd_ready[j] = cd_ready[j].min(t);
+                        }
+                    }
+                    log(&mut out, t, i + 1, "cast failed", 0.0);
+                } else if cast_end <= t + EPS {
                     casting = None;
                     // Mana is taken when the cast finishes (checked when it starts),
                     // which is also when the five-second rule starts.
@@ -2120,13 +2135,7 @@ impl<'a> Model<'a> {
                                 self.gates[i].refresh_below <= 0.0
                                     || self.dot_end(i, d) - self.gates[i].refresh_below > t + EPS
                             }))
-                        // Nothing while the target is out of reach (pull delay, landing, fear);
-                        // only ranged abilities while just ranged attacks are possible.
-                        && match self.fight.access(t) {
-                            Access::All => true,
-                            Access::Ranged => self.ranged_ok[i],
-                            Access::None => false,
-                        }
+                        && self.reachable(i, t)
                 });
                 let Some(i) = pick else { break };
                 let a = &self.abilities[i].1;
@@ -2556,6 +2565,17 @@ impl<'a> Model<'a> {
             && !g.buff_down.is_some_and(up)
             && g.ready.is_none_or(ready)
             && !g.not_ready.is_some_and(ready)
+    }
+
+    /// Whether ability `i` can reach the target at `t`: nothing while it is out of
+    /// reach (pull delay, landing, fear); only ranged abilities while just ranged
+    /// attacks are possible.
+    fn reachable(&self, i: usize, t: f64) -> bool {
+        match self.fight.access(t) {
+            Access::All => true,
+            Access::Ranged => self.ranged_ok[i],
+            Access::None => false,
+        }
     }
 
     fn targets_allow(&self, i: usize, t: f64) -> bool {

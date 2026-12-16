@@ -246,6 +246,32 @@ fn night_elf_hunter_onyxia_golden() {
 const ONYXIA_DPS: f64 = 88.75093233456187;
 
 #[test]
+fn a_cast_fails_when_the_target_leaves_reach_before_it_lands() {
+    use forever_engine::{Access, UptimeWindow};
+    let mut c = plain();
+    c.rotation = vec!["aimed_shot".into()];
+    c.fight.precast_percent = 0.0;
+    c.fight.duration_seconds = 6.0;
+    c.fight.iterations = 1;
+    // The 2 s Aimed Shot starts at 0 s; the target is gone from 1 to 3 s, so it
+    // fails at 2 s, costs nothing and is cast again at 3 s, landing at 5 s.
+    c.fight.uptime = vec![
+        UptimeWindow::new(1.0, Access::All),
+        UptimeWindow::new(3.0, Access::None),
+    ];
+    let r = simulate(&data(), &c).unwrap();
+    let aimed: Vec<_> = r.log.iter().filter(|e| e.source == "aimed_shot").collect();
+    let events: Vec<(f64, &str)> = aimed.iter().map(|e| (e.time, e.event.as_str())).collect();
+    assert_eq!(events[0], (0.0, "cast start"));
+    assert_eq!(events[1], (2.0, "cast failed"));
+    assert_eq!(events[2], (3.0, "cast start"));
+    assert_eq!(events[3].0, 5.0);
+    assert!(aimed[3].damage > 0.0);
+    let s = r.sources.iter().find(|s| s.name == "aimed_shot").unwrap();
+    assert_eq!(s.casts, 1.0);
+}
+
+#[test]
 fn access_windows_hand_calculated() {
     use forever_engine::{Access, UptimeWindow};
     let mut c = plain();
