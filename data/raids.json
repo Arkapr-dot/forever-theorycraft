@@ -955,7 +955,7 @@
     {
      "id": "tracker_stillwind",
      "name": "Tracker Stillwind",
-     "ready": true,
+     "ready": false,
      "health": {
       "value": 2310000,
       "status": "sourced",
