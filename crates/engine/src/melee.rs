@@ -15,6 +15,10 @@ use serde::Serialize;
 pub struct MeleeStats {
     /// The off-hand weapon when dual wielding.
     pub off_hand: Option<Weapon>,
+    /// The off hand's own table when its weapon skill differs from the main
+    /// hand's; empty means the main hand's values below.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub off_hand_table: Option<HandTable>,
     /// Seconds between off-hand swings before temporary haste.
     pub off_hand_interval: f64,
     /// Share of normal damage the off hand deals (before talents), 0 to 1.
@@ -32,6 +36,36 @@ pub struct MeleeStats {
     pub normalized_speed: f64,
 }
 
+/// The table values that depend on one hand's weapon skill.
+#[derive(Debug, Clone, Copy, PartialEq, Serialize)]
+pub struct HandTable {
+    /// Miss chance of a special attack with this hand, after hit.
+    pub miss_percent: f64,
+    pub auto_miss_percent: f64,
+    pub dodge_percent: f64,
+    pub glance_percent: f64,
+    pub glance_low: f64,
+    pub glance_high: f64,
+}
+
+impl MeleeStats {
+    /// The table of the main hand (`miss_percent` is the special attack's
+    /// miss) or of the off hand.
+    pub fn hand(&self, off_hand: bool, miss_percent: f64) -> HandTable {
+        match (off_hand, self.off_hand_table) {
+            (true, Some(t)) => t,
+            _ => HandTable {
+                miss_percent,
+                auto_miss_percent: self.auto_miss_percent,
+                dodge_percent: self.dodge_percent,
+                glance_percent: self.glance_percent,
+                glance_low: self.glance_low,
+                glance_high: self.glance_high,
+            },
+        }
+    }
+}
+
 /// Shares of one attack roll in percent; they add up to 100.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Outcomes {
@@ -46,14 +80,19 @@ impl Stats {
     /// The attack table for auto attacks (`auto`) or special attacks. For auto
     /// attacks, later outcomes shrink first when the earlier ones leave less than 100%.
     pub fn outcomes(&self, auto: bool) -> Option<Outcomes> {
-        self.outcomes_with_crit(auto, 0.0)
+        self.outcomes_with_crit(auto, false, 0.0)
     }
 
-    /// `outcomes` with `crit_bonus` percentage points of extra crit chance (a talent
-    /// or a sure-crit cooldown for one ability).
-    pub fn outcomes_with_crit(&self, auto: bool, crit_bonus: f64) -> Option<Outcomes> {
+    /// `outcomes` for the main hand or the off hand, with `crit_bonus` percentage
+    /// points of extra crit chance (a talent or a sure-crit cooldown for one ability).
+    pub fn outcomes_with_crit(
+        &self,
+        auto: bool,
+        off_hand: bool,
+        crit_bonus: f64,
+    ) -> Option<Outcomes> {
         let crit_percent = self.crit_percent + crit_bonus;
-        let m = self.melee.as_ref()?;
+        let m = self.melee.as_ref()?.hand(off_hand, self.miss_percent);
         let mut left = 100.0_f64;
         let take = |left: &mut f64, chance: f64| {
             let share = chance.clamp(0.0, *left);
@@ -65,7 +104,7 @@ impl Stats {
             if auto {
                 m.auto_miss_percent
             } else {
-                self.miss_percent
+                m.miss_percent
             },
         );
         let dodge = take(&mut left, m.dodge_percent);
@@ -99,19 +138,21 @@ pub struct MeleeTable {
     pub glance_high: f64,
 }
 
-/// Derives the melee table against the character's target. Defense is 5 per
-/// target level and weapon skill closes the gap, as for the hunter's ranged
-/// table; `hit_percent` is hit from gear, racials and talents.
+/// Derives the melee table against the character's target for one hand's
+/// `weapon_skill`. Defense is 5 per target level and weapon skill closes the
+/// gap, as for the hunter's ranged table; `hit_percent` is hit from gear,
+/// racials and talents.
 pub fn melee_table(
     data: &ClassData,
     c: &Character,
+    weapon_skill: f64,
     hit_percent: f64,
     dual_wield: bool,
     used: &mut Usage,
 ) -> Result<MeleeTable, String> {
     let mut v = |name: &str| data.value(used, name);
     let defense = (c.level + c.target_level_diff) as f64 * 5.0;
-    let gap = defense - c.weapon_skill;
+    let gap = defense - weapon_skill;
 
     let suppression_gap = v("hit_suppression_gap")?;
     let per_point = if gap <= suppression_gap {
@@ -139,7 +180,7 @@ pub fn melee_table(
     let dodge_percent = (v("dodge_base_percent")? + gap * dodge_per_skill).max(0.0);
 
     // Only skill up to the level's cap counts for the glancing chance.
-    let capped = c.weapon_skill.min(c.level as f64 * 5.0);
+    let capped = weapon_skill.min(c.level as f64 * 5.0);
     let glance_percent = (v("glance_base_percent")?
         + (defense - capped) * v("glance_per_skill_gap")?)
     .clamp(0.0, 100.0);

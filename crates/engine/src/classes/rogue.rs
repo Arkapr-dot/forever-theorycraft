@@ -3,7 +3,7 @@
 
 use super::{Apply, ClassRules};
 use crate::data::{ClassData, Usage};
-use crate::melee::{MeleeStats, melee_table};
+use crate::melee::{HandTable, MeleeStats, melee_table};
 use crate::stats::{Character, EnergyStats, Stats, attributes, off_hand_weapon, weapon};
 use crate::talents::talent_bonuses;
 
@@ -26,7 +26,25 @@ impl ClassRules for Rogue {
             None
         };
         let hit = c.gear_hit_percent + a.racials.hit_percent + t.hit_percent;
-        let table = melee_table(data, c, hit, dual_wield, used)?;
+        let table = melee_table(data, c, c.weapon_skill, hit, dual_wield, used)?;
+        // Weapon Expertise and gear lower the boss's dodge chance (not below 0).
+        let dodge = |table_dodge: f64| {
+            (table_dodge + t.dodge_percent - c.gear_dodge_reduction_percent).max(0.0)
+        };
+        let off_hand_table = match c.off_hand_weapon_skill {
+            Some(skill) if dual_wield && skill != c.weapon_skill => {
+                let o = melee_table(data, c, skill, hit, dual_wield, used)?;
+                Some(HandTable {
+                    miss_percent: o.miss_percent,
+                    auto_miss_percent: o.auto_miss_percent,
+                    dodge_percent: dodge(o.dodge_percent),
+                    glance_percent: o.glance_percent,
+                    glance_low: o.glance_low,
+                    glance_high: o.glance_high,
+                })
+            }
+            _ => None,
+        };
         let mut v = |name: &str| data.value(used, name);
         let diff = c.target_level_diff as f64;
 
@@ -86,12 +104,10 @@ impl ClassRules for Rogue {
             sheet_crit_percent: 0.0, // set by derive_stats
             melee: Some(MeleeStats {
                 off_hand,
+                off_hand_table,
                 off_hand_interval,
                 off_hand_damage_multiplier,
-                // Weapon Expertise and gear lower the boss's dodge chance (not below 0).
-                dodge_percent: (table.dodge_percent + t.dodge_percent
-                    - c.gear_dodge_reduction_percent)
-                    .max(0.0),
+                dodge_percent: dodge(table.dodge_percent),
                 glance_percent: table.glance_percent,
                 glance_low: table.glance_low,
                 glance_high: table.glance_high,

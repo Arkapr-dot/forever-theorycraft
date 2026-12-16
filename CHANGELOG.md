@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Each hand now has its own weapon skill: gear such as Distracting Dagger (Daggers +1) raises only the hand holding that weapon type, and the off hand gets its own miss, dodge and glancing values. Shoot misses by the ranged weapon's own skill.
+
 - Armor debuffs now build up after the pull: Sunder Armor adds a stack every 2 s, and Faerie Fire and Curse of Recklessness land at 2 s. The timings are placeholders until combat logs measure them, and the results list them.
 
 - Results now list every part of the build the simulator leaves out: talents taken, gear and set effects, and raid buffs, linked to the tracked gaps.

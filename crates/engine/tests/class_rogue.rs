@@ -121,6 +121,37 @@ fn gear_that_reduces_dodge_lowers_the_boss_dodge_hand_calculated() {
 }
 
 #[test]
+fn the_off_hand_uses_its_own_weapon_skill_hand_calculated() {
+    let mut c = example();
+    c.talents.clear();
+    c.gear_hit_percent = 0.0;
+    c.off_hand_weapon_skill = Some(305.0);
+    let s = derive_stats(&data(), &c).unwrap();
+    // Off hand: gap 10, so miss 5 + 10 x 0.1 = 6 with no suppression, dodge 5 + 1,
+    // glancing blows for 0.8 to 0.9 of normal damage. Skill above the level's cap
+    // (300) does not lower the glancing chance: still 10 + 15 x 2.
+    let off = s.outcomes_with_crit(false, true, 0.0).unwrap();
+    close(off.miss, 6.0);
+    close(off.dodge, 6.0);
+    let off_auto = s.outcomes_with_crit(true, true, 0.0).unwrap();
+    close(off_auto.miss, 6.0 + 19.0);
+    close(off_auto.glance, 40.0);
+    let t = s.melee.as_ref().unwrap().off_hand_table.unwrap();
+    close(t.glance_low, 1.3 - 0.05 * 10.0);
+    close(t.glance_high, 1.2 - 0.03 * 10.0);
+    // The main hand keeps skill 300: gap 15.
+    let main = s.outcomes(true).unwrap();
+    close(main.miss, 27.0);
+    close(main.dodge, 6.5);
+    close(main.glance, 40.0);
+
+    // The same skill on both hands needs no table of its own.
+    c.off_hand_weapon_skill = Some(300.0);
+    let s = derive_stats(&data(), &c).unwrap();
+    assert!(s.melee.as_ref().unwrap().off_hand_table.is_none());
+}
+
+#[test]
 fn hit_removes_miss_but_not_the_suppressed_part_or_dodge() {
     let mut c = example();
     c.talents.clear();
@@ -1807,6 +1838,35 @@ fn shoot_replaces_melee_while_only_ranged_attacks_reach_hand_calculated() {
     c.ranged_weapon = None;
     let r = simulate(&d, &c).unwrap();
     assert!(r.sources.iter().all(|s| s.name != "shoot"));
+}
+
+#[test]
+fn shoot_misses_by_the_ranged_weapon_skill_hand_calculated() {
+    use forever_engine::{Access, UptimeWindow};
+    let (mut d, mut c) = certain();
+    // 1% miss per skill point below the target's defense: bow skill 200 against
+    // defense 300 misses every shot, while the melee skill 300 misses none.
+    set(&mut d, "miss_per_skill_gap_far", 1.0);
+    c.gear_hit_percent = 0.0;
+    c.weapon = Some(weapon(100.0, 2.0));
+    c.off_hand = Some(weapon(100.0, 100.0));
+    c.ranged_weapon = Some(forever_engine::stats::Weapon {
+        min_damage: 100.0,
+        max_damage: 100.0,
+        speed: 3.0,
+        dagger: false,
+        kind: "bow".into(),
+    });
+    c.ranged_weapon_skill = Some(200.0);
+    c.fight.duration_seconds = 20.0;
+    c.fight.uptime = vec![
+        UptimeWindow::new(5.0, Access::All),
+        UptimeWindow::new(15.0, Access::Ranged),
+    ];
+    let r = simulate(&d, &c).unwrap();
+    let s = source(&r, "shoot");
+    assert_eq!((s.casts, s.misses, s.damage), (4.0, 4.0, 0.0));
+    assert_eq!(source(&r, "melee").misses, 0.0);
 }
 
 #[test]

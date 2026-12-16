@@ -19,6 +19,10 @@ export function CharacterSheet({ s, race }: { s: Stats; race?: string }) {
       ["Auto-attack miss", `${s.melee.auto_miss_percent.toFixed(2)}%`], ["Dodge", `${s.melee.dodge_percent.toFixed(2)}%`],
       ["Glancing blow", `${s.melee.glance_percent.toFixed(1)}% for ${(s.melee.glance_low * 100).toFixed(0)}–${(s.melee.glance_high * 100).toFixed(0)}%`],
     ] as [string, string][] : []),
+    ...(s.melee?.off_hand_table ? [
+      ["Off-hand miss", `${s.melee.off_hand_table.auto_miss_percent.toFixed(2)}%`], ["Off-hand dodge", `${s.melee.off_hand_table.dodge_percent.toFixed(2)}%`],
+      ["Off-hand glancing", `${s.melee.off_hand_table.glance_percent.toFixed(1)}% for ${(s.melee.off_hand_table.glance_low * 100).toFixed(0)}–${(s.melee.off_hand_table.glance_high * 100).toFixed(0)}%`],
+    ] as [string, string][] : []),
   ];
   return (
     <div className="sheet">

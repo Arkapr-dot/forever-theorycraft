@@ -54,6 +54,13 @@ pub struct Character {
     /// Weapon skill; 300 is the cap for a level 60 character.
     #[serde(default = "default_skill")]
     pub weapon_skill: f64,
+    /// The off hand's weapon skill when it differs from the main hand's (another
+    /// weapon type, or gear that raises one type only); empty means `weapon_skill`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub off_hand_weapon_skill: Option<f64>,
+    /// A melee class's skill with its ranged weapon, for Shoot; empty means `weapon_skill`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub ranged_weapon_skill: Option<f64>,
     /// The equipped weapon; without one the class's default weapon is used.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub weapon: Option<Weapon>,

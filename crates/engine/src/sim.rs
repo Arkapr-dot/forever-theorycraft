@@ -1,6 +1,7 @@
 //! Event-driven combat simulation, the same for every class.
 
 use crate::data::{Ability, AutoAttack, ClassData, Gap, OnHitProc, Status, Usage};
+use crate::melee::melee_table;
 use crate::stats::{Character, Stats, Weapon, derive_stats};
 use crate::talents::{ComboChance, EffectKind, TriggerEvent, TriggeredEffect, talent_bonuses};
 use serde::{Deserialize, Serialize};
@@ -789,6 +790,8 @@ struct ShootModel {
     ammo_dps: f64,
     attack_power: f64,
     crit_mult: f64,
+    /// Miss chance from the ranged weapon's own skill.
+    miss_percent: f64,
 }
 
 impl<'a> Model<'a> {
@@ -1176,7 +1179,15 @@ impl<'a> Model<'a> {
                     + c.gear_attack_power
                     - c.melee_only_attack_power
                     + c.ranged_only_attack_power;
+                // The melee table's special-attack miss, from the ranged weapon's skill.
+                let skill = c.ranged_weapon_skill.unwrap_or(c.weapon_skill);
+                let miss_percent = if skill == c.weapon_skill {
+                    stats.miss_percent
+                } else {
+                    melee_table(data, c, skill, stats.hit_percent, false, &mut used)?.miss_percent
+                };
                 Some(ShootModel {
+                    miss_percent,
                     name: sh.name.clone(),
                     weapon: w.clone(),
                     // Thrown weapons need no ammo.
@@ -1293,8 +1304,12 @@ impl<'a> Model<'a> {
     /// Forever hunter wiki's two-roll system; cmangos). Drawn once: the part of
     /// the roll past the miss chance is scaled to the landed shots.
     fn roll(&self, rng: &mut Rng, can_crit: bool) -> Outcome {
+        self.roll_with_miss(rng, self.stats.miss_percent, can_crit)
+    }
+
+    /// `roll` with another miss chance (Shoot's ranged weapon skill).
+    fn roll_with_miss(&self, rng: &mut Rng, miss: f64, can_crit: bool) -> Outcome {
         let u = rng.unit() * 100.0;
-        let miss = self.stats.miss_percent;
         if u < miss {
             Outcome::Miss
         } else if can_crit && u < miss + (100.0 - miss) * self.stats.crit_percent / 100.0 {
@@ -1348,8 +1363,15 @@ impl<'a> Model<'a> {
     /// The melee attack table (see `crate::melee`), drawn once: miss, dodge,
     /// glancing blow (auto attacks), crit, else hit, with a special attack's crit
     /// counted on landed hits only. An attack that cannot crit hits instead.
-    fn roll_table(&self, rng: &mut Rng, auto: bool, can_crit: bool, crit_bonus: f64) -> Outcome {
-        let Some(o) = self.stats.outcomes_with_crit(auto, crit_bonus) else {
+    fn roll_table(
+        &self,
+        rng: &mut Rng,
+        auto: bool,
+        off_hand: bool,
+        can_crit: bool,
+        crit_bonus: f64,
+    ) -> Outcome {
+        let Some(o) = self.stats.outcomes_with_crit(auto, off_hand, crit_bonus) else {
             return Outcome::Hit;
         };
         let u = rng.unit() * 100.0;
@@ -1408,9 +1430,11 @@ impl<'a> Model<'a> {
         let o = self.roll_table(
             rng,
             true,
+            off_hand,
             true,
             if off_hand { self.off_crit_delta } else { 0.0 },
         );
+        let table = m.hand(off_hand, self.stats.miss_percent);
         let tl = &mut out.tally[0];
         tl.casts += 1.0;
         let mut dmg = 0.0;
@@ -1427,7 +1451,9 @@ impl<'a> Model<'a> {
                 + rap / self.rap_divisor * w.speed;
             let shape = match o {
                 Outcome::Crit => self.crit_mult[0],
-                Outcome::Glance => m.glance_low + rng.unit() * (m.glance_high - m.glance_low),
+                Outcome::Glance => {
+                    table.glance_low + rng.unit() * (table.glance_high - table.glance_low)
+                }
                 _ => 1.0,
             };
             let hand = if off_hand {
@@ -1551,7 +1577,7 @@ impl<'a> Model<'a> {
         trigger_until: &[f64],
         log: &impl Fn(&mut RunOut, f64, usize, &str, f64),
     ) {
-        let o = self.roll_table(rng, false, true, 0.0);
+        let o = self.roll_table(rng, false, false, true, 0.0);
         let tl = &mut out.tally[row];
         tl.casts += 1.0;
         match o {
@@ -1599,7 +1625,7 @@ impl<'a> Model<'a> {
         log: &impl Fn(&mut RunOut, f64, usize, &str, f64),
     ) {
         let row = self.abilities.len() + 1 + self.procs.len();
-        let o = self.roll(rng, true);
+        let o = self.roll_with_miss(rng, sh.miss_percent, true);
         let tl = &mut out.tally[row];
         tl.casts += 1.0;
         let mut dmg = 0.0;
@@ -2426,7 +2452,7 @@ impl<'a> Model<'a> {
                 self.roll_sure(rng, a.can_crit)
             }
         } else if self.stats.melee.is_some() {
-            self.roll_table(rng, false, a.can_crit, bonus)
+            self.roll_table(rng, false, a.off_hand, a.can_crit, bonus)
         } else {
             self.roll(rng, a.can_crit)
         };
@@ -2566,7 +2592,7 @@ impl<'a> Model<'a> {
             let extra = (a.max_targets - 1).min(adds_in_reach);
             for _ in 0..extra {
                 let o = if self.stats.melee.is_some() {
-                    self.roll_table(rng, false, a.can_crit, self.crit_bonus[i])
+                    self.roll_table(rng, false, a.off_hand, a.can_crit, self.crit_bonus[i])
                 } else {
                     self.roll(rng, a.can_crit)
                 };

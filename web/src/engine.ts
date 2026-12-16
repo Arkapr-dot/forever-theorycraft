@@ -34,7 +34,7 @@ export interface Character {
   rotation_conditions?: Record<string, RotationCondition>;
   /** The chosen rank of an ability, as the level it is learned at; missing means the highest. */
   ability_ranks?: Record<string, number>;
-  weapon_skill: number; ammo_dps: number; quiver_haste_percent: number; target_level_diff: number;
+  weapon_skill: number; off_hand_weapon_skill?: number; ammo_dps: number; quiver_haste_percent: number; target_level_diff: number;
   mana: number; mp5: number; rotation: string[];
   /** Poisons put on [main hand, off hand] before the fight; older saves list them in the rotation. */
   weapon_poisons?: [string | null, string | null];
@@ -75,6 +75,12 @@ export interface Weapon { min_damage: number; max_damage: number; speed: number;
 export interface MeleeStats {
   off_hand: Weapon | null; off_hand_interval: number; off_hand_damage_multiplier: number;
   dodge_percent: number; glance_percent: number; glance_low: number; glance_high: number; auto_miss_percent: number;
+  /** The off hand's own table when its weapon skill differs from the main hand's. */
+  off_hand_table?: HandTable;
+}
+export interface HandTable {
+  miss_percent: number; auto_miss_percent: number; dodge_percent: number;
+  glance_percent: number; glance_low: number; glance_high: number;
 }
 export interface EnergyStats { max: number; per_tick: number; tick_seconds: number }
 export interface Stats {

@@ -387,7 +387,23 @@ pub fn apply_gear(
     if let Some(a) = worn.get("Ammo") {
         out.ammo_dps = a.ammo_dps.unwrap_or(0.0);
     }
-    let skill = main.and_then(skill_name).map(|s| format!("skill_{s}"));
+    // Gear weapon skill raises the hand whose weapon is of that type.
+    let skill_key = |i: &Item| skill_name(i).map(|s| format!("skill_{s}"));
+    let skill = main.and_then(skill_key);
+    let off_skill = if data.auto_attack.dual_wield {
+        worn.get("Off Hand").and_then(|i| skill_key(i))
+    } else {
+        None
+    };
+    // A melee class's ranged weapon, for Shoot.
+    let shoot_skill = if ranged {
+        None
+    } else {
+        worn.get("Ranged").and_then(|i| skill_key(i))
+    };
+    let mut off_skill_gain = 0.0;
+    let mut main_skill_gain = 0.0;
+    let mut shoot_skill_gain = 0.0;
 
     for (k, v) in stats {
         match k.as_str() {
@@ -403,9 +419,32 @@ pub fn apply_gear(
             "crit_percent" => out.gear_crit_percent += v,
             "hit_percent" => out.gear_hit_percent += v,
             "dodge_reduction_percent" => out.gear_dodge_reduction_percent += v,
-            s if Some(s) == skill.as_deref() => out.weapon_skill += v,
+            s if [&skill, &off_skill, &shoot_skill]
+                .iter()
+                .any(|k| k.as_deref() == Some(s)) =>
+            {
+                if Some(s) == skill.as_deref() {
+                    main_skill_gain += v;
+                }
+                if Some(s) == off_skill.as_deref() {
+                    off_skill_gain += v;
+                }
+                if Some(s) == shoot_skill.as_deref() {
+                    shoot_skill_gain += v;
+                }
+            }
             _ => *summary.other.entry(k).or_default() += v,
         }
     }
+    let worn_off_hand = data.auto_attack.dual_wield && worn.contains_key("Off Hand");
+    if worn_off_hand && (main_skill_gain != off_skill_gain || c.off_hand_weapon_skill.is_some()) {
+        let off_base = c.off_hand_weapon_skill.unwrap_or(c.weapon_skill);
+        out.off_hand_weapon_skill = Some(off_base + off_skill_gain);
+    }
+    if out.ranged_weapon.is_some() && worn.contains_key("Ranged") && !ranged {
+        let base = c.ranged_weapon_skill.unwrap_or(c.weapon_skill);
+        out.ranged_weapon_skill = Some(base + shoot_skill_gain);
+    }
+    out.weapon_skill += main_skill_gain;
     Ok((out, summary))
 }

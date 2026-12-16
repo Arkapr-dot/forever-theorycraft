@@ -116,6 +116,16 @@ fn run(args: Vec<String>) -> Result<(), String> {
                     m.glance_low * 100.0,
                     m.glance_high * 100.0
                 );
+                if let Some(t) = &m.off_hand_table {
+                    println!(
+                        "  Off-hand table       miss {:.2}%, dodge {:.2}%, glance {:.2}% (hits for {:.0}-{:.0}%), its own weapon skill",
+                        t.auto_miss_percent,
+                        t.dodge_percent,
+                        t.glance_percent,
+                        t.glance_low * 100.0,
+                        t.glance_high * 100.0
+                    );
+                }
             }
             if let Some(e) = &s.energy {
                 println!(
