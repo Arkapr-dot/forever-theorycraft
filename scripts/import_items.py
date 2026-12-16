@@ -444,6 +444,9 @@ def num(s):
 EQUIP_PATTERNS = [
     (r"Equip: \+(\d+) ranged Attack Power\.?", ("ranged_attack_power",)),
     (r"Equip: \+(\d+) Attack Power\.?", ("attack_power",)),
+    # The zone bonus never applies in a raid: the base value counts.
+    (r"Equip: \+(\d+) Attack Power\. This effect is (?:doubled|tripled) in [\w ]+ areas\.", ("attack_power",)),
+    (r"Equip: \+(\d+) Weapon Damage\.?", ("weapon_damage",)),
     (r"Equip: Improves your chance to get a critical strike by (\d+(?:\.\d+)?)%\.?", ("crit_percent",)),
     (r"Equip: Improves your chance to get a critical strike with melee and ranged attacks by (\d+(?:\.\d+)?)%\.?", ("crit_percent",)),
     (r"Equip: Improves your chance to get a critical strike with melee attacks by (\d+(?:\.\d+)?)%\.?", ("melee_crit_percent",)),
@@ -480,7 +483,7 @@ PLAIN_NAMES = {"ranged attack power": "ranged_attack_power", "attack power": "at
                "spell damage": "spell_damage", "damage and healing spells": None,
                "mana per 5 sec": "mp5", "mana every 5 sec": "mp5"}
 # Stats read from "Equip:" lines that once stayed effects; such an item still counts as special.
-EQUIP_ONLY_STATS = ("dodge_reduction_percent", "melee_crit_percent", "haste_percent")
+EQUIP_ONLY_STATS = ("weapon_damage", "dodge_reduction_percent", "melee_crit_percent", "haste_percent")
 EFFECT_PREFIXES = ("Equip:", "Use:", "Chance on hit:", "Chance on")
 USE_OR_PROC = ("Use:", "Chance on")
 
@@ -561,6 +564,8 @@ def parse_tooltip(lines):
                 if m := pat.match(line):
                     for k, g in zip(keys, m.groups() if len(m.groups()) > 1 else [m.group(1)] * len(keys)):
                         add(k, float(g))
+                    if re.search(r"\.\s+\S", line):
+                        effects.append(line)  # a further sentence (a zone bonus) stays as text
                     break
             else:
                 if (m := SKILL_RE.match(line)) and skill_key(m.group(1))[6:] in WEAPON_SKILLS:

@@ -22,6 +22,21 @@ class ClassifyTests(unittest.TestCase):
             {"kind": "damage_proc", "chance_percent": 100, "min_damage": 22, "max_damage": 33, "school": "frost"},
         )
 
+    def test_effects_on_the_wearer_are_utility(self):
+        for text in [
+            "Chance on hit: Heals wielder of 42 damage.",
+            "Chance on hit: Shields the wielder from physical damage, absorbing 82 to 128 damage. Lasts 20 sec.",
+            "Equip: Sometimes heals bearer of 158 to 238 damage when damaging an enemy in melee. This effect occurs twice as often.",
+            "Chance on hit: Reduces target enemy's attack power by 24 for 30 sec.",
+            "Use: Removes 1 Bleed effect. While in or on Water, removes all Bleed, Disease, and Poison effects. (5 Min Cooldown)",
+        ]:
+            self.check(text, {"kind": "utility"})
+        # A drain hurts the target: not utility.
+        self.assertEqual(
+            classify("Chance on hit: Drains target for 21 Shadow damage every 1 sec and transfers it to the caster. Lasts for 10 sec.")["kind"],
+            "unknown",
+        )
+
     def test_dot_proc_bleed_is_physical(self):
         self.check(
             "Chance on hit: Wounds the target causing them to bleed for 155 damage over 15 sec.",
@@ -88,7 +103,6 @@ class ClassifyTests(unittest.TestCase):
             classify("Equip: Your attacks have a chance to Wax, dealing 189 Arcane damage or Wane, granting 40 Strength for 10 sec.")["kind"],
             "unknown",
         )
-        self.assertEqual(classify("Chance on hit: Heals wielder of 42 damage.")["kind"], "unknown")
 
 
 if __name__ == "__main__":

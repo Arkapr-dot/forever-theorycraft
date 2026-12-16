@@ -26,7 +26,7 @@ export interface Boss {
   adds?: Tagged<{ phase: number; count: number; cleave: boolean; start: number; repeat_seconds: number; length_seconds: number }[]>;
   /** Boss health; not used by the simulation yet. */
   health?: Tagged<number>;
-  /** NPCs in the encounter: the objective and its adds, with creature type for type-specific bonuses (items, later). */
+  /** NPCs in the encounter: the objective and its adds, with creature type for attack power against it (items). */
   targets?: { name: string; npc_id: number | null; creature_type: string | null; role: string; status: Status; source: string; note?: string }[];
 }
 export interface Raid { id: string; name: string; players: number; bosses: Boss[] }
@@ -166,7 +166,8 @@ export function withBoss(c: Character, bossId: string, family: string): Characte
     // A build without a buff list gets the raid's buffs and debuffs; one the player set stays.
     buffs: c.buffs ?? presetBuffs(family, "raid"),
     target_level_diff: b.level_diff!.value,
-    fight: { ...c.fight, target_armor: b.armor!.value, duration_seconds: b.kill_seconds!.value, uptime: uptimeWindows(b, family), targets: targetWindows(b) },
+    fight: { ...c.fight, target_armor: b.armor!.value, duration_seconds: b.kill_seconds!.value, uptime: uptimeWindows(b, family), targets: targetWindows(b),
+      creature_type: b.targets?.find((t) => t.role === "objective" && t.creature_type)?.creature_type ?? undefined },
   };
 }
 

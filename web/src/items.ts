@@ -8,16 +8,23 @@ export interface Item {
   id: number; name: string; quality: number; item_level: number; required_level: number; slot: string; type?: string; icon?: string;
   stats: Record<string, number>; weapon?: { min_damage?: number; max_damage?: number; speed: number; school?: string };
   ammo_dps?: number; classes?: string[]; unique?: boolean; unique_category?: string; unique_count?: number;
-  set?: string; set_id?: number; effects?: string[]; sources: ItemSource[]; forever: string; status: string;
+  set?: string; set_id?: number; effects?: ItemEffect[]; sources: ItemSource[]; forever: string; status: string;
   /** A chance on hit the engine simulates in place of the effect text. */
   proc?: OnHitProc;
+  /** An on-use buff the engine uses on cooldown. */
+  use?: OnUse;
 }
-/** A chance on a landed weapon hit: damage that ignores armor, or an extra main-hand attack. */
+/** An effect text sorted by the import: `simulated` when a proc, use or stat covers it. */
+export interface ItemEffect { text: string; kind: string; simulated?: boolean }
+export interface OnUse { attack_power?: number; strength?: number; haste_percent?: number; duration: number; cooldown: number; status: string; source: string }
+/** A chance on a landed weapon hit: damage, damage over time, extra main-hand attacks or a buff. */
 export interface OnHitProc {
-  name: string; chance_percent: number; min_damage?: number; max_damage?: number; crit_multiplier?: number;
-  extra_attack_power?: number; main_hand_only?: boolean; status: string; source: string;
+  name: string; chance_percent?: number; procs_per_minute?: number; normalized?: boolean;
+  min_damage?: number; max_damage?: number; school?: string; dot_damage?: number; dot_seconds?: number; crit_multiplier?: number;
+  extra_attacks?: number; extra_attack_power?: number; main_hand_only?: boolean;
+  strength?: number; attack_power?: number; haste_percent?: number; energy?: number; duration?: number; status: string; source: string;
 }
-export interface ItemSet { id: number; name: string; items: number[]; bonuses: { pieces: number; stats: Record<string, number>; effects?: string[] }[] }
+export interface ItemSet { id: number; name: string; items: number[]; bonuses: { pieces: number; stats: Record<string, number>; effects?: ItemEffect[] }[] }
 export interface Enchant { name: string; profession: string; group: string; slots: string[]; stats: Record<string, number>; effect?: string; status: string }
 export interface ItemDb { items: Item[]; sets: ItemSet[]; enchants: Enchant[] }
 /** Armor and weapon types a class may use, from data/classes.json. */
@@ -112,7 +119,7 @@ export const sourceText = (s: ItemSource) =>
 const STAT_NAMES: Record<string, string> = {
   attack_power: "Attack Power", ranged_attack_power: "Ranged Attack Power", crit_percent: "Crit %", hit_percent: "Hit %",
   spell_damage: "Spell Damage", mp5: "MP5", spell_crit_percent: "Spell Crit %",
-  dodge_reduction_percent: "% Less Dodged or Parried",
+  dodge_reduction_percent: "% Less Dodged or Parried", melee_crit_percent: "Melee Crit %", haste_percent: "Haste %",
 };
 export const statText = (stats: Record<string, number>) =>
   Object.entries(stats).filter(([k]) => k !== "armor").map(([k, v]) =>
@@ -121,6 +128,29 @@ export const statText = (stats: Record<string, number>) =>
 /** A proc in a few words. */
 export function procText(p: OnHitProc): string {
   const hand = p.main_hand_only ? "main-hand " : "";
-  if (p.extra_attack_power !== undefined) return `${p.chance_percent}% chance on a ${hand}hit of an extra attack with +${p.extra_attack_power} attack power`;
-  return `${p.chance_percent}% chance on a ${hand}hit for ${p.min_damage ?? 0}–${p.max_damage ?? 0} damage`;
+  const chance = p.procs_per_minute !== undefined ? `${p.procs_per_minute} per minute`
+    : p.normalized ? "1.8% per second of weapon speed" : `${p.chance_percent}% chance`;
+  const what = [
+    p.extra_attacks ? `${p.extra_attacks} extra attack${p.extra_attacks > 1 ? "s" : ""}` : "",
+    p.extra_attack_power !== undefined ? `an extra attack with +${p.extra_attack_power} attack power` : "",
+    p.max_damage ? `${p.min_damage ?? 0}–${p.max_damage} ${p.school ?? ""} damage`.replace("  ", " ") : "",
+    p.dot_damage ? `${p.dot_damage} damage over ${p.dot_seconds} s` : "",
+    p.strength ? `+${p.strength} Strength` : "", p.attack_power ? `+${p.attack_power} attack power` : "",
+    p.haste_percent ? `+${p.haste_percent}% attack speed` : "", p.energy ? `${p.energy} Energy` : "",
+  ].filter(Boolean).join(", ");
+  return `${chance} on a ${hand}hit: ${what}${p.duration ? ` for ${p.duration} s` : ""}`;
+}
+
+/** An on-use buff in a few words. */
+export const useText = (u: OnUse) =>
+  `${[u.attack_power ? `+${u.attack_power} attack power` : "", u.strength ? `+${u.strength} Strength` : "", u.haste_percent ? `+${u.haste_percent}% attack speed` : ""].filter(Boolean).join(", ")} for ${u.duration} s every ${u.cooldown} s`;
+
+/** Whether the simulator counts an effect, and how. */
+export function effectNote(i: Item, e: ItemEffect): string {
+  if (e.simulated) {
+    if (e.kind === "on_use" && i.use) return `simulated: used on cooldown, ${useText(i.use)}, ${i.use.status}`;
+    if (i.proc && e.kind !== "creature_attack_power") return `simulated as ${procText(i.proc)}, ${i.proc.status}`;
+    return "simulated";
+  }
+  return e.kind === "spell" || e.kind === "utility" ? "no melee damage effect" : "not simulated";
 }

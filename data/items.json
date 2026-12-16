@@ -1276,7 +1276,7 @@
    "effects": [
     {
      "text": "Use: Increase your run speed by 60% for 10 sec, but deals 100 to 500 damage and drains 100 to 500 mana every 2 seconds. (5 Min Cooldown)",
-     "kind": "unknown"
+     "kind": "utility"
     }
    ],
    "sources": [
@@ -4088,7 +4088,7 @@
    "effects": [
     {
      "text": "Chance on hit: Heals wielder of 42 damage.",
-     "kind": "unknown"
+     "kind": "utility"
     }
    ],
    "sources": [
@@ -4850,7 +4850,7 @@
     },
     {
      "text": "Chance on hit: Shields the wielder from physical damage, absorbing 82 to 128 damage. Lasts 20 sec.",
-     "kind": "unknown"
+     "kind": "utility"
     }
    ],
    "unique": true,
@@ -11482,13 +11482,10 @@
    "forever": "changed",
    "status": "sourced",
    "stats": {
-    "armor": 218
+    "armor": 218,
+    "weapon_damage": 1
    },
    "effects": [
-    {
-     "text": "Equip: +1 Weapon Damage.",
-     "kind": "unknown"
-    },
     {
      "text": "Equip: Improves your chance to hit with ranged weapons by 3.0%.",
      "kind": "unknown"
@@ -14404,7 +14401,7 @@
    "effects": [
     {
      "text": "Chance on hit: Reduces target enemy's attack power by 24 for 30 sec.",
-     "kind": "unknown"
+     "kind": "utility"
     }
    ],
    "sources": [
@@ -26905,12 +26902,13 @@
    "forever": "changed",
    "status": "sourced",
    "stats": {
+    "attack_power": 14,
     "hit_percent": 0.7
    },
    "effects": [
     {
      "text": "Equip: +14 Attack Power. This effect is tripled in Forest and Grassland areas.",
-     "kind": "unknown"
+     "kind": "utility"
     }
    ],
    "unique": true,
@@ -26960,7 +26958,7 @@
    "effects": [
     {
      "text": "Use: Removes 1 Bleed effect. While in or on Water, removes all Bleed, Disease, and Poison effects. (5 Min Cooldown)",
-     "kind": "unknown"
+     "kind": "utility"
     }
    ],
    "unique": true,
@@ -27209,7 +27207,7 @@
    "effects": [
     {
      "text": "Equip: Sometimes heals bearer of 158 to 238 damage when damaging an enemy in melee. This effect occurs twice as often in Strongholds and Cities.",
-     "kind": "unknown"
+     "kind": "utility"
     }
    ],
    "unique": true,
@@ -29107,7 +29105,7 @@
    "effects": [
     {
      "text": "Use: Increases your armor by 2000 and defense skill by 30 for 20 sec. Every time you take melee or ranged damage, this bonus is reduced by 200 armor and 3 defense. (2 Min Cooldown)",
-     "kind": "unknown"
+     "kind": "utility"
     }
    ],
    "unique": true,
@@ -32988,14 +32986,9 @@
    "status": "sourced",
    "stats": {
     "hit_percent": 1,
-    "stamina": 8
+    "stamina": 8,
+    "weapon_damage": 4
    },
-   "effects": [
-    {
-     "text": "Equip: +4 Weapon Damage.",
-     "kind": "unknown"
-    }
-   ],
    "unique": true,
    "sources": [
     {
@@ -39378,14 +39371,9 @@
     "agility": 15,
     "armor": 79,
     "spirit": 4,
-    "stamina": 10
+    "stamina": 10,
+    "weapon_damage": 1
    },
-   "effects": [
-    {
-     "text": "Equip: +1 Weapon Damage.",
-     "kind": "unknown"
-    }
-   ],
    "classes": ["Rogue"],
    "set": "Darkmantle Armor",
    "set_id": 1676,
@@ -40854,13 +40842,10 @@
     "fire_resistance": 7,
     "frost_resistance": 7,
     "nature_resistance": 7,
-    "shadow_resistance": 7
+    "shadow_resistance": 7,
+    "weapon_damage": 2
    },
    "effects": [
-    {
-     "text": "Equip: +2 Weapon Damage.",
-     "kind": "unknown"
-    },
     {
      "text": "Use: Increases Attack Power by 55 for 15 sec. This effect is doubled in Volcanic areas. (5 Min Cooldown)",
      "kind": "on_use",
@@ -43613,12 +43598,13 @@
    "forever": "new",
    "status": "sourced",
    "stats": {
+    "attack_power": 14,
     "hit_percent": 0.7
    },
    "effects": [
     {
      "text": "Equip: +14 Attack Power. This effect is tripled in Forest and Grassland areas.",
-     "kind": "unknown"
+     "kind": "utility"
     }
    ],
    "unique": true,
@@ -50021,7 +50007,7 @@
    "effects": [
     {
      "text": "Equip: Chance on harmful spell cast to reduce target's attack power by 60 for 30 sec.",
-     "kind": "unknown"
+     "kind": "utility"
     }
    ],
    "sources": [
@@ -50053,7 +50039,7 @@
    "effects": [
     {
      "text": "Chance on hit: Heals the wielder for 182 damage over 14 sec.",
-     "kind": "unknown"
+     "kind": "utility"
     }
    ],
    "sources": [
@@ -58634,7 +58620,7 @@
    "effects": [
     {
      "text": "Equip: Reduces the target enemy's attack power by 60 for 30 sec.",
-     "kind": "unknown"
+     "kind": "utility"
     }
    ],
    "sources": [

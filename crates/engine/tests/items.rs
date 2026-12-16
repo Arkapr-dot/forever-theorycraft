@@ -42,7 +42,8 @@ fn db() -> ItemDb {
           {"id": 16, "name": "New Gloves", "slot": "Hands", "type": "Leather", "set_id": 21},
           {"id": 17, "name": "New Boots", "slot": "Feet", "type": "Leather", "set_id": 21},
           {"id": 19, "name": "Wyrm Mantle", "slot": "Shoulder", "type": "Leather",
-           "stats": {"attack_power": 10, "attack_power_vs_dragonkin": 30}}
+           "stats": {"attack_power": 10, "attack_power_vs_dragonkin": 30}},
+          {"id": 20, "name": "Bracers", "slot": "Wrist", "type": "Leather", "stats": {"weapon_damage": 2}}
         ],
         "sets": [
           {"id": 9, "name": "Wild Set", "items": [1, 2, 99],
@@ -350,7 +351,8 @@ fn attack_power_against_a_creature_counts_only_on_that_boss() {
     c.fight.creature_type = Some("humanoid".into());
     let (g, _) = apply_gear(&rogue(), &c, &db()).unwrap();
     close(g.gear_attack_power, 10.0);
-    c.fight.creature_type = Some("dragonkin".into());
+    // raids.json writes it capitalized.
+    c.fight.creature_type = Some("Dragonkin".into());
     let (g, s) = apply_gear(&rogue(), &c, &db()).unwrap();
     close(g.gear_attack_power, 40.0);
     assert!(s.not_simulated.is_empty());
@@ -390,3 +392,28 @@ fn item_procs_uses_and_creature_attack_power_golden() {
 }
 
 const ITEM_PROCS_DPS: f64 = 295.751_223_720_375_15;
+
+#[test]
+fn item_weapon_damage_goes_on_every_weapon_hand_calculated() {
+    let c = character(
+        "rogue",
+        &[
+            ("Wrist", 20),
+            ("Main Hand", 4),
+            ("Off Hand", 4),
+            ("Ranged", 3),
+        ],
+    );
+    let (g, s) = apply_gear(&rogue(), &c, &db()).unwrap();
+    // Shiv 50-70 in both hands, Bow 100-200: each gets +2.
+    for (w, lo, hi) in [
+        (g.weapon, 52.0, 72.0),
+        (g.off_hand, 52.0, 72.0),
+        (g.ranged_weapon, 102.0, 202.0),
+    ] {
+        let w = w.unwrap();
+        close(w.min_damage, lo);
+        close(w.max_damage, hi);
+    }
+    assert!(s.other.is_empty(), "{:?}", s.other);
+}

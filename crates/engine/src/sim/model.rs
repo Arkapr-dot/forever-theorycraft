@@ -364,7 +364,11 @@ impl<'a> Model<'a> {
         };
         let mut proc_attack_power = Vec::with_capacity(procs.len());
         for p in &procs {
-            let creature = if p.creature.is_some() && p.creature == c.fight.creature_type {
+            let creature = if p
+                .creature
+                .as_deref()
+                .is_some_and(|k| c.fight.is_creature(k))
+            {
                 p.creature_attack_power
             } else {
                 0.0

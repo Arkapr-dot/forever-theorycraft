@@ -755,6 +755,7 @@
 {"item_id":13253,"stat":"spell_damage","value":23,"position":3}
 {"item_id":13253,"stat":"spirit","value":8,"position":4}
 {"item_id":13255,"stat":"armor","value":218,"position":0}
+{"item_id":13255,"stat":"weapon_damage","value":1,"position":1}
 {"item_id":13257,"stat":"armor","value":126,"position":0}
 {"item_id":13257,"stat":"intellect","value":14,"position":1}
 {"item_id":13257,"stat":"stamina","value":12,"position":2}
@@ -2574,7 +2575,8 @@
 {"item_id":19106,"stat":"strength","value":13,"position":2}
 {"item_id":19107,"stat":"agility","value":7,"position":0}
 {"item_id":19107,"stat":"strength","value":8,"position":1}
-{"item_id":19120,"stat":"hit_percent","value":0.7,"position":0}
+{"item_id":19120,"stat":"attack_power","value":14,"position":0}
+{"item_id":19120,"stat":"hit_percent","value":0.7,"position":1}
 {"item_id":19121,"stat":"armor","value":37,"position":0}
 {"item_id":19121,"stat":"healing","value":12,"position":1}
 {"item_id":19121,"stat":"intellect","value":9,"position":2}
@@ -3332,6 +3334,7 @@
 {"item_id":21188,"stat":"spell_damage","value":40,"position":2}
 {"item_id":21189,"stat":"hit_percent","value":1,"position":0}
 {"item_id":21189,"stat":"stamina","value":8,"position":1}
+{"item_id":21189,"stat":"weapon_damage","value":4,"position":2}
 {"item_id":21278,"stat":"armor","value":109,"position":0}
 {"item_id":21278,"stat":"crit_percent","value":1,"position":1}
 {"item_id":21278,"stat":"hit_percent","value":1,"position":2}
@@ -4328,6 +4331,7 @@
 {"item_id":226830,"stat":"armor","value":79,"position":1}
 {"item_id":226830,"stat":"spirit","value":4,"position":2}
 {"item_id":226830,"stat":"stamina","value":10,"position":3}
+{"item_id":226830,"stat":"weapon_damage","value":1,"position":4}
 {"item_id":226831,"stat":"agility","value":24,"position":0}
 {"item_id":226831,"stat":"armor","value":127,"position":1}
 {"item_id":226831,"stat":"hit_percent","value":0.7,"position":2}
@@ -4644,6 +4648,7 @@
 {"item_id":249470,"stat":"frost_resistance","value":7,"position":1}
 {"item_id":249470,"stat":"nature_resistance","value":7,"position":2}
 {"item_id":249470,"stat":"shadow_resistance","value":7,"position":3}
+{"item_id":249470,"stat":"weapon_damage","value":2,"position":4}
 {"item_id":249473,"stat":"fire_resistance","value":7,"position":0}
 {"item_id":249473,"stat":"frost_resistance","value":7,"position":1}
 {"item_id":249473,"stat":"nature_resistance","value":7,"position":2}
@@ -5036,7 +5041,8 @@
 {"item_id":270126,"stat":"spirit","value":5,"position":3}
 {"item_id":270126,"stat":"stamina","value":7,"position":4}
 {"item_id":270225,"stat":"crit_percent","value":0.5,"position":0}
-{"item_id":270275,"stat":"hit_percent","value":0.7,"position":0}
+{"item_id":270275,"stat":"attack_power","value":14,"position":0}
+{"item_id":270275,"stat":"hit_percent","value":0.7,"position":1}
 {"item_id":270276,"stat":"crit_percent","value":0.5,"position":0}
 {"item_id":271716,"stat":"agility","value":5,"position":0}
 {"item_id":271716,"stat":"armor","value":25,"position":1}

@@ -87,6 +87,12 @@ class TooltipTests(unittest.TestCase):
         self.assertEqual(t["stats"], {"attack_power": 10, "attack_power_vs_undead": 18, "skill_dagger": 3})
         self.assertEqual(t["effects"], ["Equip: Increased Skinning +4."])
 
+    def test_weapon_damage_and_zone_attack_power_lines(self):
+        r = m.parse_tooltip(["Equip: +1 Weapon Damage.", "Equip: +14 Attack Power. This effect is tripled in Forest and Grassland areas."])
+        self.assertEqual(r["stats"], {"weapon_damage": 1, "attack_power": 14})
+        # The zone sentence stays as text (a utility effect), so the trinket keeps its place.
+        self.assertEqual(r["effects"], ["Equip: +14 Attack Power. This effect is tripled in Forest and Grassland areas."])
+
     def test_set_bonus_stat_lines(self):
         # Set pages give the bonus without "Equip:"; parse_set_page adds it.
         t = m.parse_tooltip(["Equip: +15 Strength.", "Equip: Improves your chance to get a critical strike with melee attacks by 1.0%.",

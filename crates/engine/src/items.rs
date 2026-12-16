@@ -371,6 +371,12 @@ pub fn apply_gear(
     }
 
     let mut weapon_bonus: BTreeMap<&str, f64> = BTreeMap::new();
+    // "+N Weapon Damage" on an item: added to every weapon, like an enchant on each.
+    if let Some(v) = stats.remove("weapon_damage") {
+        for slot in ["Main Hand", "Off Hand", "Ranged"] {
+            weapon_bonus.insert(slot, v);
+        }
+    }
     for (slot, name) in &c.enchants {
         let item = worn
             .get(slot.as_str())
@@ -481,7 +487,7 @@ pub fn apply_gear(
             "haste_percent" => out.gear_haste_percent += v,
             // Attack power against one creature type counts only against that boss.
             s if s.starts_with("attack_power_vs_") => {
-                if c.fight.creature_type.as_deref() == s.strip_prefix("attack_power_vs_") {
+                if c.fight.is_creature(&s["attack_power_vs_".len()..]) {
                     out.gear_attack_power += v;
                 }
             }

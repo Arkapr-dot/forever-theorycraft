@@ -170,6 +170,16 @@ def classify(text):
 
     if "damage absorption" in t or (REACTIVE.search(t) and not TRIGGER.search(t)):
         return {"kind": "utility"}
+    # The base value is a stat; the zone bonus never applies in a raid.
+    if re.match(r"^Equip: \+\d+ Attack Power\. This effect is (?:doubled|tripled) in [\w ]+ areas\.$", t):
+        return {"kind": "utility"}
+    # Effects on the wearer or on the boss's own attacks: no change to our damage.
+    if re.search(
+        r"heals? (?:the )?(?:wielder|bearer)|shields the wielder|run speed|removes \d+ bleed|"
+        r"increases your armor by|reduces? (?:the )?(?:target enemy's|target's) attack power",
+        low,
+    ) and not re.search(r"steals|drains (?:the )?target|transfers|to the target|enemies", low):
+        return {"kind": "utility"}
 
     if TRIGGER.search(t) or re.search(r"chance on (melee )?hit|on a successful melee attack|chance on melee attack", low):
         if "extra attack" in low:
