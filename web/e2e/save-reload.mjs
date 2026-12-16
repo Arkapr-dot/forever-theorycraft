@@ -1,5 +1,7 @@
 // A saved build keeps every setting across a reload (`npm run e2e` after `npm run build`).
 // Version 2 saves keep a talent ability the user took out; version 1 saves get it back.
+// Each build is stored the old way (one saved character), so the move into the list of
+// characters is tested too.
 import { spawn } from "node:child_process";
 import { createRequire } from "node:module";
 import assert from "node:assert/strict";
@@ -8,6 +10,7 @@ import assert from "node:assert/strict";
 const { chromium } = createRequire(import.meta.url)("playwright");
 
 const KEY = "forever-theorycraft:character";
+const STORE = "forever-theorycraft:characters";
 const url = "http://127.0.0.1:4179/";
 const server = spawn("npx", ["vite", "preview", "--host", "127.0.0.1", "--port", "4179", "--strictPort"], { stdio: "ignore", detached: true });
 const browser = await chromium.launch();
@@ -16,12 +19,14 @@ try {
   for (let i = 0; ; i++) {
     try { await page.goto(url); break; } catch (e) { if (i > 50) throw e; await new Promise((r) => setTimeout(r, 200)); }
   }
-  /** Saves `c`, reloads, and returns the build the page saved back. */
+  /** Saves `c` as the old single save, reloads, and returns the open character's build. */
   const reload = async (c) => {
-    await page.evaluate(([k, v]) => localStorage.setItem(k, v), [KEY, JSON.stringify(c)]);
+    await page.evaluate(([k, s, v]) => { localStorage.clear(); localStorage.setItem(k, v); }, [KEY, STORE, JSON.stringify(c)]);
     await page.reload();
-    await page.waitForFunction((k) => localStorage.getItem(k) !== null, KEY);
-    return page.evaluate((k) => JSON.parse(localStorage.getItem(k)), KEY);
+    await page.waitForFunction((s) => localStorage.getItem(s) !== null, STORE);
+    const store = await page.evaluate((s) => JSON.parse(localStorage.getItem(s)), STORE);
+    assert.equal(store.list.length, 1, "the old save becomes the only character");
+    return store.list[0].build;
   };
 
   const rogue = await reload({ class: "rogue", race: "human", level: 60, version: 2 });

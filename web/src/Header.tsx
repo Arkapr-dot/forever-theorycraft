@@ -1,20 +1,18 @@
-// Top bar: brand, pages (only the simulator exists yet), theme and build export.
-import { Download, Moon, Sun } from "lucide-react";
-import type { Tone } from "./App";
+// Top bar: brand, pages, the open character, theme and build export.
+import { ChevronDown, Download, Moon, Sun } from "lucide-react";
+import type { Page, Tone } from "./App";
+import { exportBuild, type Store } from "./characters";
 import type { Character } from "./engine";
 
-const soon = ["Characters", "Gear upgrades", "Compare"];
+const soon = ["Compare"];
+const pages: [Page, string][] = [["simulator", "Simulator"], ["characters", "Characters"]];
 
-/** Downloads the character as JSON; the CLI reads the same file (`forever-sim sim <file>`). */
-function exportBuild(c: Character) {
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(new Blob([JSON.stringify(c, null, 2) + "\n"], { type: "application/json" }));
-  a.download = `${(c.name || "character").replace(/[^\w-]+/g, "-").toLowerCase()}.json`;
-  a.click();
-  URL.revokeObjectURL(a.href);
+interface Props {
+  tone: Tone; setTone: (t: Tone) => void; character: Character;
+  page: Page; setPage: (p: Page) => void; store: Store; open: (id: string) => void;
 }
 
-export function Header({ tone, setTone, character }: { tone: Tone; setTone: (t: Tone) => void; character: Character }) {
+export function Header({ tone, setTone, character, page, setPage, store, open }: Props) {
   return (
     <header className="top">
       <div className="wrap bar">
@@ -26,12 +24,22 @@ export function Header({ tone, setTone, character }: { tone: Tone; setTone: (t: 
           <span>Forever <i>Theorycraft</i></span>
         </a>
         <nav aria-label="Pages">
-          <button type="button" className="active" aria-current="page">Simulator</button>
+          {pages.map(([id, name]) => (
+            <button key={id} type="button" className={page === id ? "active" : ""} aria-current={page === id ? "page" : undefined}
+              onClick={() => setPage(id)}>{name}</button>
+          ))}
           {soon.map((p) => (
             <button key={p} type="button" disabled title={`${p}: coming soon`}>{p} <small className="soon">soon</small></button>
           ))}
         </nav>
         <div className="tools">
+          <label className="switcher pick" title="Open another character">
+            <span>{character.name}</span>
+            <ChevronDown size={14} aria-hidden />
+            <select value={store.open} aria-label="Open character" onChange={(e) => open(e.target.value)}>
+              {store.list.map((e) => <option key={e.id} value={e.id}>{e.build.name}</option>)}
+            </select>
+          </label>
           <button type="button" className="iconbtn" onClick={() => setTone(tone === "day" ? "night" : "day")}
             aria-label={tone === "day" ? "Switch to the dark theme" : "Switch to the light theme"} title={tone === "day" ? "Dark theme" : "Light theme"}>
             {tone === "day" ? <Moon size={18} /> : <Sun size={18} />}
