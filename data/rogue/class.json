@@ -384,6 +384,7 @@
     "armor_applies": true,
     "can_crit": true,
     "procs_weapon_proc": false,
+    "procs_enchants": true,
     "combo_damage": {
      "min_one_point": 249.0,
      "max_one_point": 369.0,

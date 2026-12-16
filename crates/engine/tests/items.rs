@@ -36,13 +36,19 @@ fn db() -> ItemDb {
            "proc": {"name": "card", "chance_percent": 2, "min_damage": 200, "max_damage": 300,
                     "status": "placeholder", "source": "test"}},
           {"id": 14, "name": "Cowl", "slot": "Head", "type": "Leather", "set_id": 20},
-          {"id": 15, "name": "Vest", "slot": "Chest", "type": "Leather", "set_id": 20}
+          {"id": 15, "name": "Vest", "slot": "Chest", "type": "Leather", "set_id": 20},
+          {"id": 16, "name": "New Gloves", "slot": "Hands", "type": "Leather", "set_id": 21},
+          {"id": 17, "name": "New Boots", "slot": "Feet", "type": "Leather", "set_id": 21}
         ],
         "sets": [
           {"id": 9, "name": "Wild Set", "items": [1, 2, 99],
            "bonuses": [{"pieces": 2, "stats": {"agility": 5}},
                        {"pieces": 3, "stats": {"agility": 50}}]},
           {"id": 20, "name": "Shadow Set", "items": [14, 15],
+           "bonuses": [{"pieces": 2, "effects": ["Chance on melee attack to restore 20 Energy."],
+                        "proc": {"name": "energize", "procs_per_minute": 3, "energy": 20,
+                                 "swings_only": true, "status": "sourced", "source": "test"}}]},
+          {"id": 21, "name": "Shadow Set", "items": [16, 17],
            "bonuses": [{"pieces": 2, "effects": ["Chance on melee attack to restore 20 Energy."],
                         "proc": {"name": "energize", "procs_per_minute": 3, "energy": 20,
                                  "swings_only": true, "status": "sourced", "source": "test"}}]}
@@ -286,6 +292,14 @@ fn weapon_enchant_and_set_bonus_procs_are_simulated_instead_of_listed() {
     // Each enchant procs only from the weapon it is on.
     assert!(g.procs[1].main_hand_only && !g.procs[1].off_hand_only);
     assert!(g.procs[2].off_hand_only && !g.procs[2].main_hand_only);
+    // Two sets with the same bonus give it once.
+    let both = character(
+        "rogue",
+        &[("Head", 14), ("Chest", 15), ("Hands", 16), ("Feet", 17)],
+    );
+    let g = apply_gear(&rogue(), &both, &db()).unwrap().0;
+    let names: Vec<&str> = g.procs.iter().map(|p| p.name.as_str()).collect();
+    assert_eq!(names, ["energize"]);
     // One set piece: no bonus.
     let one = character("rogue", &[("Head", 14)]);
     assert!(

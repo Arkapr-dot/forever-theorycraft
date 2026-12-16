@@ -195,6 +195,10 @@ pub struct Ability {
     /// A landed weapon-damage hit can start the character's weapon poison.
     #[serde(default)]
     pub procs_weapon_proc: bool,
+    /// A landed hit can fire the weapon enchant and other on-hit procs (Crusader);
+    /// missing means the same as `procs_weapon_proc`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub procs_enchants: Option<bool>,
     /// A weapon enchant or poison that fires on weapon hits; such an entry is
     /// always active and never cast, so the rotation skips it.
     #[serde(default)]

@@ -290,7 +290,10 @@ pub fn apply_gear(
         for b in &active {
             add(&b.stats);
             if let Some(p) = &b.on_hit {
-                out.procs.push(p.clone());
+                // Two sets with the same bonus (the two Darkmantle sets) give one aura.
+                if !out.procs.iter().any(|q| q.name == p.name) {
+                    out.procs.push(p.clone());
+                }
             } else {
                 for e in &b.effects {
                     summary

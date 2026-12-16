@@ -281,7 +281,7 @@ fn procs_golden() {
     assert!((a.dps_mean - PROCS_DPS).abs() < 1e-6, "dps {}", a.dps_mean);
 }
 
-const PROCS_DPS: f64 = 220.140_910_240_549_77;
+const PROCS_DPS: f64 = 220.209_163_366_783_74;
 
 #[test]
 fn weapon_poisons_coat_the_hand_they_are_put_on_hand_calculated() {
@@ -397,4 +397,43 @@ fn an_energy_proc_from_white_swings_only_hand_calculated() {
         ..proc("darkmantle_energy")
     }];
     assert_eq!(casts(&c), 3.0);
+}
+
+#[test]
+fn a_weapon_enchant_procs_from_eviscerate_but_a_poison_does_not() {
+    use forever_engine::stats::RotationCondition;
+    let (mut d, mut c) = certain();
+    // Both hands swing only at 0 s; the enchant procs from main-hand hits every time.
+    c.weapon = Some(weapon(100.0, 100.0));
+    c.rotation = vec!["eviscerate".into(), "sinister_strike".into()];
+    c.rotation_conditions.insert(
+        "eviscerate".into(),
+        RotationCondition {
+            min_combo_points: Some(1),
+            ..Default::default()
+        },
+    );
+    c.weapon_poisons = [Some("instant_poison".into()), None];
+    c.fight.duration_seconds = 1.5;
+    c.procs = vec![OnHitProc {
+        strength: 100.0,
+        duration: 15.0,
+        main_hand_only: true,
+        ..proc("crusader")
+    }];
+    let r = simulate(&d, &c).unwrap();
+    assert_eq!(source(&r, "sinister_strike").casts, 1.0);
+    assert_eq!(source(&r, "eviscerate").casts, 1.0);
+    // The main-hand swing, Sinister Strike and Eviscerate.
+    assert_eq!(source(&r, "crusader").casts, 3.0);
+    // Instant Poison (100% here): the swing and Sinister Strike, not Eviscerate.
+    assert_eq!(source(&r, "instant_poison").hits, 2.0);
+    // Without the flag Eviscerate follows the poison rule.
+    d.abilities
+        .get_mut("eviscerate")
+        .unwrap()
+        .value
+        .procs_enchants = None;
+    let r = simulate(&d, &c).unwrap();
+    assert_eq!(source(&r, "crusader").casts, 2.0);
 }

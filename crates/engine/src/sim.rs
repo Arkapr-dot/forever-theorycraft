@@ -2430,6 +2430,8 @@ impl<'a> Model<'a> {
             }
             if a.procs_weapon_proc {
                 self.poison_proc(a.off_hand, t, rng, out, trigger_until, log);
+            }
+            if a.procs_enchants.unwrap_or(a.procs_weapon_proc) {
                 self.hit_procs(
                     a.off_hand,
                     t,
