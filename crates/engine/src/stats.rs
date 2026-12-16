@@ -15,6 +15,9 @@ use serde::{Deserialize, Serialize};
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct Character {
+    /// The web app's saved build format; the engine ignores it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub version: Option<u32>,
     /// Class id, matching `data/<class>/class.json`. Older files have none and are hunters.
     #[serde(default = "default_class")]
     pub class: String,

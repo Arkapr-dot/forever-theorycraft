@@ -1,7 +1,7 @@
 // The simulator page: character card on the left, the encounter and its tabs on the right.
 import { useEffect, useMemo, useState } from "react";
 import { CharacterCard } from "./CharacterCard";
-import { addTalentAbilities, classById, newCharacter, type ClassInfo } from "./classes";
+import { addTalentAbilities, classById, migrateBuild, newCharacter, type ClassInfo } from "./classes";
 import { Assumptions, CharacterSheet } from "./Dialogs";
 import { Encounter } from "./Encounter";
 import { call, runLatest, type Character, type ClassData, type BuffValues, type SimResult, type Stats, type WeightsResult, type RotationResult } from "./engine";
@@ -47,14 +47,7 @@ export type Tab = (typeof TABS)[number][0];
 function loadCharacter(): Character {
   try {
     const saved = localStorage.getItem(STORAGE_KEY);
-    // Older saves had sheet stats; keep only class, race, level, name, rotation, talents, gear, buffs and fight.
-    if (saved) {
-      const old = JSON.parse(saved) as Partial<Character>;
-      const cls = classById(old.class);
-      // Saves from before a talent ability existed (Sniper Shot) lack it in the rotation.
-      // Saves from before raid buffs keep fighting alone, so their DPS does not jump.
-      return addTalentAbilities(newCharacter(cls, old.race, old.level ?? 60, { ...old, buffs: old.buffs ?? [] }), cls.data as ClassData);
-    }
+    if (saved) return migrateBuild(JSON.parse(saved) as Partial<Character>);
   } catch { /* ignore a corrupt save */ }
   return newCharacter(classById(undefined));
 }

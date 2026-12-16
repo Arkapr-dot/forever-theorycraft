@@ -21,6 +21,8 @@ export interface ClassData {
   talents?: TalentTree;
 }
 export interface Character {
+  /** The saved build format (`BUILD_VERSION`); none in older saves. */
+  version?: number;
   class: string; name: string; race?: string; level: number; agility: number; strength?: number; intellect?: number; spirit?: number;
   gear_attack_power: number; gear_crit_percent: number; gear_hit_percent: number;
   weapon?: Weapon;
