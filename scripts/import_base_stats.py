@@ -96,3 +96,14 @@ for cls in CLASSES.values():
     data["races"] = section
     open(path, "w").write(dump_class(data))
     print(cls, {k: v["status"] for k, v in section.items()})
+
+
+def update_tables():
+    """Split the data files into data/db, so the tables hold this import; then run
+    `cargo run -p forever-data -- export` to rewrite the files from the tables."""
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import db_tables
+    db_tables.main()
+
+
+update_tables()

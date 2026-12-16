@@ -134,9 +134,7 @@
      {
       "kind": "duration_percent",
       "per_rank": 15,
-      "abilities": [
-       "slice_and_dice"
-      ]
+      "abilities": ["slice_and_dice"]
      }
     ],
     "status": "sourced",
@@ -190,16 +188,12 @@
      {
       "kind": "duration_seconds",
       "per_rank": 6,
-      "abilities": [
-       "rupture"
-      ]
+      "abilities": ["rupture"]
      },
      {
       "kind": "duration_seconds",
       "per_rank": 9,
-      "abilities": [
-       "garrote"
-      ]
+      "abilities": ["garrote"]
      }
     ],
     "status": "sourced",
@@ -227,12 +221,7 @@
      {
       "kind": "crit_damage_percent",
       "per_rank": 10,
-      "abilities": [
-       "hemorrhage",
-       "sinister_strike",
-       "backstab",
-       "ghostly_strike"
-      ]
+      "abilities": ["hemorrhage", "sinister_strike", "backstab", "ghostly_strike"]
      }
     ],
     "status": "sourced",
@@ -263,10 +252,7 @@
      {
       "kind": "damage_percent",
       "per_rank": 4,
-      "abilities": [
-       "instant_poison",
-       "deadly_poison"
-      ]
+      "abilities": ["instant_poison", "deadly_poison"]
      }
     ],
     "status": "sourced",
@@ -377,9 +363,7 @@
       "per_rank": 30,
       "trigger": {
        "on": "hit",
-       "abilities": [
-        "shank"
-       ],
+       "abilities": ["shank"],
        "seconds": 6
       }
      },
@@ -388,9 +372,7 @@
       "per_rank": 20,
       "trigger": {
        "on": "hit",
-       "abilities": [
-        "shank"
-       ],
+       "abilities": ["shank"],
        "seconds": 6
       }
      }
@@ -437,18 +419,8 @@
     "value": [
      {
       "kind": "combo_point_on_crit_percent",
-      "by_rank": [
-       33,
-       66,
-       100
-      ],
-      "abilities": [
-       "sinister_strike",
-       "backstab",
-       "hemorrhage",
-       "ambush",
-       "ghostly_strike"
-      ]
+      "by_rank": [33, 66, 100],
+      "abilities": ["sinister_strike", "backstab", "hemorrhage", "ambush", "ghostly_strike"]
      }
     ],
     "status": "sourced",
@@ -492,15 +464,8 @@
     "value": [
      {
       "kind": "damage_percent",
-      "abilities": [
-       "eviscerate",
-       "death_mark"
-      ],
-      "by_rank": [
-       7,
-       13,
-       20
-      ]
+      "abilities": ["eviscerate", "death_mark"],
+      "by_rank": [7, 13, 20]
      }
     ],
     "status": "sourced",
@@ -527,14 +492,8 @@
     "value": [
      {
       "kind": "energy_cost",
-      "abilities": [
-       "hemorrhage",
-       "sinister_strike"
-      ],
-      "by_rank": [
-       -3,
-       -5
-      ]
+      "abilities": ["hemorrhage", "sinister_strike"],
+      "by_rank": [-3, -5]
      }
     ],
     "status": "sourced",
@@ -583,16 +542,12 @@
      {
       "kind": "crit_percent",
       "per_rank": 10,
-      "abilities": [
-       "backstab"
-      ]
+      "abilities": ["backstab"]
      },
      {
       "kind": "combo_point_chance_percent",
       "per_rank": 15,
-      "abilities": [
-       "backstab"
-      ]
+      "abilities": ["backstab"]
      }
     ],
     "status": "sourced",
@@ -759,9 +714,7 @@
      {
       "kind": "energy_cost",
       "per_rank": -15,
-      "abilities": [
-       "eviscerate"
-      ]
+      "abilities": ["eviscerate"]
      }
     ],
     "status": "sourced",
@@ -817,10 +770,7 @@
      {
       "kind": "damage_percent",
       "per_rank": 10,
-      "abilities": [
-       "eviscerate",
-       "sinister_strike"
-      ]
+      "abilities": ["eviscerate", "sinister_strike"]
      }
     ],
     "status": "sourced",
@@ -899,25 +849,17 @@
      {
       "kind": "crit_percent",
       "per_rank": 1,
-      "main_hand": [
-       "dagger",
-       "fist_weapon"
-      ]
+      "main_hand": ["dagger", "fist_weapon"]
      },
      {
       "kind": "armor_ignore_percent",
       "per_rank": 3,
-      "main_hand": [
-       "mace"
-      ]
+      "main_hand": ["mace"]
      },
      {
       "kind": "extra_attack_percent",
       "per_rank": 1,
-      "main_hand": [
-       "sword",
-       "axe"
-      ]
+      "main_hand": ["sword", "axe"]
      }
     ],
     "status": "sourced",
@@ -948,16 +890,12 @@
      {
       "kind": "energy_gain",
       "per_rank": 3,
-      "abilities": [
-       "shank"
-      ]
+      "abilities": ["shank"]
      },
      {
       "kind": "cooldown_seconds",
       "per_rank": -0.4,
-      "abilities": [
-       "shank"
-      ]
+      "abilities": ["shank"]
      }
     ],
     "status": "sourced",
@@ -1045,11 +983,7 @@
      {
       "kind": "damage_percent",
       "per_rank": 4,
-      "abilities": [
-       "garrote",
-       "ambush",
-       "backstab"
-      ]
+      "abilities": ["garrote", "ambush", "backstab"]
      }
     ],
     "status": "sourced",
@@ -1076,13 +1010,8 @@
     "value": [
      {
       "kind": "energy_cost",
-      "by_rank": [
-       -10,
-       -20
-      ],
-      "abilities": [
-       "garrote"
-      ]
+      "by_rank": [-10, -20],
+      "abilities": ["garrote"]
      }
     ],
     "status": "sourced",
@@ -1129,9 +1058,7 @@
      {
       "kind": "crit_percent",
       "per_rank": 15,
-      "abilities": [
-       "ambush"
-      ]
+      "abilities": ["ambush"]
      }
     ],
     "status": "sourced",
@@ -1176,15 +1103,8 @@
     "value": [
      {
       "kind": "combo_point_chance_percent",
-      "by_rank": [
-       33,
-       67,
-       100
-      ],
-      "abilities": [
-       "ambush",
-       "garrote"
-      ]
+      "by_rank": [33, 67, 100],
+      "abilities": ["ambush", "garrote"]
      }
     ],
     "status": "sourced",
@@ -1238,9 +1158,7 @@
      {
       "kind": "damage_percent",
       "per_rank": 10,
-      "abilities": [
-       "rupture"
-      ]
+      "abilities": ["rupture"]
      }
     ],
     "status": "sourced",
@@ -1370,9 +1288,7 @@
      {
       "kind": "combo_point_chance_percent",
       "per_rank": 20,
-      "abilities": [
-       "shank"
-      ],
+      "abilities": ["shank"],
       "magnitude": 2,
       "next_finisher_discount": 10
      }

@@ -1,0 +1,229 @@
+{"set_id":1,"bonus":0,"position":0,"text":"Reduces the hit chance of Fear effects against you by 8%."}
+{"set_id":1,"bonus":2,"position":0,"text":"Chance on hit to gain 5% attack speed for 10 sec. Attacks while no allies are within 20 yds are 2 times as likely to activate this effect."}
+{"set_id":121,"bonus":1,"position":0,"text":"Reduces the duration of all movement impairing effects on you by 10%."}
+{"set_id":121,"bonus":2,"position":0,"text":"+5 All Resistances."}
+{"set_id":122,"bonus":1,"position":0,"text":"Harmful spell casts have a chance to steal 28 life from the target enemy."}
+{"set_id":122,"bonus":2,"position":0,"text":"+5 All Resistances."}
+{"set_id":123,"bonus":1,"position":0,"text":"Grants your melee attacks a chance to wound the target, causing them to Bleed for 70 damage over 10 sec."}
+{"set_id":123,"bonus":2,"position":0,"text":"+5 All Resistances."}
+{"set_id":124,"bonus":1,"position":0,"text":"Grants a chance when struck in combat to increase damage and healing done by magical spells and effects by up to 70 for 10 sec."}
+{"set_id":124,"bonus":2,"position":0,"text":"+5 All Resistances."}
+{"set_id":124,"bonus":3,"position":0,"text":"Reduces the chance for your attacks to be dodged or parried by 2%."}
+{"set_id":141,"bonus":0,"position":0,"text":"5% chance of dealing 30 to 50 Fire damage on a successful melee attack."}
+{"set_id":142,"bonus":0,"position":0,"text":"10% chance of dealing 15 to 25 Nature damage on a successful melee attack."}
+{"set_id":142,"bonus":1,"position":0,"text":"3% chance on melee attack of restoring 18 energy."}
+{"set_id":1667,"bonus":0,"position":0,"text":"+8 All Resistances."}
+{"set_id":1667,"bonus":2,"position":0,"text":"Chance on spellcast to restore 200 Mana, on melee attack to regenerate 20 Energy over 5 sec, and when struck by a melee attack to generate 10 Rage."}
+{"set_id":1667,"bonus":3,"position":0,"text":"When struck in combat, has a 5% chance to increase your movement speed by 10% for 8 sec. Can only occur once every 60 sec."}
+{"set_id":1669,"bonus":0,"position":0,"text":"+8 All Resistances."}
+{"set_id":1669,"bonus":2,"position":0,"text":"Your melee and ranged autoattacks have a 5% chance to energize you for 200 mana."}
+{"set_id":1669,"bonus":3,"position":0,"text":"When struck in combat, has a 8% chance to remove a Root effect from yourself. Can only occur once every 60 sec."}
+{"set_id":1671,"bonus":0,"position":0,"text":"+8 All Resistances."}
+{"set_id":1671,"bonus":2,"position":0,"text":"Your spellcasts have a 5% chance to energize you for 200 mana."}
+{"set_id":1671,"bonus":3,"position":0,"text":"When struck in combat has a 2% chance of freezing the attacker in place for 3 sec. Can only occur once every 60 sec."}
+{"set_id":1673,"bonus":0,"position":0,"text":"+8 All Resistances."}
+{"set_id":1673,"bonus":2,"position":0,"text":"Chance on melee autoattack and spellcast to increase your damage and healing done by magical spells and effects by up to 65 for 10 sec."}
+{"set_id":1673,"bonus":3,"position":0,"text":"When struck by a harmful spell, has a 7% chance of Silencing the caster for 3 sec. Can only occur once every 60 sec."}
+{"set_id":1675,"bonus":0,"position":0,"text":"+8 All Resistances."}
+{"set_id":1675,"bonus":2,"position":0,"text":"Your spellcasts have a 5% chance to energize you for 200 mana."}
+{"set_id":1675,"bonus":3,"position":0,"text":"When struck in combat has a 2% chance of shielding the wearer in a protective shield which will absorb 488 damage. Can only occur once every 60 sec."}
+{"set_id":1676,"bonus":0,"position":0,"text":"+8 All Resistances."}
+{"set_id":1676,"bonus":1,"position":0,"text":"Restores 15 health per 5 sec."}
+{"set_id":1676,"bonus":2,"position":0,"text":"Chance on melee attack to restore 20 Energy."}
+{"set_id":1676,"bonus":3,"position":0,"text":"When struck in combat, has a 5% chance to remove a Snare effect from yourself. Can only occur once every 60 sec."}
+{"set_id":1679,"bonus":0,"position":0,"text":"+8 All Resistances."}
+{"set_id":1679,"bonus":2,"position":0,"text":"Chance on melee autoattack and spellcast to increase your damage and healing done by magical spells and effects by up to 65 for 10 sec."}
+{"set_id":1679,"bonus":3,"position":0,"text":"When struck in melee combat, has a 5% chance of Disarming the attacker for 4 sec. Can only occur once every 60 sec."}
+{"set_id":1681,"bonus":0,"position":0,"text":"+8 All Resistances."}
+{"set_id":1681,"bonus":2,"position":0,"text":"Your spellcasts have a 5% chance to heal you for 270 to 330."}
+{"set_id":1681,"bonus":3,"position":0,"text":"When struck in combat has a 2% chance of causing the attacker to flee in terror for 2 sec. Can only occur once every 60 sec."}
+{"set_id":1778,"bonus":0,"position":0,"text":"+8 All Resistances."}
+{"set_id":1778,"bonus":1,"position":0,"text":"Restores 15 health per 5 sec."}
+{"set_id":1778,"bonus":2,"position":0,"text":"Chance on melee attack to heal for 88 to 132 and generate 10 Rage"}
+{"set_id":1778,"bonus":3,"position":0,"text":"When struck in combat, has a 10% chance to remove a Disarm effect from yourself. Can only occur once every 60 sec."}
+{"set_id":1778,"bonus":4,"position":0,"text":"+20 Strength."}
+{"set_id":181,"bonus":0,"position":0,"text":"+8 All Resistances."}
+{"set_id":181,"bonus":2,"position":0,"text":"When struck in combat has a 2% chance of freezing the attacker in place for 3 sec. Can only occur once every 60 sec."}
+{"set_id":181,"bonus":3,"position":0,"text":"Your spellcasts have a 5% chance to energize you for 200 mana."}
+{"set_id":182,"bonus":0,"position":0,"text":"+8 All Resistances."}
+{"set_id":182,"bonus":2,"position":0,"text":"When struck in combat has a 2% chance of shielding the wearer in a protective shield which will absorb 488 damage. Can only occur once every 60 sec."}
+{"set_id":182,"bonus":3,"position":0,"text":"Your spellcasts have a 5% chance to energize you for 200 mana."}
+{"set_id":183,"bonus":0,"position":0,"text":"+8 All Resistances."}
+{"set_id":183,"bonus":2,"position":0,"text":"When struck in combat has a 2% chance of causing the attacker to flee in terror for 2 sec. Can only occur once every 60 sec."}
+{"set_id":183,"bonus":3,"position":0,"text":"Your spellcasts have a 5% chance to heal you for 270 to 330."}
+{"set_id":184,"bonus":0,"position":0,"text":"+8 All Resistances."}
+{"set_id":184,"bonus":2,"position":0,"text":"When struck in combat, has a 5% chance to remove a Snare effect from yourself. Can only occur once every 60 sec."}
+{"set_id":184,"bonus":3,"position":0,"text":"Chance on melee attack to restore 20 Energy."}
+{"set_id":184,"bonus":4,"position":0,"text":"Restores 15 health per 5 sec."}
+{"set_id":185,"bonus":0,"position":0,"text":"+8 All Resistances."}
+{"set_id":185,"bonus":3,"position":0,"text":"When struck in combat, has a 5% chance to increase your movement speed by 10% for 8 sec. Can only occur once every 60 sec."}
+{"set_id":185,"bonus":4,"position":0,"text":"Chance on spellcast to restore 200 Mana, on melee attack to regenerate 20 Energy over 5 sec, and when struck by a melee attack to generate 10 Rage."}
+{"set_id":186,"bonus":0,"position":0,"text":"+8 All Resistances."}
+{"set_id":186,"bonus":2,"position":0,"text":"When struck in combat, has a 8% chance to remove a Root effect from yourself. Can only occur once every 60 sec."}
+{"set_id":186,"bonus":3,"position":0,"text":"Your melee and ranged autoattacks have a 5% chance to energize you for 200 mana."}
+{"set_id":187,"bonus":0,"position":0,"text":"+8 All Resistances."}
+{"set_id":187,"bonus":2,"position":0,"text":"When struck in melee combat, has a 5% chance of Disarming the attacker for 4 sec. Can only occur once every 60 sec."}
+{"set_id":187,"bonus":3,"position":0,"text":"Chance on melee autoattack and spellcast to increase your damage and healing done by magical spells and effects by up to 65 for 10 sec."}
+{"set_id":188,"bonus":0,"position":0,"text":"+8 All Resistances."}
+{"set_id":188,"bonus":2,"position":0,"text":"When struck by a harmful spell, has a 7% chance of Silencing the caster for 3 sec. Can only occur once every 60 sec."}
+{"set_id":188,"bonus":3,"position":0,"text":"Chance on melee autoattack and spellcast to increase your damage and healing done by magical spells and effects by up to 65 for 10 sec."}
+{"set_id":189,"bonus":0,"position":0,"text":"+8 All Resistances."}
+{"set_id":189,"bonus":1,"position":0,"text":"+15 Strength."}
+{"set_id":189,"bonus":2,"position":0,"text":"When struck in combat, has a 10% chance to remove a Disarm effect from yourself. Can only occur once every 60 sec."}
+{"set_id":189,"bonus":3,"position":0,"text":"Chance on melee attack to heal for 88 to 132 and generate 10 Rage"}
+{"set_id":189,"bonus":4,"position":0,"text":"Restores 15 health per 5 sec."}
+{"set_id":1968,"bonus":0,"position":0,"text":"+10 Shadow Resistance."}
+{"set_id":1968,"bonus":1,"position":0,"text":"+20 Strength."}
+{"set_id":1968,"bonus":2,"position":0,"text":"All party members within 30 yds are blessed, restoring 20 health every 5 sec."}
+{"set_id":1968,"bonus":4,"position":0,"text":"Increases damage done by Holy spells and effects by up to 29."}
+{"set_id":2071,"bonus":0,"position":0,"text":"Your attacks have a chance to increase your Attack Power by 40 and your healing spells have a chance to increase your Intellect by 20 for 15 sec."}
+{"set_id":2098,"bonus":1,"position":0,"text":"Reduces the cooldown of your Counterspell by 5 sec."}
+{"set_id":2098,"bonus":2,"position":0,"text":"Increases damage done by your spells and effects by up to 21 when fighting Elementals."}
+{"set_id":2098,"bonus":4,"position":0,"text":"Reduces the cooldown on Arcane Power by 60 sec, causes Combustion to last until you have dealt 4 critical strikes, and increases your chance to trigger Fingers of Frost by 5%."}
+{"set_id":2099,"bonus":1,"position":0,"text":"Reduces the cooldown of your Kidney Shot ability by 3 sec."}
+{"set_id":2099,"bonus":2,"position":0,"text":"Increases Attack Power against Humanoids by 36."}
+{"set_id":2099,"bonus":4,"position":0,"text":"Reduces the cost of your Eviscerate and Death Mark abilities by 5 Energy."}
+{"set_id":2100,"bonus":1,"position":0,"text":"Reduces the cast time of your Banish spell by 1.5 sec."}
+{"set_id":2100,"bonus":2,"position":0,"text":"Increases damage done by your spells and effects by up to 21 when fighting Demons."}
+{"set_id":2100,"bonus":4,"position":0,"text":"Your Life Tap generates 20% more Mana at no additional Health cost."}
+{"set_id":2101,"bonus":0,"position":0,"text":"Increases your attack speed and casting speed by 1%."}
+{"set_id":2101,"bonus":1,"position":0,"text":"Reduces the cooldown of your Trap abilities by 3 sec."}
+{"set_id":2101,"bonus":2,"position":0,"text":"Increases Attack Power against Beasts by 36."}
+{"set_id":2101,"bonus":4,"position":0,"text":"Reduces the cooldown of your Aimed Shot, Multi-Shot, and Strider Kick abilities by 1 sec."}
+{"set_id":2102,"bonus":0,"position":0,"text":"Increases your attack speed and casting speed by 1%."}
+{"set_id":2102,"bonus":1,"position":0,"text":"Reduces the cooldown of your Intimidating Shout ability by 30 sec."}
+{"set_id":2102,"bonus":2,"position":0,"text":"Increases Attack Power against Humanoids by 36."}
+{"set_id":2102,"bonus":4,"position":0,"text":"Reduces the cooldown of your Bloodrage ability by 30 sec."}
+{"set_id":2103,"bonus":0,"position":0,"text":"Increases Defense by 7."}
+{"set_id":2103,"bonus":1,"position":0,"text":"Reduces the cooldown of your Challenging Shout ability by 300 sec."}
+{"set_id":2103,"bonus":3,"position":0,"text":"Reduces the cooldown of your Last Stand ability by 60 sec."}
+{"set_id":2104,"bonus":0,"position":0,"text":"Increases Spirit by 10."}
+{"set_id":2104,"bonus":1,"position":0,"text":"Reduces the cooldown of your Fear Ward spell by 60 sec."}
+{"set_id":2104,"bonus":3,"position":0,"text":"Reduces the cooldown of your Penance and Prayer of Mending spells by 1 sec."}
+{"set_id":2105,"bonus":1,"position":0,"text":"Increases the duration of your Shackle Undead spell by 10 sec."}
+{"set_id":2105,"bonus":2,"position":0,"text":"Increases damage done by your spells and effects by up to 21 when fighting Undead."}
+{"set_id":2105,"bonus":4,"position":0,"text":"Reduces the cooldown of your Shadow Word: Death spell by 3 sec."}
+{"set_id":2106,"bonus":0,"position":0,"text":"Increases your attack speed and casting speed by 1%."}
+{"set_id":2106,"bonus":1,"position":0,"text":"Reduces the cooldown of your Hammer of Justice spell by 5 sec."}
+{"set_id":2106,"bonus":2,"position":0,"text":"Increases Attack Power against Undead by 36."}
+{"set_id":2106,"bonus":4,"position":0,"text":"Reduces the cooldown of your Judgement spell by 0.5 sec."}
+{"set_id":2107,"bonus":0,"position":0,"text":"Increases Spirit by 10."}
+{"set_id":2107,"bonus":1,"position":0,"text":"Reduces the cooldown of your Blessing of Protection spell by 30 sec."}
+{"set_id":2107,"bonus":3,"position":0,"text":"Reduces the cooldown of your Holy Shock spell by 1 sec."}
+{"set_id":2108,"bonus":0,"position":0,"text":"Increases Defense by 7."}
+{"set_id":2108,"bonus":1,"position":0,"text":"Reduces the cast time on your Turn Undead spell by 1.5 sec."}
+{"set_id":2108,"bonus":3,"position":0,"text":"Reduces the duration of Forbearance any time you gain it by 10.0 sec."}
+{"set_id":2109,"bonus":0,"position":0,"text":"Increases Spirit by 10."}
+{"set_id":2109,"bonus":1,"position":0,"text":"Increases the radius of effect of your beneficial Fire and Water totems by 10 yds."}
+{"set_id":2109,"bonus":3,"position":0,"text":"Reduces the cooldown of your Riptide spell by 1 sec."}
+{"set_id":2110,"bonus":0,"position":0,"text":"Increases your attack speed and casting speed by 1%."}
+{"set_id":2110,"bonus":1,"position":0,"text":"Increases the radius of effect of your beneficial Air and Earth totems by 10 yds."}
+{"set_id":2110,"bonus":2,"position":0,"text":"Increases Attack Power against Elementals by 36."}
+{"set_id":2110,"bonus":4,"position":0,"text":"Reduces the cooldown of your Stormstrike ability by 0.5 sec."}
+{"set_id":2111,"bonus":1,"position":0,"text":"Reduces the cooldown of your Earthbind Totem spell by 2 sec."}
+{"set_id":2111,"bonus":2,"position":0,"text":"Increases damage done by your spells and effects by up to 21 when fighting Elementals."}
+{"set_id":2111,"bonus":4,"position":0,"text":"Reduces the cooldown of your Lightning Mastery spell by 30 sec."}
+{"set_id":2112,"bonus":0,"position":0,"text":"Increases Spirit by 10."}
+{"set_id":2112,"bonus":1,"position":0,"text":"Increases the range of your Rebirth spell by 15 yards and reduces its Mana cost by 50%."}
+{"set_id":2112,"bonus":3,"position":0,"text":"Reduces the cooldown of your Swiftmend spell by 3.0 sec."}
+{"set_id":2113,"bonus":0,"position":0,"text":"Increases Defense by 7."}
+{"set_id":2113,"bonus":1,"position":0,"text":"Reduces the cooldown on your Challenging Roar ability by 300 sec."}
+{"set_id":2113,"bonus":3,"position":0,"text":"Reduces the cooldown of your Barkskin ability by 20 sec."}
+{"set_id":2114,"bonus":1,"position":0,"text":"Reduces the cooldown of your Nature's Grasp spell by 15 sec."}
+{"set_id":2114,"bonus":2,"position":0,"text":"Increases damage done by your spells and effects by up to 21 when fighting Demons."}
+{"set_id":2114,"bonus":4,"position":0,"text":"Increases the duration of your Insect Swarm spell by 4 sec."}
+{"set_id":2115,"bonus":0,"position":0,"text":"Increases your attack speed and casting speed by 1%."}
+{"set_id":2115,"bonus":1,"position":0,"text":"Your Hibernate spell is now castable in Cat Form and its cast time is reduced by 1.5 sec while you are in Cat Form, but Hibernate gains a cooldown of 15 sec."}
+{"set_id":2115,"bonus":2,"position":0,"text":"Increases Attack Power against Demons by 36."}
+{"set_id":2115,"bonus":4,"position":0,"text":"Reduces the cooldown of your Shifting Power ability by 1.0 sec."}
+{"set_id":2136,"bonus":0,"position":0,"text":"+10 Fire Resistance."}
+{"set_id":2136,"bonus":1,"position":0,"text":"+15 Stamina."}
+{"set_id":2136,"bonus":3,"position":0,"text":"Melee attacks have a chance to increase your Critical Strike chance by 2% for 20 sec. This effect is doubled in swamps."}
+{"set_id":241,"bonus":0,"position":0,"text":"+10 All Resistances."}
+{"set_id":241,"bonus":1,"position":0,"text":"Increases damage done to Dragonkin by magical spells and effects by up to 53."}
+{"set_id":261,"bonus":0,"position":0,"text":"+30 Attack Power against Humanoids."}
+{"set_id":261,"bonus":1,"position":0,"text":"Improves your chance to get a critical strike by 1.0%. This effect is doubled at Night."}
+{"set_id":261,"bonus":2,"position":0,"text":"1% chance on a melee hit to call forth the spirit of Eskhandar to protect you in battle for 2 min."}
+{"set_id":321,"bonus":2,"position":0,"text":"Imperial discipline prevents your movement speed from being reduced below 80%."}
+{"set_id":321,"bonus":3,"position":0,"text":"+20 Strength."}
+{"set_id":441,"bonus":0,"position":0,"text":"Minor increase to running and swimming speed. Does not stack with similar effects."}
+{"set_id":442,"bonus":0,"position":0,"text":"Improves your chance to get a critical strike with melee attacks by 1.0%."}
+{"set_id":467,"bonus":0,"position":0,"text":"+5 Stamina."}
+{"set_id":467,"bonus":1,"position":0,"text":"Improves your chance to get a critical strike with melee attacks by 1.0%."}
+{"set_id":468,"bonus":0,"position":0,"text":"+5 Stamina."}
+{"set_id":468,"bonus":1,"position":0,"text":"Improves your chance to get a critical strike with melee attacks by 1.0%."}
+{"set_id":469,"bonus":0,"position":0,"text":"+5 Stamina."}
+{"set_id":469,"bonus":1,"position":0,"text":"Improves your chance to get a critical strike with melee attacks by 1.0%."}
+{"set_id":470,"bonus":0,"position":0,"text":"+5 Stamina."}
+{"set_id":471,"bonus":0,"position":0,"text":"+5 Stamina."}
+{"set_id":471,"bonus":1,"position":0,"text":"Improves your chance to get a critical strike with melee attacks by 1.0%."}
+{"set_id":472,"bonus":0,"position":0,"text":"+5 Stamina."}
+{"set_id":473,"bonus":0,"position":0,"text":"+5 Stamina."}
+{"set_id":474,"bonus":1,"position":0,"text":"Decreases the cooldown of Intimidating Shout by 15 sec."}
+{"set_id":474,"bonus":2,"position":0,"text":"Decrease the rage cost of Whirlwind by 3."}
+{"set_id":475,"bonus":1,"position":0,"text":"Reduces the casting time of your Holy Light spell by 0.1 sec."}
+{"set_id":475,"bonus":2,"position":0,"text":"Increases the duration of all Blessings by 10%."}
+{"set_id":476,"bonus":1,"position":0,"text":"Improves the duration of your Frost Shock spell by 1 sec."}
+{"set_id":476,"bonus":2,"position":0,"text":"Increase the range of your Lightning Bolt spell by 5 yds."}
+{"set_id":477,"bonus":1,"position":0,"text":"Decreases the cooldown of Concussive Shot by 1 sec."}
+{"set_id":477,"bonus":2,"position":0,"text":"Increases the duration of Serpent Sting by 3 sec."}
+{"set_id":478,"bonus":1,"position":0,"text":"Decreases the cooldown of Blind by 20 sec."}
+{"set_id":478,"bonus":2,"position":0,"text":"Decrease the energy cost of Eviscerate and Rupture by 5."}
+{"set_id":479,"bonus":1,"position":0,"text":"Increases the duration of Faerie Fire by 5 sec."}
+{"set_id":479,"bonus":2,"position":0,"text":"Increases the critical hit chance of your Starfire spell 3%."}
+{"set_id":480,"bonus":1,"position":0,"text":"Increase the range of your Smite and Holy Fire spells by 5 yds."}
+{"set_id":480,"bonus":2,"position":0,"text":"Reduces the casting time of your Mind Control spell by 0.5 sec."}
+{"set_id":481,"bonus":1,"position":0,"text":"Increases the damage of Corruption by 2%."}
+{"set_id":481,"bonus":2,"position":0,"text":"Decreases the cooldown of Death Coil by 15%."}
+{"set_id":482,"bonus":1,"position":0,"text":"Decreases the mana cost of Arcane Intellect and Arcane Brilliance by 5%."}
+{"set_id":482,"bonus":2,"position":0,"text":"Reduces the casting time of your Flamestrike spell by 0.5 sec."}
+{"set_id":483,"bonus":0,"position":0,"text":"+5 Stamina."}
+{"set_id":483,"bonus":1,"position":0,"text":"Improves your chance to get a critical strike with melee attacks by 1.0%."}
+{"set_id":484,"bonus":0,"position":0,"text":"+5 Stamina."}
+{"set_id":484,"bonus":1,"position":0,"text":"Improves your chance to get a critical strike with melee attacks by 1.0%."}
+{"set_id":485,"bonus":0,"position":0,"text":"+5 Stamina."}
+{"set_id":486,"bonus":0,"position":0,"text":"+5 Stamina."}
+{"set_id":486,"bonus":1,"position":0,"text":"Improves your chance to get a critical strike with melee attacks by 1.0%."}
+{"set_id":487,"bonus":0,"position":0,"text":"+5 Stamina."}
+{"set_id":487,"bonus":1,"position":0,"text":"Improves your chance to get a critical strike with melee attacks by 1.0%."}
+{"set_id":488,"bonus":0,"position":0,"text":"+5 Stamina."}
+{"set_id":489,"bonus":1,"position":0,"text":"Improves your chance to get a critical strike with melee attacks by 2.0%."}
+{"set_id":491,"bonus":0,"position":0,"text":"+4 All Resistances."}
+{"set_id":511,"bonus":0,"position":0,"text":"+8 All Resistances."}
+{"set_id":511,"bonus":1,"position":0,"text":"Chance on melee attack to heal you for 88 to 132."}
+{"set_id":511,"bonus":3,"position":0,"text":"+200 Armor."}
+{"set_id":512,"bonus":0,"position":0,"text":"+8 All Resistances."}
+{"set_id":512,"bonus":1,"position":0,"text":"Chance on melee attack to restore 20 Energy."}
+{"set_id":512,"bonus":3,"position":0,"text":"+200 Armor."}
+{"set_id":513,"bonus":0,"position":0,"text":"+8 All Resistances."}
+{"set_id":513,"bonus":1,"position":0,"text":"When struck in combat has a chance of returning 300 mana, 10 rage, or 40 energy to the wearer."}
+{"set_id":513,"bonus":4,"position":0,"text":"+200 Armor."}
+{"set_id":514,"bonus":0,"position":0,"text":"+8 All Resistances."}
+{"set_id":514,"bonus":1,"position":0,"text":"When struck in combat has a 2% chance of shielding the wearer in a protective shield which will absorb 488 damage. Can only occur once every 60 sec."}
+{"set_id":514,"bonus":3,"position":0,"text":"+200 Armor."}
+{"set_id":515,"bonus":0,"position":0,"text":"+8 All Resistances."}
+{"set_id":515,"bonus":1,"position":0,"text":"Your normal ranged attacks have a 4% chance of restoring 200 mana."}
+{"set_id":515,"bonus":3,"position":0,"text":"+200 Armor."}
+{"set_id":516,"bonus":0,"position":0,"text":"+8 All Resistances."}
+{"set_id":516,"bonus":1,"position":0,"text":"Chance on melee attack to increase your damage and healing done by magical spells and effects by up to 65 for 10 sec."}
+{"set_id":516,"bonus":3,"position":0,"text":"+200 Armor."}
+{"set_id":517,"bonus":0,"position":0,"text":"+8 All Resistances."}
+{"set_id":517,"bonus":1,"position":0,"text":"When struck in combat has a 2% chance of freezing the attacker in place for 3 sec. Can only occur once every 60 sec."}
+{"set_id":517,"bonus":3,"position":0,"text":"+200 Armor."}
+{"set_id":518,"bonus":0,"position":0,"text":"+8 All Resistances."}
+{"set_id":518,"bonus":1,"position":0,"text":"When struck in combat has a 2% chance of causing the attacker to flee in terror for 2 sec. Can only occur once every 60 sec."}
+{"set_id":518,"bonus":3,"position":0,"text":"+200 Armor."}
+{"set_id":519,"bonus":0,"position":0,"text":"+8 All Resistances."}
+{"set_id":519,"bonus":1,"position":0,"text":"Chance on spell cast to increase your damage and healing by up to 65 for 10 sec."}
+{"set_id":519,"bonus":3,"position":0,"text":"+200 Armor."}
+{"set_id":520,"bonus":0,"position":0,"text":"+200 Armor."}
+{"set_id":520,"bonus":1,"position":0,"text":"Decreases the magical resistances of your spell targets by 5."}
+{"set_id":520,"bonus":2,"position":0,"text":"Reduces the hit chance of Silence and Interrupt effects against you by 10%."}
+{"set_id":520,"bonus":4,"position":0,"text":"The Ironweave hardens under duress, reducing damage taken while Stunned by 15%."}
+{"set_id":533,"bonus":0,"position":0,"text":"Increases your damage against undead by 2%."}
+{"set_id":534,"bonus":0,"position":0,"text":"Increases your damage against undead by 2%."}
+{"set_id":535,"bonus":0,"position":0,"text":"Increases your damage against undead by 2%."}
+{"set_id":536,"bonus":0,"position":0,"text":"Increases your damage against undead by 2%."}
+{"set_id":65,"bonus":0,"position":0,"text":"Chance on Hit: Immobilizes the target and lowers their armor by 100 for 10 sec."}
+{"set_id":81,"bonus":0,"position":0,"text":"Increases run speed by 8%."}
+{"set_id":81,"bonus":2,"position":0,"text":"Falling below 25% health grants Return to Sender, reflecting the next spell cast on you within 6 sec. Can only occur once every 3 min."}

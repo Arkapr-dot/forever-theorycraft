@@ -1,0 +1,186 @@
+{"enchant":"Accurate Scope","stat":"weapon_damage","value":3,"position":0}
+{"enchant":"Biznicks 247x128 Accurascope","stat":"hit_percent","value":3,"position":0}
+{"enchant":"Crude Scope","stat":"weapon_damage","value":1,"position":0}
+{"enchant":"Deadly Scope","stat":"weapon_damage","value":5,"position":0}
+{"enchant":"Enchant 2H Weapon - Agility","stat":"agility","value":25,"position":0}
+{"enchant":"Enchant 2H Weapon - Greater Impact","stat":"weapon_damage","value":7,"position":0}
+{"enchant":"Enchant 2H Weapon - Impact","stat":"weapon_damage","value":6,"position":0}
+{"enchant":"Enchant 2H Weapon - Lesser Agility","stat":"agility","value":15,"position":0}
+{"enchant":"Enchant 2H Weapon - Lesser Impact","stat":"weapon_damage","value":5,"position":0}
+{"enchant":"Enchant 2H Weapon - Lesser Intellect","stat":"intellect","value":5,"position":0}
+{"enchant":"Enchant 2H Weapon - Lesser Spirit","stat":"spirit","value":5,"position":0}
+{"enchant":"Enchant 2H Weapon - Lesser Strength","stat":"strength","value":15,"position":0}
+{"enchant":"Enchant 2H Weapon - Major Intellect","stat":"intellect","value":9,"position":0}
+{"enchant":"Enchant 2H Weapon - Major Spirit","stat":"spirit","value":9,"position":0}
+{"enchant":"Enchant 2H Weapon - Mighty Healing Power","stat":"healing","value":100,"position":0}
+{"enchant":"Enchant 2H Weapon - Mighty Healing Power","stat":"spell_damage","value":34,"position":1}
+{"enchant":"Enchant 2H Weapon - Mighty Spell Power","stat":"spell_damage","value":55,"position":0}
+{"enchant":"Enchant 2H Weapon - Mighty Spell Power","stat":"healing","value":55,"position":1}
+{"enchant":"Enchant 2H Weapon - Minor Impact","stat":"weapon_damage","value":4,"position":0}
+{"enchant":"Enchant 2H Weapon - Spellblasting","stat":"spell_damage","value":65,"position":0}
+{"enchant":"Enchant 2H Weapon - Spellblasting","stat":"healing","value":65,"position":1}
+{"enchant":"Enchant 2H Weapon - Strength","stat":"strength","value":25,"position":0}
+{"enchant":"Enchant 2H Weapon - Superior Impact","stat":"weapon_damage","value":9,"position":0}
+{"enchant":"Enchant Boots - Agility","stat":"agility","value":5,"position":0}
+{"enchant":"Enchant Boots - Greater Agility","stat":"agility","value":7,"position":0}
+{"enchant":"Enchant Boots - Greater Stamina","stat":"stamina","value":7,"position":0}
+{"enchant":"Enchant Boots - Lesser Agility","stat":"agility","value":4,"position":0}
+{"enchant":"Enchant Boots - Lesser Spirit","stat":"spirit","value":4,"position":0}
+{"enchant":"Enchant Boots - Lesser Stamina","stat":"stamina","value":4,"position":0}
+{"enchant":"Enchant Boots - Minor Agility","stat":"agility","value":3,"position":0}
+{"enchant":"Enchant Boots - Minor Stamina","stat":"stamina","value":3,"position":0}
+{"enchant":"Enchant Boots - Spirit","stat":"spirit","value":5,"position":0}
+{"enchant":"Enchant Boots - Stamina","stat":"stamina","value":5,"position":0}
+{"enchant":"Enchant Bracer - Agility","stat":"agility","value":5,"position":0}
+{"enchant":"Enchant Bracer - Deflection","stat":"defense","value":7,"position":0}
+{"enchant":"Enchant Bracer - Greater Agility","stat":"agility","value":7,"position":0}
+{"enchant":"Enchant Bracer - Greater Intellect","stat":"intellect","value":7,"position":0}
+{"enchant":"Enchant Bracer - Greater Spellpower","stat":"spell_damage","value":16,"position":0}
+{"enchant":"Enchant Bracer - Greater Spellpower","stat":"healing","value":16,"position":1}
+{"enchant":"Enchant Bracer - Greater Spirit","stat":"spirit","value":7,"position":0}
+{"enchant":"Enchant Bracer - Greater Stamina","stat":"stamina","value":7,"position":0}
+{"enchant":"Enchant Bracer - Greater Strength","stat":"strength","value":7,"position":0}
+{"enchant":"Enchant Bracer - Healing Power","stat":"healing","value":24,"position":0}
+{"enchant":"Enchant Bracer - Inferior Stamina","stat":"stamina","value":2,"position":0}
+{"enchant":"Enchant Bracer - Intellect","stat":"intellect","value":5,"position":0}
+{"enchant":"Enchant Bracer - Lesser Agility","stat":"agility","value":4,"position":0}
+{"enchant":"Enchant Bracer - Lesser Deflection","stat":"defense","value":5,"position":0}
+{"enchant":"Enchant Bracer - Lesser Healing Power","stat":"healing","value":16,"position":0}
+{"enchant":"Enchant Bracer - Lesser Healing Power","stat":"spell_damage","value":6,"position":1}
+{"enchant":"Enchant Bracer - Lesser Intellect","stat":"intellect","value":3,"position":0}
+{"enchant":"Enchant Bracer - Lesser Spirit","stat":"spirit","value":4,"position":0}
+{"enchant":"Enchant Bracer - Lesser Stamina","stat":"stamina","value":4,"position":0}
+{"enchant":"Enchant Bracer - Lesser Strength","stat":"strength","value":4,"position":0}
+{"enchant":"Enchant Bracer - Mana Regeneration","stat":"mp5","value":4,"position":0}
+{"enchant":"Enchant Bracer - Minor Agility","stat":"agility","value":3,"position":0}
+{"enchant":"Enchant Bracer - Minor Deflect","stat":"defense","value":3,"position":0}
+{"enchant":"Enchant Bracer - Minor Healing Power","stat":"healing","value":8,"position":0}
+{"enchant":"Enchant Bracer - Minor Healing Power","stat":"spell_damage","value":3,"position":1}
+{"enchant":"Enchant Bracer - Minor Intellect","stat":"intellect","value":3,"position":0}
+{"enchant":"Enchant Bracer - Minor Spirit","stat":"spirit","value":3,"position":0}
+{"enchant":"Enchant Bracer - Minor Stamina","stat":"stamina","value":3,"position":0}
+{"enchant":"Enchant Bracer - Minor Strength","stat":"strength","value":3,"position":0}
+{"enchant":"Enchant Bracer - Spirit","stat":"spirit","value":5,"position":0}
+{"enchant":"Enchant Bracer - Stamina","stat":"stamina","value":5,"position":0}
+{"enchant":"Enchant Bracer - Strength","stat":"strength","value":5,"position":0}
+{"enchant":"Enchant Bracer - Superior Agility","stat":"agility","value":9,"position":0}
+{"enchant":"Enchant Bracer - Superior Deflection","stat":"defense","value":9,"position":0}
+{"enchant":"Enchant Bracer - Superior Intellect","stat":"intellect","value":9,"position":0}
+{"enchant":"Enchant Bracer - Superior Spirit","stat":"spirit","value":9,"position":0}
+{"enchant":"Enchant Bracer - Superior Stamina","stat":"stamina","value":9,"position":0}
+{"enchant":"Enchant Bracer - Superior Strength","stat":"strength","value":9,"position":0}
+{"enchant":"Enchant Chest - Greater Intellect","stat":"intellect","value":6,"position":0}
+{"enchant":"Enchant Chest - Greater Stamina","stat":"stamina","value":6,"position":0}
+{"enchant":"Enchant Chest - Greater Stats","stat":"strength","value":4,"position":0}
+{"enchant":"Enchant Chest - Greater Stats","stat":"agility","value":4,"position":1}
+{"enchant":"Enchant Chest - Greater Stats","stat":"stamina","value":4,"position":2}
+{"enchant":"Enchant Chest - Greater Stats","stat":"intellect","value":4,"position":3}
+{"enchant":"Enchant Chest - Greater Stats","stat":"spirit","value":4,"position":4}
+{"enchant":"Enchant Chest - Inferior Stamina","stat":"stamina","value":2,"position":0}
+{"enchant":"Enchant Chest - Intellect","stat":"intellect","value":4,"position":0}
+{"enchant":"Enchant Chest - Lesser Intellect","stat":"intellect","value":3,"position":0}
+{"enchant":"Enchant Chest - Lesser Stamina","stat":"stamina","value":3,"position":0}
+{"enchant":"Enchant Chest - Lesser Stats","stat":"strength","value":2,"position":0}
+{"enchant":"Enchant Chest - Lesser Stats","stat":"agility","value":2,"position":1}
+{"enchant":"Enchant Chest - Lesser Stats","stat":"stamina","value":2,"position":2}
+{"enchant":"Enchant Chest - Lesser Stats","stat":"intellect","value":2,"position":3}
+{"enchant":"Enchant Chest - Lesser Stats","stat":"spirit","value":2,"position":4}
+{"enchant":"Enchant Chest - Major Intellect","stat":"intellect","value":10,"position":0}
+{"enchant":"Enchant Chest - Major Stamina","stat":"stamina","value":10,"position":0}
+{"enchant":"Enchant Chest - Minor Intellect","stat":"intellect","value":2,"position":0}
+{"enchant":"Enchant Chest - Minor Stats","stat":"strength","value":1,"position":0}
+{"enchant":"Enchant Chest - Minor Stats","stat":"agility","value":1,"position":1}
+{"enchant":"Enchant Chest - Minor Stats","stat":"stamina","value":1,"position":2}
+{"enchant":"Enchant Chest - Minor Stats","stat":"intellect","value":1,"position":3}
+{"enchant":"Enchant Chest - Minor Stats","stat":"spirit","value":1,"position":4}
+{"enchant":"Enchant Chest - Stamina","stat":"stamina","value":4,"position":0}
+{"enchant":"Enchant Chest - Stats","stat":"strength","value":3,"position":0}
+{"enchant":"Enchant Chest - Stats","stat":"agility","value":3,"position":1}
+{"enchant":"Enchant Chest - Stats","stat":"stamina","value":3,"position":2}
+{"enchant":"Enchant Chest - Stats","stat":"intellect","value":3,"position":3}
+{"enchant":"Enchant Chest - Stats","stat":"spirit","value":3,"position":4}
+{"enchant":"Enchant Chest - Superior Intellect","stat":"intellect","value":8,"position":0}
+{"enchant":"Enchant Chest - Superior Stamina","stat":"stamina","value":8,"position":0}
+{"enchant":"Enchant Cloak - Agility","stat":"agility","value":5,"position":0}
+{"enchant":"Enchant Cloak - Defense","stat":"armor","value":30,"position":0}
+{"enchant":"Enchant Cloak - Dodge","stat":"dodge_percent","value":1,"position":0}
+{"enchant":"Enchant Cloak - Fire Resistance","stat":"fire_resistance","value":12,"position":0}
+{"enchant":"Enchant Cloak - Greater Defense","stat":"armor","value":60,"position":0}
+{"enchant":"Enchant Cloak - Greater Fire Resistance","stat":"fire_resistance","value":15,"position":0}
+{"enchant":"Enchant Cloak - Greater Nature Resistance","stat":"nature_resistance","value":15,"position":0}
+{"enchant":"Enchant Cloak - Greater Resistance","stat":"arcane_resistance","value":5,"position":0}
+{"enchant":"Enchant Cloak - Greater Resistance","stat":"fire_resistance","value":5,"position":1}
+{"enchant":"Enchant Cloak - Greater Resistance","stat":"frost_resistance","value":5,"position":2}
+{"enchant":"Enchant Cloak - Greater Resistance","stat":"holy_resistance","value":5,"position":3}
+{"enchant":"Enchant Cloak - Greater Resistance","stat":"nature_resistance","value":5,"position":4}
+{"enchant":"Enchant Cloak - Greater Resistance","stat":"shadow_resistance","value":5,"position":5}
+{"enchant":"Enchant Cloak - Lesser Agility","stat":"agility","value":3,"position":0}
+{"enchant":"Enchant Cloak - Lesser Fire Resistance","stat":"fire_resistance","value":10,"position":0}
+{"enchant":"Enchant Cloak - Lesser Protection","stat":"armor","value":20,"position":0}
+{"enchant":"Enchant Cloak - Lesser Shadow Resistance","stat":"shadow_resistance","value":10,"position":0}
+{"enchant":"Enchant Cloak - Minor Agility","stat":"agility","value":3,"position":0}
+{"enchant":"Enchant Cloak - Minor Protection","stat":"armor","value":10,"position":0}
+{"enchant":"Enchant Cloak - Minor Resistance","stat":"arcane_resistance","value":2,"position":0}
+{"enchant":"Enchant Cloak - Minor Resistance","stat":"fire_resistance","value":2,"position":1}
+{"enchant":"Enchant Cloak - Minor Resistance","stat":"frost_resistance","value":2,"position":2}
+{"enchant":"Enchant Cloak - Minor Resistance","stat":"holy_resistance","value":2,"position":3}
+{"enchant":"Enchant Cloak - Minor Resistance","stat":"nature_resistance","value":2,"position":4}
+{"enchant":"Enchant Cloak - Minor Resistance","stat":"shadow_resistance","value":2,"position":5}
+{"enchant":"Enchant Cloak - Resistance","stat":"arcane_resistance","value":3,"position":0}
+{"enchant":"Enchant Cloak - Resistance","stat":"fire_resistance","value":3,"position":1}
+{"enchant":"Enchant Cloak - Resistance","stat":"frost_resistance","value":3,"position":2}
+{"enchant":"Enchant Cloak - Resistance","stat":"holy_resistance","value":3,"position":3}
+{"enchant":"Enchant Cloak - Resistance","stat":"nature_resistance","value":3,"position":4}
+{"enchant":"Enchant Cloak - Resistance","stat":"shadow_resistance","value":3,"position":5}
+{"enchant":"Enchant Cloak - Superior Defense","stat":"armor","value":70,"position":0}
+{"enchant":"Enchant Gloves - Agility","stat":"agility","value":7,"position":0}
+{"enchant":"Enchant Gloves - Arcane Power","stat":"arcane_spell_damage","value":20,"position":0}
+{"enchant":"Enchant Gloves - Fire Power","stat":"fire_spell_damage","value":20,"position":0}
+{"enchant":"Enchant Gloves - Frost Power","stat":"frost_spell_damage","value":20,"position":0}
+{"enchant":"Enchant Gloves - Greater Agility","stat":"agility","value":10,"position":0}
+{"enchant":"Enchant Gloves - Greater Strength","stat":"strength","value":10,"position":0}
+{"enchant":"Enchant Gloves - Healing Power","stat":"healing","value":35,"position":0}
+{"enchant":"Enchant Gloves - Healing Power","stat":"spell_damage","value":12,"position":1}
+{"enchant":"Enchant Gloves - Holy Power","stat":"holy_spell_damage","value":20,"position":0}
+{"enchant":"Enchant Gloves - Minor Haste","stat":"haste_percent","value":1,"position":0}
+{"enchant":"Enchant Gloves - Natural Power","stat":"nature_spell_damage","value":20,"position":0}
+{"enchant":"Enchant Gloves - Shadow Power","stat":"shadow_spell_damage","value":20,"position":0}
+{"enchant":"Enchant Gloves - Strength","stat":"strength","value":7,"position":0}
+{"enchant":"Enchant Gloves - Superior Agility","stat":"agility","value":15,"position":0}
+{"enchant":"Enchant Gloves - Superior Strength","stat":"strength","value":15,"position":0}
+{"enchant":"Enchant Necklace - Agility","stat":"agility","value":5,"position":0}
+{"enchant":"Enchant Necklace - Deflection","stat":"defense","value":5,"position":0}
+{"enchant":"Enchant Necklace - Healing Power","stat":"healing","value":11,"position":0}
+{"enchant":"Enchant Necklace - Healing Power","stat":"spell_damage","value":4,"position":1}
+{"enchant":"Enchant Necklace - Spell Power","stat":"spell_damage","value":6,"position":0}
+{"enchant":"Enchant Necklace - Spell Power","stat":"healing","value":6,"position":1}
+{"enchant":"Enchant Necklace - Strength","stat":"strength","value":5,"position":0}
+{"enchant":"Enchant Off-Hand - Wisdom","stat":"intellect","value":6,"position":0}
+{"enchant":"Enchant Off-Hand - Wisdom","stat":"spirit","value":5,"position":1}
+{"enchant":"Enchant Shield - Frost Resistance","stat":"frost_resistance","value":8,"position":0}
+{"enchant":"Enchant Shield - Greater Spirit","stat":"spirit","value":7,"position":0}
+{"enchant":"Enchant Shield - Greater Stamina","stat":"stamina","value":9,"position":0}
+{"enchant":"Enchant Shield - Lesser Block","stat":"block_percent","value":2,"position":0}
+{"enchant":"Enchant Shield - Lesser Protection","stat":"armor","value":30,"position":0}
+{"enchant":"Enchant Shield - Lesser Spirit","stat":"spirit","value":3,"position":0}
+{"enchant":"Enchant Shield - Lesser Stamina","stat":"stamina","value":5,"position":0}
+{"enchant":"Enchant Shield - Minor Stamina","stat":"stamina","value":3,"position":0}
+{"enchant":"Enchant Shield - Spirit","stat":"spirit","value":5,"position":0}
+{"enchant":"Enchant Shield - Stamina","stat":"stamina","value":7,"position":0}
+{"enchant":"Enchant Shield - Superior Spirit","stat":"spirit","value":9,"position":0}
+{"enchant":"Enchant Weapon - Agility","stat":"agility","value":15,"position":0}
+{"enchant":"Enchant Weapon - Greater Striking","stat":"weapon_damage","value":4,"position":0}
+{"enchant":"Enchant Weapon - Healing Power","stat":"healing","value":55,"position":0}
+{"enchant":"Enchant Weapon - Lesser Striking","stat":"weapon_damage","value":2,"position":0}
+{"enchant":"Enchant Weapon - Mighty Intellect","stat":"intellect","value":22,"position":0}
+{"enchant":"Enchant Weapon - Mighty Spirit","stat":"spirit","value":22,"position":0}
+{"enchant":"Enchant Weapon - Minor Striking","stat":"weapon_damage","value":1,"position":0}
+{"enchant":"Enchant Weapon - Spell Power","stat":"spell_damage","value":30,"position":0}
+{"enchant":"Enchant Weapon - Spell Power","stat":"healing","value":30,"position":1}
+{"enchant":"Enchant Weapon - Strength","stat":"strength","value":15,"position":0}
+{"enchant":"Enchant Weapon - Striking","stat":"weapon_damage","value":3,"position":0}
+{"enchant":"Enchant Weapon - Superior Striking","stat":"weapon_damage","value":5,"position":0}
+{"enchant":"Enchant Weapon - Winter's Might","stat":"frost_spell_damage","value":15,"position":0}
+{"enchant":"SAF-T Ultra Precision Scope","stat":"crit_percent","value":2,"position":0}
+{"enchant":"Sniper Scope","stat":"weapon_damage","value":7,"position":0}
+{"enchant":"Standard Scope","stat":"weapon_damage","value":2,"position":0}

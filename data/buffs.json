@@ -5,9 +5,7 @@
    "id": "battle_shout",
    "name": "Battle Shout",
    "group": "raid",
-   "for": [
-    "melee"
-   ],
+   "for": ["melee"],
    "stats": {
     "melee_attack_power": 139
    },
@@ -20,9 +18,7 @@
    "id": "blessing_of_might",
    "name": "Blessing of Might",
    "group": "raid",
-   "for": [
-    "melee"
-   ],
+   "for": ["melee"],
    "stats": {
     "melee_attack_power": 133
    },
@@ -35,11 +31,7 @@
    "id": "blessing_of_kings",
    "name": "Blessing of Kings",
    "group": "raid",
-   "for": [
-    "melee",
-    "ranged",
-    "caster"
-   ],
+   "for": ["melee", "ranged", "caster"],
    "stat_percent": 10,
    "preset": "raid",
    "status": "sourced",
@@ -50,11 +42,7 @@
    "id": "mark_of_the_wild",
    "name": "Mark of the Wild",
    "group": "raid",
-   "for": [
-    "melee",
-    "ranged",
-    "caster"
-   ],
+   "for": ["melee", "ranged", "caster"],
    "stats": {
     "strength": 16,
     "agility": 16,
@@ -71,11 +59,7 @@
    "id": "power_word_fortitude",
    "name": "Power Word: Fortitude",
    "group": "raid",
-   "for": [
-    "melee",
-    "ranged",
-    "caster"
-   ],
+   "for": ["melee", "ranged", "caster"],
    "stats": {
     "stamina": 70
    },
@@ -87,11 +71,7 @@
    "id": "arcane_intellect",
    "name": "Arcane Intellect",
    "group": "raid",
-   "for": [
-    "melee",
-    "ranged",
-    "caster"
-   ],
+   "for": ["melee", "ranged", "caster"],
    "stats": {
     "intellect": 31
    },
@@ -103,11 +83,7 @@
    "id": "divine_spirit",
    "name": "Divine Spirit",
    "group": "raid",
-   "for": [
-    "melee",
-    "ranged",
-    "caster"
-   ],
+   "for": ["melee", "ranged", "caster"],
    "stats": {
     "spirit": 40
    },
@@ -119,9 +95,7 @@
    "id": "strength_of_earth_totem",
    "name": "Strength of Earth Totem",
    "group": "raid",
-   "for": [
-    "melee"
-   ],
+   "for": ["melee"],
    "stats": {
     "strength": 53
    },
@@ -135,9 +109,7 @@
    "id": "windfury_totem",
    "name": "Windfury Totem",
    "group": "raid",
-   "for": [
-    "melee"
-   ],
+   "for": ["melee"],
    "proc": {
     "name": "windfury",
     "chance_percent": 20.0,
@@ -156,10 +128,7 @@
    "id": "grace_of_air_totem",
    "name": "Grace of Air Totem",
    "group": "raid",
-   "for": [
-    "melee",
-    "ranged"
-   ],
+   "for": ["melee", "ranged"],
    "stats": {
     "agility": 89
    },
@@ -173,9 +142,7 @@
    "id": "trueshot_aura",
    "name": "Trueshot Aura",
    "group": "raid",
-   "for": [
-    "ranged"
-   ],
+   "for": ["ranged"],
    "stats": {
     "ranged_attack_power": 90
    },
@@ -188,10 +155,7 @@
    "id": "leader_of_the_pack",
    "name": "Leader of the Pack",
    "group": "raid",
-   "for": [
-    "melee",
-    "ranged"
-   ],
+   "for": ["melee", "ranged"],
    "stats": {
     "crit_percent": 3
    },
@@ -203,19 +167,10 @@
    "id": "sunder_armor",
    "name": "Sunder Armor (5)",
    "group": "debuff",
-   "for": [
-    "melee",
-    "ranged"
-   ],
+   "for": ["melee", "ranged"],
    "armor_reduction": 2250,
    "ramp": {
-    "seconds": [
-     2,
-     4,
-     6,
-     8,
-     10
-    ],
+    "seconds": [2, 4, 6, 8, 10],
     "status": "placeholder",
     "source": "One stack every 2 s from 2 s after the pull, as a tank warrior's rage allows: placeholder until combat logs measure it (Phase 5)"
    },
@@ -229,15 +184,10 @@
    "id": "faerie_fire",
    "name": "Faerie Fire",
    "group": "debuff",
-   "for": [
-    "melee",
-    "ranged"
-   ],
+   "for": ["melee", "ranged"],
    "armor_reduction": 505,
    "ramp": {
-    "seconds": [
-     2
-    ],
+    "seconds": [2],
     "status": "placeholder",
     "source": "Cast on the first global cooldown: placeholder until combat logs measure it (Phase 5)"
    },
@@ -250,15 +200,10 @@
    "id": "curse_of_recklessness",
    "name": "Curse of Recklessness",
    "group": "debuff",
-   "for": [
-    "melee",
-    "ranged"
-   ],
+   "for": ["melee", "ranged"],
    "armor_reduction": 505,
    "ramp": {
-    "seconds": [
-     2
-    ],
+    "seconds": [2],
     "status": "placeholder",
     "source": "Cast on the first global cooldown: placeholder until combat logs measure it (Phase 5)"
    },
@@ -271,9 +216,7 @@
    "id": "curse_of_the_elements",
    "name": "Curse of the Elements",
    "group": "debuff",
-   "for": [
-    "caster"
-   ],
+   "for": ["caster"],
    "effect": "Magic resistances -75 and magic damage taken +10%.",
    "preset": "raid",
    "status": "sourced",
@@ -284,10 +227,7 @@
    "id": "elixir_of_the_mongoose",
    "name": "Elixir of the Mongoose",
    "group": "consumable",
-   "for": [
-    "melee",
-    "ranged"
-   ],
+   "for": ["melee", "ranged"],
    "stats": {
     "agility": 25,
     "crit_percent": 2
@@ -302,10 +242,7 @@
    "id": "elixir_of_greater_agility",
    "name": "Elixir of Greater Agility",
    "group": "consumable",
-   "for": [
-    "melee",
-    "ranged"
-   ],
+   "for": ["melee", "ranged"],
    "stats": {
     "agility": 25
    },
@@ -317,9 +254,7 @@
    "id": "juju_power",
    "name": "Juju Power",
    "group": "consumable",
-   "for": [
-    "melee"
-   ],
+   "for": ["melee"],
    "stats": {
     "strength": 30
    },
@@ -333,9 +268,7 @@
    "id": "elixir_of_greater_strength",
    "name": "Elixir of Greater Strength",
    "group": "consumable",
-   "for": [
-    "melee"
-   ],
+   "for": ["melee"],
    "stats": {
     "strength": 25
    },
@@ -348,9 +281,7 @@
    "id": "juju_might",
    "name": "Juju Might",
    "group": "consumable",
-   "for": [
-    "melee"
-   ],
+   "for": ["melee"],
    "stats": {
     "melee_attack_power": 40
    },
@@ -364,9 +295,7 @@
    "id": "winterfall_firewater",
    "name": "Winterfall Firewater",
    "group": "consumable",
-   "for": [
-    "melee"
-   ],
+   "for": ["melee"],
    "stats": {
     "melee_attack_power": 35
    },
@@ -379,10 +308,7 @@
    "id": "grilled_squid",
    "name": "Grilled Squid",
    "group": "consumable",
-   "for": [
-    "melee",
-    "ranged"
-   ],
+   "for": ["melee", "ranged"],
    "stats": {
     "crit_percent": 1
    },
@@ -396,9 +322,7 @@
    "id": "smoked_desert_dumplings",
    "name": "Smoked Desert Dumplings",
    "group": "consumable",
-   "for": [
-    "melee"
-   ],
+   "for": ["melee"],
    "stats": {
     "strength": 20
    },
@@ -410,9 +334,7 @@
    "id": "blessed_sunfruit",
    "name": "Blessed Sunfruit",
    "group": "consumable",
-   "for": [
-    "melee"
-   ],
+   "for": ["melee"],
    "stats": {
     "strength": 10
    },
@@ -425,16 +347,9 @@
    "id": "dense_sharpening_stone",
    "name": "Dense Sharpening Stone",
    "group": "consumable",
-   "for": [
-    "melee"
-   ],
+   "for": ["melee"],
    "weapon_damage": 8,
-   "weapon_kinds": [
-    "dagger",
-    "sword",
-    "axe",
-    "polearm"
-   ],
+   "weapon_kinds": ["dagger", "sword", "axe", "polearm"],
    "preset": "consumables",
    "status": "sourced",
    "source": "fc-site (foreverchanges.pro, build 1.60.1.71427) item 12404, read 15 Dec 2026",
@@ -444,15 +359,9 @@
    "id": "dense_weightstone",
    "name": "Dense Weightstone",
    "group": "consumable",
-   "for": [
-    "melee"
-   ],
+   "for": ["melee"],
    "weapon_damage": 8,
-   "weapon_kinds": [
-    "mace",
-    "staff",
-    "fist_weapon"
-   ],
+   "weapon_kinds": ["mace", "staff", "fist_weapon"],
    "preset": "consumables",
    "status": "placeholder",
    "source": "fc-site (foreverchanges.pro, build 1.60.1.71427) item 12643, read 15 Dec 2026",
@@ -462,9 +371,7 @@
    "id": "greater_arcane_elixir",
    "name": "Greater Arcane Elixir",
    "group": "consumable",
-   "for": [
-    "caster"
-   ],
+   "for": ["caster"],
    "stats": {
     "spell_damage": 35
    },
@@ -476,9 +383,7 @@
    "id": "flask_of_supreme_power",
    "name": "Flask of Supreme Power",
    "group": "consumable",
-   "for": [
-    "caster"
-   ],
+   "for": ["caster"],
    "stats": {
     "spell_damage": 150
    },
@@ -489,9 +394,7 @@
    "id": "brilliant_wizard_oil",
    "name": "Brilliant Wizard Oil",
    "group": "consumable",
-   "for": [
-    "caster"
-   ],
+   "for": ["caster"],
    "stats": {
     "spell_damage": 36,
     "spell_crit_percent": 1
@@ -504,9 +407,7 @@
    "id": "runn_tum_tuber_surprise",
    "name": "Runn Tum Tuber Surprise",
    "group": "consumable",
-   "for": [
-    "caster"
-   ],
+   "for": ["caster"],
    "stats": {
     "intellect": 15
    },
@@ -520,9 +421,7 @@
    "id": "nightfin_soup",
    "name": "Nightfin Soup",
    "group": "consumable",
-   "for": [
-    "caster"
-   ],
+   "for": ["caster"],
    "stats": {
     "spell_damage": 22
    },

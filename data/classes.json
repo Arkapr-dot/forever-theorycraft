@@ -14,22 +14,7 @@
      "Plate": 40,
      "Shield": 1
     },
-    "weapons": [
-     "Dagger",
-     "Sword",
-     "Two-Hand Sword",
-     "Axe",
-     "Two-Hand Axe",
-     "Mace",
-     "Two-Hand Mace",
-     "Polearm",
-     "Staff",
-     "Fist Weapon",
-     "Bow",
-     "Gun",
-     "Crossbow",
-     "Thrown"
-    ],
+    "weapons": ["Dagger", "Sword", "Two-Hand Sword", "Axe", "Two-Hand Axe", "Mace", "Two-Hand Mace", "Polearm", "Staff", "Fist Weapon", "Bow", "Gun", "Crossbow", "Thrown"],
     "dual_wield_level": 20
    }
   },
@@ -47,16 +32,7 @@
      "Plate": 40,
      "Shield": 1
     },
-    "weapons": [
-     "Sword",
-     "Two-Hand Sword",
-     "Axe",
-     "Two-Hand Axe",
-     "Mace",
-     "Two-Hand Mace",
-     "Polearm",
-     "Libram"
-    ]
+    "weapons": ["Sword", "Two-Hand Sword", "Axe", "Two-Hand Axe", "Mace", "Two-Hand Mace", "Polearm", "Libram"]
    }
   },
   {
@@ -71,25 +47,8 @@
      "Leather": 1,
      "Mail": 40
     },
-    "weapons": [
-     "Dagger",
-     "Sword",
-     "Two-Hand Sword",
-     "Axe",
-     "Two-Hand Axe",
-     "Polearm",
-     "Staff",
-     "Fist Weapon",
-     "Bow",
-     "Gun",
-     "Crossbow",
-     "Thrown"
-    ],
-    "ranged_weapons": [
-     "Bow",
-     "Gun",
-     "Crossbow"
-    ],
+    "weapons": ["Dagger", "Sword", "Two-Hand Sword", "Axe", "Two-Hand Axe", "Polearm", "Staff", "Fist Weapon", "Bow", "Gun", "Crossbow", "Thrown"],
+    "ranged_weapons": ["Bow", "Gun", "Crossbow"],
     "ranged_weapons_note": "sourced (user, 15 Dec 2026): the hunter's shots need a bow, gun or crossbow, so a thrown weapon is not offered",
     "dual_wield_level": 20
    }
@@ -105,16 +64,7 @@
      "Cloth": 1,
      "Leather": 1
     },
-    "weapons": [
-     "Dagger",
-     "Sword",
-     "Mace",
-     "Fist Weapon",
-     "Bow",
-     "Gun",
-     "Crossbow",
-     "Thrown"
-    ],
+    "weapons": ["Dagger", "Sword", "Mace", "Fist Weapon", "Bow", "Gun", "Crossbow", "Thrown"],
     "dual_wield_level": 10
    }
   },
@@ -128,12 +78,7 @@
     "armor": {
      "Cloth": 1
     },
-    "weapons": [
-     "Dagger",
-     "Mace",
-     "Staff",
-     "Wand"
-    ]
+    "weapons": ["Dagger", "Mace", "Staff", "Wand"]
    }
   },
   {
@@ -149,16 +94,7 @@
      "Mail": 40,
      "Shield": 1
     },
-    "weapons": [
-     "Dagger",
-     "Axe",
-     "Two-Hand Axe",
-     "Mace",
-     "Two-Hand Mace",
-     "Staff",
-     "Fist Weapon",
-     "Totem"
-    ]
+    "weapons": ["Dagger", "Axe", "Two-Hand Axe", "Mace", "Two-Hand Mace", "Staff", "Fist Weapon", "Totem"]
    }
   },
   {
@@ -171,12 +107,7 @@
     "armor": {
      "Cloth": 1
     },
-    "weapons": [
-     "Dagger",
-     "Sword",
-     "Staff",
-     "Wand"
-    ]
+    "weapons": ["Dagger", "Sword", "Staff", "Wand"]
    }
   },
   {
@@ -189,12 +120,7 @@
     "armor": {
      "Cloth": 1
     },
-    "weapons": [
-     "Dagger",
-     "Sword",
-     "Staff",
-     "Wand"
-    ]
+    "weapons": ["Dagger", "Sword", "Staff", "Wand"]
    }
   },
   {
@@ -208,14 +134,7 @@
      "Cloth": 1,
      "Leather": 1
     },
-    "weapons": [
-     "Dagger",
-     "Mace",
-     "Two-Hand Mace",
-     "Staff",
-     "Fist Weapon",
-     "Idol"
-    ]
+    "weapons": ["Dagger", "Mace", "Two-Hand Mace", "Staff", "Fist Weapon", "Idol"]
    }
   }
  ]

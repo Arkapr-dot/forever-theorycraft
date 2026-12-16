@@ -1,0 +1,16 @@
+{"id":"fh-wiki","name":"Forever Hunter wiki","position":0,"url":"https://github.com/classic-hunter/forever-hunter/wiki"}
+{"id":"gamerguides","name":"Gamer Guides: WoW Forever hunter talents","position":1,"url":"https://gamer-guides.com/warcraft-forever/hunter-talents-changes/"}
+{"id":"wowgg","name":"wow.gg: Forever Marksmanship overview","position":2,"url":"https://wow.gg/guides/hunter-marksmanship-forever-overview"}
+{"id":"fc-site","name":"ForeverChanges","position":3,"url":"https://foreverchanges.pro/"}
+{"id":"fc-raids-adds","name":"ForeverChanges raid pages (adds)","position":4,"url":"https://foreverchanges.pro/raids/hyjal-summit"}
+{"id":"cmangos","name":"cmangos classic-db and mangos-classic (Classic 1.12 server data and code)","position":5,"url":"https://github.com/cmangos/classic-db"}
+{"id":"cmangos-onyxia","name":"cmangos mangos-classic boss_onyxia.cpp","position":6,"url":"https://github.com/cmangos/mangos-classic"}
+{"id":"onyxia-model","name":"Onyxia relative-DPS model, supplied by the project owner","position":7,"url":"data/raw/onyxia-model.md"}
+{"id":"forever-raids","name":"Encounter research package for Hyjal Summit and the Barrow Deeps, supplied by the project owner","position":8}
+{"id":"pullplan","name":"PullPlan encounter guides and raid progress","position":9,"url":"https://pullplan.net/"}
+{"id":"wowhead","name":"Wowhead WoW Forever database (NPC pages)","position":10,"url":"https://www.wowhead.com/forever/"}
+{"id":"wcl-log","name":"A Warcraft Logs Forever export provided by the project owner","position":11}
+{"id":"user","name":"Tooltips and character sheets read in game by the project owner","position":12}
+{"id":"zephras","name":"Zephras WoW Forever database (NPC pages)","position":13,"url":"https://zephras.com/forever/"}
+{"id":"project-data","name":"Derived from another value in this data, which names its own source","position":14}
+{"id":"classic","name":"Classic 1.12 values standing in for Forever (no Forever source)","position":15}

@@ -1,0 +1,777 @@
+{"item_id":10418,"position":0,"text":"Use: Increases all Resistances by 10 and grants Immunity to Fear for 30 sec. (10 Min Cooldown)"}
+{"item_id":10455,"position":0,"text":"Use: Creates a cloud of poison in a ? yard radius around the caster. Enemies inside the cloud suffer 140 Nature damage every 2 sec. Deals 2 times as much damage to Trolls. Lasts for 20 sec. (10 Min Cooldown)"}
+{"item_id":10461,"position":0,"text":"Equip: Increases damage done by Shadow spells and effects by up to 4."}
+{"item_id":10515,"position":0,"text":"Use: Use on a Sentry Brazier."}
+{"item_id":10626,"position":0,"text":"Chance on hit: Increases Attack Power by 102 and melee attack speed by 6% for 15 sec."}
+{"item_id":10659,"position":0,"text":"Equip: Restores 6 Health per 5 sec."}
+{"item_id":10659,"position":1,"text":"Equip: +21 Attack Power against Demons."}
+{"item_id":10696,"position":0,"text":"Equip: +15 Attack Power against Demons."}
+{"item_id":10696,"position":1,"text":"Use: Weakens the servants of Razelikh the Defiler. Must be within close proximity of the target to activate."}
+{"item_id":10697,"position":0,"text":"Equip: +15 Attack Power against Demons."}
+{"item_id":10697,"position":1,"text":"Use: Weakens the servants of Razelikh the Defiler. Must be within close proximity of the target to activate."}
+{"item_id":10698,"position":0,"text":"Equip: +39 Attack Power against Demons."}
+{"item_id":10698,"position":1,"text":"Use: Weakens the servants of Razelikh the Defiler. Must be within close proximity of the target to activate. (3 Min Cooldown)"}
+{"item_id":10710,"position":0,"text":"Equip: Restores 5 Health per 5 sec."}
+{"item_id":10750,"position":0,"text":"Chance on hit: Heals wielder of 42 damage."}
+{"item_id":10761,"position":0,"text":"Chance on hit: Launches a bolt of frost at the enemy causing 34 to 50 Frost damage and slowing movement speed by 50% for 5 sec."}
+{"item_id":10772,"position":0,"text":"Chance on hit: Wounds the target causing them to bleed for 70 damage over 7 sec."}
+{"item_id":10779,"position":0,"text":"Equip: Restores 11 Health per 5 sec."}
+{"item_id":10797,"position":0,"text":"Chance on hit: Hurls a fiery ball that causes 77 Fire damage and an additional 14 damage over 7 sec."}
+{"item_id":10803,"position":0,"text":"Chance on hit: Corrupts the target, causing 90 damage over 3 sec."}
+{"item_id":10804,"position":0,"text":"Chance on hit: Steals 56 life from target enemy."}
+{"item_id":10805,"position":0,"text":"Equip: +15 Attack Power against Undead."}
+{"item_id":10805,"position":1,"text":"Chance on hit: Steals 21 life from the target enemy. Deals 3 times as much damage to Undead."}
+{"item_id":10806,"position":0,"text":"Equip: Your spells pierce 3 Magical Resistance."}
+{"item_id":10837,"position":0,"text":"Equip: Reduces the hit chance of Sleep effects against you by 3%."}
+{"item_id":10847,"position":0,"text":"Chance on hit: Calls forth an Emerald Dragon Whelp to protect you in battle for a short period of time."}
+{"item_id":10919,"position":0,"text":"Equip: Increased Herbalism +2."}
+{"item_id":11086,"position":0,"text":"Use: Combines Jang'thraze and Sang'thraze to form the mighty sword, Sul'thraze."}
+{"item_id":11086,"position":1,"text":"Chance on hit: Shields the wielder from physical damage, absorbing 82 to 128 damage. Lasts 20 sec."}
+{"item_id":11121,"position":0,"text":"Chance on hit: Sends a shadowy bolt at the enemy causing 28 Shadow damage."}
+{"item_id":11122,"position":0,"text":"Equip: Increases mount speed by 3%."}
+{"item_id":11263,"position":0,"text":"Equip: Increases damage done by Arcane spells and effects by up to 9."}
+{"item_id":1131,"position":0,"text":"Equip: When struck in combat has a 1% chance of inflicting 75 to 125 Shadow damage to the attacker."}
+{"item_id":11625,"position":0,"text":"Use: Charm a targeted Dark Iron Dwarf for 20 sec. (15 Min Cooldown)"}
+{"item_id":11635,"position":0,"text":"Chance on hit: Corrosive acid that deals 13 Nature damage every 2 sec and lowers target's armor by 50 for 14 sec."}
+{"item_id":11669,"position":0,"text":"Equip: When struck in combat inflicts 3 Arcane damage to the attacker."}
+{"item_id":1168,"position":0,"text":"Equip: When struck in melee combat, has a 3% chance of stealing 270 life from target enemy."}
+{"item_id":1168,"position":1,"text":"Equip: When struck in combat has a 2% chance of dealing 90 to 140 Fire damage to all targets around you."}
+{"item_id":11684,"position":0,"text":"Equip: Attacks have a chance to grant 2 extra attacks on your next swing. Attacks against Orcs are 2 times as likely to activate this effect."}
+{"item_id":11702,"position":0,"text":"Use: Skin a Humanoid target. (30 Sec Cooldown)"}
+{"item_id":11702,"position":1,"text":"30 Charges"}
+{"item_id":11726,"position":0,"text":"Equip: Reduces the hit chance of Fear effects against you by 4%."}
+{"item_id":11728,"position":0,"text":"Equip: Restores 6 Health per 5 sec."}
+{"item_id":11744,"position":0,"text":"Chance on hit: Wounds the target for 35 damage."}
+{"item_id":11745,"position":0,"text":"Equip: +6 Attack Power against Elementals."}
+{"item_id":11782,"position":0,"text":"Equip: Increases damage done by Frost spells and effects by up to 27."}
+{"item_id":11803,"position":0,"text":"Chance on hit: Blasts a target for 182 Fire damage."}
+{"item_id":11807,"position":0,"text":"Equip: Increases damage done by Fire spells and effects by up to 14."}
+{"item_id":11808,"position":0,"text":"Use: Channels 59 to 99 health into mana every 1 sec for 10 sec. (5 Min Cooldown)"}
+{"item_id":11809,"position":0,"text":"Chance on hit: Shoots a ring of fire dealing 133 to 175 Fire damage to all nearby enemies, and envelops the caster with a Fire Shield for 15 sec."}
+{"item_id":11810,"position":0,"text":"Equip: When struck in combat has a chance to reduce all damage taken by 51 for 10 sec."}
+{"item_id":11811,"position":0,"text":"Use: Increases armor by 520 for 20 sec. (6 Min Cooldown)"}
+{"item_id":11815,"position":0,"text":"Equip: 1% chance on Melee hit to gain 1 extra attack. Attacks against Dwarves are 3 times as likely to activate this effect."}
+{"item_id":11816,"position":0,"text":"Chance on hit: Deal 109 Physical damage. Trolls and Orcs take 2 times as much damage and are horrified for 4 sec."}
+{"item_id":11817,"position":0,"text":"Chance on hit: Increases attack power by 84 for 10 sec."}
+{"item_id":11819,"position":0,"text":"Use: Restores 63 Mana every 1 sec for 10 sec. This effect is doubled in Mountainous areas. (15 Min Cooldown)"}
+{"item_id":11832,"position":0,"text":"Use: Reduces the Mana cost of all spells by 150 for 10 sec. (6 Min Cooldown)"}
+{"item_id":11861,"position":0,"text":"Equip: When struck in combat has a 1% chance of inflicting 75 to 125 Shadow damage to the attacker."}
+{"item_id":11902,"position":0,"text":"Chance on hit: Blasts a target for 74 to 122 Nature damage."}
+{"item_id":11905,"position":0,"text":"Use: Flings a magical boomerang towards target enemy dealing 113 to 187 Physical damage and has a chance to Stun for 2 sec or Disarm for 10 sec. (3 Min Cooldown)"}
+{"item_id":11906,"position":0,"text":"Equip: +15 Attack Power against Beasts."}
+{"item_id":11907,"position":0,"text":"Equip: +36 Attack Power against Beasts."}
+{"item_id":11920,"position":0,"text":"Chance on hit: Steals 49 life from target enemy. Deals 2 times as much damage to Undead."}
+{"item_id":11922,"position":0,"text":"Equip: Restores 8 Health per 5 sec."}
+{"item_id":11923,"position":0,"text":"Equip: Dying heals all party members within 40 yds for 1082 to 1270."}
+{"item_id":11924,"position":0,"text":"Equip: Your spells pierce 2 Magical Resistance."}
+{"item_id":11929,"position":0,"text":"Equip: Increases damage done by Shadow spells and effects by up to 11."}
+{"item_id":12000,"position":0,"text":"Equip: +9 Attack Power against Humanoids."}
+{"item_id":12061,"position":0,"text":"Equip: +12 Attack Power against Dragonkin."}
+{"item_id":12065,"position":0,"text":"Equip: +7 Spell Resistance"}
+{"item_id":12082,"position":0,"text":"Equip: +18 Attack Power against Dragonkin."}
+{"item_id":12113,"position":0,"text":"Equip: Increases damage done by Fire spells and effects by up to 13."}
+{"item_id":12185,"position":0,"text":"Use: Right Click to summon and dismiss your Blood Parrot."}
+{"item_id":12225,"position":0,"text":"Equip: Increased Fishing +3."}
+{"item_id":12243,"position":0,"text":"Chance on hit: Hurls a fiery ball that causes 171 Fire damage and an additional 18 damage over 6 sec."}
+{"item_id":12463,"position":0,"text":"Chance on hit: Wounds the target causing them to bleed for 161 damage over 7 sec. Deals 2 times as much damage to Dragonkin."}
+{"item_id":12528,"position":0,"text":"Chance on hit: Stuns target for 3 sec."}
+{"item_id":12531,"position":0,"text":"Chance on hit: Blasts a target for 56 Fire damage and increases Fire damage done to target by 10 for 30 sec."}
+{"item_id":12543,"position":0,"text":"Equip: Your spells pierce 2 Magical Resistance."}
+{"item_id":12545,"position":0,"text":"Equip: Your spells pierce 2 Magical Resistance."}
+{"item_id":12556,"position":0,"text":"Equip: Reduces the hit chance of Charm effects against you by 10%."}
+{"item_id":12582,"position":0,"text":"Chance on hit: Inflicts numbing pain that deals 10 Nature damage every 1 sec and increases time between target's attacks by 11% for 10 sec."}
+{"item_id":12583,"position":0,"text":"Chance on hit: Delivers a fatal wound for 373 to 523 Physical damage. Deals 50% increased damage to targets below 25% health."}
+{"item_id":12588,"position":0,"text":"Equip: Deals 60 to 90 damage when you are the victim of a critical melee strike."}
+{"item_id":12589,"position":0,"text":"Equip: Your spells pierce 3 Magical Resistance."}
+{"item_id":12590,"position":0,"text":"Chance on hit: All attacks are guaranteed to land and will be critical strikes for the next 3 sec."}
+{"item_id":12592,"position":0,"text":"Chance on hit: Summons the infernal spirit of Shahram."}
+{"item_id":12609,"position":0,"text":"Equip: +20 Spell Resistance"}
+{"item_id":12628,"position":0,"text":"Equip: When struck has a 3% chance of stealing 240 life from the attacker over 4 sec."}
+{"item_id":12631,"position":0,"text":"Equip: Adds 4 Fire damage to your weapon attack."}
+{"item_id":12632,"position":0,"text":"Equip: Adds 3 Lightning damage to your melee attacks."}
+{"item_id":12639,"position":0,"text":"Equip: Immune to Disarm."}
+{"item_id":12641,"position":0,"text":"Equip: When struck in combat has a chance to make you invulnerable to melee damage for 3 sec. This effect can only occur once every 10 sec."}
+{"item_id":12709,"position":0,"text":"Equip: Increased Skinning +10."}
+{"item_id":12709,"position":1,"text":"Equip: +30 Attack Power against Beasts."}
+{"item_id":12775,"position":0,"text":"Equip: Increased Two-Handed Axes +2."}
+{"item_id":12777,"position":0,"text":"Chance on hit: Burns the enemy for 200 damage over 30 sec."}
+{"item_id":12781,"position":0,"text":"Chance on hit: Dispels a magic effect on the current foe."}
+{"item_id":12790,"position":0,"text":"Chance on hit: Heal yourself for 270 to 450 and increase your Strength by 120 for 30 sec."}
+{"item_id":12791,"position":0,"text":"Chance on hit: Wounds the target causing them to bleed for 98 damage over 7 sec. Deals 2 times as much damage if applied while behind the target."}
+{"item_id":12792,"position":0,"text":"Chance on hit: Hurls a fiery ball that causes 200 to 256 Fire damage and an additional 36 damage over 6 sec."}
+{"item_id":12794,"position":0,"text":"Chance on hit: Blasts up to 3 targets for 105 to 145 Nature damage."}
+{"item_id":12797,"position":0,"text":"Chance on hit: Slows the target's movement speed by 30% and increases the time between their attacks by 25% for 5 sec."}
+{"item_id":12798,"position":0,"text":"Chance on hit: Reduces an enemy's armor by 165. Stacks up to 3 times."}
+{"item_id":12926,"position":0,"text":"Equip: Increases damage done by Fire spells and effects by up to 24."}
+{"item_id":12968,"position":0,"text":"Equip: Increases damage done by Frost spells and effects by up to 13."}
+{"item_id":12969,"position":0,"text":"Chance on hit: Deals 51 Nature damage every 2 sec to all enemies within an 8 yard radius of the caster for 10 sec."}
+{"item_id":13044,"position":0,"text":"Equip: +48 Attack Power against Demons."}
+{"item_id":13143,"position":0,"text":"Use: A protective mana shield surrounds the caster absorbing 500 damage. While the shield holds, increases mana regeneration by 22 every 5 sec for 30 min. (30 Min Cooldown)"}
+{"item_id":13146,"position":0,"text":"Chance on hit: Strike the target with a Flaming Shell for 32 to 45 Fire damage."}
+{"item_id":13148,"position":0,"text":"Chance on hit: Blasts a target for 160 to 250 Frost damage."}
+{"item_id":13164,"position":0,"text":"Use: Increases Fire Resistance by 20 and deals 20 Fire damage to anyone who strikes you with a melee attack for 5 min. (30 Min Cooldown)"}
+{"item_id":13171,"position":0,"text":"Use: Flick the lighter, dealing 210 Fire damage to all enemies in a cone in front of you. Deals 2 times as much damage to Plants. (2 Min Cooldown)"}
+{"item_id":13183,"position":0,"text":"Chance on hit: Poisons target for 7 Nature damage every 1 sec for 15 sec."}
+{"item_id":13209,"position":0,"text":"Equip: +78 Attack Power against Undead. Allows the acquisition of Scourgestones on behalf of the Argent Dawn."}
+{"item_id":13213,"position":0,"text":"Use: Remove 1 Disarm effect from target ally. (8 Min Cooldown)"}
+{"item_id":13217,"position":0,"text":"Equip: Restores 6 Health per 5 sec."}
+{"item_id":13243,"position":0,"text":"Equip: Has a chance when struck in combat to increase your chance to block by 18% for 10 sec. Undead that strike you are 2 times as likely to activate this effect."}
+{"item_id":13246,"position":0,"text":"Equip: +12 Attack Power against Undead."}
+{"item_id":13246,"position":1,"text":"Chance on hit: Increases Attack Power by 100, and Attack Power against Undead by an additional 100 for 10 sec."}
+{"item_id":13249,"position":0,"text":"Equip: Increases damage done to Undead by magical spells and effects by up to 11."}
+{"item_id":13255,"position":0,"text":"Equip: +1 Weapon Damage."}
+{"item_id":13255,"position":1,"text":"Equip: Improves your chance to hit with ranged weapons by 3.0%."}
+{"item_id":13314,"position":0,"text":"Equip: Your spells pierce 5 Magical Resistance."}
+{"item_id":13315,"position":0,"text":"Use: Restores 554 to 678 health. Can only be used at 15% health. (6 Min Cooldown)"}
+{"item_id":13348,"position":0,"text":"Chance on hit: Sends a shadowy bolt at the enemy causing 150 Shadow damage and dealing 34 damage every 2 sec for 6 sec."}
+{"item_id":13349,"position":0,"text":"Equip: Increases damage done by Shadow spells and effects by up to 88."}
+{"item_id":13353,"position":0,"text":"Equip: Increases damage done by Shadow spells and effects by up to 16."}
+{"item_id":13353,"position":1,"text":"Use: Summons a Skeleton that will protect you for 1 min. (15 Min Cooldown)"}
+{"item_id":13361,"position":0,"text":"Chance on hit: Drains target for 21 Shadow damage every 1 sec and transfers it to the caster. Lasts for 10 sec."}
+{"item_id":13369,"position":0,"text":"Equip: Increases damage done by Fire spells and effects by up to 29."}
+{"item_id":13375,"position":0,"text":"Equip: Deals 6 to 38 Physical damage every time you block."}
+{"item_id":13382,"position":0,"text":"Use: Summons a Scarlet Cannon that fires at targets, dealing 85 to 139 Holy damage. This effect deals 2 times as much damage to Undead enemies. (5 Min Cooldown)"}
+{"item_id":13385,"position":0,"text":"Equip: Increases your effective stealth level by 1."}
+{"item_id":13387,"position":0,"text":"Equip: Restores 15 Health per 5 sec."}
+{"item_id":13393,"position":0,"text":"Chance on hit: Knocks target silly for 2 sec and increases Strength by 53 for 20 sec."}
+{"item_id":13398,"position":0,"text":"Equip: Your spells pierce 2 Magical Resistance."}
+{"item_id":13401,"position":0,"text":"Chance on hit: Steals 85 life from target enemy."}
+{"item_id":13408,"position":0,"text":"Chance on hit: Target enemy loses 10 health and mana every 1 sec for 10 sec."}
+{"item_id":13505,"position":0,"text":"Equip: Increases movement speed by 8% and restores 60 health every 5."}
+{"item_id":13515,"position":0,"text":"Use: Harness the power of lightning to strike the target, stunning them for 2 sec. Stuns players in water for 2 times as long. (5 Min Cooldown)"}
+{"item_id":13528,"position":0,"text":"Equip: Increases damage done by Nature spells and effects by up to 11."}
+{"item_id":13530,"position":0,"text":"Equip: Your spells pierce 3 Magical Resistance."}
+{"item_id":13530,"position":1,"text":"Equip: Increases damage done by Nature spells and effects by up to 13."}
+{"item_id":13534,"position":0,"text":"Equip: Your spells pierce 1 Magical Resistance."}
+{"item_id":13535,"position":0,"text":"Equip: Increases damage done by Frost spells and effects by up to 20."}
+{"item_id":13544,"position":0,"text":"Use: Releases the spirit from an Undead corpse within 10 yds, laying it to rest and restoring 878 to 988 Health. (5 Min Cooldown)"}
+{"item_id":13937,"position":0,"text":"Use: Gives 20 additional intellect to party members within 30 yards. (10 Min Cooldown)"}
+{"item_id":13952,"position":0,"text":"Equip: Melee attacks with this weapon deal 40.7 Frost damage."}
+{"item_id":13952,"position":1,"text":"Chance on hit: Deal an additional 74 to 136 Frost damage and slow movement speed by 50% for 5 sec."}
+{"item_id":13953,"position":0,"text":"Chance on hit: Silences an enemy, preventing it from casting spells for 6 sec."}
+{"item_id":13955,"position":0,"text":"Equip: After entering combat, reduce the next instance of Physical damage taken within 20 sec by 60."}
+{"item_id":13957,"position":0,"text":"Equip: +18 Attack Power against Undead."}
+{"item_id":13959,"position":0,"text":"Equip: Decreases all threat generated by 1%."}
+{"item_id":13964,"position":0,"text":"Equip: Your spells pierce 4 Magical Resistance."}
+{"item_id":13965,"position":0,"text":"Use: Marks your target, increasing your Critical Strike chance against them by 5% for 20 sec. This effect is doubled against Orcs and Ogres. (5 Min Cooldown)"}
+{"item_id":13966,"position":0,"text":"Use: Increases maximum health by 620 for 15 sec. This effect is doubled in Strongholds and Cities. (5 Min Cooldown)"}
+{"item_id":13968,"position":0,"text":"Use: Increases your Spell Hit chance by 7% for 20 sec. (5 Min Cooldown)"}
+{"item_id":13982,"position":0,"text":"Equip: Melee attacks with this weapon deal 22 to 33 Frost damage."}
+{"item_id":13983,"position":0,"text":"Chance on hit: Diseases target enemy for 42 Nature damage every 3 sec for 12 sec."}
+{"item_id":13984,"position":0,"text":"Chance on hit: Blasts a target for 105 Frost damage."}
+{"item_id":14022,"position":0,"text":"Use: Calls forth 3 servants of the House Barov that will fight, cook, and clean for you. (6 Min Cooldown)"}
+{"item_id":14023,"position":0,"text":"Use: Calls forth 3 servants of the House Barov that will fight, cook, and clean for you. (6 Min Cooldown)"}
+{"item_id":14024,"position":0,"text":"Chance on hit: Increase the duration of Fear effects applied to the target by 25% for 1 min."}
+{"item_id":14134,"position":0,"text":"Equip: Increases damage done by Fire spells and effects by up to 14."}
+{"item_id":14134,"position":1,"text":"Use: Deals 25 Fire damage every 5 sec to all nearby enemies for 15 sec. (2 Min Cooldown)"}
+{"item_id":14136,"position":0,"text":"Equip: Increases damage done by Frost spells and effects by up to 40."}
+{"item_id":14136,"position":1,"text":"Equip: Increases damage done by Shadow spells and effects by up to 40."}
+{"item_id":14145,"position":0,"text":"Chance on hit: Reduces target enemy's attack power by 24 for 30 sec."}
+{"item_id":14152,"position":0,"text":"Use: Restores 375 to 625 mana. (5 Min Cooldown)"}
+{"item_id":14153,"position":0,"text":"Use: Heal your pet for 450 to 750. (10 Min Cooldown)"}
+{"item_id":14154,"position":0,"text":"Equip: Reduces the cooldown of your Fade ability by 2 sec."}
+{"item_id":14340,"position":0,"text":"Equip: Increases damage done by Frost spells and effects by up to 30."}
+{"item_id":14487,"position":0,"text":"Chance on hit: Blasts a target for 105 Frost damage."}
+{"item_id":14531,"position":0,"text":"Chance on hit: Deals 15 Shadow damage every 2 sec for 14 sec and lowers their attack power by 92 for 14 sec."}
+{"item_id":14537,"position":0,"text":"Equip: +18 Attack Power against Undead."}
+{"item_id":14538,"position":0,"text":"Equip: Increases damage done by Shadow spells and effects by up to 17."}
+{"item_id":14541,"position":0,"text":"Chance on hit: Deals 49 Shadow damage every 1 sec for 5 sec. All damage done is then transferred to the caster."}
+{"item_id":14576,"position":0,"text":"Equip: Decreases all threat generated by 1%."}
+{"item_id":14576,"position":1,"text":"Chance on hit: Corrupts the target, causing 84 damage over 9 sec."}
+{"item_id":1490,"position":0,"text":"Use: Reduces the range enemies detect you by 10 yds for 15 sec. (15 Min Cooldown)"}
+{"item_id":15105,"position":0,"text":"Equip: Increases damage done by Fire spells and effects by up to 39."}
+{"item_id":15106,"position":0,"text":"Equip: Increases damage done by Shadow spells and effects by up to 39."}
+{"item_id":15107,"position":0,"text":"Equip: Increases damage done by Fire spells and effects by up to 14."}
+{"item_id":15107,"position":1,"text":"Use: Restores 50 health every 3 sec for 30 sec. (30 Min Cooldown)"}
+{"item_id":15108,"position":0,"text":"Equip: Increases damage done by Shadow spells and effects by up to 14."}
+{"item_id":15108,"position":1,"text":"Use: Restores 50 health every 3 sec for 30 sec. (30 Min Cooldown)"}
+{"item_id":15109,"position":0,"text":"Equip: Increases damage done by Fire spells and effects by up to 34."}
+{"item_id":15109,"position":1,"text":"Equip: Increases damage done by Shadow spells and effects by up to 34."}
+{"item_id":15418,"position":0,"text":"Chance on hit: Blasts a target for 211 to 293 Nature damage."}
+{"item_id":15782,"position":0,"text":"Equip: +15 Attack Power against Beasts."}
+{"item_id":15783,"position":0,"text":"Equip: +15 Attack Power against Beasts."}
+{"item_id":15806,"position":0,"text":"Equip: Restores 8 Health per 5 sec."}
+{"item_id":15814,"position":0,"text":"Chance on hit: Wounds the target causing them to bleed for 80 damage over 30 sec."}
+{"item_id":15853,"position":0,"text":"Chance on hit: Inflicts 21 Nature damage every 2 sec for 10 sec."}
+{"item_id":15866,"position":0,"text":"Use: Restores 50 mana every 3 sec for 15 sec. (30 Min Cooldown)"}
+{"item_id":15867,"position":0,"text":"Use: Increases all resistances by 27 for 30 sec. (5 Min Cooldown)"}
+{"item_id":15873,"position":0,"text":"Use: Increases Stamina by 40 and reduces physical damage taken by 20 for 125 sec. However, lowers Strength and Agility by 10 and increases magical damage taken by up to 80. (10 Min Cooldown)"}
+{"item_id":16004,"position":0,"text":"Chance on hit: Fires a Shadow Shot at the target for 21 to 31 Shadow damage."}
+{"item_id":16009,"position":0,"text":"Equip: Reduces the hit chance of Silence effects against you by 7%."}
+{"item_id":16022,"position":0,"text":"Use: Activates your Arcanite Dragonling to fight for you for 1 min. (60 Min Cooldown)"}
+{"item_id":16658,"position":0,"text":"Equip: +9 Attack Power against Beasts."}
+{"item_id":16666,"position":0,"text":"Equip: Your spells pierce 2 Magical Resistance."}
+{"item_id":16668,"position":0,"text":"Equip: Your spells pierce 2 Magical Resistance."}
+{"item_id":16669,"position":0,"text":"Equip: Your spells pierce 2 Magical Resistance."}
+{"item_id":16685,"position":0,"text":"Equip: Your spells pierce 1 Magical Resistance."}
+{"item_id":16700,"position":0,"text":"Equip: Your spells pierce 3 Magical Resistance."}
+{"item_id":16702,"position":0,"text":"Equip: Your spells pierce 1 Magical Resistance."}
+{"item_id":16731,"position":0,"text":"Equip: Restores 8 Health per 5 sec."}
+{"item_id":17002,"position":0,"text":"Chance on hit: Poisons target for 8 Nature damage every 2 sec for 20 sec."}
+{"item_id":17064,"position":0,"text":"Equip: Increases damage done to Dragonkin by magical spells and effects by up to 33."}
+{"item_id":17064,"position":1,"text":"Equip: Restores 235 Mana when you kill a Dragonkin that gives experience. This effect cannot occur more than once every 10 sec."}
+{"item_id":17067,"position":0,"text":"Use: Summons a Skeleton that will protect you for 1 min. (15 Min Cooldown)"}
+{"item_id":17068,"position":0,"text":"Chance on hit: Sends a shadowy bolt at the enemy, causing 105 to 175 Shadow damage."}
+{"item_id":17075,"position":0,"text":"Chance on hit: Delivers a fatal wound for 197 to 275 Physical damage. Deals 75% increased damage to targets below 25% health."}
+{"item_id":1713,"position":0,"text":"Use: Heal your target for 810 to 990. (5 Min Cooldown)"}
+{"item_id":17193,"position":0,"text":"Chance on hit: Hurls a fiery ball that causes 83 to 101 Fire damage and an additional 16 damage over 8 sec."}
+{"item_id":17690,"position":0,"text":"Use: Returns you to the sanctuary of Frostwolf Keep. (2 Min Cooldown)"}
+{"item_id":17691,"position":0,"text":"Use: Returns you to the sanctuary of Dun Baldar. (2 Min Cooldown)"}
+{"item_id":17705,"position":0,"text":"Chance on hit: Grants an extra attack on your next swing."}
+{"item_id":17730,"position":0,"text":"Chance on hit: Wounds the target causing them to bleed for 210 damage over 7 sec."}
+{"item_id":17738,"position":0,"text":"Chance on hit: Poisons target for 13 Nature damage every 1 sec for 7 sec."}
+{"item_id":17743,"position":0,"text":"Equip: Restores 11 Health per 5 sec."}
+{"item_id":17744,"position":0,"text":"Equip: Reduces the duration of all poison effects applied to you by 10%."}
+{"item_id":17744,"position":1,"text":"Use: Removes 1 poison effects. (5 Min Cooldown)"}
+{"item_id":17752,"position":0,"text":"Chance on hit: Sends a shadowy bolt at the enemy causing 55 to 85 Shadow damage."}
+{"item_id":17753,"position":0,"text":"Chance on hit: Strike your target with Keeper's Sting for 23 to 33 Nature damage."}
+{"item_id":17759,"position":0,"text":"Use: Absorbs 546 to 1014 Physical damage. Lasts 10 sec. (5 Min Cooldown)"}
+{"item_id":17759,"position":1,"text":"Equip: Reduces the hit chance of Stun and Fear effects against you by 1%."}
+{"item_id":17766,"position":0,"text":"Chance on hit: Wounds the target for 168 damage and lowers their armor by 100."}
+{"item_id":17770,"position":0,"text":"Equip: Restores 4 Health per 5 sec."}
+{"item_id":17774,"position":0,"text":"Equip: Has a 2% chance when struck in combat of increasing all stats by 21 for 1 min."}
+{"item_id":17900,"position":0,"text":"Equip: Restores 9 Health per 5 sec."}
+{"item_id":17900,"position":1,"text":"Use: Returns you to the sanctuary of Dun Baldar. (2 Min Cooldown)"}
+{"item_id":17901,"position":0,"text":"Equip: Restores 9 Health per 5 sec."}
+{"item_id":17901,"position":1,"text":"Use: Returns you to the sanctuary of Dun Baldar. (2 Min Cooldown)"}
+{"item_id":17902,"position":0,"text":"Equip: Restores 18 Health per 5 sec."}
+{"item_id":17902,"position":1,"text":"Use: Returns you to the sanctuary of Dun Baldar. (2 Min Cooldown)"}
+{"item_id":17903,"position":0,"text":"Equip: Restores 25 Health per 5 sec."}
+{"item_id":17903,"position":1,"text":"Use: Returns you to the sanctuary of Dun Baldar. (2 Min Cooldown)"}
+{"item_id":17904,"position":0,"text":"Equip: Restores 30 Health per 5 sec."}
+{"item_id":17904,"position":1,"text":"Use: Returns you to the sanctuary of Dun Baldar."}
+{"item_id":17905,"position":0,"text":"Equip: Restores 9 Health per 5 sec."}
+{"item_id":17905,"position":1,"text":"Use: Returns you to the sanctuary of Frostwolf Keep. (2 Min Cooldown)"}
+{"item_id":17906,"position":0,"text":"Equip: Restores 9 Health per 5 sec."}
+{"item_id":17906,"position":1,"text":"Use: Returns you to the sanctuary of Frostwolf Keep. (2 Min Cooldown)"}
+{"item_id":17907,"position":0,"text":"Equip: Restores 18 Health per 5 sec."}
+{"item_id":17907,"position":1,"text":"Use: Returns you to the sanctuary of Frostwolf Keep. (2 Min Cooldown)"}
+{"item_id":17908,"position":0,"text":"Equip: Restores 25 Health per 5 sec."}
+{"item_id":17908,"position":1,"text":"Use: Returns you to the sanctuary of Frostwolf Keep. (2 Min Cooldown)"}
+{"item_id":17909,"position":0,"text":"Equip: Restores 30 Health per 5 sec."}
+{"item_id":17909,"position":1,"text":"Use: Returns you to the sanctuary of Frostwolf Keep."}
+{"item_id":18047,"position":0,"text":"Use: Ignore all damage taken from standing or swimming in Lava for 15 sec. (10 Min Cooldown)"}
+{"item_id":18168,"position":0,"text":"Equip: When the shield blocks, it releases an electrical charge that damages all nearby enemies. This also has a chance of damaging the shield."}
+{"item_id":18202,"position":0,"text":"Chance on hit: Slows enemy's movement by 60% and causes them to bleed for 105 damage over 5 sec."}
+{"item_id":18204,"position":0,"text":"Equip: +15 Attack Power against Humanoids."}
+{"item_id":18205,"position":0,"text":"Equip: +27 Attack Power against Humanoids."}
+{"item_id":18306,"position":0,"text":"Equip: Increases damage done by Shadow spells and effects by up to 19."}
+{"item_id":18307,"position":0,"text":"Equip: Increases damage done by Frost spells and effects by up to 24."}
+{"item_id":18308,"position":0,"text":"Equip: Decreases all threat generated by 4%."}
+{"item_id":18310,"position":0,"text":"Equip: +18 Attack Power against Elementals."}
+{"item_id":18313,"position":0,"text":"Equip: Increases your effective stealth detection level by 1."}
+{"item_id":18315,"position":0,"text":"Equip: Restores 12 Health per 5 sec."}
+{"item_id":18319,"position":0,"text":"Equip: Restores 12 Health per 5 sec."}
+{"item_id":18321,"position":0,"text":"Equip: Chance on landing a damaging spell to restore 48 mana to you."}
+{"item_id":18323,"position":0,"text":"Equip: +6 Attack Power against Elementals."}
+{"item_id":18324,"position":0,"text":"Chance on hit: Slice the target, dealing 70 Nature damage. Deals 3 times as much damage to Aquatic enemies."}
+{"item_id":18326,"position":0,"text":"Equip: When struck in combat, inflicts 7 Nature damage to the attacker."}
+{"item_id":18348,"position":0,"text":"Chance on hit: Grants the wielder 13 Defense, 300 Armor, 30 Attack Power, and 36 additional Attack Power against Dragonkin for 10 sec."}
+{"item_id":18351,"position":0,"text":"Equip: Spell Damage received is reduced by 5."}
+{"item_id":18353,"position":0,"text":"Equip: Restores 18 Health per 5 sec."}
+{"item_id":18370,"position":0,"text":"Use: Increases your chance to Dodge by 20% for 20 sec or until you Dodge 3 attacks. (6 Min Cooldown)"}
+{"item_id":18371,"position":0,"text":"Use: Tap your mind, restoring 1250 mana over 10 sec, but reducing Intellect by 60 for 2 min. (7 Min Cooldown)"}
+{"item_id":18372,"position":0,"text":"Equip: Increases damage done by Shadow spells and effects by up to 88."}
+{"item_id":18378,"position":0,"text":"Equip: Your spells pierce 2 Magical Resistance."}
+{"item_id":18382,"position":0,"text":"Equip: Restores 15 Health per 5 sec."}
+{"item_id":18383,"position":0,"text":"Equip: Adds 2 Arcane damage to your melee attacks."}
+{"item_id":18388,"position":0,"text":"Equip: Improves your chance to hit with ranged weapons by 1.0%."}
+{"item_id":18388,"position":1,"text":"Chance on hit: Shatter the target, dealing 49 Physical damage. Deals 3 times as much damage to Earth Elementals, Golems, and Titan-forged."}
+{"item_id":18394,"position":0,"text":"Equip: +12 Attack Power against Demons."}
+{"item_id":18396,"position":0,"text":"Equip: Chance on landing a damaging spell to assault the target's mind, increasing the casting time of all spells by 10% for 30 sec. Stacks up to 5 times."}
+{"item_id":18406,"position":0,"text":"Equip: Restores 12 Health per 5 sec."}
+{"item_id":18410,"position":0,"text":"Chance on hit: Increases run speed by 35% for 10 sec."}
+{"item_id":18411,"position":0,"text":"Equip: Minor increase to running and swimming speed. Does not stack with similar effects."}
+{"item_id":18420,"position":0,"text":"Equip: +30 Attack Power against Undead."}
+{"item_id":18425,"position":0,"text":"Equip: Reduces the hit chance of Fear effects against you by 10%."}
+{"item_id":18450,"position":0,"text":"Equip: Increases damage done by Fire spells and effects by up to 26."}
+{"item_id":18463,"position":0,"text":"Equip: Increases the chance your Pick Pocket and Distract abilities are successful by 2%."}
+{"item_id":18465,"position":0,"text":"Equip: +45 Attack Power against Humanoids."}
+{"item_id":18467,"position":0,"text":"Equip: Increases spell damage and healing by up to 18. Grants an additional 18 spell damage against Demons."}
+{"item_id":18468,"position":0,"text":"Equip: Increases damage done by Arcane spells and effects by up to 21."}
+{"item_id":18469,"position":0,"text":"Equip: Increases Spirit by 16 in Cavernous or Underground areas."}
+{"item_id":18470,"position":0,"text":"Equip: Increases Spirit by 16 in Forest and Grassland areas."}
+{"item_id":18471,"position":0,"text":"Equip: Increases spell damage and healing by up to 18. Grants an additional 18 spell damage against Demons."}
+{"item_id":18472,"position":0,"text":"Equip: Restores 9 Mana per 5 sec in Haunted areas."}
+{"item_id":18473,"position":0,"text":"Equip: +45 Attack Power against Demons."}
+{"item_id":18483,"position":0,"text":"Equip: Chance on hit to restore 65 mana."}
+{"item_id":18484,"position":0,"text":"Equip: +30 Attack Power against Humanoids."}
+{"item_id":18498,"position":0,"text":"Chance on hit: Slice the target with magically enhanced precision, dealing 33 to 51 Arcane damage. Deals 3 times as much damage to Plants."}
+{"item_id":18502,"position":0,"text":"Equip: +36 Attack Power against Humanoids."}
+{"item_id":18520,"position":0,"text":"Equip: +33 Attack Power against Humanoids."}
+{"item_id":18526,"position":0,"text":"Equip: Your spells pierce 4 Magical Resistance."}
+{"item_id":18535,"position":0,"text":"Equip: Restores 15 Health per 5 sec."}
+{"item_id":18602,"position":0,"text":"Equip: Restores 12 Health per 5 sec."}
+{"item_id":18602,"position":1,"text":"Equip: Increases damage done by Shadow spells and effects by up to 13."}
+{"item_id":18634,"position":0,"text":"Use: Reflects Frost spells back at their caster for 5 sec. (5 Min Cooldown)"}
+{"item_id":18637,"position":0,"text":"Use: Dispels Polymorph effects on a friendly target. Also restores 625 to 1041 Health and 228 to 380 Mana. (5 Min Cooldown)"}
+{"item_id":18638,"position":0,"text":"Use: Reflects Fire spells back at their caster for 5 sec. (5 Min Cooldown)"}
+{"item_id":18639,"position":0,"text":"Use: Reflects Shadow spells back at their caster for 5 sec. (5 Min Cooldown)"}
+{"item_id":18691,"position":0,"text":"Equip: Increases damage done by Shadow spells and effects by up to 20."}
+{"item_id":18693,"position":0,"text":"Equip: Increases damage done by Frost spells and effects by up to 17."}
+{"item_id":18694,"position":0,"text":"Equip: +18 Attack Power against Humanoids."}
+{"item_id":18695,"position":0,"text":"Equip: Your spells pierce 2 Magical Resistance."}
+{"item_id":18697,"position":0,"text":"Equip: Increases damage done by Frost spells and effects by up to 11."}
+{"item_id":18701,"position":0,"text":"Equip: Restores 6 Health per 5 sec."}
+{"item_id":18718,"position":0,"text":"Equip: Increases damage done by Holy spells and effects by up to 17."}
+{"item_id":18722,"position":0,"text":"Equip: Immune to Disarm."}
+{"item_id":18728,"position":0,"text":"Equip: Your spells pierce 2 Magical Resistance."}
+{"item_id":18728,"position":1,"text":"Equip: Increases damage done by Shadow spells and effects by up to 11."}
+{"item_id":18735,"position":0,"text":"Equip: Increases damage done by Shadow spells and effects by up to 17."}
+{"item_id":18737,"position":0,"text":"Equip: +9 Attack Power against Undead."}
+{"item_id":18739,"position":0,"text":"Equip: Increases damage done by Holy spells and effects by up to 7."}
+{"item_id":18758,"position":0,"text":"Equip: +21 Attack Power against Undead."}
+{"item_id":18760,"position":0,"text":"Equip: Restores 17 Health per 5 sec."}
+{"item_id":18762,"position":0,"text":"Equip: Increases damage done by Fire spells and effects by up to 16."}
+{"item_id":18813,"position":0,"text":"Equip: +8 Spell Resistance"}
+{"item_id":18951,"position":0,"text":"Equip: While equipped, the wearer suffers less damage from falls."}
+{"item_id":19019,"position":0,"text":"Chance on hit: Blasts your enemy with lightning, dealing 300 Nature damage and then jumping to additional nearby enemies. Each jump reduces that victim's Nature resistance by 25. Affects 5 targets. Your primary target is also consumed by a cyclone, slowing its attack speed by 20% for 12 sec."}
+{"item_id":19022,"position":0,"text":"Equip: Increased Fishing +25."}
+{"item_id":19024,"position":0,"text":"Use: Absorbs 1012 to 1688 damage. Lasts 20 sec. (9 Min Cooldown)"}
+{"item_id":19024,"position":1,"text":"Equip: Reduces your damage taken by 6% in the Battle Ring and The Maul."}
+{"item_id":19108,"position":0,"text":"Equip: Increases damage done by Frost spells and effects by up to 16."}
+{"item_id":19120,"position":0,"text":"Equip: +14 Attack Power. This effect is tripled in Forest and Grassland areas."}
+{"item_id":19141,"position":0,"text":"Use: Removes 1 Bleed effect. While in or on Water, removes all Bleed, Disease, and Poison effects. (5 Min Cooldown)"}
+{"item_id":19170,"position":0,"text":"Chance on hit: Sends a shadowy bolt at the enemy causing 161 to 301 Shadow damage."}
+{"item_id":19287,"position":0,"text":"Equip: Sometimes heals bearer of 158 to 238 damage when damaging an enemy in melee. This effect occurs twice as often in Strongholds and Cities."}
+{"item_id":19288,"position":0,"text":"Equip: 3% chance on successful spellcast to increase your Spirit by 150 for 15 sec."}
+{"item_id":19289,"position":0,"text":"Equip: Chance to strike your melee target with lightning for 200 to 300 Nature damage. Deals 2 times as much damage to Aquatic enemies."}
+{"item_id":19290,"position":0,"text":"Equip: Gives the wearer a 10% chance of being able to resurrect with 20% health and mana."}
+{"item_id":19302,"position":0,"text":"Equip: Restores 14 Health per 5 sec."}
+{"item_id":19308,"position":0,"text":"Equip: Increases damage done by Arcane spells and effects by up to 31."}
+{"item_id":19309,"position":0,"text":"Equip: Increases damage done by Shadow spells and effects by up to 31."}
+{"item_id":19310,"position":0,"text":"Equip: Increases damage done by Frost spells and effects by up to 31."}
+{"item_id":19311,"position":0,"text":"Equip: Increases damage done by Fire spells and effects by up to 37."}
+{"item_id":19323,"position":0,"text":"Chance on hit: Stuns target for 1 sec."}
+{"item_id":19324,"position":0,"text":"Chance on hit: Wounds the target for 200 to 300 damage and increases the casting time of all spells by 25% for 30 sec."}
+{"item_id":19812,"position":0,"text":"Equip: Increases damage done to Undead by magical spells and effects by up to 46. Allows the acquisition of Scourgestones on behalf of the Argent Dawn."}
+{"item_id":19948,"position":0,"text":"Use: Increases your armor by 2000 and defense skill by 30 for 20 sec. Every time you take melee or ranged damage, this bonus is reduced by 200 armor and 3 defense. (2 Min Cooldown)"}
+{"item_id":19949,"position":0,"text":"Use: Increases your melee and ranged damage by 40 for 20 sec. Every time you hit a target, this bonus is reduced by 2. (2 Min Cooldown)"}
+{"item_id":19950,"position":0,"text":"Use: Increases your spell damage by up to 204 and your healing by up to 408 for 20 sec. Every time you cast a spell, the bonus is reduced by 17 spell damage and 34 healing. (2 Min Cooldown)"}
+{"item_id":19969,"position":0,"text":"Equip: Increased Fishing +5."}
+{"item_id":19970,"position":0,"text":"Equip: Increased Fishing +35."}
+{"item_id":19972,"position":0,"text":"Equip: Increased Fishing +5."}
+{"item_id":19979,"position":0,"text":"Use: Transform into a frenzy fish which grants water breathing and increases your swim speed by 25%. Can only be used while swimming. Some combat actions may break this effect."}
+{"item_id":19982,"position":0,"text":"Equip: Reduces damage from falling."}
+{"item_id":19990,"position":0,"text":"Use: Heal your target for 583 to 713. Usable while Silenced. (5 Min Cooldown)"}
+{"item_id":19991,"position":0,"text":"Use: Your next melee or ranged attack within 10 sec will Root the target for 2.5 sec. The duration of this effect is doubled if the target was moving. Only works against Beasts. (5 Min Cooldown)"}
+{"item_id":19992,"position":0,"text":"Use: Reduces the Mana cost of your next Revive Pet cast within 30 sec by 100%. (10 Min Cooldown)"}
+{"item_id":19998,"position":0,"text":"Equip: Increases your effective stealth detection level by 2."}
+{"item_id":2000,"position":0,"text":"Chance on hit: Blasts a target for 85 Arcane damage."}
+{"item_id":20006,"position":0,"text":"Equip: Increases damage done by Holy spells and effects by up to 21."}
+{"item_id":20035,"position":0,"text":"Equip: Your Frostbolt spells have a 6% chance to restore 50 mana when cast."}
+{"item_id":20036,"position":0,"text":"Equip: Increases damage done by Fire spells and effects by up to 14."}
+{"item_id":20036,"position":1,"text":"Use: Refreshes the cooldown of Fire Ward and causes Fire damage absorbed by it to increase the damage of your next Fire Blast cast within 1 min by 50% of the damage absorbed. (5 Min Cooldown)"}
+{"item_id":20048,"position":0,"text":"Equip: Run speed increased slightly."}
+{"item_id":20049,"position":0,"text":"Equip: Run speed increased slightly."}
+{"item_id":20050,"position":0,"text":"Equip: Run speed increased slightly."}
+{"item_id":20051,"position":0,"text":"Equip: Run speed increased slightly."}
+{"item_id":20052,"position":0,"text":"Equip: Run speed increased slightly."}
+{"item_id":20053,"position":0,"text":"Equip: Run speed increased slightly."}
+{"item_id":20054,"position":0,"text":"Equip: Run speed increased slightly."}
+{"item_id":20071,"position":0,"text":"Use: Absorbs 693 to 847 physical damage. Lasts 15 sec. (3 Min Cooldown)"}
+{"item_id":20072,"position":0,"text":"Use: Absorbs 693 to 847 physical damage. Lasts 15 sec. (3 Min Cooldown)"}
+{"item_id":20082,"position":0,"text":"Equip: Increases damage done by Shadow spells and effects by up to 11."}
+{"item_id":20130,"position":0,"text":"Use: Restores 1120 Health over 5 sec. This healing is strongest at first. If finished, gain 20 Strength for 1 min. (6 Min Cooldown)"}
+{"item_id":20154,"position":0,"text":"Equip: Run speed increased slightly."}
+{"item_id":20159,"position":0,"text":"Equip: Run speed increased slightly."}
+{"item_id":20167,"position":0,"text":"Equip: Run speed increased slightly."}
+{"item_id":20186,"position":0,"text":"Equip: Run speed increased slightly."}
+{"item_id":20199,"position":0,"text":"Equip: Run speed increased slightly."}
+{"item_id":20208,"position":0,"text":"Equip: Run speed increased slightly."}
+{"item_id":20219,"position":0,"text":"Equip: Restores 12 Health per 5 sec."}
+{"item_id":20255,"position":0,"text":"Equip: Increases your effective stealth level by 1.2."}
+{"item_id":2042,"position":0,"text":"Equip: Movement speed increased by 2% in Elwynn Forest, Westfall, Redridge Mountains, and the Deadmines."}
+{"item_id":20422,"position":0,"text":"Equip: When worn with the Twilight Trappings Set, allows access to a Wind Stone in Silithus."}
+{"item_id":20451,"position":0,"text":"Equip: When worn with the Twilight Trappings Set and the Medallion of Station, allows access to a Greater Wind Stone."}
+{"item_id":20503,"position":0,"text":"Use: Summons a Mana Spring Totem for 24 sec, restoring 33 Mana every 2 sec to party members within 30 yards. (10 Min Cooldown)"}
+{"item_id":20512,"position":0,"text":"Use: Restores 319 to 361 Mana. This effect is doubled in Wasteland and Haunted areas. (5 Min Cooldown)"}
+{"item_id":20517,"position":0,"text":"Equip: When struck in combat, inflicts 3 Physical damage to the attacker."}
+{"item_id":20530,"position":0,"text":"Equip: Increases damage done by Fire spells and effects by up to 23."}
+{"item_id":20530,"position":1,"text":"Equip: Increases damage done by Shadow spells and effects by up to 23."}
+{"item_id":20534,"position":0,"text":"Use: Casts your Summon Voidwalker spell with no mana or Soul Shard requirements. (15 Min Cooldown)"}
+{"item_id":20536,"position":0,"text":"Equip: Increases damage done by Shadow spells and effects by up to 73."}
+{"item_id":20537,"position":0,"text":"Equip: Increases damage done by Shadow spells and effects by up to 14."}
+{"item_id":20538,"position":0,"text":"Equip: Increases damage done by Shadow spells and effects by up to 20."}
+{"item_id":20539,"position":0,"text":"Equip: Increases damage done by Shadow spells and effects by up to 11."}
+{"item_id":21115,"position":0,"text":"Use: Absorbs 568 to 692 physical damage. Lasts 15 sec. (3 Min Cooldown)"}
+{"item_id":21116,"position":0,"text":"Use: Absorbs 442 to 538 physical damage. Lasts 15 sec. (3 Min Cooldown)"}
+{"item_id":21117,"position":0,"text":"Use: Absorbs 568 to 692 physical damage. Lasts 15 sec. (3 Min Cooldown)"}
+{"item_id":21118,"position":0,"text":"Use: Absorbs 442 to 538 physical damage. Lasts 15 sec. (3 Min Cooldown)"}
+{"item_id":21119,"position":0,"text":"Use: Absorbs 347 to 423 physical damage. Lasts 15 sec. (3 Min Cooldown)"}
+{"item_id":21120,"position":0,"text":"Use: Absorbs 347 to 423 physical damage. Lasts 15 sec. (3 Min Cooldown)"}
+{"item_id":21180,"position":0,"text":"Use: Increases your melee and ranged attack power by 280. Effect lasts for 20 sec. (2 Min Cooldown)"}
+{"item_id":21181,"position":0,"text":"Use: Reduces your threat to enemy targets within 30 yards, making them less likely to attack you. (5 Min Cooldown)"}
+{"item_id":21189,"position":0,"text":"Equip: +4 Weapon Damage."}
+{"item_id":21190,"position":0,"text":"Equip: Gives a chance when your harmful spells land to increase the damage of your spells and effects by 132 for 10 sec."}
+{"item_id":21326,"position":0,"text":"Use: Calls forth a Timbermaw Ancestor to fight at your side and heal you for 20 sec. (5 Min Cooldown)"}
+{"item_id":21517,"position":0,"text":"Equip: Reduces the hit chance of Silence effects against you by 10%."}
+{"item_id":21526,"position":0,"text":"Equip: Underwater Breath lasts 50% longer than normal."}
+{"item_id":21527,"position":0,"text":"Equip: Increases damage done by Frost spells and effects by up to 39."}
+{"item_id":21563,"position":0,"text":"Equip: Your spells pierce 5 Magical Resistance."}
+{"item_id":2163,"position":0,"text":"Chance on hit: Sends a shadowy bolt at the enemy causing 110 to 140 Shadow damage."}
+{"item_id":22003,"position":0,"text":"Equip: Increases your effective stealth level by 1.6."}
+{"item_id":22013,"position":0,"text":"Equip: Increases your pet's maximum health by 3%."}
+{"item_id":22015,"position":0,"text":"Equip: Increases your pet's critical strike chance by 2%."}
+{"item_id":22060,"position":0,"text":"Equip: Increases your pet's armor by 10%."}
+{"item_id":220606,"position":0,"text":"Equip: Increases the duration of Rip by 2 sec."}
+{"item_id":22061,"position":0,"text":"Equip: Increases damage dealt by your pet by 3%."}
+{"item_id":22069,"position":0,"text":"Equip: Your spells pierce 5 Magical Resistance."}
+{"item_id":22191,"position":0,"text":"Equip: Spell Damage received is reduced by 10."}
+{"item_id":22194,"position":0,"text":"Equip: On successful melee or ranged attack gain 8 mana and if possible drain 8 mana from the target."}
+{"item_id":22198,"position":0,"text":"Equip: +5 Spell Resistance"}
+{"item_id":22198,"position":1,"text":"Equip: When struck by a harmful spell, the caster of that spell has a 5% chance to be silenced for 3 sec."}
+{"item_id":22207,"position":0,"text":"Equip: Improves your chance to hit with ranged weapons by 1.0%."}
+{"item_id":22257,"position":0,"text":"Equip: Reduces the hit chance of Bleed effects against you by 10%."}
+{"item_id":22266,"position":0,"text":"Equip: Increases damage done by Fire spells and effects by up to 81."}
+{"item_id":22268,"position":0,"text":"Equip: Chance on harmful spellcast to increase your spell damage and healing by up to 35 for 10 sec. This spell damage increase is doubled against Dragonkin."}
+{"item_id":2231,"position":0,"text":"Equip: Increases damage done by Fire spells and effects by up to 23."}
+{"item_id":22321,"position":0,"text":"Equip: Melee and Ranged attacks have a chance to deal 112 to 168 Fire damage. Deals 3 times as much damage to Orcs."}
+{"item_id":22332,"position":0,"text":"Equip: Killing a non-trivial enemy has a chance to raise a Skeleton from their corpse for 2 min."}
+{"item_id":22395,"position":0,"text":"Equip: Increases the damage of your Shock spells by 2%."}
+{"item_id":22397,"position":0,"text":"Equip: Reduces the energy cost of Claw and Rake by 2."}
+{"item_id":22400,"position":0,"text":"Equip: Reduces the Mana cost of Purify and Cleanse by 10%."}
+{"item_id":22458,"position":0,"text":"Equip: Harmful spell casts have a chance to deal 91 Arcane or Shadow damage."}
+{"item_id":22589,"position":0,"text":"Equip: Increases the spell critical chance of all party members within 30 yards by 2%."}
+{"item_id":22589,"position":1,"text":"Use: Creates a portal, teleporting group members that use it to Karazhan."}
+{"item_id":2263,"position":0,"text":"Chance on hit: Blasts a target for 35 Nature damage."}
+{"item_id":22630,"position":0,"text":"Equip: Increases damage and healing done by magical spells and effects of all party members within 30 yards by up to 33."}
+{"item_id":22630,"position":1,"text":"Use: Creates a portal, teleporting group members that use it to Karazhan."}
+{"item_id":22631,"position":0,"text":"Equip: Increases healing done by magical spells and effects of all party members within 30 yards by up to 62."}
+{"item_id":22631,"position":1,"text":"Use: Creates a portal, teleporting group members that use it to Karazhan."}
+{"item_id":22632,"position":0,"text":"Equip: Restores 11 mana per 5 seconds to all party members within 30 yards."}
+{"item_id":22632,"position":1,"text":"Equip: +420 Attack Power in Cat, Bear, and Dire Bear forms only."}
+{"item_id":22632,"position":2,"text":"Use: Creates a portal, teleporting group members that use it to Karazhan."}
+{"item_id":226776,"position":0,"text":"Equip: Your spells pierce 6 Magical Resistance."}
+{"item_id":226829,"position":0,"text":"Equip: Increases your effective stealth level by 1.6."}
+{"item_id":226830,"position":0,"text":"Equip: +1 Weapon Damage."}
+{"item_id":226831,"position":0,"text":"Equip: Increases your effective stealth level by 1."}
+{"item_id":226863,"position":0,"text":"Equip: Restores 6 Health per 5 sec."}
+{"item_id":226864,"position":0,"text":"Equip: Restores 14 Health per 5 sec."}
+{"item_id":226905,"position":0,"text":"Equip: Your spells pierce 2 Magical Resistance."}
+{"item_id":226907,"position":0,"text":"Equip: Your spells pierce 1 Magical Resistance."}
+{"item_id":226929,"position":0,"text":"Equip: Your spells pierce 4 Magical Resistance."}
+{"item_id":226934,"position":0,"text":"Equip: Your spells pierce 3 Magical Resistance."}
+{"item_id":227001,"position":0,"text":"Equip: Your spells pierce 3 Magical Resistance."}
+{"item_id":228162,"position":0,"text":"Use: Deceive enemies with a look-alike, causing nearby creatures to attack it for 15 sec. (10 Min Cooldown)"}
+{"item_id":228165,"position":0,"text":"Equip: +27 Attack Power against Dragonkin."}
+{"item_id":228175,"position":0,"text":"Equip: Causes Holy Shock to reduce the cast time of your next Holy Light cast within 10 sec by 0.2 sec."}
+{"item_id":228176,"position":0,"text":"Equip: Increases the critical strike chance of Lightning Bolt by 1%."}
+{"item_id":23078,"position":0,"text":"Equip: +30 Attack Power against Undead."}
+{"item_id":23081,"position":0,"text":"Equip: +30 Attack Power against Undead."}
+{"item_id":23082,"position":0,"text":"Equip: +30 Attack Power against Undead."}
+{"item_id":23084,"position":0,"text":"Equip: Increases damage done to Undead by magical spells and effects by up to 18."}
+{"item_id":23198,"position":0,"text":"Equip: Reduces the Rage cost of Maul and Swipe by 2."}
+{"item_id":23200,"position":0,"text":"Equip: Increases the maximum number of charges on your Water Shield by 1."}
+{"item_id":23201,"position":0,"text":"Equip: Causes Judgement to heal all nearby party members for 22 to 28."}
+{"item_id":249469,"position":0,"text":"Use: Increases Frost and Shadow spell damage done by up to 29 for 15 sec. This effect is doubled in Snowy areas. (5 Min Cooldown)"}
+{"item_id":249470,"position":0,"text":"Equip: +2 Weapon Damage."}
+{"item_id":249470,"position":1,"text":"Use: Increases Attack Power by 55 for 15 sec. This effect is doubled in Volcanic areas. (5 Min Cooldown)"}
+{"item_id":249473,"position":0,"text":"Equip: Your casts of Greater Heal, Healing Touch, Healing Wave, or Holy Light in combat grant up to 40 increased healing and up to 13 increased damage for 15 sec."}
+{"item_id":251533,"position":0,"text":"Equip: Increases movement speed by 2% in Silverpine Forest and Hillsbrad Foothills."}
+{"item_id":251534,"position":0,"text":"Equip: Increases movement speed by 2% in Silverpine Forest and Hillsbrad Foothills."}
+{"item_id":254097,"position":0,"text":"Equip: Increases damage done by Frost spells and effects by up to 19."}
+{"item_id":254099,"position":0,"text":"Equip: Increases damage done by Fire spells and effects by up to 19."}
+{"item_id":254101,"position":0,"text":"Equip: Increases damage done by Shadow spells and effects by up to 19."}
+{"item_id":254103,"position":0,"text":"Equip: Increases damage done by Arcane spells and effects by up to 19."}
+{"item_id":254105,"position":0,"text":"Equip: Increases damage done by Holy spells and effects by up to 19."}
+{"item_id":254109,"position":0,"text":"Equip: Increases damage done by Frost spells and effects by up to 20."}
+{"item_id":254111,"position":0,"text":"Equip: Increases damage done by Fire spells and effects by up to 20."}
+{"item_id":254113,"position":0,"text":"Equip: Increases damage done by Shadow spells and effects by up to 20."}
+{"item_id":254115,"position":0,"text":"Equip: Increases damage done by Arcane spells and effects by up to 20."}
+{"item_id":254117,"position":0,"text":"Equip: Increases damage done by Holy spells and effects by up to 20."}
+{"item_id":259890,"position":0,"text":"Use: Lets you walk on water for 1 min."}
+{"item_id":260186,"position":0,"text":"Chance on hit: Sends a shadowy bolt at the enemy causing 105 to 175 Shadow damage."}
+{"item_id":260195,"position":0,"text":"Equip: Increases damage done by Shadow spells and effects by up to 23."}
+{"item_id":260205,"position":0,"text":"Equip: Chance on hit to deal 69 to 81 Arcane damage. Deals 2 times as much damage to Naga and Satyrs."}
+{"item_id":260819,"position":0,"text":"Use: Safely transport yourself to Gadgetzan in Tanaris! Emphasis on Safe! Yup, nothing bad could ever happen while using this device! (240 Min Cooldown)"}
+{"item_id":260819,"position":1,"text":"3 Charges"}
+{"item_id":260820,"position":0,"text":"Use: Rips the dimensional walls asunder and transports you to Everlook in Winterspring. There are technical problems that sometimes occur, but that's what Goblin Engineering is all about! (240 Min Cooldown)"}
+{"item_id":260820,"position":1,"text":"3 Charges"}
+{"item_id":260821,"position":0,"text":"Use: Rips the dimensional walls asunder and transports you to Kaylaena's Workshop on Mount Hyjal. Technical problems have a high chance to occur with this mad combination of goblin and gnomish engineering. (240 Min Cooldown)"}
+{"item_id":260821,"position":1,"text":"3 Charges"}
+{"item_id":260824,"position":0,"text":"Use: Turns the target into a chicken for 15 sec. Well, that is assuming the transmogrification polarity has not been reversed... (5 Min Cooldown)"}
+{"item_id":260828,"position":0,"text":"Use: Activate a set of jets to increase your movement speed by up to 160%, for up to 8 sec."}
+{"item_id":260828,"position":1,"text":"3 Charges"}
+{"item_id":260829,"position":0,"text":"Use: Disrupt a magnetic field between you and your nearby enemy target, knocking you both away. Can only affect targets up to 2 levels higher than you. Some targets cannot be displaced. Targets can only be affected by this effect once every 2 min."}
+{"item_id":260829,"position":1,"text":"3 Charges"}
+{"item_id":263411,"position":0,"text":"Equip: Reduces the mana cost of shapeshifting spells by 40."}
+{"item_id":263412,"position":0,"text":"Equip: Reduces the mana cost of Flame Shock and Lightning Bolt by 5 Mana."}
+{"item_id":267369,"position":0,"text":"Chance on hit: Sear the target with a vortex of blazing wind, dealing 39 to 59 Holystorm damage. Deals 3 times as much damage to Wolves and Worgen."}
+{"item_id":268484,"position":0,"text":"Chance on hit: Sear certain enchanted targets with blazing light causing them to take additional damage from Holy attacks and spells."}
+{"item_id":269716,"position":0,"text":"Equip: Increased Skinning +3."}
+{"item_id":270095,"position":0,"text":"Equip: Reduces the hit chance of Fear effects against you by 2%."}
+{"item_id":270124,"position":0,"text":"Equip: Restores 9 Health per 5 sec."}
+{"item_id":270225,"position":0,"text":"Equip: Increases damage and healing done by magical spells and effects by up to 8. This effect is tripled in Forest and Grassland areas."}
+{"item_id":270226,"position":0,"text":"Use: Increases all attributes by 16 for 15 sec. Effect and duration are doubled in Forest and Grassland areas. (5 Min Cooldown)"}
+{"item_id":270275,"position":0,"text":"Equip: +14 Attack Power. This effect is tripled in Forest and Grassland areas."}
+{"item_id":270276,"position":0,"text":"Equip: Increases damage and healing done by magical spells and effects by up to 8. This effect is tripled in Forest and Grassland areas."}
+{"item_id":271217,"position":0,"text":"Use: Chop nearby Humanoid or Undead corpse in two, restoring 150 Health, 150 Mana, and 15 Rage."}
+{"item_id":271667,"position":0,"text":"Equip: Increases damage done by Nature spells and effects by up to 19."}
+{"item_id":272427,"position":0,"text":"Equip: Reduces the cooldown of your Shifting Power ability by 0.5 sec."}
+{"item_id":272428,"position":0,"text":"Equip: Your Enrage ability generates an additional 10 Rage over its duration."}
+{"item_id":272429,"position":0,"text":"Equip: Each of your heal over time effects on the target reduces the remaining cooldown on Swiftmend by 1 sec when you cast it."}
+{"item_id":272430,"position":0,"text":"Equip: Increases the duration of your Insect Swarm ability by 2 sec."}
+{"item_id":272436,"position":0,"text":"Equip: Reduces the Mana cost of your Holy Light ability by 5%."}
+{"item_id":272437,"position":0,"text":"Use: Absorbs 450 damage for 15 sec. If this shield expires before 15 sec, 90 to 110 Nature damage will be dealt to all enemies in melee range. (5 Min Cooldown)"}
+{"item_id":272438,"position":0,"text":"Use: Increases your critical strike chance with all spells and attacks by 5% for 20 sec or until you deal a non-periodic critical effect. (6 Min Cooldown)"}
+{"item_id":272439,"position":0,"text":"Use: Increases Spirit by 72 for 15 sec. (6 Min Cooldown)"}
+{"item_id":272440,"position":0,"text":"Use: Increases your Block chance by 8% for 15 sec. This effect is doubled in Strongholds and Cities. (6 Min Cooldown)"}
+{"item_id":272999,"position":0,"text":"Chance on hit: Wounds the target for 14 Physical damage."}
+{"item_id":273049,"position":0,"text":"Use: Increase experience gained from slaying Undead by 10% for 5 min."}
+{"item_id":273089,"position":0,"text":"Use: Escape all immobilizing effects. (30 Min Cooldown)"}
+{"item_id":273137,"position":0,"text":"Use: Restores 1046 mana over 24 sec. Must remain seated while drinking. (10 Min Cooldown)"}
+{"item_id":273298,"position":0,"text":"Use: Allows you to look far into the distance."}
+{"item_id":273643,"position":0,"text":"Use: Stuns target Worgen for 4 sec. (5 Min Cooldown)"}
+{"item_id":273817,"position":0,"text":"Use: Dig up a grave. Usable at Raven Hill Cemetery and Scarlet Monastery Graveyard. (2 Min Cooldown)"}
+{"item_id":273817,"position":1,"text":"20 Charges"}
+{"item_id":273817,"position":2,"text":"Equip: +12 Attack Power, doubled against Undead targets."}
+{"item_id":273819,"position":0,"text":"Chance on hit: Wounds the target for 70 Physical damage."}
+{"item_id":273841,"position":0,"text":"Chance on hit: Blasts a target for 70 Nature damage."}
+{"item_id":273886,"position":0,"text":"Equip: Your spells pierce 5 Magical Resistance."}
+{"item_id":273904,"position":0,"text":"Equip: Your spells pierce 5 Magical Resistance."}
+{"item_id":273906,"position":0,"text":"Equip: Your spells pierce 4 Magical Resistance."}
+{"item_id":273921,"position":0,"text":"Equip: Your spells pierce 5 Magical Resistance."}
+{"item_id":274152,"position":0,"text":"Use: Raise the severed head of Roogug, Horrifying and Silencing all Swine within 15 yds for 5 sec. (5 Min Cooldown)"}
+{"item_id":274265,"position":0,"text":"Chance on hit: Assault the target with a dangerous toxin, dealing 50 to 76 Nature damage. Deals 3 times as much damage to Plants."}
+{"item_id":274270,"position":0,"text":"Chance on hit: Assault the target with a dangerous toxin, dealing 100 to 152 Nature damage. Deals 3 times as much damage to Plants."}
+{"item_id":274271,"position":0,"text":"Chance on hit: Assault the target with a dangerous toxin, dealing 50 to 76 Nature damage. Deals 3 times as much damage to Plants."}
+{"item_id":274293,"position":0,"text":"Chance on hit: Launch a magic severing bolt at the target, dealing 36 Physical damage and interrupting the spell being cast for 5 sec."}
+{"item_id":274609,"position":0,"text":"Use: Inflict 88 to 112 Fire damage to your current target and an additional 225 damage over 10 sec. Inflicts 2 times as much damage to Beast and Serpentine targets. (5 Min Cooldown)"}
+{"item_id":274615,"position":0,"text":"Use: Increases damage and healing done by magical spells and effects by up to 19 for 30 sec."}
+{"item_id":274641,"position":0,"text":"Use: Transform all enemies within 10 yds into scarabs, slowing movement speed by 45% for 10 sec. Qiraji and Silithid targets are stunned for 5 sec. (7 Min Cooldown)"}
+{"item_id":274759,"position":0,"text":"Use: Deal 607 Physical damage split between up to 4 nearby enemies. Deals 2 times as much damage to Plants. (5 Min Cooldown)"}
+{"item_id":274760,"position":0,"text":"Use: Marks a target for delivery. After landing 6 to 8 spells or attacks, deal 467 Fire damage. Number of spells or attacks is halved in Snowy areas. (5 Min Cooldown)"}
+{"item_id":274761,"position":0,"text":"Use: Page Everlook Emergency Services for a Parachute-Priest that will assist in healing allies for 15 sec. (5 Min Cooldown)"}
+{"item_id":274919,"position":0,"text":"Equip: Increases damage done by Shadow spells and effects by up to 7."}
+{"item_id":274929,"position":0,"text":"Equip: Increased Two-Handed Axes +1."}
+{"item_id":274952,"position":0,"text":"Chance on hit: Launch a boulder, dealing 98 Physical damage."}
+{"item_id":274961,"position":0,"text":"Equip: Your spells pierce 2 Magical Resistance."}
+{"item_id":274963,"position":0,"text":"Chance on hit: Diseases target for 24 Nature damage every 1 sec for 7 sec. Deals 2 times as much damage to Aquatic enemies."}
+{"item_id":275009,"position":0,"text":"Use: Stuns target and yourself for 3 sec. Ogres are Stunned for 5 sec and refund 50% of the cooldown. (15 Min Cooldown)"}
+{"item_id":275028,"position":0,"text":"Equip: Increased Mining +4."}
+{"item_id":275040,"position":0,"text":"Equip: +6 Attack Power against Humanoids."}
+{"item_id":275044,"position":0,"text":"Equip: Restores 5 Health per 5 sec."}
+{"item_id":275347,"position":0,"text":"Use: Stuns target Undead for 6 sec. (5 Min Cooldown)"}
+{"item_id":275439,"position":0,"text":"Chance on hit: Blunderflame the target for 1 to 111 Fire damage."}
+{"item_id":275441,"position":0,"text":"Chance on hit: Cremate the target for 56 Fire damage."}
+{"item_id":275630,"position":0,"text":"Equip: Chance on harmful spell cast to reduce target's attack power by 60 for 30 sec."}
+{"item_id":275645,"position":0,"text":"Chance on hit: Heals the wielder for 182 damage over 14 sec."}
+{"item_id":275647,"position":0,"text":"Equip: Your healing spells have a 5% chance to remove 1 Poison effect from the target."}
+{"item_id":275649,"position":0,"text":"Equip: When struck in combat, inflicts 3 Nature damage to the attacker."}
+{"item_id":275700,"position":0,"text":"Equip: +15 Attack Power against Mechanical units."}
+{"item_id":275715,"position":0,"text":"Equip: Increases damage done by Fire spells and effects by up to 18."}
+{"item_id":275729,"position":0,"text":"Use: Perform a Propellerstorm, reducing your fall speed for 15 sec and dealing 100% weapon damage to nearby enemies when you land. (15 Min Cooldown)"}
+{"item_id":275742,"position":0,"text":"Equip: +45 Attack Power against Demons."}
+{"item_id":275833,"position":0,"text":"Equip: When struck in combat, inflicts 3 Nature damage to the attacker."}
+{"item_id":276338,"position":0,"text":"Equip: +24 Attack Power against Beasts."}
+{"item_id":276744,"position":0,"text":"Use: Calls forth a Black Dragon Whelp to protect you in battle for a short period of time. (15 Min Cooldown)"}
+{"item_id":276745,"position":0,"text":"Equip: Your spells pierce 5 Magical Resistance."}
+{"item_id":276877,"position":0,"text":"Equip: Increases damage done by Shadow spells and effects by up to 29."}
+{"item_id":276877,"position":1,"text":"Equip: Increases your effective stealth detection level by 2."}
+{"item_id":276895,"position":0,"text":"Use: Absorb up to 260 to 300 damage and Stun yourself for 5 sec. When the Stun expires, gain 60% increased movement speed for 8 sec."}
+{"item_id":276899,"position":0,"text":"Equip: Restores 9 Health per 5 sec."}
+{"item_id":277844,"position":0,"text":"Use: Increases movement speed by 25% for 10 sec. While out of combat in Desert areas, gain an additional 25% movement speed and become invisible. (10 Min Cooldown)"}
+{"item_id":278202,"position":0,"text":"Chance on hit: Dispels a magic effect on the current foe."}
+{"item_id":278203,"position":0,"text":"Equip: Increases healing done by up to 22 and damage done by up to 7 for all magical spells and effects. This effect is doubled at Night."}
+{"item_id":278208,"position":0,"text":"Use: Increases healing received by up to 252 for 20 sec. (6 Min Cooldown)"}
+{"item_id":278209,"position":0,"text":"Equip: Increases damage done to Demons by magical spells and effects by up to 26."}
+{"item_id":278216,"position":0,"text":"Equip: Deals 1 to 113 damage whenever you block. Damage range and school change with the Season."}
+{"item_id":278218,"position":0,"text":"Equip: Misses with Rumination have a 50% chance to strike again."}
+{"item_id":278219,"position":0,"text":"Chance on hit: Strike your ranged target with a Storm Shot for 90 to 134 Nature damage."}
+{"item_id":278221,"position":0,"text":"Equip: Increases damage done to Undead by magical spells and effects by up to 26."}
+{"item_id":278227,"position":0,"text":"Equip: +42 Attack Power against Elementals."}
+{"item_id":278229,"position":0,"text":"Equip: Chance on harmful spell cast to deal 82 to 114 Shadow damage to the target and drain 98 Mana. Deals 3 times as much damage to Undead."}
+{"item_id":278238,"position":0,"text":"Equip: Reduces the Mana cost of spells by 1%."}
+{"item_id":278251,"position":0,"text":"Equip: Increases damage done to Elementals by magical spells and effects by up to 16."}
+{"item_id":278253,"position":0,"text":"Equip: Restores 10 Mana per 5 sec in Wasteland areas."}
+{"item_id":278254,"position":0,"text":"Equip: Increases damage done to Undead by magical spells and effects by up to 19."}
+{"item_id":278259,"position":0,"text":"Equip: Reduces the hit chance of Fear effects against you by 5%."}
+{"item_id":278260,"position":0,"text":"Equip: +9 Attack Power against Undead."}
+{"item_id":278264,"position":0,"text":"Equip: +33 Attack Power against Demons."}
+{"item_id":278264,"position":1,"text":"Equip: Improves your chance to hit with Off Hand attacks by 2.0%."}
+{"item_id":278266,"position":0,"text":"Equip: +36 Attack Power against Demons."}
+{"item_id":278270,"position":0,"text":"Equip: Your spells pierce 5 Magical Resistance."}
+{"item_id":278299,"position":0,"text":"Equip: Decreases all threat generated by 4%."}
+{"item_id":278312,"position":0,"text":"Equip: Increases damage done by Frost spells and effects by up to 27."}
+{"item_id":278390,"position":0,"text":"Equip: +24 Attack Power against Beasts."}
+{"item_id":278410,"position":0,"text":"Equip: +30 Attack Power against Beasts."}
+{"item_id":278421,"position":0,"text":"Equip: +36 Attack Power against Elementals."}
+{"item_id":278435,"position":0,"text":"Equip: +39 Attack Power against Undead."}
+{"item_id":278440,"position":0,"text":"Equip: Shock casts against Undead reduce the remaining cooldown on Stormstrike by 0.5 sec."}
+{"item_id":278449,"position":0,"text":"Equip: +39 Attack Power against Undead."}
+{"item_id":278450,"position":0,"text":"Equip: Increases healing done by up to 18 and damage done by up to 6 for all magical spells and effects while in Haunted areas."}
+{"item_id":278456,"position":0,"text":"Use: Call upon nature's protection for 10 sec. The first enemy to strike you with a melee attack becomes Rooted for 10 sec. (6 Min Cooldown)"}
+{"item_id":278463,"position":0,"text":"Equip: Increases damage done by Shadow spells and effects by up to 36."}
+{"item_id":278473,"position":0,"text":"Equip: +39 Attack Power against Dragonkin."}
+{"item_id":278477,"position":0,"text":"Equip: Increased Feral Combat +1."}
+{"item_id":278480,"position":0,"text":"Equip: Increases your effective stealth level by 1 in Forest and Grassland areas."}
+{"item_id":278496,"position":0,"text":"Equip: Increases damage done by Nature spells and effects by up to 19."}
+{"item_id":278500,"position":0,"text":"Equip: Increases damage done by Holy spells and effects by up to 24."}
+{"item_id":278503,"position":0,"text":"Equip: Increases your effective stealth level by 2."}
+{"item_id":278504,"position":0,"text":"Equip: +51 Attack Power against Undead."}
+{"item_id":278504,"position":1,"text":"Equip: Increases damage done to Undead by magical spells and effects by up to 30."}
+{"item_id":278504,"position":2,"text":"Equip: Reduces the hit chance of Charm effects against you by 10%."}
+{"item_id":278511,"position":0,"text":"Equip: +45 Attack Power against Demons."}
+{"item_id":278541,"position":0,"text":"Equip: Your spells pierce 5 Magical Resistance."}
+{"item_id":278541,"position":1,"text":"Equip: Increases damage done to Humanoids by magical spells and effects by up to 21."}
+{"item_id":278545,"position":0,"text":"Equip: Increases healing done by up to 18 and damage done by up to 6 for all magical spells and effects. This effect is doubled during the Day."}
+{"item_id":278551,"position":0,"text":"Equip: Healing spells have a chance to call forth an Onyxia Whelpling to protect you in battle for 15 sec."}
+{"item_id":278552,"position":0,"text":"Equip: Your spells pierce 8 Magical Resistance."}
+{"item_id":278553,"position":0,"text":"Equip: +30 Attack Power against Humanoids."}
+{"item_id":278570,"position":0,"text":"Equip: Increases damage done by Holy spells and effects by up to 15."}
+{"item_id":278611,"position":0,"text":"Equip: Improves your chance to get a critical strike by 1.0%. This effect is doubled in Snowy areas."}
+{"item_id":278615,"position":0,"text":"Equip: Your spells pierce 3 Magical Resistance."}
+{"item_id":278656,"position":0,"text":"Equip: Increases damage and healing done by up to 21 for all magical spells and effects. This effect is doubled in Snowy areas."}
+{"item_id":278657,"position":0,"text":"Equip: Increases your attack speed and casting speed by 1.0%."}
+{"item_id":278659,"position":0,"text":"Equip: Increases damage done to Beasts by magical spells and effects by up to 28."}
+{"item_id":278668,"position":0,"text":"Equip: Your spells pierce 3 Magical Resistance."}
+{"item_id":278668,"position":1,"text":"Equip: Increases damage done to Beasts by magical spells and effects by up to 19."}
+{"item_id":278918,"position":0,"text":"Equip: +33 Attack Power against Elementals."}
+{"item_id":278919,"position":0,"text":"Equip: +39 Attack Power against Elementals."}
+{"item_id":278920,"position":0,"text":"Equip: Increases your chance to Block attacks with a shield by 1.0%. This effect is doubled in Mountainous areas."}
+{"item_id":278928,"position":0,"text":"Equip: Increases damage done by Frost spells and effects by up to 21."}
+{"item_id":278932,"position":0,"text":"Equip: Increases damage done by Holy spells and effects by up to 26."}
+{"item_id":278938,"position":0,"text":"Equip: Your healing spells have a 7% chance to remove 1 Poison effect from the target."}
+{"item_id":278963,"position":0,"text":"Equip: Fire Nova damage extends the duration of your Flame Shock on the target by 1 sec. Against Beasts, this duration is extended by an additional 2 sec."}
+{"item_id":279247,"position":0,"text":"Equip: Increases the Block Value of your shield by 30% while Holy Shield is active."}
+{"item_id":279248,"position":0,"text":"Equip: Increases the critical strike chance of your Holy Shock spell by 6%."}
+{"item_id":279249,"position":0,"text":"Equip: Increases the critical strike chance of your Lesser Healing Wave spell by 4%."}
+{"item_id":279250,"position":0,"text":"Equip: Reduces the cooldown of your Swiftmend spell by 3 sec."}
+{"item_id":279251,"position":0,"text":"Equip: Your Lacerate hits have a 10% chance to reset the cooldown on Primal Bite."}
+{"item_id":279266,"position":0,"text":"Equip: Increases damage done by Fire spells and effects by up to 26."}
+{"item_id":279267,"position":0,"text":"Equip: Increases damage done by Arcane spells and effects by up to 20."}
+{"item_id":279268,"position":0,"text":"Equip: Increases damage done by Frost spells and effects by up to 20."}
+{"item_id":279269,"position":0,"text":"Equip: Increases damage done by Shadow spells and effects by up to 15."}
+{"item_id":279270,"position":0,"text":"Equip: Increases damage done by Fire spells and effects by up to 15."}
+{"item_id":279270,"position":1,"text":"Equip: Increases damage done by Nature spells and effects by up to 15."}
+{"item_id":279270,"position":2,"text":"Equip: Increases damage done by Arcane spells and effects by up to 15."}
+{"item_id":279480,"position":0,"text":"Chance on hit: Bash the target in the face, causing 14 Physical damage every 2 sec for 20 sec."}
+{"item_id":279484,"position":0,"text":"Equip: Increases damage done by Shadow spells and effects by up to 37."}
+{"item_id":279833,"position":0,"text":"Equip: Increases damage done to Humanoids by magical spells and effects by up to 10."}
+{"item_id":279835,"position":0,"text":"Equip: Increases damage done to Elementals by magical spells and effects by up to 5."}
+{"item_id":279836,"position":0,"text":"Equip: +9 Attack Power against Elementals."}
+{"item_id":279838,"position":0,"text":"Equip: Increases damage done by Arcane spells and effects by up to 11."}
+{"item_id":279852,"position":0,"text":"Chance on hit: Bash the target in the face, causing 7 Physical damage every 2 sec for 20 sec."}
+{"item_id":279853,"position":0,"text":"Equip: Restores 22 Health per 5 sec."}
+{"item_id":279864,"position":0,"text":"Equip: +6 Attack Power against Undead."}
+{"item_id":279876,"position":0,"text":"Chance on hit: Poisons target for 2 Nature damage every 1 sec for 10 sec."}
+{"item_id":279880,"position":0,"text":"Equip: Increases damage done to Undead by magical spells and effects by up to 12."}
+{"item_id":279885,"position":0,"text":"Equip: +33 Attack Power against Undead."}
+{"item_id":279888,"position":0,"text":"Equip: +14 Attack Power against Undead."}
+{"item_id":279891,"position":0,"text":"Equip: Movement speed increased by 2% in Forest and Grassland areas."}
+{"item_id":279892,"position":0,"text":"Equip: Restores 4 Mana per 5 sec in Forest and Grassland areas."}
+{"item_id":279895,"position":0,"text":"Chance on hit: Blasts a target for 42 Fire damage."}
+{"item_id":279899,"position":0,"text":"Equip: +4 Attack Power against Humanoids."}
+{"item_id":279910,"position":0,"text":"Equip: +33 Attack Power against Beasts."}
+{"item_id":280009,"position":0,"text":"Equip: +4 Spell Resistance"}
+{"item_id":280016,"position":0,"text":"Equip: Increased Feral Combat +1."}
+{"item_id":280023,"position":0,"text":"Equip: Your spells pierce 6 Magical Resistance."}
+{"item_id":280060,"position":0,"text":"Use: Increases your chance to Dodge by 5% for 15 sec. (5 Min Cooldown)"}
+{"item_id":280065,"position":0,"text":"Use: Crack open the bone, healing yourself for 480 to 530 and your nearest ally for 480 to 530. (5 Min Cooldown)"}
+{"item_id":280071,"position":0,"text":"Use: Increase your agility by 33 for 30 sec. If there is an elemental nearby, gain an additional 33. (5 Min Cooldown)"}
+{"item_id":280074,"position":0,"text":"Use: Increases Fire damage taken by 14% and movement speed by 14% for 20 sec. (5 Min Cooldown)"}
+{"item_id":280079,"position":0,"text":"Equip: Your spells pierce 6 Magical Resistance."}
+{"item_id":280080,"position":0,"text":"Equip: Your attacks have a chance to Wax, dealing 189 Arcane damage or Wane, granting 40 Strength for 10 sec."}
+{"item_id":2802,"position":0,"text":"Use: Increases Fire resistance by 33 and absorbs 581 Fire damage. Lasts 15 sec. (10 Min Cooldown)"}
+{"item_id":280206,"position":0,"text":"Equip: +36 Attack Power against Undead."}
+{"item_id":280206,"position":1,"text":"Chance on hit: Deal 151 to 185 Holy damage to the target. Deals 3 times as much damage to Undead and Demons."}
+{"item_id":280213,"position":0,"text":"Equip: Reduces the hit chance of Fear effects against you by 5%."}
+{"item_id":280604,"position":0,"text":"Equip: Increases the damage dealt by your Stormstrike ability by 10%."}
+{"item_id":280605,"position":0,"text":"Equip: Increases the critical strike chance of your Healing Wave and Lesser Healing Wave spells by 2%."}
+{"item_id":280607,"position":0,"text":"Equip: Increases the critical strike chance of your Lightning Bolt spell by 1%."}
+{"item_id":280766,"position":0,"text":"Use: Reach into the bag and hope for the best."}
+{"item_id":2820,"position":0,"text":"Use: Increases run speed by 40% for 10 sec. (6 Min Cooldown)"}
+{"item_id":282632,"position":0,"text":"Chance on hit: Blast the enemy, inflicting 70 Fire damage."}
+{"item_id":284050,"position":0,"text":"Chance on hit: Strike your target with a Poisonous Sting, inflicting 27 damage every 3 sec for 9 sec."}
+{"item_id":284065,"position":0,"text":"Equip: Increases damage done by Shadow spells and effects by up to 24."}
+{"item_id":284262,"position":0,"text":"Equip: Reduces the target enemy's attack power by 60 for 30 sec."}
+{"item_id":285278,"position":0,"text":"Equip: Thrown attacks explode on impact, causing 4 to 37 Fire damage to nearby enemies."}
+{"item_id":285281,"position":0,"text":"Chance on hit: Stun the target for 1 sec."}
+{"item_id":286430,"position":0,"text":"Chance on hit: Bash the target, causing 42 Physical damage. Deals 2 times as much damage if the target is facing you."}
+{"item_id":286613,"position":0,"text":"Equip: +15 Attack Power against Beasts."}
+{"item_id":287026,"position":0,"text":"Use: Disarm target's weapon for 10 sec. (15 Min Cooldown)"}
+{"item_id":287028,"position":0,"text":"Equip: Restores 14 Health per 5 sec."}
+{"item_id":287031,"position":0,"text":"Equip: Increased Fishing +8."}
+{"item_id":287035,"position":0,"text":"Equip: Increases damage done to Demons by magical spells and effects by up to 11."}
+{"item_id":287060,"position":0,"text":"Equip: +3 Attack Power against Beasts."}
+{"item_id":287064,"position":0,"text":"Equip: +4 Attack Power against Beasts."}
+{"item_id":287069,"position":0,"text":"Equip: Increased Skinning +2."}
+{"item_id":287071,"position":0,"text":"Equip: +10 Attack Power against Beasts."}
+{"item_id":287072,"position":0,"text":"Equip: +8 Attack Power against Humanoids."}
+{"item_id":287074,"position":0,"text":"Equip: Restores 2 Health per 5 sec."}
+{"item_id":287077,"position":0,"text":"Equip: +16 Attack Power against Demons."}
+{"item_id":2915,"position":0,"text":"Chance on hit: Hurls a fiery ball that causes 270 to 330 Fire damage and an additional 100 damage over 8 sec."}
+{"item_id":2950,"position":0,"text":"Equip: Increases damage done by Frost spells and effects by up to 10."}
+{"item_id":3078,"position":0,"text":"Chance on hit: Wounds the target for 42 damage. Naga are Stunned for 2 sec."}
+{"item_id":3456,"position":0,"text":"Use: Summons a tracking hound that will protect you for 3 min. (10 Min Cooldown)"}
+{"item_id":3566,"position":0,"text":"Equip: +15 Attack Power against Beasts."}
+{"item_id":3822,"position":0,"text":"Chance on hit: Sends a shadowy bolt at the enemy causing 35 Shadow damage."}
+{"item_id":4117,"position":0,"text":"Equip: Increases damage done by Fire spells and effects by up to 13."}
+{"item_id":4130,"position":0,"text":"Use: Finds the nearest treasure chest, if one is nearby. Only outdoors. (3 Min Cooldown)"}
+{"item_id":4381,"position":0,"text":"Use: Dispels Polymorph effects on a friendly target. Also restores 254 to 422 Health and 96 to 160 Mana. (5 Min Cooldown)"}
+{"item_id":4696,"position":0,"text":"Use: Restores 415 mana over 30 sec. Must remain seated while drinking. (10 Min Cooldown)"}
+{"item_id":4984,"position":0,"text":"Use: Increase your run speed by 60% for 10 sec, but deals 100 to 500 damage and drains 100 to 500 mana every 2 seconds. (5 Min Cooldown)"}
+{"item_id":5079,"position":0,"text":"Use: Increases time between target's attacks by 20% and reduces their movement speed by 40% for 15 sec. (7 Min Cooldown)"}
+{"item_id":5197,"position":0,"text":"Chance on hit: Tenderize the target, increasing physical damage taken by 1 for 1 min."}
+{"item_id":5323,"position":0,"text":"Use: Heal your target for 135 to 165. (30 Min Cooldown)"}
+{"item_id":5613,"position":0,"text":"Use: Purifies the friendly target, removing 1 disease effects and 1 poison effects. (5 Min Cooldown)"}
+{"item_id":5613,"position":1,"text":"3 Charges"}
+{"item_id":5815,"position":0,"text":"Chance on hit: Blasts a target for 75 Frost damage."}
+{"item_id":6220,"position":0,"text":"Chance on hit: Blasts a target for 42 Fire damage."}
+{"item_id":6469,"position":0,"text":"Chance on hit: Venom Shot the target for 23 to 33 Nature damage."}
+{"item_id":6472,"position":0,"text":"Chance on hit: Poisons target for 7 Nature damage every 3 sec for 12 sec."}
+{"item_id":6681,"position":0,"text":"Chance on hit: Hurl spikes at the target, dealing 45 Physical damage and jumping to 1 additional nearby enemy. Each jump reduces the damage by 50%."}
+{"item_id":6723,"position":0,"text":"Equip: Reduces the hit chance of Fear effects against you by 2%."}
+{"item_id":6738,"position":0,"text":"Chance on hit: Wounds the target causing them to bleed for 85 damage over 30 sec."}
+{"item_id":6743,"position":0,"text":"Equip: Restores 4 Health per 5 sec."}
+{"item_id":6831,"position":0,"text":"Chance on hit: Sends a shadowy bolt at the enemy causing 77 Shadow damage."}
+{"item_id":6898,"position":0,"text":"Equip: Increases damage done by Fire spells and effects by up to 9."}
+{"item_id":6898,"position":1,"text":"Equip: Increases damage done by Shadow spells and effects by up to 9."}
+{"item_id":6898,"position":2,"text":"Use: Restores 48 health every 3 sec for 30 sec. (10 Min Cooldown)"}
+{"item_id":6904,"position":0,"text":"Chance on hit: Poisons target for 14 Nature damage every 3 sec for 9 sec."}
+{"item_id":6909,"position":0,"text":"Chance on hit: Inflict 42 Fire and 14 Frost damage, slow the target by 50% for 5 sec, reduce armor by 50, and inflict 7 Nature damage every 3 sec for 12 sec."}
+{"item_id":6953,"position":0,"text":"Chance on hit: Ignite the target in the flames of the Great Forge, dealing 39 to 59 Holyfire damage. Deals 3 times as much damage to Fire Elementals and Earth Elementals."}
+{"item_id":6972,"position":0,"text":"Use: Increase Rage by 30. (60 Min Cooldown)"}
+{"item_id":7001,"position":0,"text":"Equip: Increases damage done by Shadow spells and effects by up to 6."}
+{"item_id":7133,"position":0,"text":"Use: Increase Rage by 30. (60 Min Cooldown)"}
+{"item_id":7344,"position":0,"text":"Use: Decrease the armor of target by 50 for 1 min. (1 Min Cooldown)"}
+{"item_id":744,"position":0,"text":"Use: Deals 75 Fire damage every 1 sec for 5 sec to all enemies in front of you. Deals 2 times as much damage to Plants. Gets you quite drunk too! (5 Min Cooldown)"}
+{"item_id":7506,"position":0,"text":"Equip: +18 Attack Power against Mechanical units."}
+{"item_id":7506,"position":1,"text":"Use: Allows control of a mechanical target for a short time. It may not always work and may just root the machine or make it very very angry. Gnomish engineering at its finest. (3 Min Cooldown)"}
+{"item_id":7507,"position":0,"text":"Use: Restores 80 to 240 mana. (30 Min Cooldown)"}
+{"item_id":7508,"position":0,"text":"Use: Restores 80 to 240 mana. (30 Min Cooldown)"}
+{"item_id":7513,"position":0,"text":"Equip: Increases damage done by Fire spells and effects by up to 9."}
+{"item_id":7514,"position":0,"text":"Equip: Increases damage done by Frost spells and effects by up to 9."}
+{"item_id":7515,"position":0,"text":"Use: Restores 400 to 1200 mana. (30 Min Cooldown)"}
+{"item_id":7710,"position":0,"text":"Chance on hit: Discipline the target, dealing 91 Physical damage. Canines and Hyenas are Stunned and sit for 3 sec."}
+{"item_id":7717,"position":0,"text":"Chance on hit: Attack all nearby enemies, dealing weapon damage plus 5 every 3 sec for 9 sec, and reducing your own movement speed by 80%."}
+{"item_id":7734,"position":0,"text":"Use: Blasts enemies in front of you with the power of wind, fire, all that kind of thing! (30 Min Cooldown)"}
+{"item_id":7747,"position":0,"text":"Equip: When struck in combat has a 5% chance of inflicting 105 to 175 Shadow damage to the attacker."}
+{"item_id":809,"position":0,"text":"Chance on hit: Wounds the target causing them to bleed for 155 damage over 15 sec."}
+{"item_id":810,"position":0,"text":"Chance on hit: Launches a bolt of frost at the enemy causing 40 to 60 Frost damage and slowing movement speed by 50% for 5 sec."}
+{"item_id":811,"position":0,"text":"Chance on hit: Blasts a target for 105 to 147 Nature damage."}
+{"item_id":8703,"position":0,"text":"Use: Summons a Hammer of Expertise. (180 Min Cooldown)"}
+{"item_id":872,"position":0,"text":"Use: Slice open and gather from a target Copper, Tin, Silver, or Iron Vein (does not require Mining)."}
+{"item_id":872,"position":1,"text":"30 Charges"}
+{"item_id":9379,"position":0,"text":"Chance on hit: Increases your chance to Parry attacks by 2% for 9 sec."}
+{"item_id":9394,"position":0,"text":"Use: Charge an enemy, knocking it silly for 30 seconds. Also knocks you down, stunning you for a short period of time. Any damage caused will revive the target. (30 Min Cooldown)"}
+{"item_id":9404,"position":0,"text":"Use: Reduces your fall speed for 10 sec. (30 Min Cooldown)"}
+{"item_id":9412,"position":0,"text":"Chance on hit: Strike your ranged target with a Fire Blast for 22 to 34 Fire damage."}
+{"item_id":9418,"position":0,"text":"Chance on hit: Rend earth and stone, dealing 196 Physical damage. Deals 3 times as much damage to Earth Elementals, Golems, and Titan-forged."}
+{"item_id":944,"position":0,"text":"Equip: Your spells pierce 8 Magical Resistance."}
+{"item_id":944,"position":1,"text":"Equip: Increases damage done by Fire spells and effects by up to 100."}
+{"item_id":944,"position":2,"text":"Equip: Increases damage done by Frost spells and effects by up to 100."}
+{"item_id":9446,"position":0,"text":"Chance on hit: Blasts a target for 19 to 37 Nature damage. Mechanical targets take 2x damage."}
+{"item_id":9449,"position":0,"text":"Use: Increases your attack speed by 50% for 30 sec. (3 Min Cooldown)"}
+{"item_id":9449,"position":1,"text":"3 Charges"}
+{"item_id":9453,"position":0,"text":"Chance on hit: Deals 14 Nature damage every 3 sec to any enemy in an 8 yard radius around the caster for 12 sec."}
+{"item_id":9467,"position":0,"text":"Equip: Movement can generate Static Electricity."}
+{"item_id":9467,"position":1,"text":"Chance on hit: Deal 84 Nature damage, increased by 2% per stack of Static Electricity. Deals 2 times as much damage to Aquatic enemies."}
+{"item_id":9475,"position":0,"text":"Chance on hit: Delivers a fatal wound for 164 to 184 Physical damage. Deals 50% increased damage to targets below 25% health."}
+{"item_id":9477,"position":0,"text":"Chance on hit: Deal 294 Physical damage and stun for1.5 sec. Trolls take 2 times as much damage and stun duration."}
+{"item_id":9478,"position":0,"text":"Chance on hit: Wounds the target for 70 Physical damage."}
+{"item_id":9492,"position":0,"text":"Use: Channels a bolt of lightning and hurls it towards all enemies in front of the caster causing 157 to 177 Nature damage. The caster is then surrounded by a barrier of electricity for 5 min. (5 Min Cooldown)"}
+{"item_id":9608,"position":0,"text":"Chance on hit: Disarm target's weapon for 5 sec."}
+{"item_id":9639,"position":0,"text":"Chance on hit: Blasts nearby enemies with thunder increasing the time between their attacks by 11% for 10 sec and doing 42 Nature damage to them. Will affect up to 4 targets."}
+{"item_id":9651,"position":0,"text":"Chance on hit: Blasts a target for 77 to 105 Nature damage."}

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Game data now lives in 46 relational tables (`data/db/`, one JSON Lines file per table) that `forever-data` builds into SQLite with foreign keys and integrity checks, and the JSON files the engine and the web read are generated from them. The import scripts update the tables, and ARCHITECTURE.md shows the table diagram, kept current by a test.
 - A Characters page keeps several characters in the browser: create, open, rename, duplicate, delete, import and export them, and switch between them from the header. Each keeps its own build, last DPS and rotation search result. The old single save becomes the first character.
 
 - Each hand now has its own weapon skill: gear such as Distracting Dagger (Daggers +1) raises only the hand holding that weapon type, and the off hand gets its own miss, dodge and glancing values. Shoot misses by the ranged weapon's own skill.
