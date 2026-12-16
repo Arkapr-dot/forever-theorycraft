@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- A hunter with the Trueshot Aura talent no longer gets the raid's Trueshot Aura on top of it; the results say the buff was skipped.
 - A saved build keeps its rotation conditions, ability ranks and combo point thresholds after a reload or a race or level change, and a talent ability you took out stays out. Builds now carry a format version; older saves are upgraded once. `npm run e2e` checks this in a browser.
 - A rogue always starts the fight in stealth, and a stealth opener in the rotation (Ambush or Garrote) now opens it even when other abilities stand above it.
 - The rotation search screens every candidate of a pass on 40 fights and runs the four most promising on 400, keeping the best of them; it is two to four times faster and the found rotations do as well or better. New entries are tried at every place, not only the usual one. When the found rotation does worse than the start on the character's own fights, the start is kept.

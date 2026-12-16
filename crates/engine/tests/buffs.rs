@@ -18,7 +18,7 @@ fn db() -> BuffDb {
       {"id": "shout", "name": "Shout", "group": "raid", "for": ["melee"],
        "stats": {"melee_attack_power": 100}, "status": "sourced", "source": "test"},
       {"id": "aura", "name": "Aura", "group": "raid", "for": ["ranged"],
-       "stats": {"ranged_attack_power": 50}, "status": "sourced", "source": "test"},
+       "stats": {"ranged_attack_power": 50}, "talent": "trueshot_aura", "status": "sourced", "source": "test"},
       {"id": "wild", "name": "Wild", "group": "raid", "for": ["melee"],
        "stats": {"agility": 20, "crit_percent": 2, "spell_damage": 30}, "status": "verified", "source": "test"},
       {"id": "sunder", "name": "Sunder", "group": "debuff", "for": ["melee"], "armor_reduction": 2250,
@@ -83,6 +83,20 @@ fn melee_attack_power_does_not_reach_a_hunter() {
     c.buffs = vec!["shout".into(), "aura".into()];
     let (c, _) = apply_buffs(&data, &c, &db()).unwrap();
     assert_eq!(c.gear_attack_power, 50.0);
+}
+
+#[test]
+fn a_raid_buff_is_not_added_to_the_talent_that_gives_it() {
+    let data = class("hunter");
+    let mut c = Character::from_json(r#"{"class":"hunter","level":60}"#).unwrap();
+    c.buffs = vec!["aura".into()];
+    let (without, _) = apply_buffs(&data, &c, &db()).unwrap();
+    assert_eq!(without.gear_attack_power, 50.0);
+    c.talents.insert("trueshot_aura".into(), 1);
+    let (with, summary) = apply_buffs(&data, &c, &db()).unwrap();
+    assert_eq!(with.gear_attack_power, 0.0);
+    assert!(summary.applied.is_empty());
+    assert!(summary.not_simulated[0].starts_with("Aura: your talent"));
 }
 
 #[test]

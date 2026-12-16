@@ -179,9 +179,10 @@
    "stats": {
     "ranged_attack_power": 90
    },
+   "talent": "trueshot_aura",
    "status": "sourced",
    "source": "fc-site spellbook, spell 20906 (see data/hunter/talents.json)",
-   "note": "From another Hunter. A Hunter with the talent already has it: don't add both."
+   "note": "From another Hunter. A Hunter with the talent already has it, so the buff is skipped then."
   },
   {
    "id": "leader_of_the_pack",

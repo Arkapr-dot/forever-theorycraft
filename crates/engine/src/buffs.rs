@@ -30,6 +30,10 @@ pub struct BuffDef {
     pub roles: Vec<String>,
     #[serde(default)]
     pub stats: BTreeMap<String, f64>,
+    /// The talent that gives the same buff (Trueshot Aura): a character with the
+    /// talent already has it, so the raid buff is not added again.
+    #[serde(default)]
+    pub talent: Option<String>,
     /// Percent added to every attribute (Blessing of Kings).
     #[serde(default)]
     pub stat_percent: f64,
@@ -91,6 +95,15 @@ pub fn apply_buffs(
             .find(|b| &b.id == id)
             .ok_or_else(|| format!("unknown buff `{id}`"))?;
         if summary.applied.contains(&b.name) {
+            continue;
+        }
+        if let Some(t) = &b.talent
+            && c.talents.get(t).copied().unwrap_or(0) > 0
+        {
+            summary.not_simulated.push(format!(
+                "{}: your talent already gives it, so the raid buff is not added again",
+                b.name
+            ));
             continue;
         }
         if let Some(g) = &b.exclusive
