@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- A rogue always starts the fight in stealth, and a stealth opener in the rotation (Ambush or Garrote) now opens it even when other abilities stand above it.
 - The rotation search screens every candidate of a pass on 40 fights and runs the four most promising on 400, keeping the best of them; it is two to four times faster and the found rotations do as well or better. New entries are tried at every place, not only the usual one. When the found rotation does worse than the start on the character's own fights, the start is kept.
 - The Crusader enchant (+100 Strength for 15 s, once a minute on average, from the weapon it is on) and the Darkmantle 4-piece bonus (20 Energy, three times a minute on average from white swings) are simulated, with Classic proc rates. On the owner's Subtlety rogue the set bonus adds about 30 DPS.
 - Rogue poisons are put on the weapons before the fight (Equipment tab) instead of being rotation entries, and a sharpening stone still counts on a hand without poison. Abilities can use a lower rank (Serpent Sting and Aimed Shot have all ranks with their mana costs), chosen in the entry's conditions or by the rotation search. The search also tries holding a mana-hungry shot back below 20, 40 or 60% mana before it removes it.

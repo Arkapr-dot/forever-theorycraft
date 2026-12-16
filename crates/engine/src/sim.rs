@@ -2077,6 +2077,9 @@ impl<'a> Model<'a> {
                             )
                         && a.weapon_proc.is_none()
                         && !(a.requires_stealth && !stealthed && !stealth_free(i, t))
+                        // Stealthed at the pull with an opener in the rotation: it opens the
+                        // fight, whatever its place; nothing that would break stealth goes first.
+                        && !(defer_swings && stealthed && !a.requires_stealth && !a.keeps_stealth)
                         && !(a.requires_dagger && !dagger)
                         && !((a.finisher || a.needs_combo_points) && combo < self.min_combo[i])
                         && energy <= self.max_energy_use[i] + EPS

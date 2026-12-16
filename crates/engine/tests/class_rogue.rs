@@ -521,12 +521,17 @@ fn poised_is_one_discount_at_full_energy_and_ambush_needs_a_dagger() {
 }
 
 #[test]
-fn stealth_abilities_are_not_used_after_the_first_ability() {
+fn a_stealth_opener_opens_the_fight_whatever_its_place() {
     let (d, mut c) = certain();
     c.rotation = vec!["hemorrhage".into(), "garrote".into(), "ambush".into()];
     c.fight.duration_seconds = 30.0;
     let r = simulate(&d, &c).unwrap();
-    assert_eq!(source(&r, "garrote").casts, 0.0);
+    // Garrote, the first opener in the list, opens at 0 s although Hemorrhage is above it.
+    assert_eq!(source(&r, "garrote").casts, 1.0);
+    assert_eq!(r.log[0].source, "garrote");
+    close(r.log[0].time, 0.0);
+    assert!(times(&r, "hemorrhage")[0] >= 1.0);
+    // Stealth is gone after it: Ambush is never used.
     assert_eq!(source(&r, "ambush").casts, 0.0);
 }
 

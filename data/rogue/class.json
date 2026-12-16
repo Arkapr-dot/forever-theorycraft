@@ -249,8 +249,8 @@
   },
   "starts_stealthed": {
    "value": 1.0,
-   "status": "placeholder",
-   "note": "The fight starts out of combat and in stealth, so a stealth opener (Ambush or Garrote) can open it at time 0. A choice of the simulator, not a game fact."
+   "status": "verified",
+   "note": "The owner's rule (16 Dec 2026), not a game value: a rogue always starts the fight out of combat and in stealth, and a stealth opener (Ambush or Garrote) in the rotation opens it, whatever its place in the list."
   },
   "poised_energy_discount": {
    "value": 10.0,
