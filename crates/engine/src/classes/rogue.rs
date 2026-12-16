@@ -88,8 +88,10 @@ impl ClassRules for Rogue {
                 off_hand,
                 off_hand_interval,
                 off_hand_damage_multiplier,
-                // Weapon Expertise lowers the boss's dodge chance (it cannot go below 0).
-                dodge_percent: (table.dodge_percent + t.dodge_percent).max(0.0),
+                // Weapon Expertise and gear lower the boss's dodge chance (not below 0).
+                dodge_percent: (table.dodge_percent + t.dodge_percent
+                    - c.gear_dodge_reduction_percent)
+                    .max(0.0),
                 glance_percent: table.glance_percent,
                 glance_low: table.glance_low,
                 glance_high: table.glance_high,
@@ -107,6 +109,9 @@ impl ClassRules for Rogue {
             ("attack_power", 40.0, |c, d| c.gear_attack_power += d),
             ("crit_percent", 1.0, |c, d| c.gear_crit_percent += d),
             ("hit_percent", 1.0, |c, d| c.gear_hit_percent += d),
+            ("dodge_reduction_percent", 1.0, |c, d| {
+                c.gear_dodge_reduction_percent += d
+            }),
         ]
     }
 }

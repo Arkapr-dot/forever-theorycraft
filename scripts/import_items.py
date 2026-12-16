@@ -387,6 +387,9 @@ EQUIP_PATTERNS = [
     (r"Equip: Increases your chance to parry an attack by (\d+(?:\.\d+)?)%\.?", ("parry_percent",)),
     (r"Equip: Increases your chance to block attacks with a shield by (\d+(?:\.\d+)?)%\.?", ("block_percent",)),
     (r"Equip: Increases the block value of your shield by (\d+)\.?", ("block_value",)),
+    # Forever's expertise: the target dodges and parries less.
+    (r"Equip: Reduces (?:the )?chance (?:for your melee attacks )?to be Dodged or Parried by (\d+(?:\.\d+)?)%\.?",
+     ("dodge_reduction_percent",)),
 ]
 EQUIP_PATTERNS = [(re.compile(p + "$", re.I), k) for p, k in EQUIP_PATTERNS]
 WEAPON_SKILLS = {"dagger", "sword", "two_handed_sword", "mace", "two_handed_mace", "axe", "two_handed_axe", "bow",
@@ -679,7 +682,8 @@ def build(cache_dir, out_path):
         # proc effect, such as an on-use trinket. Random-suffix greens ("of the Falcon") show
         # no bonus on the site, so they fall out too. Ammo and quivers are always kept.
         effects = t.get("effects", [])
-        special = any(e.startswith(EFFECT_PREFIXES) for e in effects)
+        # An effect read into a stat (Forever's expertise) still makes the item special.
+        special = any(e.startswith(EFFECT_PREFIXES) for e in effects) or "dodge_reduction_percent" in t["stats"]
         use_or_proc = any(e.startswith(USE_OR_PROC) for e in effects)
         req = t.get("required_level", (p or {}).get("r") or 0)
         # Forever tooltips leave out the level line for much of the gear (Darkmantle, Mark of

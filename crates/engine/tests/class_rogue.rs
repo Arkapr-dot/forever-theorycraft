@@ -101,6 +101,19 @@ fn attack_table_against_a_plus_3_boss_hand_calculated() {
 }
 
 #[test]
+fn gear_that_reduces_dodge_lowers_the_boss_dodge_hand_calculated() {
+    let mut c = example();
+    c.talents.clear();
+    // 6.5 against a +3 boss; 1.5 from gear leaves 5, and more than 6.5 leaves 0.
+    c.gear_dodge_reduction_percent = 1.5;
+    let s = derive_stats(&data(), &c).unwrap();
+    close(s.melee.as_ref().unwrap().dodge_percent, 5.0);
+    c.gear_dodge_reduction_percent = 8.0;
+    let s = derive_stats(&data(), &c).unwrap();
+    close(s.melee.as_ref().unwrap().dodge_percent, 0.0);
+}
+
+#[test]
 fn hit_removes_miss_but_not_the_suppressed_part_or_dodge() {
     let mut c = example();
     c.talents.clear();
@@ -1170,7 +1183,8 @@ fn dagger_example_is_legal_and_matches_its_golden() {
     );
 }
 
-const DAGGERS_DPS: f64 = 289.893_864_660_919_63;
+// Moved up when the off hand's "Reduces chance to be Dodged or Parried by 0.5%" began to count.
+const DAGGERS_DPS: f64 = 291.429_756_939_379_1;
 
 fn cond(c: &mut Character, id: &str, k: forever_engine::stats::RotationCondition) {
     c.rotation_conditions.insert(id.into(), k);

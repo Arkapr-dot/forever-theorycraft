@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Gear that "Reduces chance to be Dodged or Parried" (Forever's expertise: 26 items and 3 set bonuses) now lowers the boss's dodge chance for a rogue, and EP prices it. The human dagger example moved from 289.9 to 291.4 DPS because of its off-hand.
 - A cast that would land after the target left reach (Onyxia taking off, a fear) now fails: it deals no damage, costs no mana, leaves its cooldown ready and shows as "cast failed" in the log.
 - EP and the rotation search now measure the same damage, chosen under "Optimize for" on the Fight tab: total damage to the boss and its adds (the default, as Warcraft Logs counts it) or the boss alone. EP used to count only the boss.
 - A hunter with the Trueshot Aura talent no longer gets the raid's Trueshot Aura on top of it; the results say the buff was skipped.

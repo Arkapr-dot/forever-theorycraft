@@ -47,6 +47,10 @@ pub struct Character {
     pub gear_crit_percent: f64,
     #[serde(default)]
     pub gear_hit_percent: f64,
+    /// Lowers the target's dodge (and parry) chance, from gear: Forever's
+    /// "Reduces chance to be Dodged or Parried".
+    #[serde(default)]
+    pub gear_dodge_reduction_percent: f64,
     /// Weapon skill; 300 is the cap for a level 60 character.
     #[serde(default = "default_skill")]
     pub weapon_skill: f64,

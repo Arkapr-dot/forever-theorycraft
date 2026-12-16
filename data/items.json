@@ -633,15 +633,14 @@
    "icon": "inv_throwingaxe_01",
    "forever": "changed",
    "status": "sourced",
-   "stats": {},
+   "stats": {
+    "dodge_reduction_percent": 0.6
+   },
    "weapon": {
     "min_damage": 34,
     "max_damage": 52,
     "speed": 3.3
    },
-   "effects": [
-    "Equip: Reduces chance to be Dodged or Parried by 0.6%."
-   ],
    "sources": [
     {
      "type": "quest",
@@ -1030,6 +1029,7 @@
    "forever": "changed",
    "status": "sourced",
    "stats": {
+    "dodge_reduction_percent": 1,
     "skill_two_handed_mace": 1
    },
    "weapon": {
@@ -1037,9 +1037,6 @@
     "max_damage": 80,
     "speed": 2.2
    },
-   "effects": [
-    "Equip: Reduces chance to be Dodged or Parried by 1.0%."
-   ],
    "sources": [
     {
      "type": "quest",
@@ -9700,6 +9697,7 @@
    "status": "sourced",
    "stats": {
     "agility": 9,
+    "dodge_reduction_percent": 1,
     "parry_percent": 1,
     "stamina": 11,
     "strength": 20
@@ -9709,9 +9707,6 @@
     "max_damage": 210,
     "speed": 3.3
    },
-   "effects": [
-    "Equip: Reduces chance to be Dodged or Parried by 1.0%."
-   ],
    "sources": [
     {
      "type": "dungeon",
@@ -11658,12 +11653,10 @@
    "status": "sourced",
    "stats": {
     "armor": 548,
+    "dodge_reduction_percent": 1,
     "stamina": 12,
     "strength": 25
    },
-   "effects": [
-    "Equip: Reduces chance to be Dodged or Parried by 1.0%."
-   ],
    "sources": [
     {
      "type": "dungeon",
@@ -21269,6 +21262,7 @@
    "status": "sourced",
    "stats": {
     "agility": 3,
+    "dodge_reduction_percent": 0.5,
     "skill_dagger": 1
    },
    "weapon": {
@@ -21276,9 +21270,6 @@
     "max_damage": 69,
     "speed": 1.3
    },
-   "effects": [
-    "Equip: Reduces chance to be Dodged or Parried by 0.5%."
-   ],
    "sources": [
     {
      "type": "dungeon",
@@ -24480,10 +24471,10 @@
    "status": "sourced",
    "stats": {
     "armor": 40,
-    "defense": 6
+    "defense": 6,
+    "dodge_reduction_percent": 0.5
    },
    "effects": [
-    "Equip: Reduces chance to be Dodged or Parried by 0.5%.",
     "Equip: +8 Spell Resistance"
    ],
    "unique": true,
@@ -43718,9 +43709,10 @@
    "slot": "Trinket",
    "forever": "new",
    "status": "sourced",
-   "stats": {},
+   "stats": {
+    "dodge_reduction_percent": 1.1
+   },
    "effects": [
-    "Equip: Reduces chance to be Dodged or Parried by 1.1%.",
     "Use: Absorbs 450 damage for 15 sec. If this shield expires before 15 sec, 90 to 110 Nature damage will be dealt to all enemies in melee range. (5 Min Cooldown)"
    ],
    "unique": true,
@@ -44580,6 +44572,7 @@
    "stats": {
     "armor": 115,
     "defense": 7,
+    "dodge_reduction_percent": 0.9,
     "nature_resistance": 7,
     "stamina": 18,
     "strength": 15
@@ -44588,9 +44581,6 @@
     "Druid"
    ],
    "set": "Grovekeeper Rage",
-   "effects": [
-    "Equip: Reduces chance to be Dodged or Parried by 0.9%."
-   ],
    "unique": true,
    "unique_count": 1,
    "unique_category": "Artisan's Tier",
@@ -45338,6 +45328,7 @@
    "stats": {
     "armor": 470,
     "defense": 5,
+    "dodge_reduction_percent": 0.7,
     "healing": 11,
     "intellect": 13,
     "nature_resistance": 7,
@@ -45348,9 +45339,6 @@
     "Paladin"
    ],
    "set": "Justice Battleplate",
-   "effects": [
-    "Equip: Reduces chance to be Dodged or Parried by 0.7%."
-   ],
    "unique": true,
    "unique_count": 1,
    "unique_category": "Artisan's Tier",
@@ -45851,6 +45839,7 @@
    "status": "sourced",
    "stats": {
     "armor": 290,
+    "dodge_reduction_percent": 1,
     "healing": 12,
     "intellect": 10,
     "nature_resistance": 7,
@@ -45862,9 +45851,6 @@
     "Shaman"
    ],
    "set": "The Spiritcaller's Rage",
-   "effects": [
-    "Equip: Reduces chance to be Dodged or Parried by 1.0%."
-   ],
    "unique": true,
    "unique_count": 1,
    "unique_category": "Artisan's Tier",
@@ -46230,6 +46216,7 @@
    "stats": {
     "agility": 12,
     "armor": 427,
+    "dodge_reduction_percent": 1.1,
     "nature_resistance": 7,
     "stamina": 14,
     "strength": 15
@@ -46238,9 +46225,6 @@
     "Warrior"
    ],
    "set": "Battlegear of Glory",
-   "effects": [
-    "Equip: Reduces chance to be Dodged or Parried by 1.1%."
-   ],
    "unique": true,
    "unique_count": 1,
    "unique_category": "Artisan's Tier",
@@ -46265,6 +46249,7 @@
    "stats": {
     "agility": 11,
     "armor": 513,
+    "dodge_reduction_percent": 0.9,
     "nature_resistance": 7,
     "stamina": 17,
     "strength": 17
@@ -46273,9 +46258,6 @@
     "Warrior"
    ],
    "set": "Battlegear of Glory",
-   "effects": [
-    "Equip: Reduces chance to be Dodged or Parried by 0.9%."
-   ],
    "unique": true,
    "unique_count": 1,
    "unique_category": "Artisan's Tier",
@@ -46398,6 +46380,7 @@
    "stats": {
     "armor": 513,
     "defense": 7,
+    "dodge_reduction_percent": 0.9,
     "nature_resistance": 6,
     "stamina": 21,
     "strength": 13
@@ -46406,9 +46389,6 @@
     "Warrior"
    ],
    "set": "Battleplate of Glory",
-   "effects": [
-    "Equip: Reduces chance to be Dodged or Parried by 0.9%."
-   ],
    "unique": true,
    "unique_count": 1,
    "unique_category": "Artisan's Tier",
@@ -46433,6 +46413,7 @@
    "stats": {
     "armor": 470,
     "defense": 8,
+    "dodge_reduction_percent": 0.7,
     "nature_resistance": 7,
     "stamina": 20,
     "strength": 13
@@ -46441,9 +46422,6 @@
     "Warrior"
    ],
    "set": "Battleplate of Glory",
-   "effects": [
-    "Equip: Reduces chance to be Dodged or Parried by 0.7%."
-   ],
    "unique": true,
    "unique_count": 1,
    "unique_category": "Artisan's Tier",
@@ -48199,11 +48177,9 @@
    "status": "sourced",
    "stats": {
     "defense": 6,
+    "dodge_reduction_percent": 1,
     "stamina": 10
    },
-   "effects": [
-    "Equip: Reduces chance to be Dodged or Parried by 1.0%."
-   ],
    "unique": true,
    "unique_count": 1,
    "unique_category": "Watcher's Ring",
@@ -48299,11 +48275,9 @@
    "status": "sourced",
    "stats": {
     "defense": 7,
+    "dodge_reduction_percent": 1,
     "stamina": 14
    },
-   "effects": [
-    "Equip: Reduces chance to be Dodged or Parried by 1.0%."
-   ],
    "unique": true,
    "unique_count": 1,
    "unique_category": "Watcher's Ring",
@@ -48399,11 +48373,9 @@
    "status": "sourced",
    "stats": {
     "defense": 8,
+    "dodge_reduction_percent": 1,
     "stamina": 16
    },
-   "effects": [
-    "Equip: Reduces chance to be Dodged or Parried by 1.0%."
-   ],
    "unique": true,
    "unique_count": 1,
    "unique_category": "Watcher's Ring",
@@ -48499,11 +48471,9 @@
    "status": "sourced",
    "stats": {
     "defense": 8,
+    "dodge_reduction_percent": 1,
     "stamina": 18
    },
-   "effects": [
-    "Equip: Reduces chance to be Dodged or Parried by 1.0%."
-   ],
    "unique": true,
    "unique_count": 1,
    "unique_category": "Watcher's Ring",
@@ -50152,12 +50122,10 @@
    "stats": {
     "armor": 86,
     "defense": 6,
+    "dodge_reduction_percent": 0.9,
     "stamina": 18,
     "strength": 10
    },
-   "effects": [
-    "Equip: Reduces chance to be Dodged or Parried by 0.9%."
-   ],
    "sources": [
     {
      "type": "raid",
@@ -50720,15 +50688,13 @@
    "status": "sourced",
    "stats": {
     "armor": 626,
+    "dodge_reduction_percent": 1.2,
     "healing": 14,
     "intellect": 18,
     "spell_damage": 14,
     "stamina": 22,
     "strength": 20
    },
-   "effects": [
-    "Equip: Reduces chance to be Dodged or Parried by 1.2%."
-   ],
    "sources": [
     {
      "type": "raid",
@@ -51106,14 +51072,12 @@
    "forever": "new",
    "status": "sourced",
    "stats": {
+    "dodge_reduction_percent": 1.1,
     "hit_percent": 0.5,
     "spirit": -5,
     "stamina": 14,
     "strength": 17
    },
-   "effects": [
-    "Equip: Reduces chance to be Dodged or Parried by 1.1%."
-   ],
    "sources": [
     {
      "type": "raid",
@@ -51225,12 +51189,12 @@
    "status": "sourced",
    "stats": {
     "armor": 846,
+    "dodge_reduction_percent": 1.2,
     "intellect": 16,
     "stamina": 23,
     "strength": 26
    },
    "effects": [
-    "Equip: Reduces chance to be Dodged or Parried by 1.2%.",
     "Equip: Increases damage done by Holy spells and effects by up to 24."
    ],
    "sources": [
@@ -51831,13 +51795,11 @@
    "stats": {
     "armor": 111,
     "crit_percent": 1,
+    "dodge_reduction_percent": 0.9,
     "intellect": 13,
     "stamina": 14,
     "strength": 13
    },
-   "effects": [
-    "Equip: Reduces chance to be Dodged or Parried by 0.9%."
-   ],
    "sources": [
     {
      "type": "raid",
@@ -52373,13 +52335,11 @@
    "status": "sourced",
    "stats": {
     "armor": 507,
+    "dodge_reduction_percent": 1.3,
     "nature_resistance": 10,
     "stamina": 19,
     "strength": 18
    },
-   "effects": [
-    "Equip: Reduces chance to be Dodged or Parried by 1.3%."
-   ],
    "sources": [
     {
      "type": "raid",
@@ -54764,6 +54724,7 @@
    "status": "sourced",
    "stats": {
     "agility": 14,
+    "dodge_reduction_percent": 2,
     "stamina": 18
    },
    "weapon": {
@@ -54771,9 +54732,6 @@
     "max_damage": 222,
     "speed": 3.6
    },
-   "effects": [
-    "Equip: Reduces chance to be Dodged or Parried by 2.0%."
-   ],
    "sources": [
     {
      "type": "dungeon",
@@ -56443,12 +56401,10 @@
    "status": "sourced",
    "stats": {
     "armor": 417,
+    "dodge_reduction_percent": 1,
     "spirit": 9,
     "strength": 18
    },
-   "effects": [
-    "Equip: Reduces chance to be Dodged or Parried by 1.0%."
-   ],
    "sources": [
     {
      "type": "world",
@@ -59882,10 +59838,9 @@
     },
     {
      "pieces": 4,
-     "stats": {},
-     "effects": [
-      "Reduces the chance for your melee attacks to be Dodged or Parried by 1.2%."
-     ]
+     "stats": {
+      "dodge_reduction_percent": 1.2
+     }
     },
     {
      "pieces": 5,
@@ -60124,10 +60079,9 @@
     },
     {
      "pieces": 4,
-     "stats": {},
-     "effects": [
-      "Reduces the chance for your melee attacks to be Dodged or Parried by 1.2%."
-     ]
+     "stats": {
+      "dodge_reduction_percent": 1.2
+     }
     },
     {
      "pieces": 5,
@@ -60366,10 +60320,9 @@
     },
     {
      "pieces": 4,
-     "stats": {},
-     "effects": [
-      "Reduces the chance for your melee attacks to be Dodged or Parried by 1.2%."
-     ]
+     "stats": {
+      "dodge_reduction_percent": 1.2
+     }
     },
     {
      "pieces": 5,

@@ -402,6 +402,7 @@ pub fn apply_gear(
             "ranged_attack_power" => out.ranged_only_attack_power += v,
             "crit_percent" => out.gear_crit_percent += v,
             "hit_percent" => out.gear_hit_percent += v,
+            "dodge_reduction_percent" => out.gear_dodge_reduction_percent += v,
             s if Some(s) == skill.as_deref() => out.weapon_skill += v,
             _ => *summary.other.entry(k).or_default() += v,
         }
