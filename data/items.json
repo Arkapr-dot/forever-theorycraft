@@ -58478,7 +58478,15 @@
      "stats": {},
      "effects": [
       "Chance on melee attack to restore 20 Energy."
-     ]
+     ],
+     "proc": {
+      "name": "darkmantle_energy",
+      "procs_per_minute": 3,
+      "energy": 20,
+      "swings_only": true,
+      "status": "sourced",
+      "source": "cmangos classic-db z2815: spell_proc_event 27787 Rogue Armor Energize (3 per minute, melee swings); fc-site set page: 20 Energy (Classic 35)"
+     }
     },
     {
      "pieces": 6,
@@ -59303,7 +59311,15 @@
      "stats": {},
      "effects": [
       "Chance on melee attack to restore 20 Energy."
-     ]
+     ],
+     "proc": {
+      "name": "darkmantle_energy",
+      "procs_per_minute": 3,
+      "energy": 20,
+      "swings_only": true,
+      "status": "sourced",
+      "source": "cmangos classic-db z2815: spell_proc_event 27787 Rogue Armor Energize (3 per minute, melee swings); fc-site set page: 20 Energy (Classic 35)"
+     }
     },
     {
      "pieces": 5,
@@ -62815,7 +62831,15 @@
    "forever": "same",
    "status": "sourced",
    "stats": {},
-   "effect": "Often when attacking in melee it heals for 100 and increases Strength by 100 for 15 sec."
+   "effect": "Often when attacking in melee it heals for 100 and increases Strength by 100 for 15 sec.",
+   "proc": {
+    "name": "crusader",
+    "procs_per_minute": 1,
+    "strength": 100,
+    "duration": 15,
+    "status": "sourced",
+    "source": "cmangos classic-db z2815: spell_proc_item_enchant 20007 (1 per minute), spell 20007 Holy Strength (+100 Strength for 15 s); fc-site enchanting: same in Forever"
+   }
   },
   {
    "name": "Enchant Weapon - Healing Power",

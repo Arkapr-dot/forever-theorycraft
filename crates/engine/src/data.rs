@@ -195,6 +195,10 @@ pub struct Ability {
     /// A landed weapon-damage hit can start the character's weapon poison.
     #[serde(default)]
     pub procs_weapon_proc: bool,
+    /// A landed hit can fire the weapon enchant and other on-hit procs (Crusader);
+    /// missing means the same as `procs_weapon_proc`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub procs_enchants: Option<bool>,
     /// A weapon enchant or poison that fires on weapon hits; such an entry is
     /// always active and never cast, so the rotation skips it.
     #[serde(default)]
@@ -378,7 +382,12 @@ pub struct StackDot {
 pub struct OnHitProc {
     /// Name of the damage source in results.
     pub name: String,
+    #[serde(default)]
     pub chance_percent: f64,
+    /// Procs per minute instead of a fixed chance: the chance per hit is this
+    /// times the hitting weapon's speed / 60 (Classic enchants and set bonuses).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub procs_per_minute: Option<f64>,
     #[serde(default)]
     pub min_damage: f64,
     #[serde(default)]
@@ -391,12 +400,35 @@ pub struct OnHitProc {
     /// Only hits with the main hand can trigger it.
     #[serde(default)]
     pub main_hand_only: bool,
+    /// Only hits with the off hand can trigger it (an enchant on the off-hand weapon).
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub off_hand_only: bool,
+    /// Only white swings trigger it, not abilities.
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub swings_only: bool,
+    /// Strength for `duration` seconds instead of damage (Crusader's Holy Strength);
+    /// a new proc refreshes it.
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub strength: f64,
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub duration: f64,
+    /// Energy restored instead of damage.
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub energy: f64,
     pub status: Status,
     pub source: String,
 }
 
 fn one_and_a_half() -> f64 {
     1.5
+}
+
+fn is_false(b: &bool) -> bool {
+    !*b
+}
+
+fn is_zero(x: &f64) -> bool {
+    *x == 0.0
 }
 
 impl Ability {

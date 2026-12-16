@@ -2,9 +2,12 @@
 //! the rotation for one character, gear and fight, found by simulating.
 //!
 //! A greedy coordinate search. Every candidate runs the same fights (the same
-//! seeds), so the paired differences hold little noise; a change is kept only
-//! when it beats the current best by more than two standard errors and 0.1%.
-//! An entry the rotation never uses is removed: taking it out changes no fight.
+//! seeds), so the paired differences hold little noise. Each step screens every
+//! candidate of a pass on the first few fights, runs the most promising on all
+//! search fights, and keeps the best of them when it beats the current best by
+//! more than two standard errors and 0.1%. An entry the rotation never uses is
+//! removed: taking it out changes no fight. When the found rotation does worse
+//! than the start on the character's own fights, the start is kept.
 
 use crate::data::{Ability, ClassData, Gap};
 use crate::sim::{Model, mean_sd};
@@ -13,9 +16,13 @@ use serde::Serialize;
 use std::collections::{BTreeMap, BTreeSet};
 
 /// Fights per candidate during the search.
-pub const SEARCH_FIGHTS: u64 = 200;
-/// Most candidates one search simulates.
-pub const MAX_CANDIDATES: usize = 400;
+pub const SEARCH_FIGHTS: u64 = 400;
+/// Fights each candidate runs first; only the most promising run all `SEARCH_FIGHTS`.
+pub const SCREEN_FIGHTS: u64 = 40;
+/// Candidates per step that run all the search fights.
+const FINALISTS: usize = 4;
+/// Most fights one search simulates, the start's not counted.
+pub const MAX_SEARCH_FIGHTS: u64 = 80_000;
 /// Rounds of all passes, at most.
 const ROUNDS: usize = 3;
 /// The search fights start this far from the character's seed, so the final
@@ -57,8 +64,10 @@ pub struct RotationResult {
     pub steps: Vec<RotationStep>,
     /// The net difference per ability, in the order of the found rotation, removed abilities last.
     pub changes: Vec<RotationChange>,
-    /// Candidates simulated.
+    /// Candidates simulated (screened).
     pub evaluations: usize,
+    /// Fights the search simulated, the start's and the final comparison's not counted.
+    pub search_fights: u64,
     pub iterations: u32,
     pub gaps: Vec<Gap>,
 }
@@ -75,23 +84,26 @@ pub fn optimize_rotation_with_progress(
     report: &mut dyn FnMut(u64, u64),
 ) -> Result<RotationResult, String> {
     let full = c.fight.iterations as u64;
-    let total = (MAX_CANDIDATES as u64 + 1) * SEARCH_FIGHTS + 2 * full;
+    let total = MAX_SEARCH_FIGHTS + SEARCH_FIGHTS + 2 * full;
     let mut s = Search {
         data,
         done: 0,
         total,
         report,
         evaluations: 0,
+        fights: 0,
     };
     let start = c.clone();
     let mut best = start.clone();
     let mut best_runs = s
-        .score(&best, SEARCH_FIGHTS, true)?
+        .score(&best, 0..SEARCH_FIGHTS, true)?
         .ok_or("the rotation cannot run")?;
+    s.fights = 0;
     let search_start_dps = mean_sd(&best_runs).0;
     let mut steps = Vec::new();
     let mut gains: BTreeMap<String, f64> = BTreeMap::new();
     let mut moved = BTreeSet::new();
+    let screen = SCREEN_FIGHTS.min(SEARCH_FIGHTS) as usize;
 
     for _ in 0..ROUNDS {
         let mut improved = false;
@@ -103,62 +115,58 @@ pub fn optimize_rotation_with_progress(
             Pass::Order,
             Pass::Conditions,
         ] {
-            let mut k = 0;
-            loop {
-                if s.evaluations >= MAX_CANDIDATES {
-                    break;
+            while let Some(step) = s.step(&best, &best_runs, pass, screen)? {
+                let Step {
+                    cand,
+                    id,
+                    change,
+                    runs,
+                    unused,
+                } = step;
+                let dps = mean_sd(&runs).0;
+                let gain = dps - mean_sd(&best_runs).0;
+                *gains.entry(id.clone()).or_default() += gain;
+                // A place change, also when an entry comes back after it was removed.
+                if matches!(pass, Pass::Order)
+                    || matches!(pass, Pass::Add) && start.rotation.contains(&id)
+                {
+                    moved.insert(id);
                 }
-                let Some((cand, id, change)) = candidate(data, &best, pass, k) else {
-                    break;
-                };
-                k += 1;
-                let Some(runs) = s.score(&cand, SEARCH_FIGHTS, true)? else {
-                    continue;
-                };
-                // Removing an entry the rotation never used gives the very same fights.
-                let unused = matches!(pass, Pass::Remove)
-                    && cand.rotation.len() < best.rotation.len()
-                    && runs == best_runs;
-                if unused || better(&runs, &best_runs) {
-                    let dps = mean_sd(&runs).0;
-                    let gain = dps - mean_sd(&best_runs).0;
-                    *gains.entry(id.clone()).or_default() += gain;
-                    // A place change, also when an entry comes back after it was removed.
-                    if matches!(pass, Pass::Order)
-                        || matches!(pass, Pass::Add) && start.rotation.contains(&id)
-                    {
-                        moved.insert(id);
-                    }
-                    steps.push(RotationStep {
-                        change: if unused {
-                            format!("{change} (never used)")
-                        } else {
-                            format!("{change} ({gain:+.1} DPS)")
-                        },
-                        dps,
-                    });
-                    best = cand;
-                    best_runs = runs;
-                    improved = true;
-                    // Candidates are numbered on the current best: start the pass over.
-                    k = 0;
-                }
+                steps.push(RotationStep {
+                    change: if unused {
+                        format!("{change} (never used)")
+                    } else {
+                        format!("{change} ({gain:+.1} DPS)")
+                    },
+                    dps,
+                });
+                best = cand;
+                best_runs = runs;
+                improved = true;
             }
         }
-        if !improved || s.evaluations >= MAX_CANDIDATES {
+        if !improved || s.fights >= MAX_SEARCH_FIGHTS {
             break;
         }
     }
 
     s.done = total - 2 * full;
     let before = s
-        .score(&start, full, false)?
+        .score(&start, 0..full, false)?
         .ok_or("the rotation cannot run")?;
-    let after = s
-        .score(&best, full, false)?
+    let mut after = s
+        .score(&best, 0..full, false)?
         .ok_or("the rotation cannot run")?;
+    let mut changes = net_changes(data, &start, &best, &gains, &moved);
+    // The search fights can favour a change by chance: keep the start when the found
+    // rotation does worse on fights the search never saw.
+    if mean_sd(&after).0 < mean_sd(&before).0 {
+        best = start;
+        after = before.clone();
+        steps.clear();
+        changes.clear();
+    }
     let gaps = Model::new(data, &best)?.gaps().to_vec();
-    let changes = net_changes(data, &start, &best, &gains, &moved);
     Ok(RotationResult {
         rotation: best.rotation,
         rotation_conditions: best.rotation_conditions,
@@ -169,9 +177,19 @@ pub fn optimize_rotation_with_progress(
         steps,
         changes,
         evaluations: s.evaluations,
+        search_fights: s.fights,
         iterations: c.fight.iterations,
         gaps,
     })
+}
+
+/// A kept change: the new best, the ability it changes, the change in words and its search fights.
+struct Step {
+    cand: Character,
+    id: String,
+    change: String,
+    runs: Vec<f64>,
+    unused: bool,
 }
 
 struct Search<'a, 'r> {
@@ -180,21 +198,24 @@ struct Search<'a, 'r> {
     total: u64,
     report: &'r mut dyn FnMut(u64, u64),
     evaluations: usize,
+    fights: u64,
 }
 
 impl Search<'_, '_> {
-    /// Total DPS per fight, or `None` when the candidate is not a valid rotation.
+    /// Total DPS per fight for the fights in `range`, or `None` when the
+    /// candidate is not a valid rotation.
     fn score(
         &mut self,
         c: &Character,
-        fights: u64,
+        range: std::ops::Range<u64>,
         search: bool,
     ) -> Result<Option<Vec<f64>>, String> {
+        let n = range.end - range.start;
         if search {
-            self.evaluations += 1;
+            self.fights += n;
         }
         let Ok(model) = Model::new(self.data, c) else {
-            self.done += fights;
+            self.done += n;
             (self.report)(self.done.min(self.total), self.total);
             return Ok(None);
         };
@@ -204,15 +225,88 @@ impl Search<'_, '_> {
             c.fight.seed
         };
         let d = c.fight.duration_seconds;
-        let runs = (0..fights)
+        let runs = range
             .map(|i| {
                 let r = model.run(first.wrapping_add(i), false);
                 (r.total + r.adds) / d
             })
             .collect();
-        self.done += fights;
+        self.done += n;
         (self.report)(self.done.min(self.total), self.total);
         Ok(Some(runs))
+    }
+
+    /// The best change of one pass on `best`, or `None` when no candidate beats it
+    /// (or the fight budget is spent). Every candidate runs the first `screen`
+    /// search fights; the `FINALISTS` best of them run the rest.
+    fn step(
+        &mut self,
+        best: &Character,
+        best_runs: &[f64],
+        pass: Pass,
+        screen: usize,
+    ) -> Result<Option<Step>, String> {
+        let all = SEARCH_FIGHTS;
+        let head_dps = mean_sd(&best_runs[..screen]).0;
+        // (screen gain, candidate, id, change, runs so far)
+        let mut screened = Vec::new();
+        let mut k = 0;
+        while let Some((cand, id, change)) = candidate(self.data, best, pass, k) {
+            k += 1;
+            if self.fights >= MAX_SEARCH_FIGHTS {
+                break;
+            }
+            self.evaluations += 1;
+            let Some(mut runs) = self.score(&cand, 0..screen as u64, true)? else {
+                continue;
+            };
+            // Removing an entry the rotation never used gives the very same fights.
+            if matches!(pass, Pass::Remove)
+                && cand.rotation.len() < best.rotation.len()
+                && runs[..] == best_runs[..screen]
+            {
+                if let Some(rest) = self.score(&cand, screen as u64..all, true)? {
+                    runs.extend(rest);
+                    if runs == best_runs {
+                        return Ok(Some(Step {
+                            cand,
+                            id,
+                            change,
+                            runs,
+                            unused: true,
+                        }));
+                    }
+                }
+            }
+            let gain = mean_sd(&runs[..screen]).0 - head_dps;
+            if gain > 0.0 {
+                screened.push((gain, cand, id, change, runs));
+            }
+        }
+        // The most promising first; ties keep the candidate order.
+        screened.sort_by(|a, b| b.0.total_cmp(&a.0));
+        let mut found: Option<Step> = None;
+        for (_, cand, id, change, mut runs) in screened.into_iter().take(FINALISTS) {
+            if runs.len() < all as usize {
+                let Some(rest) = self.score(&cand, screen as u64..all, true)? else {
+                    continue;
+                };
+                runs.extend(rest);
+            }
+            let top = found
+                .as_ref()
+                .map_or(f64::NEG_INFINITY, |f| mean_sd(&f.runs).0);
+            if better(&runs, best_runs) && mean_sd(&runs).0 > top {
+                found = Some(Step {
+                    cand,
+                    id,
+                    change,
+                    runs,
+                    unused: false,
+                });
+            }
+        }
+        Ok(found)
     }
 }
 
@@ -359,14 +453,18 @@ fn candidate(
                 if rot.contains(id) || !usable(data, c, id) {
                     continue;
                 }
-                let mut n = c.clone();
-                let at = insert_at(data, rot, &a.value);
-                n.rotation.insert(at, id.clone());
-                all.push((
-                    n,
-                    id.clone(),
-                    format!("{}: added at place {}", name(id), at + 1),
-                ));
+                // The usual place first, then every other place.
+                let usual = insert_at(data, rot, &a.value);
+                let places = std::iter::once(usual).chain((0..=rot.len()).filter(|&p| p != usual));
+                for at in places {
+                    let mut n = c.clone();
+                    n.rotation.insert(at, id.clone());
+                    all.push((
+                        n,
+                        id.clone(),
+                        format!("{}: added at place {}", name(id), at + 1),
+                    ));
+                }
             }
         }
         Pass::Order => {

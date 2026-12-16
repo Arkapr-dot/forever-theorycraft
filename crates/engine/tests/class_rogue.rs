@@ -521,12 +521,17 @@ fn poised_is_one_discount_at_full_energy_and_ambush_needs_a_dagger() {
 }
 
 #[test]
-fn stealth_abilities_are_not_used_after_the_first_ability() {
+fn a_stealth_opener_opens_the_fight_whatever_its_place() {
     let (d, mut c) = certain();
     c.rotation = vec!["hemorrhage".into(), "garrote".into(), "ambush".into()];
     c.fight.duration_seconds = 30.0;
     let r = simulate(&d, &c).unwrap();
-    assert_eq!(source(&r, "garrote").casts, 0.0);
+    // Garrote, the first opener in the list, opens at 0 s although Hemorrhage is above it.
+    assert_eq!(source(&r, "garrote").casts, 1.0);
+    assert_eq!(r.log[0].source, "garrote");
+    close(r.log[0].time, 0.0);
+    assert!(times(&r, "hemorrhage")[0] >= 1.0);
+    // Stealth is gone after it: Ambush is never used.
     assert_eq!(source(&r, "ambush").casts, 0.0);
 }
 
@@ -1700,6 +1705,17 @@ fn shoot_replaces_melee_while_only_ranged_attacks_reach_hand_calculated() {
     );
     // Shoot is listed as not checked.
     assert!(r.gaps.iter().any(|g| g.name == "ability:shoot"));
+    // Agility counts at `shoot_rap_per_agility` per point: 50 more agility at 2 per point.
+    set(&mut d, "shoot_rap_per_agility", 2.0);
+    c.agility += 50.0;
+    let agility = derive_stats(&d, &c).unwrap().agility;
+    let rap = c.level as f64 + 2.0 * agility - 10.0 + (c.gear_attack_power - 100.0) + 140.0;
+    let r = simulate(&d, &c).unwrap();
+    close(source(&r, "shoot").damage, 4.0 * (130.0 + rap / 14.0 * 3.0));
+    // Ranged attack power never goes below 0: bow and ammo only.
+    c.ranged_only_attack_power = -10_000.0;
+    let r = simulate(&d, &c).unwrap();
+    close(source(&r, "shoot").damage, 4.0 * 130.0);
     // Without a ranged weapon there is no Shoot, and outside ranged-only windows none either.
     c.ranged_weapon = None;
     let r = simulate(&d, &c).unwrap();
@@ -1825,4 +1841,17 @@ fn boot_knife_shank_adds_two_points_and_a_cheaper_finisher_hand_calculated() {
         .map(|e| e.time)
         .collect();
     assert_eq!(evis, vec![1.0, 3.0]);
+    // The discount is used up by the first finisher. With 10 Energy every 2 s:
+    // 100 at 0 s, 75 after Eviscerate at 1 s, 85 - 35 = 50 after Hemorrhage at 2 s,
+    // 15 after the full-cost Eviscerate at 3 s, so the next Hemorrhage waits for
+    // 35 Energy at 6 s. A discount still standing would leave 25 at 3 s and allow it at 4 s.
+    set(&mut d, "energy_per_tick", 10.0);
+    let r = simulate(&d, &c).unwrap();
+    let hemo: Vec<f64> = r
+        .log
+        .iter()
+        .filter(|e| e.source == "hemorrhage")
+        .map(|e| e.time)
+        .collect();
+    assert_eq!(hemo, vec![2.0, 6.0]);
 }

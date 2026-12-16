@@ -63,6 +63,22 @@ ITEM_PROCS = {
     22321: {"name": "heart_of_wyrmthalak", "chance_percent": 1.9, "min_damage": 112, "max_damage": 168,
             "status": "placeholder", "source": LOG_SOURCE.format(n=6)},  # Heart of Wyrmthalak
 }
+# Procs of set bonuses and weapon enchants, from the Classic server data (cmangos classic-db
+# z2815): set bonuses by (set id, pieces), enchants by name. The site gives the Forever effect.
+CMANGOS = "cmangos classic-db z2815"
+DARKMANTLE_ENERGY = {
+    "name": "darkmantle_energy", "procs_per_minute": 3, "energy": 20, "swings_only": True,
+    "status": "sourced",
+    "source": f"{CMANGOS}: spell_proc_event 27787 Rogue Armor Energize (3 per minute, melee swings); "
+              "fc-site set page: 20 Energy (Classic 35)"}
+SET_PROCS = {(512, 4): DARKMANTLE_ENERGY, (1676, 4): DARKMANTLE_ENERGY}
+ENCHANT_PROCS = {
+    "Enchant Weapon - Crusader": {
+        "name": "crusader", "procs_per_minute": 1, "strength": 100, "duration": 15,
+        "status": "sourced",
+        "source": f"{CMANGOS}: spell_proc_item_enchant 20007 (1 per minute), spell 20007 Holy Strength "
+                  "(+100 Strength for 15 s); fc-site enchanting: same in Forever"},
+}
 # Vendors the site does not list for these items. Pix Xizzix in Booty Bay sells them for
 # Tarnished Undermine Reals (in-game AtlasLoot Classic Forever v1.7.0, "Tarnished Undermine Real",
 # page 1 of 2, checked by the user on 2026-12-15).
@@ -746,6 +762,10 @@ def build(cache_dir, out_path):
     kept = {rec["id"] for rec in items}
     sets = [st for st in sets if any(i in kept for i in st["items"])]
     sets.sort(key=lambda st: st["id"])
+    for st in sets:
+        for b in st["bonuses"]:
+            if (st["id"], b["pieces"]) in SET_PROCS:
+                b["proc"] = SET_PROCS[(st["id"], b["pieces"])]
     set_of = {iid: st["id"] for st in sets for iid in st["items"]}
     for rec in items:
         if rec["id"] in set_of:
@@ -755,6 +775,9 @@ def build(cache_dir, out_path):
         page = read_cached(cache_dir, path)
         if page:
             enchants += parse(page)
+    for e in enchants:
+        if e["name"] in ENCHANT_PROCS:
+            e["proc"] = ENCHANT_PROCS[e["name"]]
     out = {"source": "foreverchanges.pro", "build": BUILD,
            "note": "sourced = the Forever tooltip as listed by the site; placeholder = hidden item, Classic stats stand in. "
                    "Built by scripts/import_items.py; sources come from the site's dungeon, raid and quest pages, "
