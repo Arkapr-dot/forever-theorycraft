@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- The simulation is split from one 2,700-line file into seven modules by concern (model, fight loop, rolls, attacks, effects, usability checks, fight settings). No number changes: every example's output is byte-identical and speed is unchanged.
 - Game data now lives in 46 relational tables (`data/db/`, one JSON Lines file per table) that `forever-data` builds into SQLite with foreign keys and integrity checks, and the JSON files the engine and the web read are generated from them. The import scripts update the tables, and ARCHITECTURE.md shows the table diagram, kept current by a test.
 - A Characters page keeps several characters in the browser: create, open, rename, duplicate, delete, import and export them, and switch between them from the header. Each keeps its own build, last DPS and rotation search result. The old single save becomes the first character.
 
