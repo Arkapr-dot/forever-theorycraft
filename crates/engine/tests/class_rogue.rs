@@ -112,6 +112,12 @@ fn gear_that_reduces_dodge_lowers_the_boss_dodge_hand_calculated() {
     c.gear_dodge_reduction_percent = 8.0;
     let s = derive_stats(&data(), &c).unwrap();
     close(s.melee.as_ref().unwrap().dodge_percent, 0.0);
+    // Weapon Expertise 2 and 1.5 from gear add up: 6.5 - 2 - 1.5.
+    let mut c = example();
+    assert_eq!(c.talents.get("weapon_expertise"), Some(&2));
+    c.gear_dodge_reduction_percent = 1.5;
+    let s = derive_stats(&data(), &c).unwrap();
+    close(s.melee.as_ref().unwrap().dodge_percent, 3.0);
 }
 
 #[test]
