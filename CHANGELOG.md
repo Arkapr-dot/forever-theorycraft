@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- A rogue's first energy tick now comes at a random point of the first 2 s in each fight, as the server's own tick clock does, instead of exactly 2 s after the pull. `fight.energy_tick_phase` fixes it for hand checks. Rogue results move by less than 0.5%.
 - Ranged shots (hunter shots, Auto Shot and a melee class's Shoot) now crit only on shots that landed, as the Forever hunter wiki's two-roll system and cmangos describe; melee abilities already did. Hunter DPS drops by about 0.2 to 0.3% in the examples.
 - Gear that "Reduces chance to be Dodged or Parried" (Forever's expertise: 26 items and 3 set bonuses) now lowers the boss's dodge chance for a rogue, and EP prices it. The human dagger example moved from 289.9 to 291.4 DPS because of its off-hand.
 - A cast that would land after the target left reach (Onyxia taking off, a fear) now fails: it deals no damage, costs no mana, leaves its cooldown ready and shows as "cast failed" in the log.

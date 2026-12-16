@@ -281,7 +281,8 @@ fn procs_golden() {
     assert!((a.dps_mean - PROCS_DPS).abs() < 1e-6, "dps {}", a.dps_mean);
 }
 
-const PROCS_DPS: f64 = 220.209_163_366_783_74;
+// Moved when the first energy tick began to come at a random point of its interval.
+const PROCS_DPS: f64 = 220.579279695429;
 
 #[test]
 fn weapon_poisons_coat_the_hand_they_are_put_on_hand_calculated() {

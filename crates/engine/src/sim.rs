@@ -39,6 +39,9 @@ impl<'a> Progress<'a> {
     }
 }
 
+/// Mixed into a fight's seed for the energy tick phase.
+const ENERGY_PHASE_SEED: u64 = 0xd1b5_4a32_d192_ed03;
+
 /// Fight settings, read from the character file.
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[serde(deny_unknown_fields, default)]
@@ -58,6 +61,10 @@ pub struct Fight {
     pub targets: Vec<TargetWindow>,
     /// The damage the EP calculator and the rotation search maximise.
     pub goal: Goal,
+    /// Seconds until the first energy tick; empty means a random point in the
+    /// first interval, drawn per fight.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub energy_tick_phase: Option<f64>,
 }
 
 /// The damage that counts for EP and the rotation search.
@@ -171,6 +178,7 @@ impl Default for Fight {
             precast_percent: 0.0,
             targets: Vec::new(),
             goal: Goal::AllTargets,
+            energy_tick_phase: None,
         }
     }
 }
@@ -949,6 +957,13 @@ impl<'a> Model<'a> {
             });
         if energy_max > 0.0 && !(energy_tick > 0.0) {
             return Err("energy_tick_seconds must be above 0".into());
+        }
+        if energy_max > 0.0
+            && c.fight
+                .energy_tick_phase
+                .is_some_and(|p| !(p > 0.0 && p <= energy_tick))
+        {
+            return Err("energy_tick_phase must be above 0 and at most the energy tick".into());
         }
         let combo_max = if data.values.contains_key("combo_points_max") {
             data.value(&mut used, "combo_points_max")? as u32
@@ -1734,7 +1749,13 @@ impl<'a> Model<'a> {
         let mut next_off = pull;
         let mut next_shot = pull;
         let mut energy = self.energy_max;
-        let mut next_energy_tick = self.energy_tick;
+        // The server ticks energy on its own clock, so the first tick comes at a
+        // random point in the first interval. Its own generator keeps the combat
+        // rolls the same.
+        let mut next_energy_tick = self
+            .fight
+            .energy_tick_phase
+            .unwrap_or_else(|| self.energy_tick * (1.0 - Rng(seed ^ ENERGY_PHASE_SEED).unit()));
         let mut combo: u32 = 0;
         let mut extra = Extra::default();
         // Out of combat until the first swing or ability; stealthed likewise when the fight starts so.
