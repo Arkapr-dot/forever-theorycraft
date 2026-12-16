@@ -30,6 +30,11 @@ pub struct Fight {
     /// last step, `target_armor`. `apply_buffs` fills it from the debuff timings.
     #[serde(skip)]
     pub armor_ramp: Vec<ArmorStep>,
+    /// The raid armor debuffs that belong to an `exclusive` group (Sunder Armor),
+    /// already counted in `target_armor`: a debuff of the character's own in the same
+    /// group (Expose Armor) replaces them while it is larger.
+    #[serde(skip)]
+    pub armor_groups: Vec<GroupArmor>,
     /// The boss's creature type (`Dragonkin`, `humanoid`, ...; case does not matter):
     /// attack power against it counts.
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -40,6 +45,14 @@ pub struct Fight {
 #[derive(Debug, Clone, PartialEq)]
 pub struct ArmorStep {
     pub until_seconds: f64,
+    pub armor: f64,
+}
+
+/// A share of an exclusive raid armor debuff and when it lands.
+#[derive(Debug, Clone, PartialEq)]
+pub struct GroupArmor {
+    pub group: String,
+    pub at_seconds: f64,
     pub armor: f64,
 }
 
@@ -163,6 +176,7 @@ impl Default for Fight {
             goal: Goal::AllTargets,
             energy_tick_phase: None,
             armor_ramp: Vec::new(),
+            armor_groups: Vec::new(),
             creature_type: None,
         }
     }

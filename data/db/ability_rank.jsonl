@@ -48,6 +48,11 @@
 {"class":"rogue","ability":"eviscerate","position":6,"level":48,"extra":{"combo_damage":{"min_one_point":160,"max_one_point":234,"per_extra_point":122,"ap_per_point":0.03}}}
 {"class":"rogue","ability":"eviscerate","position":7,"level":56,"extra":{"combo_damage":{"min_one_point":222,"max_one_point":328,"per_extra_point":168,"ap_per_point":0.03}}}
 {"class":"rogue","ability":"eviscerate","position":8,"level":60,"extra":{"combo_damage":{"min_one_point":249,"max_one_point":369,"per_extra_point":189,"ap_per_point":0.03}}}
+{"class":"rogue","ability":"expose_armor","position":0,"level":14,"extra":{"armor_per_point":90.0}}
+{"class":"rogue","ability":"expose_armor","position":1,"level":26,"extra":{"armor_per_point":180.0}}
+{"class":"rogue","ability":"expose_armor","position":2,"level":36,"extra":{"armor_per_point":270.0}}
+{"class":"rogue","ability":"expose_armor","position":3,"level":46,"extra":{"armor_per_point":360.0}}
+{"class":"rogue","ability":"expose_armor","position":4,"level":56,"extra":{"armor_per_point":450.0}}
 {"class":"rogue","ability":"garrote","position":0,"level":14,"dot_total_damage":168.0}
 {"class":"rogue","ability":"garrote","position":1,"level":22,"dot_total_damage":240.0}
 {"class":"rogue","ability":"garrote","position":2,"level":30,"dot_total_damage":330.0}
@@ -60,6 +65,9 @@
 {"class":"rogue","ability":"instant_poison","position":3,"level":44,"extra":{"proc_damage":[54.0,68.0]}}
 {"class":"rogue","ability":"instant_poison","position":4,"level":52,"extra":{"proc_damage":[74.0,96.0]}}
 {"class":"rogue","ability":"instant_poison","position":5,"level":60,"extra":{"proc_damage":[91.0,121.0]}}
+{"class":"rogue","ability":"mutilate","position":0,"level":40,"flat_damage":44.0}
+{"class":"rogue","ability":"mutilate","position":1,"level":50,"flat_damage":63.0}
+{"class":"rogue","ability":"mutilate","position":2,"level":60,"flat_damage":88.0}
 {"class":"rogue","ability":"rupture","position":0,"level":20,"extra":{"dot_by_points":[{"total_damage":30,"duration":8,"rap_per_tick":0.01},{"total_damage":44,"duration":10,"rap_per_tick":0.02},{"total_damage":61,"duration":12,"rap_per_tick":0.03},{"total_damage":81,"duration":14,"rap_per_tick":0.03},{"total_damage":104,"duration":16,"rap_per_tick":0.03}]}}
 {"class":"rogue","ability":"rupture","position":1,"level":28,"extra":{"dot_by_points":[{"total_damage":40,"duration":8,"rap_per_tick":0.01},{"total_damage":61,"duration":10,"rap_per_tick":0.02},{"total_damage":86,"duration":12,"rap_per_tick":0.03},{"total_damage":115,"duration":14,"rap_per_tick":0.03},{"total_damage":148,"duration":16,"rap_per_tick":0.03}]}}
 {"class":"rogue","ability":"rupture","position":2,"level":36,"extra":{"dot_by_points":[{"total_damage":63,"duration":8,"rap_per_tick":0.01},{"total_damage":93,"duration":10,"rap_per_tick":0.02},{"total_damage":128,"duration":12,"rap_per_tick":0.03},{"total_damage":169,"duration":14,"rap_per_tick":0.03},{"total_damage":216,"duration":16,"rap_per_tick":0.03}]}}

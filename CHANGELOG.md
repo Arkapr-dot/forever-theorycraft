@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Mutilate (both daggers, +50% on a poisoned target), Vanish (a second opener in the fight), Preparation, and Expose Armor with Improved Expose Armor are now simulated; Expose Armor replaces Sunder Armor instead of stacking with it. Puncturing Wounds, Lethality, Opportunity, Seal Fate and Elusiveness now count Mutilate or Vanish.
+
 - Item effects are now simulated from data: chance-on-hit damage, bleeds, extra attacks (Hand of Justice, Thrash Blade) and buffs, on-use trinkets used on cooldown, gear haste, and attack power against the boss's creature type. The import sorts every effect text into a kind and takes proc rates from cmangos; effects without a damage effect are listed as such, and unknown ones stay warnings.
 
 - The simulation is split from one 2,700-line file into seven modules by concern (model, fight loop, rolls, attacks, effects, usability checks, fight settings). No number changes: every example's output is byte-identical and speed is unchanged.

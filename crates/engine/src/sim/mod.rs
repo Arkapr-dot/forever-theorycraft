@@ -16,7 +16,7 @@ mod run;
 mod table;
 
 use effects::*;
-pub use fight::{Access, ArmorStep, Fight, Goal, TargetWindow, UptimeWindow};
+pub use fight::{Access, ArmorStep, Fight, Goal, GroupArmor, TargetWindow, UptimeWindow};
 pub(crate) use model::Model;
 use model::*;
 use pick::*;
@@ -24,6 +24,9 @@ pub(crate) use run::RunOut;
 use table::*;
 
 const EPS: f64 = 1e-9;
+/// Rotation policy, not a game number: Preparation waits until another ability has
+/// at least this many seconds of its cooldown left.
+const PREPARATION_WAIT: f64 = 60.0;
 /// Events kept from the first fight: enough for a long fight with fast melee and poisons.
 const LOG_LIMIT: usize = 6000;
 const MANA_SAMPLE_SECONDS: f64 = 5.0;

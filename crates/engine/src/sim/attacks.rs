@@ -62,7 +62,7 @@ impl<'a> Model<'a> {
             dmg = base
                 * hand
                 * self.damage_mult[0]
-                * self.hand_armor(off_hand, t)
+                * self.hand_armor(off_hand, t, out.debuff_armor(t))
                 * shape
                 * self.fight.damage_factor(t);
         }
@@ -132,7 +132,7 @@ impl<'a> Model<'a> {
             };
             dmg = base
                 * self.damage_mult[0]
-                * self.hand_armor(false, t)
+                * self.hand_armor(false, t, out.debuff_armor(t))
                 * shape
                 * self.fight.damage_factor(t);
         }
@@ -177,7 +177,10 @@ impl<'a> Model<'a> {
             } else {
                 1.0
             };
-            dmg = base * self.hand_armor(false, t) * shape * self.fight.damage_factor(t);
+            dmg = base
+                * self.hand_armor(false, t, out.debuff_armor(t))
+                * shape
+                * self.fight.damage_factor(t);
         }
         out.tally[row].damage += dmg;
         out.add(t, dmg);
@@ -202,8 +205,10 @@ impl<'a> Model<'a> {
         }
     }
 
-    /// One landed hit of ability `i` before the fight's damage factor: weapon,
-    /// flat and attack-power damage, combo points, talents, armor and crit.
+    /// One landed hit of ability `i` with the main hand or the off hand, before the
+    /// fight's damage factor: weapon, flat and attack-power damage, combo points,
+    /// talents, armor (less `debuff` armor) and crit.
+    #[allow(clippy::too_many_arguments)]
     pub(super) fn direct_damage(
         &self,
         i: usize,
@@ -212,10 +217,12 @@ impl<'a> Model<'a> {
         rap: f64,
         points: u32,
         t: f64,
+        off_hand: bool,
+        debuff: f64,
     ) -> f64 {
         let a = &self.abilities[i].1;
         let armor = if a.armor_applies {
-            self.hand_armor(a.off_hand, t)
+            self.hand_armor(off_hand, t, debuff)
         } else {
             1.0
         };
@@ -223,7 +230,7 @@ impl<'a> Model<'a> {
             .stats
             .melee
             .as_ref()
-            .filter(|_| a.off_hand)
+            .filter(|_| off_hand)
             .and_then(|m| {
                 m.off_hand
                     .as_ref()

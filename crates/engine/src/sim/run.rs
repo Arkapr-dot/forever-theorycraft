@@ -40,6 +40,8 @@ pub(crate) struct RunOut {
     pub(super) proc_dots: Vec<Option<ProcDot>>,
     /// Energy restored by procs, not yet added.
     pub(super) energy_gain: f64,
+    /// The character's own armor debuff on the target (Expose Armor): until, armor.
+    pub(super) armor_debuff: (f64, f64),
 }
 
 impl RunOut {
@@ -92,6 +94,15 @@ impl RunOut {
         *until = new_until;
     }
 
+    /// Armor the character's own debuff takes off the target at `t`.
+    pub(super) fn debuff_armor(&self, t: f64) -> f64 {
+        if self.armor_debuff.0 > t + EPS {
+            self.armor_debuff.1
+        } else {
+            0.0
+        }
+    }
+
     /// Damage to adds: in the timeline (which shows all damage) but not in `total`.
     pub(super) fn add_to_adds(&mut self, t: f64, damage: f64) {
         self.adds += damage;
@@ -131,6 +142,7 @@ impl<'a> Model<'a> {
             proc_until: vec![0.0; self.procs.len()],
             proc_dots: vec![None; self.procs.len()],
             energy_gain: 0.0,
+            armor_debuff: (f64::NEG_INFINITY, 0.0),
         };
         let mut t = 0.0;
         // Auto attacks start at the pull: nothing can be hit before it.
@@ -171,6 +183,7 @@ impl<'a> Model<'a> {
         let mut stealthed = self.starts_stealthed;
         // A stealth opener the rotation can afford holds the first swings back until it has been used.
         let dagger = self.stats.weapon.dagger;
+        let off_weapon = self.stats.melee.as_ref().and_then(|m| m.off_hand.as_ref());
         let mut defer_swings = stealthed
             && (0..n).any(|i| {
                 let a = &self.abilities[i].1;
@@ -181,12 +194,12 @@ impl<'a> Model<'a> {
             });
         // Swings wait at most a global cooldown per ability that keeps stealth, and one for
         // the opener, after the pull: a rotation condition may never let the opener go.
-        let hold_until = pull
-            + self.gcd
-                * (1.0
-                    + (0..n)
-                        .filter(|&i| self.abilities[i].1.keeps_stealth)
-                        .count() as f64);
+        let hold_span = self.gcd
+            * (1.0
+                + (0..n)
+                    .filter(|&i| self.abilities[i].1.keeps_stealth)
+                    .count() as f64);
+        let mut hold_until = pull + hold_span;
 
         let log = |out: &mut RunOut, t: f64, src: usize, event: &str, damage: f64| {
             if record && out.log.len() < LOG_LIMIT {
@@ -394,6 +407,7 @@ impl<'a> Model<'a> {
                 out.energy_gain = 0.0;
             } else if !blocked && next_auto <= t + EPS {
                 let o = self.roll(&mut rng, true);
+                let debuff = out.debuff_armor(t);
                 let tl = &mut out.tally[0];
                 tl.casts += 1.0;
                 let dmg = match o {
@@ -411,7 +425,7 @@ impl<'a> Model<'a> {
                         };
                         self.weapon_hit(&mut rng, rap, false)
                             * self.damage_mult[0]
-                            * self.hand_armor(false, t)
+                            * self.hand_armor(false, t, debuff)
                             * crit
                             * self.fight.damage_factor(t)
                     }
@@ -584,6 +598,15 @@ impl<'a> Model<'a> {
                         // fight, whatever its place; nothing that would break stealth goes first.
                         && !(defer_swings && stealthed && !a.requires_stealth && !a.keeps_stealth)
                         && !(a.requires_dagger && !dagger)
+                        // Both weapons (Mutilate): an off hand, a dagger too when daggers are needed.
+                        && !(a.both_hands
+                            && !off_weapon.is_some_and(|w| w.dagger || !a.requires_dagger))
+                        // Stealth again (Vanish) only out of stealth.
+                        && !(a.enters_stealth && stealthed)
+                        // Preparation waits until another ability has at least a minute
+                        // of its cooldown left (assumed; rotation conditions can narrow it).
+                        && !(a.resets_cooldowns
+                            && !(0..n).any(|j| j != i && cd_ready[j] > t + PREPARATION_WAIT))
                         && !((a.finisher || a.needs_combo_points) && combo < self.min_combo[i])
                         && energy <= self.max_energy_use[i] + EPS
                         && !(!a.next_crit_abilities.is_empty() && extra.sure_crit.is_some())
@@ -592,7 +615,7 @@ impl<'a> Model<'a> {
                         && !(a.combo_points > 0 && self.has_finisher && combo >= self.combo_max)
                         && !(a.on_gcd && gcd_ready > t + EPS)
                         && self.gate_allows(i, t, energy, mana, combo, &cd_ready, &buff_until, &dots)
-                        && !(a.buff.is_some()
+                        && !((a.buff.is_some() || a.armor_debuff.is_some())
                             && buff_until[i] - self.gates[i].refresh_below > t + EPS)
                         && !(a.dot.is_some()
                             && dots[i].as_ref().is_some_and(|d| {
@@ -659,6 +682,20 @@ impl<'a> Model<'a> {
                 if !a.keeps_stealth {
                     ooc = false;
                     stealthed = false;
+                }
+                if a.resets_cooldowns {
+                    for (j, ready) in cd_ready.iter_mut().enumerate() {
+                        if j != i {
+                            *ready = ready.min(t);
+                        }
+                    }
+                }
+                // Back in stealth mid-fight (Vanish): swings stop until an opener is used,
+                // at most a global cooldown per ability that keeps stealth and one more.
+                if a.enters_stealth {
+                    stealthed = true;
+                    defer_swings = true;
+                    hold_until = t + hold_span;
                 }
             }
             // The opener has had its chance once the target can be hit, unless an ability that

@@ -17,6 +17,13 @@ pub(crate) struct Model<'a> {
     pub(super) armor_mult: [f64; 2],
     /// The same while the debuffs build up: until each step's time.
     pub(super) armor_ramp: Vec<(f64, [f64; 2])>,
+    /// The armor constant at the character's level (0 against an unarmored target).
+    pub(super) armor_k: f64,
+    /// Share of armor each hand ignores, in percent.
+    pub(super) armor_ignore: [f64; 2],
+    /// Raid armor debuffs of the group the character's own armor debuff replaces:
+    /// (when it lands, armor).
+    pub(super) armor_group: Vec<(f64, f64)>,
     /// Crit bonus for the off hand over the main hand.
     pub(super) off_crit_delta: f64,
     pub(super) rap_divisor: f64,
@@ -73,6 +80,8 @@ pub(crate) struct Model<'a> {
     /// energy it may be used at.
     pub(super) crit_bonus: Vec<f64>,
     pub(super) combo_on_crit: Vec<f64>,
+    /// Per ability: the combo points a finisher must spend, and the points it gives back.
+    pub(super) combo_refund: Vec<(u32, u32)>,
     pub(super) combo_on_hit: Vec<Vec<ComboChance>>,
     pub(super) max_energy_use: Vec<f64>,
     pub(super) gates: Vec<Gate>,
@@ -225,21 +234,24 @@ impl<'a> Model<'a> {
         } else {
             0.0
         };
-        let hands = |target_armor: f64| {
-            let ignore = [
-                talents.armor_ignore_percent,
-                talents.armor_ignore_percent - talents.hand_armor_ignore_percent[0]
-                    + talents.hand_armor_ignore_percent[1],
-            ];
-            ignore.map(|ignore_percent| {
-                if target_armor > 0.0 {
-                    let armor = target_armor * (1.0 - ignore_percent / 100.0);
-                    1.0 - (armor / (armor + armor_k)).clamp(0.0, 0.75)
-                } else {
-                    1.0
-                }
+        let armor_ignore = [
+            talents.armor_ignore_percent,
+            talents.armor_ignore_percent - talents.hand_armor_ignore_percent[0]
+                + talents.hand_armor_ignore_percent[1],
+        ];
+        let hands = |target_armor: f64| armor_factors(target_armor, armor_k, armor_ignore);
+        // The raid debuffs the character's own armor debuff does not stack with.
+        let armor_group = abilities
+            .iter()
+            .find_map(|(_, a)| a.armor_debuff.as_ref()?.exclusive.as_ref())
+            .map(|g| {
+                f.armor_groups
+                    .iter()
+                    .filter(|s| &s.group == g)
+                    .map(|s| (s.at_seconds, s.armor))
+                    .collect()
             })
-        };
+            .unwrap_or_default();
         let armor_mult = hands(f.target_armor);
         let armor_ramp = f
             .armor_ramp
@@ -436,6 +448,16 @@ impl<'a> Model<'a> {
                 }
             })
             .collect();
+        let combo_refund = abilities
+            .iter()
+            .map(|(n, a)| {
+                if a.finisher {
+                    talents.combo_refund(n)
+                } else {
+                    (5, 0)
+                }
+            })
+            .collect();
         let combo_on_hit = abilities
             .iter()
             .map(|(n, _)| talents.combo_on_hit(n))
@@ -530,6 +552,9 @@ impl<'a> Model<'a> {
             damage_mult,
             armor_mult,
             armor_ramp,
+            armor_k,
+            armor_ignore,
+            armor_group,
             off_crit_delta,
             rap_divisor,
             gcd,
@@ -566,6 +591,7 @@ impl<'a> Model<'a> {
             off_hand_norm_speed,
             crit_bonus,
             combo_on_crit,
+            combo_refund,
             combo_on_hit,
             max_energy_use,
             gates,

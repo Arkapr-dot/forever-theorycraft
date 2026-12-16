@@ -87,8 +87,9 @@ fn a_hunter_rotation_with_serpent_sting_above_sniper_shot_is_fixed() {
 }
 
 /// Fixed-seed golden for the Combat example's search (moved when the search began screening candidates).
-// Moved when the first energy tick began to come at a random point of its interval.
-const COMBAT_SEARCH_DPS: f64 = 354.3323103994091;
+// Moved when the first energy tick began to come at a random point of its interval,
+// and when Expose Armor became a candidate (the example has no Sunder Armor).
+const COMBAT_SEARCH_DPS: f64 = 382.54590626341115;
 
 #[test]
 fn combat_search_matches_its_golden() {
