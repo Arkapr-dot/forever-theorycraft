@@ -146,6 +146,9 @@ fn run(args: Vec<String>) -> Result<(), String> {
                 );
             }
             println!("  {:.1} actions per minute (rotation abilities)", r.apm);
+            for t in &r.talents_not_simulated {
+                println!("  Talent not simulated: {t}");
+            }
             let extra = |text: String| if adds { text } else { String::new() };
             println!(
                 "  {:<14} {:>8} {:>6} {:>6} {:>6} {:>6} {:>6} {:>6} {:>6}{}",

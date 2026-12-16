@@ -999,6 +999,23 @@ fn the_first_energy_tick_comes_at_a_random_point_of_the_interval() {
 }
 
 #[test]
+fn the_result_lists_taken_talents_that_are_not_simulated() {
+    let (d, mut c) = certain();
+    c.talents = [("improved_gouge", 3), ("malice", 5)]
+        .into_iter()
+        .map(|(k, v)| (k.to_string(), v))
+        .collect();
+    let r = simulate(&d, &c).unwrap();
+    assert_eq!(
+        r.talents_not_simulated.len(),
+        1,
+        "{:?}",
+        r.talents_not_simulated
+    );
+    assert!(r.talents_not_simulated[0].starts_with("Improved Gouge: "));
+}
+
+#[test]
 fn adrenaline_rush_doubles_the_energy_tick_hand_calculated() {
     let (d, mut c) = certain();
     c.rotation = vec!["adrenaline_rush".into(), "backstab".into()];

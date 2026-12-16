@@ -448,3 +448,21 @@ pub fn talent_bonuses(
     }
     Ok(out)
 }
+
+/// The talents `c` took that have no effect in the simulation, as "Name: why".
+pub fn not_simulated(data: &crate::data::ClassData, c: &crate::stats::Character) -> Vec<String> {
+    let Some(tree) = &data.talents else {
+        return Vec::new();
+    };
+    tree.talents
+        .iter()
+        .filter(|t| t.effects.is_none() && c.talents.get(&t.id).copied().unwrap_or(0) > 0)
+        .map(|t| {
+            let why = t
+                .sim_note
+                .as_deref()
+                .unwrap_or("no effect in the simulation");
+            format!("{}: {}", t.name, why.trim_start_matches("Not simulated: "))
+        })
+        .collect()
+}

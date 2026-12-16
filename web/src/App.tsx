@@ -163,7 +163,7 @@ export function App() {
               ))}
             </div>
             <div className="tabpage" role="tabpanel">
-              {tab === "overview" && <Overview data={data} sim={sim} buffs={buffs} manaOut={manaOut} openRotation={() => setTab("rotation")} />}
+              {tab === "overview" && <Overview data={data} sim={sim} gear={stats?.gear} buffs={buffs} manaOut={manaOut} openRotation={() => setTab("rotation")} />}
               {tab === "casts" && <Casts data={data} sim={sim} c={c} />}
               {tab === "equipment" && <Equipment c={c} cls={cls} stats={stats} db={db} weights={weights} error={gearError} update={update} />}
               {tab === "talents" && data.talents && <TalentPanel tree={data.talents} data={data} level={c.level} build={c.talents ?? {}} defaultBuild={cls.talents}

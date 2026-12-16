@@ -1,6 +1,6 @@
 // Damage by ability, the opening sequence and the mana warning.
 import { AlertTriangle, ChevronRight } from "lucide-react";
-import { isBuff, type BuffValues, type ClassData, type SimResult } from "../engine";
+import { isBuff, type BuffValues, type ClassData, type GearSummary, type SimResult } from "../engine";
 import { clock, GameIcon, iconOf, label, Meter } from "../ui";
 
 /** The first `n` ability uses of the first fight: cast starts, and instant uses that are not ticks. */
@@ -28,7 +28,7 @@ function spends(data: ClassData) {
   return parts.length > 1 ? `${parts.slice(0, -1).join(", ")} and ${parts[parts.length - 1]}` : parts[0];
 }
 
-export function Overview({ data, sim, buffs, manaOut, openRotation }: { data: ClassData; sim?: SimResult; buffs?: BuffValues; manaOut?: number; openRotation: () => void }) {
+export function Overview({ data, sim, gear, buffs, manaOut, openRotation }: { data: ClassData; sim?: SimResult; gear?: GearSummary; buffs?: BuffValues; manaOut?: number; openRotation: () => void }) {
   if (!sim) return <p className="muted pad">No results yet. Set up the character (level, race, talents, rotation, target), then press Simulate.</p>;
   const casts = sim.sources.slice(1).reduce((s, x) => s + x.casts, 0);
   const top = Math.max(...sim.sources.map((s) => s.share_percent), 1);
@@ -107,6 +107,8 @@ export function Overview({ data, sim, buffs, manaOut, openRotation }: { data: Cl
         {sim.raid_buffs?.not_simulated.length ? ` Not simulated yet: ${sim.raid_buffs.not_simulated.map((e) => e.split(":")[0]).join(", ")}.` : ""}
       </p>
 
+      <Unsimulated items={[...(sim.talents_not_simulated ?? []), ...(gear?.not_simulated ?? []), ...(sim.raid_buffs?.not_simulated ?? [])]} />
+
       {worse.map((s) => (
         <button type="button" className="warnline" key={s.name} onClick={openRotation}>
           <span className="row"><AlertTriangle size={17} aria-hidden /> Taking {label(s.name)} out of the rotation raised DPS by {Math.abs(buffs![s.name]).toFixed(1)} in these fights. Consider removing it.</span>
@@ -121,5 +123,17 @@ export function Overview({ data, sim, buffs, manaOut, openRotation }: { data: Cl
         </button>
       )}
     </div>
+  );
+}
+
+/** Everything in this build the simulator leaves out: talents, gear, set and enchant effects, buffs. */
+function Unsimulated({ items }: { items: string[] }) {
+  if (!items.length) return null;
+  return (
+    <details className="small unsimulated">
+      <summary><AlertTriangle size={15} aria-hidden /> {items.length} {items.length === 1 ? "part" : "parts"} of this build {items.length === 1 ? "is" : "are"} not simulated yet, so real DPS may differ</summary>
+      <ul>{items.map((x) => <li key={x}>{x}</li>)}</ul>
+      <p className="muted">Each is tracked as a <a href="https://github.com/Arkapr-dot/forever-theorycraft/issues?q=is%3Aissue+is%3Aopen+label%3Abug" target="_blank" rel="noreferrer">known gap</a>.</p>
+    </details>
   );
 }

@@ -9,7 +9,7 @@ const { chromium } = createRequire(import.meta.url)("playwright");
 
 const KEY = "forever-theorycraft:character";
 const url = "http://127.0.0.1:4179/";
-const server = spawn("npx", ["vite", "preview", "--host", "127.0.0.1", "--port", "4179", "--strictPort"], { stdio: "ignore" });
+const server = spawn("npx", ["vite", "preview", "--host", "127.0.0.1", "--port", "4179", "--strictPort"], { stdio: "ignore", detached: true });
 const browser = await chromium.launch();
 try {
   const page = await browser.newPage();
@@ -50,5 +50,5 @@ try {
   console.log("save-reload: ok");
 } finally {
   await browser.close();
-  server.kill();
+  process.kill(-server.pid); // npx and the Vite server it started
 }

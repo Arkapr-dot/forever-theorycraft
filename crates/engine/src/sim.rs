@@ -298,6 +298,9 @@ impl Fight {
 /// Averaged results of all simulated fights.
 #[derive(Debug, Clone, Serialize)]
 pub struct SimResult {
+    /// Talents the character took that change nothing in the simulation, as
+    /// "Name: why".
+    pub talents_not_simulated: Vec<String>,
     pub iterations: u32,
     pub duration_seconds: f64,
     /// Damage to the boss per second.
@@ -457,6 +460,7 @@ pub fn simulate_with_progress(
 
     let first = model.run(model.fight.seed, true);
     Ok(SimResult {
+        talents_not_simulated: crate::talents::not_simulated(data, c),
         iterations: model.fight.iterations,
         duration_seconds: d,
         dps_mean,
