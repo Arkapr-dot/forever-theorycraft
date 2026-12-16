@@ -299,6 +299,7 @@ fn every_effect_matches_its_tooltip() {
                     EffectKind::CooldownSeconds | EffectKind::DurationSeconds => {
                         format!("{} sec", n(v))
                     }
+                    EffectKind::ComboRefund => format!("refunds {} Combo", n(v)),
                     _ => format!("{}%", n(v)),
                 };
                 let text = &t.rank_texts[&rank.to_string()];

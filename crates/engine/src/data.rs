@@ -166,6 +166,24 @@ pub struct Ability {
     /// Usable only with `min_combo_points` on the target, like a finisher, but spends none.
     #[serde(default)]
     pub needs_combo_points: bool,
+    /// Strikes with both weapons (Mutilate): the main hand rolls the attack table and a
+    /// landed main hand brings an off-hand strike that rolls its own crit. Needs an
+    /// off-hand weapon, and a dagger in it too with `requires_dagger`.
+    #[serde(default)]
+    pub both_hands: bool,
+    /// Extra damage in percent while the target carries a poison (a Deadly Poison stack).
+    #[serde(default)]
+    pub poisoned_damage_percent: f64,
+    /// Puts the character back into stealth mid-fight (Vanish): swings stop and the
+    /// stealth openers can be used again.
+    #[serde(default)]
+    pub enters_stealth: bool,
+    /// Finishes the cooldowns of the class's other abilities (Preparation).
+    #[serde(default)]
+    pub resets_cooldowns: bool,
+    /// A landed hit lowers the target's armor per combo point (Expose Armor).
+    #[serde(default)]
+    pub armor_debuff: Option<ArmorDebuff>,
     /// Its damage over time is a bleed: it ignores armor and a `target_debuff` raises it.
     #[serde(default)]
     pub bleed: bool,
@@ -242,6 +260,18 @@ pub struct StealthWindow {
     pub seconds: f64,
 }
 
+/// An armor reduction a finisher puts on the target, per combo point spent.
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ArmorDebuff {
+    pub armor_per_point: f64,
+    pub duration: f64,
+    /// Raid debuffs of this `exclusive` group (Sunder Armor's `major_armor`) do not
+    /// stack with it: the larger reduction counts.
+    #[serde(default)]
+    pub exclusive: Option<String>,
+}
+
 /// A trained rank of an ability: from `level` on, its values replace the base ones.
 #[derive(Debug, Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -276,6 +306,9 @@ pub struct AbilityRank {
     /// Replaces the stored-damage cap: `[one point, per extra point]`.
     #[serde(default)]
     pub stored_cap: Option<[f64; 2]>,
+    /// Replaces the armor debuff's reduction per combo point.
+    #[serde(default)]
+    pub armor_per_point: Option<f64>,
 }
 
 /// A debuff a hit puts on the target.
@@ -512,6 +545,9 @@ impl Ability {
                 sd.cap_one_point = one;
                 sd.cap_per_extra_point = extra;
             }
+            if let (Some(p), Some(d)) = (r.armor_per_point, a.armor_debuff.as_mut()) {
+                d.armor_per_point = p;
+            }
             if let (Some(h), Some(b)) = (r.haste_percent, a.buff.as_mut()) {
                 b.haste_percent = h;
             }
@@ -572,6 +608,11 @@ pub struct Buff {
 }
 
 impl Ability {
+    /// Rolls the attack table though it deals no damage (Expose Armor).
+    pub fn rolls_attack(&self) -> bool {
+        self.deals_direct_damage() || self.dot.is_some() || self.armor_debuff.is_some()
+    }
+
     pub fn deals_direct_damage(&self) -> bool {
         self.weapon_damage
             || self.flat_damage > 0.0

@@ -4,7 +4,7 @@
 //! target's armor and the weapons, as `items::apply_gear` does for gear.
 
 use crate::data::{ClassData, Gap, OnHitProc, Status};
-use crate::sim::ArmorStep;
+use crate::sim::{ArmorStep, GroupArmor};
 use crate::stats::Character;
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
@@ -103,6 +103,7 @@ pub fn apply_buffs(
     let mut groups: BTreeMap<&str, &str> = BTreeMap::new();
     // Armor reductions with the time each lands.
     let mut reductions: Vec<(f64, f64)> = Vec::new();
+    let mut groups_armor: Vec<GroupArmor> = Vec::new();
 
     for id in &c.buffs {
         let b = db
@@ -151,6 +152,7 @@ pub fn apply_buffs(
         }
         out.stat_percent += b.stat_percent;
         if b.armor_reduction != 0.0 {
+            let first = reductions.len();
             match &b.ramp {
                 None => reductions.push((0.0, b.armor_reduction)),
                 Some(r) => {
@@ -167,6 +169,13 @@ pub fn apply_buffs(
                         });
                     }
                 }
+            }
+            if let Some(g) = &b.exclusive {
+                groups_armor.extend(reductions[first..].iter().map(|&(at, armor)| GroupArmor {
+                    group: g.clone(),
+                    at_seconds: at,
+                    armor,
+                }));
             }
         }
 
@@ -214,6 +223,7 @@ pub fn apply_buffs(
     let (base, ramp) = armor_ramp(c.fight.target_armor, reductions);
     out.fight.target_armor = base;
     out.fight.armor_ramp = ramp;
+    out.fight.armor_groups = groups_armor;
     Ok((out, summary))
 }
 

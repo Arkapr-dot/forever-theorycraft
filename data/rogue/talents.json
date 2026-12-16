@@ -111,7 +111,24 @@
    },
    "status": "sourced",
    "evidence": "client_data",
-   "sim_note": "Expose Armor is not simulated in phase 1."
+   "effects": {
+    "value": [
+     {
+      "kind": "energy_cost",
+      "per_rank": -5,
+      "abilities": ["expose_armor"]
+     },
+     {
+      "kind": "combo_refund",
+      "per_rank": 1,
+      "abilities": ["expose_armor"],
+      "magnitude": 5
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/rogue (build 1.60.1.71427)",
+    "note": "Expose Armor costs 5 Energy less per rank and gives back 1 combo point per rank when it spends 5."
+   }
   },
   {
    "id": "improved_slice_and_dice",
@@ -221,12 +238,12 @@
      {
       "kind": "crit_damage_percent",
       "per_rank": 10,
-      "abilities": ["hemorrhage", "sinister_strike", "backstab", "ghostly_strike"]
+      "abilities": ["hemorrhage", "sinister_strike", "backstab", "ghostly_strike", "mutilate"]
      }
     ],
     "status": "sourced",
     "source": "fc-site: /talents/rogue (build 1.60.1.71427)",
-    "note": "Sinister Strike, Backstab, Ghostly Strike and Hemorrhage; Gouge and Mutilate are not simulated."
+    "note": "Sinister Strike, Backstab, Ghostly Strike, Hemorrhage and Mutilate; Gouge is not simulated."
    }
   },
   {
@@ -278,7 +295,7 @@
     "value": [],
     "status": "sourced",
     "source": "data/rogue/class.json: the ability of the same name",
-    "note": "Teaches Cold Blood (data/rogue/class.json): the next Sinister Strike, Backstab, Ambush or Eviscerate crits."
+    "note": "Teaches Cold Blood (data/rogue/class.json): the next Sinister Strike, Backstab, Ambush, Eviscerate or Mutilate crits."
    }
   },
   {
@@ -420,12 +437,12 @@
      {
       "kind": "combo_point_on_crit_percent",
       "by_rank": [33, 66, 100],
-      "abilities": ["sinister_strike", "backstab", "hemorrhage", "ambush", "ghostly_strike"]
+      "abilities": ["sinister_strike", "backstab", "hemorrhage", "ambush", "ghostly_strike", "mutilate"]
      }
     ],
     "status": "sourced",
     "source": "fc-site: /talents/rogue (build 1.60.1.71427)",
-    "note": "Crits of Sinister Strike, Backstab, Hemorrhage, Ambush and Ghostly Strike; Shank and Mutilate are not simulated (Garrote ticks crit on their own, see class.json). Tooltip chances 33, 66, 100%."
+    "note": "Crits of Sinister Strike, Backstab, Hemorrhage, Ambush, Ghostly Strike and Mutilate (one point however many of its hands crit, assumed); Shank is not simulated (Garrote ticks crit on their own, see class.json). Tooltip chances 33, 66, 100%."
    }
   },
   {
@@ -442,7 +459,12 @@
    },
    "status": "sourced",
    "evidence": "client_data",
-   "sim_note": "Not simulated: the dual-hit builder (100% weapon damage plus 44 per weapon, 50% more against poisoned targets) is not in the engine yet."
+   "effects": {
+    "value": [],
+    "status": "sourced",
+    "source": "data/rogue/class.json: the ability of the same name",
+    "note": "Teaches Mutilate (data/rogue/class.json, placeholder rules: see its note)."
+   }
   },
   {
    "id": "coup_de_grace",
@@ -548,11 +570,16 @@
       "kind": "combo_point_chance_percent",
       "per_rank": 15,
       "abilities": ["backstab"]
+     },
+     {
+      "kind": "crit_percent",
+      "per_rank": 5,
+      "abilities": ["mutilate"]
      }
     ],
     "status": "sourced",
     "source": "fc-site: /talents/rogue (build 1.60.1.71427)",
-    "note": "Backstab +10% crit and a 15% chance of an extra combo point per rank; the Mutilate crit part is not simulated. The crit bonus is added to the ability only and is not suppressed by the target's level (assumed)."
+    "note": "Backstab +10% crit and a 15% chance of an extra combo point per rank; Mutilate +5% crit per rank. The crit bonus is added to the ability only and is not suppressed by the target's level (assumed)."
    }
   },
   {
@@ -983,12 +1010,12 @@
      {
       "kind": "damage_percent",
       "per_rank": 4,
-      "abilities": ["garrote", "ambush", "backstab"]
+      "abilities": ["garrote", "ambush", "backstab", "mutilate"]
      }
     ],
     "status": "sourced",
     "source": "fc-site: /talents/rogue (build 1.60.1.71427)",
-    "note": "Mutilate is not simulated."
+    "note": "Backstab, Garrote, Ambush and Mutilate."
    }
   },
   {
@@ -1181,7 +1208,18 @@
    },
    "status": "sourced",
    "evidence": "client_data",
-   "sim_note": "Utility cooldowns."
+   "effects": {
+    "value": [
+     {
+      "kind": "cooldown_seconds",
+      "per_rank": -45,
+      "abilities": ["vanish"]
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/rogue (build 1.60.1.71427)",
+    "note": "Vanish cooldown 45 s shorter per rank; Blind is not simulated."
+   }
   },
   {
    "id": "ghostly_strike",
@@ -1247,7 +1285,12 @@
    },
    "status": "sourced",
    "evidence": "client_data",
-   "sim_note": "Resets cooldowns; not simulated."
+   "effects": {
+    "value": [],
+    "status": "sourced",
+    "source": "data/rogue/class.json: the ability of the same name",
+    "note": "Teaches Preparation (data/rogue/class.json, placeholder rules: see its note)."
+   }
   },
   {
    "id": "hemorrhage",

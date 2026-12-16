@@ -904,7 +904,7 @@
    },
    "status": "sourced",
    "source": "fc-site spellbook: foreverchanges.pro/spellbook/rogue, build 1.60.1.71427 (Ambush, spell ids 8676 to 11269, rank 6: 250% weapon damage plus 290)",
-   "note": "Stealth opener; needs a dagger in the main hand and stealth (the simulator allows it only before the first ability or swing). Same as Classic. Normalized weapon speed, being behind the target and poison procs are Classic assumptions."
+   "note": "Stealth opener; needs a dagger in the main hand and stealth (the simulator allows it before the first ability or swing, and again after Vanish until the next attack). Same as Classic. Normalized weapon speed, being behind the target and poison procs are Classic assumptions."
   },
   "death_mark": {
    "value": {
@@ -1082,11 +1082,11 @@
     "on_gcd": false,
     "keeps_stealth": true,
     "needs_combo_points": true,
-    "next_crit_abilities": ["sinister_strike", "backstab", "ambush", "eviscerate"]
+    "next_crit_abilities": ["sinister_strike", "backstab", "ambush", "eviscerate", "mutilate"]
    },
    "status": "sourced",
    "source": "fc-site: foreverchanges.pro/talents/rogue (Cold Blood: next Sinister Strike, Backstab, Ambush, Eviscerate or Mutilate +100% crit chance, 3 min cooldown), build 1.60.1.71427",
-   "note": "Used at the combo points set for it in the rotation (5 by default), so it lands on the finisher. Assumed: it is off the global cooldown, does not break Stealth, and it waits without expiring until a listed ability is used. Mutilate is not simulated."
+   "note": "Used at the combo points set for it in the rotation (5 by default), so it lands on the finisher. Assumed: it is off the global cooldown, does not break Stealth, and it waits without expiring until a listed ability is used. Mutilate counts like the others: both of its hands crit."
   },
   "blade_flurry": {
    "value": {
@@ -1130,6 +1130,100 @@
    "status": "sourced",
    "source": "fc-site: foreverchanges.pro/talents/rogue (Premeditation: adds 2 combo points, 2 min cooldown, no longer needs stealth, 20 s to use them), build 1.60.1.71427",
    "note": "Assumed: it uses the global cooldown, costs no Energy, does not break Stealth (as in Classic, so Ambush or Garrote can follow it), and the 20 s limit on the points is not simulated (the rotation spends them soon after)."
+  },
+  "mutilate": {
+   "value": {
+    "icon": "ability_rogue_deadlybrew",
+    "talent": "mutilate",
+    "energy_cost": 60.0,
+    "can_crit": true,
+    "armor_applies": true,
+    "combo_points": 2,
+    "weapon_damage": true,
+    "normalized_speed": true,
+    "flat_damage": 88.0,
+    "procs_weapon_proc": true,
+    "requires_dagger": true,
+    "both_hands": true,
+    "poisoned_damage_percent": 50.0,
+    "ranks": [
+     {
+      "level": 40,
+      "flat_damage": 44.0
+     },
+     {
+      "level": 50,
+      "flat_damage": 63.0
+     },
+     {
+      "level": 60,
+      "flat_damage": 88.0
+     }
+    ]
+   },
+   "status": "placeholder",
+   "source": "fc-site spellbook: foreverchanges.pro/spellbook/rogue, build 1.60.1.71427 (Mutilate, spell ids 399956, 1241582, 1241584: 60 Energy, instant, 100% weapon damage plus 44, 63 or 88 with each weapon, 50% more damage against Poisoned targets, 2 combo points, requires daggers; changed in build 71309 from 90% and 20%)",
+   "note": "Numbers are from the tooltip. Placeholder because the Forever tooltip does not give the roll rules, so they are assumed (to be checked in game): the main hand rolls miss and dodge for both hands; a landed main hand brings the off-hand strike, and each hand rolls its own crit (Cold Blood makes both crit). The off hand deals the off-hand share of its weapon damage plus the full bonus. Normalized weapon speed; both hands need daggers; Seal Fate adds one point whichever hands crit; Poisoned means a Deadly Poison stack on the target (Instant Poison leaves no debuff); each hand can start its own poison and procs."
+  },
+  "vanish": {
+   "value": {
+    "icon": "ability_vanish",
+    "cooldown": 300.0,
+    "on_gcd": false,
+    "enters_stealth": true
+   },
+   "status": "placeholder",
+   "source": "fc-site spellbook: foreverchanges.pro/spellbook/rogue, build 1.60.1.71427 (Vanish, spell ids 1856 and 1857: instant, 5 min cooldown, improved stealth mode for 10 sec; same as Classic)",
+   "note": "Puts the rogue back into stealth mid-fight, so Ambush and Garrote can open again. Swings stop until an opener is used, for at most one global cooldown plus one per ability that keeps stealth (as at the pull), so give it a rotation condition such as 60 Energy. Assumed: no Energy cost, off the global cooldown (as in Classic), and the boss fight goes on (no out-of-combat opener discount)."
+  },
+  "preparation": {
+   "value": {
+    "icon": "spell_shadow_antishadow",
+    "talent": "preparation",
+    "cooldown": 600.0,
+    "resets_cooldowns": true,
+    "keeps_stealth": true
+   },
+   "status": "placeholder",
+   "source": "fc-site: foreverchanges.pro/talents/rogue (Preparation, spell id 14185: 10 min cooldown, immediately finishes the cooldown on your other Rogue abilities), build 1.60.1.71427",
+   "note": "Finishes the cooldowns of the other abilities in the rotation; item cooldowns stay. It waits until another ability has at least 60 s of its cooldown left (a rotation rule; a condition such as Vanish not ready narrows it). Assumed: no Energy cost, on the global cooldown, and it keeps stealth."
+  },
+  "expose_armor": {
+   "value": {
+    "icon": "ability_warrior_riposte",
+    "energy_cost": 25.0,
+    "finisher": true,
+    "armor_debuff": {
+     "armor_per_point": 450.0,
+     "duration": 30.0,
+     "exclusive": "major_armor"
+    },
+    "ranks": [
+     {
+      "level": 14,
+      "armor_per_point": 90.0
+     },
+     {
+      "level": 26,
+      "armor_per_point": 180.0
+     },
+     {
+      "level": 36,
+      "armor_per_point": 270.0
+     },
+     {
+      "level": 46,
+      "armor_per_point": 360.0
+     },
+     {
+      "level": 56,
+      "armor_per_point": 450.0
+     }
+    ]
+   },
+   "status": "sourced",
+   "source": "fc-site spellbook: foreverchanges.pro/spellbook/rogue, build 1.60.1.71427 (Expose Armor, spell ids 8647, 8649, 8650, 11197, 11198: 25 Energy, finisher, 30 sec, rank 5 reduces armor by 450 per combo point; Classic 340)",
+   "note": "Numbers are from the tooltip; the rules are Classic: the finisher rolls miss and dodge and keeps its points when it fails, and it does not stack with Sunder Armor (the larger reduction counts). Assumed: a weaker Expose Armor does not replace a stronger one still running, and it starts no poisons or weapon procs."
   }
  },
  "races": {

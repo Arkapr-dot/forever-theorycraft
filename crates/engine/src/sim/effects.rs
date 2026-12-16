@@ -181,7 +181,7 @@ impl<'a> Model<'a> {
             }
             dmg *= self.fight.damage_factor(t);
             if physical {
-                dmg *= self.hand_armor(off_hand, t);
+                dmg *= self.hand_armor(off_hand, t, out.debuff_armor(t));
             }
             let tl = &mut out.tally[row0 + k];
             tl.casts += 1.0;
@@ -200,11 +200,16 @@ impl<'a> Model<'a> {
     /// target (Ruthlessness) and restore energy (Relentless Strikes).
     pub(super) fn finisher_perks(
         &self,
+        i: usize,
         points: u32,
         rng: &mut Rng,
         combo: &mut u32,
         extra: &mut Extra,
     ) {
+        let (at, refund) = self.combo_refund[i];
+        if refund > 0 && points >= at {
+            *combo = (*combo + refund).min(self.combo_max);
+        }
         if self.finisher_combo_percent > 0.0 && rng.unit() * 100.0 < self.finisher_combo_percent {
             *combo = (*combo + 1).min(self.combo_max);
         }
@@ -312,9 +317,9 @@ impl<'a> Model<'a> {
         let points = *combo;
         // A finisher that rolls an attack (direct damage or a bleed) keeps its points if
         // it misses or is dodged; one that rolls none spends them now.
-        if a.finisher && !a.deals_direct_damage() && a.dot.is_none() {
+        if a.finisher && !a.rolls_attack() {
             *combo = 0;
-            self.finisher_perks(points, rng, combo, extra);
+            self.finisher_perks(i, points, rng, combo, extra);
         }
         if let Some(b) = &a.buff {
             let until = t
@@ -354,7 +359,7 @@ impl<'a> Model<'a> {
             log(out, t, i + 1, "mark", 0.0);
             return 0.0;
         }
-        if !a.deals_direct_damage() && a.dot.is_none() {
+        if !a.rolls_attack() {
             // No attack to roll: combo points it grants (Premeditation) and a sure
             // crit it arms (Cold Blood) take effect now.
             if a.combo_points > 0 {
@@ -364,7 +369,14 @@ impl<'a> Model<'a> {
                 extra.sure_crit = Some(i);
             }
             if a.buff.is_none() {
-                log(out, t, i + 1, "buff", 0.0);
+                let event = if a.enters_stealth {
+                    "stealth"
+                } else if a.resets_cooldowns {
+                    "reset"
+                } else {
+                    "buff"
+                };
+                log(out, t, i + 1, event, 0.0);
             }
             return 0.0;
         }
@@ -394,6 +406,15 @@ impl<'a> Model<'a> {
         } else {
             self.roll(rng, a.can_crit)
         };
+        let debuff = out.debuff_armor(t);
+        // Extra damage against a poisoned target (Mutilate): a Deadly Poison stack is on it.
+        let poisoned = if a.poisoned_damage_percent > 0.0
+            && out.poison_dot.as_ref().is_some_and(|d| d.until > t + EPS)
+        {
+            1.0 + a.poisoned_damage_percent / 100.0
+        } else {
+            1.0
+        };
         let tl = &mut out.tally[i + 1];
         let mut dmg = 0.0;
         match o {
@@ -405,12 +426,14 @@ impl<'a> Model<'a> {
         }
         if landed(o) {
             let armor = if a.armor_applies {
-                self.hand_armor(a.off_hand, t)
+                self.hand_armor(a.off_hand, t, debuff)
             } else {
                 1.0
             };
             if a.deals_direct_damage() {
-                dmg = self.direct_damage(i, o, rng, rap, points, t) * self.fight.damage_factor(t);
+                dmg = self.direct_damage(i, o, rng, rap, points, t, a.off_hand, debuff)
+                    * self.fight.damage_factor(t)
+                    * poisoned;
             }
             if let Some(d) = &a.dot {
                 // A table by combo points gives total damage, duration and attack power per
@@ -441,6 +464,18 @@ impl<'a> Model<'a> {
                     bleed: a.bleed,
                 });
             }
+            if let Some(d) = &a.armor_debuff {
+                // A weaker exposure does not replace a stronger one still running (assumed).
+                let armor = d.armor_per_point * points as f64;
+                if out.debuff_armor(t) <= armor {
+                    let until = t + d.duration;
+                    let mut covered = out.buff_time[i];
+                    out.refresh(self.fight, &mut covered, &mut buff_until[i], t, until);
+                    out.buff_time[i] = covered;
+                    out.armor_debuff = (until, armor);
+                    log(out, t, i + 1, "debuff", 0.0);
+                }
+            }
             if let Some(db) = &a.target_debuff {
                 extra.bleed_until = t + db.duration;
                 extra.bleed_percent = db.bleed_damage_percent;
@@ -452,10 +487,41 @@ impl<'a> Model<'a> {
                 extra.stealth_free = Some((i, t + w.seconds));
             }
         }
+        // Both weapons (Mutilate): a landed main hand brings the off hand, which rolls
+        // its own crit; a sure crit makes both crit.
+        let mut off_crit = false;
+        if landed(o) && a.both_hands {
+            off_crit = a.can_crit
+                && rng.unit() * 100.0 < self.stats.crit_percent + bonus + self.off_crit_delta;
+            let oo = if off_crit {
+                Outcome::Crit
+            } else {
+                Outcome::Hit
+            };
+            let off_dmg = self.direct_damage(i, oo, rng, rap, points, t, true, debuff)
+                * self.fight.damage_factor(t)
+                * poisoned;
+            let tl = &mut out.tally[i + 1];
+            if off_crit {
+                tl.crits += 1.0;
+            } else {
+                tl.hits += 1.0;
+            }
+            tl.damage += off_dmg;
+            out.add(t, off_dmg);
+            log(
+                out,
+                t,
+                i + 1,
+                &format!("{} (off hand)", outcome_name(oo)),
+                off_dmg,
+            );
+        }
+        let any_crit = o == Outcome::Crit || off_crit;
         if landed(o) {
             if a.finisher {
                 *combo = 0;
-                self.finisher_perks(points, rng, combo, extra);
+                self.finisher_perks(i, points, rng, combo, extra);
             }
             if a.combo_points > 0 {
                 *combo = (*combo + a.combo_points).min(self.combo_max);
@@ -470,29 +536,25 @@ impl<'a> Model<'a> {
                     }
                 }
             }
+            // One extra point however many hands crit (Seal Fate; assumed for Mutilate).
             let chance = self.combo_on_crit[i];
-            if a.combo_points > 0
-                && o == Outcome::Crit
-                && chance > 0.0
-                && rng.unit() * 100.0 < chance
-            {
+            if a.combo_points > 0 && any_crit && chance > 0.0 && rng.unit() * 100.0 < chance {
                 *combo = (*combo + 1).min(self.combo_max);
             }
-            if a.procs_weapon_proc {
-                self.poison_proc(a.off_hand, t, rng, out, trigger_until, log);
-            }
-            if a.procs_enchants.unwrap_or(a.procs_weapon_proc) {
-                self.hit_procs(
-                    a.off_hand,
-                    t,
-                    rap,
-                    rng,
-                    out,
-                    trigger_until,
-                    log,
-                    true,
-                    false,
-                );
+            let hands: &[bool] = if a.both_hands {
+                &[false, true]
+            } else if a.off_hand {
+                &[true]
+            } else {
+                &[false]
+            };
+            for &hand in hands {
+                if a.procs_weapon_proc {
+                    self.poison_proc(hand, t, rng, out, trigger_until, log);
+                }
+                if a.procs_enchants.unwrap_or(a.procs_weapon_proc) {
+                    self.hit_procs(hand, t, rap, rng, out, trigger_until, log, true, false);
+                }
             }
         }
         // Talent effects started by this ability's hit or crit.
@@ -500,7 +562,7 @@ impl<'a> Model<'a> {
         for (k, e) in self.triggered.iter().enumerate() {
             let fires = match e.trigger.on {
                 TriggerEvent::Hit => landed(o),
-                TriggerEvent::Crit => o == Outcome::Crit,
+                TriggerEvent::Crit => any_crit,
             };
             if fires
                 && e.trigger.abilities.iter().any(|a| a == name)
@@ -521,6 +583,9 @@ impl<'a> Model<'a> {
         log(out, t, i + 1, outcome_name(o), dmg);
         if landed(o) && a.weapon_damage {
             self.extra_attack(a.off_hand, t, rap, rng, out, trigger_until, log);
+            if a.both_hands {
+                self.extra_attack(true, t, rap, rng, out, trigger_until, log);
+            }
         }
 
         // Adds in reach (counted when the cast started, as the rotation decided then):
@@ -535,7 +600,7 @@ impl<'a> Model<'a> {
                     self.roll(rng, a.can_crit)
                 };
                 if landed(o) {
-                    let add = self.direct_damage(i, o, rng, rap, points, t);
+                    let add = self.direct_damage(i, o, rng, rap, points, t, a.off_hand, 0.0);
                     out.tally[i + 1].add_damage += add;
                     out.add_to_adds(t, add);
                     log(out, t, i + 1, &format!("{} (add)", outcome_name(o)), add);

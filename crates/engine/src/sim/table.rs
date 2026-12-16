@@ -128,8 +128,26 @@ impl<'a> Model<'a> {
         }
     }
 
-    /// Armor multiplier for a hit at time `t` with the main hand or the off hand.
-    pub(super) fn hand_armor(&self, off_hand: bool, t: f64) -> f64 {
+    /// Armor multiplier for a hit at time `t` with the main hand or the off hand,
+    /// with `debuff` armor taken off by the character's own debuff (Expose Armor):
+    /// it replaces the raid debuffs of its group when it is larger.
+    pub(super) fn hand_armor(&self, off_hand: bool, t: f64, debuff: f64) -> f64 {
+        if debuff > 0.0 && self.armor_k > 0.0 {
+            let base = self
+                .fight
+                .armor_ramp
+                .iter()
+                .find(|s| t < s.until_seconds - EPS)
+                .map_or(self.fight.target_armor, |s| s.armor);
+            let group: f64 = self
+                .armor_group
+                .iter()
+                .filter(|(at, _)| *at < t + EPS)
+                .map(|(_, a)| a)
+                .sum();
+            let armor = (base - (debuff - group).max(0.0)).max(0.0);
+            return armor_factors(armor, self.armor_k, self.armor_ignore)[usize::from(off_hand)];
+        }
         let m = self
             .armor_ramp
             .iter()
@@ -137,4 +155,17 @@ impl<'a> Model<'a> {
             .map_or(&self.armor_mult, |(_, m)| m);
         m[usize::from(off_hand)]
     }
+}
+
+/// Damage multipliers of the main hand and the off hand against `armor`, with the
+/// armor constant `k` and each hand's share of armor ignored.
+pub(super) fn armor_factors(armor: f64, k: f64, ignore: [f64; 2]) -> [f64; 2] {
+    ignore.map(|ignore_percent| {
+        if armor > 0.0 {
+            let armor = armor * (1.0 - ignore_percent / 100.0);
+            1.0 - (armor / (armor + k)).clamp(0.0, 0.75)
+        } else {
+            1.0
+        }
+    })
 }

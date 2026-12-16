@@ -158,6 +158,9 @@ pub enum EffectKind {
     FinisherEnergyPercentPerPoint,
     /// Chance in percent that a landed melee hit gives an extra main-hand attack.
     ExtraAttackPercent,
+    /// Combo points a finisher gives back when it spends at least `magnitude`
+    /// of them (5 when not set): Improved Expose Armor.
+    ComboRefund,
 }
 
 impl Effect {
@@ -269,6 +272,18 @@ impl TalentBonuses {
                 finisher_discount: e.next_finisher_discount.unwrap_or(0.0),
             })
             .collect()
+    }
+
+    /// Combo points a finisher `source` gives back, and the points it must spend for them.
+    pub fn combo_refund(&self, source: &str) -> (u32, u32) {
+        let mut out = (5, 0);
+        for (e, v) in &self.scoped {
+            if e.kind == EffectKind::ComboRefund && e.covers(source) {
+                out.0 = e.magnitude.unwrap_or(5.0).max(0.0) as u32;
+                out.1 += v.max(0.0) as u32;
+            }
+        }
+        out
     }
 
     pub fn crit_damage_percent(&self, source: &str) -> f64 {
