@@ -1800,7 +1800,8 @@ fn onyxia_access_phases_golden() {
     );
 }
 
-const ONYXIA_ROGUE_DPS: f64 = 99.091_479_586_205_11;
+// Moved when Shoot began to crit only after it lands (two rolls).
+const ONYXIA_ROGUE_DPS: f64 = 99.05541651173085;
 
 #[test]
 fn boot_knife_shank_adds_two_points_and_a_cheaper_finisher_hand_calculated() {

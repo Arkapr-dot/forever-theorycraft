@@ -1246,11 +1246,15 @@ impl<'a> Model<'a> {
             .collect()
     }
 
+    /// A ranged attack: a hit roll, then a crit roll on a shot that landed (the
+    /// Forever hunter wiki's two-roll system; cmangos). Drawn once: the part of
+    /// the roll past the miss chance is scaled to the landed shots.
     fn roll(&self, rng: &mut Rng, can_crit: bool) -> Outcome {
         let u = rng.unit() * 100.0;
-        if u < self.stats.miss_percent {
+        let miss = self.stats.miss_percent;
+        if u < miss {
             Outcome::Miss
-        } else if can_crit && u < self.stats.miss_percent + self.stats.crit_percent {
+        } else if can_crit && u < miss + (100.0 - miss) * self.stats.crit_percent / 100.0 {
             Outcome::Crit
         } else {
             Outcome::Hit
@@ -1298,9 +1302,9 @@ impl<'a> Model<'a> {
         cost.max(0.0)
     }
 
-    /// One roll on the melee attack table (see `crate::melee`): miss, dodge,
-    /// glancing blow (auto attacks), crit, else hit. An attack that cannot crit
-    /// hits instead.
+    /// The melee attack table (see `crate::melee`), drawn once: miss, dodge,
+    /// glancing blow (auto attacks), crit, else hit, with a special attack's crit
+    /// counted on landed hits only. An attack that cannot crit hits instead.
     fn roll_table(&self, rng: &mut Rng, auto: bool, can_crit: bool, crit_bonus: f64) -> Outcome {
         let Some(o) = self.stats.outcomes_with_crit(auto, crit_bonus) else {
             return Outcome::Hit;

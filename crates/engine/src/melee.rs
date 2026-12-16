@@ -1,7 +1,9 @@
 //! The melee attack table against a boss from behind, shared by melee classes.
 //!
-//! One roll decides miss, dodge, glancing blow (auto attacks only), crit or
-//! hit, in that order; a boss cannot parry or block an attack from behind.
+//! An auto attack rolls once: miss, dodge, glancing blow, crit or hit, in that
+//! order. A special attack rolls miss and dodge, then crit on a landed hit
+//! (cmangos `MeleeSpellHitResult`, then `RollSpellCritOutcome`). A boss cannot
+//! parry or block an attack from behind.
 //! Every number comes from the class data (`data/<class>/class.json`).
 
 use crate::data::{ClassData, Usage};

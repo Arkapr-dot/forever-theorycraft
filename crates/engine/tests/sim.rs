@@ -1,5 +1,5 @@
 use forever_engine::{
-    Character, ClassData, Goal, TargetWindow, simulate, stat_weights, weights_csv,
+    Character, ClassData, Goal, TargetWindow, derive_stats, simulate, stat_weights, weights_csv,
 };
 
 fn data() -> ClassData {
@@ -73,7 +73,8 @@ fn same_seed_same_result_golden() {
     assert!((a.dps_mean - GOLDEN_DPS).abs() < 1e-6, "dps {}", a.dps_mean);
 }
 
-const GOLDEN_DPS: f64 = 220.18303157784035;
+// Moved when shots began to crit only after they land (two rolls).
+const GOLDEN_DPS: f64 = 219.5236445098913;
 
 #[test]
 fn no_mana_means_no_abilities_with_cost() {
@@ -188,6 +189,28 @@ fn weights_are_positive_and_hit_is_zero_when_capped() {
 }
 
 #[test]
+fn a_shot_crits_only_after_it_lands() {
+    // Two rolls (Forever hunter wiki, "Two-Roll System"): the crit share of all
+    // shots is crit x (1 - miss), not crit.
+    let mut c = plain();
+    c.gear_hit_percent = 0.0;
+    c.gear_crit_percent = 21.8; // 20 after the 1.8 suppression of gear crit
+    c.fight.iterations = 10_000;
+    let st = derive_stats(&data(), &c).unwrap();
+    assert!(st.miss_percent > 5.0 && st.crit_percent > 10.0);
+    let r = simulate(&data(), &c).unwrap();
+    let auto = &r.sources[0];
+    let shots = auto.hits + auto.crits + auto.misses;
+    let expected = st.crit_percent / 100.0 * (1.0 - st.miss_percent / 100.0);
+    assert!(
+        (auto.crits / shots - expected).abs() < 0.004,
+        "crit share {} expected {expected}",
+        auto.crits / shots
+    );
+    assert!((auto.misses / shots - st.miss_percent / 100.0).abs() < 0.005);
+}
+
+#[test]
 fn ep_measures_the_fight_goal() {
     let mut c = example();
     c.fight.iterations = 100;
@@ -218,7 +241,8 @@ fn night_elf_hunter_60_golden() {
     );
 }
 
-const NIGHT_ELF_DPS: f64 = 120.3746497059169;
+// Moved when shots began to crit only after they land (two rolls).
+const NIGHT_ELF_DPS: f64 = 120.18318006569478;
 
 #[test]
 fn night_elf_hunter_onyxia_golden() {
@@ -243,7 +267,8 @@ fn night_elf_hunter_onyxia_golden() {
     assert!((r.dps_mean - ONYXIA_DPS).abs() < 1e-6, "dps {}", r.dps_mean);
 }
 
-const ONYXIA_DPS: f64 = 88.75093233456187;
+// Moved when shots began to crit only after they land (two rolls).
+const ONYXIA_DPS: f64 = 88.57287917633192;
 
 #[test]
 fn a_cast_fails_when_the_target_leaves_reach_before_it_lands() {
@@ -434,7 +459,8 @@ fn night_elf_hunter_60_precast_golden() {
     );
 }
 
-const NIGHT_ELF_PRECAST_DPS: f64 = 121.31218355135897;
+// Moved when shots began to crit only after they land (two rolls).
+const NIGHT_ELF_PRECAST_DPS: f64 = 121.11608476374236;
 
 #[test]
 fn precast_waits_for_a_no_damage_opening() {
@@ -591,8 +617,9 @@ fn night_elf_hunter_60_adds_golden() {
     );
 }
 
-const NIGHT_ELF_ADDS_BOSS_DPS: f64 = 120.24846088696586;
-const NIGHT_ELF_ADDS_TOTAL_DPS: f64 = 123.831_666_281_376_77;
+// Moved when shots began to crit only after they land (two rolls).
+const NIGHT_ELF_ADDS_BOSS_DPS: f64 = 120.04168153413445;
+const NIGHT_ELF_ADDS_TOTAL_DPS: f64 = 123.622_247_068_148_33;
 
 #[test]
 fn adds_are_counted_when_the_cast_starts() {
