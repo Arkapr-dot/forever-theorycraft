@@ -9,7 +9,7 @@ Working rules are in [AGENTS.md](AGENTS.md). Each milestone ends with something 
 - **M0 Reset** · small repo, one CI workflow.
 - **M1 Hunter stats** · attack power, crit, miss, Auto Shot speed. Attack table follows the Forever hunter wiki (weapon skill, hit and crit suppression).
 - **M2, M3 Simulation** · seeded fights, Auto Shot, rotation priority list, shared cooldowns, Aimed Shot and Multi-Shot normalized attack power, Serpent Sting that crits and follows attack power, mana, GCD, armor, Lone Wolf. Auto Shot fires during casts, as in Forever.
-- **M4 Web app** · the engine in the browser, a saved character, a public demo on GitHub Pages. Redesigned in December 2026 with dark and day themes.
+- **M4 Web app** · the engine in the browser, several saved characters, a public demo on GitHub Pages. Redesigned in December 2026 with dark and day themes.
 - **M5 Stat weights** · DPS per stat point with 95% intervals and CSV.
 
 ## Next
@@ -17,7 +17,7 @@ Working rules are in [AGENTS.md](AGENTS.md). Each milestone ends with something 
 ### Order from December 2026
 Each step is one branch and one pull request.
 1. **Bug fixes:** the simulation gaps found in the December audit, each a [`bug` issue](https://github.com/Arkapr-dot/forever-theorycraft/issues?q=is%3Aissue+label%3Abug); results list the gaps a build touches.
-2. **Characters page:** several saved characters in the web app (M4).
+2. **Characters page:** several saved characters in the web app (M4). **Done.**
 3. **Game data as a relational database:** one table per kind (items, sets, enchants, abilities, talents, buffs, bosses) with keys, statuses and sources, kept as text in git and built into SQLite.
 4. **Engine split:** the simulation in modules by concern and class, with no change in numbers.
 5. **Rogue completeness:** item effects (M8b), Mutilate, Vanish, Expose Armor, adds as targets, consumables and world buffs.

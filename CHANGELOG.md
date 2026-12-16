@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- A Characters page keeps several characters in the browser: create, open, rename, duplicate, delete, import and export them, and switch between them from the header. Each keeps its own build, last DPS and rotation search result. The old single save becomes the first character.
+
 - Each hand now has its own weapon skill: gear such as Distracting Dagger (Daggers +1) raises only the hand holding that weapon type, and the off hand gets its own miss, dodge and glancing values. Shoot misses by the ranged weapon's own skill.
 
 - Armor debuffs now build up after the pull: Sunder Armor adds a stack every 2 s, and Faerie Fire and Curse of Recklessness land at 2 s. The timings are placeholders until combat logs measure them, and the results list them.

@@ -1,7 +1,10 @@
-// The simulator page: character card on the left, the encounter and its tabs on the right.
-import { useEffect, useMemo, useState } from "react";
+// The app: the simulator page (character card on the left, the encounter and its tabs on
+// the right) and the Characters page. The open character saves itself on every change.
+import { useEffect, useMemo, useRef, useState } from "react";
 import { CharacterCard } from "./CharacterCard";
-import { addTalentAbilities, classById, migrateBuild, newCharacter, type ClassInfo } from "./classes";
+import { Characters } from "./Characters";
+import { foundKey, loadStore, openEntry, saveStore, withEntry, type Store } from "./characters";
+import { addTalentAbilities, classById, type ClassInfo } from "./classes";
 import { Assumptions, CharacterSheet } from "./Dialogs";
 import { Encounter } from "./Encounter";
 import { call, runLatest, type Character, type ClassData, type BuffValues, type SimResult, type Stats, type WeightsResult, type RotationResult } from "./engine";
@@ -16,13 +19,11 @@ import { Weights } from "./tabs/Weights";
 import { TalentPanel } from "./TalentPanel";
 import { Modal } from "./ui";
 
-const STORAGE_KEY = "forever-theorycraft:character";
 const TONE_KEY = "forever-theorycraft:tone";
 
 export type Tone = "night" | "day";
 /** The worker: running, and which job; `ms` is the time of the last simulation, `epMs` of the last EP run. */
 export type Status = { running: boolean; ms?: number; epMs?: number; kind?: "sim" | "ep" | "rotation" };
-const FOUND_KEY = "forever-theorycraft:rotation-search";
 /** A rotation search result, the setup it was found for, and whether it was applied. */
 export type Found = { result: RotationResult; setup: string; applied: boolean };
 /** Everything the best rotation depends on: the character without its rotation. */
@@ -30,9 +31,9 @@ export const setupOf = (c: Character) => {
   const { rotation: _r, rotation_conditions: _k, min_combo_points: _m, name: _n, ...rest } = c;
   return JSON.stringify(rest);
 };
-function loadFound(): Found | undefined {
+function loadFound(id: string): Found | undefined {
   try {
-    const f = JSON.parse(localStorage.getItem(FOUND_KEY) ?? "null") as Found | null;
+    const f = JSON.parse(localStorage.getItem(foundKey(id)) ?? "null") as Found | null;
     return f?.result?.rotation ? f : undefined;
   } catch { return undefined; }
 }
@@ -43,14 +44,7 @@ const TABS = [
   ["fight", "Fight"], ["rotation", "Rotation"], ["weights", "EP"],
 ] as const;
 export type Tab = (typeof TABS)[number][0];
-
-function loadCharacter(): Character {
-  try {
-    const saved = localStorage.getItem(STORAGE_KEY);
-    if (saved) return migrateBuild(JSON.parse(saved) as Partial<Character>);
-  } catch { /* ignore a corrupt save */ }
-  return newCharacter(classById(undefined));
-}
+export type Page = "simulator" | "characters";
 
 function loadTone(): Tone {
   const saved = localStorage.getItem(TONE_KEY);
@@ -59,7 +53,14 @@ function loadTone(): Tone {
 }
 
 export function App() {
-  const [c, setC] = useState<Character>(loadCharacter);
+  const [store, setStore] = useState<Store>(loadStore);
+  const c = openEntry(store).build;
+  /** Changes the open character. */
+  const setC = (f: (old: Character) => Character) =>
+    setStore((s) => withEntry(s, s.open, (e) => ({ ...e, build: f(e.build), updated: Date.now() })));
+  /** The open character's id, for results that arrive after a switch. */
+  const openId = useRef(store.open);
+  const [page, setPage] = useState<Page>("simulator");
   const [sim, setSim] = useState<SimResult>();
   const [weights, setWeights] = useState<WeightsResult>();
   const [buffs, setBuffs] = useState<BuffValues>();
@@ -67,7 +68,7 @@ export function App() {
   const [runs, setRuns] = useState(0);
   const [epRuns, setEpRuns] = useState(0);
   const [findRuns, setFindRuns] = useState(0);
-  const [found, setFound] = useState<Found | undefined>(loadFound);
+  const [found, setFound] = useState<Found | undefined>(() => loadFound(store.open));
   /** The character the shown EP belongs to. */
   const [weighed, setWeighed] = useState<string>();
   const [status, setStatus] = useState<Status>({ running: false });
@@ -88,6 +89,18 @@ export function App() {
 
   const update = (fn: (c: Character) => void) => setC((old) => { const n = structuredClone(old); fn(n); return n; });
 
+  /** Opens a character on the simulator. */
+  const open = (id: string) => { setStore((s) => ({ ...s, open: id })); setPage("simulator"); };
+  // Another character: its own search result, and no results from the previous one.
+  useEffect(() => {
+    if (openId.current === store.open) return;
+    openId.current = store.open;
+    setFound(loadFound(store.open));
+    setSim(undefined); setWeights(undefined); setBuffs(undefined); setSimulated(undefined); setWeighed(undefined);
+    setError(undefined); setProgress(undefined); setStats(undefined);
+  }, [store.open]);
+  useEffect(() => saveStore(store), [store]);
+
   useEffect(() => {
     document.documentElement.dataset.tone = tone;
     localStorage.setItem(TONE_KEY, tone);
@@ -97,9 +110,8 @@ export function App() {
     if (!db && (wearing || tab === "equipment")) loadItems().then(setDb, (e) => setGearError(`Items could not be loaded: ${String(e)}`));
   }, [wearing, tab, db]);
 
-  // Save every change, and keep the card's stats current without simulating.
+  // Keep the card's stats current without simulating.
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(c));
     if (wearing && !db) return;
     let live = true;
     call<Stats>("stats", data, c, undefined, wearing && db ? subset(db, c) : undefined).then(
@@ -113,6 +125,8 @@ export function App() {
   const start = (kind: "sim" | "ep" | "rotation") => {
     const started = performance.now();
     const key = JSON.stringify(c);
+    const id = store.open;
+    const mine = () => openId.current === id;
     setStatus((s) => ({ ...s, running: true, kind }));
     setProgress(undefined);
     const done = () => setStatus((s) => kind === "sim"
@@ -122,12 +136,15 @@ export function App() {
     void items.then((items) => runLatest({
       kind, data, character: c, items,
       onProgress: (fraction) => setProgress({ fraction, started }),
-      onSim: (s) => { setSim(s); setError(undefined); setSimulated(key); setBuffs(undefined); },
-      onBuffs: setBuffs,
-      onWeights: (w) => { setWeights(w); setError(undefined); setWeighed(key); },
-      onRotation: (r) => { setFound({ result: r, setup: setupOf(c), applied: false }); setError(undefined); },
+      onSim: (s) => {
+        setStore((st) => withEntry(st, id, (e) => ({ ...e, dps: s.total_dps_mean })));
+        if (mine()) { setSim(s); setError(undefined); setSimulated(key); setBuffs(undefined); }
+      },
+      onBuffs: (b) => { if (mine()) setBuffs(b); },
+      onWeights: (w) => { if (mine()) { setWeights(w); setError(undefined); setWeighed(key); } },
+      onRotation: (r) => { if (mine()) { setFound({ result: r, setup: setupOf(c), applied: false }); setError(undefined); } },
       onDone: done,
-      onError: (e) => { setError(String(e).replace(/^Error: /, "")); setStatus((s) => ({ ...s, running: false })); },
+      onError: (e) => { if (mine()) setError(String(e).replace(/^Error: /, "")); setStatus((s) => ({ ...s, running: false })); },
     }), (e) => { setError(String(e)); setStatus((s) => ({ ...s, running: false })); });
   };
   // Simulations run only when asked: the Simulate button, or Calculate EP on the EP tab.
@@ -139,7 +156,8 @@ export function App() {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => { if (findRuns > 0) start("rotation"); }, [findRuns]);
   useEffect(() => {
-    if (found) localStorage.setItem(FOUND_KEY, JSON.stringify(found)); else localStorage.removeItem(FOUND_KEY);
+    const k = foundKey(openId.current);
+    if (found) localStorage.setItem(k, JSON.stringify(found)); else localStorage.removeItem(k);
   }, [found]);
   const stale = sim !== undefined && simulated !== JSON.stringify(c);
 
@@ -148,8 +166,9 @@ export function App() {
 
   return (
     <>
-      <Header tone={tone} setTone={setTone} character={c} />
+      <Header tone={tone} setTone={setTone} character={c} page={page} setPage={setPage} store={store} open={open} />
       <main className="wrap">
+        {page === "characters" ? <Characters store={store} setStore={setStore} open={open} /> : (
         <div className="studio">
           <CharacterCard c={c} cls={cls} stats={stats} manaOut={stale ? undefined : manaOut} simulated={sim !== undefined && !stale} setC={setC}
             openTalents={() => setTab("talents")} openSheet={() => setDialog("sheet")} />
@@ -176,6 +195,7 @@ export function App() {
             </div>
           </div>
         </div>
+        )}
         <footer>
           <span>Saved in this browser</span>
           <button type="button" className="linkish" onClick={() => setDialog("assumptions")}>
