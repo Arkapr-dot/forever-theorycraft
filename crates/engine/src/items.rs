@@ -104,6 +104,9 @@ pub struct SetBonus {
     pub stats: BTreeMap<String, f64>,
     #[serde(default)]
     pub effects: Vec<String>,
+    /// The bonus's chance on hit, when the engine simulates it.
+    #[serde(default, rename = "proc")]
+    pub on_hit: Option<OnHitProc>,
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -116,6 +119,10 @@ pub struct Enchant {
     pub stats: BTreeMap<String, f64>,
     #[serde(default)]
     pub effect: Option<String>,
+    /// The enchant's chance on hit, when the engine simulates it; only hits
+    /// with the enchanted weapon trigger it.
+    #[serde(default, rename = "proc")]
+    pub on_hit: Option<OnHitProc>,
 }
 
 impl ItemDb {
@@ -282,10 +289,14 @@ pub fn apply_gear(
         let active: Vec<&SetBonus> = set.bonuses.iter().filter(|b| b.pieces <= pieces).collect();
         for b in &active {
             add(&b.stats);
-            for e in &b.effects {
-                summary
-                    .not_simulated
-                    .push(format!("{} ({}): {e}", set.name, b.pieces));
+            if let Some(p) = &b.on_hit {
+                out.procs.push(p.clone());
+            } else {
+                for e in &b.effects {
+                    summary
+                        .not_simulated
+                        .push(format!("{} ({}): {e}", set.name, b.pieces));
+                }
             }
         }
         if !active.is_empty() {
@@ -321,8 +332,22 @@ pub fn apply_gear(
                 *stats.entry(k.clone()).or_default() += v;
             }
         }
-        if let Some(effect) = &e.effect {
-            summary.not_simulated.push(format!("{name}: {effect}"));
+        match (&e.on_hit, slot.as_str()) {
+            (Some(p), "Main Hand" | "Off Hand") => {
+                let mut p = p.clone();
+                if slot == "Off Hand" {
+                    p.off_hand_only = true;
+                    p.name.push_str("_off_hand");
+                } else {
+                    p.main_hand_only = true;
+                }
+                out.procs.push(p);
+            }
+            _ => {
+                if let Some(effect) = &e.effect {
+                    summary.not_simulated.push(format!("{name}: {effect}"));
+                }
+            }
         }
     }
 

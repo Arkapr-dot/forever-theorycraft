@@ -81,8 +81,14 @@ fn proc(name: &str) -> OnHitProc {
         min_damage: 0.0,
         max_damage: 0.0,
         crit_multiplier: 1.5,
+        procs_per_minute: None,
         extra_attack_power: None,
         main_hand_only: false,
+        off_hand_only: false,
+        swings_only: false,
+        strength: 0.0,
+        duration: 0.0,
+        energy: 0.0,
         status: Status::Verified,
         source: "test".into(),
     }
@@ -310,4 +316,85 @@ fn weapon_poisons_coat_the_hand_they_are_put_on_hand_calculated() {
     // A poison in the rotation next to coated weapons is an error.
     c.rotation = vec!["instant_poison".into()];
     assert!(simulate(&d, &c).unwrap_err().contains("weapon poison"));
+}
+
+#[test]
+fn a_strength_proc_raises_attack_power_while_it_lasts_hand_calculated() {
+    let (d, mut c) = certain();
+    c.weapon = Some(weapon(100.0, 2.0));
+    c.fight.duration_seconds = 2.5;
+    // 30 per minute on a 2.0 s main hand is a 100% chance: the swing at 0 s procs it
+    // (too late for its own damage), the swing at 2 s hits with the Strength.
+    c.procs = vec![OnHitProc {
+        procs_per_minute: Some(30.0),
+        chance_percent: 0.0,
+        strength: 100.0,
+        duration: 15.0,
+        main_hand_only: true,
+        ..proc("crusader")
+    }];
+    let ap = derive_stats(&d, &c).unwrap().attack_power;
+    let r = simulate(&d, &c).unwrap();
+    // A rogue gets 1 attack power per Strength.
+    let main: Vec<f64> = r
+        .log
+        .iter()
+        .filter(|e| e.source == "melee" && e.time > 1.0)
+        .map(|e| e.damage)
+        .collect();
+    assert_eq!(main.len(), 1);
+    close(main[0], 100.0 + (ap + 100.0) / 14.0 * 2.0);
+    // Main-hand swings only: the off hand's swing at 0 s does not proc it.
+    let p = source(&r, "crusader");
+    assert_eq!(p.casts, 2.0);
+    assert_eq!(p.damage, 0.0);
+    // At 15 per minute the chance is 50%: some swings proc it, some do not.
+    c.procs[0].procs_per_minute = Some(15.0);
+    c.fight.duration_seconds = 600.0;
+    c.fight.iterations = 20;
+    let r = simulate(&d, &c).unwrap();
+    let share = source(&r, "crusader").casts / source(&r, "melee").casts;
+    assert!((share - 0.5).abs() < 0.05, "{share}");
+}
+
+#[test]
+fn an_off_hand_enchant_procs_only_from_the_off_hand() {
+    let (d, mut c) = certain();
+    c.weapon = Some(weapon(100.0, 2.0));
+    c.off_hand = Some(weapon(100.0, 1.5));
+    c.fight.duration_seconds = 3.5;
+    // 40 per minute on the 1.5 s off hand is 100%; the main hand never procs it.
+    c.procs = vec![OnHitProc {
+        procs_per_minute: Some(40.0),
+        strength: 100.0,
+        duration: 15.0,
+        off_hand_only: true,
+        ..proc("crusader_off_hand")
+    }];
+    let r = simulate(&d, &c).unwrap();
+    // Off-hand swings at 0, 1.5 and 3 s.
+    assert_eq!(source(&r, "crusader_off_hand").casts, 3.0);
+}
+
+#[test]
+fn an_energy_proc_from_white_swings_only_hand_calculated() {
+    let (mut d, mut c) = certain();
+    d.values.get_mut("energy_per_tick").unwrap().value = 0.0;
+    c.weapon = Some(weapon(100.0, 2.0));
+    c.rotation = vec!["sinister_strike".into()];
+    c.fight.duration_seconds = 4.5;
+    let casts = |c: &Character| source(&simulate(&d, c).unwrap(), "sinister_strike").casts;
+    // 100 Energy and 45 per Sinister Strike: two casts.
+    assert_eq!(casts(&c), 2.0);
+    // 20 Energy on each swing, none from the strikes. Both hands swing at 0 s,
+    // before Sinister Strike, so the cap at 100 cuts that off; then 55 and 10
+    // after the strikes at 0 and 1 s, 30 after the swing at 2 s and 50 after the
+    // one at 4 s: a third strike at 4 s.
+    c.procs = vec![OnHitProc {
+        procs_per_minute: Some(30.0),
+        energy: 20.0,
+        swings_only: true,
+        ..proc("darkmantle_energy")
+    }];
+    assert_eq!(casts(&c), 3.0);
 }

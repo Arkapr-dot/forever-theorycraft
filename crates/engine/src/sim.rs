@@ -569,6 +569,10 @@ pub(crate) struct RunOut {
     mark: Option<Mark>,
     /// The stacking poison on the target (Deadly Poison).
     poison_dot: Option<PoisonDot>,
+    /// When each proc's buff runs out.
+    proc_until: Vec<f64>,
+    /// Energy restored by procs, not yet added.
+    energy_gain: f64,
 }
 
 /// A stacking poison on the target: its ability, stacks, expiry and next tick.
@@ -691,6 +695,8 @@ pub(crate) struct Model<'a> {
     poisons: [Option<usize>; 2],
     /// Chances on weapon hits from gear and buffs; each has a result row after the abilities.
     procs: Vec<OnHitProc>,
+    /// Attack power each proc's Strength buff gives while it lasts.
+    proc_attack_power: Vec<f64>,
     /// Flat seconds added to an ability's damage over time (talents).
     duration_bonus: Vec<f64>,
     /// Energy a landed hit gives back, per ability (talents included).
@@ -969,6 +975,18 @@ impl<'a> Model<'a> {
         } else {
             Vec::new()
         };
+        // A Strength buff counts as the attack power the same Strength gives on
+        // the character sheet (talents and raid buffs that scale Strength included).
+        let mut proc_attack_power = Vec::with_capacity(procs.len());
+        for p in &procs {
+            proc_attack_power.push(if p.strength > 0.0 {
+                let mut more = c.clone();
+                more.strength += p.strength;
+                derive_stats(data, &more)?.attack_power - stats.attack_power
+            } else {
+                0.0
+            });
+        }
         if let Some((n, _)) = abilities.iter().find(|(_, a)| {
             a.dot
                 .as_ref()
@@ -1177,6 +1195,7 @@ impl<'a> Model<'a> {
                 g
             },
             procs,
+            proc_attack_power,
             shoot,
         })
     }
@@ -1360,10 +1379,29 @@ impl<'a> Model<'a> {
         log(out, t, 0, outcome_name(o), dmg);
         if landed(o) {
             self.poison_proc(off_hand, t, rng, out, trigger_until, log);
-            self.hit_procs(off_hand, t, rap, rng, out, trigger_until, log, extra_ok);
+            self.hit_procs(
+                off_hand,
+                t,
+                rap,
+                rng,
+                out,
+                trigger_until,
+                log,
+                extra_ok,
+                true,
+            );
             if extra_ok {
                 self.extra_attack(off_hand, t, rap, rng, out, trigger_until, log);
             }
+        }
+    }
+
+    /// The unhasted speed of the main hand or the off hand weapon.
+    fn hand_speed(&self, off_hand: bool) -> f64 {
+        let off = self.stats.melee.as_ref().and_then(|m| m.off_hand.as_ref());
+        match off {
+            Some(w) if off_hand => w.speed,
+            _ => self.stats.weapon.speed,
         }
     }
 
@@ -1380,13 +1418,34 @@ impl<'a> Model<'a> {
         trigger_until: &[f64],
         log: &impl Fn(&mut RunOut, f64, usize, &str, f64),
         extra_ok: bool,
+        white: bool,
     ) {
         let row0 = self.abilities.len() + 1;
         for (k, p) in self.procs.iter().enumerate() {
-            if (p.main_hand_only && off_hand) || (p.extra_attack_power.is_some() && !extra_ok) {
+            if (p.main_hand_only && off_hand)
+                || (p.off_hand_only && !off_hand)
+                || (p.swings_only && !white)
+                || (p.extra_attack_power.is_some() && !extra_ok)
+            {
                 continue;
             }
-            if rng.unit() * 100.0 >= p.chance_percent {
+            let chance = match p.procs_per_minute {
+                Some(ppm) => ppm * self.hand_speed(off_hand) / 60.0 * 100.0,
+                None => p.chance_percent,
+            };
+            if rng.unit() * 100.0 >= chance {
+                continue;
+            }
+            if p.strength > 0.0 || p.energy > 0.0 {
+                // A buff or energy, no damage of its own.
+                if p.duration > 0.0 {
+                    out.proc_until[k] = t + p.duration;
+                }
+                out.energy_gain += p.energy;
+                let tl = &mut out.tally[row0 + k];
+                tl.casts += 1.0;
+                tl.hits += 1.0;
+                log(out, t, row0 + k, "proc", 0.0);
                 continue;
             }
             if let Some(bonus) = p.extra_attack_power {
@@ -1453,7 +1512,7 @@ impl<'a> Model<'a> {
         log(out, t, row, outcome_name(o), dmg);
         if landed(o) {
             self.poison_proc(false, t, rng, out, trigger_until, log);
-            self.hit_procs(false, t, rap, rng, out, trigger_until, log, false);
+            self.hit_procs(false, t, rap, rng, out, trigger_until, log, false, true);
         }
     }
 
@@ -1619,6 +1678,8 @@ impl<'a> Model<'a> {
             end,
             mark: None,
             poison_dot: None,
+            proc_until: vec![0.0; self.procs.len()],
+            energy_gain: 0.0,
         };
         let mut t = 0.0;
         // Auto attacks start at the pull: nothing can be hit before it.
@@ -1752,6 +1813,10 @@ impl<'a> Model<'a> {
                     .filter(|&i| buff_until[i] > t + EPS)
                     .filter_map(|i| self.abilities[i].1.buff.as_ref())
                     .map(|b| b.rap_bonus)
+                    .sum::<f64>()
+                + (0..self.procs.len())
+                    .filter(|&k| out.proc_until[k] > t + EPS)
+                    .map(|k| self.proc_attack_power[k])
                     .sum::<f64>();
             let haste: f64 = (0..n)
                 .filter(|&i| buff_until[i] > t + EPS)
@@ -1787,8 +1852,9 @@ impl<'a> Model<'a> {
                         &log,
                     );
                     out.add(t, dealt);
-                    energy = (energy + extra.energy_gain).min(self.energy_max);
+                    energy = (energy + extra.energy_gain + out.energy_gain).min(self.energy_max);
                     extra.energy_gain = 0.0;
+                    out.energy_gain = 0.0;
                     if self.abilities[i].1.resets_auto_shot {
                         next_auto = t + interval;
                     }
@@ -1838,6 +1904,8 @@ impl<'a> Model<'a> {
                         .map_or(0.0, |m| m.off_hand_interval);
                     next_off = t + off_interval / haste;
                 }
+                energy = (energy + out.energy_gain).min(self.energy_max);
+                out.energy_gain = 0.0;
             } else if !blocked && next_auto <= t + EPS {
                 let o = self.roll(&mut rng, true);
                 let tl = &mut out.tally[0];
@@ -2084,8 +2152,9 @@ impl<'a> Model<'a> {
                         &log,
                     );
                     out.add(t, dealt);
-                    energy = (energy + extra.energy_gain).min(self.energy_max);
+                    energy = (energy + extra.energy_gain + out.energy_gain).min(self.energy_max);
                     extra.energy_gain = 0.0;
+                    out.energy_gain = 0.0;
                 }
                 if !a.keeps_stealth {
                     ooc = false;
@@ -2358,7 +2427,17 @@ impl<'a> Model<'a> {
             }
             if a.procs_weapon_proc {
                 self.poison_proc(a.off_hand, t, rng, out, trigger_until, log);
-                self.hit_procs(a.off_hand, t, rap, rng, out, trigger_until, log, true);
+                self.hit_procs(
+                    a.off_hand,
+                    t,
+                    rap,
+                    rng,
+                    out,
+                    trigger_until,
+                    log,
+                    true,
+                    false,
+                );
             }
         }
         // Talent effects started by this ability's hit or crit.

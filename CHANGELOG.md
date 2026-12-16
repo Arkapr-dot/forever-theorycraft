@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- The Crusader enchant (+100 Strength for 15 s, once a minute on average, from the weapon it is on) and the Darkmantle 4-piece bonus (20 Energy, three times a minute on average from white swings) are simulated, with Classic proc rates. On the owner's Subtlety rogue the set bonus adds about 30 DPS.
 - Rogue poisons are put on the weapons before the fight (Equipment tab) instead of being rotation entries, and a sharpening stone still counts on a hand without poison. Abilities can use a lower rank (Serpent Sting and Aimed Shot have all ranks with their mana costs), chosen in the entry's conditions or by the rotation search. The search also tries holding a mana-hungry shot back below 20, 40 or 60% mana before it removes it.
 - Boot Knife is simulated: a landed Shank adds 2 combo points by chance and makes the next finisher 10 Energy cheaper. The rotation search removes entries the rotation never uses and tries every place for each entry, not only the neighbouring one. Hunters are no longer offered thrown weapons, which their shots cannot use.
 - Boss phases now limit what can be used instead of scaling damage: while Onyxia flies only ranged attacks reach her, so a melee class shoots its ranged weapon (Shoot, Classic ranged attack power), and nothing is used during the pull, the landing and phase 3 Bellowing Roar fears. The other bosses' mechanics map to "no access" or "ranged only" windows, and every hit that lands is a full hit. Running damage over time keeps ticking in full.

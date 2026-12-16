@@ -34,18 +34,28 @@ fn db() -> ItemDb {
           {"id": 12, "name": "Ring", "slot": "Finger", "stats": {"agility": 3}},
           {"id": 13, "name": "Card", "slot": "Trinket", "effects": ["Equip: Chance on hit to strike."],
            "proc": {"name": "card", "chance_percent": 2, "min_damage": 200, "max_damage": 300,
-                    "status": "placeholder", "source": "test"}}
+                    "status": "placeholder", "source": "test"}},
+          {"id": 14, "name": "Cowl", "slot": "Head", "type": "Leather", "set_id": 20},
+          {"id": 15, "name": "Vest", "slot": "Chest", "type": "Leather", "set_id": 20}
         ],
         "sets": [
           {"id": 9, "name": "Wild Set", "items": [1, 2, 99],
            "bonuses": [{"pieces": 2, "stats": {"agility": 5}},
-                       {"pieces": 3, "stats": {"agility": 50}}]}
+                       {"pieces": 3, "stats": {"agility": 50}}]},
+          {"id": 20, "name": "Shadow Set", "items": [14, 15],
+           "bonuses": [{"pieces": 2, "effects": ["Chance on melee attack to restore 20 Energy."],
+                        "proc": {"name": "energize", "procs_per_minute": 3, "energy": 20,
+                                 "swings_only": true, "status": "sourced", "source": "test"}}]}
         ],
         "enchants": [
           {"name": "Scope", "slots": ["Ranged"], "stats": {"weapon_damage": 7}},
           {"name": "Crusader", "slots": ["One-Hand", "Two-Hand", "Main Hand"], "stats": {},
            "effect": "Chance on hit to heal and gain 100 Strength."},
-          {"name": "Head Agility", "slots": ["Head"], "stats": {"agility": 8}}
+          {"name": "Head Agility", "slots": ["Head"], "stats": {"agility": 8}},
+          {"name": "Holy", "slots": ["One-Hand", "Main Hand", "Off Hand"], "stats": {},
+           "effect": "Often gain 100 Strength.",
+           "proc": {"name": "holy", "procs_per_minute": 1, "strength": 100, "duration": 15,
+                    "status": "sourced", "source": "test"}}
         ]
       }"#,
     )
@@ -255,3 +265,34 @@ fn real_gear_golden() {
 }
 
 const GOLDEN_DPS: f64 = 192.516_808_240_213_32;
+
+#[test]
+fn weapon_enchant_and_set_bonus_procs_are_simulated_instead_of_listed() {
+    let mut c = character(
+        "rogue",
+        &[
+            ("Main Hand", 4),
+            ("Off Hand", 4),
+            ("Head", 14),
+            ("Chest", 15),
+        ],
+    );
+    c.enchants.insert("Main Hand".into(), "Holy".into());
+    c.enchants.insert("Off Hand".into(), "Holy".into());
+    let (g, s) = apply_gear(&rogue(), &c, &db()).unwrap();
+    assert!(s.not_simulated.is_empty(), "{:?}", s.not_simulated);
+    let names: Vec<&str> = g.procs.iter().map(|p| p.name.as_str()).collect();
+    assert_eq!(names, ["energize", "holy", "holy_off_hand"]);
+    // Each enchant procs only from the weapon it is on.
+    assert!(g.procs[1].main_hand_only && !g.procs[1].off_hand_only);
+    assert!(g.procs[2].off_hand_only && !g.procs[2].main_hand_only);
+    // One set piece: no bonus.
+    let one = character("rogue", &[("Head", 14)]);
+    assert!(
+        apply_gear(&rogue(), &one, &db())
+            .unwrap()
+            .0
+            .procs
+            .is_empty()
+    );
+}
