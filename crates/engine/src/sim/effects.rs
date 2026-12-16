@@ -1,0 +1,479 @@
+//! Ability effects, damage over time, on-hit procs, poisons and finisher perks.
+
+use super::*;
+
+pub(super) struct DotState {
+    pub(super) next_tick: f64,
+    pub(super) ticks_left: u32,
+    pub(super) tick_damage: f64,
+    pub(super) rap_per_tick: f64,
+    /// Talent damage multiplier and armor, fixed when the damage over time is applied.
+    pub(super) modifier: f64,
+    pub(super) can_crit: bool,
+    /// A bleed takes extra damage while the target carries the caster's bleed debuff.
+    pub(super) bleed: bool,
+}
+
+/// A target marked by a stored-damage finisher (Death Mark).
+pub(super) struct Mark {
+    pub(super) until: f64,
+    pub(super) source: usize,
+    /// Share of the damage stored (0 to 1) and the multiplier on damage over time.
+    pub(super) rate: f64,
+    pub(super) dot_multiplier: f64,
+    pub(super) cap: f64,
+    pub(super) stored: f64,
+}
+
+/// Effects of abilities that outlast their use, besides buffs and damage over time.
+#[derive(Default)]
+pub(super) struct Extra {
+    /// Energy given back by hits since the last check.
+    pub(super) energy_gain: f64,
+    /// The bleed debuff on the target: until when and by how much in percent.
+    pub(super) bleed_until: f64,
+    pub(super) bleed_percent: f64,
+    /// A sure-crit cooldown (Cold Blood) is waiting: the index of the ability that set it.
+    pub(super) sure_crit: Option<usize>,
+    /// A window without the stealth requirement (Ghostly Strike): the ability that
+    /// opened it and when it ends.
+    pub(super) stealth_free: Option<(usize, f64)>,
+    /// Energy the next finisher costs less (Boot Knife).
+    pub(super) finisher_discount: f64,
+}
+
+/// A stacking poison on the target: its ability, stacks, expiry and next tick.
+pub(super) struct PoisonDot {
+    pub(super) source: usize,
+    pub(super) stacks: u32,
+    pub(super) until: f64,
+    pub(super) next_tick: f64,
+}
+
+impl<'a> Model<'a> {
+    /// Chances on a landed weapon hit from gear and buffs: damage that ignores
+    /// armor, or an extra main-hand attack (not from an extra attack).
+    #[allow(clippy::too_many_arguments)]
+    pub(super) fn hit_procs(
+        &self,
+        off_hand: bool,
+        t: f64,
+        rap: f64,
+        rng: &mut Rng,
+        out: &mut RunOut,
+        trigger_until: &[f64],
+        log: &impl Fn(&mut RunOut, f64, usize, &str, f64),
+        extra_ok: bool,
+        white: bool,
+    ) {
+        let row0 = self.abilities.len() + 1;
+        for (k, p) in self.procs.iter().enumerate() {
+            if (p.main_hand_only && off_hand)
+                || (p.off_hand_only && !off_hand)
+                || (p.swings_only && !white)
+                || (p.extra_attack_power.is_some() && !extra_ok)
+            {
+                continue;
+            }
+            let chance = match p.procs_per_minute {
+                Some(ppm) => ppm * self.hand_speed(off_hand) / 60.0 * 100.0,
+                None => p.chance_percent,
+            };
+            if rng.unit() * 100.0 >= chance {
+                continue;
+            }
+            if p.strength > 0.0 || p.energy > 0.0 {
+                // A buff or energy, no damage of its own.
+                if p.duration > 0.0 {
+                    out.proc_until[k] = t + p.duration;
+                }
+                out.energy_gain += p.energy;
+                let tl = &mut out.tally[row0 + k];
+                tl.casts += 1.0;
+                tl.hits += 1.0;
+                log(out, t, row0 + k, "proc", 0.0);
+                continue;
+            }
+            if let Some(bonus) = p.extra_attack_power {
+                self.proc_attack(row0 + k, t, rap + bonus, rng, out, trigger_until, log);
+                continue;
+            }
+            let mut dmg = p.min_damage + rng.unit() * (p.max_damage - p.min_damage);
+            let crit = rng.unit() * 100.0 < self.stats.crit_percent;
+            if crit {
+                dmg *= p.crit_multiplier;
+            }
+            dmg *= self.fight.damage_factor(t);
+            let tl = &mut out.tally[row0 + k];
+            tl.casts += 1.0;
+            if crit {
+                tl.crits += 1.0;
+            } else {
+                tl.hits += 1.0;
+            }
+            tl.damage += dmg;
+            out.add(t, dmg);
+            log(out, t, row0 + k, if crit { "crit" } else { "hit" }, dmg);
+        }
+    }
+
+    /// A finisher that spent `points` combo points may add a combo point to the
+    /// target (Ruthlessness) and restore energy (Relentless Strikes).
+    pub(super) fn finisher_perks(
+        &self,
+        points: u32,
+        rng: &mut Rng,
+        combo: &mut u32,
+        extra: &mut Extra,
+    ) {
+        if self.finisher_combo_percent > 0.0 && rng.unit() * 100.0 < self.finisher_combo_percent {
+            *combo = (*combo + 1).min(self.combo_max);
+        }
+        for &(per_point, energy) in &self.finisher_energy {
+            if rng.unit() * 100.0 < per_point * points as f64 {
+                extra.energy_gain += energy;
+            }
+        }
+    }
+
+    /// A weapon hit may start the character's poison: a chance to proc, a
+    /// chance the target resists it, then nature damage that ignores armor.
+    pub(super) fn poison_proc(
+        &self,
+        off_hand: bool,
+        t: f64,
+        rng: &mut Rng,
+        out: &mut RunOut,
+        trigger_until: &[f64],
+        log: &impl Fn(&mut RunOut, f64, usize, &str, f64),
+    ) {
+        let Some(i) = self.poisons[off_hand as usize] else {
+            return;
+        };
+        let Some(p) = &self.abilities[i].1.weapon_proc else {
+            return;
+        };
+        // Temporary talent bonuses (Venom) that are running at `t`.
+        let active = |kind: EffectKind| -> f64 {
+            self.triggered
+                .iter()
+                .zip(trigger_until)
+                .filter(|(e, until)| e.kind == kind && **until > t + EPS)
+                .map(|(e, _)| e.amount)
+                .sum()
+        };
+        let chance =
+            p.chance_percent + self.poison_chance_bonus + active(EffectKind::PoisonChancePercent);
+        if rng.unit() * 100.0 >= chance {
+            return;
+        }
+        if rng.unit() * 100.0 < p.resist_percent {
+            out.tally[i + 1].misses += 1.0;
+            log(out, t, i + 1, "resist", 0.0);
+            return;
+        }
+        if let Some(sd) = &p.stack_dot {
+            // A new stack refreshes the duration; the ticks keep their rhythm.
+            match &mut out.poison_dot {
+                Some(d) if d.source == i => {
+                    d.stacks = (d.stacks + 1).min(sd.max_stacks);
+                    d.until = t + sd.duration;
+                }
+                _ => {
+                    out.poison_dot = Some(PoisonDot {
+                        source: i,
+                        stacks: 1,
+                        until: t + sd.duration,
+                        next_tick: t + sd.tick_interval,
+                    })
+                }
+            }
+            out.tally[i + 1].hits += 1.0;
+            log(out, t, i + 1, "apply", 0.0);
+            return;
+        }
+        let mut dmg = p.min_damage + rng.unit() * (p.max_damage - p.min_damage);
+        let crit = rng.unit() * 100.0 < self.stats.crit_percent;
+        if crit {
+            dmg *= p.crit_multiplier;
+        }
+        dmg *= self.damage_mult[i + 1]
+            * (1.0 + (self.poison_damage_bonus + active(EffectKind::PoisonDamagePercent)) / 100.0)
+            * self.fight.damage_factor(t);
+        let tl = &mut out.tally[i + 1];
+        if crit {
+            tl.crits += 1.0;
+        } else {
+            tl.hits += 1.0;
+        }
+        tl.damage += dmg;
+        out.add(t, dmg);
+        log(out, t, i + 1, if crit { "crit" } else { "hit" }, dmg);
+    }
+
+    /// Applies ability `i` at time `t`; returns its direct damage.
+    #[allow(clippy::too_many_arguments)]
+    pub(super) fn resolve(
+        &self,
+        i: usize,
+        t: f64,
+        rap: f64,
+        rng: &mut Rng,
+        out: &mut RunOut,
+        dots: &mut [Option<DotState>],
+        buff_until: &mut [f64],
+        trigger_until: &mut [f64],
+        combo: &mut u32,
+        extra: &mut Extra,
+        adds_in_reach: u32,
+        log: &impl Fn(&mut RunOut, f64, usize, &str, f64),
+    ) -> f64 {
+        let a = &self.abilities[i].1;
+        // A finisher spends every combo point; its effect scales with the points it had.
+        let points = *combo;
+        // A finisher that rolls an attack (direct damage or a bleed) keeps its points if
+        // it misses or is dodged; one that rolls none spends them now.
+        if a.finisher && !a.deals_direct_damage() && a.dot.is_none() {
+            *combo = 0;
+            self.finisher_perks(points, rng, combo, extra);
+        }
+        if let Some(b) = &a.buff {
+            let until = t
+                + (b.duration + b.duration_per_combo_point * points as f64) * self.duration_mult[i];
+            let mut covered = out.buff_time[i];
+            out.refresh(self.fight, &mut covered, &mut buff_until[i], t, until);
+            out.buff_time[i] = covered;
+            if out.record && out.log.len() < LOG_LIMIT {
+                out.log.push(LogEntry {
+                    time: t,
+                    source: self.abilities[i].0.clone(),
+                    event: "buff".into(),
+                    damage: 0.0,
+                    until: Some(until.min(out.end)),
+                });
+            }
+        }
+        if let Some(sd) = &a.stored_damage {
+            // Marks the target: part of the damage dealt in the next seconds is paid back.
+            let n = points.max(1) as f64;
+            let cap = (sd.cap_one_point
+                + sd.cap_per_extra_point * (n - 1.0)
+                + sd.cap_ap_per_point * n * rap)
+                * if sd.cap_crit_scaling {
+                    1.0 + self.stats.crit_percent / 100.0
+                } else {
+                    1.0
+                };
+            out.mark = Some(Mark {
+                until: t + sd.duration,
+                source: i,
+                rate: sd.percent_per_point / 100.0 * n * self.damage_mult[i + 1],
+                dot_multiplier: sd.dot_multiplier,
+                cap,
+                stored: 0.0,
+            });
+            log(out, t, i + 1, "mark", 0.0);
+            return 0.0;
+        }
+        if !a.deals_direct_damage() && a.dot.is_none() {
+            // No attack to roll: combo points it grants (Premeditation) and a sure
+            // crit it arms (Cold Blood) take effect now.
+            if a.combo_points > 0 {
+                *combo = (*combo + a.combo_points).min(self.combo_max);
+            }
+            if !a.next_crit_abilities.is_empty() {
+                extra.sure_crit = Some(i);
+            }
+            if a.buff.is_none() {
+                log(out, t, i + 1, "buff", 0.0);
+            }
+            return 0.0;
+        }
+        // An armed sure crit (Cold Blood) is used up by the next ability it names.
+        let sure = extra.sure_crit.is_some_and(|k| {
+            self.abilities[k]
+                .1
+                .next_crit_abilities
+                .contains(&self.abilities[i].0)
+        });
+        if sure {
+            extra.sure_crit = None;
+        }
+        let bonus = self.crit_bonus[i] + if sure { 100.0 } else { 0.0 };
+        let o = if a.cannot_miss {
+            if sure {
+                if a.can_crit {
+                    Outcome::Crit
+                } else {
+                    Outcome::Hit
+                }
+            } else {
+                self.roll_sure(rng, a.can_crit)
+            }
+        } else if self.stats.melee.is_some() {
+            self.roll_table(rng, false, a.off_hand, a.can_crit, bonus)
+        } else {
+            self.roll(rng, a.can_crit)
+        };
+        let tl = &mut out.tally[i + 1];
+        let mut dmg = 0.0;
+        match o {
+            Outcome::Miss => tl.misses += 1.0,
+            Outcome::Dodge => tl.dodges += 1.0,
+            Outcome::Glance => tl.glances += 1.0,
+            Outcome::Hit => tl.hits += 1.0,
+            Outcome::Crit => tl.crits += 1.0,
+        }
+        if landed(o) {
+            let armor = if a.armor_applies {
+                self.hand_armor(a.off_hand, t)
+            } else {
+                1.0
+            };
+            if a.deals_direct_damage() {
+                dmg = self.direct_damage(i, o, rng, rap, points, t) * self.fight.damage_factor(t);
+            }
+            if let Some(d) = &a.dot {
+                // A table by combo points gives total damage, duration and attack power per
+                // tick; talents lengthen the duration at the same damage per tick.
+                let (total, duration, rap_per_tick) =
+                    match d.by_points.get(points.max(1) as usize - 1) {
+                        Some(p) if !d.by_points.is_empty() => {
+                            (p.total_damage, p.duration, p.rap_per_tick)
+                        }
+                        _ => (
+                            d.total_damage,
+                            d.duration,
+                            d.rap_total_coefficient
+                                / (d.duration / d.tick_interval).round().max(1.0),
+                        ),
+                    };
+                let base_ticks = (duration / d.tick_interval).round().max(1.0);
+                let ticks = ((duration + self.duration_bonus[i]) / d.tick_interval)
+                    .round()
+                    .max(1.0) as u32;
+                dots[i] = Some(DotState {
+                    next_tick: t + d.tick_interval,
+                    ticks_left: ticks,
+                    tick_damage: total / base_ticks,
+                    rap_per_tick,
+                    modifier: self.damage_mult[i + 1] * armor,
+                    can_crit: d.can_crit,
+                    bleed: a.bleed,
+                });
+            }
+            if let Some(db) = &a.target_debuff {
+                extra.bleed_until = t + db.duration;
+                extra.bleed_percent = db.bleed_damage_percent;
+            }
+            if self.energy_gain[i] > 0.0 {
+                extra.energy_gain += self.energy_gain[i];
+            }
+            if let Some(w) = &a.ignores_stealth_for {
+                extra.stealth_free = Some((i, t + w.seconds));
+            }
+        }
+        if landed(o) {
+            if a.finisher {
+                *combo = 0;
+                self.finisher_perks(points, rng, combo, extra);
+            }
+            if a.combo_points > 0 {
+                *combo = (*combo + a.combo_points).min(self.combo_max);
+            }
+            // Points by chance on any landed hit (Initiative; Boot Knife on Shank,
+            // which also makes the next finisher cheaper), then on a crit (Seal Fate).
+            for c in &self.combo_on_hit[i] {
+                if c.percent > 0.0 && rng.unit() * 100.0 < c.percent {
+                    *combo = (*combo + c.points).min(self.combo_max);
+                    if c.finisher_discount > 0.0 {
+                        extra.finisher_discount = c.finisher_discount;
+                    }
+                }
+            }
+            let chance = self.combo_on_crit[i];
+            if a.combo_points > 0
+                && o == Outcome::Crit
+                && chance > 0.0
+                && rng.unit() * 100.0 < chance
+            {
+                *combo = (*combo + 1).min(self.combo_max);
+            }
+            if a.procs_weapon_proc {
+                self.poison_proc(a.off_hand, t, rng, out, trigger_until, log);
+            }
+            if a.procs_enchants.unwrap_or(a.procs_weapon_proc) {
+                self.hit_procs(
+                    a.off_hand,
+                    t,
+                    rap,
+                    rng,
+                    out,
+                    trigger_until,
+                    log,
+                    true,
+                    false,
+                );
+            }
+        }
+        // Talent effects started by this ability's hit or crit.
+        let name = &self.abilities[i].0;
+        for (k, e) in self.triggered.iter().enumerate() {
+            let fires = match e.trigger.on {
+                TriggerEvent::Hit => landed(o),
+                TriggerEvent::Crit => o == Outcome::Crit,
+            };
+            if fires
+                && e.trigger.abilities.iter().any(|a| a == name)
+                && (e.chance >= 1.0 || rng.unit() < e.chance)
+            {
+                let mut covered = out.trigger_time[k];
+                out.refresh(
+                    self.fight,
+                    &mut covered,
+                    &mut trigger_until[k],
+                    t,
+                    t + e.trigger.seconds,
+                );
+                out.trigger_time[k] = covered;
+            }
+        }
+        out.tally[i + 1].damage += dmg;
+        log(out, t, i + 1, outcome_name(o), dmg);
+        if landed(o) && a.weapon_damage {
+            self.extra_attack(a.off_hand, t, rap, rng, out, trigger_until, log);
+        }
+
+        // Adds in reach (counted when the cast started, as the rotation decided then):
+        // each extra target rolls its own attack and damage, at full damage (the
+        // boss's uptime factor does not apply to them). Their crits start no talent effects.
+        if a.deals_direct_damage() && a.max_targets > 1 {
+            let extra = (a.max_targets - 1).min(adds_in_reach);
+            for _ in 0..extra {
+                let o = if self.stats.melee.is_some() {
+                    self.roll_table(rng, false, a.off_hand, a.can_crit, self.crit_bonus[i])
+                } else {
+                    self.roll(rng, a.can_crit)
+                };
+                if landed(o) {
+                    let add = self.direct_damage(i, o, rng, rap, points, t);
+                    out.tally[i + 1].add_damage += add;
+                    out.add_to_adds(t, add);
+                    log(out, t, i + 1, &format!("{} (add)", outcome_name(o)), add);
+                }
+            }
+        }
+        dmg
+    }
+
+    /// Whether rotation entry `i` may be used with the targets in reach at `t`.
+    /// The time of the last tick of ability `i`'s damage over time.
+    pub(super) fn dot_end(&self, i: usize, d: &DotState) -> f64 {
+        let step = self.abilities[i]
+            .1
+            .dot
+            .as_ref()
+            .map_or(0.0, |x| x.tick_interval);
+        d.next_tick + step * (d.ticks_left.max(1) - 1) as f64
+    }
+}

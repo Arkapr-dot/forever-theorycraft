@@ -1,0 +1,595 @@
+//! The model a character is compiled into before its fights: abilities, multipliers, procs and gates.
+
+use super::*;
+
+/// Everything fixed for one character and data file.
+pub(crate) struct Model<'a> {
+    pub(super) fight: &'a Fight,
+    pub(super) stats: Stats,
+    pub(super) auto: &'a AutoAttack,
+    /// Abilities after talents (mana cost, cooldown).
+    pub(super) abilities: Vec<(String, Ability)>,
+    /// Per damage source (auto attack first, then the rotation): crit and talent multipliers.
+    pub(super) crit_mult: Vec<f64>,
+    pub(super) damage_mult: Vec<f64>,
+    /// Armor multipliers for the main hand and the off hand, whose weapon kind
+    /// may give other talent bonuses (Hack and Slash), once every debuff is on.
+    pub(super) armor_mult: [f64; 2],
+    /// The same while the debuffs build up: until each step's time.
+    pub(super) armor_ramp: Vec<(f64, [f64; 2])>,
+    /// Crit bonus for the off hand over the main hand.
+    pub(super) off_crit_delta: f64,
+    pub(super) rap_divisor: f64,
+    pub(super) gcd: f64,
+    pub(super) mana_tick: f64,
+    /// Mana per tick from spirit (paused within five seconds of spending
+    /// mana) and from mp5 (always).
+    pub(super) spirit_tick: f64,
+    pub(super) mp5_tick: f64,
+    pub(super) five_second_rule: f64,
+    pub(super) regen_cap_percent: f64,
+    pub(super) regen_while_casting_percent: f64,
+    pub(super) triggered: Vec<TriggeredEffect>,
+    pub(super) gaps: Vec<Gap>,
+    pub(super) rap_norm_speed: f64,
+    /// Energy classes: maximum, gain per tick and seconds per tick (0 maximum for other classes).
+    pub(super) energy_max: f64,
+    pub(super) energy_per_tick: f64,
+    pub(super) energy_tick: f64,
+    /// Combo points: the most a target holds, and per ability the points a finisher waits for.
+    pub(super) combo_max: u32,
+    pub(super) min_combo: Vec<u32>,
+    /// Target-count limits per rotation entry: (at least, at most).
+    pub(super) target_limits: Vec<(u32, u32)>,
+    pub(super) has_finisher: bool,
+    /// Buff duration multiplier per ability (talents).
+    pub(super) duration_mult: Vec<f64>,
+    /// Index in `abilities` of the poison on each hand [main, off]: with two
+    /// poisons in the rotation and two weapons, the first coats the main hand
+    /// and the second the off hand; otherwise the first coats both.
+    pub(super) poisons: [Option<usize>; 2],
+    /// Chances on weapon hits from gear and buffs; each has a result row after the abilities.
+    pub(super) procs: Vec<OnHitProc>,
+    /// Attack power each proc's Strength buff gives while it lasts.
+    pub(super) proc_attack_power: Vec<f64>,
+    /// Flat seconds added to an ability's damage over time (talents).
+    pub(super) duration_bonus: Vec<f64>,
+    /// Energy a landed hit gives back, per ability (talents included).
+    pub(super) energy_gain: Vec<f64>,
+    /// The fight starts out of combat and stealthed.
+    pub(super) starts_stealthed: bool,
+    /// Energy cost reduction of the first ability out of combat at full energy.
+    pub(super) opener_discount: f64,
+    /// Always-on poison bonuses from talents: chance in points, damage in percent.
+    pub(super) poison_chance_bonus: f64,
+    pub(super) poison_damage_bonus: f64,
+    /// Normalized weapon speed of the off hand.
+    pub(super) off_hand_norm_speed: f64,
+    /// Per rotation entry: crit chance added by talents (points), the chance in
+    /// percent that a crit or a landed hit adds a combo point, and the most
+    /// energy it may be used at.
+    pub(super) crit_bonus: Vec<f64>,
+    pub(super) combo_on_crit: Vec<f64>,
+    pub(super) combo_on_hit: Vec<Vec<ComboChance>>,
+    pub(super) max_energy_use: Vec<f64>,
+    pub(super) gates: Vec<Gate>,
+    /// Finishers: chance in percent to add a combo point; per point, chance and energy restored.
+    pub(super) finisher_combo_percent: f64,
+    pub(super) finisher_energy: Vec<(f64, f64)>,
+    /// Chance in percent that a landed melee hit gives an extra main-hand swing.
+    /// Chance in percent of an extra attack after a landed hit, by hand [main, off].
+    pub(super) hand_extra_attack: [f64; 2],
+    /// Per rotation entry: usable while only ranged attacks are possible.
+    pub(super) ranged_ok: Vec<bool>,
+    /// A melee class's Shoot, when it has a ranged weapon and the fight has
+    /// ranged-only windows; its result row comes after the procs.
+    pub(super) shoot: Option<ShootModel>,
+}
+
+/// Shoot for a melee class: the ranged weapon on its own timer.
+pub(super) struct ShootModel {
+    pub(super) name: String,
+    pub(super) weapon: Weapon,
+    pub(super) ammo_dps: f64,
+    pub(super) attack_power: f64,
+    pub(super) crit_mult: f64,
+    /// Miss chance from the ranged weapon's own skill.
+    pub(super) miss_percent: f64,
+}
+
+impl<'a> Model<'a> {
+    pub(crate) fn new(data: &'a ClassData, c: &'a Character) -> Result<Self, String> {
+        let f = &c.fight;
+        if f.uptime
+            .iter()
+            .any(|w| !(w.damage_factor.is_finite() && w.damage_factor >= 0.0))
+        {
+            return Err("uptime damage factors must be 0 or more".into());
+        }
+        if f.uptime
+            .windows(2)
+            .any(|p| p[1].until_seconds < p[0].until_seconds)
+        {
+            return Err("uptime windows must be in time order".into());
+        }
+        if !(f.duration_seconds > 0.0) {
+            return Err("fight duration must be above 0".into());
+        }
+        if f.targets
+            .windows(2)
+            .any(|p| p[1].until_seconds < p[0].until_seconds)
+        {
+            return Err("target windows must be in time order".into());
+        }
+        if !(0.0..=100.0).contains(&f.precast_percent) {
+            return Err("precast_percent must be between 0 and 100".into());
+        }
+        if f.iterations == 0 {
+            return Err("iterations must be at least 1".into());
+        }
+        let stats = derive_stats(data, c)?;
+        let mut used = Usage::default();
+        used.add(&stats.gaps);
+        let talents = talent_bonuses(data, c, &mut used)?;
+
+        // Weapon poisons join the abilities after the rotation (older files list them in it).
+        let coats = data.coatings(c);
+        let mut names: Vec<String> = c.rotation.clone();
+        if c.weapon_poisons.iter().any(Option::is_some) {
+            if let Some(p) = c.rotation.iter().find(|id| data.is_weapon_proc(id)) {
+                return Err(format!(
+                    "{p} is a weapon poison: put it on a weapon (weapon_poisons), not in the rotation"
+                ));
+            }
+            for p in coats.iter().flatten() {
+                if !data.is_weapon_proc(p) {
+                    return Err(format!("{p} is not a weapon poison of this class"));
+                }
+                if !names.contains(p) {
+                    names.push(p.clone());
+                }
+            }
+        }
+        let mut abilities = Vec::new();
+        for name in &names {
+            let tagged = data
+                .abilities
+                .get(name)
+                .ok_or_else(|| format!("unknown ability in rotation: {name}"))?;
+            if let Some(t) = &tagged.value.talent {
+                if c.talents.get(t).copied().unwrap_or(0) == 0 {
+                    continue; // talent not taken: the rotation skips the ability
+                }
+            }
+            let chosen = c.ability_ranks.get(name).copied();
+            if let Some(r) = chosen {
+                if !tagged.value.has_rank(r) || r > c.level {
+                    return Err(format!(
+                        "{name} has no rank learned at level {r} for a level {} character",
+                        c.level
+                    ));
+                }
+                // A lower rank keeps the attack power share of the top rank: not checked yet.
+                let top = tagged.value.at_level(c.level);
+                if top
+                    .dot
+                    .as_ref()
+                    .is_some_and(|d| d.rap_total_coefficient > 0.0)
+                    && tagged
+                        .value
+                        .ranks
+                        .iter()
+                        .any(|x| x.level > r && x.level <= c.level)
+                {
+                    used.note(
+                        &format!("ability:{name}: attack power share of a lower rank"),
+                        Status::Placeholder,
+                        "assumed the same as the highest rank; not checked in game",
+                    );
+                }
+            }
+            let mut a = used
+                .read(&format!("ability:{name}"), tagged)
+                .at_rank(c.level, chosen);
+            a.mana_cost = (a.mana_cost * (1.0 + talents.mana_cost_percent(name) / 100.0)).max(0.0);
+            a.energy_cost = (a.energy_cost + talents.energy_cost(name)).max(0.0);
+            a.cooldown = (a.cooldown + talents.cooldown_seconds(name)).max(0.0);
+            if a.weapon_proc.is_none() && a.cooldown <= 0.0 && !a.on_gcd && a.cast_time <= 0.0 {
+                return Err(format!(
+                    "{name} needs a cooldown, a cast time or the global cooldown"
+                ));
+            }
+            if let Some(d) = &a.dot {
+                let shortest = if d.by_points.is_empty() {
+                    d.duration
+                } else {
+                    d.by_points
+                        .iter()
+                        .map(|p| p.duration)
+                        .fold(f64::INFINITY, f64::min)
+                };
+                if d.tick_interval <= 0.0 || shortest < d.tick_interval {
+                    return Err(format!("{name} has an invalid damage-over-time"));
+                }
+            }
+            abilities.push((name.clone(), a));
+        }
+
+        let armored = f.target_armor > 0.0 || f.armor_ramp.iter().any(|s| s.armor > 0.0);
+        let armor_k = if armored {
+            data.value(&mut used, "armor_constant_base")?
+                + data.value(&mut used, "armor_constant_per_level")? * c.level as f64
+        } else {
+            0.0
+        };
+        let hands = |target_armor: f64| {
+            let ignore = [
+                talents.armor_ignore_percent,
+                talents.armor_ignore_percent - talents.hand_armor_ignore_percent[0]
+                    + talents.hand_armor_ignore_percent[1],
+            ];
+            ignore.map(|ignore_percent| {
+                if target_armor > 0.0 {
+                    let armor = target_armor * (1.0 - ignore_percent / 100.0);
+                    1.0 - (armor / (armor + armor_k)).clamp(0.0, 0.75)
+                } else {
+                    1.0
+                }
+            })
+        };
+        let armor_mult = hands(f.target_armor);
+        let armor_ramp = f
+            .armor_ramp
+            .iter()
+            .map(|s| (s.until_seconds, hands(s.armor)))
+            .collect();
+        let off_crit_delta = talents.hand_crit_percent[1] - talents.hand_crit_percent[0];
+        let base_crit = data.value(&mut used, "crit_damage_multiplier")?;
+        let sources: Vec<&str> = std::iter::once(data.auto_attack.name.as_str())
+            .chain(abilities.iter().map(|(n, _)| n.as_str()))
+            .collect();
+        let damage_mult = sources
+            .iter()
+            .map(|s| talents.damage_multiplier(s))
+            .collect();
+        let crit_mult = sources
+            .iter()
+            .map(|s| base_crit + talents.crit_damage_percent(s) / 100.0 * (base_crit - 1.0))
+            .collect();
+        let rap_divisor = data.value(&mut used, "rap_damage_divisor")?;
+        let gcd = if abilities.iter().any(|(_, a)| a.on_gcd) {
+            data.value(&mut used, "gcd_seconds")?
+        } else {
+            0.0
+        };
+        // Classes without mana (energy classes) leave the mana values out.
+        let (mana_tick, spirit_tick, five_second_rule, regen_cap_percent) =
+            if data.values.contains_key("mana_tick_seconds") {
+                let mana_tick = data.value(&mut used, "mana_tick_seconds")?;
+                if !(mana_tick > 0.0) {
+                    return Err("mana_tick_seconds must be above 0".into());
+                }
+                // Classic: spirit gives base + per_spirit x spirit mana every 2 s.
+                let spirit_tick = (data.value(&mut used, "spirit_regen_base")?
+                    + data.value(&mut used, "spirit_regen_per_spirit")? * stats.spirit)
+                    * mana_tick
+                    / 2.0;
+                (
+                    mana_tick,
+                    spirit_tick,
+                    data.value(&mut used, "five_second_rule_seconds")?,
+                    data.value(&mut used, "regen_while_casting_cap_percent")?,
+                )
+            } else {
+                (f64::INFINITY, 0.0, 0.0, 0.0)
+            };
+        let (energy_max, energy_per_tick, energy_tick) = stats
+            .energy
+            .as_ref()
+            .map_or((0.0, 0.0, f64::INFINITY), |e| {
+                (e.max, e.per_tick, e.tick_seconds)
+            });
+        if energy_max > 0.0 && !(energy_tick > 0.0) {
+            return Err("energy_tick_seconds must be above 0".into());
+        }
+        if energy_max > 0.0
+            && c.fight
+                .energy_tick_phase
+                .is_some_and(|p| !(p > 0.0 && p <= energy_tick))
+        {
+            return Err("energy_tick_phase must be above 0 and at most the energy tick".into());
+        }
+        let combo_max = if data.values.contains_key("combo_points_max") {
+            data.value(&mut used, "combo_points_max")? as u32
+        } else {
+            0
+        };
+        let min_combo = abilities
+            .iter()
+            .map(|(n, _)| {
+                c.rotation_conditions
+                    .get(n)
+                    .and_then(|k| k.min_combo_points)
+                    .or_else(|| c.min_combo_points.get(n).copied())
+                    .unwrap_or(5)
+                    .clamp(1, combo_max.max(1))
+            })
+            .collect();
+        let target_limits = abilities
+            .iter()
+            .map(|(n, _)| {
+                c.rotation_conditions.get(n).map_or((1, u32::MAX), |k| {
+                    (
+                        k.min_targets.unwrap_or(1),
+                        k.max_targets.unwrap_or(u32::MAX),
+                    )
+                })
+            })
+            .collect();
+        let has_finisher = abilities.iter().any(|(_, a)| a.finisher);
+        let duration_mult = abilities
+            .iter()
+            .map(|(n, _)| 1.0 + talents.duration_percent(n) / 100.0)
+            .collect();
+        let coat = |h: usize| {
+            coats[h]
+                .as_ref()
+                .and_then(|p| abilities.iter().position(|(n, _)| n == p))
+        };
+        let dual =
+            c.off_hand.is_some() || stats.melee.as_ref().is_some_and(|m| m.off_hand.is_some());
+        let poisons = if dual {
+            [coat(0), coat(1)]
+        } else {
+            [coat(0); 2]
+        };
+        let procs: Vec<OnHitProc> = if stats.melee.is_some() {
+            c.procs.clone()
+        } else {
+            Vec::new()
+        };
+        // A Strength buff counts as the attack power the same Strength gives on
+        // the character sheet (talents and raid buffs that scale Strength included).
+        let mut proc_attack_power = Vec::with_capacity(procs.len());
+        for p in &procs {
+            proc_attack_power.push(if p.strength > 0.0 {
+                let mut more = c.clone();
+                more.strength += p.strength;
+                derive_stats(data, &more)?.attack_power - stats.attack_power
+            } else {
+                0.0
+            });
+        }
+        if let Some((n, _)) = abilities.iter().find(|(_, a)| {
+            a.dot
+                .as_ref()
+                .is_some_and(|d| !d.by_points.is_empty() && (d.by_points.len() as u32) < combo_max)
+        }) {
+            return Err(format!(
+                "{n} needs a damage-over-time entry per combo point"
+            ));
+        }
+        let duration_bonus = abilities
+            .iter()
+            .map(|(n, _)| talents.duration_seconds(n))
+            .collect();
+        let energy_gain = abilities
+            .iter()
+            .map(|(n, a)| a.energy_gain + talents.energy_gain(n))
+            .collect();
+        let starts_stealthed = data
+            .values
+            .contains_key("starts_stealthed")
+            .then(|| data.value(&mut used, "starts_stealthed"))
+            .transpose()?
+            .is_some_and(|v| v >= 0.5);
+        let opener_discount =
+            if starts_stealthed && data.values.contains_key("poised_energy_discount") {
+                data.value(&mut used, "poised_energy_discount")? + talents.opener_energy_discount
+            } else {
+                0.0
+            };
+        let off_hand_dagger = stats
+            .melee
+            .as_ref()
+            .and_then(|m| m.off_hand.as_ref())
+            .is_some_and(|w| w.dagger);
+        let off_hand_norm_speed =
+            if off_hand_dagger && data.values.contains_key("rap_normalized_speed_dagger") {
+                data.value(&mut used, "rap_normalized_speed_dagger")?
+            } else {
+                data.value(&mut used, "rap_normalized_speed")?
+            };
+        let crit_bonus = abilities
+            .iter()
+            .map(|(n, a)| {
+                talents.crit_bonus_percent(n) + if a.off_hand { off_crit_delta } else { 0.0 }
+            })
+            .collect();
+        let combo_on_crit = abilities
+            .iter()
+            .map(|(n, a)| {
+                if a.combo_points > 0 {
+                    talents.combo_on_crit_percent(n)
+                } else {
+                    0.0
+                }
+            })
+            .collect();
+        let combo_on_hit = abilities
+            .iter()
+            .map(|(n, _)| talents.combo_on_hit(n))
+            .collect();
+        let max_energy_use = abilities
+            .iter()
+            .map(|(n, _)| {
+                c.rotation_conditions
+                    .get(n)
+                    .and_then(|k| k.max_energy)
+                    .unwrap_or(f64::INFINITY)
+            })
+            .collect();
+        let index_of =
+            |entry: &str, field: &str, id: &Option<String>| -> Result<Option<usize>, String> {
+                match id {
+                    None => Ok(None),
+                    Some(id) => abilities
+                        .iter()
+                        .position(|(n, _)| n == id)
+                        .map(Some)
+                        .ok_or_else(|| {
+                            format!(
+                                "rotation condition {field} of {entry}: {id} is not in the rotation"
+                            )
+                        }),
+                }
+            };
+        let gates = abilities
+            .iter()
+            .map(|(n, _)| {
+                let Some(k) = c.rotation_conditions.get(n) else {
+                    return Ok(Gate {
+                        max_combo: u32::MAX,
+                        ..Gate::default()
+                    });
+                };
+                Ok(Gate {
+                    min_energy: k.min_energy.unwrap_or(0.0),
+                    min_combo: k.min_combo_points.unwrap_or(0),
+                    max_combo: k.max_combo_points.unwrap_or(u32::MAX),
+                    min_mana_percent: k.min_mana_percent.unwrap_or(0.0),
+                    refresh_below: k.refresh_below.unwrap_or(0.0).max(0.0),
+                    buff_up: index_of(n, "buff_up", &k.buff_up)?,
+                    buff_down: index_of(n, "buff_down", &k.buff_down)?,
+                    ready: index_of(n, "ready", &k.ready)?,
+                    not_ready: index_of(n, "not_ready", &k.not_ready)?,
+                })
+            })
+            .collect::<Result<Vec<_>, String>>()?;
+        let stats_melee_norm = stats.melee.as_ref().map(|m| m.normalized_speed);
+        let ranged_ok = abilities
+            .iter()
+            .map(|(_, a)| a.ranged.unwrap_or(data.auto_attack.ranged))
+            .collect();
+        let shoot = match (&data.shoot, &c.ranged_weapon) {
+            (Some(sh), Some(w))
+                if !data.auto_attack.ranged
+                    && f.uptime.iter().any(|x| x.access() == Access::Ranged) =>
+            {
+                let attack_power = data.value(&mut used, "shoot_rap_per_level")? * c.level as f64
+                    + data.value(&mut used, "shoot_rap_per_agility")? * stats.agility
+                    + data.value(&mut used, "shoot_rap_offset")?
+                    + c.gear_attack_power
+                    - c.melee_only_attack_power
+                    + c.ranged_only_attack_power;
+                // The melee table's special-attack miss, from the ranged weapon's skill.
+                let skill = c.ranged_weapon_skill.unwrap_or(c.weapon_skill);
+                let miss_percent = if skill == c.weapon_skill {
+                    stats.miss_percent
+                } else {
+                    melee_table(data, c, skill, stats.hit_percent, false, &mut used)?.miss_percent
+                };
+                Some(ShootModel {
+                    miss_percent,
+                    name: sh.name.clone(),
+                    weapon: w.clone(),
+                    // Thrown weapons need no ammo.
+                    ammo_dps: if w.kind == "thrown" { 0.0 } else { c.ammo_dps },
+                    attack_power: attack_power.max(0.0),
+                    crit_mult: base_crit,
+                })
+            }
+            _ => None,
+        };
+        Ok(Self {
+            fight: f,
+            stats,
+            auto: &data.auto_attack,
+            abilities,
+            crit_mult,
+            damage_mult,
+            armor_mult,
+            armor_ramp,
+            off_crit_delta,
+            rap_divisor,
+            gcd,
+            mana_tick,
+            spirit_tick,
+            mp5_tick: if mana_tick.is_finite() {
+                c.mp5 * mana_tick / 5.0
+            } else {
+                0.0
+            },
+            five_second_rule,
+            regen_cap_percent,
+            regen_while_casting_percent: talents.regen_while_casting_percent,
+            triggered: talents.triggered.clone(),
+            rap_norm_speed: {
+                let v = data.value(&mut used, "rap_normalized_speed")?;
+                stats_melee_norm.unwrap_or(v)
+            },
+            energy_max,
+            energy_per_tick,
+            energy_tick,
+            combo_max,
+            min_combo,
+            target_limits,
+            has_finisher,
+            duration_mult,
+            poisons,
+            duration_bonus,
+            energy_gain,
+            starts_stealthed,
+            opener_discount,
+            poison_chance_bonus: talents.poison_chance_percent,
+            poison_damage_bonus: talents.poison_damage_percent,
+            off_hand_norm_speed,
+            crit_bonus,
+            combo_on_crit,
+            combo_on_hit,
+            max_energy_use,
+            gates,
+            finisher_combo_percent: talents.finisher_combo_percent,
+            finisher_energy: talents.finisher_energy.clone(),
+            hand_extra_attack: talents.hand_extra_attack_percent,
+            ranged_ok,
+            gaps: {
+                let mut g = used.into_gaps();
+                if let Some(sh) = &shoot {
+                    g.push(Gap {
+                        name: format!("ability:{}", sh.name),
+                        status: Status::Placeholder,
+                        source: "Classic: one shot per ranged weapon speed, miss and crit \
+                                 only, no poisons or procs (Forever not checked)"
+                            .into(),
+                    });
+                }
+                for p in &procs {
+                    if p.status != Status::Verified {
+                        g.push(Gap {
+                            name: format!("proc:{}", p.name),
+                            status: p.status,
+                            source: p.source.clone(),
+                        });
+                    }
+                }
+                g
+            },
+            procs,
+            proc_attack_power,
+            shoot,
+        })
+    }
+
+    pub(crate) fn gaps(&self) -> &[Gap] {
+        &self.gaps
+    }
+
+    pub(super) fn source_names(&self) -> Vec<String> {
+        std::iter::once(self.auto.name.clone())
+            .chain(self.abilities.iter().map(|(n, _)| n.clone()))
+            .chain(self.procs.iter().map(|p| p.name.clone()))
+            .chain(self.shoot.iter().map(|sh| sh.name.clone()))
+            .collect()
+    }
+}

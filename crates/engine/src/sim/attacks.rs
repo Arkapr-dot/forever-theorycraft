@@ -1,0 +1,270 @@
+//! White swings, ranged shots, extra attacks and the damage of a direct attack.
+
+use super::*;
+
+impl<'a> Model<'a> {
+    /// One auto attack swing with the main hand or the off hand.
+    pub(super) fn swing(
+        &self,
+        off_hand: bool,
+        t: f64,
+        rap: f64,
+        rng: &mut Rng,
+        out: &mut RunOut,
+        trigger_until: &[f64],
+        log: &impl Fn(&mut RunOut, f64, usize, &str, f64),
+        extra_ok: bool,
+    ) {
+        let m = self
+            .stats
+            .melee
+            .as_ref()
+            .expect("melee swing needs melee stats");
+        let w = if off_hand {
+            m.off_hand.as_ref().unwrap_or(&self.stats.weapon)
+        } else {
+            &self.stats.weapon
+        };
+        let o = self.roll_table(
+            rng,
+            true,
+            off_hand,
+            true,
+            if off_hand { self.off_crit_delta } else { 0.0 },
+        );
+        let table = m.hand(off_hand, self.stats.miss_percent);
+        let tl = &mut out.tally[0];
+        tl.casts += 1.0;
+        let mut dmg = 0.0;
+        match o {
+            Outcome::Miss => tl.misses += 1.0,
+            Outcome::Dodge => tl.dodges += 1.0,
+            Outcome::Glance => tl.glances += 1.0,
+            Outcome::Hit => tl.hits += 1.0,
+            Outcome::Crit => tl.crits += 1.0,
+        }
+        if landed(o) {
+            let base = w.min_damage
+                + rng.unit() * (w.max_damage - w.min_damage)
+                + rap / self.rap_divisor * w.speed;
+            let shape = match o {
+                Outcome::Crit => self.crit_mult[0],
+                Outcome::Glance => {
+                    table.glance_low + rng.unit() * (table.glance_high - table.glance_low)
+                }
+                _ => 1.0,
+            };
+            let hand = if off_hand {
+                m.off_hand_damage_multiplier
+            } else {
+                1.0
+            };
+            dmg = base
+                * hand
+                * self.damage_mult[0]
+                * self.hand_armor(off_hand, t)
+                * shape
+                * self.fight.damage_factor(t);
+        }
+        out.tally[0].damage += dmg;
+        out.add(t, dmg);
+        log(out, t, 0, outcome_name(o), dmg);
+        if landed(o) {
+            self.poison_proc(off_hand, t, rng, out, trigger_until, log);
+            self.hit_procs(
+                off_hand,
+                t,
+                rap,
+                rng,
+                out,
+                trigger_until,
+                log,
+                extra_ok,
+                true,
+            );
+            if extra_ok {
+                self.extra_attack(off_hand, t, rap, rng, out, trigger_until, log);
+            }
+        }
+    }
+
+    /// The unhasted speed of the main hand or the off hand weapon.
+    pub(super) fn hand_speed(&self, off_hand: bool) -> f64 {
+        let off = self.stats.melee.as_ref().and_then(|m| m.off_hand.as_ref());
+        match off {
+            Some(w) if off_hand => w.speed,
+            _ => self.stats.weapon.speed,
+        }
+    }
+
+    /// An extra main-hand attack from a proc (Windfury Totem) with its bonus
+    /// attack power in `rap`: rolled like an ability, so it cannot glance.
+    pub(super) fn proc_attack(
+        &self,
+        row: usize,
+        t: f64,
+        rap: f64,
+        rng: &mut Rng,
+        out: &mut RunOut,
+        trigger_until: &[f64],
+        log: &impl Fn(&mut RunOut, f64, usize, &str, f64),
+    ) {
+        let o = self.roll_table(rng, false, false, true, 0.0);
+        let tl = &mut out.tally[row];
+        tl.casts += 1.0;
+        match o {
+            Outcome::Miss => tl.misses += 1.0,
+            Outcome::Dodge => tl.dodges += 1.0,
+            Outcome::Glance => tl.glances += 1.0,
+            Outcome::Hit => tl.hits += 1.0,
+            Outcome::Crit => tl.crits += 1.0,
+        }
+        let mut dmg = 0.0;
+        if landed(o) {
+            let w = &self.stats.weapon;
+            let base = w.min_damage
+                + rng.unit() * (w.max_damage - w.min_damage)
+                + rap / self.rap_divisor * w.speed;
+            let shape = if o == Outcome::Crit {
+                self.crit_mult[0]
+            } else {
+                1.0
+            };
+            dmg = base
+                * self.damage_mult[0]
+                * self.hand_armor(false, t)
+                * shape
+                * self.fight.damage_factor(t);
+        }
+        out.tally[row].damage += dmg;
+        out.add(t, dmg);
+        log(out, t, row, outcome_name(o), dmg);
+        if landed(o) {
+            self.poison_proc(false, t, rng, out, trigger_until, log);
+            self.hit_procs(false, t, rap, rng, out, trigger_until, log, false, true);
+        }
+    }
+
+    /// One Shot with a melee class's ranged weapon: a miss or crit roll (no
+    /// dodge or glancing blow), weapon and ammo damage plus ranged attack power
+    /// at the weapon's speed, after armor. It starts no poisons or procs.
+    pub(super) fn shoot(
+        &self,
+        sh: &ShootModel,
+        t: f64,
+        rng: &mut Rng,
+        out: &mut RunOut,
+        log: &impl Fn(&mut RunOut, f64, usize, &str, f64),
+    ) {
+        let row = self.abilities.len() + 1 + self.procs.len();
+        let o = self.roll_with_miss(rng, sh.miss_percent, true);
+        let tl = &mut out.tally[row];
+        tl.casts += 1.0;
+        let mut dmg = 0.0;
+        match o {
+            Outcome::Crit => tl.crits += 1.0,
+            Outcome::Hit => tl.hits += 1.0,
+            _ => tl.misses += 1.0,
+        }
+        if landed(o) {
+            let w = &sh.weapon;
+            let base = w.min_damage
+                + rng.unit() * (w.max_damage - w.min_damage)
+                + sh.ammo_dps * w.speed
+                + sh.attack_power / self.rap_divisor * w.speed;
+            let shape = if o == Outcome::Crit {
+                sh.crit_mult
+            } else {
+                1.0
+            };
+            dmg = base * self.hand_armor(false, t) * shape * self.fight.damage_factor(t);
+        }
+        out.tally[row].damage += dmg;
+        out.add(t, dmg);
+        log(out, t, row, outcome_name(o), dmg);
+    }
+
+    /// A landed melee hit may give one extra main-hand swing (Hack and Slash), by the
+    /// chance of the hand that hit; it cannot chain.
+    pub(super) fn extra_attack(
+        &self,
+        off_hand: bool,
+        t: f64,
+        rap: f64,
+        rng: &mut Rng,
+        out: &mut RunOut,
+        trigger_until: &[f64],
+        log: &impl Fn(&mut RunOut, f64, usize, &str, f64),
+    ) {
+        let chance = self.hand_extra_attack[off_hand as usize];
+        if chance > 0.0 && rng.unit() * 100.0 < chance {
+            self.swing(false, t, rap, rng, out, trigger_until, log, false);
+        }
+    }
+
+    /// One landed hit of ability `i` before the fight's damage factor: weapon,
+    /// flat and attack-power damage, combo points, talents, armor and crit.
+    pub(super) fn direct_damage(
+        &self,
+        i: usize,
+        o: Outcome,
+        rng: &mut Rng,
+        rap: f64,
+        points: u32,
+        t: f64,
+    ) -> f64 {
+        let a = &self.abilities[i].1;
+        let armor = if a.armor_applies {
+            self.hand_armor(a.off_hand, t)
+        } else {
+            1.0
+        };
+        let off = self
+            .stats
+            .melee
+            .as_ref()
+            .filter(|_| a.off_hand)
+            .and_then(|m| {
+                m.off_hand
+                    .as_ref()
+                    .map(|w| (w, m.off_hand_damage_multiplier))
+            });
+        let weapon = if a.weapon_damage {
+            let hand = off.map_or(&self.stats.weapon, |(w, _)| w);
+            let percent = match (hand.dagger, a.dagger_weapon_percent) {
+                (true, Some(p)) => p,
+                _ => a.weapon_percent,
+            };
+            let hit = match off {
+                Some((w, share)) => {
+                    let speed = if a.normalized_speed {
+                        self.off_hand_norm_speed
+                    } else {
+                        w.speed
+                    };
+                    (w.min_damage
+                        + rng.unit() * (w.max_damage - w.min_damage)
+                        + rap / self.rap_divisor * speed)
+                        * share
+                }
+                None => self.weapon_hit(rng, rap, a.normalized_speed),
+            };
+            hit * (percent / 100.0)
+        } else {
+            0.0
+        };
+        let combo_damage = a.combo_damage.map_or(0.0, |cd| {
+            let (low, high) = cd.range(points);
+            low + rng.unit() * (high - low) + cd.ap_per_point * points as f64 * rap
+        });
+        let crit = if o == Outcome::Crit {
+            self.crit_mult[i + 1]
+        } else {
+            1.0
+        };
+        (weapon + a.flat_damage + a.rap_coefficient * rap + combo_damage)
+            * self.damage_mult[i + 1]
+            * armor
+            * crit
+    }
+}

@@ -1,0 +1,140 @@
+//! Random rolls: the attack table, weapon damage rolls and the armor a hand hits through.
+
+use super::*;
+
+/// SplitMix64: small, fast and identical on every platform.
+pub(super) struct Rng(pub(super) u64);
+
+impl Rng {
+    pub(super) fn next_u64(&mut self) -> u64 {
+        self.0 = self.0.wrapping_add(0x9E37_79B9_7F4A_7C15);
+        let mut z = self.0;
+        z = (z ^ (z >> 30)).wrapping_mul(0xBF58_476D_1CE4_E5B9);
+        z = (z ^ (z >> 27)).wrapping_mul(0x94D0_49BB_1331_11EB);
+        z ^ (z >> 31)
+    }
+
+    /// Uniform in [0, 1).
+    pub(super) fn unit(&mut self) -> f64 {
+        (self.next_u64() >> 11) as f64 / (1u64 << 53) as f64
+    }
+}
+
+#[derive(Clone, Copy, PartialEq)]
+pub(super) enum Outcome {
+    Miss,
+    Hit,
+    Crit,
+    /// Melee only: the boss dodged.
+    Dodge,
+    /// Melee auto attacks only: a hit for reduced damage.
+    Glance,
+}
+
+/// The attack connected (not a miss or a dodge).
+pub(super) fn landed(o: Outcome) -> bool {
+    !matches!(o, Outcome::Miss | Outcome::Dodge)
+}
+
+pub(super) fn outcome_name(o: Outcome) -> &'static str {
+    match o {
+        Outcome::Dodge => "dodge",
+        Outcome::Glance => "glance",
+        Outcome::Miss => "miss",
+        Outcome::Hit => "hit",
+        Outcome::Crit => "crit",
+    }
+}
+
+impl<'a> Model<'a> {
+    /// A ranged attack: a hit roll, then a crit roll on a shot that landed (the
+    /// Forever hunter wiki's two-roll system; cmangos). Drawn once: the part of
+    /// the roll past the miss chance is scaled to the landed shots.
+    pub(super) fn roll(&self, rng: &mut Rng, can_crit: bool) -> Outcome {
+        self.roll_with_miss(rng, self.stats.miss_percent, can_crit)
+    }
+
+    /// `roll` with another miss chance (Shoot's ranged weapon skill).
+    pub(super) fn roll_with_miss(&self, rng: &mut Rng, miss: f64, can_crit: bool) -> Outcome {
+        let u = rng.unit() * 100.0;
+        if u < miss {
+            Outcome::Miss
+        } else if can_crit && u < miss + (100.0 - miss) * self.stats.crit_percent / 100.0 {
+            Outcome::Crit
+        } else {
+            Outcome::Hit
+        }
+    }
+
+    /// Weapon roll, ammo and attack power for one weapon attack.
+    pub(super) fn weapon_hit(&self, rng: &mut Rng, rap: f64, normalized: bool) -> f64 {
+        let rap_speed = if normalized {
+            self.rap_norm_speed
+        } else {
+            self.stats.weapon.speed
+        };
+        let w = &self.stats.weapon;
+        w.min_damage
+            + rng.unit() * (w.max_damage - w.min_damage)
+            + if self.auto.uses_ammo {
+                self.stats.ammo_dps * w.speed
+            } else {
+                0.0
+            }
+            + rap / self.rap_divisor * rap_speed
+    }
+
+    /// An attack that cannot miss or be dodged: a crit roll at the character's crit chance.
+    pub(super) fn roll_sure(&self, rng: &mut Rng, can_crit: bool) -> Outcome {
+        if can_crit && rng.unit() * 100.0 < self.stats.crit_percent {
+            Outcome::Crit
+        } else {
+            Outcome::Hit
+        }
+    }
+
+    /// The melee attack table (see `crate::melee`), drawn once: miss, dodge,
+    /// glancing blow (auto attacks), crit, else hit, with a special attack's crit
+    /// counted on landed hits only. An attack that cannot crit hits instead.
+    pub(super) fn roll_table(
+        &self,
+        rng: &mut Rng,
+        auto: bool,
+        off_hand: bool,
+        can_crit: bool,
+        crit_bonus: f64,
+    ) -> Outcome {
+        let Some(o) = self.stats.outcomes_with_crit(auto, off_hand, crit_bonus) else {
+            return Outcome::Hit;
+        };
+        let u = rng.unit() * 100.0;
+        let mut edge = o.miss;
+        if u < edge {
+            return Outcome::Miss;
+        }
+        edge += o.dodge;
+        if u < edge {
+            return Outcome::Dodge;
+        }
+        edge += o.glance;
+        if u < edge {
+            return Outcome::Glance;
+        }
+        edge += o.crit;
+        if can_crit && u < edge {
+            Outcome::Crit
+        } else {
+            Outcome::Hit
+        }
+    }
+
+    /// Armor multiplier for a hit at time `t` with the main hand or the off hand.
+    pub(super) fn hand_armor(&self, off_hand: bool, t: f64) -> f64 {
+        let m = self
+            .armor_ramp
+            .iter()
+            .find(|(until, _)| t < *until - EPS)
+            .map_or(&self.armor_mult, |(_, m)| m);
+        m[usize::from(off_hand)]
+    }
+}

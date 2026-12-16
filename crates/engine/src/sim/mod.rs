@@ -1,0 +1,264 @@
+//! Event-driven combat simulation, the same for every class.
+
+use crate::data::{Ability, AutoAttack, ClassData, Gap, OnHitProc, Status, Usage};
+use crate::melee::melee_table;
+use crate::stats::{Character, Stats, Weapon, derive_stats};
+use crate::talents::{ComboChance, EffectKind, TriggerEvent, TriggeredEffect, talent_bonuses};
+use serde::{Deserialize, Serialize};
+
+mod attacks;
+mod effects;
+mod fight;
+mod model;
+mod pick;
+mod run;
+mod table;
+
+use effects::*;
+pub use fight::{Access, ArmorStep, Fight, Goal, TargetWindow, UptimeWindow};
+pub(crate) use model::Model;
+use model::*;
+use pick::*;
+pub(crate) use run::RunOut;
+use table::*;
+
+const EPS: f64 = 1e-9;
+/// Events kept from the first fight: enough for a long fight with fast melee and poisons.
+const LOG_LIMIT: usize = 6000;
+const MANA_SAMPLE_SECONDS: f64 = 5.0;
+/// Width of one DPS timeline bucket.
+pub const TIMELINE_SECONDS: f64 = 5.0;
+
+/// Counts finished fights and passes `(done, total)` to a callback about 100
+/// times per job, so a caller can show progress without slowing the fights.
+pub struct Progress<'a> {
+    done: u64,
+    total: u64,
+    every: u64,
+    report: &'a mut dyn FnMut(u64, u64),
+}
+
+impl<'a> Progress<'a> {
+    pub fn new(total: u64, report: &'a mut dyn FnMut(u64, u64)) -> Self {
+        Self {
+            done: 0,
+            total,
+            every: (total / 100).max(1),
+            report,
+        }
+    }
+
+    fn fight(&mut self) {
+        self.done += 1;
+        if self.done % self.every == 0 || self.done == self.total {
+            (self.report)(self.done, self.total);
+        }
+    }
+}
+
+/// Mixed into a fight's seed for the energy tick phase.
+const ENERGY_PHASE_SEED: u64 = 0xd1b5_4a32_d192_ed03;
+
+/// Averaged results of all simulated fights.
+#[derive(Debug, Clone, Serialize)]
+pub struct SimResult {
+    /// Talents the character took that change nothing in the simulation, as
+    /// "Name: why".
+    pub talents_not_simulated: Vec<String>,
+    pub iterations: u32,
+    pub duration_seconds: f64,
+    /// Damage to the boss per second.
+    pub dps_mean: f64,
+    pub dps_std_dev: f64,
+    /// Damage to the boss and to adds per second; equals `dps_mean` without adds.
+    pub total_dps_mean: f64,
+    /// Share of the fight with full access (every ability), in percent.
+    pub uptime_percent: f64,
+    /// Share of the fight in which only ranged attacks are possible, in percent.
+    pub ranged_only_percent: f64,
+    /// Actions per minute: rotation abilities used, not the automatic attack.
+    pub apm: f64,
+    /// Mean DPS of all fights in each `TIMELINE_SECONDS` bucket; the last
+    /// bucket divides by its real width.
+    pub dps_timeline: Vec<f64>,
+    pub stats: Stats,
+    /// Damage sources, the auto attack first, then the rotation in priority order.
+    pub sources: Vec<SourceResult>,
+    pub gaps: Vec<Gap>,
+    /// Events of the first fight, capped at 300 entries.
+    pub log: Vec<LogEntry>,
+    /// Mana of the first fight every 5 seconds.
+    pub mana: Vec<ManaPoint>,
+    /// Buffs from the rotation, then talent effects, with their mean uptime.
+    pub buffs: Vec<BuffUptime>,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct BuffUptime {
+    pub name: String,
+    /// Share of the fight the buff is active, in percent.
+    pub uptime_percent: f64,
+}
+
+/// Per-fight averages for one damage source.
+#[derive(Debug, Clone, Default, Serialize)]
+pub struct SourceResult {
+    pub name: String,
+    /// Damage to the boss per fight.
+    pub damage: f64,
+    pub dps: f64,
+    /// Damage to adds per fight.
+    pub add_damage: f64,
+    /// Share of all damage (boss and adds), in percent.
+    pub share_percent: f64,
+    pub casts: f64,
+    pub hits: f64,
+    pub crits: f64,
+    pub misses: f64,
+    pub ticks: f64,
+    pub dodges: f64,
+    pub glances: f64,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct LogEntry {
+    pub time: f64,
+    pub source: String,
+    pub event: String,
+    pub damage: f64,
+    /// For a buff: when it runs out, unless it is refreshed first.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub until: Option<f64>,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct ManaPoint {
+    pub time: f64,
+    pub mana: f64,
+}
+
+/// Simulates `fight.iterations` fights and averages them.
+pub fn simulate(data: &ClassData, c: &Character) -> Result<SimResult, String> {
+    simulate_with_progress(data, c, &mut |_, _| {})
+}
+
+/// `simulate`, reporting `(fights done, total)` to `report` as it goes.
+pub fn simulate_with_progress(
+    data: &ClassData,
+    c: &Character,
+    report: &mut dyn FnMut(u64, u64),
+) -> Result<SimResult, String> {
+    let model = Model::new(data, c)?;
+    let runs = model.run_all(&mut Progress::new(model.fight.iterations as u64, report));
+    let n = runs.len() as f64;
+    let d = c.fight.duration_seconds;
+    let dps: Vec<f64> = runs.iter().map(|r| r.total / d).collect();
+    let (dps_mean, dps_std_dev) = mean_sd(&dps);
+    let total_dps_mean = runs.iter().map(|r| (r.total + r.adds) / d).sum::<f64>() / n;
+
+    let mut sources: Vec<SourceResult> = model
+        .source_names()
+        .into_iter()
+        .map(|name| SourceResult {
+            name,
+            ..Default::default()
+        })
+        .collect();
+    for r in &runs {
+        for (s, t) in sources.iter_mut().zip(&r.tally) {
+            s.damage += t.damage / n;
+            s.add_damage += t.add_damage / n;
+            s.casts += t.casts / n;
+            s.hits += t.hits / n;
+            s.crits += t.crits / n;
+            s.misses += t.misses / n;
+            s.ticks += t.ticks / n;
+            s.dodges += t.dodges / n;
+            s.glances += t.glances / n;
+        }
+    }
+    let mut dps_timeline = vec![0.0; runs.first().map_or(0, |r| r.timeline.len())];
+    for r in &runs {
+        for (x, b) in dps_timeline.iter_mut().zip(&r.timeline) {
+            *x += b / n;
+        }
+    }
+    for (i, x) in dps_timeline.iter_mut().enumerate() {
+        let start = i as f64 * TIMELINE_SECONDS;
+        *x /= (d - start).min(TIMELINE_SECONDS);
+    }
+    let total: f64 = sources.iter().map(|s| s.damage + s.add_damage).sum();
+    for s in &mut sources {
+        s.dps = s.damage / d;
+        s.share_percent = if total > 0.0 {
+            100.0 * (s.damage + s.add_damage) / total
+        } else {
+            0.0
+        };
+    }
+
+    let mut buffs: Vec<BuffUptime> = Vec::new();
+    // Uptime over the time the target can be hit: a buff is no use while it cannot be.
+    let hittable = model.fight.hittable_seconds(0.0, d);
+    let uptime = |time: &dyn Fn(&RunOut) -> f64| {
+        if hittable > 0.0 {
+            100.0 * runs.iter().map(|r| time(r)).sum::<f64>() / n / hittable
+        } else {
+            0.0
+        }
+    };
+    for (i, (name, a)) in model.abilities.iter().enumerate() {
+        if a.buff.is_some() {
+            buffs.push(BuffUptime {
+                name: name.clone(),
+                uptime_percent: uptime(&|r| r.buff_time[i]),
+            });
+        }
+    }
+    for (k, e) in model.triggered.iter().enumerate() {
+        buffs.push(BuffUptime {
+            name: e.name.clone(),
+            uptime_percent: uptime(&|r| r.trigger_time[k]),
+        });
+    }
+
+    let first = model.run(model.fight.seed, true);
+    Ok(SimResult {
+        talents_not_simulated: crate::talents::not_simulated(data, c),
+        iterations: model.fight.iterations,
+        duration_seconds: d,
+        dps_mean,
+        dps_std_dev,
+        total_dps_mean,
+        uptime_percent: 100.0 * model.fight.access_share(Access::All),
+        ranged_only_percent: 100.0 * model.fight.access_share(Access::Ranged),
+        dps_timeline,
+        apm: sources
+            .iter()
+            .skip(1)
+            .take(model.abilities.len())
+            .map(|s| s.casts)
+            .sum::<f64>()
+            / (d / 60.0),
+        stats: model.stats.clone(),
+        sources,
+        gaps: model.gaps.clone(),
+        log: first.log,
+        mana: first.mana,
+        buffs,
+    })
+}
+
+pub(crate) fn mean_sd(xs: &[f64]) -> (f64, f64) {
+    let n = xs.len() as f64;
+    if n == 0.0 {
+        return (0.0, 0.0);
+    }
+    let mean = xs.iter().sum::<f64>() / n;
+    let var = if n > 1.0 {
+        xs.iter().map(|x| (x - mean).powi(2)).sum::<f64>() / (n - 1.0)
+    } else {
+        0.0
+    };
+    (mean, var.sqrt())
+}
