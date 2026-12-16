@@ -45,7 +45,9 @@ impl ClassRules for Mage {
         let hit = c.gear_hit_percent + a.racials.hit_percent + t.hit_percent;
         let miss_percent = (base_miss - hit).max(0.0);
 
-        let attack_interval = weapon.speed / (1.0 + a.racials.haste_percent / 100.0);
+        let attack_interval = weapon.speed
+            / (1.0 + a.racials.haste_percent / 100.0)
+            / (1.0 + c.gear_haste_percent / 100.0);
 
         Ok(Stats {
             strength: a.strength,

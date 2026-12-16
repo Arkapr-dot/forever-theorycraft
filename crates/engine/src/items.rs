@@ -2,7 +2,7 @@
 //! for wearing them. `apply_gear` turns a character's equipped item ids into
 //! the gear bonuses the stats and the simulation read.
 
-use crate::data::{ClassData, OnHitProc};
+use crate::data::{ClassData, OnHitProc, Status};
 use crate::stats::{Character, Weapon};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
@@ -71,10 +71,53 @@ pub struct Item {
     pub set_id: Option<u32>,
     /// Use, proc and equip lines the stats do not cover.
     #[serde(default)]
-    pub effects: Vec<String>,
-    /// The simulated form of its chance-on-hit effect; its effects are then not listed as missing.
+    pub effects: Vec<ItemEffect>,
+    /// The simulated form of its chance-on-hit effect. On a weapon only hits
+    /// with that weapon trigger it.
     #[serde(default, rename = "proc")]
     pub on_hit: Option<OnHitProc>,
+    /// The simulated form of its on-use effect.
+    #[serde(default, rename = "use")]
+    pub on_use: Option<OnUse>,
+}
+
+/// An effect line of an item or set bonus, sorted by the importer.
+#[derive(Debug, Clone, Deserialize)]
+pub struct ItemEffect {
+    pub text: String,
+    /// `damage_proc`, `dot_proc`, `extra_attack`, `stat_proc`, `on_use`,
+    /// `creature_attack_power`, `spell`, `utility` or `unknown`.
+    pub kind: String,
+    /// The proc, the use or a stat of the item covers it.
+    #[serde(default)]
+    pub simulated: bool,
+}
+
+impl ItemEffect {
+    /// Whether leaving it out may change the damage: spell and utility effects do not.
+    fn missing(&self) -> bool {
+        !self.simulated && !matches!(self.kind.as_str(), "spell" | "utility")
+    }
+}
+
+/// An on-use buff (Earthstrike, Diamond Flask): used at the pull and again
+/// whenever its cooldown is ready.
+#[derive(Debug, Clone, PartialEq, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct OnUse {
+    /// The item's name; `apply_gear` fills it.
+    #[serde(default)]
+    pub name: String,
+    #[serde(default)]
+    pub attack_power: f64,
+    #[serde(default)]
+    pub strength: f64,
+    #[serde(default)]
+    pub haste_percent: f64,
+    pub duration: f64,
+    pub cooldown: f64,
+    pub status: Status,
+    pub source: String,
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -103,7 +146,7 @@ pub struct SetBonus {
     #[serde(default)]
     pub stats: BTreeMap<String, f64>,
     #[serde(default)]
-    pub effects: Vec<String>,
+    pub effects: Vec<ItemEffect>,
     /// The bonus's chance on hit, when the engine simulates it.
     #[serde(default, rename = "proc")]
     pub on_hit: Option<OnHitProc>,
@@ -206,7 +249,7 @@ pub fn apply_gear(
     let mut stats: BTreeMap<String, f64> = BTreeMap::new();
     let mut add = |from: &BTreeMap<String, f64>| {
         for (k, v) in from {
-            *stats.entry(k.clone()).or_default() += v;
+            stack(&mut stats, k, *v);
         }
     };
 
@@ -248,11 +291,26 @@ pub fn apply_gear(
         }
         add(&item.stats);
         if let Some(p) = &item.on_hit {
-            out.procs.push(p.clone());
-        } else {
-            for e in &item.effects {
-                summary.not_simulated.push(format!("{}: {e}", item.name));
+            let mut p = p.clone();
+            // A weapon's chance on hit comes from hits with that weapon only.
+            if item.weapon.is_some() && *slot == "Off Hand" {
+                p.off_hand_only = true;
+                p.name.push_str("_off_hand");
+            } else if item.weapon.is_some() && *slot == "Main Hand" {
+                p.main_hand_only = true;
             }
+            out.procs.push(p);
+        }
+        if let Some(u) = &item.on_use {
+            out.uses.push(OnUse {
+                name: item.name.clone(),
+                ..u.clone()
+            });
+        }
+        for e in item.effects.iter().filter(|e| e.missing()) {
+            summary
+                .not_simulated
+                .push(format!("{}: {}", item.name, e.text));
         }
         worn.insert(slot, item);
     }
@@ -289,17 +347,18 @@ pub fn apply_gear(
         let active: Vec<&SetBonus> = set.bonuses.iter().filter(|b| b.pieces <= pieces).collect();
         for b in &active {
             add(&b.stats);
-            if let Some(p) = &b.on_hit {
-                // Two sets with the same bonus (the two Darkmantle sets) give one aura.
-                if !out.procs.iter().any(|q| q.name == p.name) {
-                    out.procs.push(p.clone());
-                }
-            } else {
-                for e in &b.effects {
-                    summary
-                        .not_simulated
-                        .push(format!("{} ({}): {e}", set.name, b.pieces));
-                }
+            // Two sets with the same bonus (the two Darkmantle sets) give one aura.
+            if let Some(p) = b
+                .on_hit
+                .as_ref()
+                .filter(|p| !out.procs.iter().any(|q| q.name == p.name))
+            {
+                out.procs.push(p.clone());
+            }
+            for e in b.effects.iter().filter(|e| e.missing()) {
+                summary
+                    .not_simulated
+                    .push(format!("{} ({}): {}", set.name, b.pieces, e.text));
             }
         }
         if !active.is_empty() {
@@ -312,6 +371,12 @@ pub fn apply_gear(
     }
 
     let mut weapon_bonus: BTreeMap<&str, f64> = BTreeMap::new();
+    // "+N Weapon Damage" on an item: added to every weapon, like an enchant on each.
+    if let Some(v) = stats.remove("weapon_damage") {
+        for slot in ["Main Hand", "Off Hand", "Ranged"] {
+            weapon_bonus.insert(slot, v);
+        }
+    }
     for (slot, name) in &c.enchants {
         let item = worn
             .get(slot.as_str())
@@ -332,7 +397,7 @@ pub fn apply_gear(
             if k == "weapon_damage" {
                 *weapon_bonus.entry(slot.as_str()).or_default() += v;
             } else {
-                *stats.entry(k.clone()).or_default() += v;
+                stack(&mut stats, k, *v);
             }
         }
         match (&e.on_hit, slot.as_str()) {
@@ -417,6 +482,15 @@ pub fn apply_gear(
             "ranged_attack_power" if ranged => out.gear_attack_power += v,
             "ranged_attack_power" => out.ranged_only_attack_power += v,
             "crit_percent" => out.gear_crit_percent += v,
+            // Melee only: a ranged class's attacks do not get it.
+            "melee_crit_percent" if !ranged => out.gear_crit_percent += v,
+            "haste_percent" => out.gear_haste_percent = haste_sum(out.gear_haste_percent, v),
+            // Attack power against one creature type counts only against that boss.
+            s if s.starts_with("attack_power_vs_") => {
+                if c.fight.is_creature(&s["attack_power_vs_".len()..]) {
+                    out.gear_attack_power += v;
+                }
+            }
             "hit_percent" => out.gear_hit_percent += v,
             "dodge_reduction_percent" => out.gear_dodge_reduction_percent += v,
             s if [&skill, &off_skill, &shoot_skill]
@@ -447,4 +521,19 @@ pub fn apply_gear(
     }
     out.weapon_skill += main_skill_gain;
     Ok((out, summary))
+}
+
+/// Adds a gear stat; attack speed from each source multiplies (cmangos `ApplyPercentModFloatVar`).
+fn stack(stats: &mut BTreeMap<String, f64>, k: &str, v: f64) {
+    let e = stats.entry(k.to_string()).or_default();
+    *e = if k == "haste_percent" {
+        haste_sum(*e, v)
+    } else {
+        *e + v
+    };
+}
+
+/// Two attack speed bonuses in percent, combined: 1% and 1% give 2.01%.
+fn haste_sum(a: f64, b: f64) -> f64 {
+    ((1.0 + a / 100.0) * (1.0 + b / 100.0) - 1.0) * 100.0
 }

@@ -56,7 +56,9 @@ impl ClassRules for Paladin {
         let hit = c.gear_hit_percent + a.racials.hit_percent + t.hit_percent;
         let miss_percent = (base_miss - (hit - suppression).max(0.0)).max(0.0);
 
-        let attack_interval = weapon.speed / (1.0 + a.racials.haste_percent / 100.0);
+        let attack_interval = weapon.speed
+            / (1.0 + a.racials.haste_percent / 100.0)
+            / (1.0 + c.gear_haste_percent / 100.0);
 
         Ok(Stats {
             strength: a.strength,

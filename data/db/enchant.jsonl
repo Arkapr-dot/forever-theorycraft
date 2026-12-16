@@ -106,7 +106,7 @@
 {"name":"Enchant Weapon - Greater Striking","profession":"enchanting","group":"Weapon","skill":245,"forever":"same","status":"sourced","position":105}
 {"name":"Enchant Cloak - Greater Resistance","profession":"enchanting","group":"Cloak","skill":265,"forever":"same","status":"sourced","position":106}
 {"name":"Enchant Shield - Greater Stamina","profession":"enchanting","group":"Shield","skill":265,"forever":"same","status":"sourced","position":107}
-{"name":"Enchant Weapon - Fiery Weapon","profession":"enchanting","group":"Weapon","skill":265,"forever":"same","status":"sourced","effect":"Often strike for 40 additional fire damage.","position":108}
+{"name":"Enchant Weapon - Fiery Weapon","profession":"enchanting","group":"Weapon","skill":265,"forever":"same","status":"sourced","effect":"Often strike for 40 additional fire damage.","position":108,"proc":"fiery_weapon"}
 {"name":"Enchant Gloves - Minor Haste","profession":"enchanting","group":"Gloves","skill":250,"forever":"same","status":"sourced","position":109}
 {"name":"Enchant Bracer - Superior Spirit","profession":"enchanting","group":"Bracer","skill":270,"forever":"same","status":"sourced","position":110}
 {"name":"Enchant Gloves - Greater Agility","profession":"enchanting","group":"Gloves","skill":270,"forever":"same","status":"sourced","position":111}

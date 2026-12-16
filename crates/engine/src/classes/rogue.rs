@@ -65,7 +65,7 @@ impl ClassRules for Rogue {
                 - v("crit_suppression_per_level")? * diff)
                 .max(0.0);
 
-        let haste = 1.0 + a.racials.haste_percent / 100.0;
+        let haste = (1.0 + a.racials.haste_percent / 100.0) * (1.0 + c.gear_haste_percent / 100.0);
         let off_hand_interval = off_hand.as_ref().map_or(0.0, |w| w.speed / haste);
         let off_hand_damage_multiplier = if dual_wield {
             v("off_hand_damage_multiplier")? * (1.0 + t.off_hand_damage_percent / 100.0)

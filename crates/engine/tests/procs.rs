@@ -89,6 +89,15 @@ fn proc(name: &str) -> OnHitProc {
         strength: 0.0,
         duration: 0.0,
         energy: 0.0,
+        normalized: false,
+        school: None,
+        dot_damage: 0.0,
+        dot_seconds: 0.0,
+        extra_attacks: 0,
+        attack_power: 0.0,
+        haste_percent: 0.0,
+        creature: None,
+        creature_attack_power: 0.0,
         status: Status::Verified,
         source: "test".into(),
     }
@@ -437,4 +446,180 @@ fn a_weapon_enchant_procs_from_eviscerate_but_a_poison_does_not() {
         .procs_enchants = None;
     let r = simulate(&d, &c).unwrap();
     assert_eq!(source(&r, "crusader").casts, 2.0);
+}
+
+#[test]
+fn a_proc_with_no_rate_uses_the_weapon_speed_hand_calculated() {
+    let (d, mut c) = certain();
+    c.weapon = Some(weapon(100.0, 2.0));
+    c.fight.duration_seconds = 1.0;
+    // cmangos: 1.8% per second of main-hand speed, 1.6% per second off hand.
+    // The 100 s off hand is over 100%: its one swing always procs it.
+    c.procs = vec![OnHitProc {
+        chance_percent: 0.0,
+        normalized: true,
+        min_damage: 10.0,
+        max_damage: 10.0,
+        off_hand_only: true,
+        ..proc("normalized_off_hand")
+    }];
+    let r = simulate(&d, &c).unwrap();
+    assert_eq!(source(&r, "normalized_off_hand").casts, 1.0);
+    // A 2.0 s main hand: 3.6% of its swings.
+    c.procs[0].off_hand_only = false;
+    c.procs[0].main_hand_only = true;
+    c.fight.duration_seconds = 600.0;
+    c.fight.iterations = 50;
+    let r = simulate(&d, &c).unwrap();
+    // 301 main-hand swings: at 0, 2, ..., 600 s.
+    let share = source(&r, "normalized_off_hand").casts / 301.0;
+    assert!((share - 0.036).abs() < 0.004, "{share}");
+}
+
+#[test]
+fn an_extra_attacks_proc_swings_the_main_hand_that_often_hand_calculated() {
+    let (d, mut c) = certain();
+    c.weapon = Some(weapon(100.0, 2.0));
+    c.fight.duration_seconds = 1.0;
+    c.procs = vec![OnHitProc {
+        extra_attacks: 2,
+        main_hand_only: true,
+        ..proc("thrash_blade")
+    }];
+    let ap = derive_stats(&d, &c).unwrap().attack_power;
+    let r = simulate(&d, &c).unwrap();
+    // The swing at 0 s procs it once: two main-hand white swings, which do not
+    // proc it again at 100%.
+    assert_eq!(source(&r, "thrash_blade").casts, 1.0);
+    let main = 100.0 + ap / 14.0 * 2.0;
+    let swings = r
+        .log
+        .iter()
+        .filter(|e| e.source == "melee" && (e.damage - main).abs() < 1e-9)
+        .count();
+    assert_eq!(swings, 3);
+    // They are white swings (cmangos AttackerStateUpdate): they can glance.
+    let (mut d, c) = (d, c);
+    d.values.get_mut("glance_base_percent").unwrap().value = 100.0;
+    let r = simulate(&d, &c).unwrap();
+    let melee = source(&r, "melee");
+    // The main hand at 0 s, its two extra swings and the off hand at 0 s.
+    assert_eq!(melee.casts, 4.0);
+    assert_eq!(melee.glances, 4.0);
+}
+
+#[test]
+fn a_physical_proc_meets_armor_like_the_swing_hand_calculated() {
+    let (d, mut c) = certain();
+    c.weapon = Some(weapon(100.0, 2.0));
+    c.fight.duration_seconds = 1.0;
+    c.fight.target_armor = 3000.0;
+    c.procs = vec![OnHitProc {
+        min_damage: 50.0,
+        max_damage: 50.0,
+        school: Some("physical".into()),
+        main_hand_only: true,
+        ..proc("sword_slash")
+    }];
+    let ap = derive_stats(&d, &c).unwrap().attack_power;
+    let r = simulate(&d, &c).unwrap();
+    let swing = r
+        .log
+        .iter()
+        .find(|e| e.source == "melee" && e.damage > 50.0)
+        .unwrap()
+        .damage;
+    // The same armor factor as the main-hand swing it came from.
+    close(
+        source(&r, "sword_slash").damage / 50.0,
+        swing / (100.0 + ap / 14.0 * 2.0),
+    );
+    assert!(source(&r, "sword_slash").damage < 50.0);
+    // Every hit crits: a physical proc by the melee multiplier (x2), a magic one by 1.5.
+    c.gear_crit_percent = 100.0;
+    c.fight.target_armor = 0.0;
+    close(
+        source(&simulate(&d, &c).unwrap(), "sword_slash").damage,
+        100.0,
+    );
+    c.procs[0].school = Some("fire".into());
+    close(
+        source(&simulate(&d, &c).unwrap(), "sword_slash").damage,
+        75.0,
+    );
+}
+
+#[test]
+fn a_damage_over_time_proc_ticks_every_three_seconds_hand_calculated() {
+    let (d, mut c) = certain();
+    c.weapon = Some(weapon(100.0, 100.0));
+    c.fight.duration_seconds = 10.0;
+    // 90 over 9 s: three ticks of 30, at 3, 6 and 9 s after the swing at 0 s.
+    c.procs = vec![OnHitProc {
+        dot_damage: 90.0,
+        dot_seconds: 9.0,
+        main_hand_only: true,
+        ..proc("bleed")
+    }];
+    let r = simulate(&d, &c).unwrap();
+    let p = source(&r, "bleed");
+    assert_eq!(p.casts, 1.0);
+    assert_eq!(p.ticks, 3.0);
+    close(p.damage, 90.0);
+    let times: Vec<f64> = r
+        .log
+        .iter()
+        .filter(|e| e.source == "bleed" && e.damage > 0.0)
+        .map(|e| e.time)
+        .collect();
+    assert_eq!(times, [3.0, 6.0, 9.0]);
+}
+
+#[test]
+fn gear_haste_shortens_the_swing_hand_calculated() {
+    let (d, mut c) = certain();
+    c.weapon = Some(weapon(100.0, 2.0));
+    c.fight.duration_seconds = 3.3;
+    let swings = |c: &Character| source(&simulate(&d, c).unwrap(), "melee").casts;
+    // Main hand at 0 and 2 s, the off hand at 0 s.
+    assert_eq!(swings(&c), 3.0);
+    // 25% haste: 2.0 / 1.25 = 1.6 s, so 0, 1.6 and 3.2 s.
+    c.gear_haste_percent = 25.0;
+    assert_eq!(swings(&c), 4.0);
+}
+
+#[test]
+fn an_on_use_buff_runs_at_the_pull_and_each_cooldown_hand_calculated() {
+    let (d, mut c) = certain();
+    c.weapon = Some(weapon(100.0, 2.0));
+    c.fight.duration_seconds = 125.0;
+    // Earthstrike: 280 attack power for 20 s every 2 minutes.
+    c.uses = vec![forever_engine::items::OnUse {
+        name: "Earthstrike".into(),
+        attack_power: 280.0,
+        strength: 0.0,
+        haste_percent: 0.0,
+        duration: 20.0,
+        cooldown: 120.0,
+        status: Status::Sourced,
+        source: "test".into(),
+    }];
+    let ap = derive_stats(&d, &c).unwrap().attack_power;
+    let r = simulate(&d, &c).unwrap();
+    let at = |time: f64| {
+        r.log
+            .iter()
+            .find(|e| e.source == "melee" && (e.time - time).abs() < 1e-9 && e.damage > 100.0)
+            .unwrap()
+            .damage
+    };
+    let with = 100.0 + (ap + 280.0) / 14.0 * 2.0;
+    let without = 100.0 + ap / 14.0 * 2.0;
+    close(at(0.0), with);
+    close(at(18.0), with);
+    close(at(20.0), without);
+    close(at(118.0), without);
+    close(at(120.0), with);
+    // A sourced use is listed among the values not checked in game.
+    assert!(r.gaps.iter().any(|g| g.name.starts_with("use:")));
 }

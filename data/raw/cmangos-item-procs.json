@@ -1,0 +1,620 @@
+{
+ "source": "cmangos classic-db z2815 (item_template, spell_template, spell_proc_event)",
+ "note": "trigger 2 = chance on hit, 1 = equip aura with a proc. Rule (mangos-classic e3e1c68 Unit::GetWeaponProcChance): procs_per_minute when set, else a proc_chance above 100 means 1.8 x weapon speed % in the main hand and 1.6 x in the off hand, else proc_chance %.",
+ "items": [
+  {
+   "item_id": 809,
+   "spell_id": 17504,
+   "spell": "Rend",
+   "trigger": 2,
+   "proc_chance": 101
+  },
+  {
+   "item_id": 810,
+   "spell_id": 13439,
+   "spell": "Frostbolt",
+   "trigger": 2,
+   "proc_chance": 101
+  },
+  {
+   "item_id": 811,
+   "spell_id": 18104,
+   "spell": "Wrath",
+   "trigger": 2,
+   "proc_chance": 101,
+   "procs_per_minute": 0.8
+  },
+  {
+   "item_id": 2000,
+   "spell_id": 18091,
+   "spell": "Arcane Blast",
+   "trigger": 2,
+   "proc_chance": 101
+  },
+  {
+   "item_id": 2163,
+   "spell_id": 18138,
+   "spell": "Shadow Bolt",
+   "trigger": 2,
+   "proc_chance": 101
+  },
+  {
+   "item_id": 2263,
+   "spell_id": 14119,
+   "spell": "Lightning Bolt",
+   "trigger": 2,
+   "proc_chance": 101
+  },
+  {
+   "item_id": 2915,
+   "spell_id": 16415,
+   "spell": "Fireball",
+   "trigger": 2,
+   "proc_chance": 101
+  },
+  {
+   "item_id": 3822,
+   "spell_id": 16409,
+   "spell": "Shadow Bolt",
+   "trigger": 2,
+   "proc_chance": 101
+  },
+  {
+   "item_id": 5815,
+   "spell_id": 20869,
+   "spell": "Frost Blast",
+   "trigger": 2,
+   "proc_chance": 101
+  },
+  {
+   "item_id": 6220,
+   "spell_id": 13442,
+   "spell": "Firebolt",
+   "trigger": 2,
+   "proc_chance": 101
+  },
+  {
+   "item_id": 6469,
+   "spell_id": 29636,
+   "spell": "Venom Shot",
+   "trigger": 1,
+   "proc_chance": 100,
+   "procs_per_minute": 3.0
+  },
+  {
+   "item_id": 6472,
+   "spell_id": 18197,
+   "spell": "Poison",
+   "trigger": 2,
+   "proc_chance": 101
+  },
+  {
+   "item_id": 6738,
+   "spell_id": 16403,
+   "spell": "Rend",
+   "trigger": 2,
+   "proc_chance": 101
+  },
+  {
+   "item_id": 6831,
+   "spell_id": 13440,
+   "spell": "Shadow Bolt",
+   "trigger": 2,
+   "proc_chance": 101
+  },
+  {
+   "item_id": 6904,
+   "spell_id": 8313,
+   "spell": "Poison",
+   "trigger": 2,
+   "proc_chance": 101
+  },
+  {
+   "item_id": 9412,
+   "spell_id": 29633,
+   "spell": "Fire Blast",
+   "trigger": 1,
+   "proc_chance": 100,
+   "procs_per_minute": 3.0
+  },
+  {
+   "item_id": 9418,
+   "spell_id": 12731,
+   "spell": "Strength of Stone",
+   "trigger": 2,
+   "proc_chance": 101
+  },
+  {
+   "item_id": 9446,
+   "spell_id": 13482,
+   "spell": "Lightning Bolt",
+   "trigger": 2,
+   "proc_chance": 101
+  },
+  {
+   "item_id": 9467,
+   "spell_id": 3742,
+   "spell": "Static Electricity",
+   "trigger": 2,
+   "proc_chance": 101
+  },
+  {
+   "item_id": 9475,
+   "spell_id": 18206,
+   "spell": "Fatal Wound",
+   "trigger": 2,
+   "proc_chance": 101
+  },
+  {
+   "item_id": 9477,
+   "spell_id": 56,
+   "spell": "Stun",
+   "trigger": 2,
+   "proc_chance": 101
+  },
+  {
+   "item_id": 9478,
+   "spell_id": 16405,
+   "spell": "Wound",
+   "trigger": 2,
+   "proc_chance": 101
+  },
+  {
+   "item_id": 9639,
+   "spell_id": 13532,
+   "spell": "Thunder Clap",
+   "trigger": 2,
+   "proc_chance": 101
+  },
+  {
+   "item_id": 9651,
+   "spell_id": 18081,
+   "spell": "Lightning Bolt",
+   "trigger": 2,
+   "proc_chance": 101
+  },
+  {
+   "item_id": 10626,
+   "spell_id": 12686,
+   "spell": "Enrage",
+   "trigger": 2,
+   "proc_chance": 101
+  },
+  {
+   "item_id": 10761,
+   "spell_id": 13439,
+   "spell": "Frostbolt",
+   "trigger": 2,
+   "proc_chance": 101
+  },
+  {
+   "item_id": 10772,
+   "spell_id": 18075,
+   "spell": "Rend",
+   "trigger": 2,
+   "proc_chance": 101
+  },
+  {
+   "item_id": 10797,
+   "spell_id": 16413,
+   "spell": "Fireball",
+   "trigger": 2,
+   "proc_chance": 101
+  },
+  {
+   "item_id": 10803,
+   "spell_id": 18088,
+   "spell": "Corruption",
+   "trigger": 2,
+   "proc_chance": 100,
+   "procs_per_minute": 1.7
+  },
+  {
+   "item_id": 11121,
+   "spell_id": 16408,
+   "spell": "Shadow Bolt",
+   "trigger": 2,
+   "proc_chance": 101
+  },
+  {
+   "item_id": 11684,
+   "spell_id": 15494,
+   "spell": "Fury of Forgewright",
+   "trigger": 2,
+   "proc_chance": 101,
+   "procs_per_minute": 0.8
+  },
+  {
+   "item_id": 11744,
+   "spell_id": 16433,
+   "spell": "Wound",
+   "trigger": 2,
+   "proc_chance": 101
+  },
+  {
+   "item_id": 11803,
+   "spell_id": 18086,
+   "spell": "Firebolt",
+   "trigger": 2,
+   "proc_chance": 101
+  },
+  {
+   "item_id": 11809,
+   "spell_id": 16559,
+   "spell": "Flame Wrath",
+   "trigger": 2,
+   "proc_chance": 101
+  },
+  {
+   "item_id": 11815,
+   "spell_id": 15600,
+   "spell": "Hand of Justice",
+   "trigger": 1,
+   "proc_chance": 2,
+   "procs_per_minute": 0.6
+  },
+  {
+   "item_id": 11817,
+   "spell_id": 15602,
+   "spell": "Lord General's Sword",
+   "trigger": 2,
+   "proc_chance": 101
+  },
+  {
+   "item_id": 11902,
+   "spell_id": 18089,
+   "spell": "Lightning Bolt",
+   "trigger": 2,
+   "proc_chance": 101
+  },
+  {
+   "item_id": 12243,
+   "spell_id": 15662,
+   "spell": "Fireball",
+   "trigger": 2,
+   "proc_chance": 101
+  },
+  {
+   "item_id": 12463,
+   "spell_id": 14118,
+   "spell": "Rend",
+   "trigger": 2,
+   "proc_chance": 101
+  },
+  {
+   "item_id": 12531,
+   "spell_id": 16454,
+   "spell": "Searing Blast",
+   "trigger": 2,
+   "proc_chance": 101
+  },
+  {
+   "item_id": 12583,
+   "spell_id": 16549,
+   "spell": "Wound",
+   "trigger": 2,
+   "proc_chance": 101,
+   "procs_per_minute": 1.0
+  },
+  {
+   "item_id": 12777,
+   "spell_id": 16898,
+   "spell": "Blaze",
+   "trigger": 2,
+   "proc_chance": 101
+  },
+  {
+   "item_id": 12790,
+   "spell_id": 16916,
+   "spell": "Strength of the Champion",
+   "trigger": 2,
+   "proc_chance": 101
+  },
+  {
+   "item_id": 12791,
+   "spell_id": 13318,
+   "spell": "Rend",
+   "trigger": 2,
+   "proc_chance": 101
+  },
+  {
+   "item_id": 12792,
+   "spell_id": 18082,
+   "spell": "Fireball",
+   "trigger": 2,
+   "proc_chance": 101
+  },
+  {
+   "item_id": 12794,
+   "spell_id": 16921,
+   "spell": "Chain Lightning",
+   "trigger": 2,
+   "proc_chance": 101
+  },
+  {
+   "item_id": 13146,
+   "spell_id": 29635,
+   "spell": "Flaming Shell",
+   "trigger": 1,
+   "proc_chance": 100,
+   "procs_per_minute": 3.0
+  },
+  {
+   "item_id": 13148,
+   "spell_id": 19260,
+   "spell": "Frost Blast",
+   "trigger": 2,
+   "proc_chance": 101
+  },
+  {
+   "item_id": 13183,
+   "spell_id": 18203,
+   "spell": "Poison",
+   "trigger": 2,
+   "proc_chance": 101
+  },
+  {
+   "item_id": 13246,
+   "spell_id": 17352,
+   "spell": "Argent Avenger",
+   "trigger": 2,
+   "proc_chance": 101,
+   "procs_per_minute": 1.0
+  },
+  {
+   "item_id": 13348,
+   "spell_id": 17483,
+   "spell": "Shadow Bolt",
+   "trigger": 2,
+   "proc_chance": 101
+  },
+  {
+   "item_id": 13393,
+   "spell_id": 17500,
+   "spell": "Malown's Slam",
+   "trigger": 2,
+   "proc_chance": 101
+  },
+  {
+   "item_id": 13983,
+   "spell_id": 18289,
+   "spell": "Creeping Mold",
+   "trigger": 2,
+   "proc_chance": 101
+  },
+  {
+   "item_id": 13984,
+   "spell_id": 18276,
+   "spell": "Frost Blast",
+   "trigger": 2,
+   "proc_chance": 101,
+   "procs_per_minute": 1.0
+  },
+  {
+   "item_id": 14487,
+   "spell_id": 18276,
+   "spell": "Frost Blast",
+   "trigger": 2,
+   "proc_chance": 101,
+   "procs_per_minute": 1.0
+  },
+  {
+   "item_id": 14531,
+   "spell_id": 18633,
+   "spell": "Weakening Disease",
+   "trigger": 2,
+   "proc_chance": 101
+  },
+  {
+   "item_id": 14541,
+   "spell_id": 18652,
+   "spell": "Siphon Health",
+   "trigger": 2,
+   "proc_chance": 101
+  },
+  {
+   "item_id": 14576,
+   "spell_id": 18656,
+   "spell": "Corruption",
+   "trigger": 2,
+   "proc_chance": 100,
+   "procs_per_minute": 1.0
+  },
+  {
+   "item_id": 15418,
+   "spell_id": 19874,
+   "spell": "Lightning Bolt",
+   "trigger": 2,
+   "proc_chance": 101
+  },
+  {
+   "item_id": 15814,
+   "spell_id": 16406,
+   "spell": "Rend",
+   "trigger": 2,
+   "proc_chance": 101
+  },
+  {
+   "item_id": 15853,
+   "spell_id": 20586,
+   "spell": "Windreaper",
+   "trigger": 2,
+   "proc_chance": 101
+  },
+  {
+   "item_id": 16004,
+   "spell_id": 29632,
+   "spell": "Shadow Shot",
+   "trigger": 1,
+   "proc_chance": 100,
+   "procs_per_minute": 3.0
+  },
+  {
+   "item_id": 17002,
+   "spell_id": 17511,
+   "spell": "Poison",
+   "trigger": 2,
+   "proc_chance": 101
+  },
+  {
+   "item_id": 17068,
+   "spell_id": 18138,
+   "spell": "Shadow Bolt",
+   "trigger": 2,
+   "proc_chance": 101,
+   "procs_per_minute": 0.8
+  },
+  {
+   "item_id": 17075,
+   "spell_id": 21140,
+   "spell": "Fatal Wound",
+   "trigger": 2,
+   "proc_chance": 101,
+   "procs_per_minute": 0.6
+  },
+  {
+   "item_id": 17193,
+   "spell_id": 21159,
+   "spell": "Fireball",
+   "trigger": 2,
+   "proc_chance": 101,
+   "procs_per_minute": 1.0
+  },
+  {
+   "item_id": 17705,
+   "spell_id": 21919,
+   "spell": "Thrash",
+   "trigger": 2,
+   "proc_chance": 101,
+   "procs_per_minute": 1.0
+  },
+  {
+   "item_id": 17730,
+   "spell_id": 21949,
+   "spell": "Rend",
+   "trigger": 2,
+   "proc_chance": 101
+  },
+  {
+   "item_id": 17738,
+   "spell_id": 21952,
+   "spell": "Poison",
+   "trigger": 2,
+   "proc_chance": 101
+  },
+  {
+   "item_id": 17752,
+   "spell_id": 18205,
+   "spell": "Shadow Bolt",
+   "trigger": 2,
+   "proc_chance": 101
+  },
+  {
+   "item_id": 17753,
+   "spell_id": 29637,
+   "spell": "Keeper's Sting",
+   "trigger": 1,
+   "proc_chance": 100,
+   "procs_per_minute": 3.0
+  },
+  {
+   "item_id": 17766,
+   "spell_id": 21961,
+   "spell": "Wound",
+   "trigger": 2,
+   "proc_chance": 101
+  },
+  {
+   "item_id": 18202,
+   "spell_id": 22639,
+   "spell": "Eskhandar's Rake",
+   "trigger": 2,
+   "proc_chance": 101
+  },
+  {
+   "item_id": 18348,
+   "spell_id": 22850,
+   "spell": "Sanctuary",
+   "trigger": 2,
+   "proc_chance": 101
+  },
+  {
+   "item_id": 19019,
+   "spell_id": 21992,
+   "spell": "Thunderfury",
+   "trigger": 2,
+   "proc_chance": 101,
+   "procs_per_minute": 6.0
+  },
+  {
+   "item_id": 19170,
+   "spell_id": 18211,
+   "spell": "Shadow Bolt",
+   "trigger": 2,
+   "proc_chance": 101,
+   "procs_per_minute": 0.4
+  },
+  {
+   "item_id": 19289,
+   "spell_id": 23686,
+   "spell": "Lightning Strike",
+   "trigger": 1,
+   "proc_chance": 100,
+   "procs_per_minute": 2.0
+  },
+  {
+   "item_id": 19324,
+   "spell_id": 24388,
+   "spell": "Brain Damage",
+   "trigger": 2,
+   "proc_chance": 101,
+   "procs_per_minute": 1.0
+  },
+  {
+   "item_id": 22321,
+   "spell_id": 27656,
+   "spell": "Flame Lash",
+   "trigger": 1,
+   "proc_chance": 100,
+   "procs_per_minute": 3.0
+  }
+ ],
+ "not_in_cmangos": [
+  3078,
+  6681,
+  6953,
+  7710,
+  11816,
+  12631,
+  12632,
+  13952,
+  13982,
+  18324,
+  18383,
+  18388,
+  18498,
+  260186,
+  260205,
+  267369,
+  272999,
+  273819,
+  273841,
+  274265,
+  274270,
+  274271,
+  274293,
+  274952,
+  274963,
+  275439,
+  275441,
+  278219,
+  279480,
+  279852,
+  279876,
+  279895,
+  280206,
+  282632,
+  284050,
+  286430
+ ]
+}

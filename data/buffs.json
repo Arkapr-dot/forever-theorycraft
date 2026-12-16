@@ -112,7 +112,7 @@
    "for": ["melee"],
    "proc": {
     "name": "windfury",
-    "chance_percent": 20.0,
+    "chance_percent": 20,
     "extra_attack_power": 246.0,
     "main_hand_only": true,
     "status": "sourced",

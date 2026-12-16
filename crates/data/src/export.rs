@@ -19,8 +19,9 @@ pub struct File {
 pub fn export(conn: &Connection) -> Result<Vec<File>, DataError> {
     let procs: HashMap<String, Value> = rows(
         conn,
-        "SELECT name, chance_percent, procs_per_minute, min_damage, max_damage, extra_attack_power, main_hand_only,
-                energy, swings_only, strength, duration, status, source FROM proc",
+        "SELECT name, chance_percent, procs_per_minute, normalized, min_damage, max_damage, school, dot_damage,
+                dot_seconds, extra_attacks, extra_attack_power, main_hand_only, energy, swings_only, strength,
+                attack_power, haste_percent, creature, creature_attack_power, duration, status, source FROM proc",
     )?
     .into_iter()
     .map(|p| (text(&p["name"]), Value::Object(p)))
@@ -113,6 +114,16 @@ fn list(rows: Option<&Vec<Row>>, field: &str) -> Value {
     )
 }
 
+/// Effect lines as {text, kind, simulated}.
+fn effect_list(rows: Option<&Vec<Row>>) -> Value {
+    Value::Array(
+        rows.into_iter()
+            .flatten()
+            .map(|r| Value::Object(pick(r, &["text", "kind", "simulated"])))
+            .collect(),
+    )
+}
+
 /// A value with its status: {value, status, source, note}.
 fn tagged(value: Value, row: &Row, prefix: &str) -> Value {
     let mut m = Row::new();
@@ -138,7 +149,12 @@ fn items(conn: &Connection, procs: &HashMap<String, Value>) -> Result<Value, Dat
     )?;
     let effects = grouped(
         conn,
-        "SELECT item_id, text FROM item_effect ORDER BY item_id, position",
+        "SELECT item_id, text, kind, simulated FROM item_effect ORDER BY item_id, position",
+        1,
+    )?;
+    let uses = grouped(
+        conn,
+        "SELECT item_id, attack_power, strength, haste_percent, duration, cooldown, status, source FROM item_use",
         1,
     )?;
     let classes = grouped(
@@ -166,7 +182,7 @@ fn items(conn: &Connection, procs: &HashMap<String, Value>) -> Result<Value, Dat
             o.insert("weapon".into(), Value::Object(w[0].clone()));
         }
         if effects.contains_key(&id) {
-            o.insert("effects".into(), list(effects.get(&id), "text"));
+            o.insert("effects".into(), effect_list(effects.get(&id)));
         }
         o.extend(pick(&r, &["unique", "unique_count", "unique_category"]));
         if classes.contains_key(&id) {
@@ -175,6 +191,9 @@ fn items(conn: &Connection, procs: &HashMap<String, Value>) -> Result<Value, Dat
         o.extend(pick(&r, &["ammo_dps", "ammo_dps_source"]));
         if let Some(p) = r.get("proc") {
             o.insert("proc".into(), procs[&text(p)].clone());
+        }
+        if let Some(u) = uses.get(&id) {
+            o.insert("use".into(), Value::Object(u[0].clone()));
         }
         o.extend(pick(&r, &["set", "set_id"]));
         o.insert("sources".into(), Value::Array(sources.get(&id).into_iter().flatten().cloned().map(Value::Object).collect()));
@@ -193,7 +212,7 @@ fn items(conn: &Connection, procs: &HashMap<String, Value>) -> Result<Value, Dat
     )?;
     let bonus_effects = grouped(
         conn,
-        "SELECT set_id, bonus, text FROM set_bonus_effect ORDER BY set_id, bonus, position",
+        "SELECT set_id, bonus, text, kind, simulated FROM set_bonus_effect ORDER BY set_id, bonus, position",
         2,
     )?;
     let bonuses = grouped(
@@ -212,7 +231,7 @@ fn items(conn: &Connection, procs: &HashMap<String, Value>) -> Result<Value, Dat
             let mut bo = pick(b, &["pieces"]);
             bo.insert("stats".into(), stats(bonus_stats.get(&k)));
             if bonus_effects.contains_key(&k) {
-                bo.insert("effects".into(), list(bonus_effects.get(&k), "text"));
+                bo.insert("effects".into(), effect_list(bonus_effects.get(&k)));
             }
             if let Some(p) = b.get("proc") {
                 bo.insert("proc".into(), procs[&text(p)].clone());

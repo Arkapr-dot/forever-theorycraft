@@ -55,7 +55,8 @@ impl ClassRules for Hunter {
 
         let attack_interval = weapon.speed
             / (1.0 + c.quiver_haste_percent / 100.0)
-            / (1.0 + a.racials.haste_percent / 100.0);
+            / (1.0 + a.racials.haste_percent / 100.0)
+            / (1.0 + c.gear_haste_percent / 100.0);
 
         Ok(Stats {
             strength: a.strength,

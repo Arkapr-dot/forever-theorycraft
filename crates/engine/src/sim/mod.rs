@@ -1,6 +1,7 @@
 //! Event-driven combat simulation, the same for every class.
 
 use crate::data::{Ability, AutoAttack, ClassData, Gap, OnHitProc, Status, Usage};
+use crate::items::OnUse;
 use crate::melee::melee_table;
 use crate::stats::{Character, Stats, Weapon, derive_stats};
 use crate::talents::{ComboChance, EffectKind, TriggerEvent, TriggeredEffect, talent_bonuses};

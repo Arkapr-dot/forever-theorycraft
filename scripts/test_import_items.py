@@ -83,8 +83,55 @@ class TooltipTests(unittest.TestCase):
     def test_attack_power_forms(self):
         t = m.parse_tooltip(["Equip: +10 Attack Power.", "Equip: +18 Attack Power against Undead.",
                              "Equip: Increased Skinning +4.", "Equip: Increased Daggers +3."])
-        self.assertEqual(t["stats"], {"attack_power": 10, "skill_dagger": 3})
-        self.assertEqual(len(t["effects"]), 2)
+        # Attack power against a creature type is a stat of its own; only Skinning stays an effect.
+        self.assertEqual(t["stats"], {"attack_power": 10, "attack_power_vs_undead": 18, "skill_dagger": 3})
+        self.assertEqual(t["effects"], ["Equip: Increased Skinning +4."])
+
+    def test_weapon_damage_and_zone_attack_power_lines(self):
+        r = m.parse_tooltip(["Equip: +1 Weapon Damage.", "Equip: +14 Attack Power. This effect is tripled in Forest and Grassland areas."])
+        self.assertEqual(r["stats"], {"weapon_damage": 1, "attack_power": 14})
+        # The zone sentence stays as text (a utility effect), so the trinket keeps its place.
+        self.assertEqual(r["effects"], ["Equip: +14 Attack Power. This effect is tripled in Forest and Grassland areas."])
+
+    def test_set_bonus_stat_lines(self):
+        # Set pages give the bonus without "Equip:"; parse_set_page adds it.
+        t = m.parse_tooltip(["Equip: +15 Strength.", "Equip: Improves your chance to get a critical strike with melee attacks by 1.0%.",
+                             "Equip: Increases your attack speed and casting speed by 1%.",
+                             "Equip: Reduces the chance for your attacks to be dodged or parried by 2%.",
+                             "Equip: Increases Attack Power against Beasts by 36."])
+        self.assertEqual(t["stats"], {"strength": 15, "melee_crit_percent": 1, "haste_percent": 1,
+                                      "dodge_reduction_percent": 2, "attack_power_vs_beast": 36})
+        self.assertNotIn("effects", t)
+
+
+class ProcTests(unittest.TestCase):
+    RATE = {"item_id": 1, "spell_id": 7, "spell": "Wrath", "trigger": 2, "proc_chance": 101}
+
+    def test_tooltip_chance_comes_first(self):
+        p = m.make_proc("x", {"kind": "extra_attack", "chance_percent": 1, "extra_attacks": 1},
+                        {**self.RATE, "procs_per_minute": 0.6}, "fc-site tooltip")
+        self.assertEqual((p["chance_percent"], p["extra_attacks"], p["status"]), (1, 1, "sourced"))
+        self.assertNotIn("procs_per_minute", p)
+
+    def test_cmangos_rates(self):
+        effect = {"kind": "damage_proc", "min_damage": 105, "max_damage": 147, "school": "nature"}
+        self.assertEqual(m.make_proc("x", effect, {**self.RATE, "procs_per_minute": 0.8}, "t")["procs_per_minute"], 0.8)
+        self.assertTrue(m.make_proc("x", effect, self.RATE, "t")["normalized"])
+        self.assertEqual(m.make_proc("x", effect, {**self.RATE, "proc_chance": 5}, "t")["chance_percent"], 5)
+        missing = m.make_proc("x", effect, None, "t")
+        self.assertEqual((missing["normalized"], missing["status"]), (True, "placeholder"))
+
+    def test_sort_effects(self):
+        effects, proc, use = m.sort_effects(
+            ["Chance on hit: Blasts a target for 160 to 250 Frost damage.",
+             "Chance on hit: Blasts a target for 75 Frost damage.",
+             "Use: Increases your melee and ranged attack power by 280. Effect lasts for 20 sec. (2 Min Cooldown)",
+             "Equip: Increases damage done by Fire spells and effects by up to 20."], "x", None)
+        # Only the first proc is simulated; the second stays a warning.
+        self.assertEqual([e.get("simulated", False) for e in effects], [True, False, True, False])
+        self.assertEqual((proc["min_damage"], use["attack_power"], use["cooldown"]), (160, 280, 120))
+        effects, proc, _ = m.sort_effects(["Chance on hit: Blasts a target for 75 Frost damage."], "x", None, ranged=True)
+        self.assertIsNone(proc)
 
     def test_wand_school_damage_and_extra_damage(self):
         t = m.parse_tooltip(["Ranged\tWand", "65 - 122 Arcane Damage\tSpeed 1.60", "+ 5 - 10 Fire Damage"])

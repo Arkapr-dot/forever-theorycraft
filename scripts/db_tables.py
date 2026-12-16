@@ -101,7 +101,7 @@ def add_proc(tables, p):
 
 ITEM_KEYS = ["id", "name", "quality", "item_level", "required_level", "slot", "type", "icon", "forever", "status",
              "stats", "set", "set_id", "weapon", "effects", "unique", "unique_count", "unique_category", "classes",
-             "ammo_dps", "ammo_dps_source", "proc", "sources"]
+             "ammo_dps", "ammo_dps_source", "proc", "use", "sources"]
 
 
 def split_items(d, tables, stat_ids):
@@ -119,7 +119,15 @@ def split_items(d, tables, stat_ids):
             only(it["weapon"], ["min_damage", "max_damage", "speed", "school"], f"weapon {it['id']}")
             tables.setdefault("weapon", []).append({"item_id": it["id"], **it["weapon"]})
         for i, e in enumerate(it.get("effects", [])):
-            tables.setdefault("item_effect", []).append({"item_id": it["id"], "position": i, "text": e})
+            only(e, ["text", "kind", "simulated"], f"item {it['id']} effect")
+            tables.setdefault("item_effect", []).append({"item_id": it["id"], "position": i, **e})
+        if "use" in it:
+            only(it["use"], ["attack_power", "strength", "haste_percent", "duration", "cooldown", "status", "source"],
+                 f"item {it['id']} use")
+            row_use = {"item_id": it["id"], **it["use"]}
+            if source_id(it["use"]["source"]):
+                row_use["source_id"] = source_id(it["use"]["source"])
+            tables.setdefault("item_use", []).append(row_use)
         for i, c in enumerate(it.get("classes", [])):
             tables.setdefault("item_class", []).append({"item_id": it["id"], "class": c, "position": i})
         for i, s in enumerate(it["sources"]):
@@ -140,7 +148,8 @@ def split_items(d, tables, stat_ids):
             tables.setdefault("set_bonus", []).append(row)
             stat_rows(tables, "set_bonus_stat", {"set_id": s["id"], "bonus": n}, b["stats"], stat_ids)
             for i, e in enumerate(b.get("effects", [])):
-                tables.setdefault("set_bonus_effect", []).append({"set_id": s["id"], "bonus": n, "position": i, "text": e})
+                only(e, ["text", "kind", "simulated"], f"set {s['id']} effect")
+                tables.setdefault("set_bonus_effect", []).append({"set_id": s["id"], "bonus": n, "position": i, **e})
     for n, e in enumerate(d["enchants"]):
         only(e, ["name", "item_id", "profession", "group", "slots", "skill", "forever", "status", "stats", "effect", "proc"], e["name"])
         row = {k: e[k] for k in ("name", "item_id", "profession", "group", "skill", "forever", "status", "effect") if k in e}

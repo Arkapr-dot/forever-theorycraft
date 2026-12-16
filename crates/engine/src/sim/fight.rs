@@ -30,6 +30,10 @@ pub struct Fight {
     /// last step, `target_armor`. `apply_buffs` fills it from the debuff timings.
     #[serde(skip)]
     pub armor_ramp: Vec<ArmorStep>,
+    /// The boss's creature type (`Dragonkin`, `humanoid`, ...; case does not matter):
+    /// attack power against it counts.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub creature_type: Option<String>,
 }
 
 /// From the previous step's end (or 0) until `until_seconds`, the target has `armor`.
@@ -51,6 +55,13 @@ pub enum Goal {
 }
 
 impl Fight {
+    /// Whether the boss is of creature type `kind`, in any letter case.
+    pub fn is_creature(&self, kind: &str) -> bool {
+        self.creature_type
+            .as_deref()
+            .is_some_and(|t| t.eq_ignore_ascii_case(kind))
+    }
+
     /// One fight's damage per second toward the goal.
     pub(crate) fn goal_dps(&self, r: &RunOut) -> f64 {
         match self.goal {
@@ -152,6 +163,7 @@ impl Default for Fight {
             goal: Goal::AllTargets,
             energy_tick_phase: None,
             armor_ramp: Vec::new(),
+            creature_type: None,
         }
     }
 }

@@ -3,7 +3,7 @@ import { useMemo, useState } from "react";
 import { classes, type ClassInfo } from "../classes";
 import type { Character, Stats, Weapon, WeightsResult } from "../engine";
 import { epOf, itemEp, type Ep } from "../ep";
-import { LEFT_SLOTS, RIGHT_SLOTS, cannotUse, enchantsFor, fits, procText, sourceText, statText, type Item, type ItemDb } from "../items";
+import { LEFT_SLOTS, RIGHT_SLOTS, cannotUse, effectNote, enchantsFor, fits, sourceText, statText, type Item, type ItemDb } from "../items";
 import { GameIcon, Modal, label } from "../ui";
 
 const weaponText = (w: Weapon) => `${w.min_damage.toFixed(0)}–${w.max_damage.toFixed(0)} damage · speed ${w.speed.toFixed(2)}${w.dagger ? " · dagger" : ""}`;
@@ -170,7 +170,7 @@ function Picker({ slot, c, cls, db, byId, ep, update, close }: {
         <label className="small"><input type="checkbox" checked={showAll} onChange={(e) => setShowAll(e.target.checked)} /> Show items I cannot use</label>
       </div>
       <p className="muted small">{list.length} items{list.length > 200 ? ", the first 200 shown: search to narrow" : ""}. {ep
-        ? "Sorted by EP from your last EP calculation: stats in attack power points, weapon damage as 14 attack power per DPS (half in the off hand). Use and proc effects and set bonuses are not counted."
+        ? "Sorted by EP from your last EP calculation: stats in attack power points, weapon damage as 14 attack power per DPS (half in the off hand). Use and proc effects and set bonuses are not counted in EP."
         : "Sorted by item level. Calculate EP (effective points) on the EP tab to sort by it."}</p>
       <ul className="picklist">
         {list.slice(0, 200).map(({ i, why, ep: points }) => (
@@ -181,7 +181,7 @@ function Picker({ slot, c, cls, db, byId, ep, update, close }: {
                 <b className={`q${i.quality}`}>{i.name}</b>{ep && <span className="ep">{points.toFixed(0)} EP</span>}
                 <small>Item level {i.item_level}{i.required_level ? ` · level ${i.required_level}` : ""}{i.type ? ` · ${i.type}` : ""}{i.unique ? " · unique" : ""}</small>
                 {(i.weapon || Object.keys(i.stats).length > 0 || i.ammo_dps) && <small>{[itemWeaponText(i), i.ammo_dps ? `+${i.ammo_dps} damage per second` : "", statText(i.stats)].filter(Boolean).join(" · ")}</small>}
-                {i.effects?.map((e) => <small key={e} className="effect">{e} <em>{i.proc ? `(simulated as ${procText(i.proc)}, ${i.proc.status})` : "(not simulated)"}</em></small>)}
+                {i.effects?.map((e) => <small key={e.text} className="effect">{e.text} <em>({effectNote(i, e)})</em></small>)}
                 {i.set_id !== undefined && <small className="set">Set: {setNames.get(i.set_id) ?? i.set}</small>}
                 {i.sources.length > 0 && <small className="muted">{i.sources.slice(0, 2).map(sourceText).join(" · ")}{i.sources.length > 2 ? ` · +${i.sources.length - 2} more` : ""}</small>}
                 {why && <small className="why">{why}</small>}

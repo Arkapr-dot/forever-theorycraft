@@ -231,12 +231,25 @@ CREATE TABLE ability_rank (
 
 CREATE TABLE proc (
   name TEXT PRIMARY KEY,
-  chance_percent REAL,
+  chance_percent NUMBER,
   procs_per_minute NUMBER,
   min_damage INTEGER,
   max_damage INTEGER,
+  -- The Classic default for a chance on hit: 1.8 x weapon speed % in the main hand, 1.6 x in the off hand.
+  normalized BOOLEAN CHECK (normalized IN (0, 1)),
+  school TEXT CHECK (school IN ('physical', 'holy', 'fire', 'nature', 'frost', 'shadow', 'arcane', 'lightning',
+                                'holyfire', 'holystorm')),
+  -- Damage over time: the total and how long it lasts.
+  dot_damage INTEGER,
+  dot_seconds INTEGER,
+  extra_attacks INTEGER,
   energy INTEGER,
+  -- A buff for `duration` seconds; creature_attack_power counts only against `creature`.
   strength INTEGER,
+  attack_power INTEGER,
+  haste_percent NUMBER,
+  creature TEXT,
+  creature_attack_power INTEGER,
   duration INTEGER,
   extra_attack_power REAL,
   swings_only BOOLEAN CHECK (swings_only IN (0, 1)),
@@ -244,8 +257,10 @@ CREATE TABLE proc (
   status TEXT NOT NULL CHECK (status IN ('verified', 'sourced', 'conflict', 'placeholder')),
   source TEXT NOT NULL,
   source_id TEXT REFERENCES source (id),
-  CHECK ((chance_percent IS NULL) <> (procs_per_minute IS NULL)),
-  CHECK (min_damage <= max_damage)
+  CHECK ((chance_percent IS NOT NULL) + (procs_per_minute IS NOT NULL) + coalesce(normalized, 0) = 1),
+  CHECK (min_damage <= max_damage),
+  CHECK ((dot_damage IS NULL) = (dot_seconds IS NULL)),
+  CHECK ((creature IS NULL) = (creature_attack_power IS NULL))
 );
 
 -- Items, sets and enchants ------------------------------------------------------------------
@@ -295,12 +310,28 @@ CREATE TABLE item_stat (
 );
 CREATE INDEX item_stat_by_stat ON item_stat (stat);
 
--- Effect text the importer could not turn into stats ("Chance on hit: ...", "Use: ...").
+-- Effect text the importer could not turn into plain stats ("Chance on hit: ...", "Use: ..."),
+-- sorted by scripts/item_effects.py. `simulated`: the item's proc, use or a stat covers it.
 CREATE TABLE item_effect (
   item_id INTEGER NOT NULL REFERENCES item (id),
   position INTEGER NOT NULL,
   text TEXT NOT NULL,
+  kind TEXT NOT NULL CHECK (kind IN ('damage_proc', 'dot_proc', 'extra_attack', 'stat_proc', 'on_use', 'creature_attack_power', 'spell', 'utility', 'unknown')),
+  simulated BOOLEAN CHECK (simulated IN (0, 1)),
   PRIMARY KEY (item_id, position)
+);
+
+-- An on-use stat buff, used on cooldown.
+CREATE TABLE item_use (
+  item_id INTEGER PRIMARY KEY REFERENCES item (id),
+  attack_power INTEGER,
+  strength INTEGER,
+  haste_percent NUMBER,
+  duration INTEGER NOT NULL CHECK (duration > 0),
+  cooldown INTEGER NOT NULL CHECK (cooldown >= duration),
+  status TEXT NOT NULL CHECK (status IN ('verified', 'sourced', 'conflict', 'placeholder')),
+  source TEXT NOT NULL,
+  source_id TEXT REFERENCES source (id)
 );
 
 -- Classes an item is limited to, by name as the tooltip lists them.
@@ -360,6 +391,8 @@ CREATE TABLE set_bonus_effect (
   bonus INTEGER NOT NULL,
   position INTEGER NOT NULL,
   text TEXT NOT NULL,
+  kind TEXT NOT NULL CHECK (kind IN ('damage_proc', 'dot_proc', 'extra_attack', 'stat_proc', 'on_use', 'creature_attack_power', 'spell', 'utility', 'unknown')),
+  simulated BOOLEAN CHECK (simulated IN (0, 1)),
   PRIMARY KEY (set_id, bonus, position),
   FOREIGN KEY (set_id, bonus) REFERENCES set_bonus (set_id, position)
 );

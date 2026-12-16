@@ -50,8 +50,11 @@ pub(crate) struct Model<'a> {
     pub(super) poisons: [Option<usize>; 2],
     /// Chances on weapon hits from gear and buffs; each has a result row after the abilities.
     pub(super) procs: Vec<OnHitProc>,
-    /// Attack power each proc's Strength buff gives while it lasts.
+    /// Attack power each proc's buff gives while it lasts (its Strength as attack power).
     pub(super) proc_attack_power: Vec<f64>,
+    /// On-use buffs from gear and the attack power each gives while it lasts.
+    pub(super) uses: Vec<OnUse>,
+    pub(super) use_attack_power: Vec<f64>,
     /// Flat seconds added to an ability's damage over time (talents).
     pub(super) duration_bonus: Vec<f64>,
     /// Energy a landed hit gives back, per ability (talents included).
@@ -350,16 +353,33 @@ impl<'a> Model<'a> {
         };
         // A Strength buff counts as the attack power the same Strength gives on
         // the character sheet (talents and raid buffs that scale Strength included).
+        let strength_ap = |strength: f64| -> Result<f64, String> {
+            if strength > 0.0 {
+                let mut more = c.clone();
+                more.strength += strength;
+                Ok(derive_stats(data, &more)?.attack_power - stats.attack_power)
+            } else {
+                Ok(0.0)
+            }
+        };
         let mut proc_attack_power = Vec::with_capacity(procs.len());
         for p in &procs {
-            proc_attack_power.push(if p.strength > 0.0 {
-                let mut more = c.clone();
-                more.strength += p.strength;
-                derive_stats(data, &more)?.attack_power - stats.attack_power
+            let creature = if p
+                .creature
+                .as_deref()
+                .is_some_and(|k| c.fight.is_creature(k))
+            {
+                p.creature_attack_power
             } else {
                 0.0
-            });
+            };
+            proc_attack_power.push(p.attack_power + creature + strength_ap(p.strength)?);
         }
+        let uses = c.uses.clone();
+        let use_attack_power = uses
+            .iter()
+            .map(|u| Ok(u.attack_power + strength_ap(u.strength)?))
+            .collect::<Result<Vec<f64>, String>>()?;
         if let Some((n, _)) = abilities.iter().find(|(_, a)| {
             a.dot
                 .as_ref()
@@ -564,6 +584,15 @@ impl<'a> Model<'a> {
                             .into(),
                     });
                 }
+                for u in &c.uses {
+                    if u.status != Status::Verified {
+                        g.push(Gap {
+                            name: format!("use:{}", u.name),
+                            status: u.status,
+                            source: format!("{} (used at the pull and on cooldown)", u.source),
+                        });
+                    }
+                }
                 for p in &procs {
                     if p.status != Status::Verified {
                         g.push(Gap {
@@ -577,6 +606,8 @@ impl<'a> Model<'a> {
             },
             procs,
             proc_attack_power,
+            uses,
+            use_attack_power,
             shoot,
         })
     }

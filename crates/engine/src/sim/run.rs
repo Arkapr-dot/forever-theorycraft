@@ -36,6 +36,8 @@ pub(crate) struct RunOut {
     pub(super) poison_dot: Option<PoisonDot>,
     /// When each proc's buff runs out.
     pub(super) proc_until: Vec<f64>,
+    /// Each proc's damage over time on the target, if running.
+    pub(super) proc_dots: Vec<Option<ProcDot>>,
     /// Energy restored by procs, not yet added.
     pub(super) energy_gain: f64,
 }
@@ -127,6 +129,7 @@ impl<'a> Model<'a> {
             mark: None,
             poison_dot: None,
             proc_until: vec![0.0; self.procs.len()],
+            proc_dots: vec![None; self.procs.len()],
             energy_gain: 0.0,
         };
         let mut t = 0.0;
@@ -271,11 +274,25 @@ impl<'a> Model<'a> {
                 + (0..self.procs.len())
                     .filter(|&k| out.proc_until[k] > t + EPS)
                     .map(|k| self.proc_attack_power[k])
+                    .sum::<f64>()
+                + (0..self.uses.len())
+                    .filter(|&u| self.use_active(u, t - pull))
+                    .map(|u| self.use_attack_power[u])
                     .sum::<f64>();
             let haste: f64 = (0..n)
                 .filter(|&i| buff_until[i] > t + EPS)
                 .filter_map(|i| self.abilities[i].1.buff.as_ref())
                 .map(|b| 1.0 + b.haste_percent / 100.0)
+                .chain(
+                    (0..self.procs.len())
+                        .filter(|&k| out.proc_until[k] > t + EPS)
+                        .map(|k| 1.0 + self.procs[k].haste_percent / 100.0),
+                )
+                .chain(
+                    (0..self.uses.len())
+                        .filter(|&u| self.use_active(u, t - pull))
+                        .map(|u| 1.0 + self.uses[u].haste_percent / 100.0),
+                )
                 .product();
             let interval = self.stats.attack_interval / haste;
 
@@ -433,6 +450,23 @@ impl<'a> Model<'a> {
                         out.add_dot(t, dmg);
                         log(&mut out, t, i + 1, "tick", dmg);
                     }
+                }
+            }
+
+            // Damage over time from procs: magic or bleeding, never a crit.
+            let row0 = n + 1;
+            for k in 0..self.procs.len() {
+                if let Some(d) = out.proc_dots[k].as_mut().filter(|d| d.next_tick <= t + EPS) {
+                    let dmg = d.tick_damage * self.fight.damage_factor(t);
+                    d.ticks_left -= 1;
+                    d.next_tick += d.interval;
+                    if d.ticks_left == 0 {
+                        out.proc_dots[k] = None;
+                    }
+                    out.tally[row0 + k].damage += dmg;
+                    out.tally[row0 + k].ticks += 1.0;
+                    out.add_dot(t, dmg);
+                    log(&mut out, t, row0 + k, "tick", dmg);
                 }
             }
 
@@ -674,11 +708,18 @@ impl<'a> Model<'a> {
             if let Some(d) = &out.poison_dot {
                 next = next.min(d.next_tick);
             }
+            for d in out.proc_dots.iter().flatten() {
+                next = next.min(d.next_tick);
+            }
             let later = |x: f64| if x > t + EPS { x } else { f64::INFINITY };
             next = next
                 .min(later(gcd_ready))
                 .min(later(pull))
                 .min(next_mana_tick);
+            // An on-use buff starts or ends: attack power and haste change.
+            for u in 0..self.uses.len() {
+                next = next.min(later(self.use_edge(u, t - pull) + pull));
+            }
             for i in 0..n {
                 next = next.min(later(cd_ready[i])).min(later(buff_until[i]));
                 let rb = self.gates[i].refresh_below;
