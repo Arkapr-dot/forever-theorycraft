@@ -488,10 +488,24 @@ fn an_extra_attacks_proc_swings_the_main_hand_that_often_hand_calculated() {
     }];
     let ap = derive_stats(&d, &c).unwrap().attack_power;
     let r = simulate(&d, &c).unwrap();
-    let p = source(&r, "thrash_blade");
-    // The swing at 0 s gives two attacks; they do not proc it again at 100%.
-    assert_eq!(p.casts, 2.0);
-    close(p.damage, 2.0 * (100.0 + ap / 14.0 * 2.0));
+    // The swing at 0 s procs it once: two main-hand white swings, which do not
+    // proc it again at 100%.
+    assert_eq!(source(&r, "thrash_blade").casts, 1.0);
+    let main = 100.0 + ap / 14.0 * 2.0;
+    let swings = r
+        .log
+        .iter()
+        .filter(|e| e.source == "melee" && (e.damage - main).abs() < 1e-9)
+        .count();
+    assert_eq!(swings, 3);
+    // They are white swings (cmangos AttackerStateUpdate): they can glance.
+    let (mut d, c) = (d, c);
+    d.values.get_mut("glance_base_percent").unwrap().value = 100.0;
+    let r = simulate(&d, &c).unwrap();
+    let melee = source(&r, "melee");
+    // The main hand at 0 s, its two extra swings and the off hand at 0 s.
+    assert_eq!(melee.casts, 4.0);
+    assert_eq!(melee.glances, 4.0);
 }
 
 #[test]
@@ -521,6 +535,18 @@ fn a_physical_proc_meets_armor_like_the_swing_hand_calculated() {
         swing / (100.0 + ap / 14.0 * 2.0),
     );
     assert!(source(&r, "sword_slash").damage < 50.0);
+    // Every hit crits: a physical proc by the melee multiplier (x2), a magic one by 1.5.
+    c.gear_crit_percent = 100.0;
+    c.fight.target_armor = 0.0;
+    close(
+        source(&simulate(&d, &c).unwrap(), "sword_slash").damage,
+        100.0,
+    );
+    c.procs[0].school = Some("fire".into());
+    close(
+        source(&simulate(&d, &c).unwrap(), "sword_slash").damage,
+        75.0,
+    );
 }
 
 #[test]

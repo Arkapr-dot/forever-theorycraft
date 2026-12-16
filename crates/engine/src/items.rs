@@ -249,7 +249,7 @@ pub fn apply_gear(
     let mut stats: BTreeMap<String, f64> = BTreeMap::new();
     let mut add = |from: &BTreeMap<String, f64>| {
         for (k, v) in from {
-            *stats.entry(k.clone()).or_default() += v;
+            stack(&mut stats, k, *v);
         }
     };
 
@@ -397,7 +397,7 @@ pub fn apply_gear(
             if k == "weapon_damage" {
                 *weapon_bonus.entry(slot.as_str()).or_default() += v;
             } else {
-                *stats.entry(k.clone()).or_default() += v;
+                stack(&mut stats, k, *v);
             }
         }
         match (&e.on_hit, slot.as_str()) {
@@ -484,7 +484,7 @@ pub fn apply_gear(
             "crit_percent" => out.gear_crit_percent += v,
             // Melee only: a ranged class's attacks do not get it.
             "melee_crit_percent" if !ranged => out.gear_crit_percent += v,
-            "haste_percent" => out.gear_haste_percent += v,
+            "haste_percent" => out.gear_haste_percent = haste_sum(out.gear_haste_percent, v),
             // Attack power against one creature type counts only against that boss.
             s if s.starts_with("attack_power_vs_") => {
                 if c.fight.is_creature(&s["attack_power_vs_".len()..]) {
@@ -521,4 +521,19 @@ pub fn apply_gear(
     }
     out.weapon_skill += main_skill_gain;
     Ok((out, summary))
+}
+
+/// Adds a gear stat; attack speed from each source multiplies (cmangos `ApplyPercentModFloatVar`).
+fn stack(stats: &mut BTreeMap<String, f64>, k: &str, v: f64) {
+    let e = stats.entry(k.to_string()).or_default();
+    *e = if k == "haste_percent" {
+        haste_sum(*e, v)
+    } else {
+        *e + v
+    };
+}
+
+/// Two attack speed bonuses in percent, combined: 1% and 1% give 2.01%.
+fn haste_sum(a: f64, b: f64) -> f64 {
+    ((1.0 + a / 100.0) * (1.0 + b / 100.0) - 1.0) * 100.0
 }

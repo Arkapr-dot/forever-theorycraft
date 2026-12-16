@@ -43,7 +43,10 @@ fn db() -> ItemDb {
           {"id": 17, "name": "New Boots", "slot": "Feet", "type": "Leather", "set_id": 21},
           {"id": 19, "name": "Wyrm Mantle", "slot": "Shoulder", "type": "Leather",
            "stats": {"attack_power": 10, "attack_power_vs_dragonkin": 30}},
-          {"id": 20, "name": "Bracers", "slot": "Wrist", "type": "Leather", "stats": {"weapon_damage": 2}}
+          {"id": 20, "name": "Bracers", "slot": "Wrist", "type": "Leather", "stats": {"weapon_damage": 2}},
+          {"id": 21, "name": "Quick Ring", "slot": "Finger", "stats": {"haste_percent": 1}},
+          {"id": 22, "name": "Swift Ring", "slot": "Finger", "stats": {"haste_percent": 1}},
+          {"id": 23, "name": "Quick Gloves", "slot": "Hands", "type": "Leather", "stats": {"haste_percent": 1}}
         ],
         "sets": [
           {"id": 9, "name": "Wild Set", "items": [1, 2, 99],
@@ -391,7 +394,7 @@ fn item_procs_uses_and_creature_attack_power_golden() {
     assert!((r.dps_mean - ITEM_PROCS_DPS).abs() < 1e-6, "{}", r.dps_mean);
 }
 
-const ITEM_PROCS_DPS: f64 = 295.751_223_720_375_15;
+const ITEM_PROCS_DPS: f64 = 295.426_392_865_433_57;
 
 #[test]
 fn item_weapon_damage_goes_on_every_weapon_hand_calculated() {
@@ -416,4 +419,15 @@ fn item_weapon_damage_goes_on_every_weapon_hand_calculated() {
         close(w.max_damage, hi);
     }
     assert!(s.other.is_empty(), "{:?}", s.other);
+}
+
+#[test]
+fn attack_speed_from_each_item_multiplies_hand_calculated() {
+    let c = character(
+        "rogue",
+        &[("Finger 1", 21), ("Finger 2", 22), ("Hands", 23)],
+    );
+    let (g, _) = apply_gear(&rogue(), &c, &db()).unwrap();
+    // 1.01 x 1.01 x 1.01 = 1.030301.
+    close(g.gear_haste_percent, 3.0301);
 }

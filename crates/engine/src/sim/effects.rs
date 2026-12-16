@@ -123,8 +123,14 @@ impl<'a> Model<'a> {
                 continue;
             }
             if p.extra_attacks > 0 {
+                // cmangos: extra attacks are main-hand white swings (AttackerStateUpdate),
+                // so they can glance; they cannot proc more extra attacks.
+                let tl = &mut out.tally[row0 + k];
+                tl.casts += 1.0;
+                tl.hits += 1.0;
+                log(out, t, row0 + k, "proc", 0.0);
                 for _ in 0..p.extra_attacks {
-                    self.proc_attack(row0 + k, t, rap, rng, out, trigger_until, log);
+                    self.swing(false, t, rap, rng, out, trigger_until, log, false);
                 }
                 continue;
             }
@@ -162,12 +168,19 @@ impl<'a> Model<'a> {
                 }
             }
             let mut dmg = p.min_damage + rng.unit() * (p.max_damage - p.min_damage);
+            let physical = p.school.as_deref() == Some("physical");
             let crit = rng.unit() * 100.0 < self.stats.crit_percent;
             if crit {
-                dmg *= p.crit_multiplier;
+                // cmangos: a melee-class proc crits like a melee hit; a magic one by 1.5
+                // (its spell miss, resist and spell crit chance are not simulated yet).
+                dmg *= if physical {
+                    self.crit_mult[0]
+                } else {
+                    p.crit_multiplier
+                };
             }
             dmg *= self.fight.damage_factor(t);
-            if p.school.as_deref() == Some("physical") {
+            if physical {
                 dmg *= self.hand_armor(off_hand, t);
             }
             let tl = &mut out.tally[row0 + k];
