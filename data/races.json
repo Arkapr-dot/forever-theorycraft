@@ -6,15 +6,7 @@
    "id": "human",
    "name": "Human",
    "faction": "alliance",
-   "classes": [
-    "warrior",
-    "paladin",
-    "hunter",
-    "rogue",
-    "priest",
-    "mage",
-    "warlock"
-   ],
+   "classes": ["warrior", "paladin", "hunter", "rogue", "priest", "mage", "warlock"],
    "racials": {
     "crit_percent": 1.0,
     "spirit_percent": 10.0
@@ -27,14 +19,7 @@
    "id": "dwarf",
    "name": "Dwarf",
    "faction": "alliance",
-   "classes": [
-    "warrior",
-    "paladin",
-    "hunter",
-    "rogue",
-    "priest",
-    "shaman"
-   ],
+   "classes": ["warrior", "paladin", "hunter", "rogue", "priest", "shaman"],
    "racials": {
     "hit_percent": 1.0
    },
@@ -46,13 +31,7 @@
    "id": "night_elf",
    "name": "Night Elf",
    "faction": "alliance",
-   "classes": [
-    "warrior",
-    "hunter",
-    "rogue",
-    "priest",
-    "druid"
-   ],
+   "classes": ["warrior", "hunter", "rogue", "priest", "druid"],
    "racials": {},
    "status": "sourced",
    "source": "fc-site: /racials, build 1.60.1.71427",
@@ -62,13 +41,7 @@
    "id": "gnome",
    "name": "Gnome",
    "faction": "alliance",
-   "classes": [
-    "warrior",
-    "rogue",
-    "priest",
-    "mage",
-    "warlock"
-   ],
+   "classes": ["warrior", "rogue", "priest", "mage", "warlock"],
    "racials": {},
    "status": "sourced",
    "source": "fc-site: /racials, build 1.60.1.71427",
@@ -78,13 +51,7 @@
    "id": "skyborne_high_order",
    "name": "Skyborne (High Order)",
    "faction": "alliance",
-   "classes": [
-    "warrior",
-    "hunter",
-    "rogue",
-    "mage",
-    "druid"
-   ],
+   "classes": ["warrior", "hunter", "rogue", "mage", "druid"],
    "racials": {
     "haste_percent": 2.0
    },
@@ -96,14 +63,7 @@
    "id": "orc",
    "name": "Orc",
    "faction": "horde",
-   "classes": [
-    "warrior",
-    "hunter",
-    "rogue",
-    "shaman",
-    "mage",
-    "warlock"
-   ],
+   "classes": ["warrior", "hunter", "rogue", "shaman", "mage", "warlock"],
    "racials": {},
    "status": "sourced",
    "source": "fc-site: /racials, build 1.60.1.71427",
@@ -113,14 +73,7 @@
    "id": "undead",
    "name": "Undead",
    "faction": "horde",
-   "classes": [
-    "warrior",
-    "paladin",
-    "rogue",
-    "priest",
-    "mage",
-    "warlock"
-   ],
+   "classes": ["warrior", "paladin", "rogue", "priest", "mage", "warlock"],
    "racials": {},
    "status": "sourced",
    "source": "fc-site: /racials, build 1.60.1.71427",
@@ -130,12 +83,7 @@
    "id": "tauren",
    "name": "Tauren",
    "faction": "horde",
-   "classes": [
-    "warrior",
-    "hunter",
-    "shaman",
-    "druid"
-   ],
+   "classes": ["warrior", "hunter", "shaman", "druid"],
    "racials": {},
    "status": "sourced",
    "source": "fc-site: /racials, build 1.60.1.71427",
@@ -145,15 +93,7 @@
    "id": "troll",
    "name": "Troll",
    "faction": "horde",
-   "classes": [
-    "warrior",
-    "hunter",
-    "rogue",
-    "priest",
-    "shaman",
-    "mage",
-    "warlock"
-   ],
+   "classes": ["warrior", "hunter", "rogue", "priest", "shaman", "mage", "warlock"],
    "racials": {},
    "status": "sourced",
    "source": "fc-site: /racials, build 1.60.1.71427",
@@ -163,13 +103,7 @@
    "id": "skyborne_windshaper",
    "name": "Skyborne (Windshaper)",
    "faction": "horde",
-   "classes": [
-    "warrior",
-    "hunter",
-    "rogue",
-    "shaman",
-    "druid"
-   ],
+   "classes": ["warrior", "hunter", "rogue", "shaman", "druid"],
    "racials": {
     "haste_percent": 2.0
    },

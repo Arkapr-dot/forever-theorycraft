@@ -1,0 +1,41 @@
+{"file":"base-stats.json","key":"source","position":0,"value":"cmangos classic-db (Classic 1.12 server data), player_levelstats and player_classlevelstats"}
+{"file":"base-stats.json","key":"status","position":1,"value":"sourced"}
+{"file":"base-stats.json","key":"note","position":2,"value":"Classic base values without gear, talents or racials. WoW Forever may differ; Skyborne and new Forever race/class combinations are missing."}
+{"file":"base-stats.json","key":"columns","position":3,"value":["strength","agility","stamina","intellect","spirit","base_health","base_mana"]}
+{"file":"base-stats.json","key":"levels","position":4,"value":"index 0 is level 1, index 59 is level 60"}
+{"file":"buffs.json","key":"note","position":0,"value":"Raid buffs, boss debuffs and consumables. Character.buffs lists ids; apply_buffs (crates/engine/src/buffs.rs) folds them in. Values are Forever's from foreverchanges.pro; 'effect' marks what the engine does not simulate yet. Buffs sharing 'exclusive' do not stack. 'ramp' gives when an armor debuff lands after the pull (an equal share of its reduction at each time). 'preset' marks the web app's Raid and Raid + consumables picks."}
+{"file":"druid/talents.json","key":"source","position":0,"value":"foreverchanges.pro/talents/druid"}
+{"file":"druid/talents.json","key":"build","position":1,"value":"1.60.1.71427"}
+{"file":"druid/talents.json","key":"note","position":2,"value":"client_data = read from the game client by the site; not yet checked in game"}
+{"file":"hunter/talents.json","key":"source","position":0,"value":"foreverchanges.pro/talents/hunter"}
+{"file":"hunter/talents.json","key":"build","position":1,"value":"1.60.1.71427"}
+{"file":"hunter/talents.json","key":"note","position":2,"value":"client_data = read from the game client by the site; not yet checked in game. effects: hand-written from the rank texts (per rank), kept by scripts/import_talents.py; sim_note says why a talent has no effect in the simulation."}
+{"file":"items.json","key":"source","position":0,"value":"foreverchanges.pro"}
+{"file":"items.json","key":"build","position":1,"value":"1.60.1.71427"}
+{"file":"items.json","key":"note","position":2,"value":"sourced = the Forever tooltip as listed by the site; placeholder = hidden item, Classic stats stand in. Built by scripts/import_items.py; sources come from the site's dungeon, raid and quest pages, reputation lines and recipes. Items with none of these are left out as not obtainable in Forever."}
+{"file":"mage/talents.json","key":"source","position":0,"value":"foreverchanges.pro/talents/mage"}
+{"file":"mage/talents.json","key":"build","position":1,"value":"1.60.1.71427"}
+{"file":"mage/talents.json","key":"note","position":2,"value":"client_data = read from the game client by the site; not yet checked in game"}
+{"file":"paladin/talents.json","key":"source","position":0,"value":"foreverchanges.pro/talents/paladin"}
+{"file":"paladin/talents.json","key":"build","position":1,"value":"1.60.1.71427"}
+{"file":"paladin/talents.json","key":"note","position":2,"value":"client_data = read from the game client by the site; not yet checked in game. Effects are not written yet (phase 0)."}
+{"file":"priest/talents.json","key":"source","position":0,"value":"foreverchanges.pro/talents/priest"}
+{"file":"priest/talents.json","key":"build","position":1,"value":"1.60.1.71427"}
+{"file":"priest/talents.json","key":"note","position":2,"value":"client_data = read from the game client by the site; not yet checked in game"}
+{"file":"races.json","key":"source","position":0,"value":"fc-site: /racials, build 1.60.1.71427"}
+{"file":"races.json","key":"note","position":1,"value":"Playable classes and passive racials in WoW Forever. Racials marked here change stats; active racials come later."}
+{"file":"raids.json","key":"note","position":0,"value":"Raids of WoW Forever and their bosses, in the order ForeverChanges lists them (not confirmed as kill order). A boss is selectable once it has stats and a kill time."}
+{"file":"raids.json","key":"source","position":1,"value":"fc-site: /raids, build 1.60.1.71427"}
+{"file":"raids.json","key":"mechanic_access","position":2,"value":{"status":"placeholder","source":"forever-raids research (scenario model, engine.mjs and research.json), mechanic kinds only","note":"What a player of each family can do while a mechanic affects them: all, ranged (only ranged attacks: a melee class shoots), none (nothing reaches the boss), double (the boss takes double damage). A window lasts length x affected, the time one player loses on average. Overlaps keep the most limiting access. Assumed from the mechanic names, not checked in game."}}
+{"file":"rogue/talents.json","key":"source","position":0,"value":"foreverchanges.pro/talents/rogue"}
+{"file":"rogue/talents.json","key":"build","position":1,"value":"1.60.1.71427"}
+{"file":"rogue/talents.json","key":"note","position":2,"value":"client_data = read from the game client by the site; not yet checked in game"}
+{"file":"shaman/talents.json","key":"source","position":0,"value":"foreverchanges.pro/talents/shaman"}
+{"file":"shaman/talents.json","key":"build","position":1,"value":"1.60.1.71427"}
+{"file":"shaman/talents.json","key":"note","position":2,"value":"client_data = read from the game client by the site; not yet checked in game"}
+{"file":"warlock/talents.json","key":"source","position":0,"value":"foreverchanges.pro/talents/warlock"}
+{"file":"warlock/talents.json","key":"build","position":1,"value":"1.60.1.71427"}
+{"file":"warlock/talents.json","key":"note","position":2,"value":"client_data = read from the game client by the site; not yet checked in game. Phase 0: no effects written yet (the simulation does not read warlock talents)."}
+{"file":"warrior/talents.json","key":"source","position":0,"value":"foreverchanges.pro/talents/warrior"}
+{"file":"warrior/talents.json","key":"build","position":1,"value":"1.60.1.71427"}
+{"file":"warrior/talents.json","key":"note","position":2,"value":"client_data = read from the game client by the site; not yet checked in game"}

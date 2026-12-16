@@ -385,14 +385,8 @@
     "value": [
      {
       "kind": "damage_percent",
-      "abilities": [
-       "serpent_sting"
-      ],
-      "by_rank": [
-       6,
-       13,
-       20
-      ]
+      "abilities": ["serpent_sting"],
+      "by_rank": [6, 13, 20]
      }
     ],
     "status": "sourced",
@@ -423,13 +417,7 @@
      {
       "kind": "mana_cost_percent",
       "per_rank": -3,
-      "abilities": [
-       "aimed_shot",
-       "multi_shot",
-       "arcane_shot",
-       "serpent_sting",
-       "sniper_shot"
-      ]
+      "abilities": ["aimed_shot", "multi_shot", "arcane_shot", "serpent_sting", "sniper_shot"]
      }
     ],
     "status": "sourced",
@@ -486,9 +474,7 @@
      {
       "kind": "cooldown_seconds",
       "per_rank": -60,
-      "abilities": [
-       "rapid_fire"
-      ]
+      "abilities": ["rapid_fire"]
      }
     ],
     "status": "sourced",
@@ -519,9 +505,7 @@
      {
       "kind": "cooldown_seconds",
       "per_rank": -0.3,
-      "abilities": [
-       "arcane_shot"
-      ]
+      "abilities": ["arcane_shot"]
      }
     ],
     "status": "sourced",
@@ -603,13 +587,7 @@
      {
       "kind": "crit_damage_percent",
       "per_rank": 6,
-      "abilities": [
-       "auto_shot",
-       "aimed_shot",
-       "multi_shot",
-       "arcane_shot",
-       "sniper_shot"
-      ]
+      "abilities": ["auto_shot", "aimed_shot", "multi_shot", "arcane_shot", "sniper_shot"]
      }
     ],
     "status": "placeholder",
@@ -639,9 +617,7 @@
       "per_rank": 25,
       "trigger": {
        "on": "hit",
-       "abilities": [
-        "serpent_sting"
-       ],
+       "abilities": ["serpent_sting"],
        "seconds": 15
       }
      }
@@ -672,10 +648,7 @@
      {
       "kind": "damage_percent",
       "per_rank": 5,
-      "abilities": [
-       "aimed_shot",
-       "multi_shot"
-      ]
+      "abilities": ["aimed_shot", "multi_shot"]
      }
     ],
     "status": "sourced",
@@ -722,12 +695,7 @@
      {
       "kind": "damage_percent",
       "per_rank": 1,
-      "abilities": [
-       "auto_shot",
-       "aimed_shot",
-       "multi_shot",
-       "sniper_shot"
-      ]
+      "abilities": ["auto_shot", "aimed_shot", "multi_shot", "sniper_shot"]
      }
     ],
     "status": "placeholder",
@@ -1014,18 +982,10 @@
     "value": [
      {
       "kind": "regen_while_casting_percent",
-      "by_rank": [
-       50,
-       50
-      ],
+      "by_rank": [50, 50],
       "trigger": {
        "on": "crit",
-       "abilities": [
-        "aimed_shot",
-        "multi_shot",
-        "arcane_shot",
-        "sniper_shot"
-       ],
+       "abilities": ["aimed_shot", "multi_shot", "arcane_shot", "sniper_shot"],
        "seconds": 30,
        "chance_percent_per_rank": 50
       }

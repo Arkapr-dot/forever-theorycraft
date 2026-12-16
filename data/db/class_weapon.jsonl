@@ -1,0 +1,71 @@
+{"class":"druid","list":"weapons","weapon_type":"Dagger","position":0}
+{"class":"druid","list":"weapons","weapon_type":"Mace","position":1}
+{"class":"druid","list":"weapons","weapon_type":"Two-Hand Mace","position":2}
+{"class":"druid","list":"weapons","weapon_type":"Staff","position":3}
+{"class":"druid","list":"weapons","weapon_type":"Fist Weapon","position":4}
+{"class":"druid","list":"weapons","weapon_type":"Idol","position":5}
+{"class":"hunter","list":"ranged_weapons","weapon_type":"Bow","position":0}
+{"class":"hunter","list":"ranged_weapons","weapon_type":"Gun","position":1}
+{"class":"hunter","list":"ranged_weapons","weapon_type":"Crossbow","position":2}
+{"class":"hunter","list":"weapons","weapon_type":"Dagger","position":0}
+{"class":"hunter","list":"weapons","weapon_type":"Sword","position":1}
+{"class":"hunter","list":"weapons","weapon_type":"Two-Hand Sword","position":2}
+{"class":"hunter","list":"weapons","weapon_type":"Axe","position":3}
+{"class":"hunter","list":"weapons","weapon_type":"Two-Hand Axe","position":4}
+{"class":"hunter","list":"weapons","weapon_type":"Polearm","position":5}
+{"class":"hunter","list":"weapons","weapon_type":"Staff","position":6}
+{"class":"hunter","list":"weapons","weapon_type":"Fist Weapon","position":7}
+{"class":"hunter","list":"weapons","weapon_type":"Bow","position":8}
+{"class":"hunter","list":"weapons","weapon_type":"Gun","position":9}
+{"class":"hunter","list":"weapons","weapon_type":"Crossbow","position":10}
+{"class":"hunter","list":"weapons","weapon_type":"Thrown","position":11}
+{"class":"mage","list":"weapons","weapon_type":"Dagger","position":0}
+{"class":"mage","list":"weapons","weapon_type":"Sword","position":1}
+{"class":"mage","list":"weapons","weapon_type":"Staff","position":2}
+{"class":"mage","list":"weapons","weapon_type":"Wand","position":3}
+{"class":"paladin","list":"weapons","weapon_type":"Sword","position":0}
+{"class":"paladin","list":"weapons","weapon_type":"Two-Hand Sword","position":1}
+{"class":"paladin","list":"weapons","weapon_type":"Axe","position":2}
+{"class":"paladin","list":"weapons","weapon_type":"Two-Hand Axe","position":3}
+{"class":"paladin","list":"weapons","weapon_type":"Mace","position":4}
+{"class":"paladin","list":"weapons","weapon_type":"Two-Hand Mace","position":5}
+{"class":"paladin","list":"weapons","weapon_type":"Polearm","position":6}
+{"class":"paladin","list":"weapons","weapon_type":"Libram","position":7}
+{"class":"priest","list":"weapons","weapon_type":"Dagger","position":0}
+{"class":"priest","list":"weapons","weapon_type":"Mace","position":1}
+{"class":"priest","list":"weapons","weapon_type":"Staff","position":2}
+{"class":"priest","list":"weapons","weapon_type":"Wand","position":3}
+{"class":"rogue","list":"weapons","weapon_type":"Dagger","position":0}
+{"class":"rogue","list":"weapons","weapon_type":"Sword","position":1}
+{"class":"rogue","list":"weapons","weapon_type":"Mace","position":2}
+{"class":"rogue","list":"weapons","weapon_type":"Fist Weapon","position":3}
+{"class":"rogue","list":"weapons","weapon_type":"Bow","position":4}
+{"class":"rogue","list":"weapons","weapon_type":"Gun","position":5}
+{"class":"rogue","list":"weapons","weapon_type":"Crossbow","position":6}
+{"class":"rogue","list":"weapons","weapon_type":"Thrown","position":7}
+{"class":"shaman","list":"weapons","weapon_type":"Dagger","position":0}
+{"class":"shaman","list":"weapons","weapon_type":"Axe","position":1}
+{"class":"shaman","list":"weapons","weapon_type":"Two-Hand Axe","position":2}
+{"class":"shaman","list":"weapons","weapon_type":"Mace","position":3}
+{"class":"shaman","list":"weapons","weapon_type":"Two-Hand Mace","position":4}
+{"class":"shaman","list":"weapons","weapon_type":"Staff","position":5}
+{"class":"shaman","list":"weapons","weapon_type":"Fist Weapon","position":6}
+{"class":"shaman","list":"weapons","weapon_type":"Totem","position":7}
+{"class":"warlock","list":"weapons","weapon_type":"Dagger","position":0}
+{"class":"warlock","list":"weapons","weapon_type":"Sword","position":1}
+{"class":"warlock","list":"weapons","weapon_type":"Staff","position":2}
+{"class":"warlock","list":"weapons","weapon_type":"Wand","position":3}
+{"class":"warrior","list":"weapons","weapon_type":"Dagger","position":0}
+{"class":"warrior","list":"weapons","weapon_type":"Sword","position":1}
+{"class":"warrior","list":"weapons","weapon_type":"Two-Hand Sword","position":2}
+{"class":"warrior","list":"weapons","weapon_type":"Axe","position":3}
+{"class":"warrior","list":"weapons","weapon_type":"Two-Hand Axe","position":4}
+{"class":"warrior","list":"weapons","weapon_type":"Mace","position":5}
+{"class":"warrior","list":"weapons","weapon_type":"Two-Hand Mace","position":6}
+{"class":"warrior","list":"weapons","weapon_type":"Polearm","position":7}
+{"class":"warrior","list":"weapons","weapon_type":"Staff","position":8}
+{"class":"warrior","list":"weapons","weapon_type":"Fist Weapon","position":9}
+{"class":"warrior","list":"weapons","weapon_type":"Bow","position":10}
+{"class":"warrior","list":"weapons","weapon_type":"Gun","position":11}
+{"class":"warrior","list":"weapons","weapon_type":"Crossbow","position":12}
+{"class":"warrior","list":"weapons","weapon_type":"Thrown","position":13}

@@ -6,7 +6,7 @@ A DPS simulator for World of Warcraft Forever: a Rust engine, a CLI and a web ap
 
 - One milestone task per branch. Never merge into `main` without approval.
 - The engine has no UI code. The CLI and the web app call the same engine.
-- Game numbers live in `data/`, never in code. Each value has a status:
+- Game numbers live in the tables in `data/db/` (`schema.sql` plus one `.jsonl` file per table), never in code. The JSON files in `data/` are generated: after changing a table, run `cargo run -p forever-data -- export`; `forever-data check` and the tests fail when they differ. Each value has a status:
   - `verified`: checked in game or in a combat log.
   - `sourced`: a public source is linked.
   - `conflict`: sources disagree.

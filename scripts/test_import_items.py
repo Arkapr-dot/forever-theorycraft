@@ -33,8 +33,8 @@ class TooltipTests(unittest.TestCase):
     def test_weapon_skill_and_effect(self):
         _, t = page_tooltip("item_mace.html")
         self.assertEqual(t["weapon"], {"min_damage": 53, "max_damage": 80, "speed": 2.2})
-        self.assertEqual(t["stats"], {"skill_two_handed_mace": 1})
-        self.assertEqual(t["effects"], ["Equip: Reduces chance to be Dodged or Parried by 1.0%."])
+        self.assertEqual(t["stats"], {"skill_two_handed_mace": 1, "dodge_reduction_percent": 1})
+        self.assertNotIn("effects", t)  # the line is now the dodge_reduction_percent stat
 
     def test_ranged_attack_power_and_unique(self):
         _, t = page_tooltip("item_musket.html")

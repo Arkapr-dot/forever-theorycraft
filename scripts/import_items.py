@@ -4,6 +4,7 @@ Usage (run with `python3 -I`):
   scripts/import_items.py fetch <cache_dir> [--only dungeons,raids,quests,lists,items,sets,enchants] [--limit N]
       (--limit caps the new item pages fetched in this run)
   scripts/import_items.py build <cache_dir> data/items.json
+      (then splits the data files into the tables of data/db; run `cargo run -p forever-data -- export` after)
 
 `fetch` downloads pages into <cache_dir> (one file per URL, resumable, 1.1 s between requests) and
 never requests /api/, /search, /spell/ or /admin (robots.txt). `build` parses whatever is cached and
@@ -790,7 +791,17 @@ def build(cache_dir, out_path):
     with open(out_path, "w", encoding="utf-8") as f:
         json.dump(out, f, indent=1, ensure_ascii=False)
         f.write("\n")
+    if os.path.abspath(out_path) == os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data", "items.json"):
+        update_tables()
     return items, skipped, len(listed)
+
+
+def update_tables():
+    """Split the data files into data/db, so the tables hold this import; then run
+    `cargo run -p forever-data -- export` to rewrite the files from the tables."""
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import db_tables
+    db_tables.main()
 
 
 # ---------------------------------------------------------------- fetch driver

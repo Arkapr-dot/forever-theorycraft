@@ -61,3 +61,14 @@ json.dump({"source": f"foreverchanges.pro/talents/{cls}", "build": build,
            "note": old and json.load(open(sys.argv[2]))["note"] or "client_data = read from the game client by the site; not yet checked in game",
            "talents": talents}, open(sys.argv[2], "w"), indent=1)
 print(len(talents), "talents, build", build)
+
+
+def update_tables():
+    """Split the data files into data/db, so the tables hold this import; then run
+    `cargo run -p forever-data -- export` to rewrite the files from the tables."""
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import db_tables
+    db_tables.main()
+
+
+update_tables()

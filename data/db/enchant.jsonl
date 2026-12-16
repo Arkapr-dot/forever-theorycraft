@@ -1,0 +1,173 @@
+{"name":"Enchant Bracer - Inferior Stamina","profession":"enchanting","group":"Bracer","skill":20,"forever":"same","status":"sourced","position":0}
+{"name":"Enchant Chest - Minor Intellect","profession":"enchanting","group":"Chest","skill":20,"forever":"same","status":"sourced","position":1}
+{"name":"Enchant Bracer - Minor Spirit","profession":"enchanting","group":"Bracer","skill":60,"forever":"same","status":"sourced","position":2}
+{"name":"Enchant Chest - Inferior Stamina","profession":"enchanting","group":"Chest","skill":15,"forever":"same","status":"sourced","position":3}
+{"name":"Enchant Bracer - Minor Intellect","profession":"enchanting","group":"Bracer","skill":70,"forever":"new","status":"sourced","position":4}
+{"name":"Enchant Bracer - Minor Deflect","profession":"enchanting","group":"Bracer","skill":20,"forever":"same","status":"sourced","position":5}
+{"name":"Enchant Bracer - Minor Strength","profession":"enchanting","group":"Bracer","skill":80,"forever":"same","status":"sourced","position":6}
+{"name":"Enchant Chest - Lesser Intellect","profession":"enchanting","group":"Chest","skill":80,"forever":"same","status":"sourced","position":7}
+{"name":"Enchant Chest - Minor Absorption","profession":"enchanting","group":"Chest","skill":40,"forever":"same","status":"sourced","effect":"Has a 2% chance per hit of giving you 10 points of damage absorption. Cannot occur more often than once every 5 sec.","position":8}
+{"name":"Enchant Cloak - Minor Protection","profession":"enchanting","group":"Cloak","skill":90,"forever":"same","status":"sourced","position":9}
+{"name":"Enchant Bracer - Minor Healing Power","profession":"enchanting","group":"Bracer","skill":90,"forever":"new","status":"sourced","position":10}
+{"name":"Enchant Weapon - Minor Beastslayer","profession":"enchanting","group":"Weapon","skill":90,"forever":"same","status":"sourced","effect":"Beastslaying +2","position":11}
+{"name":"Enchant Cloak - Minor Resistance","profession":"enchanting","group":"Cloak","skill":45,"forever":"same","status":"sourced","position":12}
+{"name":"Enchant Bracer - Minor Stamina","profession":"enchanting","group":"Bracer","skill":50,"forever":"same","status":"sourced","position":13}
+{"name":"Enchant 2H Weapon - Lesser Intellect","profession":"enchanting","group":"2H Weapon","skill":100,"forever":"same","status":"sourced","position":14}
+{"name":"Enchant Chest - Lesser Stamina","profession":"enchanting","group":"Chest","skill":60,"forever":"same","status":"sourced","position":15}
+{"name":"Enchant 2H Weapon - Lesser Spirit","profession":"enchanting","group":"2H Weapon","skill":110,"forever":"same","status":"sourced","position":16}
+{"name":"Enchant Cloak - Minor Agility","profession":"enchanting","group":"Cloak","skill":110,"forever":"same","status":"sourced","position":17}
+{"name":"Enchant Bracer - Minor Agility","profession":"enchanting","group":"Bracer","skill":80,"forever":"same","status":"sourced","position":18}
+{"name":"Enchant Shield - Lesser Protection","profession":"enchanting","group":"Shield","skill":115,"forever":"same","status":"sourced","position":19}
+{"name":"Enchant Weapon - Minor Striking","profession":"enchanting","group":"Weapon","skill":90,"forever":"same","status":"sourced","position":20}
+{"name":"Enchant Bracer - Lesser Spirit","profession":"enchanting","group":"Bracer","skill":120,"forever":"same","status":"sourced","position":21}
+{"name":"Enchant Boots - Minor Agility","profession":"enchanting","group":"Boots","skill":125,"forever":"same","status":"sourced","position":22}
+{"name":"Enchant Boots - Minor Stamina","profession":"enchanting","group":"Boots","skill":125,"forever":"same","status":"sourced","position":23}
+{"name":"Enchant 2H Weapon - Minor Impact","profession":"enchanting","group":"2H Weapon","skill":100,"forever":"same","status":"sourced","position":24}
+{"name":"Enchant Shield - Minor Stamina","profession":"enchanting","group":"Shield","skill":105,"forever":"same","status":"sourced","position":25}
+{"name":"Enchant Cloak - Lesser Shadow Resistance","profession":"enchanting","group":"Cloak","skill":135,"forever":"same","status":"sourced","position":26}
+{"name":"Enchant Cloak - Lesser Protection","profession":"enchanting","group":"Cloak","skill":115,"forever":"same","status":"sourced","position":27}
+{"name":"Enchant Weapon - Insight","profession":"enchanting","group":"Weapon","skill":140,"forever":"new","status":"sourced","effect":"A chance to grant Insight when you cast a spell, increasing Spirit by 100% for 10 sec.","position":28}
+{"name":"Enchant Weapon - Recovery","profession":"enchanting","group":"Weapon","skill":140,"forever":"new","status":"sourced","effect":"Trigger Recovery when you are Parried or Dodged, healing you for 5% of your maximum health. Cannot occur more often than once every 10 sec.","position":29}
+{"name":"Enchant Weapon - Revelation","profession":"enchanting","group":"Weapon","skill":140,"forever":"new","status":"sourced","effect":"A chance to trigger Revelation when a non-periodic spell fails to critically strike. Revelation grants 100% increased critical strike chance to the next spell cast. Revelation's chance to trigger is diminished as your critical strike chance increases.","position":30}
+{"name":"Enchant Bracer - Lesser Agility","profession":"enchanting","group":"Bracer","skill":140,"forever":"new","status":"sourced","position":31}
+{"name":"Enchant Bracer - Lesser Strength","profession":"enchanting","group":"Bracer","skill":140,"forever":"same","status":"sourced","position":32}
+{"name":"Enchant Chest - Stamina","profession":"enchanting","group":"Chest","skill":120,"forever":"same","status":"sourced","position":33}
+{"name":"Enchant Gloves - Fishing","profession":"enchanting","group":"Gloves","skill":145,"forever":"same","status":"sourced","effect":"Fishing +2","position":34}
+{"name":"Enchant Gloves - Herbalism","profession":"enchanting","group":"Gloves","skill":145,"forever":"same","status":"sourced","effect":"Herbalism +2","position":35}
+{"name":"Enchant Gloves - Mining","profession":"enchanting","group":"Gloves","skill":145,"forever":"same","status":"sourced","effect":"Mining +2","position":36}
+{"name":"Enchant Cloak - Lesser Fire Resistance","profession":"enchanting","group":"Cloak","skill":125,"forever":"same","status":"sourced","position":37}
+{"name":"Enchant Bracer - Lesser Stamina","profession":"enchanting","group":"Bracer","skill":130,"forever":"same","status":"sourced","position":38}
+{"name":"Enchant Shield - Lesser Spirit","profession":"enchanting","group":"Shield","skill":130,"forever":"same","status":"sourced","position":39}
+{"name":"Enchant Chest - Lesser Absorption","profession":"enchanting","group":"Chest","skill":140,"forever":"same","status":"sourced","effect":"Has a 5% chance per hit of giving you 25 points of damage absorption. Cannot occur more often than once every 5 sec.","position":40}
+{"name":"Enchant Weapon - Lesser Striking","profession":"enchanting","group":"Weapon","skill":140,"forever":"same","status":"sourced","position":41}
+{"name":"Enchant 2H Weapon - Lesser Impact","profession":"enchanting","group":"2H Weapon","skill":145,"forever":"same","status":"sourced","position":42}
+{"name":"Enchant Chest - Intellect","profession":"enchanting","group":"Chest","skill":145,"forever":"same","status":"sourced","position":43}
+{"name":"Enchant Bracer - Lesser Deflection","profession":"enchanting","group":"Bracer","skill":170,"forever":"same","status":"sourced","position":44}
+{"name":"Enchant Bracer - Lesser Intellect","profession":"enchanting","group":"Bracer","skill":150,"forever":"same","status":"sourced","position":45}
+{"name":"Enchant Chest - Minor Stats","profession":"enchanting","group":"Chest","skill":150,"forever":"same","status":"sourced","position":46}
+{"name":"Enchant Cloak - Defense","profession":"enchanting","group":"Cloak","skill":155,"forever":"same","status":"sourced","position":47}
+{"name":"Enchant Shield - Lesser Stamina","profession":"enchanting","group":"Shield","skill":155,"forever":"same","status":"sourced","position":48}
+{"name":"Enchant Weapon - Lesser Beastslayer","profession":"enchanting","group":"Weapon","skill":175,"forever":"same","status":"sourced","effect":"Beastslaying +6","position":49}
+{"name":"Enchant Weapon - Lesser Elemental Slayer","profession":"enchanting","group":"Weapon","skill":175,"forever":"same","status":"sourced","effect":"Elemental Slayer +6","position":50}
+{"name":"Enchant Boots - Lesser Agility","profession":"enchanting","group":"Boots","skill":160,"forever":"same","status":"sourced","position":51}
+{"name":"Enchant Chest - Greater Stamina","profession":"enchanting","group":"Chest","skill":160,"forever":"same","status":"sourced","position":52}
+{"name":"Enchant Bracer - Spirit","profession":"enchanting","group":"Bracer","skill":165,"forever":"same","status":"sourced","position":53}
+{"name":"Enchant Boots - Lesser Stamina","profession":"enchanting","group":"Boots","skill":170,"forever":"same","status":"sourced","position":54}
+{"name":"Enchant Bracer - Stamina","profession":"enchanting","group":"Bracer","skill":170,"forever":"same","status":"sourced","position":55}
+{"name":"Enchant Boots - Lesser Spirit","profession":"enchanting","group":"Boots","skill":190,"forever":"same","status":"sourced","position":56}
+{"name":"Enchant Weapon - Winter's Might","profession":"enchanting","group":"Weapon","skill":190,"forever":"same","status":"sourced","position":57}
+{"name":"Enchant Bracer - Agility","profession":"enchanting","group":"Bracer","skill":190,"forever":"new","status":"sourced","position":58}
+{"name":"Enchant Cloak - Fire Resistance","profession":"enchanting","group":"Cloak","skill":175,"forever":"same","status":"sourced","position":59}
+{"name":"Enchant Shield - Lesser Block","profession":"enchanting","group":"Shield","skill":195,"forever":"same","status":"sourced","position":60}
+{"name":"Enchant Bracer - Strength","profession":"enchanting","group":"Bracer","skill":180,"forever":"same","status":"sourced","position":61}
+{"name":"Enchant Shield - Spirit","profession":"enchanting","group":"Shield","skill":180,"forever":"same","status":"sourced","position":62}
+{"name":"Enchant Gloves - Skinning","profession":"enchanting","group":"Gloves","skill":200,"forever":"same","status":"sourced","effect":"Skinning +5","position":63}
+{"name":"Enchant Chest - Greater Intellect","profession":"enchanting","group":"Chest","skill":185,"forever":"same","status":"sourced","position":64}
+{"name":"Enchant Bracer - Lesser Healing Power","profession":"enchanting","group":"Bracer","skill":205,"forever":"new","status":"sourced","position":65}
+{"name":"Enchant Necklace - Agility","profession":"enchanting","group":"Necklace","skill":210,"forever":"new","status":"sourced","position":66}
+{"name":"Enchant Necklace - Deflection","profession":"enchanting","group":"Necklace","skill":210,"forever":"new","status":"sourced","position":67}
+{"name":"Enchant Necklace - Healing Power","profession":"enchanting","group":"Necklace","skill":210,"forever":"new","status":"sourced","position":68}
+{"name":"Enchant Necklace - Spell Power","profession":"enchanting","group":"Necklace","skill":210,"forever":"new","status":"sourced","position":69}
+{"name":"Enchant Necklace - Strength","profession":"enchanting","group":"Necklace","skill":210,"forever":"new","status":"sourced","position":70}
+{"name":"Enchant 2H Weapon - Lesser Agility","profession":"enchanting","group":"2H Weapon","skill":210,"forever":"new","status":"sourced","position":71}
+{"name":"Enchant Shield - Stamina","profession":"enchanting","group":"Shield","skill":210,"forever":"same","status":"sourced","position":72}
+{"name":"Enchant Weapon - Striking","profession":"enchanting","group":"Weapon","skill":195,"forever":"same","status":"sourced","position":73}
+{"name":"Enchant Gloves - Advanced Mining","profession":"enchanting","group":"Gloves","skill":215,"forever":"same","status":"sourced","effect":"Mining +5","position":74}
+{"name":"Enchant 2H Weapon - Impact","profession":"enchanting","group":"2H Weapon","skill":200,"forever":"same","status":"sourced","position":75}
+{"name":"Enchant Chest - Lesser Stats","profession":"enchanting","group":"Chest","skill":200,"forever":"same","status":"sourced","position":76}
+{"name":"Enchant Chest - Absorption","profession":"enchanting","group":"Chest","skill":220,"forever":"new","status":"sourced","effect":"Has a 25% chance per hit of giving you 50 points of damage absorption. Cannot occur more often than once every 5 sec.","position":77}
+{"name":"Enchant 2H Weapon - Lesser Strength","profession":"enchanting","group":"2H Weapon","skill":220,"forever":"new","status":"sourced","position":78}
+{"name":"Enchant Bracer - Greater Spirit","profession":"enchanting","group":"Bracer","skill":220,"forever":"same","status":"sourced","position":79}
+{"name":"Enchant Cloak - Greater Defense","profession":"enchanting","group":"Cloak","skill":205,"forever":"same","status":"sourced","position":80}
+{"name":"Enchant Cloak - Resistance","profession":"enchanting","group":"Cloak","skill":205,"forever":"same","status":"sourced","position":81}
+{"name":"Enchant Cloak - Lesser Agility","profession":"enchanting","group":"Cloak","skill":225,"forever":"same","status":"sourced","position":82}
+{"name":"Enchant Gloves - Advanced Herbalism","profession":"enchanting","group":"Gloves","skill":225,"forever":"same","status":"sourced","effect":"Herbalism +5","position":83}
+{"name":"Enchant Bracer - Intellect","profession":"enchanting","group":"Bracer","skill":210,"forever":"same","status":"sourced","position":84}
+{"name":"Enchant Gloves - Agility","profession":"enchanting","group":"Gloves","skill":210,"forever":"same","status":"sourced","position":85}
+{"name":"Enchant Weapon - Demonslaying","profession":"enchanting","group":"Weapon","skill":230,"forever":"same","status":"sourced","effect":"A chance of stunning and doing heavy damage to demons.","position":86}
+{"name":"Enchant Boots - Stamina","profession":"enchanting","group":"Boots","skill":215,"forever":"same","status":"sourced","position":87}
+{"name":"Enchant Bracer - Deflection","profession":"enchanting","group":"Bracer","skill":235,"forever":"same","status":"sourced","position":88}
+{"name":"Enchant Shield - Frost Resistance","profession":"enchanting","group":"Shield","skill":235,"forever":"same","status":"sourced","position":89}
+{"name":"Enchant Chest - Superior Stamina","profession":"enchanting","group":"Chest","skill":220,"forever":"same","status":"sourced","position":90}
+{"name":"Enchant Bracer - Greater Agility","profession":"enchanting","group":"Bracer","skill":240,"forever":"new","status":"sourced","position":91}
+{"name":"Enchant Boots - Minor Speed","profession":"enchanting","group":"Boots","skill":225,"forever":"same","status":"sourced","effect":"Give a slight movement speed increase.","position":92}
+{"name":"Enchant Gloves - Strength","profession":"enchanting","group":"Gloves","skill":225,"forever":"same","status":"sourced","position":93}
+{"name":"Enchant Bracer - Greater Stamina","profession":"enchanting","group":"Bracer","skill":245,"forever":"same","status":"sourced","position":94}
+{"name":"Enchant Chest - Superior Intellect","profession":"enchanting","group":"Chest","skill":230,"forever":"same","status":"sourced","position":95}
+{"name":"Enchant Shield - Greater Spirit","profession":"enchanting","group":"Shield","skill":230,"forever":"same","status":"sourced","position":96}
+{"name":"Enchant Gloves - Advanced Skinning","profession":"enchanting","group":"Gloves","skill":250,"forever":"new","status":"sourced","effect":"Skinning +10","position":97}
+{"name":"Enchant Gloves - Riding Skill","profession":"enchanting","group":"Gloves","skill":250,"forever":"same","status":"sourced","effect":"Grant a minor movement bonus while mounted.","position":98}
+{"name":"Enchant Boots - Agility","profession":"enchanting","group":"Boots","skill":235,"forever":"same","status":"sourced","position":99}
+{"name":"Enchant Bracer - Greater Intellect","profession":"enchanting","group":"Bracer","skill":255,"forever":"same","status":"sourced","position":100}
+{"name":"Enchant 2H Weapon - Greater Impact","profession":"enchanting","group":"2H Weapon","skill":240,"forever":"same","status":"sourced","position":101}
+{"name":"Enchant Bracer - Greater Strength","profession":"enchanting","group":"Bracer","skill":240,"forever":"same","status":"sourced","position":102}
+{"name":"Enchant Boots - Greater Stamina","profession":"enchanting","group":"Boots","skill":260,"forever":"same","status":"sourced","position":103}
+{"name":"Enchant Chest - Stats","profession":"enchanting","group":"Chest","skill":245,"forever":"same","status":"sourced","position":104}
+{"name":"Enchant Weapon - Greater Striking","profession":"enchanting","group":"Weapon","skill":245,"forever":"same","status":"sourced","position":105}
+{"name":"Enchant Cloak - Greater Resistance","profession":"enchanting","group":"Cloak","skill":265,"forever":"same","status":"sourced","position":106}
+{"name":"Enchant Shield - Greater Stamina","profession":"enchanting","group":"Shield","skill":265,"forever":"same","status":"sourced","position":107}
+{"name":"Enchant Weapon - Fiery Weapon","profession":"enchanting","group":"Weapon","skill":265,"forever":"same","status":"sourced","effect":"Often strike for 40 additional fire damage.","position":108}
+{"name":"Enchant Gloves - Minor Haste","profession":"enchanting","group":"Gloves","skill":250,"forever":"same","status":"sourced","position":109}
+{"name":"Enchant Bracer - Superior Spirit","profession":"enchanting","group":"Bracer","skill":270,"forever":"same","status":"sourced","position":110}
+{"name":"Enchant Gloves - Greater Agility","profession":"enchanting","group":"Gloves","skill":270,"forever":"same","status":"sourced","position":111}
+{"name":"Enchant Boots - Spirit","profession":"enchanting","group":"Boots","skill":275,"forever":"same","status":"sourced","position":112}
+{"name":"Enchant Chest - Major Stamina","profession":"enchanting","group":"Chest","skill":275,"forever":"same","status":"sourced","position":113}
+{"name":"Enchant Boots - Speed","profession":"enchanting","group":"Boots","skill":280,"forever":"new","status":"sourced","effect":"Speed Increase","position":114}
+{"name":"Enchant Shield - Superior Spirit","profession":"enchanting","group":"Shield","skill":280,"forever":"same","status":"sourced","position":115}
+{"name":"Enchant Cloak - Superior Defense","profession":"enchanting","group":"Cloak","skill":285,"forever":"same","status":"sourced","position":116}
+{"name":"Enchant Weapon - Icy Chill","profession":"enchanting","group":"Weapon","skill":285,"forever":"same","status":"sourced","effect":"Often chill the target reducing their movement and attack speed.","position":117}
+{"name":"Enchant 2H Weapon - Strength","profession":"enchanting","group":"2H Weapon","skill":290,"forever":"new","status":"sourced","position":118}
+{"name":"Enchant 2H Weapon - Agility","profession":"enchanting","group":"2H Weapon","skill":290,"forever":"same","status":"sourced","position":119}
+{"name":"Enchant Bracer - Mana Regeneration","profession":"enchanting","group":"Bracer","skill":290,"forever":"same","status":"sourced","position":120}
+{"name":"Enchant Chest - Major Intellect","profession":"enchanting","group":"Chest","skill":290,"forever":"same","status":"sourced","position":121}
+{"name":"Enchant Weapon - Agility","profession":"enchanting","group":"Weapon","skill":290,"forever":"same","status":"sourced","position":122}
+{"name":"Enchant Weapon - Strength","profession":"enchanting","group":"Weapon","skill":290,"forever":"same","status":"sourced","position":123}
+{"name":"Enchant Gloves - Lotus Claw","profession":"enchanting","group":"Gloves","skill":295,"forever":"new","status":"sourced","effect":"Give a small chance to acquire Death Lotus when gathering any herb in Hyjal.","position":124}
+{"name":"Enchant 2H Weapon - Superior Impact","profession":"enchanting","group":"2H Weapon","skill":295,"forever":"same","status":"sourced","position":125}
+{"name":"Enchant Boots - Greater Agility","profession":"enchanting","group":"Boots","skill":295,"forever":"same","status":"sourced","position":126}
+{"name":"Enchant Bracer - Superior Agility","profession":"enchanting","group":"Bracer","skill":295,"forever":"new","status":"sourced","position":127}
+{"name":"Enchant Bracer - Superior Strength","profession":"enchanting","group":"Bracer","skill":295,"forever":"same","status":"sourced","position":128}
+{"name":"Enchant Gloves - Greater Strength","profession":"enchanting","group":"Gloves","skill":295,"forever":"same","status":"sourced","position":129}
+{"name":"Enchant Weapon - Unholy Weapon","profession":"enchanting","group":"Weapon","skill":295,"forever":"same","status":"sourced","effect":"Often inflict a curse on the target reducing their melee damage.","position":130}
+{"name":"Enchant 2H Weapon - Major Intellect","profession":"enchanting","group":"2H Weapon","skill":300,"forever":"same","status":"sourced","position":131}
+{"name":"Enchant 2H Weapon - Major Spirit","profession":"enchanting","group":"2H Weapon","skill":300,"forever":"same","status":"sourced","position":132}
+{"name":"Enchant 2H Weapon - Mighty Healing Power","profession":"enchanting","group":"2H Weapon","skill":300,"forever":"new","status":"sourced","position":133}
+{"name":"Enchant 2H Weapon - Mighty Spell Power","profession":"enchanting","group":"2H Weapon","skill":300,"forever":"new","status":"sourced","position":134}
+{"name":"Enchant 2H Weapon - Spellblasting","profession":"enchanting","group":"2H Weapon","skill":300,"forever":"new","status":"sourced","position":135}
+{"name":"Enchant Bracer - Greater Spellpower","profession":"enchanting","group":"Bracer","skill":300,"forever":"new","status":"sourced","position":136}
+{"name":"Enchant Bracer - Healing Power","profession":"enchanting","group":"Bracer","skill":300,"forever":"same","status":"sourced","position":137}
+{"name":"Enchant Bracer - Superior Deflection","profession":"enchanting","group":"Bracer","skill":300,"forever":"new","status":"sourced","position":138}
+{"name":"Enchant Bracer - Superior Intellect","profession":"enchanting","group":"Bracer","skill":300,"forever":"new","status":"sourced","position":139}
+{"name":"Enchant Bracer - Superior Stamina","profession":"enchanting","group":"Bracer","skill":300,"forever":"same","status":"sourced","position":140}
+{"name":"Enchant Chest - Greater Stats","profession":"enchanting","group":"Chest","skill":300,"forever":"same","status":"sourced","position":141}
+{"name":"Enchant Cloak - Agility","profession":"enchanting","group":"Cloak","skill":300,"forever":"new","status":"sourced","position":142}
+{"name":"Enchant Cloak - Dodge","profession":"enchanting","group":"Cloak","skill":300,"forever":"same","status":"sourced","position":143}
+{"name":"Enchant Cloak - Greater Fire Resistance","profession":"enchanting","group":"Cloak","skill":300,"forever":"same","status":"sourced","position":144}
+{"name":"Enchant Cloak - Greater Nature Resistance","profession":"enchanting","group":"Cloak","skill":300,"forever":"same","status":"sourced","position":145}
+{"name":"Enchant Cloak - Stealth","profession":"enchanting","group":"Cloak","skill":300,"forever":"same","status":"sourced","effect":"Give an increase to your stealth as if you were 1 level higher.","position":146}
+{"name":"Enchant Cloak - Subtlety","profession":"enchanting","group":"Cloak","skill":300,"forever":"same","status":"sourced","effect":"Decrease threat caused by the wearer by 2%.","position":147}
+{"name":"Enchant Gloves - Arcane Power","profession":"enchanting","group":"Gloves","skill":300,"forever":"new","status":"sourced","position":148}
+{"name":"Enchant Gloves - Fire Power","profession":"enchanting","group":"Gloves","skill":300,"forever":"same","status":"sourced","position":149}
+{"name":"Enchant Gloves - Frost Power","profession":"enchanting","group":"Gloves","skill":300,"forever":"same","status":"sourced","position":150}
+{"name":"Enchant Gloves - Healing Power","profession":"enchanting","group":"Gloves","skill":300,"forever":"same","status":"sourced","position":151}
+{"name":"Enchant Gloves - Holy Power","profession":"enchanting","group":"Gloves","skill":300,"forever":"new","status":"sourced","position":152}
+{"name":"Enchant Gloves - Natural Power","profession":"enchanting","group":"Gloves","skill":300,"forever":"new","status":"sourced","position":153}
+{"name":"Enchant Gloves - Shadow Power","profession":"enchanting","group":"Gloves","skill":300,"forever":"same","status":"sourced","position":154}
+{"name":"Enchant Gloves - Superior Agility","profession":"enchanting","group":"Gloves","skill":300,"forever":"same","status":"sourced","position":155}
+{"name":"Enchant Gloves - Superior Strength","profession":"enchanting","group":"Gloves","skill":300,"forever":"new","status":"sourced","position":156}
+{"name":"Enchant Gloves - Threat","profession":"enchanting","group":"Gloves","skill":300,"forever":"same","status":"sourced","effect":"Threat +2%","position":157}
+{"name":"Enchant Off-Hand - Wisdom","profession":"enchanting","group":"Off-Hand","skill":300,"forever":"new","status":"sourced","position":158}
+{"name":"Enchant Weapon - Crusader","profession":"enchanting","group":"Weapon","skill":300,"forever":"same","status":"sourced","effect":"Often when attacking in melee it heals for 100 and increases Strength by 100 for 15 sec.","position":159,"proc":"crusader"}
+{"name":"Enchant Weapon - Healing Power","profession":"enchanting","group":"Weapon","skill":300,"forever":"same","status":"sourced","position":160}
+{"name":"Enchant Weapon - Lifestealing","profession":"enchanting","group":"Weapon","skill":300,"forever":"same","status":"sourced","effect":"Often steal life from the enemy and give it to the wielder.","position":161}
+{"name":"Enchant Weapon - Mighty Intellect","profession":"enchanting","group":"Weapon","skill":300,"forever":"same","status":"sourced","position":162}
+{"name":"Enchant Weapon - Mighty Spirit","profession":"enchanting","group":"Weapon","skill":300,"forever":"same","status":"sourced","position":163}
+{"name":"Enchant Weapon - Spell Power","profession":"enchanting","group":"Weapon","skill":300,"forever":"same","status":"sourced","position":164}
+{"name":"Enchant Weapon - Superior Striking","profession":"enchanting","group":"Weapon","skill":300,"forever":"same","status":"sourced","position":165}
+{"name":"Deadly Scope","item_id":10546,"profession":"engineering","group":"Scope","skill":210,"forever":"same","status":"sourced","position":169}
+{"name":"Sniper Scope","item_id":10548,"profession":"engineering","group":"Scope","skill":240,"forever":"same","status":"sourced","position":170}
+{"name":"Biznicks 247x128 Accurascope","item_id":18283,"profession":"engineering","group":"Scope","skill":300,"forever":"same","status":"sourced","position":172}
+{"name":"SAF-T Ultra Precision Scope","item_id":279272,"profession":"engineering","group":"Scope","skill":300,"forever":"new","status":"sourced","position":171}
+{"name":"Crude Scope","item_id":4405,"profession":"engineering","group":"Scope","skill":60,"forever":"same","status":"sourced","position":166}
+{"name":"Standard Scope","item_id":4406,"profession":"engineering","group":"Scope","skill":110,"forever":"same","status":"sourced","position":167}
+{"name":"Accurate Scope","item_id":4407,"profession":"engineering","group":"Scope","skill":180,"forever":"same","status":"sourced","position":168}

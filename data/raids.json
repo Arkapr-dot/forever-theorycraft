@@ -23,16 +23,6 @@
       "source": "PullPlan raid progress (pullplan.net/raid-progress.html), via forever-raids research",
       "note": "Median of each group's best kill after the 10 Dec 2026 changes (994 groups, list capped at the fastest 1,000): biased fast. Older public kills, launch week and mixed builds: median 2:53 (106 kills)."
      },
-     "targets": [
-      {
-       "name": "Chillhowl",
-       "npc_id": 259867,
-       "creature_type": "Beast",
-       "role": "objective",
-       "status": "sourced",
-       "source": "https://www.wowhead.com/forever/npc=259867/chillhowl"
-      }
-     ],
      "level_diff": {
       "value": 3,
       "status": "placeholder",
@@ -86,7 +76,17 @@
       "status": "placeholder",
       "source": "forever-raids research (scenario model, engine.mjs and research.json)",
       "note": "Assumed mechanic timings: start in seconds, as a share of the kill time (\"25%\") or before the end (\"end-10\"); repeat 0 means once; affected is the share of players it hits. What each mechanic allows comes from mechanic_access. Not measured. Add count and cleave (count, cleave, add_status, add_source): foreverchanges.pro gives no add counts for this boss, so 2 adds that cleave is a placeholder."
-     }
+     },
+     "targets": [
+      {
+       "name": "Chillhowl",
+       "npc_id": 259867,
+       "creature_type": "Beast",
+       "role": "objective",
+       "status": "sourced",
+       "source": "https://www.wowhead.com/forever/npc=259867/chillhowl"
+      }
+     ]
     },
     {
      "id": "well_of_sorrow",
@@ -110,24 +110,6 @@
       "source": "forever-raids research; https://pullplan.net/barrow-deeps/well-of-sorrow.html",
       "note": "Fixed timer: a kill must end before it."
      },
-     "targets": [
-      {
-       "name": "Well of Sorrow",
-       "npc_id": 259866,
-       "creature_type": "Elemental",
-       "role": "objective",
-       "status": "sourced",
-       "source": "https://www.wowhead.com/forever/npc=259866/well-of-sorrow"
-      },
-      {
-       "name": "Corrupted Tear",
-       "npc_id": 264891,
-       "creature_type": "Elemental",
-       "role": "add",
-       "status": "sourced",
-       "source": "https://www.wowhead.com/forever/npc=264891/corrupted-tear"
-      }
-     ],
      "level_diff": {
       "value": 3,
       "status": "placeholder",
@@ -171,7 +153,25 @@
       "status": "placeholder",
       "source": "forever-raids research (scenario model, engine.mjs and research.json)",
       "note": "Assumed mechanic timings: start in seconds, as a share of the kill time (\"25%\") or before the end (\"end-10\"); repeat 0 means once; affected is the share of players it hits. What each mechanic allows comes from mechanic_access. Not measured. Add count and cleave (count, cleave, add_status, add_source): foreverchanges.pro gives no add counts for this boss, so 2 adds that cleave is a placeholder."
-     }
+     },
+     "targets": [
+      {
+       "name": "Well of Sorrow",
+       "npc_id": 259866,
+       "creature_type": "Elemental",
+       "role": "objective",
+       "status": "sourced",
+       "source": "https://www.wowhead.com/forever/npc=259866/well-of-sorrow"
+      },
+      {
+       "name": "Corrupted Tear",
+       "npc_id": 264891,
+       "creature_type": "Elemental",
+       "role": "add",
+       "status": "sourced",
+       "source": "https://www.wowhead.com/forever/npc=264891/corrupted-tear"
+      }
+     ]
     },
     {
      "id": "amethrax",
@@ -189,16 +189,6 @@
       "source": "PullPlan raid progress (pullplan.net/raid-progress.html), via forever-raids research",
       "note": "Median of each group's best kill after the 10 Dec 2026 changes (881 groups, list capped at the fastest 1,000): biased fast. Older public kills, launch week and mixed builds: median 3:36 (99 kills)."
      },
-     "targets": [
-      {
-       "name": "Amethrax",
-       "npc_id": 259907,
-       "creature_type": "Giant",
-       "role": "objective",
-       "status": "sourced",
-       "source": "https://www.wowhead.com/forever/npc=259907/amethrax"
-      }
-     ],
      "level_diff": {
       "value": 3,
       "status": "placeholder",
@@ -231,7 +221,17 @@
       "status": "placeholder",
       "source": "forever-raids research (scenario model, engine.mjs and research.json)",
       "note": "Assumed mechanic timings: start in seconds, as a share of the kill time (\"25%\") or before the end (\"end-10\"); repeat 0 means once; affected is the share of players it hits. What each mechanic allows comes from mechanic_access. Not measured. Add count and cleave (count, cleave, add_status, add_source): foreverchanges.pro gives no add counts for this boss, so 2 adds that cleave is a placeholder."
-     }
+     },
+     "targets": [
+      {
+       "name": "Amethrax",
+       "npc_id": 259907,
+       "creature_type": "Giant",
+       "role": "objective",
+       "status": "sourced",
+       "source": "https://www.wowhead.com/forever/npc=259907/amethrax"
+      }
+     ]
     },
     {
      "id": "khalith_the_dreadspinner",
@@ -249,24 +249,6 @@
       "source": "PullPlan raid progress (pullplan.net/raid-progress.html), via forever-raids research",
       "note": "Median of each group's best kill after the 10 Dec 2026 changes (961 groups, list capped at the fastest 1,000): biased fast. Older public kills, launch week and mixed builds: median 3:35 (97 kills)."
      },
-     "targets": [
-      {
-       "name": "Khalith",
-       "npc_id": 259902,
-       "creature_type": "Beast",
-       "role": "objective",
-       "status": "sourced",
-       "source": "https://www.wowhead.com/forever/npc=259902/khalith-the-dreadspinner"
-      },
-      {
-       "name": "Broodweaver Arrax",
-       "npc_id": 271308,
-       "creature_type": "Beast",
-       "role": "objective",
-       "status": "sourced",
-       "source": "https://www.wowhead.com/forever/npc=271308/broodweaver-arrax"
-      }
-     ],
      "level_diff": {
       "value": 3,
       "status": "placeholder",
@@ -306,7 +288,25 @@
       "status": "placeholder",
       "source": "forever-raids research (scenario model, engine.mjs and research.json)",
       "note": "Assumed mechanic timings: start in seconds, as a share of the kill time (\"25%\") or before the end (\"end-10\"); repeat 0 means once; affected is the share of players it hits. What each mechanic allows comes from mechanic_access. Not measured. Add count and cleave (count, cleave, add_status, add_source): foreverchanges.pro gives no add counts for this boss, so 2 adds that cleave is a placeholder."
-     }
+     },
+     "targets": [
+      {
+       "name": "Khalith",
+       "npc_id": 259902,
+       "creature_type": "Beast",
+       "role": "objective",
+       "status": "sourced",
+       "source": "https://www.wowhead.com/forever/npc=259902/khalith-the-dreadspinner"
+      },
+      {
+       "name": "Broodweaver Arrax",
+       "npc_id": 271308,
+       "creature_type": "Beast",
+       "role": "objective",
+       "status": "sourced",
+       "source": "https://www.wowhead.com/forever/npc=271308/broodweaver-arrax"
+      }
+     ]
     },
     {
      "id": "elder_tangleclaw",
@@ -324,25 +324,6 @@
       "source": "PullPlan raid progress (pullplan.net/raid-progress.html), via forever-raids research",
       "note": "Median of each group's best kill after the 10 Dec 2026 changes (995 groups, list capped at the fastest 1,000): biased fast. Older public kills, launch week and mixed builds: median 3:52 (92 kills)."
      },
-     "targets": [
-      {
-       "name": "Elder Tangleclaw",
-       "npc_id": 259904,
-       "creature_type": "Humanoid",
-       "role": "objective",
-       "status": "sourced",
-       "source": "https://www.wowhead.com/forever/npc=259904/elder-tangleclaw"
-      },
-      {
-       "name": "Totems and bubbles",
-       "npc_id": null,
-       "creature_type": null,
-       "role": "add",
-       "status": "placeholder",
-       "source": "https://pullplan.net/barrow-deeps/elder-tangleclaw.html",
-       "note": "Type and ID not found."
-      }
-     ],
      "level_diff": {
       "value": 3,
       "status": "placeholder",
@@ -390,7 +371,26 @@
       "status": "placeholder",
       "source": "forever-raids research (scenario model, engine.mjs and research.json)",
       "note": "Assumed mechanic timings: start in seconds, as a share of the kill time (\"25%\") or before the end (\"end-10\"); repeat 0 means once; affected is the share of players it hits. What each mechanic allows comes from mechanic_access. Not measured. Add count and cleave (count, cleave, add_status, add_source): foreverchanges.pro gives no add counts for this boss, so 2 adds that cleave is a placeholder."
-     }
+     },
+     "targets": [
+      {
+       "name": "Elder Tangleclaw",
+       "npc_id": 259904,
+       "creature_type": "Humanoid",
+       "role": "objective",
+       "status": "sourced",
+       "source": "https://www.wowhead.com/forever/npc=259904/elder-tangleclaw"
+      },
+      {
+       "name": "Totems and bubbles",
+       "npc_id": null,
+       "creature_type": null,
+       "role": "add",
+       "status": "placeholder",
+       "source": "https://pullplan.net/barrow-deeps/elder-tangleclaw.html",
+       "note": "Type and ID not found."
+      }
+     ]
     },
     {
      "id": "sonya_darkhallow",
@@ -477,25 +477,6 @@
       "source": "PullPlan raid progress (pullplan.net/raid-progress.html), via forever-raids research",
       "note": "Median of each group's best kill after the 10 Dec 2026 changes (941 groups, list capped at the fastest 1,000): biased fast. Older public kills, launch week and mixed builds: median 3:32 (74 kills)."
      },
-     "targets": [
-      {
-       "name": "Bandalar",
-       "npc_id": 249790,
-       "creature_type": "Humanoid",
-       "role": "objective",
-       "status": "sourced",
-       "source": "https://www.wowhead.com/forever/npc=249790/bandalar-summit-guardian"
-      },
-      {
-       "name": "Treant",
-       "npc_id": null,
-       "creature_type": null,
-       "role": "add",
-       "status": "placeholder",
-       "source": "https://pullplan.net/hyjal-summit/bandalar.html",
-       "note": "Type and ID not found."
-      }
-     ],
      "level_diff": {
       "value": 3,
       "status": "placeholder",
@@ -539,7 +520,26 @@
       "status": "placeholder",
       "source": "forever-raids research (scenario model, engine.mjs and research.json)",
       "note": "Assumed mechanic timings: start in seconds, as a share of the kill time (\"25%\") or before the end (\"end-10\"); repeat 0 means once; affected is the share of players it hits. What each mechanic allows comes from mechanic_access. Not measured. Add count and cleave (count, cleave, add_status, add_source): foreverchanges.pro gives no add counts for this boss, so 2 adds that cleave is a placeholder."
-     }
+     },
+     "targets": [
+      {
+       "name": "Bandalar",
+       "npc_id": 249790,
+       "creature_type": "Humanoid",
+       "role": "objective",
+       "status": "sourced",
+       "source": "https://www.wowhead.com/forever/npc=249790/bandalar-summit-guardian"
+      },
+      {
+       "name": "Treant",
+       "npc_id": null,
+       "creature_type": null,
+       "role": "add",
+       "status": "placeholder",
+       "source": "https://pullplan.net/hyjal-summit/bandalar.html",
+       "note": "Type and ID not found."
+      }
+     ]
     },
     {
      "id": "old_gloomlurker",
@@ -557,33 +557,6 @@
       "source": "PullPlan raid progress (pullplan.net/raid-progress.html), via forever-raids research",
       "note": "Median of each group's best kill after the 10 Dec 2026 changes (641 groups, list capped at the fastest 1,000): biased fast. Older public kills, launch week and mixed builds: median 3:45 (70 kills)."
      },
-     "targets": [
-      {
-       "name": "Old Gloomlurker",
-       "npc_id": 250070,
-       "creature_type": "Elemental",
-       "role": "objective",
-       "status": "sourced",
-       "source": "https://www.wowhead.com/forever/npc=250070/old-gloomlurker"
-      },
-      {
-       "name": "FogLurker",
-       "npc_id": 265113,
-       "creature_type": "Humanoid",
-       "role": "add",
-       "status": "sourced",
-       "source": "https://www.wowhead.com/forever/npc=265113/foglurker"
-      },
-      {
-       "name": "Mist-Forgotten Horror",
-       "npc_id": null,
-       "creature_type": "Elemental",
-       "role": "add",
-       "status": "placeholder",
-       "source": "https://www.wowhead.com/forever/spell=1271867/writhing-agony",
-       "note": "Name from a spell page; no NPC record."
-      }
-     ],
      "level_diff": {
       "value": 3,
       "status": "placeholder",
@@ -620,7 +593,34 @@
       "status": "placeholder",
       "source": "forever-raids research (scenario model, engine.mjs and research.json)",
       "note": "Assumed mechanic timings: start in seconds, as a share of the kill time (\"25%\") or before the end (\"end-10\"); repeat 0 means once; affected is the share of players it hits. What each mechanic allows comes from mechanic_access. Not measured. Add count and cleave (count, cleave, add_status, add_source): foreverchanges.pro gives no add counts for this boss, so 2 adds that cleave is a placeholder."
-     }
+     },
+     "targets": [
+      {
+       "name": "Old Gloomlurker",
+       "npc_id": 250070,
+       "creature_type": "Elemental",
+       "role": "objective",
+       "status": "sourced",
+       "source": "https://www.wowhead.com/forever/npc=250070/old-gloomlurker"
+      },
+      {
+       "name": "FogLurker",
+       "npc_id": 265113,
+       "creature_type": "Humanoid",
+       "role": "add",
+       "status": "sourced",
+       "source": "https://www.wowhead.com/forever/npc=265113/foglurker"
+      },
+      {
+       "name": "Mist-Forgotten Horror",
+       "npc_id": null,
+       "creature_type": "Elemental",
+       "role": "add",
+       "status": "placeholder",
+       "source": "https://www.wowhead.com/forever/spell=1271867/writhing-agony",
+       "note": "Name from a spell page; no NPC record."
+      }
+     ]
     },
     {
      "id": "time-lost_battalion",
@@ -638,32 +638,6 @@
       "source": "PullPlan raid progress (pullplan.net/raid-progress.html), via forever-raids research",
       "note": "Median of each group's best kill after the 10 Dec 2026 changes (804 groups, list capped at the fastest 1,000): biased fast. Older public kills, launch week and mixed builds: median 6:07 (52 kills)."
      },
-     "targets": [
-      {
-       "name": "Vaelorian",
-       "npc_id": 250081,
-       "creature_type": "Humanoid",
-       "role": "objective",
-       "status": "sourced",
-       "source": "https://www.wowhead.com/forever/npc=250081/vaelorian"
-      },
-      {
-       "name": "Astraea",
-       "npc_id": 261790,
-       "creature_type": "Dragonkin",
-       "role": "objective",
-       "status": "sourced",
-       "source": "https://www.wowhead.com/forever/npc=261790/astraea"
-      },
-      {
-       "name": "Basaltus",
-       "npc_id": 250080,
-       "creature_type": "Giant",
-       "role": "objective",
-       "status": "sourced",
-       "source": "https://www.wowhead.com/forever/de/npc=250080/basaltus"
-      }
-     ],
      "level_diff": {
       "value": 3,
       "status": "placeholder",
@@ -717,7 +691,33 @@
       "status": "placeholder",
       "source": "forever-raids research (scenario model, engine.mjs and research.json)",
       "note": "Assumed mechanic timings: start in seconds, as a share of the kill time (\"25%\") or before the end (\"end-10\"); repeat 0 means once; affected is the share of players it hits. What each mechanic allows comes from mechanic_access. Not measured. Add count and cleave (count, cleave, add_status, add_source): foreverchanges.pro gives no add counts for this boss, so 2 adds that cleave is a placeholder."
-     }
+     },
+     "targets": [
+      {
+       "name": "Vaelorian",
+       "npc_id": 250081,
+       "creature_type": "Humanoid",
+       "role": "objective",
+       "status": "sourced",
+       "source": "https://www.wowhead.com/forever/npc=250081/vaelorian"
+      },
+      {
+       "name": "Astraea",
+       "npc_id": 261790,
+       "creature_type": "Dragonkin",
+       "role": "objective",
+       "status": "sourced",
+       "source": "https://www.wowhead.com/forever/npc=261790/astraea"
+      },
+      {
+       "name": "Basaltus",
+       "npc_id": 250080,
+       "creature_type": "Giant",
+       "role": "objective",
+       "status": "sourced",
+       "source": "https://www.wowhead.com/forever/de/npc=250080/basaltus"
+      }
+     ]
     },
     {
      "id": "sylvestris_dusksong",
@@ -735,25 +735,6 @@
       "source": "PullPlan raid progress (pullplan.net/raid-progress.html), via forever-raids research",
       "note": "Median of each group's best kill after the 10 Dec 2026 changes (839 groups, list capped at the fastest 1,000): biased fast. Older public kills, launch week and mixed builds: median 5:09 (45 kills)."
      },
-     "targets": [
-      {
-       "name": "Sylvestris Dusksong",
-       "npc_id": 257638,
-       "creature_type": "Humanoid",
-       "role": "objective",
-       "status": "sourced",
-       "source": "https://www.wowhead.com/forever/npc=257638/sylvestris-dusksong"
-      },
-      {
-       "name": "Stormwraith",
-       "npc_id": null,
-       "creature_type": "Beast",
-       "role": "objective",
-       "status": "placeholder",
-       "source": "https://www.warcrafttavern.com/forever/guides/sylvestris-dusksong/",
-       "note": "Type from a guide; no NPC record."
-      }
-     ],
      "level_diff": {
       "value": 3,
       "status": "placeholder",
@@ -793,7 +774,26 @@
       "status": "placeholder",
       "source": "forever-raids research (scenario model, engine.mjs and research.json)",
       "note": "Assumed mechanic timings: start in seconds, as a share of the kill time (\"25%\") or before the end (\"end-10\"); repeat 0 means once; affected is the share of players it hits. What each mechanic allows comes from mechanic_access. Not measured. Add count and cleave (count, cleave, add_status, add_source): foreverchanges.pro gives no add counts for this boss, so 2 adds that cleave is a placeholder."
-     }
+     },
+     "targets": [
+      {
+       "name": "Sylvestris Dusksong",
+       "npc_id": 257638,
+       "creature_type": "Humanoid",
+       "role": "objective",
+       "status": "sourced",
+       "source": "https://www.wowhead.com/forever/npc=257638/sylvestris-dusksong"
+      },
+      {
+       "name": "Stormwraith",
+       "npc_id": null,
+       "creature_type": "Beast",
+       "role": "objective",
+       "status": "placeholder",
+       "source": "https://www.warcrafttavern.com/forever/guides/sylvestris-dusksong/",
+       "note": "Type from a guide; no NPC record."
+      }
+     ]
     },
     {
      "id": "anara_chillwind",
@@ -811,16 +811,6 @@
       "source": "PullPlan raid progress (pullplan.net/raid-progress.html), via forever-raids research",
       "note": "Median of each group's best kill after the 10 Dec 2026 changes (931 groups, list capped at the fastest 1,000): biased fast. Older public kills, launch week and mixed builds: median 2:25 (40 kills)."
      },
-     "targets": [
-      {
-       "name": "Anara Chillwind",
-       "npc_id": 249787,
-       "creature_type": "Humanoid",
-       "role": "objective",
-       "status": "sourced",
-       "source": "https://www.wowhead.com/forever/npc=249787/anara-chillwind"
-      }
-     ],
      "level_diff": {
       "value": 3,
       "status": "placeholder",
@@ -881,7 +871,17 @@
       "status": "placeholder",
       "source": "forever-raids research (scenario model, engine.mjs and research.json)",
       "note": "Assumed mechanic timings: start in seconds, as a share of the kill time (\"25%\") or before the end (\"end-10\"); repeat 0 means once; affected is the share of players it hits. What each mechanic allows comes from mechanic_access. Not measured. Add count and cleave (count, cleave, add_status, add_source): foreverchanges.pro gives no add counts for this boss, so 2 adds that cleave is a placeholder."
-     }
+     },
+     "targets": [
+      {
+       "name": "Anara Chillwind",
+       "npc_id": 249787,
+       "creature_type": "Humanoid",
+       "role": "objective",
+       "status": "sourced",
+       "source": "https://www.wowhead.com/forever/npc=249787/anara-chillwind"
+      }
+     ]
     },
     {
      "id": "elder_minderel",
@@ -899,25 +899,6 @@
       "source": "PullPlan raid progress (pullplan.net/raid-progress.html), via forever-raids research",
       "note": "Median of each group's best kill after the 10 Dec 2026 changes (629 groups): biased fast. Older public kills, launch week and mixed builds: median 6:03 (31 kills)."
      },
-     "targets": [
-      {
-       "name": "Elder Minderel",
-       "npc_id": 253861,
-       "creature_type": "Humanoid",
-       "role": "objective",
-       "status": "sourced",
-       "source": "https://www.wowhead.com/forever/npc=253861/elder-minderel"
-      },
-      {
-       "name": "Huntresses",
-       "npc_id": null,
-       "creature_type": null,
-       "role": "add",
-       "status": "placeholder",
-       "source": "https://pullplan.net/hyjal-summit/elder-minderel.html",
-       "note": "Type and ID not found."
-      }
-     ],
      "level_diff": {
       "value": 3,
       "status": "placeholder",
@@ -950,7 +931,26 @@
       "status": "placeholder",
       "source": "forever-raids research (scenario model, engine.mjs and research.json)",
       "note": "Assumed mechanic timings: start in seconds, as a share of the kill time (\"25%\") or before the end (\"end-10\"); repeat 0 means once; affected is the share of players it hits. What each mechanic allows comes from mechanic_access. Not measured. Add count and cleave (count, cleave, add_status, add_source): foreverchanges.pro gives no add counts for this boss, so 2 adds that cleave is a placeholder."
-     }
+     },
+     "targets": [
+      {
+       "name": "Elder Minderel",
+       "npc_id": 253861,
+       "creature_type": "Humanoid",
+       "role": "objective",
+       "status": "sourced",
+       "source": "https://www.wowhead.com/forever/npc=253861/elder-minderel"
+      },
+      {
+       "name": "Huntresses",
+       "npc_id": null,
+       "creature_type": null,
+       "role": "add",
+       "status": "placeholder",
+       "source": "https://pullplan.net/hyjal-summit/elder-minderel.html",
+       "note": "Type and ID not found."
+      }
+     ]
     },
     {
      "id": "tracker_stillwind",
@@ -974,16 +974,6 @@
       "source": "forever-raids research; https://pullplan.net/hyjal-summit/tracker-stillwind.html",
       "note": "Fixed timer: a kill must end before it."
      },
-     "targets": [
-      {
-       "name": "Tracker Stillwind",
-       "npc_id": 250074,
-       "creature_type": "Humanoid",
-       "role": "objective",
-       "status": "sourced",
-       "source": "https://www.wowhead.com/forever/de/npc=250074/tracker-stillwind"
-      }
-     ],
      "level_diff": {
       "value": 3,
       "status": "placeholder",
@@ -1037,7 +1027,17 @@
       "status": "placeholder",
       "source": "forever-raids research (scenario model, engine.mjs and research.json)",
       "note": "Assumed mechanic timings: start in seconds, as a share of the kill time (\"25%\") or before the end (\"end-10\"); repeat 0 means once; affected is the share of players it hits. What each mechanic allows comes from mechanic_access. Not measured. Add count and cleave (count, cleave, add_status, add_source): foreverchanges.pro gives no add counts for this boss, so 2 adds that cleave is a placeholder."
-     }
+     },
+     "targets": [
+      {
+       "name": "Tracker Stillwind",
+       "npc_id": 250074,
+       "creature_type": "Humanoid",
+       "role": "objective",
+       "status": "sourced",
+       "source": "https://www.wowhead.com/forever/de/npc=250074/tracker-stillwind"
+      }
+     ]
     },
     {
      "id": "ancient_of_decay",
@@ -1055,16 +1055,6 @@
       "source": "PullPlan raid progress (pullplan.net/raid-progress.html), via forever-raids research",
       "note": "Median of each group's best kill after the 10 Dec 2026 changes (928 groups, list capped at the fastest 1,000): biased fast. Older public kills, launch week and mixed builds: median 3:54 (65 kills)."
      },
-     "targets": [
-      {
-       "name": "Ancient of Decay",
-       "npc_id": 250076,
-       "creature_type": "Elemental",
-       "role": "objective",
-       "status": "sourced",
-       "source": "https://www.wowhead.com/forever/npcs/classification:1"
-      }
-     ],
      "level_diff": {
       "value": 3,
       "status": "placeholder",
@@ -1097,7 +1087,17 @@
       "status": "placeholder",
       "source": "forever-raids research (scenario model, engine.mjs and research.json)",
       "note": "Assumed mechanic timings: start in seconds, as a share of the kill time (\"25%\") or before the end (\"end-10\"); repeat 0 means once; affected is the share of players it hits. What each mechanic allows comes from mechanic_access. Not measured. Add count and cleave (count, cleave, add_status, add_source): foreverchanges.pro gives no add counts for this boss, so 2 adds that cleave is a placeholder."
-     }
+     },
+     "targets": [
+      {
+       "name": "Ancient of Decay",
+       "npc_id": 250076,
+       "creature_type": "Elemental",
+       "role": "objective",
+       "status": "sourced",
+       "source": "https://www.wowhead.com/forever/npcs/classification:1"
+      }
+     ]
     },
     {
      "id": "gharalis_the_abyssal",
@@ -1109,25 +1109,6 @@
       "source": "PullPlan raid progress (pullplan.net/raid-progress.html), via forever-raids research",
       "note": "Median of each group's best kill after the 10 Dec 2026 changes (696 groups, list capped at the fastest 1,000): biased fast. Older public kills, launch week and mixed builds: median 3:19 (58 kills)."
      },
-     "targets": [
-      {
-       "name": "Gharalis the Abyssal",
-       "npc_id": 250075,
-       "creature_type": "Undead",
-       "role": "objective",
-       "status": "sourced",
-       "source": "https://www.wowhead.com/forever/npc=250075/gharalis-the-abyssal"
-      },
-      {
-       "name": "Kathris (hull exposure)",
-       "npc_id": null,
-       "creature_type": null,
-       "role": "objective",
-       "status": "placeholder",
-       "source": "https://pullplan.net/hyjal-summit/gharalis.html",
-       "note": "Type and ID not found."
-      }
-     ],
      "level_diff": {
       "value": 3,
       "status": "placeholder",
@@ -1167,7 +1148,26 @@
       "status": "placeholder",
       "source": "forever-raids research (scenario model, engine.mjs and research.json)",
       "note": "Assumed mechanic timings: start in seconds, as a share of the kill time (\"25%\") or before the end (\"end-10\"); repeat 0 means once; affected is the share of players it hits. What each mechanic allows comes from mechanic_access. Not measured. Add count and cleave (count, cleave, add_status, add_source): foreverchanges.pro gives no add counts for this boss, so 2 adds that cleave is a placeholder."
-     }
+     },
+     "targets": [
+      {
+       "name": "Gharalis the Abyssal",
+       "npc_id": 250075,
+       "creature_type": "Undead",
+       "role": "objective",
+       "status": "sourced",
+       "source": "https://www.wowhead.com/forever/npc=250075/gharalis-the-abyssal"
+      },
+      {
+       "name": "Kathris (hull exposure)",
+       "npc_id": null,
+       "creature_type": null,
+       "role": "objective",
+       "status": "placeholder",
+       "source": "https://pullplan.net/hyjal-summit/gharalis.html",
+       "note": "Type and ID not found."
+      }
+     ]
     },
     {
      "id": "kathris_the_haunted",
@@ -1185,24 +1185,6 @@
       "source": "PullPlan raid progress (pullplan.net/raid-progress.html), via forever-raids research",
       "note": "Median of each group's best kill after the 10 Dec 2026 changes (768 groups, list capped at the fastest 1,000): biased fast. Older public kills, launch week and mixed builds: median 4:02 (35 kills)."
      },
-     "targets": [
-      {
-       "name": "Kathris",
-       "npc_id": 250077,
-       "creature_type": "Undead",
-       "role": "objective",
-       "status": "sourced",
-       "source": "https://www.wowhead.com/forever/npc=250077/kathris"
-      },
-      {
-       "name": "Fragmented Soul",
-       "npc_id": 256819,
-       "creature_type": "Undead",
-       "role": "add",
-       "status": "sourced",
-       "source": "https://www.wowhead.com/forever/npc=256819/fragmented-soul"
-      }
-     ],
      "level_diff": {
       "value": 3,
       "status": "placeholder",
@@ -1254,7 +1236,25 @@
       "status": "placeholder",
       "source": "forever-raids research (scenario model, engine.mjs and research.json)",
       "note": "Assumed mechanic timings: start in seconds, as a share of the kill time (\"25%\") or before the end (\"end-10\"); repeat 0 means once; affected is the share of players it hits. What each mechanic allows comes from mechanic_access. Not measured. Add count and cleave (count, cleave, add_status, add_source): foreverchanges.pro gives no add counts for this boss, so 2 adds that cleave is a placeholder."
-     }
+     },
+     "targets": [
+      {
+       "name": "Kathris",
+       "npc_id": 250077,
+       "creature_type": "Undead",
+       "role": "objective",
+       "status": "sourced",
+       "source": "https://www.wowhead.com/forever/npc=250077/kathris"
+      },
+      {
+       "name": "Fragmented Soul",
+       "npc_id": 256819,
+       "creature_type": "Undead",
+       "role": "add",
+       "status": "sourced",
+       "source": "https://www.wowhead.com/forever/npc=256819/fragmented-soul"
+      }
+     ]
     },
     {
      "id": "council_of_thorns",
@@ -1271,6 +1271,46 @@
       "status": "sourced",
       "source": "PullPlan raid progress (pullplan.net/raid-progress.html), via forever-raids research",
       "note": "Median of each group's best kill after the 10 Dec 2026 changes (140 groups): biased fast. Older public kills, launch week and mixed builds: median 5:03 (8 kills)."
+     },
+     "level_diff": {
+      "value": 3,
+      "status": "placeholder",
+      "source": "Classic raid bosses",
+      "note": "Assumed three levels above a level 60 player, like Classic raid bosses. Forever level not checked: target the boss in game."
+     },
+     "armor": {
+      "value": 3731,
+      "status": "placeholder",
+      "source": "Classic raid bosses (cmangos creature_template)",
+      "note": "Armor of most Classic level 63 raid bosses. Forever value unknown."
+     },
+     "mechanics": {
+      "value": [
+       {
+        "start": 33,
+        "repeat_seconds": 34,
+        "length_seconds": 4,
+        "kind": "move",
+        "affected": 0.55
+       },
+       {
+        "start": 20,
+        "repeat_seconds": 21,
+        "length_seconds": 1,
+        "kind": "pause",
+        "affected": 0.1
+       },
+       {
+        "start": 70,
+        "repeat_seconds": 70,
+        "length_seconds": 2,
+        "kind": "swap",
+        "affected": 0.4
+       }
+      ],
+      "status": "placeholder",
+      "source": "forever-raids research (scenario model, engine.mjs and research.json)",
+      "note": "Assumed mechanic timings: start in seconds, as a share of the kill time (\"25%\") or before the end (\"end-10\"); repeat 0 means once; affected is the share of players it hits. What each mechanic allows comes from mechanic_access. Not measured. Add count and cleave (count, cleave, add_status, add_source): foreverchanges.pro gives no add counts for this boss, so 2 adds that cleave is a placeholder."
      },
      "targets": [
       {
@@ -1316,47 +1356,7 @@
        "source": "https://pullplan.net/hyjal-summit/council-of-thorns.html",
        "note": "Type and ID not found."
       }
-     ],
-     "level_diff": {
-      "value": 3,
-      "status": "placeholder",
-      "source": "Classic raid bosses",
-      "note": "Assumed three levels above a level 60 player, like Classic raid bosses. Forever level not checked: target the boss in game."
-     },
-     "armor": {
-      "value": 3731,
-      "status": "placeholder",
-      "source": "Classic raid bosses (cmangos creature_template)",
-      "note": "Armor of most Classic level 63 raid bosses. Forever value unknown."
-     },
-     "mechanics": {
-      "value": [
-       {
-        "start": 33,
-        "repeat_seconds": 34,
-        "length_seconds": 4,
-        "kind": "move",
-        "affected": 0.55
-       },
-       {
-        "start": 20,
-        "repeat_seconds": 21,
-        "length_seconds": 1,
-        "kind": "pause",
-        "affected": 0.1
-       },
-       {
-        "start": 70,
-        "repeat_seconds": 70,
-        "length_seconds": 2,
-        "kind": "swap",
-        "affected": 0.4
-       }
-      ],
-      "status": "placeholder",
-      "source": "forever-raids research (scenario model, engine.mjs and research.json)",
-      "note": "Assumed mechanic timings: start in seconds, as a share of the kill time (\"25%\") or before the end (\"end-10\"); repeat 0 means once; affected is the share of players it hits. What each mechanic allows comes from mechanic_access. Not measured. Add count and cleave (count, cleave, add_status, add_source): foreverchanges.pro gives no add counts for this boss, so 2 adds that cleave is a placeholder."
-     }
+     ]
     },
     {
      "id": "nythus_the_dreambound",
@@ -1374,25 +1374,6 @@
       "source": "PullPlan raid progress (pullplan.net/raid-progress.html), via forever-raids research",
       "note": "Median of each group's best kill after the 10 Dec 2026 changes (129 groups): biased fast. Older public kills, launch week and mixed builds: median 4:59 (7 kills)."
      },
-     "targets": [
-      {
-       "name": "Nythus",
-       "npc_id": 250078,
-       "creature_type": "Dragonkin",
-       "role": "objective",
-       "status": "sourced",
-       "source": "https://www.wowhead.com/forever/npc=250078/nythus-the-dreambound"
-      },
-      {
-       "name": "Crushing Brambles",
-       "npc_id": null,
-       "creature_type": null,
-       "role": "add",
-       "status": "placeholder",
-       "source": "https://pullplan.net/hyjal-summit/nythus.html",
-       "note": "Type and ID not found."
-      }
-     ],
      "level_diff": {
       "value": 3,
       "status": "placeholder",
@@ -1436,7 +1417,26 @@
       "status": "placeholder",
       "source": "forever-raids research (scenario model, engine.mjs and research.json)",
       "note": "Assumed mechanic timings: start in seconds, as a share of the kill time (\"25%\") or before the end (\"end-10\"); repeat 0 means once; affected is the share of players it hits. What each mechanic allows comes from mechanic_access. Not measured. Add count and cleave (count, cleave, add_status, add_source): foreverchanges.pro gives no add counts for this boss, so 2 adds that cleave is a placeholder."
-     }
+     },
+     "targets": [
+      {
+       "name": "Nythus",
+       "npc_id": 250078,
+       "creature_type": "Dragonkin",
+       "role": "objective",
+       "status": "sourced",
+       "source": "https://www.wowhead.com/forever/npc=250078/nythus-the-dreambound"
+      },
+      {
+       "name": "Crushing Brambles",
+       "npc_id": null,
+       "creature_type": null,
+       "role": "add",
+       "status": "placeholder",
+       "source": "https://pullplan.net/hyjal-summit/nythus.html",
+       "note": "Type and ID not found."
+      }
+     ]
     },
     {
      "id": "the_wild_king",
@@ -1454,33 +1454,6 @@
       "source": "PullPlan raid progress (pullplan.net/raid-progress.html), via forever-raids research",
       "note": "Median of each group's best kill after the 10 Dec 2026 changes (28 groups): biased fast. Older public kills, launch week and mixed builds: median 8:14 (3 kills). Small sample."
      },
-     "targets": [
-      {
-       "name": "The Wild King",
-       "npc_id": 256466,
-       "creature_type": "Humanoid",
-       "role": "objective",
-       "status": "sourced",
-       "source": "https://www.wowhead.com/forever/npc=256466/the-wild-king"
-      },
-      {
-       "name": "Valdrus Blackthorne",
-       "npc_id": 250079,
-       "creature_type": "Humanoid",
-       "role": "alias",
-       "status": "sourced",
-       "source": "https://www.wowhead.com/forever/npc=250079/valdrus-blackthorne"
-      },
-      {
-       "name": "Wild Spirit",
-       "npc_id": null,
-       "creature_type": "Elemental",
-       "role": "add",
-       "status": "placeholder",
-       "source": "https://www.wowhead.com/forever/spell=1269508/detonate",
-       "note": "Name from a spell page; no NPC record."
-      }
-     ],
      "level_diff": {
       "value": 3,
       "status": "placeholder",
@@ -1546,7 +1519,34 @@
       "status": "placeholder",
       "source": "forever-raids research (scenario model, engine.mjs and research.json)",
       "note": "Assumed mechanic timings: start in seconds, as a share of the kill time (\"25%\") or before the end (\"end-10\"); repeat 0 means once; affected is the share of players it hits. What each mechanic allows comes from mechanic_access. Not measured. Add count and cleave (count, cleave, add_status, add_source): foreverchanges.pro gives no add counts for this boss, so 2 adds that cleave is a placeholder."
-     }
+     },
+     "targets": [
+      {
+       "name": "The Wild King",
+       "npc_id": 256466,
+       "creature_type": "Humanoid",
+       "role": "objective",
+       "status": "sourced",
+       "source": "https://www.wowhead.com/forever/npc=256466/the-wild-king"
+      },
+      {
+       "name": "Valdrus Blackthorne",
+       "npc_id": 250079,
+       "creature_type": "Humanoid",
+       "role": "alias",
+       "status": "sourced",
+       "source": "https://www.wowhead.com/forever/npc=250079/valdrus-blackthorne"
+      },
+      {
+       "name": "Wild Spirit",
+       "npc_id": null,
+       "creature_type": "Elemental",
+       "role": "add",
+       "status": "placeholder",
+       "source": "https://www.wowhead.com/forever/spell=1269508/detonate",
+       "note": "Name from a spell page; no NPC record."
+      }
+     ]
     }
    ]
   },
@@ -1590,11 +1590,7 @@
       "note": "Current timer; the benchmark kill ends before it."
      },
      "phase_seconds": {
-      "value": [
-       175,
-       272,
-       214
-      ],
+      "value": [175, 272, 214],
       "status": "sourced",
       "source": "onyxia-model (data/raw/onyxia-model.md); PullPlan filmed kill",
       "note": "Phase 1 ground (100-65%), phase 2 air (65-40%), phase 3 ground (40-0%) in a 661 s kill; scaled to kill_seconds."
@@ -1629,6 +1625,29 @@
       "source": "none: a guess until checked in game or in a combat log",
       "note": "Seconds a Bellowing Roar fear stops a player in phase 3 (nothing reaches the boss). Fear Ward, Tremor Totem and Berserker Rage are not modelled."
      },
+     "adds": {
+      "value": [
+       {
+        "phase": 2,
+        "count": 20,
+        "cleave": true,
+        "start": 3,
+        "repeat_seconds": 0,
+        "length_seconds": 15
+       },
+       {
+        "phase": 2,
+        "count": 7,
+        "cleave": true,
+        "start": 93,
+        "repeat_seconds": 90,
+        "length_seconds": 15
+       }
+      ],
+      "status": "sourced",
+      "source": "cmangos-onyxia",
+      "note": "Classic script, Forever not checked. Phase 2 only; start is seconds after phase 2 begins, on the phase_seconds basis (661 s filmed kill, scaled to kill_seconds like phase_seconds). Wave 1: 20 whelps (2 per 1-2.5 s tick from two side points, first 3 s after liftoff). Later waves: 4-10 whelps (7 = mean), about every 90 s; the wave counts are not killed-off tracked, so count is the wave size. Whelps attack the top-threat target, so they come to the raid (cleave true while ground melee/Multi-Shot is on them; Onyxia herself is airborne). Whelp lifetime is not in the script, so no length_seconds. The script disables whelp spawns at the phase 3 landing (40%): no phase 3 whelps in Classic. Whether Forever adds phase 3 whelps is unchecked. Whelp lifetime 15 s is a placeholder (the script gives none): the window in which they are in reach."
+     },
      "targets": [
       {
        "name": "Onyxia",
@@ -1655,30 +1674,7 @@
        "source": "https://www.wowhead.com/forever/sound=368/mdragonspawnattackcritical1",
        "note": "Name from a spell page; no NPC record."
       }
-     ],
-     "adds": {
-      "value": [
-       {
-        "phase": 2,
-        "count": 20,
-        "cleave": true,
-        "start": 3,
-        "repeat_seconds": 0,
-        "length_seconds": 15
-       },
-       {
-        "phase": 2,
-        "count": 7,
-        "cleave": true,
-        "start": 93,
-        "repeat_seconds": 90,
-        "length_seconds": 15
-       }
-      ],
-      "status": "sourced",
-      "source": "cmangos-onyxia",
-      "note": "Classic script, Forever not checked. Phase 2 only; start is seconds after phase 2 begins, on the phase_seconds basis (661 s filmed kill, scaled to kill_seconds like phase_seconds). Wave 1: 20 whelps (2 per 1-2.5 s tick from two side points, first 3 s after liftoff). Later waves: 4-10 whelps (7 = mean), about every 90 s; the wave counts are not killed-off tracked, so count is the wave size. Whelps attack the top-threat target, so they come to the raid (cleave true while ground melee/Multi-Shot is on them; Onyxia herself is airborne). Whelp lifetime is not in the script, so no length_seconds. The script disables whelp spawns at the phase 3 landing (40%): no phase 3 whelps in Classic. Whether Forever adds phase 3 whelps is unchecked. Whelp lifetime 15 s is a placeholder (the script gives none): the window in which they are in reach."
-     }
+     ]
     }
    ]
   }
