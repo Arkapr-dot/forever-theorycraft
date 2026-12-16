@@ -1,4 +1,4 @@
-use forever_engine::optimize::MAX_CANDIDATES;
+use forever_engine::optimize::{MAX_SEARCH_FIGHTS, SEARCH_FIGHTS};
 use forever_engine::{Character, ClassData, optimize_rotation, simulate};
 
 fn rogue() -> ClassData {
@@ -53,7 +53,8 @@ fn every_kept_step_raises_dps_on_the_search_fights() {
         last = s.dps;
     }
     assert!(r.dps_after >= r.dps_before);
-    assert!(r.evaluations <= MAX_CANDIDATES);
+    // The budget can run over by the step it stops in: its finalists.
+    assert!(r.search_fights <= MAX_SEARCH_FIGHTS + 4 * SEARCH_FIGHTS);
 }
 
 #[test]
@@ -85,8 +86,8 @@ fn a_hunter_rotation_with_serpent_sting_above_sniper_shot_is_fixed() {
     assert!(r.dps_after > r.dps_before);
 }
 
-/// Fixed-seed golden for the Combat example's search.
-const COMBAT_SEARCH_DPS: f64 = 355.722_395_658_366_34;
+/// Fixed-seed golden for the Combat example's search (moved when the search began screening candidates).
+const COMBAT_SEARCH_DPS: f64 = 354.730_406_414_803_1;
 
 #[test]
 fn combat_search_matches_its_golden() {

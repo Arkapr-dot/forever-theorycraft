@@ -224,9 +224,11 @@ fn run(args: Vec<String>) -> Result<(), String> {
         "rotation" => {
             let r = optimize_rotation(&data, &c)?;
             println!(
-                "Search: {} candidates, {} fights each; start {:.1} DPS on the search fights",
+                "Search: {} candidates on {} fights, the most promising on {}; {} fights in all; start {:.1} DPS on the search fights",
                 r.evaluations,
+                forever_engine::optimize::SCREEN_FIGHTS,
                 forever_engine::optimize::SEARCH_FIGHTS,
+                r.search_fights,
                 r.search_start_dps
             );
             for s in &r.steps {

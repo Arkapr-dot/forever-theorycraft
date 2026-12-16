@@ -118,7 +118,7 @@ export interface RotationResult {
   steps: { change: string; dps: number }[];
   /** Net difference per ability against the starting rotation (missing in searches saved before it existed). */
   changes?: { change: string; gain: number }[];
-  evaluations: number; iterations: number; gaps: Gap[];
+  evaluations: number; search_fights: number; iterations: number; gaps: Gap[];
 }
 
 // The engine runs in a worker (engine.worker.ts); calls are answered in order.
