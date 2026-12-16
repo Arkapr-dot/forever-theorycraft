@@ -23,7 +23,7 @@ pub use optimize::{
     optimize_rotation_with_progress,
 };
 pub use sim::{
-    Access, Fight, Goal, Progress, SimResult, TargetWindow, UptimeWindow, simulate,
+    Access, ArmorStep, Fight, Goal, Progress, SimResult, TargetWindow, UptimeWindow, simulate,
     simulate_with_progress,
 };
 pub use stats::{Character, Stats, derive_stats};

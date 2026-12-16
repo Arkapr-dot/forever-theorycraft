@@ -27,6 +27,11 @@ fn db() -> BuffDb {
        "exclusive": "major_armor", "status": "verified", "source": "test"},
       {"id": "fire", "name": "Fire", "group": "debuff", "for": ["melee"], "armor_reduction": 505,
        "status": "placeholder", "source": "test"},
+      {"id": "slow_sunder", "name": "Slow Sunder", "group": "debuff", "for": ["melee"],
+       "armor_reduction": 2250, "ramp": {"seconds": [2, 4], "status": "placeholder", "source": "test"},
+       "status": "verified", "source": "test"},
+      {"id": "late_fire", "name": "Late Fire", "group": "debuff", "for": ["melee"], "armor_reduction": 505,
+       "ramp": {"seconds": [3], "status": "verified", "source": "test"}, "status": "verified", "source": "test"},
       {"id": "stone", "name": "Stone", "group": "consumable", "for": ["melee"], "weapon_damage": 8,
        "weapon_kinds": ["dagger"], "status": "verified", "source": "test"},
       {"id": "totem", "name": "Totem", "group": "raid", "for": ["melee"], "effect": "Extra attacks.",
@@ -107,6 +112,37 @@ fn armor_debuffs_lower_target_armor_to_no_less_than_zero() {
     let mut low = rogue(&["sunder", "fire"]);
     low.fight.target_armor = 1000.0;
     let (c, _) = apply_buffs(&data, &low, &db()).unwrap();
+    assert_eq!(c.fight.target_armor, 0.0);
+}
+
+#[test]
+fn debuffs_with_timings_lower_the_armor_step_by_step_hand_calculated() {
+    let data = class("rogue");
+    let (c, summary) = apply_buffs(&data, &rogue(&["slow_sunder", "late_fire"]), &db()).unwrap();
+    // 3000 armor; half of 2250 at 2 s and 4 s, 505 at 3 s.
+    let steps: Vec<(f64, f64)> = c
+        .fight
+        .armor_ramp
+        .iter()
+        .map(|s| (s.until_seconds, s.armor))
+        .collect();
+    assert_eq!(steps, [(2.0, 3000.0), (3.0, 1875.0), (4.0, 1370.0)]);
+    assert_eq!(c.fight.target_armor, 245.0);
+    // Only the timing that is not verified is listed.
+    let timings: Vec<&str> = summary
+        .gaps
+        .iter()
+        .filter(|g| g.name.starts_with("Debuff timing"))
+        .map(|g| g.name.as_str())
+        .collect();
+    assert_eq!(timings, ["Debuff timing: Slow Sunder"]);
+
+    // Armor stops at 0, so no step is left after it reaches 0.
+    let mut low = rogue(&["slow_sunder", "late_fire"]);
+    low.fight.target_armor = 1000.0;
+    let (c, _) = apply_buffs(&data, &low, &db()).unwrap();
+    assert_eq!(c.fight.armor_ramp.len(), 1);
+    assert_eq!(c.fight.armor_ramp[0].armor, 1000.0);
     assert_eq!(c.fight.target_armor, 0.0);
 }
 

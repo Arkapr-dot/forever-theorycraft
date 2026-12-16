@@ -65,6 +65,18 @@ pub struct Fight {
     /// first interval, drawn per fight.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub energy_tick_phase: Option<f64>,
+    /// The target's armor before its debuffs are all on (Sunder Armor builds its
+    /// stacks): from the previous step's end until `until_seconds`. After the
+    /// last step, `target_armor`. `apply_buffs` fills it from the debuff timings.
+    #[serde(skip)]
+    pub armor_ramp: Vec<ArmorStep>,
+}
+
+/// From the previous step's end (or 0) until `until_seconds`, the target has `armor`.
+#[derive(Debug, Clone, PartialEq)]
+pub struct ArmorStep {
+    pub until_seconds: f64,
+    pub armor: f64,
 }
 
 /// The damage that counts for EP and the rotation search.
@@ -179,6 +191,7 @@ impl Default for Fight {
             targets: Vec::new(),
             goal: Goal::AllTargets,
             energy_tick_phase: None,
+            armor_ramp: Vec::new(),
         }
     }
 }
@@ -695,10 +708,12 @@ pub(crate) struct Model<'a> {
     /// Per damage source (auto attack first, then the rotation): crit and talent multipliers.
     crit_mult: Vec<f64>,
     damage_mult: Vec<f64>,
-    armor_mult: f64,
-    /// Armor multiplier and crit bonus for the off hand, whose weapon kind may
-    /// give other talent bonuses (Hack and Slash) than the main hand's.
-    off_armor_mult: f64,
+    /// Armor multipliers for the main hand and the off hand, whose weapon kind
+    /// may give other talent bonuses (Hack and Slash), once every debuff is on.
+    armor_mult: [f64; 2],
+    /// The same while the debuffs build up: until each step's time.
+    armor_ramp: Vec<(f64, [f64; 2])>,
+    /// Crit bonus for the off hand over the main hand.
     off_crit_delta: f64,
     rap_divisor: f64,
     gcd: f64,
@@ -894,25 +909,34 @@ impl<'a> Model<'a> {
             abilities.push((name.clone(), a));
         }
 
-        let armor_k = if f.target_armor > 0.0 {
+        let armored = f.target_armor > 0.0 || f.armor_ramp.iter().any(|s| s.armor > 0.0);
+        let armor_k = if armored {
             data.value(&mut used, "armor_constant_base")?
                 + data.value(&mut used, "armor_constant_per_level")? * c.level as f64
         } else {
             0.0
         };
-        let armor_for = |ignore_percent: f64| {
-            if f.target_armor > 0.0 {
-                let armor = f.target_armor * (1.0 - ignore_percent / 100.0);
-                1.0 - (armor / (armor + armor_k)).clamp(0.0, 0.75)
-            } else {
-                1.0
-            }
+        let hands = |target_armor: f64| {
+            let ignore = [
+                talents.armor_ignore_percent,
+                talents.armor_ignore_percent - talents.hand_armor_ignore_percent[0]
+                    + talents.hand_armor_ignore_percent[1],
+            ];
+            ignore.map(|ignore_percent| {
+                if target_armor > 0.0 {
+                    let armor = target_armor * (1.0 - ignore_percent / 100.0);
+                    1.0 - (armor / (armor + armor_k)).clamp(0.0, 0.75)
+                } else {
+                    1.0
+                }
+            })
         };
-        let armor_mult = armor_for(talents.armor_ignore_percent);
-        let off_armor_mult = armor_for(
-            talents.armor_ignore_percent - talents.hand_armor_ignore_percent[0]
-                + talents.hand_armor_ignore_percent[1],
-        );
+        let armor_mult = hands(f.target_armor);
+        let armor_ramp = f
+            .armor_ramp
+            .iter()
+            .map(|s| (s.until_seconds, hands(s.armor)))
+            .collect();
         let off_crit_delta = talents.hand_crit_percent[1] - talents.hand_crit_percent[0];
         let base_crit = data.value(&mut used, "crit_damage_multiplier")?;
         let sources: Vec<&str> = std::iter::once(data.auto_attack.name.as_str())
@@ -1171,7 +1195,7 @@ impl<'a> Model<'a> {
             crit_mult,
             damage_mult,
             armor_mult,
-            off_armor_mult,
+            armor_ramp,
             off_crit_delta,
             rap_divisor,
             gcd,
@@ -1349,13 +1373,14 @@ impl<'a> Model<'a> {
         }
     }
 
-    /// Armor multiplier for a hit with the main hand or the off hand.
-    fn hand_armor(&self, off_hand: bool) -> f64 {
-        if off_hand {
-            self.off_armor_mult
-        } else {
-            self.armor_mult
-        }
+    /// Armor multiplier for a hit at time `t` with the main hand or the off hand.
+    fn hand_armor(&self, off_hand: bool, t: f64) -> f64 {
+        let m = self
+            .armor_ramp
+            .iter()
+            .find(|(until, _)| t < *until - EPS)
+            .map_or(&self.armor_mult, |(_, m)| m);
+        m[usize::from(off_hand)]
     }
 
     /// One auto attack swing with the main hand or the off hand.
@@ -1413,11 +1438,7 @@ impl<'a> Model<'a> {
             dmg = base
                 * hand
                 * self.damage_mult[0]
-                * if off_hand {
-                    self.off_armor_mult
-                } else {
-                    self.armor_mult
-                }
+                * self.hand_armor(off_hand, t)
                 * shape
                 * self.fight.damage_factor(t);
         }
@@ -1551,8 +1572,11 @@ impl<'a> Model<'a> {
             } else {
                 1.0
             };
-            dmg =
-                base * self.damage_mult[0] * self.armor_mult * shape * self.fight.damage_factor(t);
+            dmg = base
+                * self.damage_mult[0]
+                * self.hand_armor(false, t)
+                * shape
+                * self.fight.damage_factor(t);
         }
         out.tally[row].damage += dmg;
         out.add(t, dmg);
@@ -1595,7 +1619,7 @@ impl<'a> Model<'a> {
             } else {
                 1.0
             };
-            dmg = base * self.armor_mult * shape * self.fight.damage_factor(t);
+            dmg = base * self.hand_armor(false, t) * shape * self.fight.damage_factor(t);
         }
         out.tally[row].damage += dmg;
         out.add(t, dmg);
@@ -1993,7 +2017,7 @@ impl<'a> Model<'a> {
                         };
                         self.weapon_hit(&mut rng, rap, false)
                             * self.damage_mult[0]
-                            * self.armor_mult
+                            * self.hand_armor(false, t)
                             * crit
                             * self.fight.damage_factor(t)
                     }
@@ -2417,12 +2441,12 @@ impl<'a> Model<'a> {
         }
         if landed(o) {
             let armor = if a.armor_applies {
-                self.hand_armor(a.off_hand)
+                self.hand_armor(a.off_hand, t)
             } else {
                 1.0
             };
             if a.deals_direct_damage() {
-                dmg = self.direct_damage(i, o, rng, rap, points) * self.fight.damage_factor(t);
+                dmg = self.direct_damage(i, o, rng, rap, points, t) * self.fight.damage_factor(t);
             }
             if let Some(d) = &a.dot {
                 // A table by combo points gives total damage, duration and attack power per
@@ -2547,7 +2571,7 @@ impl<'a> Model<'a> {
                     self.roll(rng, a.can_crit)
                 };
                 if landed(o) {
-                    let add = self.direct_damage(i, o, rng, rap, points);
+                    let add = self.direct_damage(i, o, rng, rap, points, t);
                     out.tally[i + 1].add_damage += add;
                     out.add_to_adds(t, add);
                     log(out, t, i + 1, &format!("{} (add)", outcome_name(o)), add);
@@ -2615,10 +2639,18 @@ impl<'a> Model<'a> {
 
     /// One landed hit of ability `i` before the fight's damage factor: weapon,
     /// flat and attack-power damage, combo points, talents, armor and crit.
-    fn direct_damage(&self, i: usize, o: Outcome, rng: &mut Rng, rap: f64, points: u32) -> f64 {
+    fn direct_damage(
+        &self,
+        i: usize,
+        o: Outcome,
+        rng: &mut Rng,
+        rap: f64,
+        points: u32,
+        t: f64,
+    ) -> f64 {
         let a = &self.abilities[i].1;
         let armor = if a.armor_applies {
-            self.hand_armor(a.off_hand)
+            self.hand_armor(a.off_hand, t)
         } else {
             1.0
         };

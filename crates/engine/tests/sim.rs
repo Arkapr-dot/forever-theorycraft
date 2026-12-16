@@ -1,5 +1,6 @@
 use forever_engine::{
-    Character, ClassData, Goal, TargetWindow, derive_stats, simulate, stat_weights, weights_csv,
+    ArmorStep, Character, ClassData, Goal, TargetWindow, derive_stats, simulate, stat_weights,
+    weights_csv,
 };
 
 fn data() -> ClassData {
@@ -62,6 +63,20 @@ fn armor_reduces_physical_damage() {
     let r = simulate(&data(), &c).unwrap();
     let shot = (100.0 + 100.0 / 14.0 * 3.0) * 1.15 * 0.5;
     assert!((r.dps_mean - 10.0 * shot / 29.0).abs() < 1e-9);
+}
+
+#[test]
+fn armor_counts_at_the_time_of_each_hit_while_debuffs_build_up() {
+    let mut c = plain();
+    // 5500 armor (50% reduction) until 7 s, then none: the shots at 0, 3 and
+    // 6 s deal half damage, the seven from 9 s on full damage.
+    c.fight.armor_ramp = vec![ArmorStep {
+        until_seconds: 7.0,
+        armor: 5500.0,
+    }];
+    let r = simulate(&data(), &c).unwrap();
+    let shot = (100.0 + 100.0 / 14.0 * 3.0) * 1.15;
+    assert!((r.dps_mean - (3.0 * 0.5 + 7.0) * shot / 29.0).abs() < 1e-9);
 }
 
 #[test]

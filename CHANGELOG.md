@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Armor debuffs now build up after the pull: Sunder Armor adds a stack every 2 s, and Faerie Fire and Curse of Recklessness land at 2 s. The timings are placeholders until combat logs measure them, and the results list them.
+
 - Results now list every part of the build the simulator leaves out: talents taken, gear and set effects, and raid buffs, linked to the tracked gaps.
 
 - A rogue's first energy tick now comes at a random point of the first 2 s in each fight, as the server's own tick clock does, instead of exactly 2 s after the pull. `fight.energy_tick_phase` fixes it for hand checks. Rogue results move by less than 0.5%.
