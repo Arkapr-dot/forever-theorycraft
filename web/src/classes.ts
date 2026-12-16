@@ -130,6 +130,20 @@ export function addTalentAbilities(c: Character, data: ClassData, before: Record
   return { ...c, rotation };
 }
 
+/** The saved build format. Version 1 (unnumbered) saves predate it. */
+export const BUILD_VERSION = 2;
+
+/**
+ * Reads a saved or imported build. Every setting the user made is kept. A version 1
+ * save may predate a talent ability (Sniper Shot), so its learned talents' abilities
+ * are added; a newer save keeps an ability the user took out.
+ */
+export function migrateBuild(saved: Partial<Character>): Character {
+  const cls = classById(saved.class);
+  const c = newCharacter(cls, saved.race, saved.level ?? 60, { ...saved, buffs: saved.buffs ?? [] });
+  return (saved.version ?? 1) < 2 ? addTalentAbilities(c, cls.data as ClassData) : c;
+}
+
 export function newCharacter(cls: ClassInfo, race?: string, level = 60, keep?: Partial<Character>): Character {
   const usable = cls.races.filter((r) => r.status !== "missing");
   const pick = usable.find((r) => r.id === race) ?? usable.find((r) => r.id === cls.defaultRace)
@@ -138,6 +152,7 @@ export function newCharacter(cls: ClassInfo, race?: string, level = 60, keep?: P
   const autoName = (k: ClassInfo, raceId?: string) => `${k.races.find((r) => r.id === raceId)?.name ?? ""} ${k.name}`.trim();
   const custom = keep?.name && keep.name !== autoName(classById(keep.class), keep.race) ? keep.name : undefined;
   const c: Character = {
+    version: BUILD_VERSION,
     class: cls.id,
     name: custom ?? autoName(cls, pick?.id),
     race: pick?.id,
@@ -166,6 +181,17 @@ export function newCharacter(cls: ClassInfo, race?: string, level = 60, keep?: P
   if (sameClass && keep?.enchants && Object.keys(keep.enchants).length) c.enchants = { ...keep.enchants };
   // Buffs stay with the class; another class starts from its raid's buffs.
   if (sameClass && keep?.buffs) c.buffs = [...keep.buffs];
+  // Rotation settings stay with the class, for abilities it still has.
+  const known = <T,>(m?: Record<string, T>) => {
+    const kept = Object.entries(m ?? {}).filter(([id]) => cls.data?.abilities[id] !== undefined);
+    return kept.length ? Object.fromEntries(kept) : undefined;
+  };
+  if (sameClass) {
+    const conditions = known(keep?.rotation_conditions), ranks = known(keep?.ability_ranks), combo = known(keep?.min_combo_points);
+    if (conditions) c.rotation_conditions = conditions;
+    if (ranks) c.ability_ranks = ranks;
+    if (combo) c.min_combo_points = combo;
+  }
   const wanted = keep?.talents && sameClass ? keep.talents : cls.talents;
   c.talents = cls.data?.talents ? fit(cls.data.talents, cls.data, wanted, c.level) : {};
   return c.boss === CUSTOM ? c : withBoss(c, c.boss!, cls.family);

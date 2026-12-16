@@ -1,6 +1,7 @@
 //! Event-driven combat simulation, the same for every class.
 
 use crate::data::{Ability, AutoAttack, ClassData, Gap, OnHitProc, Status, Usage};
+use crate::melee::melee_table;
 use crate::stats::{Character, Stats, Weapon, derive_stats};
 use crate::talents::{ComboChance, EffectKind, TriggerEvent, TriggeredEffect, talent_bonuses};
 use serde::{Deserialize, Serialize};
@@ -39,6 +40,9 @@ impl<'a> Progress<'a> {
     }
 }
 
+/// Mixed into a fight's seed for the energy tick phase.
+const ENERGY_PHASE_SEED: u64 = 0xd1b5_4a32_d192_ed03;
+
 /// Fight settings, read from the character file.
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[serde(deny_unknown_fields, default)]
@@ -56,6 +60,45 @@ pub struct Fight {
     /// Extra targets in reach (adds next to the boss), piecewise like `uptime`:
     /// from the previous window's end until `until_seconds`. Empty means the boss alone.
     pub targets: Vec<TargetWindow>,
+    /// The damage the EP calculator and the rotation search maximise.
+    pub goal: Goal,
+    /// Seconds until the first energy tick; empty means a random point in the
+    /// first interval, drawn per fight.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub energy_tick_phase: Option<f64>,
+    /// The target's armor before its debuffs are all on (Sunder Armor builds its
+    /// stacks): from the previous step's end until `until_seconds`. After the
+    /// last step, `target_armor`. `apply_buffs` fills it from the debuff timings.
+    #[serde(skip)]
+    pub armor_ramp: Vec<ArmorStep>,
+}
+
+/// From the previous step's end (or 0) until `until_seconds`, the target has `armor`.
+#[derive(Debug, Clone, PartialEq)]
+pub struct ArmorStep {
+    pub until_seconds: f64,
+    pub armor: f64,
+}
+
+/// The damage that counts for EP and the rotation search.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Deserialize, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Goal {
+    /// The boss and its adds, as Warcraft Logs counts damage done.
+    #[default]
+    AllTargets,
+    /// The boss alone.
+    Boss,
+}
+
+impl Fight {
+    /// One fight's damage per second toward the goal.
+    pub(crate) fn goal_dps(&self, r: &RunOut) -> f64 {
+        match self.goal {
+            Goal::AllTargets => (r.total + r.adds) / self.duration_seconds,
+            Goal::Boss => r.total / self.duration_seconds,
+        }
+    }
 }
 
 /// From the previous window's end (or 0) until `until_seconds`, `extra_targets`
@@ -147,6 +190,9 @@ impl Default for Fight {
             uptime: Vec::new(),
             precast_percent: 0.0,
             targets: Vec::new(),
+            goal: Goal::AllTargets,
+            energy_tick_phase: None,
+            armor_ramp: Vec::new(),
         }
     }
 }
@@ -266,6 +312,9 @@ impl Fight {
 /// Averaged results of all simulated fights.
 #[derive(Debug, Clone, Serialize)]
 pub struct SimResult {
+    /// Talents the character took that change nothing in the simulation, as
+    /// "Name: why".
+    pub talents_not_simulated: Vec<String>,
     pub iterations: u32,
     pub duration_seconds: f64,
     /// Damage to the boss per second.
@@ -425,6 +474,7 @@ pub fn simulate_with_progress(
 
     let first = model.run(model.fight.seed, true);
     Ok(SimResult {
+        talents_not_simulated: crate::talents::not_simulated(data, c),
         iterations: model.fight.iterations,
         duration_seconds: d,
         dps_mean,
@@ -659,10 +709,12 @@ pub(crate) struct Model<'a> {
     /// Per damage source (auto attack first, then the rotation): crit and talent multipliers.
     crit_mult: Vec<f64>,
     damage_mult: Vec<f64>,
-    armor_mult: f64,
-    /// Armor multiplier and crit bonus for the off hand, whose weapon kind may
-    /// give other talent bonuses (Hack and Slash) than the main hand's.
-    off_armor_mult: f64,
+    /// Armor multipliers for the main hand and the off hand, whose weapon kind
+    /// may give other talent bonuses (Hack and Slash), once every debuff is on.
+    armor_mult: [f64; 2],
+    /// The same while the debuffs build up: until each step's time.
+    armor_ramp: Vec<(f64, [f64; 2])>,
+    /// Crit bonus for the off hand over the main hand.
     off_crit_delta: f64,
     rap_divisor: f64,
     gcd: f64,
@@ -738,6 +790,8 @@ struct ShootModel {
     ammo_dps: f64,
     attack_power: f64,
     crit_mult: f64,
+    /// Miss chance from the ranged weapon's own skill.
+    miss_percent: f64,
 }
 
 impl<'a> Model<'a> {
@@ -858,25 +912,34 @@ impl<'a> Model<'a> {
             abilities.push((name.clone(), a));
         }
 
-        let armor_k = if f.target_armor > 0.0 {
+        let armored = f.target_armor > 0.0 || f.armor_ramp.iter().any(|s| s.armor > 0.0);
+        let armor_k = if armored {
             data.value(&mut used, "armor_constant_base")?
                 + data.value(&mut used, "armor_constant_per_level")? * c.level as f64
         } else {
             0.0
         };
-        let armor_for = |ignore_percent: f64| {
-            if f.target_armor > 0.0 {
-                let armor = f.target_armor * (1.0 - ignore_percent / 100.0);
-                1.0 - (armor / (armor + armor_k)).clamp(0.0, 0.75)
-            } else {
-                1.0
-            }
+        let hands = |target_armor: f64| {
+            let ignore = [
+                talents.armor_ignore_percent,
+                talents.armor_ignore_percent - talents.hand_armor_ignore_percent[0]
+                    + talents.hand_armor_ignore_percent[1],
+            ];
+            ignore.map(|ignore_percent| {
+                if target_armor > 0.0 {
+                    let armor = target_armor * (1.0 - ignore_percent / 100.0);
+                    1.0 - (armor / (armor + armor_k)).clamp(0.0, 0.75)
+                } else {
+                    1.0
+                }
+            })
         };
-        let armor_mult = armor_for(talents.armor_ignore_percent);
-        let off_armor_mult = armor_for(
-            talents.armor_ignore_percent - talents.hand_armor_ignore_percent[0]
-                + talents.hand_armor_ignore_percent[1],
-        );
+        let armor_mult = hands(f.target_armor);
+        let armor_ramp = f
+            .armor_ramp
+            .iter()
+            .map(|s| (s.until_seconds, hands(s.armor)))
+            .collect();
         let off_crit_delta = talents.hand_crit_percent[1] - talents.hand_crit_percent[0];
         let base_crit = data.value(&mut used, "crit_damage_multiplier")?;
         let sources: Vec<&str> = std::iter::once(data.auto_attack.name.as_str())
@@ -925,6 +988,13 @@ impl<'a> Model<'a> {
             });
         if energy_max > 0.0 && !(energy_tick > 0.0) {
             return Err("energy_tick_seconds must be above 0".into());
+        }
+        if energy_max > 0.0
+            && c.fight
+                .energy_tick_phase
+                .is_some_and(|p| !(p > 0.0 && p <= energy_tick))
+        {
+            return Err("energy_tick_phase must be above 0 and at most the energy tick".into());
         }
         let combo_max = if data.values.contains_key("combo_points_max") {
             data.value(&mut used, "combo_points_max")? as u32
@@ -1109,7 +1179,15 @@ impl<'a> Model<'a> {
                     + c.gear_attack_power
                     - c.melee_only_attack_power
                     + c.ranged_only_attack_power;
+                // The melee table's special-attack miss, from the ranged weapon's skill.
+                let skill = c.ranged_weapon_skill.unwrap_or(c.weapon_skill);
+                let miss_percent = if skill == c.weapon_skill {
+                    stats.miss_percent
+                } else {
+                    melee_table(data, c, skill, stats.hit_percent, false, &mut used)?.miss_percent
+                };
                 Some(ShootModel {
+                    miss_percent,
                     name: sh.name.clone(),
                     weapon: w.clone(),
                     // Thrown weapons need no ammo.
@@ -1128,7 +1206,7 @@ impl<'a> Model<'a> {
             crit_mult,
             damage_mult,
             armor_mult,
-            off_armor_mult,
+            armor_ramp,
             off_crit_delta,
             rap_divisor,
             gcd,
@@ -1222,11 +1300,19 @@ impl<'a> Model<'a> {
             .collect()
     }
 
+    /// A ranged attack: a hit roll, then a crit roll on a shot that landed (the
+    /// Forever hunter wiki's two-roll system; cmangos). Drawn once: the part of
+    /// the roll past the miss chance is scaled to the landed shots.
     fn roll(&self, rng: &mut Rng, can_crit: bool) -> Outcome {
+        self.roll_with_miss(rng, self.stats.miss_percent, can_crit)
+    }
+
+    /// `roll` with another miss chance (Shoot's ranged weapon skill).
+    fn roll_with_miss(&self, rng: &mut Rng, miss: f64, can_crit: bool) -> Outcome {
         let u = rng.unit() * 100.0;
-        if u < self.stats.miss_percent {
+        if u < miss {
             Outcome::Miss
-        } else if can_crit && u < self.stats.miss_percent + self.stats.crit_percent {
+        } else if can_crit && u < miss + (100.0 - miss) * self.stats.crit_percent / 100.0 {
             Outcome::Crit
         } else {
             Outcome::Hit
@@ -1274,11 +1360,18 @@ impl<'a> Model<'a> {
         cost.max(0.0)
     }
 
-    /// One roll on the melee attack table (see `crate::melee`): miss, dodge,
-    /// glancing blow (auto attacks), crit, else hit. An attack that cannot crit
-    /// hits instead.
-    fn roll_table(&self, rng: &mut Rng, auto: bool, can_crit: bool, crit_bonus: f64) -> Outcome {
-        let Some(o) = self.stats.outcomes_with_crit(auto, crit_bonus) else {
+    /// The melee attack table (see `crate::melee`), drawn once: miss, dodge,
+    /// glancing blow (auto attacks), crit, else hit, with a special attack's crit
+    /// counted on landed hits only. An attack that cannot crit hits instead.
+    fn roll_table(
+        &self,
+        rng: &mut Rng,
+        auto: bool,
+        off_hand: bool,
+        can_crit: bool,
+        crit_bonus: f64,
+    ) -> Outcome {
+        let Some(o) = self.stats.outcomes_with_crit(auto, off_hand, crit_bonus) else {
             return Outcome::Hit;
         };
         let u = rng.unit() * 100.0;
@@ -1302,13 +1395,14 @@ impl<'a> Model<'a> {
         }
     }
 
-    /// Armor multiplier for a hit with the main hand or the off hand.
-    fn hand_armor(&self, off_hand: bool) -> f64 {
-        if off_hand {
-            self.off_armor_mult
-        } else {
-            self.armor_mult
-        }
+    /// Armor multiplier for a hit at time `t` with the main hand or the off hand.
+    fn hand_armor(&self, off_hand: bool, t: f64) -> f64 {
+        let m = self
+            .armor_ramp
+            .iter()
+            .find(|(until, _)| t < *until - EPS)
+            .map_or(&self.armor_mult, |(_, m)| m);
+        m[usize::from(off_hand)]
     }
 
     /// One auto attack swing with the main hand or the off hand.
@@ -1336,9 +1430,11 @@ impl<'a> Model<'a> {
         let o = self.roll_table(
             rng,
             true,
+            off_hand,
             true,
             if off_hand { self.off_crit_delta } else { 0.0 },
         );
+        let table = m.hand(off_hand, self.stats.miss_percent);
         let tl = &mut out.tally[0];
         tl.casts += 1.0;
         let mut dmg = 0.0;
@@ -1355,7 +1451,9 @@ impl<'a> Model<'a> {
                 + rap / self.rap_divisor * w.speed;
             let shape = match o {
                 Outcome::Crit => self.crit_mult[0],
-                Outcome::Glance => m.glance_low + rng.unit() * (m.glance_high - m.glance_low),
+                Outcome::Glance => {
+                    table.glance_low + rng.unit() * (table.glance_high - table.glance_low)
+                }
                 _ => 1.0,
             };
             let hand = if off_hand {
@@ -1366,11 +1464,7 @@ impl<'a> Model<'a> {
             dmg = base
                 * hand
                 * self.damage_mult[0]
-                * if off_hand {
-                    self.off_armor_mult
-                } else {
-                    self.armor_mult
-                }
+                * self.hand_armor(off_hand, t)
                 * shape
                 * self.fight.damage_factor(t);
         }
@@ -1483,7 +1577,7 @@ impl<'a> Model<'a> {
         trigger_until: &[f64],
         log: &impl Fn(&mut RunOut, f64, usize, &str, f64),
     ) {
-        let o = self.roll_table(rng, false, true, 0.0);
+        let o = self.roll_table(rng, false, false, true, 0.0);
         let tl = &mut out.tally[row];
         tl.casts += 1.0;
         match o {
@@ -1504,8 +1598,11 @@ impl<'a> Model<'a> {
             } else {
                 1.0
             };
-            dmg =
-                base * self.damage_mult[0] * self.armor_mult * shape * self.fight.damage_factor(t);
+            dmg = base
+                * self.damage_mult[0]
+                * self.hand_armor(false, t)
+                * shape
+                * self.fight.damage_factor(t);
         }
         out.tally[row].damage += dmg;
         out.add(t, dmg);
@@ -1528,7 +1625,7 @@ impl<'a> Model<'a> {
         log: &impl Fn(&mut RunOut, f64, usize, &str, f64),
     ) {
         let row = self.abilities.len() + 1 + self.procs.len();
-        let o = self.roll(rng, true);
+        let o = self.roll_with_miss(rng, sh.miss_percent, true);
         let tl = &mut out.tally[row];
         tl.casts += 1.0;
         let mut dmg = 0.0;
@@ -1548,7 +1645,7 @@ impl<'a> Model<'a> {
             } else {
                 1.0
             };
-            dmg = base * self.armor_mult * shape * self.fight.damage_factor(t);
+            dmg = base * self.hand_armor(false, t) * shape * self.fight.damage_factor(t);
         }
         out.tally[row].damage += dmg;
         out.add(t, dmg);
@@ -1706,7 +1803,13 @@ impl<'a> Model<'a> {
         let mut next_off = pull;
         let mut next_shot = pull;
         let mut energy = self.energy_max;
-        let mut next_energy_tick = self.energy_tick;
+        // The server ticks energy on its own clock, so the first tick comes at a
+        // random point in the first interval. Its own generator keeps the combat
+        // rolls the same.
+        let mut next_energy_tick = self
+            .fight
+            .energy_tick_phase
+            .unwrap_or_else(|| self.energy_tick * (1.0 - Rng(seed ^ ENERGY_PHASE_SEED).unit()));
         let mut combo: u32 = 0;
         let mut extra = Extra::default();
         // Out of combat until the first swing or ability; stealthed likewise when the fight starts so.
@@ -1827,7 +1930,22 @@ impl<'a> Model<'a> {
 
             // Finish a cast.
             if let Some((cast_end, i)) = casting {
-                if cast_end <= t + EPS {
+                if cast_end <= t + EPS && !self.reachable(i, t) {
+                    // The target left reach (took off, feared, despawned): the cast
+                    // fails, costs nothing and leaves the cooldown ready.
+                    casting = None;
+                    out.tally[i + 1].casts -= 1.0;
+                    let group = self.abilities[i].1.cooldown_group.as_ref();
+                    for j in 0..n {
+                        if j == i
+                            || (group.is_some()
+                                && self.abilities[j].1.cooldown_group.as_ref() == group)
+                        {
+                            cd_ready[j] = cd_ready[j].min(t);
+                        }
+                    }
+                    log(&mut out, t, i + 1, "cast failed", 0.0);
+                } else if cast_end <= t + EPS {
                     casting = None;
                     // Mana is taken when the cast finishes (checked when it starts),
                     // which is also when the five-second rule starts.
@@ -1925,7 +2043,7 @@ impl<'a> Model<'a> {
                         };
                         self.weapon_hit(&mut rng, rap, false)
                             * self.damage_mult[0]
-                            * self.armor_mult
+                            * self.hand_armor(false, t)
                             * crit
                             * self.fight.damage_factor(t)
                     }
@@ -2096,13 +2214,7 @@ impl<'a> Model<'a> {
                                 self.gates[i].refresh_below <= 0.0
                                     || self.dot_end(i, d) - self.gates[i].refresh_below > t + EPS
                             }))
-                        // Nothing while the target is out of reach (pull delay, landing, fear);
-                        // only ranged abilities while just ranged attacks are possible.
-                        && match self.fight.access(t) {
-                            Access::All => true,
-                            Access::Ranged => self.ranged_ok[i],
-                            Access::None => false,
-                        }
+                        && self.reachable(i, t)
                 });
                 let Some(i) = pick else { break };
                 let a = &self.abilities[i].1;
@@ -2340,7 +2452,7 @@ impl<'a> Model<'a> {
                 self.roll_sure(rng, a.can_crit)
             }
         } else if self.stats.melee.is_some() {
-            self.roll_table(rng, false, a.can_crit, bonus)
+            self.roll_table(rng, false, a.off_hand, a.can_crit, bonus)
         } else {
             self.roll(rng, a.can_crit)
         };
@@ -2355,12 +2467,12 @@ impl<'a> Model<'a> {
         }
         if landed(o) {
             let armor = if a.armor_applies {
-                self.hand_armor(a.off_hand)
+                self.hand_armor(a.off_hand, t)
             } else {
                 1.0
             };
             if a.deals_direct_damage() {
-                dmg = self.direct_damage(i, o, rng, rap, points) * self.fight.damage_factor(t);
+                dmg = self.direct_damage(i, o, rng, rap, points, t) * self.fight.damage_factor(t);
             }
             if let Some(d) = &a.dot {
                 // A table by combo points gives total damage, duration and attack power per
@@ -2480,12 +2592,12 @@ impl<'a> Model<'a> {
             let extra = (a.max_targets - 1).min(adds_in_reach);
             for _ in 0..extra {
                 let o = if self.stats.melee.is_some() {
-                    self.roll_table(rng, false, a.can_crit, self.crit_bonus[i])
+                    self.roll_table(rng, false, a.off_hand, a.can_crit, self.crit_bonus[i])
                 } else {
                     self.roll(rng, a.can_crit)
                 };
                 if landed(o) {
-                    let add = self.direct_damage(i, o, rng, rap, points);
+                    let add = self.direct_damage(i, o, rng, rap, points, t);
                     out.tally[i + 1].add_damage += add;
                     out.add_to_adds(t, add);
                     log(out, t, i + 1, &format!("{} (add)", outcome_name(o)), add);
@@ -2534,6 +2646,17 @@ impl<'a> Model<'a> {
             && !g.not_ready.is_some_and(ready)
     }
 
+    /// Whether ability `i` can reach the target at `t`: nothing while it is out of
+    /// reach (pull delay, landing, fear); only ranged abilities while just ranged
+    /// attacks are possible.
+    fn reachable(&self, i: usize, t: f64) -> bool {
+        match self.fight.access(t) {
+            Access::All => true,
+            Access::Ranged => self.ranged_ok[i],
+            Access::None => false,
+        }
+    }
+
     fn targets_allow(&self, i: usize, t: f64) -> bool {
         let n = 1 + self.fight.extra_targets(t);
         let (low, high) = self.target_limits[i];
@@ -2542,10 +2665,18 @@ impl<'a> Model<'a> {
 
     /// One landed hit of ability `i` before the fight's damage factor: weapon,
     /// flat and attack-power damage, combo points, talents, armor and crit.
-    fn direct_damage(&self, i: usize, o: Outcome, rng: &mut Rng, rap: f64, points: u32) -> f64 {
+    fn direct_damage(
+        &self,
+        i: usize,
+        o: Outcome,
+        rng: &mut Rng,
+        rap: f64,
+        points: u32,
+        t: f64,
+    ) -> f64 {
         let a = &self.abilities[i].1;
         let armor = if a.armor_applies {
-            self.hand_armor(a.off_hand)
+            self.hand_armor(a.off_hand, t)
         } else {
             1.0
         };

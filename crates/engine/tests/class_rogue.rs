@@ -43,6 +43,7 @@ fn certain() -> (ClassData, Character) {
     c.weapon_skill = 300.0;
     c.fight.target_armor = 0.0;
     c.fight.iterations = 2;
+    c.fight.energy_tick_phase = Some(2.0); // energy ticks at 2, 4, 6 s
     c.rotation.clear();
     c.weapon_poisons = Default::default();
     (d, c)
@@ -98,6 +99,56 @@ fn attack_table_against_a_plus_3_boss_hand_calculated() {
         100.0,
     );
     close(special.hit, 85.5 - special.crit);
+}
+
+#[test]
+fn gear_that_reduces_dodge_lowers_the_boss_dodge_hand_calculated() {
+    let mut c = example();
+    c.talents.clear();
+    // 6.5 against a +3 boss; 1.5 from gear leaves 5, and more than 6.5 leaves 0.
+    c.gear_dodge_reduction_percent = 1.5;
+    let s = derive_stats(&data(), &c).unwrap();
+    close(s.melee.as_ref().unwrap().dodge_percent, 5.0);
+    c.gear_dodge_reduction_percent = 8.0;
+    let s = derive_stats(&data(), &c).unwrap();
+    close(s.melee.as_ref().unwrap().dodge_percent, 0.0);
+    // Weapon Expertise 2 and 1.5 from gear add up: 6.5 - 2 - 1.5.
+    let mut c = example();
+    assert_eq!(c.talents.get("weapon_expertise"), Some(&2));
+    c.gear_dodge_reduction_percent = 1.5;
+    let s = derive_stats(&data(), &c).unwrap();
+    close(s.melee.as_ref().unwrap().dodge_percent, 3.0);
+}
+
+#[test]
+fn the_off_hand_uses_its_own_weapon_skill_hand_calculated() {
+    let mut c = example();
+    c.talents.clear();
+    c.gear_hit_percent = 0.0;
+    c.off_hand_weapon_skill = Some(305.0);
+    let s = derive_stats(&data(), &c).unwrap();
+    // Off hand: gap 10, so miss 5 + 10 x 0.1 = 6 with no suppression, dodge 5 + 1,
+    // glancing blows for 0.8 to 0.9 of normal damage. Skill above the level's cap
+    // (300) does not lower the glancing chance: still 10 + 15 x 2.
+    let off = s.outcomes_with_crit(false, true, 0.0).unwrap();
+    close(off.miss, 6.0);
+    close(off.dodge, 6.0);
+    let off_auto = s.outcomes_with_crit(true, true, 0.0).unwrap();
+    close(off_auto.miss, 6.0 + 19.0);
+    close(off_auto.glance, 40.0);
+    let t = s.melee.as_ref().unwrap().off_hand_table.unwrap();
+    close(t.glance_low, 1.3 - 0.05 * 10.0);
+    close(t.glance_high, 1.2 - 0.03 * 10.0);
+    // The main hand keeps skill 300: gap 15.
+    let main = s.outcomes(true).unwrap();
+    close(main.miss, 27.0);
+    close(main.dodge, 6.5);
+    close(main.glance, 40.0);
+
+    // The same skill on both hands needs no table of its own.
+    c.off_hand_weapon_skill = Some(300.0);
+    let s = derive_stats(&data(), &c).unwrap();
+    assert!(s.melee.as_ref().unwrap().off_hand_table.is_none());
 }
 
 #[test]
@@ -216,7 +267,8 @@ fn rogue_golden() {
     assert!((a.dps_mean - GOLDEN_DPS).abs() < 1e-6, "dps {}", a.dps_mean);
 }
 
-const GOLDEN_DPS: f64 = 173.948_166_010_324_03;
+// Moved when the first energy tick began to come at a random point of its interval.
+const GOLDEN_DPS: f64 = 174.45624385518147;
 
 #[test]
 fn example_build_is_a_legal_51_point_build() {
@@ -939,6 +991,68 @@ fn relentless_strikes_chance_grows_with_the_points_spent() {
 }
 
 #[test]
+fn the_first_energy_tick_comes_at_a_random_point_of_the_interval() {
+    let (d, mut c) = certain();
+    c.fight.energy_tick_phase = None;
+    c.fight.iterations = 1;
+    c.fight.duration_seconds = 6.0;
+    c.rotation = vec!["sinister_strike".into()];
+    // 100 energy: Sinister Strike (45) at 0 and 1 s leaves 10, so the third waits
+    // for the second tick: the phase plus 2 s, somewhere in (2, 4] s.
+    let third: Vec<f64> = (1..=40)
+        .map(|seed| {
+            c.fight.seed = seed;
+            let r = simulate(&d, &c).unwrap();
+            let t: Vec<f64> = r
+                .log
+                .iter()
+                .filter(|e| e.source == "sinister_strike")
+                .map(|e| e.time)
+                .collect();
+            t[2]
+        })
+        .collect();
+    assert!(
+        third.iter().all(|&t| t > 2.0 && t <= 4.0 + 1e-9),
+        "{third:?}"
+    );
+    let (lo, hi) = third
+        .iter()
+        .fold((f64::MAX, f64::MIN), |(a, b), &t| (a.min(t), b.max(t)));
+    assert!(
+        hi - lo > 1.5,
+        "the phase varies between fights: {lo} to {hi}"
+    );
+    c.fight.energy_tick_phase = Some(2.0);
+    c.fight.seed = 1;
+    let r = simulate(&d, &c).unwrap();
+    let t: Vec<f64> = r
+        .log
+        .iter()
+        .filter(|e| e.source == "sinister_strike")
+        .map(|e| e.time)
+        .collect();
+    assert!((t[2] - 4.0).abs() < 1e-9);
+}
+
+#[test]
+fn the_result_lists_taken_talents_that_are_not_simulated() {
+    let (d, mut c) = certain();
+    c.talents = [("improved_gouge", 3), ("malice", 5)]
+        .into_iter()
+        .map(|(k, v)| (k.to_string(), v))
+        .collect();
+    let r = simulate(&d, &c).unwrap();
+    assert_eq!(
+        r.talents_not_simulated.len(),
+        1,
+        "{:?}",
+        r.talents_not_simulated
+    );
+    assert!(r.talents_not_simulated[0].starts_with("Improved Gouge: "));
+}
+
+#[test]
 fn adrenaline_rush_doubles_the_energy_tick_hand_calculated() {
     let (d, mut c) = certain();
     c.rotation = vec!["adrenaline_rush".into(), "backstab".into()];
@@ -1154,7 +1268,8 @@ fn combat_example_is_legal_and_matches_its_golden() {
     assert!((a.dps_mean - COMBAT_DPS).abs() < 1e-6, "dps {}", a.dps_mean);
 }
 
-const COMBAT_DPS: f64 = 303.852_627_626_260_24;
+// Moved when the first energy tick began to come at a random point of its interval.
+const COMBAT_DPS: f64 = 305.15585447590615;
 
 #[test]
 fn dagger_example_is_legal_and_matches_its_golden() {
@@ -1170,7 +1285,8 @@ fn dagger_example_is_legal_and_matches_its_golden() {
     );
 }
 
-const DAGGERS_DPS: f64 = 289.893_864_660_919_63;
+// Moved when the first energy tick began to come at a random point of its interval.
+const DAGGERS_DPS: f64 = 292.0131142491772;
 
 fn cond(c: &mut Character, id: &str, k: forever_engine::stats::RotationCondition) {
     c.rotation_conditions.insert(id.into(), k);
@@ -1432,7 +1548,8 @@ fn combat_example_with_rotation_conditions_matches_its_golden() {
     );
 }
 
-const COMBAT_CONDITIONS_DPS: f64 = 302.861_871_656_689_4;
+// Moved when the first energy tick began to come at a random point of its interval.
+const COMBAT_CONDITIONS_DPS: f64 = 303.9911689836828;
 
 #[test]
 fn sheet_hit_and_crit_hand_calculated() {
@@ -1648,7 +1765,8 @@ fn ghostly_strike_rotation_matches_its_golden() {
     );
 }
 
-const GHOSTLY_DPS: f64 = 202.576_233_015_811_48;
+// Moved when the first energy tick began to come at a random point of its interval.
+const GHOSTLY_DPS: f64 = 203.304527348016;
 
 // ---- Boss phases: only ranged attacks (Shoot) ----
 
@@ -1723,6 +1841,35 @@ fn shoot_replaces_melee_while_only_ranged_attacks_reach_hand_calculated() {
 }
 
 #[test]
+fn shoot_misses_by_the_ranged_weapon_skill_hand_calculated() {
+    use forever_engine::{Access, UptimeWindow};
+    let (mut d, mut c) = certain();
+    // 1% miss per skill point below the target's defense: bow skill 200 against
+    // defense 300 misses every shot, while the melee skill 300 misses none.
+    set(&mut d, "miss_per_skill_gap_far", 1.0);
+    c.gear_hit_percent = 0.0;
+    c.weapon = Some(weapon(100.0, 2.0));
+    c.off_hand = Some(weapon(100.0, 100.0));
+    c.ranged_weapon = Some(forever_engine::stats::Weapon {
+        min_damage: 100.0,
+        max_damage: 100.0,
+        speed: 3.0,
+        dagger: false,
+        kind: "bow".into(),
+    });
+    c.ranged_weapon_skill = Some(200.0);
+    c.fight.duration_seconds = 20.0;
+    c.fight.uptime = vec![
+        UptimeWindow::new(5.0, Access::All),
+        UptimeWindow::new(15.0, Access::Ranged),
+    ];
+    let r = simulate(&d, &c).unwrap();
+    let s = source(&r, "shoot");
+    assert_eq!((s.casts, s.misses, s.damage), (4.0, 4.0, 0.0));
+    assert_eq!(source(&r, "melee").misses, 0.0);
+}
+
+#[test]
 fn nothing_is_used_while_the_boss_is_out_of_reach() {
     use forever_engine::{Access, UptimeWindow};
     // A fear from 3 to 9 s: no swing and no ability.
@@ -1786,7 +1933,8 @@ fn onyxia_access_phases_golden() {
     );
 }
 
-const ONYXIA_ROGUE_DPS: f64 = 99.091_479_586_205_11;
+// Moved when the first energy tick began to come at a random point of its interval.
+const ONYXIA_ROGUE_DPS: f64 = 99.31367595255254;
 
 #[test]
 fn boot_knife_shank_adds_two_points_and_a_cheaper_finisher_hand_calculated() {

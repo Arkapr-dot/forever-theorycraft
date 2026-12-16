@@ -1,7 +1,7 @@
 // EP (effective points): DPS per point of each stat, in points of attack power.
 import { Calculator, Download } from "lucide-react";
 import type { Progress, Status } from "../App";
-import type { WeightsResult } from "../engine";
+import type { Goal, WeightsResult } from "../engine";
 import { epOf } from "../ep";
 import { label, Meter } from "../ui";
 
@@ -16,8 +16,8 @@ function download(w: WeightsResult) {
   URL.revokeObjectURL(a.href);
 }
 
-export function Weights({ weights, status, progress, stale, calculate }: {
-  weights?: WeightsResult; status: Status; progress?: Progress; stale: boolean; calculate: () => void;
+export function Weights({ weights, goal, status, progress, stale, calculate }: {
+  weights?: WeightsResult; goal?: Goal; status: Status; progress?: Progress; stale: boolean; calculate: () => void;
 }) {
   const busy = status.running && status.kind === "ep";
   const button = (
@@ -44,7 +44,7 @@ export function Weights({ weights, status, progress, stale, calculate }: {
         </span>
       </div>
       {stale && <p className="stalenote small">Calculated for an earlier setup. Recalculate after changing gear, talents, the rotation or the fight.</p>}
-      <p className="muted small">EP (effective points): the DPS one more point of a stat adds to this character as geared now, in points of {label(ep?.base ?? "attack_power").toLowerCase()} (1 {label(ep?.base ?? "attack_power").toLowerCase()} = 1.00 EP). Add up an item's stats times their EP to compare items; the Equipment picker sorts by it. The ± is the 95% interval of the simulation noise. Crit and hit can be worth 0 against a boss: level suppression removes them first.</p>
+      <p className="muted small">EP (effective points): the DPS one more point of a stat adds to this character as geared now, in points of {label(ep?.base ?? "attack_power").toLowerCase()} (1 {label(ep?.base ?? "attack_power").toLowerCase()} = 1.00 EP). Add up an item's stats times their EP to compare items; the Equipment picker sorts by it. Measured on {goal === "boss" ? "boss damage only" : "total damage (boss and adds)"}, as set on the Fight tab. The ± is the 95% interval of the simulation noise. Crit and hit can be worth 0 against a boss: level suppression removes them first.</p>
       <div className="damage legend weightsrow" aria-hidden><span>Stat</span><span>EP</span><span>DPS per point</span><span /></div>
       {weights.weights.map((x, i) => (
         <div className="damage weightsrow" key={x.stat}>

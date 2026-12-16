@@ -15,6 +15,9 @@ use serde::{Deserialize, Serialize};
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct Character {
+    /// The web app's saved build format; the engine ignores it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub version: Option<u32>,
     /// Class id, matching `data/<class>/class.json`. Older files have none and are hunters.
     #[serde(default = "default_class")]
     pub class: String,
@@ -44,9 +47,20 @@ pub struct Character {
     pub gear_crit_percent: f64,
     #[serde(default)]
     pub gear_hit_percent: f64,
+    /// Lowers the target's dodge (and parry) chance, from gear: Forever's
+    /// "Reduces chance to be Dodged or Parried".
+    #[serde(default)]
+    pub gear_dodge_reduction_percent: f64,
     /// Weapon skill; 300 is the cap for a level 60 character.
     #[serde(default = "default_skill")]
     pub weapon_skill: f64,
+    /// The off hand's weapon skill when it differs from the main hand's (another
+    /// weapon type, or gear that raises one type only); empty means `weapon_skill`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub off_hand_weapon_skill: Option<f64>,
+    /// A melee class's skill with its ranged weapon, for Shoot; empty means `weapon_skill`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub ranged_weapon_skill: Option<f64>,
     /// The equipped weapon; without one the class's default weapon is used.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub weapon: Option<Weapon>,

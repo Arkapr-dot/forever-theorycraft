@@ -1,4 +1,7 @@
-use forever_engine::{Character, ClassData, simulate, stat_weights, weights_csv};
+use forever_engine::{
+    ArmorStep, Character, ClassData, Goal, TargetWindow, derive_stats, simulate, stat_weights,
+    weights_csv,
+};
 
 fn data() -> ClassData {
     ClassData::from_json(include_str!("../../../data/hunter/class.json"))
@@ -63,6 +66,20 @@ fn armor_reduces_physical_damage() {
 }
 
 #[test]
+fn armor_counts_at_the_time_of_each_hit_while_debuffs_build_up() {
+    let mut c = plain();
+    // 5500 armor (50% reduction) until 7 s, then none: the shots at 0, 3 and
+    // 6 s deal half damage, the seven from 9 s on full damage.
+    c.fight.armor_ramp = vec![ArmorStep {
+        until_seconds: 7.0,
+        armor: 5500.0,
+    }];
+    let r = simulate(&data(), &c).unwrap();
+    let shot = (100.0 + 100.0 / 14.0 * 3.0) * 1.15;
+    assert!((r.dps_mean - (3.0 * 0.5 + 7.0) * shot / 29.0).abs() < 1e-9);
+}
+
+#[test]
 fn same_seed_same_result_golden() {
     let a = simulate(&data(), &example()).unwrap();
     let b = simulate(&data(), &example()).unwrap();
@@ -71,7 +88,8 @@ fn same_seed_same_result_golden() {
     assert!((a.dps_mean - GOLDEN_DPS).abs() < 1e-6, "dps {}", a.dps_mean);
 }
 
-const GOLDEN_DPS: f64 = 220.18303157784035;
+// Moved when shots began to crit only after they land (two rolls).
+const GOLDEN_DPS: f64 = 219.5236445098913;
 
 #[test]
 fn no_mana_means_no_abilities_with_cost() {
@@ -186,6 +204,45 @@ fn weights_are_positive_and_hit_is_zero_when_capped() {
 }
 
 #[test]
+fn a_shot_crits_only_after_it_lands() {
+    // Two rolls (Forever hunter wiki, "Two-Roll System"): the crit share of all
+    // shots is crit x (1 - miss), not crit.
+    let mut c = plain();
+    c.gear_hit_percent = 0.0;
+    c.gear_crit_percent = 21.8; // 20 after the 1.8 suppression of gear crit
+    c.fight.iterations = 10_000;
+    let st = derive_stats(&data(), &c).unwrap();
+    assert!(st.miss_percent > 5.0 && st.crit_percent > 10.0);
+    let r = simulate(&data(), &c).unwrap();
+    let auto = &r.sources[0];
+    let shots = auto.hits + auto.crits + auto.misses;
+    let expected = st.crit_percent / 100.0 * (1.0 - st.miss_percent / 100.0);
+    assert!(
+        (auto.crits / shots - expected).abs() < 0.004,
+        "crit share {} expected {expected}",
+        auto.crits / shots
+    );
+    assert!((auto.misses / shots - st.miss_percent / 100.0).abs() < 0.005);
+}
+
+#[test]
+fn ep_measures_the_fight_goal() {
+    let mut c = example();
+    c.fight.iterations = 100;
+    c.fight.targets = vec![TargetWindow {
+        until_seconds: c.fight.duration_seconds,
+        extra_targets: 2,
+    }];
+    let r = simulate(&data(), &c).unwrap();
+    assert!(r.total_dps_mean > r.dps_mean, "Multi-Shot hits the adds");
+    let all = stat_weights(&data(), &c).unwrap();
+    assert!((all.base_dps - r.total_dps_mean).abs() < 1e-9);
+    c.fight.goal = Goal::Boss;
+    let boss = stat_weights(&data(), &c).unwrap();
+    assert!((boss.base_dps - r.dps_mean).abs() < 1e-9);
+}
+
+#[test]
 fn night_elf_hunter_60_golden() {
     let c =
         Character::from_json(include_str!("../../../examples/night-elf-hunter-60.json")).unwrap();
@@ -199,7 +256,8 @@ fn night_elf_hunter_60_golden() {
     );
 }
 
-const NIGHT_ELF_DPS: f64 = 120.3746497059169;
+// Moved when shots began to crit only after they land (two rolls).
+const NIGHT_ELF_DPS: f64 = 120.18318006569478;
 
 #[test]
 fn night_elf_hunter_onyxia_golden() {
@@ -224,7 +282,34 @@ fn night_elf_hunter_onyxia_golden() {
     assert!((r.dps_mean - ONYXIA_DPS).abs() < 1e-6, "dps {}", r.dps_mean);
 }
 
-const ONYXIA_DPS: f64 = 88.75093233456187;
+// Moved when shots began to crit only after they land (two rolls).
+const ONYXIA_DPS: f64 = 88.57287917633192;
+
+#[test]
+fn a_cast_fails_when_the_target_leaves_reach_before_it_lands() {
+    use forever_engine::{Access, UptimeWindow};
+    let mut c = plain();
+    c.rotation = vec!["aimed_shot".into()];
+    c.fight.precast_percent = 0.0;
+    c.fight.duration_seconds = 6.0;
+    c.fight.iterations = 1;
+    // The 2 s Aimed Shot starts at 0 s; the target is gone from 1 to 3 s, so it
+    // fails at 2 s, costs nothing and is cast again at 3 s, landing at 5 s.
+    c.fight.uptime = vec![
+        UptimeWindow::new(1.0, Access::All),
+        UptimeWindow::new(3.0, Access::None),
+    ];
+    let r = simulate(&data(), &c).unwrap();
+    let aimed: Vec<_> = r.log.iter().filter(|e| e.source == "aimed_shot").collect();
+    let events: Vec<(f64, &str)> = aimed.iter().map(|e| (e.time, e.event.as_str())).collect();
+    assert_eq!(events[0], (0.0, "cast start"));
+    assert_eq!(events[1], (2.0, "cast failed"));
+    assert_eq!(events[2], (3.0, "cast start"));
+    assert_eq!(events[3].0, 5.0);
+    assert!(aimed[3].damage > 0.0);
+    let s = r.sources.iter().find(|s| s.name == "aimed_shot").unwrap();
+    assert_eq!(s.casts, 1.0);
+}
 
 #[test]
 fn access_windows_hand_calculated() {
@@ -389,7 +474,8 @@ fn night_elf_hunter_60_precast_golden() {
     );
 }
 
-const NIGHT_ELF_PRECAST_DPS: f64 = 121.31218355135897;
+// Moved when shots began to crit only after they land (two rolls).
+const NIGHT_ELF_PRECAST_DPS: f64 = 121.11608476374236;
 
 #[test]
 fn precast_waits_for_a_no_damage_opening() {
@@ -546,8 +632,9 @@ fn night_elf_hunter_60_adds_golden() {
     );
 }
 
-const NIGHT_ELF_ADDS_BOSS_DPS: f64 = 120.24846088696586;
-const NIGHT_ELF_ADDS_TOTAL_DPS: f64 = 123.831_666_281_376_77;
+// Moved when shots began to crit only after they land (two rolls).
+const NIGHT_ELF_ADDS_BOSS_DPS: f64 = 120.04168153413445;
+const NIGHT_ELF_ADDS_TOTAL_DPS: f64 = 123.622_247_068_148_33;
 
 #[test]
 fn adds_are_counted_when_the_cast_starts() {

@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+- Each hand now has its own weapon skill: gear such as Distracting Dagger (Daggers +1) raises only the hand holding that weapon type, and the off hand gets its own miss, dodge and glancing values. Shoot misses by the ranged weapon's own skill.
+
+- Armor debuffs now build up after the pull: Sunder Armor adds a stack every 2 s, and Faerie Fire and Curse of Recklessness land at 2 s. The timings are placeholders until combat logs measure them, and the results list them.
+
+- Results now list every part of the build the simulator leaves out: talents taken, gear and set effects, and raid buffs, linked to the tracked gaps.
+
+- A rogue's first energy tick now comes at a random point of the first 2 s in each fight, as the server's own tick clock does, instead of exactly 2 s after the pull. `fight.energy_tick_phase` fixes it for hand checks. Rogue results move by less than 0.5%.
+- Ranged shots (hunter shots, Auto Shot and a melee class's Shoot) now crit only on shots that landed, as the Forever hunter wiki's two-roll system and cmangos describe; melee abilities already did. Hunter DPS drops by about 0.2 to 0.3% in the examples.
+- Gear that "Reduces chance to be Dodged or Parried" (Forever's expertise: 26 items and 3 set bonuses) now lowers the boss's dodge chance for a rogue, and EP prices it. The human dagger example moved from 289.9 to 291.4 DPS because of its off-hand.
+- A cast that would land after the target left reach (Onyxia taking off, a fear) now fails: it deals no damage, costs no mana, leaves its cooldown ready and shows as "cast failed" in the log.
+- EP and the rotation search now measure the same damage, chosen under "Optimize for" on the Fight tab: total damage to the boss and its adds (the default, as Warcraft Logs counts it) or the boss alone. EP used to count only the boss.
+- A hunter with the Trueshot Aura talent no longer gets the raid's Trueshot Aura on top of it; the results say the buff was skipped.
+- A saved build keeps its rotation conditions, ability ranks and combo point thresholds after a reload or a race or level change, and a talent ability you took out stays out. Builds now carry a format version; older saves are upgraded once. `npm run e2e` checks this in a browser.
 - A rogue always starts the fight in stealth, and a stealth opener in the rotation (Ambush or Garrote) now opens it even when other abilities stand above it.
 - The rotation search screens every candidate of a pass on 40 fights and runs the four most promising on 400, keeping the best of them; it is two to four times faster and the found rotations do as well or better. New entries are tried at every place, not only the usual one. When the found rotation does worse than the start on the character's own fights, the start is kept.
 - The Crusader enchant (+100 Strength for 15 s, once a minute on average, from the weapon it is on) and the Darkmantle 4-piece bonus (20 Energy, three times a minute on average from white swings) are simulated, with Classic proc rates. On the owner's Subtlety rogue the set bonus adds about 30 DPS. Weapon enchants also proc from Eviscerate, as in Classic, and two Darkmantle sets give the energy bonus once.

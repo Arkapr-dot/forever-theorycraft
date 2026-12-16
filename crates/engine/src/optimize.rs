@@ -224,12 +224,8 @@ impl Search<'_, '_> {
         } else {
             c.fight.seed
         };
-        let d = c.fight.duration_seconds;
         let runs = range
-            .map(|i| {
-                let r = model.run(first.wrapping_add(i), false);
-                (r.total + r.adds) / d
-            })
+            .map(|i| c.fight.goal_dps(&model.run(first.wrapping_add(i), false)))
             .collect();
         self.done += n;
         (self.report)(self.done.min(self.total), self.total);

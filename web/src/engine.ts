@@ -20,7 +20,11 @@ export interface ClassData {
   /** Talent trees from data/<class>/talents.json, attached by classes.ts. */
   talents?: TalentTree;
 }
+/** The damage EP and the rotation search maximise: boss and adds (default), or the boss alone. */
+export type Goal = "all_targets" | "boss";
 export interface Character {
+  /** The saved build format (`BUILD_VERSION`); none in older saves. */
+  version?: number;
   class: string; name: string; race?: string; level: number; agility: number; strength?: number; intellect?: number; spirit?: number;
   gear_attack_power: number; gear_crit_percent: number; gear_hit_percent: number;
   weapon?: Weapon;
@@ -30,7 +34,7 @@ export interface Character {
   rotation_conditions?: Record<string, RotationCondition>;
   /** The chosen rank of an ability, as the level it is learned at; missing means the highest. */
   ability_ranks?: Record<string, number>;
-  weapon_skill: number; ammo_dps: number; quiver_haste_percent: number; target_level_diff: number;
+  weapon_skill: number; off_hand_weapon_skill?: number; ammo_dps: number; quiver_haste_percent: number; target_level_diff: number;
   mana: number; mp5: number; rotation: string[];
   /** Poisons put on [main hand, off hand] before the fight; older saves list them in the rotation. */
   weapon_poisons?: [string | null, string | null];
@@ -42,7 +46,7 @@ export interface Character {
   gear?: Record<string, number>; enchants?: Record<string, string>;
   /** Raid buffs, boss debuffs and consumables by id from data/buffs.json; a build saved before them has none. */
   buffs?: string[];
-  fight: { duration_seconds: number; target_armor: number; iterations: number; seed: number; uptime?: UptimeWindow[]; precast_percent?: number; targets?: TargetWindow[] };
+  fight: { duration_seconds: number; target_armor: number; iterations: number; seed: number; uptime?: UptimeWindow[]; precast_percent?: number; targets?: TargetWindow[]; goal?: Goal };
 }
 /** What the character can do: everything, only ranged attacks (a melee class shoots), or nothing. */
 export type Access = "all" | "ranged" | "none";
@@ -71,6 +75,12 @@ export interface Weapon { min_damage: number; max_damage: number; speed: number;
 export interface MeleeStats {
   off_hand: Weapon | null; off_hand_interval: number; off_hand_damage_multiplier: number;
   dodge_percent: number; glance_percent: number; glance_low: number; glance_high: number; auto_miss_percent: number;
+  /** The off hand's own table when its weapon skill differs from the main hand's. */
+  off_hand_table?: HandTable;
+}
+export interface HandTable {
+  miss_percent: number; auto_miss_percent: number; dodge_percent: number;
+  glance_percent: number; glance_low: number; glance_high: number;
 }
 export interface EnergyStats { max: number; per_tick: number; tick_seconds: number }
 export interface Stats {
@@ -91,6 +101,8 @@ export interface SourceResult {
   add_damage: number;
 }
 export interface SimResult {
+  /** Talents taken that change nothing in the simulation, as "Name: why". */
+  talents_not_simulated: string[];
   iterations: number; duration_seconds: number; dps_mean: number; dps_std_dev: number; /** Boss and adds per second; equals dps_mean without adds. */ total_dps_mean: number; uptime_percent: number; /** Share of the fight with only ranged attacks, in percent. */ ranged_only_percent: number; apm: number;
   /** Mean DPS of all fights per 5 s bucket (the last bucket may be shorter). */
   dps_timeline: number[];

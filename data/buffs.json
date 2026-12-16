@@ -1,5 +1,5 @@
 {
- "note": "Raid buffs, boss debuffs and consumables. Character.buffs lists ids; apply_buffs (crates/engine/src/buffs.rs) folds them in. Values are Forever's from foreverchanges.pro; 'effect' marks what the engine does not simulate yet. Buffs sharing 'exclusive' do not stack. 'preset' marks the web app's Raid and Raid + consumables picks.",
+ "note": "Raid buffs, boss debuffs and consumables. Character.buffs lists ids; apply_buffs (crates/engine/src/buffs.rs) folds them in. Values are Forever's from foreverchanges.pro; 'effect' marks what the engine does not simulate yet. Buffs sharing 'exclusive' do not stack. 'ramp' gives when an armor debuff lands after the pull (an equal share of its reduction at each time). 'preset' marks the web app's Raid and Raid + consumables picks.",
  "buffs": [
   {
    "id": "battle_shout",
@@ -179,9 +179,10 @@
    "stats": {
     "ranged_attack_power": 90
    },
+   "talent": "trueshot_aura",
    "status": "sourced",
    "source": "fc-site spellbook, spell 20906 (see data/hunter/talents.json)",
-   "note": "From another Hunter. A Hunter with the talent already has it: don't add both."
+   "note": "From another Hunter. A Hunter with the talent already has it, so the buff is skipped then."
   },
   {
    "id": "leader_of_the_pack",
@@ -207,6 +208,17 @@
     "ranged"
    ],
    "armor_reduction": 2250,
+   "ramp": {
+    "seconds": [
+     2,
+     4,
+     6,
+     8,
+     10
+    ],
+    "status": "placeholder",
+    "source": "One stack every 2 s from 2 s after the pull, as a tank warrior's rage allows: placeholder until combat logs measure it (Phase 5)"
+   },
    "exclusive": "major_armor",
    "preset": "raid",
    "status": "sourced",
@@ -222,6 +234,13 @@
     "ranged"
    ],
    "armor_reduction": 505,
+   "ramp": {
+    "seconds": [
+     2
+    ],
+    "status": "placeholder",
+    "source": "Cast on the first global cooldown: placeholder until combat logs measure it (Phase 5)"
+   },
    "preset": "raid",
    "status": "sourced",
    "source": "fc-site (foreverchanges.pro, build 1.60.1.71427) druid spellbook, spell 9907",
@@ -236,6 +255,13 @@
     "ranged"
    ],
    "armor_reduction": 505,
+   "ramp": {
+    "seconds": [
+     2
+    ],
+    "status": "placeholder",
+    "source": "Cast on the first global cooldown: placeholder until combat logs measure it (Phase 5)"
+   },
    "preset": "raid",
    "status": "sourced",
    "source": "fc-site (foreverchanges.pro, build 1.60.1.71427) warlock spellbook, spell 11717",

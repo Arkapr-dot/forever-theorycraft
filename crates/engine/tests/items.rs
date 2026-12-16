@@ -22,6 +22,8 @@ fn db() -> ItemDb {
            "stats": {"skill_bow": 5}, "weapon": {"min_damage": 100, "max_damage": 200, "speed": 3.0}},
           {"id": 4, "name": "Shiv", "slot": "One-Hand", "type": "Dagger", "required_level": 50,
            "stats": {"skill_dagger": 4}, "weapon": {"min_damage": 50, "max_damage": 70, "speed": 1.8}},
+          {"id": 18, "name": "Cutlass", "slot": "One-Hand", "type": "Sword",
+           "weapon": {"min_damage": 60, "max_damage": 80, "speed": 2.6}},
           {"id": 5, "name": "Greatsword", "slot": "Two-Hand", "type": "Sword", "required_level": 50,
            "weapon": {"min_damage": 150, "max_damage": 230, "speed": 3.6}},
           {"id": 6, "name": "Charm", "slot": "Trinket", "required_level": 40, "unique": true,
@@ -136,6 +138,33 @@ fn weapon_items_replace_the_stand_in() {
     assert!(g.off_hand.unwrap().dagger);
     // Dagger skill: 4 from each dagger, as the main hand is a dagger.
     close(g.weapon_skill, 308.0);
+}
+
+#[test]
+fn gear_weapon_skill_raises_only_the_hand_of_that_type() {
+    // A sword main hand and a dagger off hand with Dagger +4: only the off hand gains.
+    let c = character("rogue", &[("Main Hand", 18), ("Off Hand", 4)]);
+    let (g, _) = apply_gear(&rogue(), &c, &db()).unwrap();
+    close(g.weapon_skill, 300.0);
+    close(g.off_hand_weapon_skill.unwrap(), 304.0);
+    // The other way round, only the main hand gains.
+    let c = character("rogue", &[("Main Hand", 4), ("Off Hand", 18)]);
+    let (g, _) = apply_gear(&rogue(), &c, &db()).unwrap();
+    close(g.weapon_skill, 304.0);
+    close(g.off_hand_weapon_skill.unwrap(), 300.0);
+    // Two daggers share one skill.
+    let c = character("rogue", &[("Main Hand", 4), ("Off Hand", 4)]);
+    let (g, _) = apply_gear(&rogue(), &c, &db()).unwrap();
+    assert_eq!(g.off_hand_weapon_skill, None);
+}
+
+#[test]
+fn a_rogue_bow_gets_its_own_skill_for_shoot() {
+    // Bow +5 raises the bow's skill only; the daggers keep 300.
+    let c = character("rogue", &[("Main Hand", 4), ("Ranged", 3)]);
+    let (g, _) = apply_gear(&rogue(), &c, &db()).unwrap();
+    close(g.weapon_skill, 304.0);
+    close(g.ranged_weapon_skill.unwrap(), 305.0);
 }
 
 #[test]
