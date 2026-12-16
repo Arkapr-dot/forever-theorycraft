@@ -22,6 +22,15 @@ A DPS simulator for World of Warcraft Forever: a Rust engine, a CLI and a web ap
 - Read only the files the task needs. Reports say what changed, how it was tested and what is blocked.
 - Keep credentials and personal data out of commits and prompts.
 
+## Changes
+
+After Andrej Karpathy's coding guidelines:
+
+- Think first: state your assumptions, and when a request can be read two ways, say which reading you took. When unsure, research before asking (see Rules).
+- Keep it simple: write the least code that does the task. No features, settings or abstractions nobody asked for.
+- Change only what the task needs: match the existing style, don't refactor or reformat unrelated code, and remove only what your own change left unused.
+- Define done before starting (a test, a golden, a check) and keep going until it passes.
+
 ## Commands
 
 - `cargo test -p forever-engine --test <sim|stats|talents>`
