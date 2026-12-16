@@ -1,6 +1,6 @@
 # Roadmap
 
-Goal: a Forever theorycrafting tool that simulates DPS, lets you pick talents, items and a raid boss, and has an AI that builds characters for a goal. The engine runs in the browser and the CLI. Earlier evidence-first roadmap: Git history, `ca060c0`.
+Goal: a downloadable Forever theorycrafting app that simulates DPS, lets you pick talents, items and a raid boss, and has an AI that builds characters for a goal. The same engine runs in the CLI, the browser demo and the desktop app. Earlier evidence-first roadmap: Git history, `ca060c0`.
 
 Working rules are in [AGENTS.md](AGENTS.md). Each milestone ends with something you can use.
 
@@ -13,6 +13,16 @@ Working rules are in [AGENTS.md](AGENTS.md). Each milestone ends with something 
 - **M5 Stat weights** · DPS per stat point with 95% intervals and CSV.
 
 ## Next
+
+### Order from December 2026
+Each step is one branch and one pull request.
+1. **Bug fixes:** the simulation gaps found in the December audit, each a [`bug` issue](https://github.com/Arkapr-dot/forever-theorycraft/issues?q=is%3Aissue+label%3Abug); results list the gaps a build touches.
+2. **Characters page:** several saved characters in the web app (M4).
+3. **Game data as a relational database:** one table per kind (items, sets, enchants, abilities, talents, buffs, bosses) with keys, statuses and sources, kept as text in git and built into SQLite.
+4. **Engine split:** the simulation in modules by concern and class, with no change in numbers.
+5. **Rogue completeness:** item effects (M8b), Mutilate, Vanish, Expose Armor, adds as targets, consumables and world buffs.
+6. **Desktop app:** the web screens with the native engine and build files, released for Windows, macOS and Linux.
+7. **Calibration from combat logs** (M6): raw combat log files measure the engine's rates, procs and boss timelines; a value changes only after review.
 
 ### M6 · Accuracy, ongoing
 Close gaps by research: the remaining placeholders (mana costs, Multi-Shot cast time and bonus damage, Hunter's Mark, attack power per level), starting with the current ForeverChanges pages. Then the combat-log import: turn real logs into a dataset and compare it with the simulation. **Done:** gap list shrinks; one real fight compared with the sim.
@@ -38,10 +48,10 @@ Selectable raid and boss with their stats (level, armor, resistances, fight leng
 - **M10c:** the other classes, one `<class>-builder` agent each. Phase 0 (done for all seven): data, spellbook, talent tree and stats in the engine. Next: a spell model (casts, channels, damage over time, spell power, spell hit and crit) and rage, then each class simulated, Paladin Holy damage first.
 
 ### M11 · Optimizer
-A deterministic search over talents, gear and rotation for a goal and constraints, against the chosen boss, with the same engine as the simulator. **Done:** "best DPS under these rules" returns a build with the reasoning trace. The rotation search also tunes each entry's “When” (targets in reach), and the goal can be total or boss DPS. First slice shipped: a Find best rotation button searches the rotation's entries, order and conditions for the current talents, gear and fight. Next: search talents and gear with it.
+A deterministic search over the rotation for the chosen talents, gear and boss, with the same engine as the simulator. Shipped: a Find best rotation button searches the rotation's entries, order and conditions (targets in reach), and the EP calculator and the search measure the same goal (all targets or the boss alone). Gear upgrade and talent searches are dropped for now: stat weights cover gear.
 
 ### M12 · Fantasy builder and AI
 Describe a build in words ("a Paladin that does the highest possible Holy damage per second"). The AI turns it into a goal and constraints, the optimizer finds the build, and the AI explains the result. The AI never calculates numbers; it only requests runs and explains results. **Decided:** a fantasy build is an unusual but legal build within the character's own class trees (for example a petless hunter or a Holy-damage Paladin). **Open:** how the AI is paid for (visitor's own key, or a hosted proxy); decided when M12 starts. **Done:** type a goal, get a build with an explanation you can inspect.
 
 ### Later
-Healing and tanking, saved builds shared by link, desktop wrapper.
+Healing and tanking, saved builds shared by link. Machine learning that learns from the engine: a fast DPS estimate to shortlist changes, and rotations learned by play, turned back into a readable priority list that the engine confirms.

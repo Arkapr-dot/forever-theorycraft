@@ -2,11 +2,11 @@
 
 *Your fantasy. Your build. Your rules.*
 
-A DPS simulator for World of Warcraft Forever. It starts with a petless hunter using Lone Wolf, and runs a Rust engine through a command line and a browser app.
+A DPS simulator for World of Warcraft Forever. A Rust engine runs through a command line and a browser app; a downloadable desktop app is the goal, and the website stays as a demo.
 
 **Live demo:** https://arkapr-dot.github.io/forever-theorycraft/
 
-**Status:** the Hunter is simulated with talents, against Onyxia or a custom target. Items (M8) come next. [Roadmap](ROADMAP.md) · [Architecture](ARCHITECTURE.md) · [Changelog](CHANGELOG.md)
+**Status:** the Hunter and the Rogue are simulated with talents, gear from an item database, raid buffs and consumables, against Onyxia, other raid bosses or a custom target. Results list every part of a build the simulator leaves out; each gap is a [tracked issue](https://github.com/Arkapr-dot/forever-theorycraft/issues?q=is%3Aissue+label%3Abug). [Roadmap](ROADMAP.md) · [Architecture](ARCHITECTURE.md) · [Changelog](CHANGELOG.md)
 
 ## How numbers work
 
