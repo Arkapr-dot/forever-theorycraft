@@ -1,4 +1,4 @@
-{"class":"druid","kind":"auto_attack","icon":"ability_meleedamage","name":"auto_attack","ranged":false,"uses_ammo":false}
+{"class":"druid","kind":"auto_attack","icon":"ability_meleedamage","name":"melee","ranged":false,"uses_ammo":false}
 {"class":"hunter","kind":"auto_attack","icon":"ability_whirlwind","name":"auto_shot","ranged":true,"uses_ammo":true}
 {"class":"mage","kind":"auto_attack","icon":"inv_wand_01","name":"wand","ranged":true,"uses_ammo":false}
 {"class":"paladin","kind":"auto_attack","icon":"ability_meleedamage","name":"auto_attack","ranged":false,"uses_ammo":false}

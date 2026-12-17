@@ -27,10 +27,14 @@ export interface ClassInfo {
   /** False until the engine has rules and data for the class. */
   ready: boolean;
   subtitle?: string;
+  /** What the sim leaves out for this class, shown on the character card. */
+  notice?: string;
   data?: ClassData;
   races: RaceOption[];
   /** Ability priority a new character starts with. */
   rotation: string[];
+  /** A class that can play a second form for the whole fight: its id and the rotation (with conditions) it starts with. */
+  altForm?: { id: string; name: string; rotation: string[]; conditions?: Character["rotation_conditions"] };
   /** Poisons a new character puts on [main hand, off hand]. */
   poisons?: [string, string];
   defaultRace?: string;
@@ -54,7 +58,7 @@ export const fightFields: Field[] = [
   f("Random seed", (c) => c.fight.seed, (c, v) => (c.fight.seed = Math.round(v))),
 ];
 
-const ui: Record<string, Pick<ClassInfo, "subtitle" | "rotation" | "defaultRace" | "family" | "talents" | "poisons">> = {
+const ui: Record<string, Pick<ClassInfo, "subtitle" | "rotation" | "defaultRace" | "family" | "talents" | "poisons" | "notice" | "altForm">> = {
   hunter: {
     family: "shots",
     // 38 Marksmanship / 13 Survival Lone Wolf build, as in examples/night-elf-hunter-60.json.
@@ -98,6 +102,26 @@ const ui: Record<string, Pick<ClassInfo, "subtitle" | "rotation" | "defaultRace"
     subtitle: "Fury warrior DPS simulator for WoW Forever",
     // Execute only works in the last 20% of the fight; Heroic Strike is the rage sink.
     rotation: ["bloodrage", "death_wish", "bloodthirst", "mortal_strike", "whirlwind", "execute", "heroic_strike"],
+  },
+  druid: {
+    family: "melee",
+    // 35 Feral Combat / 16 Restoration Cat Form build, as in examples/night-elf-druid-60.json.
+    talents: {
+      ferocity: 5, feral_swiftness: 2, feral_instinct: 3, brutal_impact: 2, thick_hide: 3,
+      shredding_attacks: 3, savage_fury: 2, sharpened_claws: 2, predatory_strikes: 3, blood_frenzy: 2,
+      leader_of_the_pack: 1, natural_instinct: 2, rend_and_tear: 5,
+      calc_druid_feral_combat_heart_of_the_wild: 5, nature_s_focus: 5, naturalist: 5, natural_shapeshifter: 1,
+    },
+    defaultRace: "night_elf",
+    subtitle: "Feral cat druid DPS simulator for WoW Forever",
+    notice:
+      "The druid stays in one form for the whole fight: no powershifting, so Furor and shifting for energy are not simulated, and neither is Omen of Clarity. " +
+      "Bear is a fun DPS option (Dire Bear Form, Maul and Swipe): it does not shift, and rage from damage taken is not counted, only rage from damage dealt. " +
+      "Many cat and bear numbers (attack power, attack speed, energy, bleeds) are Classic stand-ins until checked in game, so treat druid DPS as an estimate.",
+    // Bleeds first, Ferocious Bite at 5 points while Rip runs, Shred (from behind) builds the points.
+    rotation: ["rake", "rip", "ferocious_bite", "shred"],
+    // Maul takes the next swing; Swipe only spends rage above Maul's 15.
+    altForm: { id: "bear", name: "Dire Bear", rotation: ["enrage", "maul", "swipe"], conditions: { swipe: { min_rage: 35 } } },
   },
 };
 
@@ -201,6 +225,7 @@ export function newCharacter(cls: ClassInfo, race?: string, level = 60, keep?: P
     const kept = Object.entries(m ?? {}).filter(([id]) => cls.data?.abilities[id] !== undefined);
     return kept.length ? Object.fromEntries(kept) : undefined;
   };
+  if (sameClass && keep?.form && cls.altForm?.id === keep.form) c.form = keep.form;
   if (sameClass) {
     const conditions = known(keep?.rotation_conditions), ranks = known(keep?.ability_ranks), combo = known(keep?.min_combo_points);
     if (conditions) c.rotation_conditions = conditions;

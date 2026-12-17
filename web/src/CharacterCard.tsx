@@ -81,6 +81,22 @@ export function CharacterCard({ c, cls, stats, manaOut, simulated, setC, openTal
               {classes.map((k) => <option key={k.id} value={k.id} disabled={!k.ready}>{k.name}{k.ready ? "" : " (coming soon)"}</option>)}
             </select>
           </label>
+          {cls.altForm && (
+            <label className="inline pick">
+              <span>{c.form === cls.altForm.id ? cls.altForm.name : "Cat"}</span>
+              <ChevronDown size={14} aria-hidden />
+              <select value={c.form ?? ""} aria-label="Form" onChange={(e) => setC((o) => {
+                const alt = cls.altForm!;
+                const { form: _f, rotation_conditions: _k, ...rest } = o;
+                return e.target.value === alt.id
+                  ? { ...rest, form: alt.id, rotation: [...alt.rotation], ...(alt.conditions && { rotation_conditions: structuredClone(alt.conditions) }) }
+                  : { ...rest, rotation: [...cls.rotation] };
+              })}>
+                <option value="">Cat</option>
+                <option value={cls.altForm.id}>{cls.altForm.name}</option>
+              </select>
+            </label>
+          )}
         </div>
       </div>
 

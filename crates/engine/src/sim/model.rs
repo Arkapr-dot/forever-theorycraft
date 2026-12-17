@@ -87,6 +87,10 @@ pub(crate) struct Model<'a> {
     pub(super) combo_on_crit: Vec<f64>,
     /// Per ability: the combo points a finisher must spend, and the points it gives back.
     pub(super) combo_refund: Vec<(u32, u32)>,
+    /// Per ability: extra damage in percent of direct hits while the target bleeds (talents).
+    pub(super) bleeding_percent: Vec<f64>,
+    /// Energy a finisher with `energy_conversion` turns into damage; set before it resolves.
+    pub(super) spare_energy: Cell<f64>,
     /// Per rotation entry: crit points after a kill and for how long (Remorseless Attacks).
     pub(super) kill_crit: Vec<(f64, f64)>,
     /// When the fight kills an add the character attacks.
@@ -104,6 +108,10 @@ pub(crate) struct Model<'a> {
     pub(super) rage_per_damage: f64,
     pub(super) off_hand_rage_mult: f64,
     pub(super) rage_on_hit: Vec<(f64, f64)>,
+    /// Rage from a crit: chance and amount (Blood Frenzy), and the factor on the rage
+    /// a crit's damage gives (2 for a bear: 100% more).
+    pub(super) rage_on_crit: Vec<(f64, f64)>,
+    pub(super) crit_rage_mult: f64,
     pub(super) rage_per_interval: Vec<(f64, f64)>,
     /// Flurry: the attack speed factor and the swings it lasts after a melee crit.
     pub(super) flurry: Option<(f64, u32)>,
@@ -325,7 +333,12 @@ impl<'a> Model<'a> {
             .collect();
         let rap_divisor = data.value(&mut used, "rap_damage_divisor")?;
         let gcd = if abilities.iter().any(|(_, a)| a.on_gcd) {
-            data.value(&mut used, "gcd_seconds")?
+            // A form can have its own global cooldown (Dire Bear Form: `bear_gcd_seconds`).
+            let form = c.form.as_ref().map(|f| format!("{f}_gcd_seconds"));
+            match form.filter(|k| data.values.contains_key(k)) {
+                Some(k) => data.value(&mut used, &k)?,
+                None => data.value(&mut used, "gcd_seconds")?,
+            }
         } else {
             0.0
         };
@@ -523,6 +536,10 @@ impl<'a> Model<'a> {
             .iter()
             .map(|(n, _)| talents.combo_on_hit(n))
             .collect();
+        let bleeding_percent = abilities
+            .iter()
+            .map(|(n, _)| talents.bleeding_damage_percent(n))
+            .collect();
         let max_energy_use = abilities
             .iter()
             .map(|(n, _)| {
@@ -570,7 +587,8 @@ impl<'a> Model<'a> {
                 })
             })
             .collect::<Result<Vec<_>, String>>()?;
-        let rage_max = if data.values.contains_key("rage_max") {
+        // An energy user (a druid in Cat Form) has no rage.
+        let rage_max = if data.values.contains_key("rage_max") && energy_max <= 0.0 {
             data.value(&mut used, "rage_max")?
         } else {
             0.0
@@ -584,6 +602,12 @@ impl<'a> Model<'a> {
                     + data.value(&mut used, "rage_conversion_base")?)
         } else {
             0.0
+        };
+        let crit_rage_mult = if rage_max > 0.0 && data.values.contains_key("bear_crit_rage_percent")
+        {
+            1.0 + data.value(&mut used, "bear_crit_rage_percent")? / 100.0
+        } else {
+            1.0
         };
         let usable_from = abilities
             .iter()
@@ -681,6 +705,8 @@ impl<'a> Model<'a> {
             crit_bonus,
             combo_on_crit,
             combo_refund,
+            bleeding_percent,
+            spare_energy: Cell::new(0.0),
             kill_crit,
             kills: f.kill_times(),
             combo_on_hit,
@@ -693,6 +719,8 @@ impl<'a> Model<'a> {
             rage_per_damage,
             off_hand_rage_mult: 1.0 + talents.off_hand_rage_percent / 100.0,
             rage_on_hit: talents.rage_on_hit.clone(),
+            rage_on_crit: talents.rage_on_crit.clone(),
+            crit_rage_mult,
             rage_per_interval: talents.rage_per_interval.clone(),
             flurry: talents
                 .swing_haste_on_crit

@@ -23,6 +23,9 @@ pub struct Character {
     pub class: String,
     #[serde(default)]
     pub name: String,
+    /// A shapeshifter's form for the whole fight (a druid: `bear`; none is Cat Form).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub form: Option<String>,
     /// Race id from `data/races.json`, e.g. `night_elf`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub race: Option<String>,
