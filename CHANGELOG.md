@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- The warrior's default rotation starts with Bloodrage, and its character card shows the rage cap instead of mana. Death Wish now raises white swings too.
 - The Fury warrior is simulated: rage from white-hit damage (no regeneration, none from damage taken), Heroic Strike on the next swing, Bloodthirst, Whirlwind with both weapons, Execute in the last 20% of the fight (an assumption: the simulation has no boss health), Death Wish, Flurry, Deep Wounds, Impale, Dual Wield Specialization and the other damage and rage talents. The rage formula is Classic's and the combat log contradicts it (flat rage per white hit); Bloodrage, Berserker Rage and Reckless Swings give rage on use, and Unbridled Wrath no longer triggers on abilities (combat log).
 - Fix: the Casts timeline fills the page width again when the tab was open before the first simulation; it stayed at its 560 px minimum.
 - Fix: after a simulation, picking another boss no longer redraws the DPS chart and the Casts lanes with the new boss's phases; they keep those of the simulated fight until the next run.

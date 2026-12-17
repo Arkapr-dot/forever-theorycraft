@@ -114,6 +114,11 @@ export function CharacterCard({ c, cls, stats, manaOut, simulated, setC, openTal
             <div className="stat"><span>Energy</span><b>{s?.energy ? s.energy.max.toFixed(0) : "–"}</b></div>
             <div className="stat" title="No five-second rule: energy refills in fixed ticks"><span>Energy per second</span><b>{s?.energy ? (s.energy.per_tick / s.energy.tick_seconds).toFixed(1) : "–"}</b></div>
           </section>
+        ) : data.values.rage_max ? (
+          <section className="statblock">
+            <h3>Resources</h3>
+            <div className="stat" title="Rage comes from hits dealt and taken and does not regenerate"><span>Rage cap</span><b>{String(data.values.rage_max.value)}</b></div>
+          </section>
         ) : (
         <section className="statblock">
           <h3>Resources</h3>

@@ -289,6 +289,29 @@ fn deep_wounds_on_an_add_ends_with_the_add_window() {
 }
 
 #[test]
+fn white_hits_on_an_add_give_rage_and_count_as_add_damage() {
+    // 4 s weapon, certain hits of 100 + 160 / 14 x 4 = 145.714, add from 3 s on (boss cannot
+    // be hit). Swings at 0 (boss), 4 and 8 (add): 1 boss hit and 2 add hits, and the
+    // rage of all three goes to Heroic Strike's pool.
+    let (d, mut c) = certain(100.0, 4.0, 10.0, &[]);
+    let mut away = forever_engine::UptimeWindow::new(10.0, forever_engine::Access::None);
+    away.add = Some(forever_engine::AddTarget {
+        level_diff: 0,
+        armor: 0.0,
+        others: 0,
+        boss_in_reach: false,
+    });
+    c.fight.uptime = vec![
+        forever_engine::UptimeWindow::new(3.0, forever_engine::Access::All),
+        away,
+    ];
+    let r = simulate(&d, &c).unwrap();
+    let hit = 100.0 + 160.0 / 14.0 * 4.0;
+    close(r.sources[0].damage, hit);
+    close(r.sources[0].add_damage, 2.0 * hit);
+}
+
+#[test]
 fn anger_management_gives_one_rage_every_three_seconds() {
     // One swing at 0 s (100 s weapon): 500 + 160 / 14 x 100 = 1642.86 damage. Execute opens at
     // 8 s with the swing's rage plus ticks at 3 and 6 s.
