@@ -436,6 +436,9 @@ pub struct OnHitProc {
     /// Only hits with the off hand can trigger it (an enchant on the off-hand weapon).
     #[serde(default, skip_serializing_if = "is_false")]
     pub off_hand_only: bool,
+    /// Only a hunter's Auto Shot triggers it (Deadly Aspects), no swing or ability.
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub auto_shot: bool,
     /// Only white swings trigger it, not abilities.
     #[serde(default, skip_serializing_if = "is_false")]
     pub swings_only: bool,

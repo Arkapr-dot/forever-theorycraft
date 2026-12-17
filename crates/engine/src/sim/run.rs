@@ -474,6 +474,9 @@ impl<'a> Model<'a> {
                 out.tally[0].credit(dmg, out.on_add);
                 out.add(t, dmg);
                 log(&mut out, t, 0, outcome_name(o), dmg);
+                if dmg > 0.0 {
+                    self.auto_shot_procs(t, &mut rng, &mut out, &log);
+                }
                 next_auto = t + interval;
             }
 

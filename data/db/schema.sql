@@ -254,6 +254,8 @@ CREATE TABLE proc (
   extra_attack_power REAL,
   swings_only BOOLEAN CHECK (swings_only IN (0, 1)),
   main_hand_only BOOLEAN CHECK (main_hand_only IN (0, 1)),
+  -- Only a hunter's Auto Shot triggers it.
+  auto_shot BOOLEAN CHECK (auto_shot IN (0, 1)),
   status TEXT NOT NULL CHECK (status IN ('verified', 'sourced', 'conflict', 'placeholder')),
   source TEXT NOT NULL,
   source_id TEXT REFERENCES source (id),
@@ -443,6 +445,8 @@ CREATE TABLE buff (
   talent TEXT,
   effect TEXT,
   proc TEXT REFERENCES proc (name),
+  -- A talent id: the proc's chance is per rank of it, and the buff has no proc without it.
+  proc_talent TEXT,
   status TEXT NOT NULL CHECK (status IN ('verified', 'sourced', 'conflict', 'placeholder')),
   source TEXT NOT NULL,
   source_id TEXT REFERENCES source (id),

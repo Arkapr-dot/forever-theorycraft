@@ -21,7 +21,7 @@
    },
    "status": "sourced",
    "evidence": "client_data",
-   "sim_note": "Aspect of the Hawk is not simulated yet"
+   "sim_note": "counts only with the Aspect of the Hawk buff turned on"
   },
   {
    "id": "endurance_training",
