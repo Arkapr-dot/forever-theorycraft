@@ -254,7 +254,6 @@ fn rows(conn: &Connection, sql: &str) -> Result<Vec<Map<String, Value>>, DataErr
     let mut stmt = conn.prepare(sql)?;
     let cols: Vec<(String, Kind)> = stmt
         .columns()
-        .iter()
         .map(|c| (c.name().to_string(), kind(c.decl_type())))
         .collect();
     let mut rows = stmt.query([])?;

@@ -844,6 +844,16 @@ fn a_rank_the_character_has_not_learned_is_an_error() {
     assert!(simulate(&data(), &c).is_err());
 }
 
+#[test]
+fn fights_too_long_or_too_many_are_an_error() {
+    let mut c = example();
+    c.fight.iterations = 100_001;
+    assert!(simulate(&data(), &c).unwrap_err().contains("iterations"));
+    let mut c = example();
+    c.fight.duration_seconds = 3600.5;
+    assert!(simulate(&data(), &c).unwrap_err().contains("duration"));
+}
+
 /// A window until `until` in which the raid fights an add (access `none` for the boss).
 fn add_window(until: f64, add: forever_engine::AddTarget) -> Vec<forever_engine::UptimeWindow> {
     let mut w = forever_engine::UptimeWindow::new(until, forever_engine::Access::None);

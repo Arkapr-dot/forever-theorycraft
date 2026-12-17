@@ -21,6 +21,80 @@ flowchart LR
 | `forever-sim` | Command line over the engine, for quick runs and tests. |
 | `web/` | React app running the engine as WebAssembly, published on GitHub Pages; the engine runs in a Web Worker. `App.tsx` holds the state, the character card, encounter header and tabs are separate components, and `style.css` defines both themes as CSS variables. `classes.ts` holds each class's input fields; the class picker offers a class once it has data, rules and UI parts. |
 
+## How the parts talk
+
+**One simulation from the web app.** The CLI does the same from files: `forever-sim <stats|sim|weights|rotation> <character.json>` reads `data/<class>/class.json`, `data/items.json` and `data/buffs.json`, then calls the same engine functions.
+
+```mermaid
+sequenceDiagram
+    actor U as Player
+    participant App as App.tsx (React state)
+    participant E as engine.ts call()/runLatest()
+    participant W as engine.worker.ts
+    participant R as WASM run() (crates/wasm)
+    participant G as engine: gear, buffs
+    participant S as engine: sim, EP, rotation
+    U->>App: Simulate
+    App->>E: call("sim", ClassData, Character, items subset, buffs subset)
+    E->>W: postMessage {id, request: JSON}
+    W->>R: alloc(len), copy bytes, run(ptr, len)
+    R->>G: Character with ItemDb → gear stats, with BuffDb → raid buffs
+    G->>S: Character with gear and buffs
+    S-->>W: env.progress(done, total) during the fights
+    W-->>E: {id, done, total}
+    S->>R: SimResult
+    R->>W: output_ptr/output_len: result JSON or {"error"}
+    W->>E: {id, ok, text}
+    E->>App: SimResult → Overview, EP, rotation tabs
+```
+
+**Inside the engine.** Everything left of the fight loop runs once per request; the loop runs once per fight, with seeds `seed, seed+1, …`.
+
+```mermaid
+flowchart LR
+    C[Character JSON] --> Gear[items.rs apply_gear]
+    Gear --> Buffs[buffs.rs apply_buffs]
+    Buffs --> Stats["stats.rs derive_stats<br>+ classes/&lt;class&gt;.rs ClassRules"]
+    Stats --> Model["sim/model.rs Model::new<br>talents.rs talent_bonuses, add stats, fight windows"]
+    Model --> Loop
+    subgraph Loop[sim/run.rs Model::run, per fight]
+        Pick[pick.rs gate_allows, reachable] --> Act[attacks.rs swing, shoot, direct_damage<br>effects.rs use_active, hit_procs, poison_proc]
+        Act --> Roll[table.rs roll, roll_table, hand_armor]
+        Roll --> Tally[run.rs Tally credit, add_to_boss, add_to_adds]
+        Fight[fight.rs windows: access, add_at, haste_at, mana_regen_at] -.-> Pick
+        Fight -.-> Roll
+    end
+    Loop --> Res[sim/mod.rs SimResult<br>mean, sd, sources, buffs, gaps]
+    Res --> W[weights.rs stat_weights<br>reruns with +1 of each stat]
+    Res --> O[optimize.rs optimize_rotation<br>screens rotation candidates]
+```
+
+**Contracts between the parts.** Each of these is a format one part writes and another reads, with what keeps the two in step.
+
+| From → to | What crosses | Kept in step by |
+| --- | --- | --- |
+| `scripts/import_*.py` → `data/db/*.jsonl` | Rows imported from foreverchanges.pro item pages and the cmangos dump | `schema.sql` keys and `checks.sql` in `forever-data build` |
+| `data/db/` → `data/**/*.json` | The engine's and the web's JSON shapes, from `forever-data export` | `forever-data check` and a test fail on any difference |
+| `data/**/*.json` → web | `classes.json`, `races.json`, `<class>/class.json`, `talents.json`, `raids.json` and `buffs.json` bundled at build time; `items.json` fetched on first use (`items.ts loadItems`) | The engine's serde types, mirrored by the TypeScript types in `engine.ts`; `npm run typecheck` |
+| web → WASM | One JSON request `{command, data, character, items, buffs}`, with only the items and buffs the character uses (`items.ts subset`, `buffs.ts buffSubset`) | `Request` in `crates/wasm`; the character's types refuse unknown fields (`deny_unknown_fields`), so a typo is an error, not a silent default |
+| WASM → web | `Stats`, `SimResult`, `WeightsResult` or `RotationResult` as JSON, or `{"error"}`; progress through the `env.progress` import | The types in `engine.ts`; the e2e tests |
+| web ↔ `localStorage` | `forever-theorycraft:characters` (every saved build, the open one), a rotation search per character, the theme; the older single save is read once and migrated | `classes.ts migrateBuild` on every load |
+| web ↔ file | Export and import of a build: the same JSON the CLI reads | `characters.ts readBuild` (the class must exist and be ready), then `migrateBuild` |
+| `scripts/log_timeline.py` ← combat log | A raw `WoWCombatLog.txt` in, boss pull timelines out, with player names dropped | A test checks that no name reaches the output; logs are gitignored |
+| `main` → GitHub Pages | `web/dist` from `pages.yml`; CI (`ci.yml`) runs fmt, the engine tests and the web build on every PR | Pinned action versions; only the deploy job may publish |
+
+**Where each function lives (web).**
+
+| File | Main functions |
+| --- | --- |
+| `App.tsx` | The state of the open character, saving on every change, the tabs |
+| `characters.ts` | `loadStore`, `saveStore`, `add`, `duplicate`, `remove`, `readBuild`, `exportBuild` |
+| `classes.ts` | `newCharacter`, `migrateBuild`, `addTalentAbilities`, the input fields per class |
+| `bosses.ts` | `withBoss` (a character fighting a boss), `uptimeWindows`, `mechanicWindows`, `targetWindows`, `bossGaps` |
+| `buffs.ts` / `items.ts` | Buff presets and `buffSubset`; `loadItems`, `fits`, `subset`, `enchantsFor` |
+| `talents.ts` / `ep.ts` | Talent point rules and `iconUrl`; `epOf`, `itemEp` |
+| `engine.ts` / `engine.worker.ts` | `call` (one request), `runLatest` (runs only the newest waiting request once the running one ends; a running request is not stopped); the worker owns the WASM instance |
+
 **Adding a class:** add `data/<class>/class.json`, a rules module in `crates/engine/src/classes/`, its entry in `rules_for`, UI parts in `web/src/classes.ts`, then set `ready` in `data/classes.json`. The lead hands this to the class's agent (`.claude/agents/<class>-builder.md`) and reviews it. Melee classes share `melee.rs` (attack table) and the energy and combo-point options in `sim/`; `data/<class>/spellbook.json` holds every ability rank but is not read by the engine yet.
 
 **Data tables:** generated from `schema.sql` by `forever-data diagram`; a test keeps this copy current. Only key columns are shown.
