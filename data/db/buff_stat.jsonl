@@ -5,6 +5,7 @@
 {"buff":"brilliant_wizard_oil","stat":"spell_damage","value":36,"position":0}
 {"buff":"brilliant_wizard_oil","stat":"spell_crit_percent","value":1,"position":1}
 {"buff":"divine_spirit","stat":"spirit","value":40,"position":0}
+{"buff":"elemental_sharpening_stone","stat":"crit_percent","value":2,"position":0}
 {"buff":"elixir_of_greater_agility","stat":"agility","value":25,"position":0}
 {"buff":"elixir_of_greater_strength","stat":"strength","value":25,"position":0}
 {"buff":"elixir_of_the_mongoose","stat":"agility","value":25,"position":0}

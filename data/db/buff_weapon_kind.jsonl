@@ -5,3 +5,10 @@
 {"buff":"dense_weightstone","kind":"fist_weapon","position":2}
 {"buff":"dense_weightstone","kind":"mace","position":0}
 {"buff":"dense_weightstone","kind":"staff","position":1}
+{"buff":"elemental_sharpening_stone","kind":"axe","position":2}
+{"buff":"elemental_sharpening_stone","kind":"dagger","position":0}
+{"buff":"elemental_sharpening_stone","kind":"fist_weapon","position":6}
+{"buff":"elemental_sharpening_stone","kind":"mace","position":3}
+{"buff":"elemental_sharpening_stone","kind":"polearm","position":4}
+{"buff":"elemental_sharpening_stone","kind":"staff","position":5}
+{"buff":"elemental_sharpening_stone","kind":"sword","position":1}

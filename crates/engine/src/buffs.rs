@@ -94,8 +94,9 @@ pub fn apply_buffs(
     c: &Character,
     db: &BuffDb,
 ) -> Result<(Character, BuffSummary), String> {
-    // A poison takes its weapon's temporary enchant, so a stone has no room on that hand.
+    // A weapon has one temporary enchant: a poison, or the first stone listed.
     let coats = data.coatings(c);
+    let mut taken = [coats[0].is_some(), coats[1].is_some()];
     let mut out = c.clone();
     out.buffs.clear();
     let mut summary = BuffSummary::default();
@@ -130,7 +131,39 @@ pub fn apply_buffs(
         }
         summary.applied.push(b.name.clone());
 
-        for (k, &v) in &b.stats {
+        // A stone goes on each equipped weapon of its kinds with no poison or stone yet;
+        // with no such weapon it does nothing.
+        let mut fits = [false; 2];
+        let weapon_bound = b.weapon_damage != 0.0 || !b.weapon_kinds.is_empty();
+        if weapon_bound {
+            let mut coated = false;
+            for (h, w) in [out.weapon.as_ref(), out.off_hand.as_ref()]
+                .into_iter()
+                .enumerate()
+            {
+                let Some(w) = w else { continue };
+                if !b.weapon_kinds.iter().any(|k| k == w.kind_name()) {
+                    continue;
+                }
+                if taken[h] {
+                    coated = true;
+                } else {
+                    fits[h] = true;
+                    taken[h] = true;
+                }
+            }
+            if fits == [false; 2] {
+                let why = if coated {
+                    "the weapons carry poisons or another stone"
+                } else {
+                    "fits no equipped weapon"
+                };
+                summary.not_simulated.push(format!("{}: {why}", b.name));
+            }
+        }
+        let stats_on = !weapon_bound || fits != [false; 2];
+
+        for (k, &v) in b.stats.iter().filter(|_| stats_on) {
             match k.as_str() {
                 "agility" => out.agility += v,
                 "strength" => out.strength += v,
@@ -180,30 +213,14 @@ pub fn apply_buffs(
         }
 
         if b.weapon_damage != 0.0 {
-            let (mut hit, mut coated) = (false, false);
             for (h, w) in [out.weapon.as_mut(), out.off_hand.as_mut()]
                 .into_iter()
                 .enumerate()
             {
-                let Some(w) = w else { continue };
-                if !b.weapon_kinds.iter().any(|k| k == w.kind_name()) {
-                    continue;
+                if let Some(w) = w.filter(|_| fits[h]) {
+                    w.min_damage += b.weapon_damage;
+                    w.max_damage += b.weapon_damage;
                 }
-                if coats[h].is_some() {
-                    coated = true;
-                    continue;
-                }
-                w.min_damage += b.weapon_damage;
-                w.max_damage += b.weapon_damage;
-                hit = true;
-            }
-            if !hit {
-                let why = if coated {
-                    "the weapons carry poisons"
-                } else {
-                    "fits no equipped weapon"
-                };
-                summary.not_simulated.push(format!("{}: {why}", b.name));
             }
         }
         if let Some(p) = &b.on_hit {

@@ -1224,6 +1224,17 @@
    "status": "sourced",
    "source": "fc-site spellbook: foreverchanges.pro/spellbook/rogue, build 1.60.1.71427 (Expose Armor, spell ids 8647, 8649, 8650, 11197, 11198: 25 Energy, finisher, 30 sec, rank 5 reduces armor by 450 per combo point; Classic 340)",
    "note": "Numbers are from the tooltip; the rules are Classic: the finisher rolls miss and dodge and keeps its points when it fails, and it does not stack with Sunder Armor (the larger reduction counts). Assumed: a weaker Expose Armor does not replace a stronger one still running, and it starts no poisons or weapon procs."
+  },
+  "thistle_tea": {
+   "value": {
+    "icon": "inv_drink_milk_05",
+    "cooldown": 300.0,
+    "on_gcd": false,
+    "energy_gain": 100.0
+   },
+   "status": "sourced",
+   "source": "fc-site (foreverchanges.pro, build 1.60.1.71427) item 7676, read 17 Dec 2026",
+   "note": "Forever: Rogue and Druid, \"Instantly restores 100 energy. (5 Min Cooldown)\". Assumed: off the global cooldown, like other items. Put it in the rotation with a maximum energy (rotation_conditions) so none is wasted."
   }
  },
  "races": {

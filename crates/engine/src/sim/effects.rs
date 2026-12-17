@@ -368,9 +368,13 @@ impl<'a> Model<'a> {
             if !a.next_crit_abilities.is_empty() {
                 extra.sure_crit = Some(i);
             }
+            // Energy it gives on use (Thistle Tea).
+            extra.energy_gain += self.energy_gain[i];
             if a.buff.is_none() {
                 let event = if a.enters_stealth {
                     "stealth"
+                } else if self.energy_gain[i] > 0.0 {
+                    "energy"
                 } else if a.resets_cooldowns {
                     "reset"
                 } else {

@@ -1070,6 +1070,26 @@ fn adrenaline_rush_doubles_the_energy_tick_hand_calculated() {
 }
 
 #[test]
+fn thistle_tea_restores_100_energy_hand_calculated() {
+    use forever_engine::stats::RotationCondition;
+    let (d, mut c) = certain();
+    c.rotation = vec!["thistle_tea".into(), "backstab".into()];
+    c.rotation_conditions.insert(
+        "thistle_tea".into(),
+        RotationCondition {
+            max_energy: Some(40.0),
+            ..Default::default()
+        },
+    );
+    c.fight.duration_seconds = 9.0;
+    // Backstab at 0 s leaves 40; the tea fills to 100 (capped), so Backstab again
+    // after the 1 s global cooldown (40), at 2 s (60 after the tick, 0) and at 8 s.
+    let r = simulate(&d, &c).unwrap();
+    assert_eq!(source(&r, "thistle_tea").casts, 1.0);
+    assert_eq!(times(&r, "backstab"), [0.0, 1.0, 2.0, 8.0]);
+}
+
+#[test]
 fn adrenaline_rush_waits_for_low_energy_with_a_condition() {
     use forever_engine::stats::RotationCondition;
     let (d, mut c) = certain();
