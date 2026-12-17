@@ -27,6 +27,8 @@ export interface ClassInfo {
   /** False until the engine has rules and data for the class. */
   ready: boolean;
   subtitle?: string;
+  /** What the sim leaves out for this class, shown on the character card. */
+  notice?: string;
   data?: ClassData;
   races: RaceOption[];
   /** Ability priority a new character starts with. */
@@ -54,7 +56,7 @@ export const fightFields: Field[] = [
   f("Random seed", (c) => c.fight.seed, (c, v) => (c.fight.seed = Math.round(v))),
 ];
 
-const ui: Record<string, Pick<ClassInfo, "subtitle" | "rotation" | "defaultRace" | "family" | "talents" | "poisons">> = {
+const ui: Record<string, Pick<ClassInfo, "subtitle" | "rotation" | "defaultRace" | "family" | "talents" | "poisons" | "notice">> = {
   hunter: {
     family: "shots",
     // 38 Marksmanship / 13 Survival Lone Wolf build, as in examples/night-elf-hunter-60.json.
@@ -109,6 +111,9 @@ const ui: Record<string, Pick<ClassInfo, "subtitle" | "rotation" | "defaultRace"
     },
     defaultRace: "night_elf",
     subtitle: "Feral cat druid DPS simulator for WoW Forever",
+    notice:
+      "The druid stays in Cat Form for the whole fight: no powershifting, so Furor and shifting for energy are not simulated, and neither is Omen of Clarity. " +
+      "Many cat numbers (attack power, attack speed, energy, bleeds) are Classic stand-ins until checked in game, so treat druid DPS as an estimate.",
     // Bleeds first, Ferocious Bite at 5 points while Rip runs, Shred (from behind) builds the points.
     rotation: ["rake", "rip", "ferocious_bite", "shred"],
   },

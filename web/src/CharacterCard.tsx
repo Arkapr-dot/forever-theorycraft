@@ -80,6 +80,7 @@ export function CharacterCard({ c, cls, stats, manaOut, simulated, setC, openTal
       </div>
 
       <div className="cardbody">
+        {cls.notice && <p className="classnote">⚠ {cls.notice}</p>}
         {tree && (
           <button type="button" className="spec" onClick={openTalents} aria-label="Open the talent tree">
             <span className="spread">

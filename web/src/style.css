@@ -208,6 +208,7 @@ footer { display: flex; justify-content: space-between; gap: 12px; margin: 22px 
 .opener li { display: flex; flex-direction: column; align-items: center; gap: 3px; }
 .opener small { font-size: 11px; }
 .warnline { width: 100%; justify-content: space-between; padding: 14px 0; color: var(--accent); text-align: left; }
+.classnote { margin: 0 0 12px; color: var(--accent); font-size: 13px; }
 .unsimulated { margin: 6px 0 10px; }
 .unsimulated summary { cursor: pointer; color: var(--accent); display: flex; align-items: center; gap: 6px; }
 .unsimulated ul { margin: 6px 0 4px 20px; }
