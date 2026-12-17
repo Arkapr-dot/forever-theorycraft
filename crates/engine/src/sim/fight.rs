@@ -173,7 +173,8 @@ pub struct UptimeWindow {
     /// Attack speed bonus in percent while the window lasts.
     #[serde(default, skip_serializing_if = "is_zero")]
     pub haste_percent: f64,
-    /// Mana regeneration bonus in percent while the window lasts (1000 is 11 times).
+    /// Spirit mana regeneration bonus in percent while the window lasts (1000 is 11
+    /// times); mp5 is not multiplied.
     #[serde(default, skip_serializing_if = "is_zero")]
     pub mana_regen_percent: f64,
 }

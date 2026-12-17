@@ -585,9 +585,10 @@ impl<'a> Model<'a> {
                 } else {
                     1.0
                 };
-                mana = (mana
-                    + (self.mp5_tick + self.spirit_tick * share) * self.fight.mana_regen_at(t))
-                .min(self.stats.mana);
+                // A regeneration window multiplies spirit regeneration only, as Innervate (cmangos).
+                mana =
+                    (mana + self.mp5_tick + self.spirit_tick * share * self.fight.mana_regen_at(t))
+                        .min(self.stats.mana);
                 next_mana_tick += self.mana_tick;
             }
 

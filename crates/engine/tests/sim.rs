@@ -953,8 +953,10 @@ fn a_mana_regen_window_multiplies_regeneration_hand_calculated() {
     use forever_engine::stats::RotationCondition;
     // One Arcane Shot at 0 s (held afterwards below full mana), then regeneration
     // that does not refill its cost in 10 s, even doubled (1000% would be 11 times).
-    let gain = |regen: f64| {
+    // The window multiplies spirit regeneration only: mp5 adds the same with or without it.
+    let gain = |regen: f64, mp5: f64| {
         let mut c = solo("arcane_shot", 10.0);
+        c.mp5 = mp5;
         c.rotation_conditions.insert(
             "arcane_shot".into(),
             RotationCondition {
@@ -970,9 +972,12 @@ fn a_mana_regen_window_multiplies_regeneration_hand_calculated() {
         let lowest = r.mana.iter().map(|p| p.mana).fold(f64::INFINITY, f64::min);
         r.mana.last().unwrap().mana - lowest
     };
-    let base = gain(0.0);
+    let base = gain(0.0, 0.0);
     assert!(base > 0.0);
-    assert!((gain(100.0) - 2.0 * base).abs() < 1e-6);
+    assert!((gain(100.0, 0.0) - 2.0 * base).abs() < 1e-6);
+    let mp5 = gain(0.0, 5.0) - base;
+    assert!(mp5 > 0.0);
+    assert!((gain(100.0, 5.0) - (2.0 * base + mp5)).abs() < 1e-6);
 }
 
 #[test]
