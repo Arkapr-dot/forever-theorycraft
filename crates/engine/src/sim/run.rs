@@ -851,6 +851,7 @@ impl<'a> Model<'a> {
                     cast_adds = self.fight.extra_targets(t);
                     log(&mut out, t, i + 1, "cast start", 0.0);
                 } else {
+                    self.spare_energy.set(energy.max(0.0));
                     let dealt = self.resolve(
                         i,
                         t,
@@ -866,6 +867,10 @@ impl<'a> Model<'a> {
                         &log,
                     );
                     out.add(t, dealt);
+                    if extra.energy_spent {
+                        energy = 0.0;
+                        extra.energy_spent = false;
+                    }
                     energy = (energy + extra.energy_gain + out.energy_gain).min(self.energy_max);
                     extra.energy_gain = 0.0;
                     out.energy_gain = 0.0;

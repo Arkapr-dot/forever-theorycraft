@@ -126,7 +126,7 @@
   {
    "id": "druid",
    "name": "Druid",
-   "ready": false,
+   "ready": true,
    "proficiency": {
     "status": "placeholder",
     "note": "Classic trainer proficiencies; check the Forever trainers",

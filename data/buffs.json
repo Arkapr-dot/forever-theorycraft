@@ -159,6 +159,7 @@
    "stats": {
     "crit_percent": 3
    },
+   "talent": "leader_of_the_pack",
    "status": "sourced",
    "source": "fc-site (foreverchanges.pro, build 1.60.1.71427) druid talents",
    "note": "Needs a feral Druid in your group."

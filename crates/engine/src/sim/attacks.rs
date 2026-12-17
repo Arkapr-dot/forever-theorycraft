@@ -39,7 +39,7 @@ impl<'a> Model<'a> {
             self.cleave_swing(off_hand, t, rap, rng, out, log);
         }
         if landed(o) {
-            out.rage_gain += self.rage_from_hit(dmg, off_hand, rng);
+            out.rage_gain += self.rage_from_hit(dmg, off_hand, o == Outcome::Crit, rng);
         }
         if o == Outcome::Crit {
             self.on_melee_crit(t, rap, out);
@@ -65,7 +65,13 @@ impl<'a> Model<'a> {
 
     /// Rage a landed weapon hit of `damage` gives: the damage times the rage per damage
     /// (more from the off hand with its talent), and talent chances of extra rage.
-    pub(super) fn rage_from_hit(&self, damage: f64, off_hand: bool, rng: &mut Rng) -> f64 {
+    pub(super) fn rage_from_hit(
+        &self,
+        damage: f64,
+        off_hand: bool,
+        crit: bool,
+        rng: &mut Rng,
+    ) -> f64 {
         if self.rage_max <= 0.0 {
             return 0.0;
         }
@@ -74,7 +80,25 @@ impl<'a> Model<'a> {
         } else {
             1.0
         };
-        damage * self.rage_per_damage * hand + self.rage_on_hit_chance(rng)
+        let crit_mult = if crit { self.crit_rage_mult } else { 1.0 };
+        damage * self.rage_per_damage * hand * crit_mult
+            + self.rage_on_hit_chance(rng)
+            + if crit {
+                self.rage_on_crit_chance(rng)
+            } else {
+                0.0
+            }
+    }
+
+    /// Extra rage from talent chances on a crit (Blood Frenzy, Bear Form).
+    pub(super) fn rage_on_crit_chance(&self, rng: &mut Rng) -> f64 {
+        let mut rage = 0.0;
+        for &(chance, amount) in &self.rage_on_crit {
+            if rng.unit() * 100.0 < chance {
+                rage += amount;
+            }
+        }
+        rage
     }
 
     /// Extra rage from talent chances (Unbridled Wrath) on a landed weapon hit or ability.
@@ -410,7 +434,8 @@ impl<'a> Model<'a> {
         } else {
             0.0
         };
-        (weapon + a.flat_damage + a.rap_coefficient * rap + combo_damage + rage_bonus)
+        let energy = a.energy_conversion * self.spare_energy.get();
+        (weapon + a.flat_damage + a.rap_coefficient * rap + combo_damage + rage_bonus + energy)
             * self.damage_mult[i + 1]
             * armor
             * crit

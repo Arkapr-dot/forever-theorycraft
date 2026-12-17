@@ -121,6 +121,13 @@ pub enum EffectKind {
     AttackPower,
     /// Attack power per point of intellect.
     AttackPowerPerIntellect,
+    /// Attack power per character level (Predatory Strikes).
+    AttackPowerPerLevel,
+    /// Total strength, in percent (Heart of the Wild in Cat Form).
+    StrengthPercent,
+    /// Damage of direct hits against a target that bleeds from the character's own
+    /// damage over time, in percent (Rend and Tear).
+    BleedingDamagePercent,
     /// Crit damage bonus, in percent of the bonus (2x with +30% becomes 2.3x).
     CritDamagePercent,
     /// Mana cost, in percent (negative is cheaper).
@@ -178,6 +185,8 @@ pub enum EffectKind {
     OffHandRagePercent,
     /// Chance in percent that a landed weapon hit generates `magnitude` more rage (1 when not set).
     RageOnHitChancePercent,
+    /// Chance in percent that a crit generates `magnitude` more rage (Blood Frenzy in Bear Form).
+    RageOnCritChancePercent,
     /// Rage per rank generated every `magnitude` seconds in combat (Anger Management).
     RagePerInterval,
     /// Melee attack speed in percent for the next `magnitude` swings after a melee crit (Flurry).
@@ -217,6 +226,7 @@ pub struct TalentBonuses {
     pub agility_percent: f64,
     pub attack_power: f64,
     pub attack_power_per_intellect: f64,
+    pub strength_percent: f64,
     /// Regeneration while casting that is always on, in percent.
     pub regen_while_casting_percent: f64,
     pub off_hand_damage_percent: f64,
@@ -232,6 +242,8 @@ pub struct TalentBonuses {
     pub off_hand_rage_percent: f64,
     /// Rage on a landed weapon hit: chance in percent and amount.
     pub rage_on_hit: Vec<(f64, f64)>,
+    /// Rage on a crit: chance in percent and amount.
+    pub rage_on_crit: Vec<(f64, f64)>,
     /// Rage generated at a steady pace in combat: amount and seconds between.
     pub rage_per_interval: Vec<(f64, f64)>,
     /// Flurry: haste in percent and the number of swings it lasts.
@@ -286,6 +298,11 @@ impl TalentBonuses {
             .filter(|(e, _)| e.kind == EffectKind::DamagePercent && e.covers(source))
             .map(|(_, v)| 1.0 + v / 100.0)
             .product()
+    }
+
+    /// Extra damage in percent of `source`'s direct hits while the target bleeds.
+    pub fn bleeding_damage_percent(&self, source: &str) -> f64 {
+        self.sum(EffectKind::BleedingDamagePercent, source)
     }
 
     /// Crit chance added to `source` only, in percentage points.
@@ -506,6 +523,8 @@ pub fn talent_bonuses(
                 EffectKind::AgilityPercent => out.agility_percent += v,
                 EffectKind::AttackPower => out.attack_power += v,
                 EffectKind::AttackPowerPerIntellect => out.attack_power_per_intellect += v,
+                EffectKind::AttackPowerPerLevel => out.attack_power += v * c.level as f64,
+                EffectKind::StrengthPercent => out.strength_percent += v,
                 EffectKind::OffHandDamagePercent => out.off_hand_damage_percent += v,
                 EffectKind::MaxEnergy => out.max_energy += v,
                 EffectKind::ArmorIgnorePercent => out.armor_ignore_percent += v,
@@ -519,6 +538,9 @@ pub fn talent_bonuses(
                 EffectKind::OffHandRagePercent => out.off_hand_rage_percent += v,
                 EffectKind::RageOnHitChancePercent => {
                     out.rage_on_hit.push((v, e.magnitude.unwrap_or(1.0)))
+                }
+                EffectKind::RageOnCritChancePercent => {
+                    out.rage_on_crit.push((v, e.magnitude.unwrap_or(1.0)))
                 }
                 EffectKind::RagePerInterval => {
                     let secs = e
