@@ -625,12 +625,12 @@
      {
       "kind": "crit_damage_percent",
       "per_rank": 10,
-      "abilities": ["claw", "shred", "rake", "ferocious_bite"]
+      "abilities": ["claw", "shred", "rake", "ferocious_bite", "rip"]
      }
     ],
     "status": "sourced",
     "source": "fc-site: /talents/druid (build 1.60.1.71427)",
-    "note": "Crit damage bonus of melee abilities, 10% of the bonus per rank (2x becomes 2.1x, 2.2x). Assumed not to cover white attacks (the tooltip says abilities)."
+    "note": "Crit damage bonus of melee abilities and bleeds, 10% of the bonus per rank (2x becomes 2.1x, 2.2x). The combat log measured 2.2x on Claw, Shred, Ferocious Bite, Rake and Rip ticks, as rank 2 gives; white attacks are assumed not covered. Whether that druid had rank 2 is not known."
    }
   },
   {
@@ -659,9 +659,9 @@
       "abilities": ["claw", "shred", "rake", "ferocious_bite"]
      }
     ],
-    "status": "sourced",
+    "status": "conflict",
     "source": "fc-site: /talents/druid (build 1.60.1.71427)",
-    "note": "3% per rank on direct melee abilities while Rake or Rip is on the target; the character's own bleeds count, other players' bleeds do not."
+    "note": "3% per rank on direct melee abilities while Rake or Rip is on the target. Assumptions, not in the tooltip: only the druid own bleeds count, and it multiplies with Savage Fury rather than adding."
    }
   },
   {

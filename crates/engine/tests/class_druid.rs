@@ -208,6 +208,74 @@ fn ferocious_bite_converts_spare_energy_hand_calculated() {
     );
 }
 
+#[test]
+fn a_bite_with_exactly_its_cost_converts_nothing_hand_calculated() {
+    let (mut d, mut c) = certain();
+    d.abilities.get_mut("shred").unwrap().value.energy_cost = 0.0;
+    set(&mut d, "energy_max", 35.0);
+    c.rotation = vec!["ferocious_bite".into(), "shred".into()];
+    c.fight.duration_seconds = 5.5;
+    // Five points at 5 s with 35 energy, all of it the cost: 969 plus 0.03 x 400 x 5 only.
+    let r = simulate(&d, &c).unwrap();
+    close(source(&r, "ferocious_bite").casts, 1.0);
+    close(source(&r, "ferocious_bite").damage, 969.0 + 60.0);
+}
+
+#[test]
+fn a_missed_bite_keeps_its_energy_and_points_hand_calculated() {
+    let (mut d, mut c) = certain();
+    {
+        let shred = &mut d.abilities.get_mut("shred").unwrap().value;
+        shred.energy_cost = 0.0;
+        shred.cannot_miss = true;
+    }
+    set(&mut d, "base_miss_percent", 100.0);
+    c.rotation = vec!["ferocious_bite".into(), "shred".into()];
+    c.fight.duration_seconds = 8.5;
+    // Points at 4 s; every bite misses, so nothing is emptied and the points stay: bites
+    // at 5 s (100 - 35), 6 s (65 + 20 from the tick - 35), 7 s (50 - 35) and 8 s (15 + 20 - 35).
+    let r = simulate(&d, &c).unwrap();
+    let bite = source(&r, "ferocious_bite");
+    close(bite.casts, 4.0);
+    close(bite.damage, 0.0);
+}
+
+fn rend_bite(rake_seconds: f64) -> f64 {
+    let (mut d, mut c) = talented();
+    d.abilities.get_mut("shred").unwrap().value.energy_cost = 0.0;
+    d.abilities
+        .get_mut("rake")
+        .unwrap()
+        .value
+        .dot
+        .as_mut()
+        .unwrap()
+        .duration = rake_seconds;
+    c.rotation = vec!["ferocious_bite".into(), "rake".into(), "shred".into()];
+    c.rotation_conditions.insert(
+        "rake".into(),
+        forever_engine::stats::RotationCondition {
+            max_combo_points: Some(0),
+            ..Default::default()
+        },
+    );
+    c.fight.duration_seconds = 5.5;
+    // Rake at 0 s (35 energy), Shreds at 1 to 4 s: five points. The bite at 5 s finds 100
+    // energy, spends 35 and converts 65. Attack power 490.
+    let r = simulate(&d, &c).unwrap();
+    let bite = source(&r, "ferocious_bite");
+    close(bite.casts, 1.0);
+    bite.damage / (969.0 + 0.03 * 5.0 * 490.0 + 65.0 * 3.3)
+}
+
+#[test]
+fn rend_and_tear_applies_to_a_bite_only_while_the_bleed_runs_hand_calculated() {
+    // The nine-second bleed is still on the target at 5 s: +15%.
+    close(rend_bite(9.0), 1.15);
+    // A three-second bleed ended at 3 s.
+    close(rend_bite(3.0), 1.0);
+}
+
 fn talented() -> (ClassData, Character) {
     let (d, mut c) = certain();
     // Ferocity 5, Savage Fury 2, Shredding Attacks 3, Predatory Strikes 3 and Rend and
@@ -326,7 +394,7 @@ fn druid_golden() {
     assert!((a.dps_mean - GOLDEN_DPS).abs() < 1e-6, "dps {}", a.dps_mean);
 }
 
-const GOLDEN_DPS: f64 = 183.10652194966937;
+const GOLDEN_DPS: f64 = 198.02398731533071;
 
 #[test]
 fn example_build_is_a_legal_51_point_build() {

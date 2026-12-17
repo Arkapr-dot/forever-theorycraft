@@ -11,44 +11,44 @@
   "cat_ap_per_level": {
    "value": 2.0,
    "status": "conflict",
-   "source": "cmangos",
-   "note": "Cat Form attack power = 2 x level + 2 x strength + agility - 20 (Classic character sheet; the Forever Cat Form tooltip (spell 768) says +12 attack power plus Agility where Classic said +40, so Forever may differ by a flat amount). Check on a cat sheet in game."
+   "source": "classic",
+   "note": "Classic cat attack power formula (2 x level + 2 x strength + agility - 20) from memory, unconfirmed by any source read. The Forever Cat Form tooltip (spell 768) says '+12 attack power plus Agility' where Classic said +40, so Forever's formula is unknown. Check on a cat sheet in game."
   },
   "cat_ap_per_strength": {
    "value": 2.0,
    "status": "conflict",
-   "source": "cmangos",
-   "note": "Cat Form attack power = 2 x level + 2 x strength + agility - 20 (Classic character sheet; the Forever Cat Form tooltip (spell 768) says +12 attack power plus Agility where Classic said +40, so Forever may differ by a flat amount). Check on a cat sheet in game."
+   "source": "classic",
+   "note": "Classic cat attack power formula (2 x level + 2 x strength + agility - 20) from memory, unconfirmed by any source read. The Forever Cat Form tooltip (spell 768) says '+12 attack power plus Agility' where Classic said +40, so Forever's formula is unknown. Check on a cat sheet in game."
   },
   "cat_ap_per_agility": {
    "value": 1.0,
    "status": "conflict",
-   "source": "cmangos",
-   "note": "Cat Form attack power = 2 x level + 2 x strength + agility - 20 (Classic character sheet; the Forever Cat Form tooltip (spell 768) says +12 attack power plus Agility where Classic said +40, so Forever may differ by a flat amount). Check on a cat sheet in game."
+   "source": "classic",
+   "note": "Classic cat attack power formula (2 x level + 2 x strength + agility - 20) from memory, unconfirmed by any source read. The Forever Cat Form tooltip (spell 768) says '+12 attack power plus Agility' where Classic said +40, so Forever's formula is unknown. Check on a cat sheet in game."
   },
   "cat_ap_offset": {
    "value": -20.0,
    "status": "conflict",
-   "source": "cmangos",
-   "note": "Cat Form attack power = 2 x level + 2 x strength + agility - 20 (Classic character sheet; the Forever Cat Form tooltip (spell 768) says +12 attack power plus Agility where Classic said +40, so Forever may differ by a flat amount). Check on a cat sheet in game."
+   "source": "classic",
+   "note": "Classic cat attack power formula (2 x level + 2 x strength + agility - 20) from memory, unconfirmed by any source read. The Forever Cat Form tooltip (spell 768) says '+12 attack power plus Agility' where Classic said +40, so Forever's formula is unknown. Check on a cat sheet in game."
   },
   "cat_attack_speed": {
    "value": 1.0,
-   "status": "sourced",
-   "source": "cmangos",
-   "note": "Seconds between Cat Form attacks (mangos-classic StatSystem.cpp, Unit::CalculateMinMaxDamage: feral forms use the form's attack time, 1.0 s for the cat). Not checked in Forever."
+   "status": "placeholder",
+   "source": "classic",
+   "note": "Seconds between Cat Form attacks (mangos-classic StatSystem.cpp, Unit::CalculateMinMaxDamage: feral forms use the form's attack time, 1.0 s for the cat). Not checked in Forever. (Classic server code, cmangos mangos-classic, read as search fragments only.) Not checked in Forever."
   },
   "cat_damage_min_per_level": {
    "value": 0.85,
-   "status": "sourced",
-   "source": "cmangos",
-   "note": "Cat Form auto attack minimum damage = 0.85 x level x attack speed, before attack power (mangos-classic StatSystem.cpp). The equipped weapon is not used. Not checked in Forever."
+   "status": "placeholder",
+   "source": "classic",
+   "note": "Cat Form auto attack minimum damage = 0.85 x level x attack speed, before attack power (mangos-classic StatSystem.cpp). The equipped weapon is not used. Not checked in Forever. (Classic server code, cmangos mangos-classic, read as search fragments only.) Not checked in Forever."
   },
   "cat_damage_max_per_level": {
    "value": 1.25,
-   "status": "sourced",
-   "source": "cmangos",
-   "note": "Cat Form auto attack maximum damage = 1.25 x level x attack speed (mangos-classic StatSystem.cpp). Not checked in Forever."
+   "status": "placeholder",
+   "source": "classic",
+   "note": "Cat Form auto attack maximum damage = 1.25 x level x attack speed (mangos-classic StatSystem.cpp). Not checked in Forever. (Classic server code, cmangos mangos-classic, read as search fragments only.) Not checked in Forever."
   },
   "agility_per_crit_percent": {
    "value": 20.0,
@@ -69,9 +69,9 @@
   },
   "crit_damage_multiplier": {
    "value": 2.0,
-   "status": "sourced",
+   "status": "placeholder",
    "source": "project-data",
-   "note": "Melee and bleed crits deal 2x; verified for the rogue in the Hyjal combat log (data/rogue/class.json), assumed the same for a cat."
+   "note": "Melee and bleed crits deal 2x; verified for the rogue in the Hyjal combat log (data/rogue/class.json), assumed the same for a cat. Classic or rogue value standing in for Forever; not checked for a druid in Forever."
   },
   "rap_damage_divisor": {
    "value": 14.0,
@@ -81,45 +81,45 @@
   },
   "rap_normalized_speed": {
    "value": 1.0,
-   "status": "sourced",
-   "source": "cmangos",
-   "note": "In a feral form attack power scales with the form's own speed (1.0 s), not a weapon's normalized speed (mangos-classic GetAPMultiplier)."
+   "status": "placeholder",
+   "source": "classic",
+   "note": "In a feral form attack power scales with the form's own speed (1.0 s), not a weapon's normalized speed (mangos-classic GetAPMultiplier). (Classic server code, cmangos mangos-classic, read as search fragments only.) Not checked in Forever."
   },
   "base_miss_percent": {
    "value": 5.0,
-   "status": "sourced",
+   "status": "placeholder",
    "source": "fh-wiki",
-   "note": "Miss chance at equal level."
+   "note": "Miss chance at equal level. Classic or rogue value standing in for Forever; not checked for a druid in Forever."
   },
   "miss_per_skill_gap_near": {
    "value": 0.1,
-   "status": "sourced",
+   "status": "placeholder",
    "source": "fh-wiki",
-   "note": "Extra miss % per point of defense above weapon skill, while the gap is 10 or less."
+   "note": "Extra miss % per point of defense above weapon skill, while the gap is 10 or less. Classic or rogue value standing in for Forever; not checked for a druid in Forever."
   },
   "miss_per_skill_gap_far": {
    "value": 0.2,
-   "status": "sourced",
+   "status": "placeholder",
    "source": "fh-wiki",
-   "note": "Same, once the gap is above 10 (the whole gap counts)."
+   "note": "Same, once the gap is above 10 (the whole gap counts). Classic or rogue value standing in for Forever; not checked for a druid in Forever."
   },
   "hit_suppression_gap": {
    "value": 10.0,
-   "status": "sourced",
+   "status": "placeholder",
    "source": "fh-wiki",
-   "note": "Melee table copied from the rogue data; not checked for a druid."
+   "note": "Melee table copied from the rogue data; not checked for a druid. Classic or rogue value standing in for Forever; not checked for a druid in Forever."
   },
   "hit_suppression_per_skill": {
    "value": 0.2,
-   "status": "sourced",
+   "status": "placeholder",
    "source": "fh-wiki",
-   "note": "Melee table copied from the rogue data; not checked for a druid."
+   "note": "Melee table copied from the rogue data; not checked for a druid. Classic or rogue value standing in for Forever; not checked for a druid in Forever."
   },
   "crit_suppression_per_level": {
    "value": 1.0,
-   "status": "sourced",
+   "status": "placeholder",
    "source": "cmangos",
-   "note": "All crit loses 1% per target level above you."
+   "note": "All crit loses 1% per target level above you. Classic or rogue value standing in for Forever; not checked for a druid in Forever."
   },
   "crit_gear_suppression_per_level": {
    "value": 0.6,
@@ -129,87 +129,87 @@
   },
   "dodge_base_percent": {
    "value": 5.0,
-   "status": "sourced",
+   "status": "placeholder",
    "source": "cmangos",
-   "note": "A boss dodges 5% at equal level."
+   "note": "A boss dodges 5% at equal level. Classic or rogue value standing in for Forever; not checked for a druid in Forever."
   },
   "dodge_per_skill_gap": {
    "value": 0.1,
-   "status": "sourced",
+   "status": "placeholder",
    "source": "cmangos",
-   "note": "Extra dodge % per point of defense above weapon skill (6.5% against a +3 boss)."
+   "note": "Extra dodge % per point of defense above weapon skill (6.5% against a +3 boss). Classic or rogue value standing in for Forever; not checked for a druid in Forever."
   },
   "dodge_per_skill_surplus": {
    "value": 0.04,
-   "status": "sourced",
+   "status": "placeholder",
    "source": "cmangos",
-   "note": "Dodge lost per point of weapon skill above defense."
+   "note": "Dodge lost per point of weapon skill above defense. Classic or rogue value standing in for Forever; not checked for a druid in Forever."
   },
   "dual_wield_miss_percent": {
    "value": 19.0,
-   "status": "sourced",
+   "status": "placeholder",
    "source": "cmangos",
-   "note": "Extra miss on auto attacks while dual wielding; a druid does not dual wield."
+   "note": "Extra miss on auto attacks while dual wielding; a druid does not dual wield. Classic or rogue value standing in for Forever; not checked for a druid in Forever."
   },
   "glance_base_percent": {
    "value": 10.0,
-   "status": "sourced",
+   "status": "placeholder",
    "source": "cmangos",
-   "note": "Auto-attack glance chance at equal skill and defense; 40% against a +3 boss."
+   "note": "Auto-attack glance chance at equal skill and defense; 40% against a +3 boss. Classic or rogue value standing in for Forever; not checked for a druid in Forever."
   },
   "glance_per_skill_gap": {
    "value": 2.0,
-   "status": "sourced",
+   "status": "placeholder",
    "source": "cmangos",
-   "note": "Glance % per point of defense above weapon skill."
+   "note": "Glance % per point of defense above weapon skill. Classic or rogue value standing in for Forever; not checked for a druid in Forever."
   },
   "glance_high_base": {
    "value": 1.2,
-   "status": "sourced",
+   "status": "placeholder",
    "source": "cmangos",
-   "note": "Glancing blows deal a random 55% to 75% of damage at a gap of 15."
+   "note": "Glancing blows deal a random 55% to 75% of damage at a gap of 15. Classic or rogue value standing in for Forever; not checked for a druid in Forever."
   },
   "glance_high_per_skill": {
    "value": 0.03,
-   "status": "sourced",
+   "status": "placeholder",
    "source": "cmangos",
-   "note": "Melee table as for the rogue (cmangos Unit::RollMeleeOutcomeAgainst); not checked for a druid."
+   "note": "Melee table as for the rogue (cmangos Unit::RollMeleeOutcomeAgainst); not checked for a druid. Classic or rogue value standing in for Forever; not checked for a druid in Forever."
   },
   "glance_high_min": {
    "value": 0.2,
-   "status": "sourced",
+   "status": "placeholder",
    "source": "cmangos",
-   "note": "Melee table as for the rogue (cmangos Unit::RollMeleeOutcomeAgainst); not checked for a druid."
+   "note": "Melee table as for the rogue (cmangos Unit::RollMeleeOutcomeAgainst); not checked for a druid. Classic or rogue value standing in for Forever; not checked for a druid in Forever."
   },
   "glance_high_max": {
    "value": 0.99,
-   "status": "sourced",
+   "status": "placeholder",
    "source": "cmangos",
-   "note": "Melee table as for the rogue (cmangos Unit::RollMeleeOutcomeAgainst); not checked for a druid."
+   "note": "Melee table as for the rogue (cmangos Unit::RollMeleeOutcomeAgainst); not checked for a druid. Classic or rogue value standing in for Forever; not checked for a druid in Forever."
   },
   "glance_low_base": {
    "value": 1.3,
-   "status": "sourced",
+   "status": "placeholder",
    "source": "cmangos",
-   "note": "Melee table as for the rogue (cmangos Unit::RollMeleeOutcomeAgainst); not checked for a druid."
+   "note": "Melee table as for the rogue (cmangos Unit::RollMeleeOutcomeAgainst); not checked for a druid. Classic or rogue value standing in for Forever; not checked for a druid in Forever."
   },
   "glance_low_per_skill": {
    "value": 0.05,
-   "status": "sourced",
+   "status": "placeholder",
    "source": "cmangos",
-   "note": "Melee table as for the rogue (cmangos Unit::RollMeleeOutcomeAgainst); not checked for a druid."
+   "note": "Melee table as for the rogue (cmangos Unit::RollMeleeOutcomeAgainst); not checked for a druid. Classic or rogue value standing in for Forever; not checked for a druid in Forever."
   },
   "glance_low_min": {
    "value": 0.01,
-   "status": "sourced",
+   "status": "placeholder",
    "source": "cmangos",
-   "note": "Melee table as for the rogue (cmangos Unit::RollMeleeOutcomeAgainst); not checked for a druid."
+   "note": "Melee table as for the rogue (cmangos Unit::RollMeleeOutcomeAgainst); not checked for a druid. Classic or rogue value standing in for Forever; not checked for a druid in Forever."
   },
   "glance_low_max": {
    "value": 0.91,
-   "status": "sourced",
+   "status": "placeholder",
    "source": "cmangos",
-   "note": "Melee table as for the rogue (cmangos Unit::RollMeleeOutcomeAgainst); not checked for a druid."
+   "note": "Melee table as for the rogue (cmangos Unit::RollMeleeOutcomeAgainst); not checked for a druid. Classic or rogue value standing in for Forever; not checked for a druid in Forever."
   },
   "armor_constant_base": {
    "value": 400.0,
@@ -377,7 +377,8 @@
     "dot": {
      "total_damage": 60.0,
      "duration": 9.0,
-     "tick_interval": 3.0
+     "tick_interval": 3.0,
+     "can_crit": true
     },
     "ranks": [
      {
@@ -408,7 +409,7 @@
    },
    "status": "sourced",
    "source": "fc-site spellbook: foreverchanges.pro/spellbook/druid, build 1.60.1.71427 (spell ids 1822 to 9904, rank 4 at level 54)",
-   "note": "Direct hit 27 to 76 plus a bleed of 60 to 126 over 9 s in three ticks. Classic attack power share for the bleed (cmangos) is not applied; the Forever tooltip lists none. Assumed: bleeds and the direct hit ignore armor, the direct hit can crit and the bleed cannot (Classic)."
+   "note": "Direct hit 27 to 76 plus a bleed of 60 to 126 over 9 s in three ticks. Classic attack power share for the bleed (cmangos) is not applied; the Forever tooltip lists none. Bleeds and the direct hit ignore armor and both can crit (combat-log-hyjal: Rake hit and ticks crit for 2.2x)."
   },
   "rip": {
    "value": {
@@ -446,7 +447,8 @@
        "duration": 12.0,
        "rap_per_tick": 0.04
       }
-     ]
+     ],
+     "can_crit": true
     },
     "ranks": [
      {
@@ -637,9 +639,9 @@
      }
     ]
    },
-   "status": "sourced",
+   "status": "placeholder",
    "source": "fc-site spellbook: foreverchanges.pro/spellbook/druid, build 1.60.1.71427 (spell ids 1079 to 9896, rank 6 at level 60)",
-   "note": "Finisher bleed over 12 s in six ticks, damage by combo points (rank 6: 305, 497, 688, 880, 1071). Attack power per tick = min(0.06 x points, 0.24) / 6 of attack power, from cmangos SpellAuras (SPELLFAMILY_DRUID Rip); the Forever tooltip only says it grows with attack power, so check in game. Assumed: cannot crit (Classic), ignores armor."
+   "note": "Finisher bleed over 12 s in six ticks, damage by combo points (rank 6: 305, 497, 688, 880, 1071). Attack power per tick = min(0.06 x points, 0.24) / 6 of attack power, from cmangos SpellAuras (SPELLFAMILY_DRUID Rip); the Forever tooltip only says it grows with attack power, so check in game. Ignores armor and its ticks crit (combat-log-hyjal: 2.2x). Status placeholder because the attack power coefficient is a Classic cmangos value, not in the Forever tooltip; the damage numbers per rank are sourced from fc-site."
   },
   "ferocious_bite": {
    "value": {
@@ -725,9 +727,9 @@
      }
     ]
    },
-   "status": "sourced",
+   "status": "placeholder",
    "source": "fc-site spellbook: foreverchanges.pro/spellbook/druid, build 1.60.1.71427 (spell ids 1328618 to 31018, rank 6 at level 60)",
-   "note": "Finisher: 245-321 with one point, 181 more per extra point, plus 0.03 x attack power per point (cmangos SpellEffects, as Eviscerate; not in the Forever tooltip, which only says attack power adds) and 3.3 damage per point of energy left after the cost (rank 6), which empties the pool. Energy 35. Predatory Discipline (no conversion) is not simulated."
+   "note": "Finisher: 245-321 with one point, 181 more per extra point, plus 0.03 x attack power per point (cmangos SpellEffects, as Eviscerate; not in the Forever tooltip, which only says attack power adds) and 3.3 damage per point of energy left after the cost (rank 6), which empties the pool. Energy 35. Predatory Discipline (no conversion) is not simulated. Status placeholder because the attack power coefficient is a Classic cmangos value, not in the Forever tooltip; the damage numbers per rank are sourced from fc-site."
   }
  },
  "races": {
