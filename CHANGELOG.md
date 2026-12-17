@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- A role picker next to Simulate (boss first, adds first, ignore adds) replaces the Fight tab's "Optimize for": with adds first the character attacks the add, at its own level and armor from the combat log, and hits the boss with abilities that reach several targets. Nythus's Unstable Dream gives 30 s of +15% haste and +1000% mana regeneration, Gharalis swaps at 37% and 87% of the kill, and Elder Minderel opens with her huntresses.
 - Nine Hyjal Summit bosses now use level, armor and health from a combat log (16 Dec 2026), and the add waves of Bandalar, Old Gloomlurker and Kathris and Ancient of Decay's move window follow the log: adds out of reach cost boss time instead of adding cleave targets. Anara Chillwind has 3022 armor, the others 3731.
 
 - Mutilate (both daggers, +50% on a poisoned target), Vanish (a second opener in the fight), Preparation, and Expose Armor with Improved Expose Armor are now simulated; Expose Armor replaces Sunder Armor instead of stacking with it. Puncturing Wounds, Lethality, Opportunity, Seal Fate and Elusiveness now count Mutilate or Vanish.

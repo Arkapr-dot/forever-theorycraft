@@ -397,7 +397,10 @@ fn raids(conn: &Connection) -> Result<Value, DataError> {
                 for k in ["npc_id", "creature_type"] {
                     o.insert(k.into(), t.get(k).cloned().unwrap_or(Value::Null));
                 }
-                o.extend(pick(t, &["role", "level", "armor", "status", "source", "note"]));
+                o.extend(pick(
+                    t,
+                    &["role", "level", "armor", "status", "source", "note"],
+                ));
                 Value::Object(o)
             });
             bo.insert("targets".into(), Value::Array(ts.collect()));
