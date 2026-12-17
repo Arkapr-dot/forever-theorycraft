@@ -34,6 +34,8 @@ pub(super) struct Mark {
 pub(super) struct Extra {
     /// Energy given back by hits since the last check.
     pub(super) energy_gain: f64,
+    /// Mana restored by an item used since the last check.
+    pub(super) mana_gain: f64,
     /// The bleed debuff on the target: until when and by how much in percent.
     pub(super) bleed_until: f64,
     pub(super) bleed_percent: f64,
@@ -113,7 +115,8 @@ impl<'a> Model<'a> {
     ) {
         let row0 = self.abilities.len() + 1;
         for (k, p) in self.procs.iter().enumerate() {
-            if (p.main_hand_only && off_hand)
+            if p.auto_shot
+                || (p.main_hand_only && off_hand)
                 || (p.off_hand_only && !off_hand)
                 || (p.swings_only && !white)
                 || ((p.extra_attack_power.is_some() || p.extra_attacks > 0) && !extra_ok)
@@ -206,6 +209,27 @@ impl<'a> Model<'a> {
             tl.credit(dmg, out.on_add);
             out.add(t, dmg);
             log(out, t, row0 + k, if crit { "crit" } else { "hit" }, dmg);
+        }
+    }
+
+    /// A landed Auto Shot may start a buff of the hunter's (Deadly Aspects' haste): each
+    /// proc flagged `auto_shot` rolls its chance and runs for its duration.
+    pub(super) fn auto_shot_procs(
+        &self,
+        t: f64,
+        rng: &mut Rng,
+        out: &mut RunOut,
+        log: &impl Fn(&mut RunOut, f64, usize, &str, f64),
+    ) {
+        let row0 = self.abilities.len() + 1;
+        for (k, p) in self.procs.iter().enumerate().filter(|(_, p)| p.auto_shot) {
+            if rng.unit() * 100.0 < p.chance_percent {
+                out.proc_until[k] = t + p.duration;
+                let tl = &mut out.tally[row0 + k];
+                tl.casts += 1.0;
+                tl.hits += 1.0;
+                log(out, t, row0 + k, "proc", 0.0);
+            }
         }
     }
 
@@ -387,9 +411,12 @@ impl<'a> Model<'a> {
             }
             // Energy it gives on use (Thistle Tea).
             extra.energy_gain += self.energy_gain[i];
+            extra.mana_gain += a.mana_gain;
             if a.buff.is_none() {
                 let event = if a.enters_stealth {
                     "stealth"
+                } else if a.mana_gain > 0.0 {
+                    "mana"
                 } else if self.energy_gain[i] > 0.0 {
                     "energy"
                 } else if a.resets_cooldowns {

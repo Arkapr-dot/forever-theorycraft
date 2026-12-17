@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Hunter: Aspect of the Hawk (+120 ranged attack power) with Deadly Aspects' Auto Shot haste proc, Major Mana Potion and Demonic Rune as rotation entries the search can pick, and Improved Tracking only against trackable creature types. Hunter crit damage (2.0) and the global cooldown (1.5 s) are now sourced from the Forever hunter wiki and the Hyjal log.
 - Fix: the Casts timeline fills the page width again when the tab was open before the first simulation; it stayed at its 560 px minimum.
 - Fix: after a simulation, picking another boss no longer redraws the DPS chart and the Casts lanes with the new boss's phases; they keep those of the simulated fight until the next run.
 - New web design: cream paper and pine ink, Source Serif and Source Sans served with the site, a top bar with Simulator and Characters one click apart, and the character in a side column with its build details. Each raid shows its landscape behind the boss (The Barrow Deeps, Hyjal Summit, Onyxia's Lair), and phones put the raid first, then the character, the result and tabs that scroll sideways.

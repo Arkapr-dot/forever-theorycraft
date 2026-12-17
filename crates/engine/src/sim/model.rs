@@ -388,7 +388,8 @@ impl<'a> Model<'a> {
         let procs: Vec<OnHitProc> = if stats.melee.is_some() {
             c.procs.clone()
         } else {
-            Vec::new()
+            // A ranged hunter's weapon procs do not fire; only Auto Shot's do.
+            c.procs.iter().filter(|p| p.auto_shot).cloned().collect()
         };
         // A Strength buff counts as the attack power the same Strength gives on
         // the character sheet (talents and raid buffs that scale Strength included).

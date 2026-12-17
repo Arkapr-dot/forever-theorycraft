@@ -56,6 +56,9 @@ pub struct BuffDef {
     /// A chance on weapon hits it gives (Windfury Totem).
     #[serde(default, rename = "proc")]
     pub on_hit: Option<OnHitProc>,
+    /// A talent id: the proc's chance is per rank of it, and the buff has no proc without it.
+    #[serde(default)]
+    pub proc_talent: Option<String>,
     #[serde(default)]
     pub exclusive: Option<String>,
     /// The web app preset that turns it on (`raid` or `consumables`).
@@ -229,7 +232,13 @@ pub fn apply_buffs(
             }
         }
         if let Some(p) = &b.on_hit {
-            out.procs.push(p.clone());
+            let mut p = p.clone();
+            if let Some(t) = &b.proc_talent {
+                p.chance_percent *= c.talents.get(t).copied().unwrap_or(0) as f64;
+            }
+            if p.chance_percent > 0.0 || b.proc_talent.is_none() {
+                out.procs.push(p);
+            }
         }
         if let Some(e) = &b.effect {
             summary.not_simulated.push(format!("{}: {e}", b.name));
