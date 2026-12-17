@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- The web app takes the v0.2.0 look: a dark green left menu, gold accents, Crimson Text headings and Barlow text, fonts served with the site. Text and light surfaces use cream instead of pure white, in both the dark and the light theme.
+- Poisons now resist by the larger of 1% and the rogue's special-attack miss, so hit lowers it: the 16 Dec 2026 combat log shows 32 poison misses in about 2,500 applications with no Hemorrhage miss, against the old fixed 3%. Rogue goldens move by up to about 2 DPS; the hit dependence is a fit to check in game.
+- Remorseless Attacks is simulated: after an add the character attacks dies (the end of its window), the next Sinister Strike, Backstab, Ambush, Mutilate or Ghostly Strike gets +20/40% crit for 20 s. Adds still have no health, so a kill is the window end (to check in game).
+- Blade Flurry now strikes a second target: while it runs, each white swing and weapon attack is copied to one more target in reach (an add, or the boss when attacking an add). Finishers and poisons are not copied (assumed scope, to check in game). This moves the rogue add golden.
+- Mortal Shots now raises Serpent Sting tick crits too (2.3x in the Hyjal log), which moves the hunter goldens by about 0.1 DPS. The rogue melee miss rows taken from the ranged attack table are now placeholders to check in game.
+- The big DPS number has a Fight | Active switch: active DPS divides by the time something the role counts can be hit, leaving out phases such as an untargetable boss. While the boss cannot be hit, every role now attacks the adds instead of standing idle. DoTs and poisons keep their own target, and moving or a fear still stops every attack.
 - The rogue crit damage multiplier (2.0) is now verified from the Hyjal combat log: crits against normal hits on level-63 bosses have a median of 2.00 for white swings, abilities and bleeds.
 - Security: the web app sends a Content Security Policy, only the Pages deploy job may publish, raw combat logs are gitignored, and SQLite is updated past RUSTSEC-2026-0459. A fight is capped at 3600 seconds and 100,000 fights, so a shared build file cannot hang a browser tab. ARCHITECTURE shows how a simulation flows from the page to the engine and the contracts between the parts.
 - Elemental Sharpening Stone (+2% crit, one stone or poison per weapon) and Thistle Tea (100 Energy, a rotation entry the search can pick) from Forever's item pages. World buffs stay out: Forever removes them on entering a raid instance.

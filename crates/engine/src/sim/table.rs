@@ -54,6 +54,21 @@ impl<'a> Model<'a> {
             .map_or(&self.stats, |(i, _)| &self.add_stats[i].1)
     }
 
+    /// The stats against the target a damage over time is on (`on_add`) at `t`.
+    pub(super) fn st_for(&self, on_add: bool, t: f64) -> &Stats {
+        match self.fight.window(t).and_then(|w| w.add.as_ref()) {
+            Some(a) if on_add => {
+                let i = self
+                    .add_stats
+                    .iter()
+                    .position(|(d, _)| *d == a.level_diff)
+                    .expect("stats for every add level");
+                &self.add_stats[i].1
+            }
+            _ => &self.stats,
+        }
+    }
+
     /// Points the character at time `t` at the add of the window (with `adds:
     /// focus`), or at the boss; damage is counted for that target.
     pub(super) fn aim(&self, t: f64, out: &mut RunOut) {

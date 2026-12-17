@@ -12,6 +12,8 @@ pub(super) struct DotState {
     pub(super) can_crit: bool,
     /// A bleed takes extra damage while the target carries the caster's bleed debuff.
     pub(super) bleed: bool,
+    /// Put on an add, not the boss: its ticks count as add damage wherever the character is.
+    pub(super) on_add: bool,
 }
 
 /// A target marked by a stored-damage finisher (Death Mark).
@@ -23,6 +25,8 @@ pub(super) struct Mark {
     pub(super) dot_multiplier: f64,
     pub(super) cap: f64,
     pub(super) stored: f64,
+    /// Put on an add, not the boss: the payout counts there.
+    pub(super) on_add: bool,
 }
 
 /// Effects of abilities that outlast their use, besides buffs and damage over time.
@@ -40,6 +44,8 @@ pub(super) struct Extra {
     pub(super) stealth_free: Option<(usize, f64)>,
     /// Energy the next finisher costs less (Boot Knife).
     pub(super) finisher_discount: f64,
+    /// The latest kill a use of a Remorseless Attacks ability has taken its crit from.
+    pub(super) kill_used: f64,
 }
 
 /// Damage over time from a proc (Bloodrazor's bleed): a new proc replaces it.
@@ -49,6 +55,8 @@ pub(super) struct ProcDot {
     pub(super) ticks_left: u32,
     pub(super) tick_damage: f64,
     pub(super) interval: f64,
+    /// Put on an add, not the boss.
+    pub(super) on_add: bool,
 }
 
 /// Seconds between ticks of an item's damage over time when the text gives only
@@ -61,6 +69,8 @@ pub(super) struct PoisonDot {
     pub(super) stacks: u32,
     pub(super) until: f64,
     pub(super) next_tick: f64,
+    /// On an add, not the boss: the target of the latest stack.
+    pub(super) on_add: bool,
 }
 
 impl<'a> Model<'a> {
@@ -153,11 +163,14 @@ impl<'a> Model<'a> {
             if p.dot_damage > 0.0 {
                 let ticks = (p.dot_seconds / PROC_DOT_PERIOD).round().max(1.0);
                 let interval = p.dot_seconds / ticks;
-                out.proc_dots[k] = Some(ProcDot {
+                // The boss and an add each carry their own.
+                let slot = k + if out.on_add { self.procs.len() } else { 0 };
+                out.proc_dots[slot] = Some(ProcDot {
                     next_tick: t + interval,
                     ticks_left: ticks as u32,
                     tick_damage: p.dot_damage / ticks,
                     interval,
+                    on_add: out.on_add,
                 });
                 if p.max_damage <= 0.0 {
                     let tl = &mut out.tally[row0 + k];
@@ -251,24 +264,27 @@ impl<'a> Model<'a> {
         if rng.unit() * 100.0 >= chance {
             return;
         }
-        if rng.unit() * 100.0 < p.resist_percent {
+        if rng.unit() * 100.0 < p.resist_percent.max(self.st().miss_percent) {
             out.tally[i + 1].misses += 1.0;
             log(out, t, i + 1, "resist", 0.0);
             return;
         }
         if let Some(sd) = &p.stack_dot {
             // A new stack refreshes the duration; the ticks keep their rhythm.
-            match &mut out.poison_dot {
+            // The boss and an add each carry their own stack.
+            let slot = out.on_add as usize;
+            match &mut out.poison_dots[slot] {
                 Some(d) if d.source == i => {
                     d.stacks = (d.stacks + 1).min(sd.max_stacks);
                     d.until = t + sd.duration;
                 }
                 _ => {
-                    out.poison_dot = Some(PoisonDot {
+                    out.poison_dots[slot] = Some(PoisonDot {
                         source: i,
                         stacks: 1,
                         until: t + sd.duration,
                         next_tick: t + sd.tick_interval,
+                        on_add: out.on_add,
                     })
                 }
             }
@@ -355,6 +371,7 @@ impl<'a> Model<'a> {
                 dot_multiplier: sd.dot_multiplier,
                 cap,
                 stored: 0.0,
+                on_add: out.on_add,
             });
             log(out, t, i + 1, "mark", 0.0);
             return 0.0;
@@ -394,7 +411,21 @@ impl<'a> Model<'a> {
         if sure {
             extra.sure_crit = None;
         }
-        let bonus = self.crit_bonus[i] + if sure { 100.0 } else { 0.0 };
+        // The newest kill still inside its window gives its crit to this one use.
+        let (kill_points, kill_seconds) = self.kill_crit[i];
+        let kill = self
+            .kills
+            .iter()
+            .copied()
+            .filter(|&k| k <= t + EPS && t < k + kill_seconds - EPS && k > extra.kill_used)
+            .fold(f64::NEG_INFINITY, f64::max);
+        let kill_bonus = if kill_points > 0.0 && kill > f64::NEG_INFINITY {
+            extra.kill_used = kill;
+            kill_points
+        } else {
+            0.0
+        };
+        let bonus = self.crit_bonus[i] + kill_bonus + if sure { 100.0 } else { 0.0 };
         let o = if a.cannot_miss {
             if sure {
                 if a.can_crit {
@@ -413,7 +444,9 @@ impl<'a> Model<'a> {
         let debuff = out.debuff_armor(t);
         // Extra damage against a poisoned target (Mutilate): a Deadly Poison stack is on it.
         let poisoned = if a.poisoned_damage_percent > 0.0
-            && out.poison_dot.as_ref().is_some_and(|d| d.until > t + EPS)
+            && out.poison_dots[out.on_add as usize]
+                .as_ref()
+                .is_some_and(|d| d.until > t + EPS)
         {
             1.0 + a.poisoned_damage_percent / 100.0
         } else {
@@ -458,7 +491,7 @@ impl<'a> Model<'a> {
                 let ticks = ((duration + self.duration_bonus[i]) / d.tick_interval)
                     .round()
                     .max(1.0) as u32;
-                dots[i] = Some(DotState {
+                dots[self.dot_slot(i, t)] = Some(DotState {
                     next_tick: t + d.tick_interval,
                     ticks_left: ticks,
                     tick_damage: total / base_ticks,
@@ -466,6 +499,7 @@ impl<'a> Model<'a> {
                     modifier: self.damage_mult[i + 1] * armor,
                     can_crit: d.can_crit,
                     bleed: a.bleed,
+                    on_add: out.on_add,
                 });
             }
             if let Some(d) = &a.armor_debuff {
@@ -597,8 +631,13 @@ impl<'a> Model<'a> {
         // boss's uptime factor does not apply to them). Their crits start no talent effects.
         // On an add with the boss in reach, the boss is the first extra target: it
         // rolls with the boss's level and armor and counts as boss damage.
-        if a.deals_direct_damage() && a.max_targets > 1 {
-            let extra = (a.max_targets - 1).min(adds_in_reach);
+        let max_targets = if out.cleaving && a.weapon_damage {
+            a.max_targets.max(2)
+        } else {
+            a.max_targets
+        };
+        if a.deals_direct_damage() && max_targets > 1 {
+            let extra = (max_targets - 1).min(adds_in_reach);
             let on = self.on_add.get();
             let boss_first = on.is_some() && self.fight.add_at(t).is_some_and(|x| x.boss_in_reach);
             for k in 0..extra {
@@ -630,6 +669,16 @@ impl<'a> Model<'a> {
     }
 
     /// Whether rotation entry `i` may be used with the targets in reach at `t`.
+    /// The slot of ability `i`'s damage over time on the target at `t`: the boss and an
+    /// add each carry their own.
+    pub(super) fn dot_slot(&self, i: usize, t: f64) -> usize {
+        i + if self.fight.add_at(t).is_some() {
+            self.abilities.len()
+        } else {
+            0
+        }
+    }
+
     /// The time of the last tick of ability `i`'s damage over time.
     pub(super) fn dot_end(&self, i: usize, d: &DotState) -> f64 {
         let step = self.abilities[i]

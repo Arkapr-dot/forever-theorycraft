@@ -89,7 +89,7 @@ fn same_seed_same_result_golden() {
 }
 
 // Moved when shots began to crit only after they land (two rolls).
-const GOLDEN_DPS: f64 = 219.5236445098913;
+const GOLDEN_DPS: f64 = 219.96699503989115;
 
 #[test]
 fn no_mana_means_no_abilities_with_cost() {
@@ -257,7 +257,7 @@ fn night_elf_hunter_60_golden() {
 }
 
 // Moved when shots began to crit only after they land (two rolls).
-const NIGHT_ELF_DPS: f64 = 120.18318006569478;
+const NIGHT_ELF_DPS: f64 = 120.27071294819491;
 
 #[test]
 fn night_elf_hunter_onyxia_golden() {
@@ -283,7 +283,7 @@ fn night_elf_hunter_onyxia_golden() {
 }
 
 // Moved when shots began to crit only after they land (two rolls).
-const ONYXIA_DPS: f64 = 88.57287917633192;
+const ONYXIA_DPS: f64 = 88.59883620903382;
 
 #[test]
 fn a_cast_fails_when_the_target_leaves_reach_before_it_lands() {
@@ -475,7 +475,7 @@ fn night_elf_hunter_60_precast_golden() {
 }
 
 // Moved when shots began to crit only after they land (two rolls).
-const NIGHT_ELF_PRECAST_DPS: f64 = 121.11608476374236;
+const NIGHT_ELF_PRECAST_DPS: f64 = 121.19036442811732;
 
 #[test]
 fn precast_waits_for_a_no_damage_opening() {
@@ -633,8 +633,8 @@ fn night_elf_hunter_60_adds_golden() {
 }
 
 // Moved when shots began to crit only after they land (two rolls).
-const NIGHT_ELF_ADDS_BOSS_DPS: f64 = 120.04168153413445;
-const NIGHT_ELF_ADDS_TOTAL_DPS: f64 = 123.622_247_068_148_33;
+const NIGHT_ELF_ADDS_BOSS_DPS: f64 = 120.13260477475944;
+const NIGHT_ELF_ADDS_TOTAL_DPS: f64 = 123.71317030877321;
 
 #[test]
 fn adds_are_counted_when_the_cast_starts() {
@@ -889,11 +889,74 @@ fn an_add_window_moves_main_target_damage_to_adds_hand_calculated() {
     let r = simulate(&data(), &c).unwrap();
     assert!((r.sources[0].add_damage - 2.0 * shot).abs() < 1e-9);
     assert!((r.sources[0].damage - 6.0 * shot).abs() < 1e-9);
-    // Staying on the boss, the window is lost time as before: shots at 10, 13, ..., 28.
+    // Staying on the boss: it cannot be hit in the window, so the character takes the add
+    // anyway instead of standing idle, the same shots as with the add first.
     c.fight.adds = AddPlan::Boss;
     let r = simulate(&data(), &c).unwrap();
-    assert_eq!(r.sources[0].add_damage, 0.0);
+    assert!((r.sources[0].add_damage - 2.0 * shot).abs() < 1e-9);
+    assert!((r.sources[0].damage - 6.0 * shot).abs() < 1e-9);
+    assert_eq!(r.active_seconds, 29.0);
+    // Counting the boss alone, its active time is the 19 s it can be hit.
+    c.fight.goal = forever_engine::Goal::Boss;
+    let r = simulate(&data(), &c).unwrap();
+    assert!((r.dps_mean - 6.0 * shot / 29.0).abs() < 1e-9);
+    assert_eq!(r.active_seconds, 19.0);
+}
+
+#[test]
+fn active_time_leaves_out_windows_with_nothing_to_hit_hand_calculated() {
+    // No access and no add for the first 10 s: shots at 10, 13, ..., 28, and both goals
+    // count 19 active seconds of the 29.
+    let shot = (100.0 + 100.0 / 14.0 * 3.0) * 1.15;
+    let mut c = plain();
+    c.fight.uptime = vec![forever_engine::UptimeWindow::new(
+        10.0,
+        forever_engine::Access::None,
+    )];
+    let r = simulate(&data(), &c).unwrap();
     assert!((r.dps_mean - 7.0 * shot / 29.0).abs() < 1e-9);
+    assert_eq!(r.active_seconds, 19.0);
+    c.fight.goal = forever_engine::Goal::Boss;
+    assert_eq!(simulate(&data(), &c).unwrap().active_seconds, 19.0);
+    // Without windows the whole fight is active.
+    assert_eq!(simulate(&data(), &plain()).unwrap().active_seconds, 29.0);
+}
+
+#[test]
+fn a_dot_on_the_boss_stays_boss_damage_after_a_switch_to_an_add_hand_calculated() {
+    use forever_engine::{Access, AddPlan, UptimeWindow};
+    // Serpent Sting on the boss at 0 ticks at 3, 6, 9, 12, 15 s. From 2 s the boss
+    // cannot be hit and the character moves to an add, but the ticks stay on the boss.
+    // A second sting on the add at 2 s ticks at 5, 8, 11, 14 s.
+    let mut c = solo("serpent_sting", 16.0);
+    let mut w = UptimeWindow::new(16.0, Access::None);
+    w.add = Some(add(3, 0.0));
+    c.fight.uptime = vec![UptimeWindow::new(2.0, Access::All), w];
+    c.fight.adds = AddPlan::Boss;
+    let r = simulate(&data(), &c).unwrap();
+    let full = 5.0 * (675.0 / 5.0 + 0.15 / 5.0 * 100.0) * 1.15;
+    let s = source(&r, "serpent_sting");
+    assert_eq!(s.casts, 2.0);
+    assert!((s.damage - full).abs() < 1e-9);
+    assert!((s.add_damage - 4.0 / 5.0 * full).abs() < 1e-9);
+}
+
+#[test]
+fn a_dot_on_an_add_does_not_hold_back_the_boss_hand_calculated() {
+    use forever_engine::{Access, AddPlan, UptimeWindow};
+    // Serpent Sting goes on the add at 0 (the boss is away until 2 s). The add is gone at
+    // 2 s and its sting with it; a new sting on the boss ticks at 5, 8, 11, 14 s.
+    let mut c = solo("serpent_sting", 16.0);
+    let mut w = UptimeWindow::new(2.0, Access::None);
+    w.add = Some(add(3, 0.0));
+    c.fight.uptime = vec![w];
+    c.fight.adds = AddPlan::Boss;
+    let r = simulate(&data(), &c).unwrap();
+    let full = 5.0 * (675.0 / 5.0 + 0.15 / 5.0 * 100.0) * 1.15;
+    let s = source(&r, "serpent_sting");
+    assert_eq!(s.casts, 2.0);
+    assert!((s.damage - 4.0 / 5.0 * full).abs() < 1e-9);
+    assert_eq!(s.add_damage, 0.0);
 }
 
 #[test]
@@ -1030,4 +1093,4 @@ fn night_elf_hunter_60_buff_window_golden() {
     );
 }
 
-const NIGHT_ELF_BUFF_DPS: f64 = 137.03984514352504;
+const NIGHT_ELF_BUFF_DPS: f64 = 137.20843840665003;

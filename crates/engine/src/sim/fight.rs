@@ -235,12 +235,37 @@ impl Default for Fight {
 }
 
 impl Fight {
-    /// The add the character attacks at time `t`, if any (only with `adds: focus`).
+    /// The add the character attacks at time `t`, if any: with `adds: focus`, or
+    /// whatever the plan while the boss cannot be hit.
     pub fn add_at(&self, t: f64) -> Option<&AddTarget> {
-        if self.adds != AddPlan::Focus {
-            return None;
-        }
-        self.window(t).and_then(|w| w.add.as_ref())
+        self.window(t)
+            .filter(|w| self.on_add(w))
+            .and_then(|w| w.add.as_ref())
+    }
+
+    /// When the add the character attacks dies: at the end of its window, unless the
+    /// fight ends there or the next window goes on with the same add (a window split
+    /// by a buff or a fear).
+    pub fn kill_times(&self) -> Vec<f64> {
+        self.uptime
+            .iter()
+            .enumerate()
+            .filter(|&(i, w)| {
+                self.on_add(w)
+                    && w.until_seconds < self.duration_seconds - EPS
+                    && !self
+                        .uptime
+                        .get(i + 1)
+                        .is_some_and(|n| self.on_add(n) && n.add == w.add)
+            })
+            .map(|(_, w)| w.until_seconds)
+            .collect()
+    }
+
+    /// Whether the character attacks window `w`'s add: always with `adds: focus`,
+    /// and with any plan while the boss itself cannot be hit (no idle time).
+    fn on_add(&self, w: &UptimeWindow) -> bool {
+        w.add.is_some() && (self.adds == AddPlan::Focus || w.access() == Access::None)
     }
 
     /// Attack speed multiplier from the window at time `t`.
@@ -274,6 +299,11 @@ impl Fight {
         self.uptime.iter().find(|w| t < w.until_seconds - EPS)
     }
 
+    /// Whether an add is up at `t`, whichever target the character attacks.
+    pub fn add_up(&self, t: f64) -> bool {
+        self.window(t).is_some_and(|w| w.add.is_some())
+    }
+
     /// Damage multiplier at time `t` (1 outside the windows).
     pub fn damage_factor(&self, t: f64) -> f64 {
         // An older window's factor 0 means no access, not a multiplier.
@@ -292,9 +322,9 @@ impl Fight {
             .map_or(Access::All, |w| self.window_access(w))
     }
 
-    /// What window `w` allows: on an add (`adds: focus`) everything.
+    /// What window `w` allows: on an add everything.
     fn window_access(&self, w: &UptimeWindow) -> Access {
-        if self.adds == AddPlan::Focus && w.add.is_some() {
+        if self.on_add(w) {
             Access::All
         } else {
             w.access()
@@ -337,6 +367,20 @@ impl Fight {
     /// access but `none`).
     pub fn hittable_seconds(&self, a: f64, b: f64) -> f64 {
         self.seconds_with(a, b, |x| x != Access::None)
+    }
+
+    /// Seconds from `a` to `b` in which the boss itself can be hit.
+    pub fn boss_hittable_seconds(&self, a: f64, b: f64) -> f64 {
+        let mut sum = 0.0;
+        let mut start = 0.0_f64;
+        for w in &self.uptime {
+            let (lo, hi) = (start.max(a), w.until_seconds.min(b));
+            if hi > lo && w.access() != Access::None {
+                sum += hi - lo;
+            }
+            start = start.max(w.until_seconds);
+        }
+        sum + (b - start.max(a)).max(0.0)
     }
 
     /// Seconds from `a` to `b` whose access matches `keep`.

@@ -86,6 +86,10 @@ pub(crate) struct Model<'a> {
     pub(super) combo_on_crit: Vec<f64>,
     /// Per ability: the combo points a finisher must spend, and the points it gives back.
     pub(super) combo_refund: Vec<(u32, u32)>,
+    /// Per rotation entry: crit points after a kill and for how long (Remorseless Attacks).
+    pub(super) kill_crit: Vec<(f64, f64)>,
+    /// When the fight kills an add the character attacks.
+    pub(super) kills: Vec<f64>,
     pub(super) combo_on_hit: Vec<Vec<ComboChance>>,
     pub(super) max_energy_use: Vec<f64>,
     pub(super) gates: Vec<Gate>,
@@ -148,16 +152,14 @@ impl<'a> Model<'a> {
         }
         let stats = derive_stats(data, c)?;
         let mut add_stats: Vec<(u32, Stats)> = Vec::new();
-        if f.adds == AddPlan::Focus {
-            for a in f.uptime.iter().filter_map(|w| w.add.as_ref()) {
-                if !(a.armor.is_finite() && a.armor >= 0.0) {
-                    return Err("an add's armor must be 0 or more".into());
-                }
-                if !add_stats.iter().any(|(d, _)| *d == a.level_diff) {
-                    let mut on_add = c.clone();
-                    on_add.target_level_diff = a.level_diff;
-                    add_stats.push((a.level_diff, derive_stats(data, &on_add)?));
-                }
+        for a in f.uptime.iter().filter_map(|w| w.add.as_ref()) {
+            if !(a.armor.is_finite() && a.armor >= 0.0) {
+                return Err("an add's armor must be 0 or more".into());
+            }
+            if !add_stats.iter().any(|(d, _)| *d == a.level_diff) {
+                let mut on_add = c.clone();
+                on_add.target_level_diff = a.level_diff;
+                add_stats.push((a.level_diff, derive_stats(data, &on_add)?));
             }
         }
         let mut used = Usage::default();
@@ -483,6 +485,10 @@ impl<'a> Model<'a> {
                 }
             })
             .collect();
+        let kill_crit = abilities
+            .iter()
+            .map(|(n, _)| talents.kill_crit(n))
+            .collect();
         let combo_on_hit = abilities
             .iter()
             .map(|(n, _)| talents.combo_on_hit(n))
@@ -620,6 +626,8 @@ impl<'a> Model<'a> {
             crit_bonus,
             combo_on_crit,
             combo_refund,
+            kill_crit,
+            kills: f.kill_times(),
             combo_on_hit,
             max_energy_use,
             gates,

@@ -587,7 +587,7 @@
      {
       "kind": "crit_damage_percent",
       "per_rank": 6,
-      "abilities": ["auto_shot", "aimed_shot", "multi_shot", "arcane_shot", "sniper_shot"]
+      "abilities": ["auto_shot", "aimed_shot", "multi_shot", "arcane_shot", "sniper_shot", "serpent_sting"]
      }
     ],
     "status": "placeholder",

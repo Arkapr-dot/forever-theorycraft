@@ -47,7 +47,7 @@ impl<'a> Model<'a> {
         dots: &[Option<DotState>],
     ) -> bool {
         let g = &self.gates[i];
-        let up = |j: usize| buff_until[j] > t + EPS || dots[j].is_some();
+        let up = |j: usize| buff_until[j] > t + EPS || dots[self.dot_slot(j, t)].is_some();
         let ready = |j: usize| cd_ready[j] <= t + EPS;
         energy + EPS >= g.min_energy
             && combo >= g.min_combo

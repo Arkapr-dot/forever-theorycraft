@@ -6,9 +6,9 @@ import { Characters } from "./Characters";
 import { foundKey, loadStore, openEntry, saveStore, withEntry, type Store } from "./characters";
 import { addTalentAbilities, classById, type ClassInfo } from "./classes";
 import { Assumptions, CharacterSheet } from "./Dialogs";
-import { Encounter, roleDps } from "./Encounter";
+import { Encounter, roleDps, seconds, type Basis } from "./Encounter";
 import { call, runLatest, type Character, type ClassData, type BuffValues, type SimResult, type Stats, type WeightsResult, type RotationResult } from "./engine";
-import { Header } from "./Header";
+import { Sidebar, Topbar } from "./Header";
 import { Equipment } from "./tabs/Equipment";
 import { hasGear, loadItems, subset, type ItemDb } from "./items";
 import { Fight } from "./tabs/Fight";
@@ -20,6 +20,7 @@ import { TalentPanel } from "./TalentPanel";
 import { Modal } from "./ui";
 
 const TONE_KEY = "forever-theorycraft:tone";
+const BASIS_KEY = "forever-theorycraft:dps-basis";
 
 export type Tone = "night" | "day";
 /** The worker: running, and which job; `ms` is the time of the last simulation, `epMs` of the last EP run. */
@@ -79,6 +80,9 @@ export function App() {
   const [progress, setProgress] = useState<Progress>();
   const [tab, setTab] = useState<Tab>("overview");
   const [tone, setTone] = useState<Tone>(loadTone);
+  // Which time the big DPS divides by; a view choice, kept out of the build.
+  const [basis, setBasis] = useState<Basis>(() => (localStorage.getItem(BASIS_KEY) === "active" ? "active" : "fight"));
+  useEffect(() => localStorage.setItem(BASIS_KEY, basis), [basis]);
   const [dialog, setDialog] = useState<"sheet" | "assumptions">();
   /** The item database, loaded when the character wears gear or the Equipment tab opens. */
   const [db, setDb] = useState<ItemDb>();
@@ -165,8 +169,10 @@ export function App() {
   const manaOut = useMemo(() => (sim && sim.stats.mana > 0 ? sim.mana.find((p) => p.mana < 250)?.time : undefined), [sim]);
 
   return (
-    <>
-      <Header tone={tone} setTone={setTone} character={c} page={page} setPage={setPage} store={store} open={open} />
+    <div className="shell">
+      <Sidebar page={page} setPage={setPage} />
+      <div className="column">
+      <Topbar tone={tone} setTone={setTone} character={c} page={page} store={store} open={open} />
       <main className="wrap">
         {page === "characters" ? <Characters store={store} setStore={setStore} open={open} /> : (
         <div className="studio">
@@ -174,7 +180,7 @@ export function App() {
             openTalents={() => setTab("talents")} openSheet={() => setDialog("sheet")} />
           <div className="desk">
             {error && <p className="alert" role="alert">{error}</p>}
-            <Encounter c={c} cls={cls} sim={sim} stale={stale} status={status} progress={progress} setC={setC}
+            <Encounter c={c} cls={cls} sim={sim} stale={stale} status={status} progress={progress} setC={setC} basis={basis} setBasis={setBasis}
               rerun={() => setRuns((x) => x + 1)} openAssumptions={() => setDialog("assumptions")} />
             <div className="tabs" role="tablist" aria-label="Simulation views">
               {TABS.map(([id, name]) => (
@@ -182,7 +188,7 @@ export function App() {
               ))}
             </div>
             <div className="tabpage" role="tabpanel">
-              {tab === "overview" && <Overview data={data} sim={sim} goal={c.fight.goal} gear={stats?.gear} buffs={buffs} manaOut={manaOut} openRotation={() => setTab("rotation")} />}
+              {tab === "overview" && <Overview data={data} sim={sim} goal={c.fight.goal} seconds={sim ? seconds(sim, basis) : 1} gear={stats?.gear} buffs={buffs} manaOut={manaOut} openRotation={() => setTab("rotation")} />}
               {tab === "casts" && <Casts data={data} sim={sim} c={c} />}
               {tab === "equipment" && <Equipment c={c} cls={cls} stats={stats} db={db} weights={weights} error={gearError} update={update} />}
               {tab === "talents" && data.talents && <TalentPanel tree={data.talents} data={data} level={c.level} build={c.talents ?? {}} defaultBuild={cls.talents}
@@ -203,12 +209,13 @@ export function App() {
           </button>
         </footer>
       </main>
+      </div>
       <Modal open={dialog === "sheet"} title="Character details" onClose={() => setDialog(undefined)}>
         {stats && <CharacterSheet s={stats} race={cls.races.find((r) => r.id === c.race)?.status} />}
       </Modal>
       <Modal open={dialog === "assumptions"} title="Model assumptions" onClose={() => setDialog(undefined)}>
         <Assumptions c={c} cls={cls} gaps={sim?.gaps ?? []} data={data} />
       </Modal>
-    </>
+    </div>
   );
 }

@@ -28,19 +28,23 @@ function spends(data: ClassData) {
   return parts.length > 1 ? `${parts.slice(0, -1).join(", ")} and ${parts[parts.length - 1]}` : parts[0];
 }
 
-export function Overview({ data, sim, goal, gear, buffs, manaOut, openRotation }: { data: ClassData; sim?: SimResult; goal?: Goal; gear?: GearSummary; buffs?: BuffValues; manaOut?: number; openRotation: () => void }) {
+export function Overview({ data, sim, goal, seconds, gear, buffs, manaOut, openRotation }: { data: ClassData; sim?: SimResult; goal?: Goal; /** What the DPS figures divide by (whole fight or active time). */ seconds: number; gear?: GearSummary; buffs?: BuffValues; manaOut?: number; openRotation: () => void }) {
   if (!sim) return <p className="muted pad">No results yet. Set up the character (level, race, talents, rotation, target), then press Simulate.</p>;
   const casts = sim.sources.slice(1).reduce((s, x) => s + x.casts, 0);
   // Ignoring adds, damage to adds does not count.
   const counted = (s: SimResult["sources"][number]) => (goal === "boss" ? s.damage : s.damage + s.add_damage);
-  const total = goal === "boss" ? sim.dps_mean : sim.total_dps_mean;
-  const shareOf = (s: SimResult["sources"][number]) => (total > 0 ? (100 * counted(s)) / sim.duration_seconds / total : 0);
+  const total = (goal === "boss" ? sim.dps_mean : sim.total_dps_mean) * sim.duration_seconds / seconds;
+  // A buff's value is a fight-DPS difference; over active time it scales like the rest.
+  // Active time with the boss alone counted leaves out the add phases, so add damage keeps the whole fight.
+  const addSeconds = goal === "boss" ? sim.duration_seconds : seconds;
+  const buffValue = (name: string) => (buffs?.[name] === undefined ? undefined : buffs[name] * sim.duration_seconds / seconds);
+  const shareOf = (s: SimResult["sources"][number]) => (total > 0 ? (100 * counted(s)) / seconds / total : 0);
   const top = Math.max(...sim.sources.map(shareOf), 1);
   const open = opening(data, sim);
   const uses = spends(data);
   // Most damage first; a buff ranks by the DPS lost without it, and waits at the end until that is known.
   const isBuffRow = (s: SimResult["sources"][number]) => isBuff(sim, s.name) && s.damage === 0 && s.casts > 0;
-  const rank = (s: SimResult["sources"][number]) => isBuffRow(s) ? buffs?.[s.name] ?? -Infinity : counted(s) / sim.duration_seconds;
+  const rank = (s: SimResult["sources"][number]) => isBuffRow(s) ? buffValue(s.name) ?? -Infinity : counted(s) / seconds;
   const rows = [...sim.sources].sort((a, b) => rank(b) - rank(a));
   const worse = sim.sources.filter((s) => isBuff(sim, s.name) && s.damage === 0 && s.casts > 0 && (buffs?.[s.name] ?? 0) < -0.05);
   return (
@@ -54,7 +58,7 @@ export function Overview({ data, sim, goal, gear, buffs, manaOut, openRotation }
       </div>
       {rows.map((s, i) => {
         const buff = isBuffRow(s);
-        const value = buffs?.[s.name];
+        const value = buffValue(s.name);
         const share = value === undefined ? 0 : (100 * value) / total;
         return buff ? (
           <div className="damage abil buff" key={s.name}
@@ -66,10 +70,10 @@ export function Overview({ data, sim, goal, gear, buffs, manaOut, openRotation }
             <span className="num">{s.casts.toFixed(0)}</span>
           </div>
         ) : (
-          <div className="damage abil" key={s.name} title={`${s.crits.toFixed(1)} crits · ${s.misses.toFixed(1)} misses${s.ticks ? ` · ${s.ticks.toFixed(1)} ticks` : ""} per fight${s.add_damage > 0 ? ` · ${(s.add_damage / sim.duration_seconds).toFixed(1)} DPS on adds` : ""}`}>
+          <div className="damage abil" key={s.name} title={`${s.crits.toFixed(1)} crits · ${s.misses.toFixed(1)} misses${s.ticks ? ` · ${s.ticks.toFixed(1)} ticks` : ""} per fight${s.add_damage > 0 ? ` · ${(s.add_damage / addSeconds).toFixed(1)} DPS on adds` : ""}`}>
             <span className="row"><GameIcon icon={iconOf(data, s.name)} name={label(s.name)} size={32} /><b>{label(s.name)}</b></span>
             <Meter value={shareOf(s)} max={top} color={`var(--bar${i % 4})`} />
-            <span className="num strong">{(counted(s) / sim.duration_seconds).toFixed(1)}</span>
+            <span className="num strong">{(counted(s) / seconds).toFixed(1)}</span>
             <span className="num">{shareOf(s).toFixed(1)}%</span>
             <span className="num">{s.casts.toFixed(0)}</span>
           </div>
