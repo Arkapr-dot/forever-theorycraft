@@ -1094,3 +1094,44 @@ fn night_elf_hunter_60_buff_window_golden() {
 }
 
 const NIGHT_ELF_BUFF_DPS: f64 = 137.20843840665003;
+
+#[test]
+fn auto_shot_triggers_the_ranged_weapon_proc_only_hand_calculated() {
+    use forever_engine::{OnHitProc, Status};
+    let mut c = plain();
+    let fire = |name: &str, ranged_only: bool| OnHitProc {
+        name: name.into(),
+        chance_percent: 100.0,
+        procs_per_minute: None,
+        min_damage: 40.0,
+        max_damage: 40.0,
+        crit_multiplier: 1.5,
+        extra_attack_power: None,
+        main_hand_only: false,
+        off_hand_only: false,
+        ranged_only,
+        swings_only: false,
+        strength: 0.0,
+        duration: 0.0,
+        energy: 0.0,
+        normalized: false,
+        school: Some("fire".into()),
+        dot_damage: 0.0,
+        dot_seconds: 0.0,
+        extra_attacks: 0,
+        attack_power: 0.0,
+        haste_percent: 0.0,
+        creature: None,
+        creature_attack_power: 0.0,
+        status: Status::Verified,
+        source: "test".into(),
+    };
+    // A melee weapon's proc does nothing for a hunter; the bow's fires on each of the
+    // 10 shots for 40 fire damage (no crit, no armor).
+    c.procs = vec![fire("sword", false), fire("bow", true)];
+    let r = simulate(&data(), &c).unwrap();
+    assert!(r.sources.iter().all(|s| s.name != "sword"));
+    let bow = source(&r, "bow");
+    assert_eq!(bow.casts, 10.0);
+    assert!((bow.damage - 400.0).abs() < 1e-9);
+}

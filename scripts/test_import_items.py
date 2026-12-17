@@ -131,7 +131,8 @@ class ProcTests(unittest.TestCase):
         self.assertEqual([e.get("simulated", False) for e in effects], [True, False, True, False])
         self.assertEqual((proc["min_damage"], use["attack_power"], use["cooldown"]), (160, 280, 120))
         effects, proc, _ = m.sort_effects(["Chance on hit: Blasts a target for 75 Frost damage."], "x", None, ranged=True)
-        self.assertIsNone(proc)
+        # A ranged weapon cmangos lacks: 3 per minute, like the Classic ranged-weapon procs.
+        self.assertEqual((proc["procs_per_minute"], proc["status"]), (3, "placeholder"))
 
     def test_wand_school_damage_and_extra_damage(self):
         t = m.parse_tooltip(["Ranged\tWand", "65 - 122 Arcane Damage\tSpeed 1.60", "+ 5 - 10 Fire Damage"])

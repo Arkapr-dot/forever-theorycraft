@@ -431,3 +431,35 @@ fn attack_speed_from_each_item_multiplies_hand_calculated() {
     // 1.01 x 1.01 x 1.01 = 1.030301.
     close(g.gear_haste_percent, 3.0301);
 }
+
+#[test]
+fn ranged_weapon_proc_golden() {
+    // Featherstorm Longbow's Storm Shot (placeholder rate) on a hunter's Auto Shot.
+    let data = ClassData::from_json(include_str!("../../../data/hunter/class.json"))
+        .unwrap()
+        .with_talents_json(include_str!("../../../data/hunter/talents.json"))
+        .unwrap();
+    let db = ItemDb::from_json(include_str!("../../../data/items.json")).unwrap();
+    let mut c = Character::from_json(include_str!(
+        "../../../examples/night-elf-hunter-60-gear.json"
+    ))
+    .unwrap();
+    c.gear.insert("Ranged".into(), 278219);
+    let (g, s) = apply_gear(&data, &c, &db).unwrap();
+    assert!(g.procs.iter().any(|p| p.ranged_only));
+    assert!(s.not_simulated.iter().all(|e| !e.contains("Storm Shot")));
+    let r = simulate(&data, &g).unwrap();
+    assert!(
+        r.sources
+            .iter()
+            .any(|x| x.name == "featherstorm_longbow" && x.casts > 0.0)
+    );
+    assert!(r.gaps.iter().any(|x| x.name == "proc:featherstorm_longbow"));
+    assert!(
+        (r.dps_mean - RANGED_PROC_DPS).abs() < 1e-6,
+        "{}",
+        r.dps_mean
+    );
+}
+
+const RANGED_PROC_DPS: f64 = 195.6126226753442;

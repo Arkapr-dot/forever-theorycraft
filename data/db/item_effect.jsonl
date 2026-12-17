@@ -94,7 +94,7 @@
 {"item_id":12968,"position":0,"text":"Equip: Increases damage done by Frost spells and effects by up to 13.","kind":"spell"}
 {"item_id":12969,"position":0,"text":"Chance on hit: Deals 51 Nature damage every 2 sec to all enemies within an 8 yard radius of the caster for 10 sec.","kind":"unknown"}
 {"item_id":13143,"position":0,"text":"Use: A protective mana shield surrounds the caster absorbing 500 damage. While the shield holds, increases mana regeneration by 22 every 5 sec for 30 min. (30 Min Cooldown)","kind":"utility"}
-{"item_id":13146,"position":0,"text":"Chance on hit: Strike the target with a Flaming Shell for 32 to 45 Fire damage.","kind":"damage_proc"}
+{"item_id":13146,"position":0,"text":"Chance on hit: Strike the target with a Flaming Shell for 32 to 45 Fire damage.","kind":"damage_proc","simulated":true}
 {"item_id":13148,"position":0,"text":"Chance on hit: Blasts a target for 160 to 250 Frost damage.","kind":"damage_proc","simulated":true}
 {"item_id":13164,"position":0,"text":"Use: Increases Fire Resistance by 20 and deals 20 Fire damage to anyone who strikes you with a melee attack for 5 min. (30 Min Cooldown)","kind":"utility"}
 {"item_id":13171,"position":0,"text":"Use: Flick the lighter, dealing 210 Fire damage to all enemies in a cone in front of you. Deals 2 times as much damage to Plants. (2 Min Cooldown)","kind":"unknown"}
@@ -177,7 +177,7 @@
 {"item_id":15866,"position":0,"text":"Use: Restores 50 mana every 3 sec for 15 sec. (30 Min Cooldown)","kind":"spell"}
 {"item_id":15867,"position":0,"text":"Use: Increases all resistances by 27 for 30 sec. (5 Min Cooldown)","kind":"utility"}
 {"item_id":15873,"position":0,"text":"Use: Increases Stamina by 40 and reduces physical damage taken by 20 for 125 sec. However, lowers Strength and Agility by 10 and increases magical damage taken by up to 80. (10 Min Cooldown)","kind":"utility"}
-{"item_id":16004,"position":0,"text":"Chance on hit: Fires a Shadow Shot at the target for 21 to 31 Shadow damage.","kind":"damage_proc"}
+{"item_id":16004,"position":0,"text":"Chance on hit: Fires a Shadow Shot at the target for 21 to 31 Shadow damage.","kind":"damage_proc","simulated":true}
 {"item_id":16009,"position":0,"text":"Equip: Reduces the hit chance of Silence effects against you by 7%.","kind":"utility"}
 {"item_id":16022,"position":0,"text":"Use: Activates your Arcanite Dragonling to fight for you for 1 min. (60 Min Cooldown)","kind":"utility"}
 {"item_id":16666,"position":0,"text":"Equip: Your spells pierce 2 Magical Resistance.","kind":"spell"}
@@ -204,7 +204,7 @@
 {"item_id":17744,"position":0,"text":"Equip: Reduces the duration of all poison effects applied to you by 10%.","kind":"utility"}
 {"item_id":17744,"position":1,"text":"Use: Removes 1 poison effects. (5 Min Cooldown)","kind":"utility"}
 {"item_id":17752,"position":0,"text":"Chance on hit: Sends a shadowy bolt at the enemy causing 55 to 85 Shadow damage.","kind":"damage_proc","simulated":true}
-{"item_id":17753,"position":0,"text":"Chance on hit: Strike your target with Keeper's Sting for 23 to 33 Nature damage.","kind":"damage_proc"}
+{"item_id":17753,"position":0,"text":"Chance on hit: Strike your target with Keeper's Sting for 23 to 33 Nature damage.","kind":"damage_proc","simulated":true}
 {"item_id":17759,"position":0,"text":"Use: Absorbs 546 to 1014 Physical damage. Lasts 10 sec. (5 Min Cooldown)","kind":"utility"}
 {"item_id":17759,"position":1,"text":"Equip: Reduces the hit chance of Stun and Fear effects against you by 1%.","kind":"utility"}
 {"item_id":17766,"position":0,"text":"Chance on hit: Wounds the target for 168 damage and lowers their armor by 100.","kind":"damage_proc","simulated":true}
@@ -251,7 +251,7 @@
 {"item_id":18378,"position":0,"text":"Equip: Your spells pierce 2 Magical Resistance.","kind":"spell"}
 {"item_id":18382,"position":0,"text":"Equip: Restores 15 Health per 5 sec.","kind":"utility"}
 {"item_id":18383,"position":0,"text":"Equip: Adds 2 Arcane damage to your melee attacks.","kind":"damage_proc","simulated":true}
-{"item_id":18388,"position":1,"text":"Chance on hit: Shatter the target, dealing 49 Physical damage. Deals 3 times as much damage to Earth Elementals, Golems, and Titan-forged.","kind":"damage_proc"}
+{"item_id":18388,"position":1,"text":"Chance on hit: Shatter the target, dealing 49 Physical damage. Deals 3 times as much damage to Earth Elementals, Golems, and Titan-forged.","kind":"damage_proc","simulated":true}
 {"item_id":18388,"position":0,"text":"Equip: Improves your chance to hit with ranged weapons by 1.0%.","kind":"unknown"}
 {"item_id":18396,"position":0,"text":"Equip: Chance on landing a damaging spell to assault the target's mind, increasing the casting time of all spells by 10% for 30 sec. Stacks up to 5 times.","kind":"spell"}
 {"item_id":18406,"position":0,"text":"Equip: Restores 12 Health per 5 sec.","kind":"utility"}
@@ -476,7 +476,7 @@
 {"item_id":272438,"position":0,"text":"Use: Increases your critical strike chance with all spells and attacks by 5% for 20 sec or until you deal a non-periodic critical effect. (6 Min Cooldown)","kind":"spell"}
 {"item_id":272439,"position":0,"text":"Use: Increases Spirit by 72 for 15 sec. (6 Min Cooldown)","kind":"utility"}
 {"item_id":272440,"position":0,"text":"Use: Increases your Block chance by 8% for 15 sec. This effect is doubled in Strongholds and Cities. (6 Min Cooldown)","kind":"utility"}
-{"item_id":272999,"position":0,"text":"Chance on hit: Wounds the target for 14 Physical damage.","kind":"damage_proc"}
+{"item_id":272999,"position":0,"text":"Chance on hit: Wounds the target for 14 Physical damage.","kind":"damage_proc","simulated":true}
 {"item_id":273049,"position":0,"text":"Use: Increase experience gained from slaying Undead by 10% for 5 min.","kind":"utility"}
 {"item_id":273089,"position":0,"text":"Use: Escape all immobilizing effects. (30 Min Cooldown)","kind":"utility"}
 {"item_id":273137,"position":0,"text":"Use: Restores 1046 mana over 24 sec. Must remain seated while drinking. (10 Min Cooldown)","kind":"spell"}
@@ -495,7 +495,7 @@
 {"item_id":274265,"position":0,"text":"Chance on hit: Assault the target with a dangerous toxin, dealing 50 to 76 Nature damage. Deals 3 times as much damage to Plants.","kind":"damage_proc","simulated":true}
 {"item_id":274270,"position":0,"text":"Chance on hit: Assault the target with a dangerous toxin, dealing 100 to 152 Nature damage. Deals 3 times as much damage to Plants.","kind":"damage_proc","simulated":true}
 {"item_id":274271,"position":0,"text":"Chance on hit: Assault the target with a dangerous toxin, dealing 50 to 76 Nature damage. Deals 3 times as much damage to Plants.","kind":"damage_proc","simulated":true}
-{"item_id":274293,"position":0,"text":"Chance on hit: Launch a magic severing bolt at the target, dealing 36 Physical damage and interrupting the spell being cast for 5 sec.","kind":"damage_proc"}
+{"item_id":274293,"position":0,"text":"Chance on hit: Launch a magic severing bolt at the target, dealing 36 Physical damage and interrupting the spell being cast for 5 sec.","kind":"damage_proc","simulated":true}
 {"item_id":274609,"position":0,"text":"Use: Inflict 88 to 112 Fire damage to your current target and an additional 225 damage over 10 sec. Inflicts 2 times as much damage to Beast and Serpentine targets. (5 Min Cooldown)","kind":"unknown"}
 {"item_id":274615,"position":0,"text":"Use: Increases damage and healing done by magical spells and effects by up to 19 for 30 sec.","kind":"spell"}
 {"item_id":274641,"position":0,"text":"Use: Transform all enemies within 10 yds into scarabs, slowing movement speed by 45% for 10 sec. Qiraji and Silithid targets are stunned for 5 sec. (7 Min Cooldown)","kind":"utility"}
@@ -511,8 +511,8 @@
 {"item_id":275028,"position":0,"text":"Equip: Increased Mining +4.","kind":"utility"}
 {"item_id":275044,"position":0,"text":"Equip: Restores 5 Health per 5 sec.","kind":"utility"}
 {"item_id":275347,"position":0,"text":"Use: Stuns target Undead for 6 sec. (5 Min Cooldown)","kind":"utility"}
-{"item_id":275439,"position":0,"text":"Chance on hit: Blunderflame the target for 1 to 111 Fire damage.","kind":"damage_proc"}
-{"item_id":275441,"position":0,"text":"Chance on hit: Cremate the target for 56 Fire damage.","kind":"damage_proc"}
+{"item_id":275439,"position":0,"text":"Chance on hit: Blunderflame the target for 1 to 111 Fire damage.","kind":"damage_proc","simulated":true}
+{"item_id":275441,"position":0,"text":"Chance on hit: Cremate the target for 56 Fire damage.","kind":"damage_proc","simulated":true}
 {"item_id":275630,"position":0,"text":"Equip: Chance on harmful spell cast to reduce target's attack power by 60 for 30 sec.","kind":"utility"}
 {"item_id":275645,"position":0,"text":"Chance on hit: Heals the wielder for 182 damage over 14 sec.","kind":"utility"}
 {"item_id":275647,"position":0,"text":"Equip: Your healing spells have a 5% chance to remove 1 Poison effect from the target.","kind":"spell"}
@@ -533,7 +533,7 @@
 {"item_id":278209,"position":0,"text":"Equip: Increases damage done to Demons by magical spells and effects by up to 26.","kind":"spell"}
 {"item_id":278216,"position":0,"text":"Equip: Deals 1 to 113 damage whenever you block. Damage range and school change with the Season.","kind":"utility"}
 {"item_id":278218,"position":0,"text":"Equip: Misses with Rumination have a 50% chance to strike again.","kind":"utility"}
-{"item_id":278219,"position":0,"text":"Chance on hit: Strike your ranged target with a Storm Shot for 90 to 134 Nature damage.","kind":"damage_proc"}
+{"item_id":278219,"position":0,"text":"Chance on hit: Strike your ranged target with a Storm Shot for 90 to 134 Nature damage.","kind":"damage_proc","simulated":true}
 {"item_id":278221,"position":0,"text":"Equip: Increases damage done to Undead by magical spells and effects by up to 26.","kind":"spell"}
 {"item_id":278229,"position":0,"text":"Equip: Chance on harmful spell cast to deal 82 to 114 Shadow damage to the target and drain 98 Mana. Deals 3 times as much damage to Undead.","kind":"spell"}
 {"item_id":278238,"position":0,"text":"Equip: Reduces the Mana cost of spells by 1%.","kind":"spell"}
@@ -615,7 +615,7 @@
 {"item_id":280766,"position":0,"text":"Use: Reach into the bag and hope for the best.","kind":"utility"}
 {"item_id":2820,"position":0,"text":"Use: Increases run speed by 40% for 10 sec. (6 Min Cooldown)","kind":"utility"}
 {"item_id":282632,"position":0,"text":"Chance on hit: Blast the enemy, inflicting 70 Fire damage.","kind":"damage_proc","simulated":true}
-{"item_id":284050,"position":0,"text":"Chance on hit: Strike your target with a Poisonous Sting, inflicting 27 damage every 3 sec for 9 sec.","kind":"dot_proc"}
+{"item_id":284050,"position":0,"text":"Chance on hit: Strike your target with a Poisonous Sting, inflicting 27 damage every 3 sec for 9 sec.","kind":"dot_proc","simulated":true}
 {"item_id":284065,"position":0,"text":"Equip: Increases damage done by Shadow spells and effects by up to 24.","kind":"spell"}
 {"item_id":284262,"position":0,"text":"Equip: Reduces the target enemy's attack power by 60 for 30 sec.","kind":"utility"}
 {"item_id":285278,"position":0,"text":"Equip: Thrown attacks explode on impact, causing 4 to 37 Fire damage to nearby enemies.","kind":"unknown"}
@@ -629,7 +629,7 @@
 {"item_id":287074,"position":0,"text":"Equip: Restores 2 Health per 5 sec.","kind":"utility"}
 {"item_id":2915,"position":0,"text":"Chance on hit: Hurls a fiery ball that causes 270 to 330 Fire damage and an additional 100 damage over 8 sec.","kind":"damage_proc","simulated":true}
 {"item_id":2950,"position":0,"text":"Equip: Increases damage done by Frost spells and effects by up to 10.","kind":"spell"}
-{"item_id":3078,"position":0,"text":"Chance on hit: Wounds the target for 42 damage. Naga are Stunned for 2 sec.","kind":"damage_proc"}
+{"item_id":3078,"position":0,"text":"Chance on hit: Wounds the target for 42 damage. Naga are Stunned for 2 sec.","kind":"damage_proc","simulated":true}
 {"item_id":3456,"position":0,"text":"Use: Summons a tracking hound that will protect you for 3 min. (10 Min Cooldown)","kind":"utility"}
 {"item_id":3822,"position":0,"text":"Chance on hit: Sends a shadowy bolt at the enemy causing 35 Shadow damage.","kind":"damage_proc","simulated":true}
 {"item_id":4117,"position":0,"text":"Equip: Increases damage done by Fire spells and effects by up to 13.","kind":"spell"}
@@ -644,7 +644,7 @@
 {"item_id":5613,"position":1,"text":"3 Charges","kind":"utility"}
 {"item_id":5815,"position":0,"text":"Chance on hit: Blasts a target for 75 Frost damage.","kind":"damage_proc","simulated":true}
 {"item_id":6220,"position":0,"text":"Chance on hit: Blasts a target for 42 Fire damage.","kind":"damage_proc","simulated":true}
-{"item_id":6469,"position":0,"text":"Chance on hit: Venom Shot the target for 23 to 33 Nature damage.","kind":"damage_proc"}
+{"item_id":6469,"position":0,"text":"Chance on hit: Venom Shot the target for 23 to 33 Nature damage.","kind":"damage_proc","simulated":true}
 {"item_id":6472,"position":0,"text":"Chance on hit: Poisons target for 7 Nature damage every 3 sec for 12 sec.","kind":"dot_proc","simulated":true}
 {"item_id":6681,"position":0,"text":"Chance on hit: Hurl spikes at the target, dealing 45 Physical damage and jumping to 1 additional nearby enemy. Each jump reduces the damage by 50%.","kind":"damage_proc","simulated":true}
 {"item_id":6723,"position":0,"text":"Equip: Reduces the hit chance of Fear effects against you by 2%.","kind":"utility"}
@@ -681,7 +681,7 @@
 {"item_id":9379,"position":0,"text":"Chance on hit: Increases your chance to Parry attacks by 2% for 9 sec.","kind":"utility"}
 {"item_id":9394,"position":0,"text":"Use: Charge an enemy, knocking it silly for 30 seconds. Also knocks you down, stunning you for a short period of time. Any damage caused will revive the target. (30 Min Cooldown)","kind":"unknown"}
 {"item_id":9404,"position":0,"text":"Use: Reduces your fall speed for 10 sec. (30 Min Cooldown)","kind":"utility"}
-{"item_id":9412,"position":0,"text":"Chance on hit: Strike your ranged target with a Fire Blast for 22 to 34 Fire damage.","kind":"damage_proc"}
+{"item_id":9412,"position":0,"text":"Chance on hit: Strike your ranged target with a Fire Blast for 22 to 34 Fire damage.","kind":"damage_proc","simulated":true}
 {"item_id":9418,"position":0,"text":"Chance on hit: Rend earth and stone, dealing 196 Physical damage. Deals 3 times as much damage to Earth Elementals, Golems, and Titan-forged.","kind":"damage_proc","simulated":true}
 {"item_id":944,"position":0,"text":"Equip: Your spells pierce 8 Magical Resistance.","kind":"spell"}
 {"item_id":944,"position":1,"text":"Equip: Increases damage done by Fire spells and effects by up to 100.","kind":"spell"}

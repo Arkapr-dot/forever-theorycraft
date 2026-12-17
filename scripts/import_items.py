@@ -119,11 +119,12 @@ def load_rates(path=RAW_PROCS):
         return {r["item_id"]: r for r in json.load(f)["items"]}
 
 
-def make_proc(name, effect, rate, where):
+def make_proc(name, effect, rate, where, ranged=False):
     """A sorted proc effect and its Classic rate (or None) -> a proc record.
 
     The chance written in the tooltip is Forever's own and comes first; then the cmangos rate;
-    an item cmangos lacks gets the Classic default for a chance on hit (placeholder)."""
+    an item cmangos lacks gets the Classic default for a chance on hit, or on a ranged weapon
+    3 per minute, the rate of the Classic ranged-weapon procs (placeholder)."""
     p = {"name": name}
     if "chance_percent" in effect:
         p["chance_percent"] = effect["chance_percent"]
@@ -141,6 +142,10 @@ def make_proc(name, effect, rate, where):
         status, source = "sourced", (f"{CMANGOS}: spell {rate['spell_id']} {rate['spell']} (chance 101: "
                                      f"1.8 x weapon speed % in the main hand, 1.6 x in the off hand); {where}: the effect; "
                                      f"{NOT_CHECKED}")
+    elif ranged:
+        p["procs_per_minute"] = 3
+        status, source = "placeholder", (f"{where}: the effect; no rate known: 3 per minute on ranged hits, the rate "
+                                         "cmangos gives the Classic ranged-weapon procs (Shadow Shot, Fire Blast, ...)")
     else:
         p["normalized"] = True
         status, source = "placeholder", (f"{where}: the effect; no rate known: the Classic default for a chance on hit "
@@ -153,13 +158,13 @@ def make_proc(name, effect, rate, where):
 def sort_effects(texts, owner, rate, proc=None, ranged=False, where="fc-site tooltip"):
     """Effect lines -> ([{text, kind, simulated}], proc, use). The first proc the engine can run
     becomes `proc` (unless one is given), an on-use stat buff becomes `use`. A ranged weapon's
-    proc is not simulated: the engine has no procs on ranged attacks."""
+    proc triggers on ranged attacks only (the engine's `ranged_only`)."""
     out, use, claimed = [], None, False
     for text in texts:
         c = classify(text)
         e = {"text": text, "kind": c["kind"]}
-        if c["kind"] in PROC_KINDS and not ranged and not claimed:
-            proc = proc or make_proc(owner, c, rate, where)
+        if c["kind"] in PROC_KINDS and not claimed:
+            proc = proc or make_proc(owner, c, rate, where, ranged)
             claimed = e["simulated"] = True
         elif c["kind"] == "on_use" and use is None:
             use = {k: c[k] for k in ("attack_power", "strength", "haste_percent", "duration", "cooldown") if k in c}

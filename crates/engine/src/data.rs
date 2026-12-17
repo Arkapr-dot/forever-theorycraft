@@ -437,6 +437,10 @@ pub struct OnHitProc {
     /// Only hits with the off hand can trigger it (an enchant on the off-hand weapon).
     #[serde(default, skip_serializing_if = "is_false")]
     pub off_hand_only: bool,
+    /// Only ranged attacks can trigger it (a proc on the ranged weapon): a melee
+    /// class's Shoot, a ranged class's Auto Shot.
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub ranged_only: bool,
     /// Only white swings trigger it, not abilities.
     #[serde(default, skip_serializing_if = "is_false")]
     pub swings_only: bool,

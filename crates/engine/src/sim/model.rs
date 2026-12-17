@@ -385,10 +385,11 @@ impl<'a> Model<'a> {
         } else {
             [coat(0); 2]
         };
+        // A ranged class has only its ranged weapon's procs.
         let procs: Vec<OnHitProc> = if stats.melee.is_some() {
             c.procs.clone()
         } else {
-            Vec::new()
+            c.procs.iter().filter(|p| p.ranged_only).cloned().collect()
         };
         // A Strength buff counts as the attack power the same Strength gives on
         // the character sheet (talents and raid buffs that scale Strength included).
@@ -642,7 +643,7 @@ impl<'a> Model<'a> {
                         name: format!("ability:{}", sh.name),
                         status: Status::Placeholder,
                         source: "Classic: one shot per ranged weapon speed, miss and crit \
-                                 only, no poisons or procs (Forever not checked)"
+                                 only, no poisons, only the ranged weapon's procs (Forever not checked)"
                             .into(),
                     });
                 }

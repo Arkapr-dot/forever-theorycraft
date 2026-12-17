@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Ranged-weapon procs are simulated: 13 bows, guns and crossbows (Dark Iron Rifle, Shell Launcher Shotgun, Featherstorm Longbow, ...) proc from a hunter's Auto Shot or a melee class's Shoot at 3 per minute, the cmangos rate (a placeholder for the Forever-only weapons). No golden moves.
 - Fix: the Casts timeline fills the page width again when the tab was open before the first simulation; it stayed at its 560 px minimum.
 - Fix: after a simulation, picking another boss no longer redraws the DPS chart and the Casts lanes with the new boss's phases; they keep those of the simulated fight until the next run.
 - New web design: cream paper and pine ink, Source Serif and Source Sans served with the site, a top bar with Simulator and Characters one click apart, and the character in a side column with its build details. Each raid shows its landscape behind the boss (The Barrow Deeps, Hyjal Summit, Onyxia's Lair), and phones put the raid first, then the character, the result and tabs that scroll sideways.

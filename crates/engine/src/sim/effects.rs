@@ -97,7 +97,8 @@ impl<'a> Model<'a> {
 
     /// Chances on a landed weapon hit from gear and buffs: damage (physical
     /// damage meets armor), damage over time, a buff, energy, or extra
-    /// main-hand attacks (not from an extra attack).
+    /// main-hand attacks (not from an extra attack). A `ranged` hit triggers
+    /// only the ranged weapon's procs, a melee hit only the others.
     #[allow(clippy::too_many_arguments)]
     pub(super) fn hit_procs(
         &self,
@@ -110,22 +111,29 @@ impl<'a> Model<'a> {
         log: &impl Fn(&mut RunOut, f64, usize, &str, f64),
         extra_ok: bool,
         white: bool,
+        ranged: bool,
     ) {
         let row0 = self.abilities.len() + 1;
+        // A melee class shoots with its own ranged weapon; a ranged class's weapon is its main one.
+        let speed = match &self.shoot {
+            Some(sh) if ranged => sh.weapon.speed,
+            _ => self.hand_speed(off_hand),
+        };
         for (k, p) in self.procs.iter().enumerate() {
             if (p.main_hand_only && off_hand)
                 || (p.off_hand_only && !off_hand)
+                || p.ranged_only != ranged
                 || (p.swings_only && !white)
                 || ((p.extra_attack_power.is_some() || p.extra_attacks > 0) && !extra_ok)
             {
                 continue;
             }
             let chance = match p.procs_per_minute {
-                Some(ppm) => ppm * self.hand_speed(off_hand) / 60.0 * 100.0,
+                Some(ppm) => ppm * speed / 60.0 * 100.0,
                 None if p.normalized => {
                     // cmangos Unit::GetWeaponProcChance: 1.8 x speed main hand, 1.6 x off hand.
                     let per_second = if off_hand { 1.6 } else { 1.8 };
-                    per_second * self.hand_speed(off_hand)
+                    per_second * speed
                 }
                 None => p.chance_percent,
             };
@@ -591,7 +599,18 @@ impl<'a> Model<'a> {
                     self.poison_proc(hand, t, rng, out, trigger_until, log);
                 }
                 if a.procs_enchants.unwrap_or(a.procs_weapon_proc) {
-                    self.hit_procs(hand, t, rap, rng, out, trigger_until, log, true, false);
+                    self.hit_procs(
+                        hand,
+                        t,
+                        rap,
+                        rng,
+                        out,
+                        trigger_until,
+                        log,
+                        true,
+                        false,
+                        self.stats.melee.is_none(),
+                    );
                 }
             }
         }

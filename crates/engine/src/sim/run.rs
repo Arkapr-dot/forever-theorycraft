@@ -423,7 +423,7 @@ impl<'a> Model<'a> {
                 && access == Access::Ranged
                 && next_shot <= t + EPS
             {
-                self.shoot(sh, t, &mut rng, &mut out, &log);
+                self.shoot(sh, t, rap, &mut rng, &mut out, &trigger_until, &log);
                 next_shot = t + sh.weapon.speed;
             }
             if self.stats.melee.is_some() {
@@ -481,6 +481,21 @@ impl<'a> Model<'a> {
                 out.tally[0].credit(dmg, out.on_add);
                 out.add(t, dmg);
                 log(&mut out, t, 0, outcome_name(o), dmg);
+                if landed(o) {
+                    // Auto Shot triggers the ranged weapon's procs.
+                    self.hit_procs(
+                        false,
+                        t,
+                        rap,
+                        &mut rng,
+                        &mut out,
+                        &trigger_until,
+                        &log,
+                        false,
+                        true,
+                        true,
+                    );
+                }
                 next_auto = t + interval;
             }
 
