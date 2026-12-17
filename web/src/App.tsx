@@ -8,7 +8,7 @@ import { addTalentAbilities, classById, type ClassInfo } from "./classes";
 import { Assumptions, CharacterSheet } from "./Dialogs";
 import { Encounter, roleDps, seconds, type Basis } from "./Encounter";
 import { call, runLatest, type Character, type ClassData, type BuffValues, type SimResult, type Stats, type WeightsResult, type RotationResult } from "./engine";
-import { Sidebar, Topbar } from "./Header";
+import { Header } from "./Header";
 import { Equipment } from "./tabs/Equipment";
 import { hasGear, loadItems, subset, type ItemDb } from "./items";
 import { Fight } from "./tabs/Fight";
@@ -171,15 +171,13 @@ export function App() {
   const manaOut = useMemo(() => (sim && sim.stats.mana > 0 ? sim.mana.find((p) => p.mana < 250)?.time : undefined), [sim]);
 
   return (
-    <div className="shell">
-      <Sidebar page={page} setPage={setPage} />
-      <div className="column">
-      <Topbar tone={tone} setTone={setTone} character={c} page={page} store={store} open={open} />
-      <main className="wrap">
+    <>
+      <Header tone={tone} setTone={setTone} character={c} page={page} setPage={setPage} store={store} open={open} />
+      <main className={page === "characters" ? "wrap library" : "wrap"}>
         {page === "characters" ? <Characters store={store} setStore={setStore} open={open} /> : (
         <div className="studio">
           <CharacterCard c={c} cls={cls} stats={stats} manaOut={stale ? undefined : manaOut} simulated={sim !== undefined && !stale} setC={setC}
-            openTalents={() => setTab("talents")} openSheet={() => setDialog("sheet")} />
+            openTalents={() => setTab("talents")} openSheet={() => setDialog("sheet")} manage={() => setPage("characters")} />
           <div className="desk">
             {error && <p className="alert" role="alert">{error}</p>}
             <Encounter c={c} ran={ran} cls={cls} sim={sim} stale={stale} status={status} progress={progress} setC={setC} basis={basis} setBasis={setBasis}
@@ -211,13 +209,12 @@ export function App() {
           </button>
         </footer>
       </main>
-      </div>
       <Modal open={dialog === "sheet"} title="Character details" onClose={() => setDialog(undefined)}>
         {stats && <CharacterSheet s={stats} race={cls.races.find((r) => r.id === c.race)?.status} />}
       </Modal>
       <Modal open={dialog === "assumptions"} title="Model assumptions" onClose={() => setDialog(undefined)}>
         <Assumptions c={c} cls={cls} gaps={sim?.gaps ?? []} data={data} />
       </Modal>
-    </div>
+    </>
   );
 }
