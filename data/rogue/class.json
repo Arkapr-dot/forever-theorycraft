@@ -943,9 +943,9 @@
      }
     ]
    },
-   "status": "placeholder",
+   "status": "conflict",
    "source": "fc-site spellbook: foreverchanges.pro/spellbook/rogue, build 1.60.1.71427 (Death Mark, spell ids 1316709, 1325756 to 1325758, rank 4 at level 60)",
-   "note": "Numbers are from the tooltip: 25 Energy, 10 s cooldown, 12% of the damage dealt per combo point stored for 6 s (Garrote and Rupture damage at twice the rate), then dealt up to a cap of 601.5 + 367.5 per extra point, plus 6% attack power per point. The rules are guesses: all damage to the target in the window counts (auto attacks, abilities, poisons, bleeds); it cannot miss; the payout ignores armor and crit; the cap grows with the crit chance (the talent page shows the cap 3% higher than the spellbook, read as a crit factor); Coup de Grace raises both the storage rate and the payout."
+   "note": "Numbers are from the tooltip: 25 Energy, 10 s cooldown, 12% of the damage dealt per combo point stored for 6 s (Garrote and Rupture damage at twice the rate), then dealt up to a cap of 601.5 + 367.5 per extra point, plus 6% attack power per point. The rules are guesses: all damage to the target in the window counts (auto attacks, abilities, poisons, bleeds); it cannot miss; the payout ignores armor and crit; the cap grows with the crit chance (the talent page shows the cap 3% higher than the spellbook, read as a crit factor); Coup de Grace raises both the storage rate and the payout. combat-log-hyjal check (17 Dec 2026, one rogue, 240 payouts within 6 s of a cast): the payout is one physical tick 6 s after the cast, never a crit and never missed (2 absorbed of 242), as modelled. Payout over 12% per point of the stored damage has median 1.12 (10th to 90th percentile 0.93 to 1.29) with Garrote and Rupture counted twice and every other damage counted; a fit of the four damage kinds gives about 1.05 direct, 2.5 bleeds, 0.9 Deadly Poison ticks, 0.1 Instant Poison, so bleeds may be stored above 2x and Instant Poison may not be stored. The cap disagrees: payouts reach 4418 at 5 points and attack power 1934, above the cap in this data (2701 times 1.36 crit); the cap needs an in-game check."
   },
   "sinister_strike": {
    "value": {
