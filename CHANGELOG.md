@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Hunter pets: set `pet` (family, swing time, happiness) and the pet's white attack is simulated as `(base DPS + 10% of the higher attack power / 14) x swing time` with happiness, family, Unleashed Fury, Focused Fire (also +damage for the hunter), Ferocity, Frenzy and Bestial Wrath (a new rotation ability). Claw, Bite, family abilities, Intimidation and hawks are not simulated, the pet's crit, hit and table are the hunter's and Classic, and Lone Wolf cannot be combined with a pet; the web app has no pet control yet.
 - Hunter melee weaving is an opt-in setting (`weave` with a melee weapon, default off, so no result moves): after an Auto Shot the hunter runs the 6.67 yd dead zone, swings once if the swing is ready, and runs back, and the swing resets the Auto Shot timer as the Forever hunter wiki describes. Melee attack power, table and crit are Classic placeholders listed in the results; Raptor Strike and Strider Kick are not simulated and the web app has no control for it yet.
 - Hunter: Aspect of the Hawk (+120 ranged attack power) with Deadly Aspects' Auto Shot haste proc, Major Mana Potion and Demonic Rune as rotation entries the search can pick, and Improved Tracking only against trackable creature types. Hunter crit damage (2.0) and the global cooldown (1.5 s) are now sourced from the Forever hunter wiki and the Hyjal log.
 - Fix: the Casts timeline fills the page width again when the tab was open before the first simulation; it stayed at its 560 px minimum.

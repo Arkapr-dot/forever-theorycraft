@@ -168,13 +168,7 @@ impl<'a> Model<'a> {
             adds: 0.0,
             on_add: false,
             cleaving: false,
-            tally: vec![
-                Tally::default();
-                n + 1
-                    + self.procs.len()
-                    + self.shoot.is_some() as usize
-                    + self.weave.is_some() as usize
-            ],
+            tally: vec![Tally::default(); self.pet_row() + self.pet.is_some() as usize],
             log: Vec::new(),
             record,
             mana: Vec::new(),
@@ -221,6 +215,9 @@ impl<'a> Model<'a> {
         let mut next_melee = pull;
         let mut weave_swing: Option<f64> = None;
         let mut weave_back = f64::NEG_INFINITY;
+        // The pet's next white attack, and when Frenzy's attack speed runs out.
+        let mut next_pet = pull;
+        let mut frenzy_until = f64::NEG_INFINITY;
         let mut energy = self.energy_max;
         // The server ticks energy on its own clock, so the first tick comes at a
         // random point in the first interval. Its own generator keeps the combat
@@ -262,8 +259,10 @@ impl<'a> Model<'a> {
                     self.abilities[src - 1].0.clone()
                 } else if src <= n + self.procs.len() {
                     self.procs[src - 1 - n].name.clone()
-                } else if src == n + 1 + self.procs.len() + self.shoot.is_some() as usize {
+                } else if self.weave.is_some() && src == self.weave_row() {
                     "Melee weave".to_string()
+                } else if self.pet.is_some() && src == self.pet_row() {
+                    "Pet".to_string()
                 } else {
                     self.shoot
                         .as_ref()
@@ -420,6 +419,31 @@ impl<'a> Model<'a> {
                     if self.abilities[i].1.resets_auto_shot {
                         next_auto = t + interval;
                     }
+                }
+            }
+
+            // The pet attacks while everything can be hit, on its own clock.
+            if let Some(p) = &self.pet {
+                if self.fight.access(t) != Access::All {
+                    next_pet = next_pet.max(self.fight.first_time_with(t, |a| a == Access::All));
+                }
+                if next_pet <= t + EPS && self.fight.access(t) == Access::All {
+                    let wrath: f64 = (0..n)
+                        .filter(|&i| buff_until[i] > t + EPS)
+                        .filter_map(|i| self.abilities[i].1.buff.as_ref())
+                        .map(|b| b.pet_damage_percent)
+                        .sum();
+                    let crit = self.pet_swing(p, t, rap, wrath, &mut rng, &mut out, &log);
+                    if let (true, Some((chance, _, seconds))) = (crit, p.frenzy)
+                        && rng.unit() < chance
+                    {
+                        frenzy_until = t + seconds;
+                    }
+                    let speed = match p.frenzy {
+                        Some((_, haste, _)) if frenzy_until > t + EPS => 1.0 + haste / 100.0,
+                        _ => 1.0,
+                    };
+                    next_pet = t + p.swing_seconds / speed;
                 }
             }
 
@@ -857,6 +881,9 @@ impl<'a> Model<'a> {
             next = next.min(next_energy_tick).min(self.fight.next_edge(t));
             if self.shoot.is_some() && access == Access::Ranged {
                 next = next.min(next_shot.max(t + EPS));
+            }
+            if self.pet.is_some() {
+                next = next.min(next_pet.max(t + EPS));
             }
             if let Some(at) = weave_swing.filter(|&at| at > t + EPS) {
                 next = next.min(at);

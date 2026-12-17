@@ -314,6 +314,180 @@
    "status": "sourced",
    "source": "fh-wiki: Melee Weaving (excellent execution accumulates about 0.6 to 0.7 s of reaction time over a weave)",
    "note": "Midpoint, split evenly between the trip in and the trip out. A slower player has more."
+  },
+  "pet_base_dps_20": {
+   "value": 17.1,
+   "status": "sourced",
+   "source": "fh-wiki: Pet Stat Mechanics (commit ca7c415, read 17 Dec 2026), reference values",
+   "note": "Base auto attack DPS of a pet at level 20; levels in between use a straight line (placeholder, the curve is not linear)."
+  },
+  "pet_base_dps_30": {
+   "value": 24.69,
+   "status": "sourced",
+   "source": "fh-wiki: Pet Stat Mechanics (commit ca7c415, read 17 Dec 2026), reference values",
+   "note": "Base auto attack DPS of a pet at level 30; levels in between use a straight line (placeholder, the curve is not linear)."
+  },
+  "pet_base_dps_40": {
+   "value": 32.59,
+   "status": "sourced",
+   "source": "fh-wiki: Pet Stat Mechanics (commit ca7c415, read 17 Dec 2026), reference values",
+   "note": "Base auto attack DPS of a pet at level 40; levels in between use a straight line (placeholder, the curve is not linear)."
+  },
+  "pet_base_dps_50": {
+   "value": 49.2,
+   "status": "sourced",
+   "source": "fh-wiki: Pet Stat Mechanics (commit ca7c415, read 17 Dec 2026), reference values",
+   "note": "Base auto attack DPS of a pet at level 50; levels in between use a straight line (placeholder, the curve is not linear)."
+  },
+  "pet_base_dps_60": {
+   "value": 60.45,
+   "status": "sourced",
+   "source": "fh-wiki: Pet Stat Mechanics (commit ca7c415, read 17 Dec 2026), reference values",
+   "note": "Base auto attack DPS of a pet at level 60; levels in between use a straight line (placeholder, the curve is not linear)."
+  },
+  "pet_ap_inheritance": {
+   "value": 0.1,
+   "status": "sourced",
+   "source": "fh-wiki: Pet Stat Mechanics (commit ca7c415, read 17 Dec 2026): the pet gets 10% of the higher of the hunter's ranged and melee attack power",
+   "note": ""
+  },
+  "pet_swing_seconds": {
+   "value": 2.0,
+   "status": "placeholder",
+   "source": "fh-wiki: Pet Attack Formulas (the example uses a 2.0 s swing; families keep different speeds, not listed)",
+   "note": "Default seconds between pet white attacks; set the pet's own in the character file."
+  },
+  "pet_crit_damage_multiplier": {
+   "value": 2.0,
+   "status": "sourced",
+   "source": "fh-wiki: Pet Attack Formulas (normal pet physical crits use about 2.00x)",
+   "note": ""
+  },
+  "pet_happiness_happy": {
+   "value": 1.25,
+   "status": "sourced",
+   "source": "fh-wiki: Pet Attack Formulas (Happiness)",
+   "note": "Damage modifier of a happy pet."
+  },
+  "pet_happiness_content": {
+   "value": 1.0,
+   "status": "sourced",
+   "source": "fh-wiki: Pet Attack Formulas (Happiness)",
+   "note": "Damage modifier of a content pet."
+  },
+  "pet_happiness_unhappy": {
+   "value": 0.75,
+   "status": "sourced",
+   "source": "fh-wiki: Pet Attack Formulas (Happiness)",
+   "note": "Damage modifier of a unhappy pet."
+  },
+  "pet_family_damage_bat": {
+   "value": 1.07,
+   "status": "sourced",
+   "source": "fh-wiki: Pet Families and Abilities (family modifiers)",
+   "note": ""
+  },
+  "pet_family_damage_bear": {
+   "value": 0.91,
+   "status": "sourced",
+   "source": "fh-wiki: Pet Families and Abilities (family modifiers)",
+   "note": ""
+  },
+  "pet_family_damage_boar": {
+   "value": 0.9,
+   "status": "sourced",
+   "source": "fh-wiki: Pet Families and Abilities (family modifiers)",
+   "note": ""
+  },
+  "pet_family_damage_carrion_bird": {
+   "value": 1.0,
+   "status": "sourced",
+   "source": "fh-wiki: Pet Families and Abilities (family modifiers)",
+   "note": ""
+  },
+  "pet_family_damage_cat": {
+   "value": 1.1,
+   "status": "sourced",
+   "source": "fh-wiki: Pet Families and Abilities (family modifiers)",
+   "note": ""
+  },
+  "pet_family_damage_crab": {
+   "value": 0.95,
+   "status": "sourced",
+   "source": "fh-wiki: Pet Families and Abilities (family modifiers)",
+   "note": ""
+  },
+  "pet_family_damage_crocolisk": {
+   "value": 1.0,
+   "status": "sourced",
+   "source": "fh-wiki: Pet Families and Abilities (family modifiers)",
+   "note": ""
+  },
+  "pet_family_damage_gorilla": {
+   "value": 1.02,
+   "status": "sourced",
+   "source": "fh-wiki: Pet Families and Abilities (family modifiers)",
+   "note": ""
+  },
+  "pet_family_damage_hyena": {
+   "value": 1.0,
+   "status": "sourced",
+   "source": "fh-wiki: Pet Families and Abilities (family modifiers)",
+   "note": ""
+  },
+  "pet_family_damage_bird_of_prey": {
+   "value": 1.07,
+   "status": "sourced",
+   "source": "fh-wiki: Pet Families and Abilities (family modifiers)",
+   "note": "Bird of Prey uses the Classic Owl profile."
+  },
+  "pet_family_damage_raptor": {
+   "value": 1.1,
+   "status": "sourced",
+   "source": "fh-wiki: Pet Families and Abilities (family modifiers)",
+   "note": ""
+  },
+  "pet_family_damage_scorpid": {
+   "value": 0.94,
+   "status": "sourced",
+   "source": "fh-wiki: Pet Families and Abilities (family modifiers)",
+   "note": ""
+  },
+  "pet_family_damage_spider": {
+   "value": 1.07,
+   "status": "sourced",
+   "source": "fh-wiki: Pet Families and Abilities (family modifiers)",
+   "note": ""
+  },
+  "pet_family_damage_tallstrider": {
+   "value": 1.0,
+   "status": "sourced",
+   "source": "fh-wiki: Pet Families and Abilities (family modifiers)",
+   "note": ""
+  },
+  "pet_family_damage_turtle": {
+   "value": 0.9,
+   "status": "sourced",
+   "source": "fh-wiki: Pet Families and Abilities (family modifiers)",
+   "note": ""
+  },
+  "pet_family_damage_wind_serpent": {
+   "value": 1.07,
+   "status": "sourced",
+   "source": "fh-wiki: Pet Families and Abilities (family modifiers)",
+   "note": ""
+  },
+  "pet_family_damage_wolf": {
+   "value": 1.0,
+   "status": "sourced",
+   "source": "fh-wiki: Pet Families and Abilities (family modifiers)",
+   "note": ""
+  },
+  "pet_family_damage_fox": {
+   "value": 1.0,
+   "status": "placeholder",
+   "source": "fh-wiki: Pet Families and Abilities (Fox: modifiers still to be verified)",
+   "note": "Fox is new in Forever; 1.00 until its modifier is known."
   }
  },
  "abilities": {
@@ -559,6 +733,23 @@
    "status": "sourced",
    "source": "fc-site (foreverchanges.pro, build 1.60.1.71427) item 12662, read 17 Dec 2026: \"Use: Restores 900 to 1500 mana at the cost of 600 to 1000 life. (2 Min Cooldown)\"; same as Classic; fh-wiki: Consumables (Demonic and Dark Runes do not share the potion cooldown)",
    "note": "Gives the middle of the range. Used whenever the whole amount fits in the mana pool (none is wasted), off the global cooldown. Its own cooldown, apart from potions (fh-wiki: Consumables); that Dark and Demonic Runes share one cooldown is the Classic rule, not confirmed for Forever. The 600 to 1000 life it costs is not simulated (the Dark Rune, item 20520, is the same)."
+  },
+  "bestial_wrath": {
+   "value": {
+    "icon": "ability_druid_ferociousbite",
+    "talent": "bestial_wrath",
+    "mana_cost": 200.0,
+    "cast_time": 0.0,
+    "cooldown": 120.0,
+    "on_gcd": true,
+    "buff": {
+     "duration": 18.0,
+     "pet_damage_percent": 50.0
+    }
+   },
+   "status": "placeholder",
+   "source": "fc-site: foreverchanges.pro/talents/hunter (Bestial Wrath: 50% additional damage for 18 s, instant, 12% of base mana, 2 min cooldown, 100 yd), build 1.60.1.71427",
+   "note": "Numbers are from the tooltip. Placeholder: the mana cost is 12% of base mana, which the data does not hold, so 200 is a guess; and that it uses the global cooldown is assumed. Only the pet's damage is raised (as the Classic rule), not the hunter's."
   }
  },
  "races": {

@@ -33,6 +33,8 @@ export interface Character {
   off_hand?: Weapon;
   /** A hunter weaves melee swings between Auto Shots; off when not set. */
   weave?: { weapon: Weapon; movement_speed_percent?: number };
+  /** A hunter's pet (its white attack only); none when not set. Lone Wolf needs none. */
+  pet?: { family: string; swing_seconds?: number; happiness?: "happy" | "content" | "unhappy" };
   /** Combo points a finisher waits for (5 when not listed). */
   min_combo_points?: Record<string, number>;
   rotation_conditions?: Record<string, RotationCondition>;

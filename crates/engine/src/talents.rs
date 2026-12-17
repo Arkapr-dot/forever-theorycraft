@@ -77,6 +77,9 @@ pub struct Effect {
     /// when the chance adds its points (Boot Knife).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub next_finisher_discount: Option<f64>,
+    /// Applies only while the hunter has a pet (Focused Fire).
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub needs_pet: bool,
     /// Makes the effect temporary: it starts when an ability hits or crits.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub trigger: Option<Trigger>,
@@ -168,6 +171,9 @@ pub enum EffectKind {
     /// Crit chance in points for the next use of the listed abilities after a kill,
     /// for `magnitude` seconds (Remorseless Attacks).
     KillCritPercent,
+    /// Frenzy: with the trigger's chance, a crit of the pet gives it `amount` percent
+    /// attack speed for the trigger's seconds. Only the pet model reads it.
+    PetFrenzy,
 }
 
 impl Effect {
@@ -409,6 +415,9 @@ pub fn talent_bonuses(
         }
         let Some(effects) = &t.effects else { continue };
         for e in used.read(&format!("talent:{id}"), effects) {
+            if e.needs_pet && c.pet.is_none() {
+                continue;
+            }
             if let (Some(kinds), Some(boss)) = (&e.creatures, &c.fight.creature_type) {
                 if !kinds.iter().any(|k| k.eq_ignore_ascii_case(boss)) {
                     continue;
@@ -438,7 +447,8 @@ pub fn talent_bonuses(
             if let Some(trigger) = &e.trigger {
                 if !matches!(
                     e.kind,
-                    EffectKind::RegenWhileCastingPercent
+                    EffectKind::PetFrenzy
+                        | EffectKind::RegenWhileCastingPercent
                         | EffectKind::PoisonDamagePercent
                         | EffectKind::PoisonChancePercent
                 ) {
@@ -504,4 +514,8 @@ pub fn not_simulated(data: &crate::data::ClassData, c: &crate::stats::Character)
             format!("{}: {}", t.name, why.trim_start_matches("Not simulated: "))
         })
         .collect()
+}
+
+fn is_false(b: &bool) -> bool {
+    !*b
 }
