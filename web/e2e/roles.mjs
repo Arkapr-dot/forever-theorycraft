@@ -35,11 +35,16 @@ try {
     await page.waitForFunction(() => /fights in/.test(document.querySelector(".runbox small")?.textContent ?? ""), null, { timeout: 120000 });
     return page.locator(".summary .value").innerText();
   };
+  // The Casts tab opened before the first result: its lanes still fill the width once it exists.
+  await page.getByRole("tab", { name: "Casts" }).click();
   const dps = {};
   for (const r of ["boss", "adds", "ignore"]) {
     await role.selectOption(r);
     dps[r] = await run();
   }
+  const [space, lane] = await page.evaluate(() => [document.querySelector(".lanes").clientWidth, Number(document.querySelector(".lanes .lane:not(.axis) svg").getAttribute("width"))]);
+  assert.ok(lane > space - 200, `the Casts lanes fill the width (${lane} of ${space} px)`);
+  await page.getByRole("tab", { name: "Overview" }).click();
   // Kathris cannot be hit while the souls are up, so every role attacks them then: boss
   // first and adds first are the same fights, and ignoring adds leaves the souls uncounted.
   const n = (s) => parseFloat(s);
