@@ -21,6 +21,8 @@ pub struct Fight {
     pub targets: Vec<TargetWindow>,
     /// The damage the EP calculator and the rotation search maximise.
     pub goal: Goal,
+    /// What the character attacks while adds are up (windows with an `add`).
+    pub adds: AddPlan,
     /// Seconds until the first energy tick; empty means a random point in the
     /// first interval, drawn per fight.
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -84,6 +86,34 @@ impl Fight {
     }
 }
 
+/// What the character attacks while adds are up.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Deserialize, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum AddPlan {
+    /// The boss stays the main target; adds in reach are extra targets. Windows'
+    /// `add` is ignored.
+    #[default]
+    Boss,
+    /// An add is the main target in windows with an `add`; abilities that hit
+    /// several targets also hit the boss when it stands in reach.
+    Focus,
+}
+
+/// The add attacked in a window, when the fight's `adds` is `Focus`.
+#[derive(Debug, Clone, PartialEq, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct AddTarget {
+    /// Levels above the character.
+    pub level_diff: u32,
+    pub armor: f64,
+    /// Other adds next to the one attacked, for abilities that hit several targets.
+    #[serde(default)]
+    pub others: u32,
+    /// The boss stands next to the add: an ability that hits several targets hits it first.
+    #[serde(default)]
+    pub boss_in_reach: bool,
+}
+
 /// From the previous window's end (or 0) until `until_seconds`, `extra_targets`
 /// adds stand in reach of abilities that hit several targets.
 #[derive(Debug, Clone, PartialEq, Deserialize, Serialize)]
@@ -120,10 +150,16 @@ pub(super) fn is_all(a: &Access) -> bool {
     *a == Access::All
 }
 
+pub(super) fn is_zero(x: &f64) -> bool {
+    *x == 0.0
+}
+
 /// From the previous window's end (or 0) until `until_seconds`, the character
 /// has `access`, and every hit that lands is multiplied by `damage_factor`
 /// (2 for a target taking double damage). After the last window: full access,
-/// factor 1. An older file's window with factor 0 means no access.
+/// factor 1. An older file's window with factor 0 means no access. A window may
+/// also put the character on an add (`add`) or give it haste and mana regeneration
+/// (a boss buff on the raid).
 #[derive(Debug, Clone, PartialEq, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct UptimeWindow {
@@ -132,6 +168,15 @@ pub struct UptimeWindow {
     pub damage_factor: f64,
     #[serde(default, skip_serializing_if = "is_all")]
     pub access: Access,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub add: Option<AddTarget>,
+    /// Attack speed bonus in percent while the window lasts.
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub haste_percent: f64,
+    /// Spirit mana regeneration bonus in percent while the window lasts (1000 is 11
+    /// times); mp5 is not multiplied.
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub mana_regen_percent: f64,
 }
 
 impl UptimeWindow {
@@ -141,6 +186,9 @@ impl UptimeWindow {
             until_seconds,
             damage_factor: 1.0,
             access,
+            add: None,
+            haste_percent: 0.0,
+            mana_regen_percent: 0.0,
         }
     }
 
@@ -150,6 +198,9 @@ impl UptimeWindow {
             until_seconds,
             damage_factor,
             access: Access::All,
+            add: None,
+            haste_percent: 0.0,
+            mana_regen_percent: 0.0,
         }
     }
 
@@ -174,6 +225,7 @@ impl Default for Fight {
             precast_percent: 0.0,
             targets: Vec::new(),
             goal: Goal::AllTargets,
+            adds: AddPlan::Boss,
             energy_tick_phase: None,
             armor_ramp: Vec::new(),
             armor_groups: Vec::new(),
@@ -183,8 +235,32 @@ impl Default for Fight {
 }
 
 impl Fight {
-    /// Adds in reach at time `t`.
+    /// The add the character attacks at time `t`, if any (only with `adds: focus`).
+    pub fn add_at(&self, t: f64) -> Option<&AddTarget> {
+        if self.adds != AddPlan::Focus {
+            return None;
+        }
+        self.window(t).and_then(|w| w.add.as_ref())
+    }
+
+    /// Attack speed multiplier from the window at time `t`.
+    pub fn haste_at(&self, t: f64) -> f64 {
+        self.window(t)
+            .map_or(1.0, |w| 1.0 + w.haste_percent / 100.0)
+    }
+
+    /// Mana regeneration multiplier from the window at time `t`.
+    pub fn mana_regen_at(&self, t: f64) -> f64 {
+        self.window(t)
+            .map_or(1.0, |w| 1.0 + w.mana_regen_percent / 100.0)
+    }
+
+    /// Targets in reach besides the main one at time `t`: on an add, the other
+    /// adds and the boss when it is in reach; else the adds next to the boss.
     pub fn extra_targets(&self, t: f64) -> u32 {
+        if let Some(a) = self.add_at(t) {
+            return a.others + u32::from(a.boss_in_reach);
+        }
         self.targets
             .iter()
             .find(|w| t < w.until_seconds - EPS)
@@ -212,7 +288,17 @@ impl Fight {
 
     /// What the character can do at time `t`.
     pub fn access(&self, t: f64) -> Access {
-        self.window(t).map_or(Access::All, UptimeWindow::access)
+        self.window(t)
+            .map_or(Access::All, |w| self.window_access(w))
+    }
+
+    /// What window `w` allows: on an add (`adds: focus`) everything.
+    fn window_access(&self, w: &UptimeWindow) -> Access {
+        if self.adds == AddPlan::Focus && w.add.is_some() {
+            Access::All
+        } else {
+            w.access()
+        }
     }
 
     /// The first time from `t` on whose access passes `keep`; infinity when a
@@ -230,7 +316,7 @@ impl Fight {
         let mut at = t;
         let mut start = 0.0_f64;
         for w in &self.uptime {
-            if w.until_seconds > at + EPS && start <= at + EPS && !keep(w.access()) {
+            if w.until_seconds > at + EPS && start <= at + EPS && !keep(self.window_access(w)) {
                 at = w.until_seconds;
             }
             start = start.max(w.until_seconds);
@@ -259,7 +345,7 @@ impl Fight {
         let mut start = 0.0_f64;
         for w in &self.uptime {
             let (lo, hi) = (start.max(a), w.until_seconds.min(b));
-            if hi > lo && keep(w.access()) {
+            if hi > lo && keep(self.window_access(w)) {
                 sum += hi - lo;
             }
             start = start.max(w.until_seconds);
@@ -275,7 +361,7 @@ impl Fight {
     pub fn pull_seconds(&self) -> f64 {
         let mut open = 0.0;
         for w in &self.uptime {
-            if w.access() != Access::None {
+            if self.window_access(w) != Access::None {
                 break;
             }
             open = w.until_seconds;

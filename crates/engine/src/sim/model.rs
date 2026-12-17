@@ -6,6 +6,10 @@ use super::*;
 pub(crate) struct Model<'a> {
     pub(super) fight: &'a Fight,
     pub(super) stats: Stats,
+    /// Stats against each add level the fight puts the character on: (level difference, stats).
+    pub(super) add_stats: Vec<(u32, Stats)>,
+    /// The add the character attacks right now: its `add_stats` index and armor; none on the boss.
+    pub(super) on_add: Cell<Option<(usize, f64)>>,
     pub(super) auto: &'a AutoAttack,
     /// Abilities after talents (mana cost, cooldown).
     pub(super) abilities: Vec<(String, Ability)>,
@@ -140,6 +144,19 @@ impl<'a> Model<'a> {
             return Err("iterations must be at least 1".into());
         }
         let stats = derive_stats(data, c)?;
+        let mut add_stats: Vec<(u32, Stats)> = Vec::new();
+        if f.adds == AddPlan::Focus {
+            for a in f.uptime.iter().filter_map(|w| w.add.as_ref()) {
+                if !(a.armor.is_finite() && a.armor >= 0.0) {
+                    return Err("an add's armor must be 0 or more".into());
+                }
+                if !add_stats.iter().any(|(d, _)| *d == a.level_diff) {
+                    let mut on_add = c.clone();
+                    on_add.target_level_diff = a.level_diff;
+                    add_stats.push((a.level_diff, derive_stats(data, &on_add)?));
+                }
+            }
+        }
         let mut used = Usage::default();
         used.add(&stats.gaps);
         let talents = talent_bonuses(data, c, &mut used)?;
@@ -227,7 +244,12 @@ impl<'a> Model<'a> {
             abilities.push((name.clone(), a));
         }
 
-        let armored = f.target_armor > 0.0 || f.armor_ramp.iter().any(|s| s.armor > 0.0);
+        let armored = f.target_armor > 0.0
+            || f.armor_ramp.iter().any(|s| s.armor > 0.0)
+            || (!add_stats.is_empty()
+                && f.uptime
+                    .iter()
+                    .any(|w| w.add.as_ref().is_some_and(|a| a.armor > 0.0)));
         let armor_k = if armored {
             data.value(&mut used, "armor_constant_base")?
                 + data.value(&mut used, "armor_constant_per_level")? * c.level as f64
@@ -546,6 +568,8 @@ impl<'a> Model<'a> {
         Ok(Self {
             fight: f,
             stats,
+            add_stats,
+            on_add: Cell::new(None),
             auto: &data.auto_attack,
             abilities,
             crit_mult,

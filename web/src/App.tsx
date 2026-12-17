@@ -6,7 +6,7 @@ import { Characters } from "./Characters";
 import { foundKey, loadStore, openEntry, saveStore, withEntry, type Store } from "./characters";
 import { addTalentAbilities, classById, type ClassInfo } from "./classes";
 import { Assumptions, CharacterSheet } from "./Dialogs";
-import { Encounter } from "./Encounter";
+import { Encounter, roleDps } from "./Encounter";
 import { call, runLatest, type Character, type ClassData, type BuffValues, type SimResult, type Stats, type WeightsResult, type RotationResult } from "./engine";
 import { Header } from "./Header";
 import { Equipment } from "./tabs/Equipment";
@@ -137,7 +137,7 @@ export function App() {
       kind, data, character: c, items,
       onProgress: (fraction) => setProgress({ fraction, started }),
       onSim: (s) => {
-        setStore((st) => withEntry(st, id, (e) => ({ ...e, dps: s.total_dps_mean })));
+        setStore((st) => withEntry(st, id, (e) => ({ ...e, dps: roleDps(s, c.fight.goal) })));
         if (mine()) { setSim(s); setError(undefined); setSimulated(key); setBuffs(undefined); }
       },
       onBuffs: (b) => { if (mine()) setBuffs(b); },
@@ -182,7 +182,7 @@ export function App() {
               ))}
             </div>
             <div className="tabpage" role="tabpanel">
-              {tab === "overview" && <Overview data={data} sim={sim} gear={stats?.gear} buffs={buffs} manaOut={manaOut} openRotation={() => setTab("rotation")} />}
+              {tab === "overview" && <Overview data={data} sim={sim} goal={c.fight.goal} gear={stats?.gear} buffs={buffs} manaOut={manaOut} openRotation={() => setTab("rotation")} />}
               {tab === "casts" && <Casts data={data} sim={sim} c={c} />}
               {tab === "equipment" && <Equipment c={c} cls={cls} stats={stats} db={db} weights={weights} error={gearError} update={update} />}
               {tab === "talents" && data.talents && <TalentPanel tree={data.talents} data={data} level={c.level} build={c.talents ?? {}} defaultBuild={cls.talents}

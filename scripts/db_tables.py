@@ -33,6 +33,7 @@ SOURCE_PREFIXES = [
     ("onyxia-model", "onyxia-model"),
     ("wcl-log", "wcl-log"),
     ("combat-log-hyjal", "combat-log-hyjal"),
+    ("mobalytics-nythus", "mobalytics-nythus"),
     ("user", "user"),
     ("gamerguides", "gamerguides"),
     ("wowgg", "wowgg"),
@@ -212,8 +213,8 @@ def split_raids(d, tables):
             tables.setdefault("boss", []).append({"id": b["id"], "raid_id": r["id"], "name": b["name"], "ready": b["ready"], "position": pos})
             pos += 1
             for i, t in enumerate(b["targets"]):
-                only(t, ["name", "npc_id", "creature_type", "role", "status", "source", "note"], "target")
-                tables.setdefault("boss_target", []).append(tagged({"boss_id": b["id"], "position": i, **{k: t[k] for k in ("name", "npc_id", "creature_type", "role")}}, t))
+                only(t, ["name", "npc_id", "creature_type", "role", "level", "armor", "status", "source", "note"], "target")
+                tables.setdefault("boss_target", []).append(tagged({"boss_id": b["id"], "position": i, **{k: t[k] for k in ("name", "npc_id", "creature_type", "role", "level", "armor") if k in t}}, t))
             vi = 0
             for k, v in b.items():
                 if k in ("id", "name", "ready", "targets"):
@@ -223,7 +224,7 @@ def split_raids(d, tables):
                 only(v, ["value", "status", "source", "note"], f"{b['id']}.{k}")
                 if k == "mechanics":
                     for i, w in enumerate(v["value"]):
-                        only(w, ["start", "repeat_seconds", "length_seconds", "kind", "affected", "count", "cleave", "add_status", "add_source"], "window")
+                        only(w, ["start", "repeat_seconds", "length_seconds", "kind", "affected", "count", "cleave", "add_status", "add_source", "target", "haste_percent", "mana_regen_percent"], "window")
                         tables.setdefault("boss_window", []).append({"boss_id": b["id"], "position": i, **w})
                 elif k == "adds":
                     for i, w in enumerate(v["value"]):
@@ -354,6 +355,7 @@ def split_sources(tables):
         ("zephras", "Zephras WoW Forever database (NPC pages)", "https://zephras.com/forever/"),
         ("project-data", "Derived from another value in this data, which names its own source", None),
         ("classic", "Classic 1.12 values standing in for Forever (no Forever source)", None),
+        ("mobalytics-nythus", "Mobalytics Nythus encounter guide (text provided by the project owner, read 17 Dec 2026)", None),
     ]
     for i, (sid, name, url) in enumerate(rows):
         row = {"id": sid, "name": name, "position": i}

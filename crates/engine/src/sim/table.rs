@@ -47,11 +47,33 @@ pub(super) fn outcome_name(o: Outcome) -> &'static str {
 }
 
 impl<'a> Model<'a> {
+    /// The stats the attack table uses: against the add attacked now, else the boss.
+    pub(super) fn st(&self) -> &Stats {
+        self.on_add
+            .get()
+            .map_or(&self.stats, |(i, _)| &self.add_stats[i].1)
+    }
+
+    /// Points the character at time `t` at the add of the window (with `adds:
+    /// focus`), or at the boss; damage is counted for that target.
+    pub(super) fn aim(&self, t: f64, out: &mut RunOut) {
+        let on = self.fight.add_at(t).map(|a| {
+            let i = self
+                .add_stats
+                .iter()
+                .position(|(d, _)| *d == a.level_diff)
+                .expect("stats for every add level");
+            (i, a.armor)
+        });
+        self.on_add.set(on);
+        out.on_add = on.is_some();
+    }
+
     /// A ranged attack: a hit roll, then a crit roll on a shot that landed (the
     /// Forever hunter wiki's two-roll system; cmangos). Drawn once: the part of
     /// the roll past the miss chance is scaled to the landed shots.
     pub(super) fn roll(&self, rng: &mut Rng, can_crit: bool) -> Outcome {
-        self.roll_with_miss(rng, self.stats.miss_percent, can_crit)
+        self.roll_with_miss(rng, self.st().miss_percent, can_crit)
     }
 
     /// `roll` with another miss chance (Shoot's ranged weapon skill).
@@ -59,7 +81,7 @@ impl<'a> Model<'a> {
         let u = rng.unit() * 100.0;
         if u < miss {
             Outcome::Miss
-        } else if can_crit && u < miss + (100.0 - miss) * self.stats.crit_percent / 100.0 {
+        } else if can_crit && u < miss + (100.0 - miss) * self.st().crit_percent / 100.0 {
             Outcome::Crit
         } else {
             Outcome::Hit
@@ -86,7 +108,7 @@ impl<'a> Model<'a> {
 
     /// An attack that cannot miss or be dodged: a crit roll at the character's crit chance.
     pub(super) fn roll_sure(&self, rng: &mut Rng, can_crit: bool) -> Outcome {
-        if can_crit && rng.unit() * 100.0 < self.stats.crit_percent {
+        if can_crit && rng.unit() * 100.0 < self.st().crit_percent {
             Outcome::Crit
         } else {
             Outcome::Hit
@@ -104,7 +126,7 @@ impl<'a> Model<'a> {
         can_crit: bool,
         crit_bonus: f64,
     ) -> Outcome {
-        let Some(o) = self.stats.outcomes_with_crit(auto, off_hand, crit_bonus) else {
+        let Some(o) = self.st().outcomes_with_crit(auto, off_hand, crit_bonus) else {
             return Outcome::Hit;
         };
         let u = rng.unit() * 100.0;
@@ -132,6 +154,10 @@ impl<'a> Model<'a> {
     /// with `debuff` armor taken off by the character's own debuff (Expose Armor):
     /// it replaces the raid debuffs of its group when it is larger.
     pub(super) fn hand_armor(&self, off_hand: bool, t: f64, debuff: f64) -> f64 {
+        // An add has its own armor; the debuffs are on the boss.
+        if let Some((_, armor)) = self.on_add.get() {
+            return armor_factors(armor, self.armor_k, self.armor_ignore)[usize::from(off_hand)];
+        }
         if debuff > 0.0 && self.armor_k > 0.0 {
             let base = self
                 .fight

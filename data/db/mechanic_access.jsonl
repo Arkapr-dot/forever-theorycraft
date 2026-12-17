@@ -2,6 +2,10 @@
 {"kind":"adds","family":"shots","access":"none","position":1}
 {"kind":"adds","family":"casters","access":"none","position":2}
 {"kind":"adds","family":"mobile_casters","access":"none","position":3}
+{"kind":"buff","family":"melee","access":"all","position":0}
+{"kind":"buff","family":"shots","access":"all","position":1}
+{"kind":"buff","family":"casters","access":"all","position":2}
+{"kind":"buff","family":"mobile_casters","access":"all","position":3}
 {"kind":"double","family":"melee","access":"double","position":0}
 {"kind":"double","family":"shots","access":"double","position":1}
 {"kind":"double","family":"casters","access":"double","position":2}

@@ -32,7 +32,12 @@ impl<'a> Model<'a> {
             true,
             if off_hand { self.off_crit_delta } else { 0.0 },
         );
-        let table = m.hand(off_hand, self.stats.miss_percent);
+        let st = self.st();
+        let table = st
+            .melee
+            .as_ref()
+            .unwrap_or(m)
+            .hand(off_hand, st.miss_percent);
         let tl = &mut out.tally[0];
         tl.casts += 1.0;
         let mut dmg = 0.0;
@@ -66,7 +71,7 @@ impl<'a> Model<'a> {
                 * shape
                 * self.fight.damage_factor(t);
         }
-        out.tally[0].damage += dmg;
+        out.tally[0].credit(dmg, out.on_add);
         out.add(t, dmg);
         log(out, t, 0, outcome_name(o), dmg);
         if landed(o) {
@@ -136,7 +141,7 @@ impl<'a> Model<'a> {
                 * shape
                 * self.fight.damage_factor(t);
         }
-        out.tally[row].damage += dmg;
+        out.tally[row].credit(dmg, out.on_add);
         out.add(t, dmg);
         log(out, t, row, outcome_name(o), dmg);
         if landed(o) {
@@ -182,7 +187,7 @@ impl<'a> Model<'a> {
                 * shape
                 * self.fight.damage_factor(t);
         }
-        out.tally[row].damage += dmg;
+        out.tally[row].credit(dmg, out.on_add);
         out.add(t, dmg);
         log(out, t, row, outcome_name(o), dmg);
     }
