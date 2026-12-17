@@ -12,6 +12,8 @@ pub(super) struct DotState {
     pub(super) can_crit: bool,
     /// A bleed takes extra damage while the target carries the caster's bleed debuff.
     pub(super) bleed: bool,
+    /// Put on an add, not the boss: its ticks count as add damage wherever the character is.
+    pub(super) on_add: bool,
 }
 
 /// A target marked by a stored-damage finisher (Death Mark).
@@ -23,6 +25,8 @@ pub(super) struct Mark {
     pub(super) dot_multiplier: f64,
     pub(super) cap: f64,
     pub(super) stored: f64,
+    /// Put on an add, not the boss: the payout counts there.
+    pub(super) on_add: bool,
 }
 
 /// Effects of abilities that outlast their use, besides buffs and damage over time.
@@ -49,6 +53,8 @@ pub(super) struct ProcDot {
     pub(super) ticks_left: u32,
     pub(super) tick_damage: f64,
     pub(super) interval: f64,
+    /// Put on an add, not the boss.
+    pub(super) on_add: bool,
 }
 
 /// Seconds between ticks of an item's damage over time when the text gives only
@@ -61,6 +67,8 @@ pub(super) struct PoisonDot {
     pub(super) stacks: u32,
     pub(super) until: f64,
     pub(super) next_tick: f64,
+    /// On an add, not the boss: the target of the latest stack.
+    pub(super) on_add: bool,
 }
 
 impl<'a> Model<'a> {
@@ -158,6 +166,7 @@ impl<'a> Model<'a> {
                     ticks_left: ticks as u32,
                     tick_damage: p.dot_damage / ticks,
                     interval,
+                    on_add: out.on_add,
                 });
                 if p.max_damage <= 0.0 {
                     let tl = &mut out.tally[row0 + k];
@@ -262,6 +271,7 @@ impl<'a> Model<'a> {
                 Some(d) if d.source == i => {
                     d.stacks = (d.stacks + 1).min(sd.max_stacks);
                     d.until = t + sd.duration;
+                    d.on_add = out.on_add;
                 }
                 _ => {
                     out.poison_dot = Some(PoisonDot {
@@ -269,6 +279,7 @@ impl<'a> Model<'a> {
                         stacks: 1,
                         until: t + sd.duration,
                         next_tick: t + sd.tick_interval,
+                        on_add: out.on_add,
                     })
                 }
             }
@@ -355,6 +366,7 @@ impl<'a> Model<'a> {
                 dot_multiplier: sd.dot_multiplier,
                 cap,
                 stored: 0.0,
+                on_add: out.on_add,
             });
             log(out, t, i + 1, "mark", 0.0);
             return 0.0;
@@ -466,6 +478,7 @@ impl<'a> Model<'a> {
                     modifier: self.damage_mult[i + 1] * armor,
                     can_crit: d.can_crit,
                     bleed: a.bleed,
+                    on_add: out.on_add,
                 });
             }
             if let Some(d) = &a.armor_debuff {

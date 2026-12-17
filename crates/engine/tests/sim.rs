@@ -923,6 +923,23 @@ fn active_time_leaves_out_windows_with_nothing_to_hit_hand_calculated() {
 }
 
 #[test]
+fn a_dot_on_the_boss_stays_boss_damage_after_a_switch_to_an_add_hand_calculated() {
+    use forever_engine::{Access, AddPlan, UptimeWindow};
+    // Serpent Sting on the boss at 0 ticks at 3, 6, 9, 12, 15 s. From 2 s the boss
+    // cannot be hit and the character moves to an add, but the ticks stay on the boss.
+    let mut c = solo("serpent_sting", 16.0);
+    let mut w = UptimeWindow::new(16.0, Access::None);
+    w.add = Some(add(3, 0.0));
+    c.fight.uptime = vec![UptimeWindow::new(2.0, Access::All), w];
+    c.fight.adds = AddPlan::Boss;
+    let r = simulate(&data(), &c).unwrap();
+    let full = 5.0 * (675.0 / 5.0 + 0.15 / 5.0 * 100.0) * 1.15;
+    let s = source(&r, "serpent_sting");
+    assert!((s.damage - full).abs() < 1e-9);
+    assert_eq!(s.add_damage, 0.0);
+}
+
+#[test]
 fn rolls_against_an_add_use_its_level_hand_calculated() {
     use forever_engine::AddPlan;
     // 5% hit: no misses against a level-60 add, some against the +3 boss.

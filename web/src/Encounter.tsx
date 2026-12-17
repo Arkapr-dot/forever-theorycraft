@@ -98,7 +98,7 @@ export function Encounter({ c, cls, sim, stale, status, progress, setC, rerun, o
           {sim && <small className="spread-note">{hasDowntime(sim) && (basis === "active"
             ? <><span title="Damage divided by the whole fight">fight {roleDps(sim, c.fight.goal).toFixed(1)}</span> · </>
             : <><span title="Damage divided by the time something counted can be hit">active {(roleDps(sim, c.fight.goal) * sim.duration_seconds / sim.active_seconds).toFixed(1)}</span> · </>)}{hasAdds(sim) && (bossOnly
-            ? <><span title="Boss and add damage; the big number counts the boss alone (role: ignore adds)">total {(sim.total_dps_mean * sim.duration_seconds / seconds(sim, basis)).toFixed(1)}</span> · </>
+            ? <><span title="Boss and add damage over the whole fight; the big number counts the boss alone (role: ignore adds)">total {sim.total_dps_mean.toFixed(1)}</span> · </>
             : <><span title="Damage to the boss alone; the big number adds damage to adds">boss {(sim.dps_mean * sim.duration_seconds / seconds(sim, basis)).toFixed(1)}</span> · </>)}± {(sim.dps_std_dev * sim.duration_seconds / seconds(sim, basis)).toFixed(1)} · <span title="Actions per minute: rotation abilities used, not the automatic attack">{sim.apm.toFixed(1)} APM</span></small>}
           <div className="seg" role="group" aria-label="Chart">
             <button type="button" className={metric === "dps" ? "chosen" : ""} aria-pressed={metric === "dps"} onClick={() => setMetric("dps")}>DPS</button>

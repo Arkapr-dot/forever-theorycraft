@@ -65,9 +65,10 @@ impl RunOut {
     }
 
     /// Adds damage over time dealt at time `t`.
-    pub(super) fn add_dot(&mut self, t: f64, damage: f64) {
+    /// A damage-over-time tick, counted on the target it was put on (`on_add`).
+    pub(super) fn add_dot(&mut self, t: f64, damage: f64, on_add: bool) {
         self.store(t, damage, true);
-        self.add_raw(t, damage);
+        self.add_to(t, damage, on_add);
     }
 
     pub(super) fn store(&mut self, t: f64, damage: f64, dot: bool) {
@@ -81,7 +82,11 @@ impl RunOut {
     /// Adds damage to the main target at time `t` to the total (or to the adds,
     /// when the main target is an add) and to its timeline bucket.
     pub(super) fn add_raw(&mut self, t: f64, damage: f64) {
-        if self.on_add {
+        self.add_to(t, damage, self.on_add);
+    }
+
+    fn add_to(&mut self, t: f64, damage: f64, on_add: bool) {
+        if on_add {
             self.adds += damage;
         } else {
             self.total += damage;
@@ -483,6 +488,7 @@ impl<'a> Model<'a> {
                             dmg *= self.crit_mult[i + 1];
                             out.tally[i + 1].crits += 1.0;
                         }
+                        let on_add = d.on_add;
                         d.ticks_left -= 1;
                         d.next_tick += self.abilities[i]
                             .1
@@ -492,9 +498,9 @@ impl<'a> Model<'a> {
                         if d.ticks_left == 0 {
                             dots[i] = None;
                         }
-                        out.tally[i + 1].credit(dmg, out.on_add);
+                        out.tally[i + 1].credit(dmg, on_add);
                         out.tally[i + 1].ticks += 1.0;
-                        out.add_dot(t, dmg);
+                        out.add_dot(t, dmg, on_add);
                         log(&mut out, t, i + 1, "tick", dmg);
                     }
                 }
@@ -505,14 +511,15 @@ impl<'a> Model<'a> {
             for k in 0..self.procs.len() {
                 if let Some(d) = out.proc_dots[k].as_mut().filter(|d| d.next_tick <= t + EPS) {
                     let dmg = d.tick_damage * self.fight.damage_factor(t);
+                    let on_add = d.on_add;
                     d.ticks_left -= 1;
                     d.next_tick += d.interval;
                     if d.ticks_left == 0 {
                         out.proc_dots[k] = None;
                     }
-                    out.tally[row0 + k].credit(dmg, out.on_add);
+                    out.tally[row0 + k].credit(dmg, on_add);
                     out.tally[row0 + k].ticks += 1.0;
-                    out.add_dot(t, dmg);
+                    out.add_dot(t, dmg, on_add);
                     log(&mut out, t, row0 + k, "tick", dmg);
                 }
             }
@@ -520,6 +527,7 @@ impl<'a> Model<'a> {
             // The stacking poison ticks on its rhythm, and once more when it expires.
             if let Some(d) = out.poison_dot.as_mut().filter(|d| d.next_tick <= t + EPS) {
                 let i = d.source;
+                let on_add = d.on_add;
                 let p = self.abilities[i].1.weapon_proc.as_ref().expect("a poison");
                 let sd = p.stack_dot.as_ref().expect("a stacking poison");
                 // Temporary poison damage bonuses (Venom) running at the tick.
@@ -553,8 +561,8 @@ impl<'a> Model<'a> {
                 if crit {
                     tl.crits += 1.0;
                 }
-                tl.credit(dmg, out.on_add);
-                out.add_dot(t, dmg);
+                tl.credit(dmg, on_add);
+                out.add_dot(t, dmg, on_add);
                 log(&mut out, t, i + 1, "tick", dmg);
             }
 
@@ -564,8 +572,8 @@ impl<'a> Model<'a> {
                 let dmg = m.stored.min(m.cap) * self.damage_mult[m.source + 1];
                 let tl = &mut out.tally[m.source + 1];
                 tl.hits += 1.0;
-                tl.credit(dmg, out.on_add);
-                out.add_raw(t, dmg);
+                tl.credit(dmg, m.on_add);
+                out.add_to(t, dmg, m.on_add);
                 log(&mut out, t, m.source + 1, "payout", dmg);
             }
 

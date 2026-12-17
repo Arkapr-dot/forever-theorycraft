@@ -99,10 +99,16 @@ export function phaseTimes(b: Boss): [number, number, number] {
 /** How limiting an access is: overlapping windows keep the most limiting one. */
 const rank: Record<Access, number> = { all: 0, ranged: 1, none: 2 };
 
-/** A span of a boss mechanic: access and damage factor, and optionally the add a character can attack and a raid buff. */
-type Span = { a: number; b: number; access: Access; factor: number; add?: AddTarget; haste?: number; regen?: number };
+/**
+ * A span of a boss mechanic: access and damage factor, and optionally the add a character can attack and a raid buff.
+ * `away` marks no access because the boss itself is gone while its adds are up.
+ */
+type Span = { a: number; b: number; access: Access; factor: number; add?: AddTarget; haste?: number; regen?: number; away?: boolean };
 
-/** Windows from spans on [0, kill]; time outside every span has full access. Haste and regeneration multiply. */
+/**
+ * Windows from spans on [0, kill]; time outside every span has full access. Haste and regeneration multiply.
+ * No access from anything but the boss being away (moving, a fear) also stops attacks on the add.
+ */
 function windowsOf(kill: number, spans: Span[]): UptimeWindow[] {
   const edges = [...new Set([0, kill, ...spans.flatMap((x) => [x.a, x.b])])].filter((t) => t >= 0 && t <= kill).sort((x, y) => x - y);
   const out: UptimeWindow[] = [];
@@ -111,6 +117,7 @@ function windowsOf(kill: number, spans: Span[]): UptimeWindow[] {
     const mid = (edges[i - 1] + edges[i]) / 2;
     let access: Access = "all", factor = 1, haste = 1, regen = 1;
     let add: AddTarget | undefined;
+    let blocked = false;
     for (const x of spans) {
       if (mid < x.a || mid >= x.b) continue;
       if (rank[x.access] > rank[access]) access = x.access;
@@ -118,7 +125,9 @@ function windowsOf(kill: number, spans: Span[]): UptimeWindow[] {
       haste *= 1 + (x.haste ?? 0) / 100;
       regen *= 1 + (x.regen ?? 0) / 100;
       add = add ?? x.add;
+      if (x.access === "none" && !x.away) blocked = true;
     }
+    if (blocked) add = undefined;
     const w: UptimeWindow = { until_seconds: edges[i], damage_factor: factor, access };
     if (add) w.add = add;
     if (haste !== 1) w.haste_percent = pct(haste);
@@ -185,7 +194,7 @@ export function mechanicWindows(b: Boss, family: string): UptimeWindow[] {
       if (add && inReach(m)) continue;
       if (m.kind === "buff") spans.push({ a: x, b: y, access: "all", factor: 1, haste: m.haste_percent, regen: m.mana_regen_percent });
       else if (what === "double") spans.push({ a: x, b: y, access: "all", factor: 1 + m.affected });
-      else if (what !== "all") spans.push({ a: x, b: Math.min(x + (y - x) * m.affected, kill), access: what, factor: 1 });
+      else if (what !== "all") spans.push({ a: x, b: Math.min(x + (y - x) * m.affected, kill), access: what, factor: 1, away: add !== undefined });
     }
   }
   return windowsOf(kill, spans.filter((x) => x.b > x.a));

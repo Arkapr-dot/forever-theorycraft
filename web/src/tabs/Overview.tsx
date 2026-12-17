@@ -35,6 +35,8 @@ export function Overview({ data, sim, goal, seconds, gear, buffs, manaOut, openR
   const counted = (s: SimResult["sources"][number]) => (goal === "boss" ? s.damage : s.damage + s.add_damage);
   const total = (goal === "boss" ? sim.dps_mean : sim.total_dps_mean) * sim.duration_seconds / seconds;
   // A buff's value is a fight-DPS difference; over active time it scales like the rest.
+  // Active time with the boss alone counted leaves out the add phases, so add damage keeps the whole fight.
+  const addSeconds = goal === "boss" ? sim.duration_seconds : seconds;
   const buffValue = (name: string) => (buffs?.[name] === undefined ? undefined : buffs[name] * sim.duration_seconds / seconds);
   const shareOf = (s: SimResult["sources"][number]) => (total > 0 ? (100 * counted(s)) / seconds / total : 0);
   const top = Math.max(...sim.sources.map(shareOf), 1);
@@ -68,7 +70,7 @@ export function Overview({ data, sim, goal, seconds, gear, buffs, manaOut, openR
             <span className="num">{s.casts.toFixed(0)}</span>
           </div>
         ) : (
-          <div className="damage abil" key={s.name} title={`${s.crits.toFixed(1)} crits · ${s.misses.toFixed(1)} misses${s.ticks ? ` · ${s.ticks.toFixed(1)} ticks` : ""} per fight${s.add_damage > 0 ? ` · ${(s.add_damage / seconds).toFixed(1)} DPS on adds` : ""}`}>
+          <div className="damage abil" key={s.name} title={`${s.crits.toFixed(1)} crits · ${s.misses.toFixed(1)} misses${s.ticks ? ` · ${s.ticks.toFixed(1)} ticks` : ""} per fight${s.add_damage > 0 ? ` · ${(s.add_damage / addSeconds).toFixed(1)} DPS on adds` : ""}`}>
             <span className="row"><GameIcon icon={iconOf(data, s.name)} name={label(s.name)} size={32} /><b>{label(s.name)}</b></span>
             <Meter value={shareOf(s)} max={top} color={`var(--bar${i % 4})`} />
             <span className="num strong">{(counted(s) / seconds).toFixed(1)}</span>
