@@ -1,7 +1,7 @@
 // Raid bosses as fight settings: level, armor, kill time and what can be used when.
 import raidsJson from "../../data/raids.json";
 import { presetBuffs } from "./buffs";
-import type { Access, Character, Status, TargetWindow, UptimeWindow } from "./engine";
+import type { Access, AddTarget, Character, Status, TargetWindow, UptimeWindow } from "./engine";
 
 type Tagged<T> = { value: T; status: Status; source?: string; note?: string };
 
@@ -27,7 +27,7 @@ export interface Boss {
   /** Boss health; not used by the simulation yet. */
   health?: Tagged<number>;
   /** NPCs in the encounter: the objective and its adds, with creature type for attack power against it (items). */
-  targets?: { name: string; npc_id: number | null; creature_type: string | null; role: string; status: Status; source: string; note?: string }[];
+  targets?: { name: string; npc_id: number | null; creature_type: string | null; role: string; level?: number; armor?: number; status: Status; source: string; note?: string }[];
 }
 export interface Raid { id: string; name: string; players: number; bosses: Boss[] }
 /** `start`: seconds, a share of the kill time ("25%") or seconds before the end ("end-10"). `repeat_seconds` 0 means once. */
@@ -35,6 +35,10 @@ export interface Mechanic {
   start: number | string; repeat_seconds: number; length_seconds: number; kind: string; affected: number;
   /** For adds: how many are alive at once, and whether they stand in cleave reach of the boss. */
   count?: number; cleave?: boolean; add_status?: Status; add_source?: string;
+  /** For adds: the `targets` entry a character can attack for the whole window; `affected` is then the share of the window the boss cannot be hit. */
+  target?: number;
+  /** For a buff on the raid. */
+  haste_percent?: number; mana_regen_percent?: number;
 }
 
 /** Adds you can hit while staying on the boss: they add targets instead of costing boss damage. */
@@ -95,23 +99,47 @@ export function phaseTimes(b: Boss): [number, number, number] {
 /** How limiting an access is: overlapping windows keep the most limiting one. */
 const rank: Record<Access, number> = { all: 0, ranged: 1, none: 2 };
 
-/** Windows from spans on [0, kill]; time outside every span has full access. */
-function windowsOf(kill: number, spans: { a: number; b: number; access: Access; factor: number }[]): UptimeWindow[] {
+/** A span of a boss mechanic: access and damage factor, and optionally the add a character can attack and a raid buff. */
+type Span = { a: number; b: number; access: Access; factor: number; add?: AddTarget; haste?: number; regen?: number };
+
+/** Windows from spans on [0, kill]; time outside every span has full access. Haste and regeneration multiply. */
+function windowsOf(kill: number, spans: Span[]): UptimeWindow[] {
   const edges = [...new Set([0, kill, ...spans.flatMap((x) => [x.a, x.b])])].filter((t) => t >= 0 && t <= kill).sort((x, y) => x - y);
   const out: UptimeWindow[] = [];
+  const pct = (m: number) => Math.round((m - 1) * 1e6) / 1e4;
   for (let i = 1; i < edges.length; i++) {
     const mid = (edges[i - 1] + edges[i]) / 2;
-    let access: Access = "all", factor = 1;
+    let access: Access = "all", factor = 1, haste = 1, regen = 1;
+    let add: AddTarget | undefined;
     for (const x of spans) {
       if (mid < x.a || mid >= x.b) continue;
       if (rank[x.access] > rank[access]) access = x.access;
       factor *= x.factor;
+      haste *= 1 + (x.haste ?? 0) / 100;
+      regen *= 1 + (x.regen ?? 0) / 100;
+      add = add ?? x.add;
     }
+    const w: UptimeWindow = { until_seconds: edges[i], damage_factor: factor, access };
+    if (add) w.add = add;
+    if (haste !== 1) w.haste_percent = pct(haste);
+    if (regen !== 1) w.mana_regen_percent = pct(regen);
     const last = out[out.length - 1];
-    if (last && last.access === access && Math.abs((last.damage_factor ?? 1) - factor) < 1e-9) last.until_seconds = edges[i];
-    else out.push({ until_seconds: edges[i], damage_factor: factor, access });
+    const same = (p: UptimeWindow) => p.access === w.access && Math.abs((p.damage_factor ?? 1) - factor) < 1e-9 && p.add === w.add
+      && p.haste_percent === w.haste_percent && p.mana_regen_percent === w.mana_regen_percent;
+    if (last && same(last)) last.until_seconds = edges[i];
+    else out.push(w);
   }
-  return out.length === 1 && out[0].access === "all" && out[0].damage_factor === 1 ? [] : out;
+  return out.length === 1 && same1(out[0]) ? [] : out;
+}
+
+/** A single window that changes nothing. */
+const same1 = (w: UptimeWindow) => w.access === "all" && w.damage_factor === 1 && !w.add && !w.haste_percent && !w.mana_regen_percent;
+
+/** The add a character can attack in adds window `m`, from the boss's targets (level relative to 60). */
+function addOf(b: Boss, m: Mechanic): AddTarget | undefined {
+  const t = m.target === undefined ? undefined : b.targets?.[m.target];
+  if (!t || t.level === undefined || t.armor === undefined) return undefined;
+  return { level_diff: Math.max(0, t.level - 60), armor: t.armor, others: Math.max(0, (m.count ?? 1) - 1), boss_in_reach: m.cleave === true };
 }
 
 /**
@@ -143,13 +171,17 @@ export function uptimeWindows(b: Boss, family: string): UptimeWindow[] {
  */
 export function mechanicWindows(b: Boss, family: string): UptimeWindow[] {
   const kill = b.kill_seconds!.value;
-  const spans: { a: number; b: number; access: Access; factor: number }[] = [];
+  const spans: Span[] = [];
   for (const m of b.mechanics!.value) {
     // Adds in reach are cleaved from the boss (`targetWindows`), not a loss.
     if (inReach(m)) continue;
     const what = mechanicAccess.value[m.kind]?.[family] ?? "all";
+    const add = m.kind === "adds" ? addOf(b, m) : undefined;
     for (const [x, y] of spansOf(m, kill)) {
-      if (what === "double") spans.push({ a: x, b: y, access: "all", factor: 1 + m.affected });
+      // The add can be attacked for the whole window (with the "adds first" role).
+      if (add) spans.push({ a: x, b: y, access: "all", factor: 1, add });
+      if (m.kind === "buff") spans.push({ a: x, b: y, access: "all", factor: 1, haste: m.haste_percent, regen: m.mana_regen_percent });
+      else if (what === "double") spans.push({ a: x, b: y, access: "all", factor: 1 + m.affected });
       else if (what !== "all") spans.push({ a: x, b: Math.min(x + (y - x) * m.affected, kill), access: what, factor: 1 });
     }
   }
@@ -181,5 +213,10 @@ export function bossGaps(b: Boss, family: string) {
   ];
   const guessed = b.mechanics?.value.filter((m) => m.kind === "adds" && m.add_status && m.add_status !== "verified") ?? [];
   if (guessed.length) entries.push(["Add counts", { value: null, status: guessed[0].add_status!, source: guessed[0].add_source, note: `${guessed.length} adds event(s): ${guessed.map((m) => `${m.count} adds${m.cleave ? " in cleave reach" : " elsewhere"}`).join(", ")}; assumed until checked in game.` }]);
+  for (const m of b.mechanics?.value ?? []) {
+    const t = m.target === undefined ? undefined : b.targets?.[m.target];
+    if (t && !entries.some(([n]) => n === `Add: ${t.name}`)) entries.push([`Add: ${t.name}`, { value: null, status: t.status, source: t.source, note: `Level ${t.level}, armor ${t.armor}, attacked with the "adds first" role.${t.note ? ` ${t.note}` : ""}` }]);
+    if (m.kind === "buff" && m.add_status) entries.push(["Raid buff", { value: null, status: m.add_status, source: m.add_source, note: `${m.length_seconds} s of +${m.haste_percent ?? 0}% haste and +${m.mana_regen_percent ?? 0}% mana regeneration.` }]);
+  }
   return entries.filter(([, t]) => t && t.status !== "verified").map(([name, t]) => ({ name, status: t!.status, note: t!.note ?? "", source: t!.source ?? "" }));
 }

@@ -9,7 +9,7 @@
     "typecheck": "tsc --noEmit",
     "build": "npm run wasm && npm run typecheck && vite build",
     "preview": "vite preview --host 127.0.0.1",
-    "e2e": "node e2e/save-reload.mjs && node e2e/characters.mjs"
+    "e2e": "node e2e/save-reload.mjs && node e2e/characters.mjs && node e2e/roles.mjs"
   },
   "dependencies": {
     "lucide-react": "1.92.0",

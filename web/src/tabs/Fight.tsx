@@ -2,7 +2,7 @@
 import { bossGaps, findBoss, phaseTimes } from "../bosses";
 import { buffsFor, describeBuff, presetBuffs, presetOf, presets, toggleBuff, type BuffDef } from "../buffs";
 import { CUSTOM, fightFields, type ClassInfo } from "../classes";
-import type { Character, Goal, SimResult } from "../engine";
+import type { Character, SimResult } from "../engine";
 import { clock } from "../ui";
 
 const mechanicLabel: Record<string, string> = {
@@ -46,13 +46,6 @@ export function Fight({ c, cls, sim, update }: { c: Character; cls: ClassInfo; s
               onChange={(e) => update((n) => fd.set(n, Number(e.target.value) || 0))} />
           </label>
         ))}
-        <label>
-          <span>Optimize for<small> EP and rotation search</small></span>
-          <select value={c.fight.goal ?? "all_targets"} onChange={(e) => update((n) => { n.fight.goal = e.target.value as Goal; })}>
-            <option value="all_targets">Total damage (boss and adds)</option>
-            <option value="boss">Boss damage only</option>
-          </select>
-        </label>
       </section>
       <Buffs c={c} family={cls.family} update={update} />
       <section>

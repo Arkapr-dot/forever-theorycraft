@@ -136,6 +136,7 @@ footer { display: flex; justify-content: space-between; gap: 12px; margin: 22px 
 .timing { margin-top: 6px; color: var(--sub); gap: 7px; font-size: 14px; }
 .timing:hover { color: var(--mint); }
 .runbox { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; min-width: 190px; }
+.runbox .role { display: flex; align-items: center; gap: 6px; }
 .run { font-size: 16px; padding: 13px 26px; }
 .plot.stale { opacity: .55; }
 .stalenote { color: var(--accent); }

@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type { Progress, Status } from "./App";
 import { findBoss, phaseTimes, raids, withBoss } from "./bosses";
 import { CUSTOM, type ClassInfo } from "./classes";
-import type { Character, SimResult } from "./engine";
+import type { Character, Goal, SimResult } from "./engine";
 import { clock, useWidth } from "./ui";
 
 interface Props {
@@ -15,6 +15,20 @@ interface Props {
 /** Whether any damage went to adds. */
 export const hasAdds = (sim: SimResult) => sim.total_dps_mean > sim.dps_mean + 1e-9;
 
+/** The DPS the character's role counts: boss damage when it ignores adds, else boss and adds. */
+export const roleDps = (sim: SimResult, goal?: Goal) => (goal === "boss" ? sim.dps_mean : sim.total_dps_mean);
+
+/** The character's role on a fight with adds, from its add plan and goal. */
+type Role = "boss" | "adds" | "ignore";
+const ROLES: [Role, string, string][] = [
+  ["boss", "Boss first (AoE on adds)", "Stay on the boss; abilities that hit several targets also hit adds in reach. Counts boss and add damage."],
+  ["adds", "Adds first (boss as bonus)", "Attack the add while adds are up; abilities that hit several targets also hit the boss when it stands in reach. Counts boss and add damage."],
+  ["ignore", "Ignore adds (boss damage only)", "Stay on the boss and count boss damage only."],
+];
+const roleOf = (c: Character): Role => (c.fight.adds === "focus" ? "adds" : c.fight.goal === "boss" ? "ignore" : "boss");
+/** Whether the fight has adds the character could attack or hit. */
+const fightHasAdds = (c: Character) => (c.fight.targets ?? []).some((t) => t.extra_targets > 0) || (c.fight.uptime ?? []).some((w) => w.add);
+
 export function Encounter({ c, cls, sim, stale, status, progress, setC, rerun, openAssumptions }: Props) {
   const [metric, setMetric] = useState<"dps" | "mana">("dps");
   const found = findBoss(c.boss);
@@ -23,6 +37,9 @@ export function Encounter({ c, cls, sim, stale, status, progress, setC, rerun, o
   const simulating = status.running && status.kind === "sim";
   const other = status.kind === "rotation" ? "Finding rotation…" : "Calculating EP…";
   const showBar = simulating && progress && performance.now() - progress.started > 250;
+  const role = roleOf(c);
+  const setRole = (r: Role) => setC((old) => ({ ...old, fight: { ...old.fight, adds: r === "adds" ? "focus" : "boss", goal: r === "ignore" ? "boss" : "all_targets" } }));
+  const bossOnly = c.fight.goal === "boss";
 
   return (
     <section className="report">
@@ -37,6 +54,14 @@ export function Encounter({ c, cls, sim, stale, status, progress, setC, rerun, o
           </button>
         </div>
         <div className="runbox">
+          {fightHasAdds(c) && (
+            <label className="role" title={ROLES.find(([r]) => r === role)![2]}>
+              <span className="muted small">Role</span>
+              <select aria-label="Role on adds" value={role} onChange={(e) => setRole(e.target.value as Role)}>
+                {ROLES.map(([r, name, help]) => <option key={r} value={r} title={help}>{name}</option>)}
+              </select>
+            </label>
+          )}
           <button type="button" className={`primary run${!sim || stale ? " pulse" : ""}`} onClick={rerun} disabled={status.running}>
             <Play size={15} aria-hidden /> {simulating ? "Simulating…" : status.running ? other : "Simulate"}
           </button>
@@ -51,8 +76,10 @@ export function Encounter({ c, cls, sim, stale, status, progress, setC, rerun, o
 
       <div className={`plot${stale ? " stale" : ""}`}>
         <div className="summary">
-          <div className="value">{sim ? sim.total_dps_mean.toFixed(1) : "–"}<span>{sim && hasAdds(sim) ? "total DPS" : "avg. DPS"}</span></div>
-          {sim && <small className="spread-note">{hasAdds(sim) && <><span title="Damage to the boss alone; the big number adds damage to adds in reach">boss {sim.dps_mean.toFixed(1)}</span> · </>}± {sim.dps_std_dev.toFixed(1)} · <span title="Actions per minute: rotation abilities used, not the automatic attack">{sim.apm.toFixed(1)} APM</span></small>}
+          <div className="value">{sim ? roleDps(sim, c.fight.goal).toFixed(1) : "–"}<span>{sim && hasAdds(sim) ? (bossOnly ? "boss DPS" : "total DPS") : "avg. DPS"}</span></div>
+          {sim && <small className="spread-note">{hasAdds(sim) && (bossOnly
+            ? <><span title="Boss and add damage; the big number counts the boss alone (role: ignore adds)">total {sim.total_dps_mean.toFixed(1)}</span> · </>
+            : <><span title="Damage to the boss alone; the big number adds damage to adds">boss {sim.dps_mean.toFixed(1)}</span> · </>)}± {sim.dps_std_dev.toFixed(1)} · <span title="Actions per minute: rotation abilities used, not the automatic attack">{sim.apm.toFixed(1)} APM</span></small>}
           <div className="seg" role="group" aria-label="Chart">
             <button type="button" className={metric === "dps" ? "chosen" : ""} aria-pressed={metric === "dps"} onClick={() => setMetric("dps")}>DPS</button>
             {(!sim || sim.stats.mana > 0) && <button type="button" className={metric === "mana" ? "chosen" : ""} aria-pressed={metric === "mana"} onClick={() => setMetric("mana")}>Mana</button>}

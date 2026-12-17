@@ -22,6 +22,8 @@ export interface ClassData {
 }
 /** The damage EP and the rotation search maximise: boss and adds (default), or the boss alone. */
 export type Goal = "all_targets" | "boss";
+/** What the character attacks while adds are up: the boss, or the add of the window. */
+export type AddPlan = "boss" | "focus";
 export interface Character {
   /** The saved build format (`BUILD_VERSION`); none in older saves. */
   version?: number;
@@ -46,12 +48,14 @@ export interface Character {
   gear?: Record<string, number>; enchants?: Record<string, string>;
   /** Raid buffs, boss debuffs and consumables by id from data/buffs.json; a build saved before them has none. */
   buffs?: string[];
-  fight: { duration_seconds: number; target_armor: number; iterations: number; seed: number; uptime?: UptimeWindow[]; precast_percent?: number; targets?: TargetWindow[]; goal?: Goal; /** The boss's creature type: attack power against it counts. */ creature_type?: string };
+  fight: { duration_seconds: number; target_armor: number; iterations: number; seed: number; uptime?: UptimeWindow[]; precast_percent?: number; targets?: TargetWindow[]; goal?: Goal; adds?: AddPlan; /** The boss's creature type: attack power against it counts. */ creature_type?: string };
 }
 /** What the character can do: everything, only ranged attacks (a melee class shoots), or nothing. */
 export type Access = "all" | "ranged" | "none";
 /** From the previous window's end until `until_seconds`: the access, and a damage multiplier (2 = double damage). */
-export interface UptimeWindow { until_seconds: number; damage_factor?: number; access?: Access }
+export interface UptimeWindow { until_seconds: number; damage_factor?: number; access?: Access; add?: AddTarget; haste_percent?: number; mana_regen_percent?: number }
+/** The add attacked in a window with `adds: "focus"`: levels above the character, armor, adds next to it, and whether the boss stands next to it. */
+export interface AddTarget { level_diff: number; armor: number; others?: number; boss_in_reach?: boolean }
 /** Extra targets (adds in reach) from the previous window's end until `until_seconds`. */
 export interface TargetWindow { until_seconds: number; extra_targets: number }
 /** When a rotation entry may be used, by targets in reach (the boss counts as one). */

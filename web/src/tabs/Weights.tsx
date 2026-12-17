@@ -44,7 +44,7 @@ export function Weights({ weights, goal, status, progress, stale, calculate }: {
         </span>
       </div>
       {stale && <p className="stalenote small">Calculated for an earlier setup. Recalculate after changing gear, talents, the rotation or the fight.</p>}
-      <p className="muted small">EP (effective points): the DPS one more point of a stat adds to this character as geared now, in points of {label(ep?.base ?? "attack_power").toLowerCase()} (1 {label(ep?.base ?? "attack_power").toLowerCase()} = 1.00 EP). Add up an item's stats times their EP to compare items; the Equipment picker sorts by it. Measured on {goal === "boss" ? "boss damage only" : "total damage (boss and adds)"}, as set on the Fight tab. The ± is the 95% interval of the simulation noise. Crit and hit can be worth 0 against a boss: level suppression removes them first.</p>
+      <p className="muted small">EP (effective points): the DPS one more point of a stat adds to this character as geared now, in points of {label(ep?.base ?? "attack_power").toLowerCase()} (1 {label(ep?.base ?? "attack_power").toLowerCase()} = 1.00 EP). Add up an item's stats times their EP to compare items; the Equipment picker sorts by it. Measured on {goal === "boss" ? "boss damage only" : "total damage (boss and adds)"}, as set by the role next to Simulate. The ± is the 95% interval of the simulation noise. Crit and hit can be worth 0 against a boss: level suppression removes them first.</p>
       <div className="damage legend weightsrow" aria-hidden><span>Stat</span><span>EP</span><span>DPS per point</span><span /></div>
       {weights.weights.map((x, i) => (
         <div className="damage weightsrow" key={x.stat}>
