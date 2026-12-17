@@ -34,6 +34,8 @@ fn db() -> BuffDb {
        "ramp": {"seconds": [3], "status": "verified", "source": "test"}, "status": "verified", "source": "test"},
       {"id": "stone", "name": "Stone", "group": "consumable", "for": ["melee"], "weapon_damage": 8,
        "weapon_kinds": ["dagger"], "status": "verified", "source": "test"},
+      {"id": "keen", "name": "Keen", "group": "consumable", "for": ["melee"],
+       "stats": {"crit_percent": 2}, "weapon_kinds": ["dagger", "sword"], "status": "verified", "source": "test"},
       {"id": "totem", "name": "Totem", "group": "raid", "for": ["melee"], "effect": "Extra attacks.",
        "status": "verified", "source": "test"},
       {"id": "wind", "name": "Wind", "group": "raid", "for": ["melee"],
@@ -230,7 +232,10 @@ fn a_stone_has_no_room_on_poisoned_weapons() {
     c.rotation = vec!["instant_poison".into()];
     let (g, sum) = apply_buffs(&class("rogue"), &c, &db()).unwrap();
     assert_eq!(g.weapon.unwrap().min_damage, 50.0);
-    assert_eq!(sum.not_simulated, ["Stone: the weapons carry poisons"]);
+    assert_eq!(
+        sum.not_simulated,
+        ["Stone: the weapons carry poisons or another stone"]
+    );
 }
 
 #[test]
@@ -243,4 +248,36 @@ fn a_stone_still_fits_the_hand_without_poison() {
     assert_eq!(g.weapon.unwrap().min_damage, 58.0);
     assert_eq!(g.off_hand.unwrap().min_damage, 50.0);
     assert!(sum.not_simulated.is_empty());
+}
+
+#[test]
+fn a_crit_stone_needs_a_free_weapon_and_one_stone_fits_a_hand() {
+    // On a free weapon: +2 crit for the character (cmangos applies a weapon-bound
+    // crit aura to every fitting hand).
+    let (c, sum) = apply_buffs(&class("rogue"), &rogue(&["keen"]), &db()).unwrap();
+    assert_eq!(c.gear_crit_percent, 2.0);
+    assert_eq!(c.melee_only_crit_percent, 2.0);
+    assert!(sum.not_simulated.is_empty());
+    // Poisons on both hands: no room, no crit.
+    let mut p = rogue(&["keen"]);
+    p.rotation = vec!["instant_poison".into()];
+    let (c, sum) = apply_buffs(&class("rogue"), &p, &db()).unwrap();
+    assert_eq!(c.gear_crit_percent, 0.0);
+    assert_eq!(
+        sum.not_simulated,
+        ["Keen: the weapons carry poisons or another stone"]
+    );
+    // The dagger takes the first stone listed; the sword is left for the second.
+    let (c, sum) = apply_buffs(&class("rogue"), &rogue(&["stone", "keen"]), &db()).unwrap();
+    assert_eq!(c.weapon.unwrap().min_damage, 58.0);
+    assert_eq!(c.gear_crit_percent, 2.0);
+    assert!(sum.not_simulated.is_empty());
+    let mut d = rogue(&["stone", "keen"]);
+    d.off_hand = None;
+    let (c, sum) = apply_buffs(&class("rogue"), &d, &db()).unwrap();
+    assert_eq!(c.gear_crit_percent, 0.0);
+    assert_eq!(
+        sum.not_simulated,
+        ["Keen: the weapons carry poisons or another stone"]
+    );
 }

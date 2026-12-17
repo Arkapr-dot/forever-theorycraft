@@ -88,14 +88,16 @@ fn a_hunter_rotation_with_serpent_sting_above_sniper_shot_is_fixed() {
 
 /// Fixed-seed golden for the Combat example's search (moved when the search began screening candidates).
 // Moved when the first energy tick began to come at a random point of its interval,
-// and when Expose Armor became a candidate (the example has no Sunder Armor).
-const COMBAT_SEARCH_DPS: f64 = 382.54590626341115;
+// when Expose Armor became a candidate (the example has no Sunder Armor), and when
+// Thistle Tea became one.
+const COMBAT_SEARCH_DPS: f64 = 385.99597389041304;
 
 #[test]
 fn combat_search_matches_its_golden() {
     let (d, c) = combat();
     let r = optimize_rotation(&d, &c).unwrap();
     assert!(r.rotation.iter().any(|id| id == "shank"));
+    assert!(r.rotation.iter().any(|id| id == "thistle_tea"));
     assert!(
         (r.dps_after - COMBAT_SEARCH_DPS).abs() < 1e-6,
         "{}",

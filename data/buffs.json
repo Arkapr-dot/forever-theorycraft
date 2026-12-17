@@ -350,6 +350,7 @@
    "for": ["melee"],
    "weapon_damage": 8,
    "weapon_kinds": ["dagger", "sword", "axe", "polearm"],
+   "exclusive": "sharpening_stone",
    "preset": "consumables",
    "status": "sourced",
    "source": "fc-site (foreverchanges.pro, build 1.60.1.71427) item 12404, read 15 Dec 2026",
@@ -429,6 +430,20 @@
    "status": "sourced",
    "source": "fc-site (foreverchanges.pro, build 1.60.1.71427) item 13931, read 15 Dec 2026",
    "note": "Forever: 22 spell damage (Classic: mana regeneration)."
+  },
+  {
+   "id": "elemental_sharpening_stone",
+   "name": "Elemental Sharpening Stone",
+   "group": "consumable",
+   "for": ["melee"],
+   "stats": {
+    "crit_percent": 2
+   },
+   "weapon_kinds": ["dagger", "sword", "axe", "mace", "polearm", "staff", "fist_weapon"],
+   "exclusive": "sharpening_stone",
+   "status": "sourced",
+   "source": "fc-site (foreverchanges.pro, build 1.60.1.71427) item 18262, read 17 Dec 2026",
+   "note": "+2% critical strike chance on a melee weapon for 30 minutes. One stone or poison per weapon; the bonus counts for both hands, as cmangos applies a weapon-bound crit aura to every fitting weapon (assumed for Forever)."
   }
  ]
 }

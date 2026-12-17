@@ -1070,6 +1070,26 @@ fn adrenaline_rush_doubles_the_energy_tick_hand_calculated() {
 }
 
 #[test]
+fn thistle_tea_restores_100_energy_hand_calculated() {
+    use forever_engine::stats::RotationCondition;
+    let (d, mut c) = certain();
+    c.rotation = vec!["thistle_tea".into(), "backstab".into()];
+    c.rotation_conditions.insert(
+        "thistle_tea".into(),
+        RotationCondition {
+            max_energy: Some(40.0),
+            ..Default::default()
+        },
+    );
+    c.fight.duration_seconds = 9.0;
+    // Backstab at 0 s leaves 40; the tea fills to 100 (capped), so Backstab again
+    // after the 1 s global cooldown (40), at 2 s (60 after the tick, 0) and at 8 s.
+    let r = simulate(&d, &c).unwrap();
+    assert_eq!(source(&r, "thistle_tea").casts, 1.0);
+    assert_eq!(times(&r, "backstab"), [0.0, 1.0, 2.0, 8.0]);
+}
+
+#[test]
 fn adrenaline_rush_waits_for_low_energy_with_a_condition() {
     use forever_engine::stats::RotationCondition;
     let (d, mut c) = certain();
@@ -1868,6 +1888,35 @@ fn shoot_misses_by_the_ranged_weapon_skill_hand_calculated() {
     let s = source(&r, "shoot");
     assert_eq!((s.casts, s.misses, s.damage), (4.0, 4.0, 0.0));
     assert_eq!(source(&r, "melee").misses, 0.0);
+}
+
+#[test]
+fn shoot_gets_no_crit_from_a_melee_weapon_stone_hand_calculated() {
+    use forever_engine::{Access, UptimeWindow};
+    // Crit from a stone (cmangos: a crit aura limited to melee weapons) counts for
+    // swings, not for Shoot: with 100% of it, every swing crits and no shot does.
+    let (d, mut c) = certain();
+    c.weapon = Some(weapon(100.0, 2.0));
+    c.off_hand = Some(weapon(100.0, 100.0));
+    c.ranged_weapon = Some(forever_engine::stats::Weapon {
+        min_damage: 100.0,
+        max_damage: 100.0,
+        speed: 3.0,
+        dagger: false,
+        kind: "bow".into(),
+    });
+    c.gear_crit_percent = 100.0;
+    c.melee_only_crit_percent = 100.0;
+    c.fight.duration_seconds = 20.0;
+    c.fight.uptime = vec![
+        UptimeWindow::new(5.0, Access::All),
+        UptimeWindow::new(15.0, Access::Ranged),
+    ];
+    let r = simulate(&d, &c).unwrap();
+    let s = source(&r, "shoot");
+    assert_eq!((s.casts, s.crits), (4.0, 0.0));
+    let m = source(&r, "melee");
+    assert!(m.crits > 0.0 && m.hits == 0.0, "{} {}", m.crits, m.hits);
 }
 
 #[test]

@@ -16,6 +16,7 @@
 {"buff":"divine_spirit","family":"melee","position":0}
 {"buff":"divine_spirit","family":"ranged","position":1}
 {"buff":"divine_spirit","family":"caster","position":2}
+{"buff":"elemental_sharpening_stone","family":"melee","position":0}
 {"buff":"elixir_of_greater_agility","family":"melee","position":0}
 {"buff":"elixir_of_greater_agility","family":"ranged","position":1}
 {"buff":"elixir_of_greater_strength","family":"melee","position":0}

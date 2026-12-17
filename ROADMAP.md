@@ -20,7 +20,7 @@ Each step is one branch and one pull request.
 2. **Characters page:** several saved characters in the web app (M4). **Done.**
 3. **Game data as a relational database:** one table per kind (items, sets, enchants, abilities, talents, buffs, bosses) with keys, statuses and sources, kept as text in git and built into SQLite. **Done:** 46 tables with foreign keys and checks; the JSON the engine and the web read is generated from them.
 4. **Engine split:** the simulation in modules by concern and class, with no change in numbers. **Done:** `sim/` in seven modules; every example's output is byte-identical.
-5. **Rogue completeness:** item effects (M8b), Mutilate, Vanish, Expose Armor, adds as targets, consumables and world buffs.
+5. **Rogue completeness:** item effects (M8b), Mutilate, Vanish, Expose Armor, adds as targets, consumables and world buffs. Consumables: Elemental Sharpening Stone and Thistle Tea done, Goblin Sapper Charge open; world buffs fall off in raid instances in Forever, so they are left out.
 6. **Desktop app:** the web screens with the native engine and build files, released for Windows, macOS and Linux.
 7. **Calibration from combat logs** (M6): raw combat log files measure the engine's rates, procs and boss timelines; a value changes only after review.
 

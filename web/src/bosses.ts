@@ -174,12 +174,13 @@ export function mechanicWindows(b: Boss, family: string): UptimeWindow[] {
   const spans: Span[] = [];
   for (const m of b.mechanics!.value) {
     // Adds in reach are cleaved from the boss (`targetWindows`), not a loss.
-    if (inReach(m)) continue;
+    if (inReach(m) && m.target === undefined) continue;
     const what = mechanicAccess.value[m.kind]?.[family] ?? "all";
     const add = m.kind === "adds" ? addOf(b, m) : undefined;
     for (const [x, y] of spansOf(m, kill)) {
       // The add can be attacked for the whole window (with the "adds first" role).
       if (add) spans.push({ a: x, b: y, access: "all", factor: 1, add });
+      if (add && inReach(m)) continue;
       if (m.kind === "buff") spans.push({ a: x, b: y, access: "all", factor: 1, haste: m.haste_percent, regen: m.mana_regen_percent });
       else if (what === "double") spans.push({ a: x, b: y, access: "all", factor: 1 + m.affected });
       else if (what !== "all") spans.push({ a: x, b: Math.min(x + (y - x) * m.affected, kill), access: what, factor: 1 });

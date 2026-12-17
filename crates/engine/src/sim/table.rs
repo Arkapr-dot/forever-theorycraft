@@ -73,15 +73,21 @@ impl<'a> Model<'a> {
     /// Forever hunter wiki's two-roll system; cmangos). Drawn once: the part of
     /// the roll past the miss chance is scaled to the landed shots.
     pub(super) fn roll(&self, rng: &mut Rng, can_crit: bool) -> Outcome {
-        self.roll_with_miss(rng, self.st().miss_percent, can_crit)
+        let crit = if can_crit {
+            self.st().crit_percent
+        } else {
+            0.0
+        };
+        self.roll_with_miss(rng, self.st().miss_percent, crit)
     }
 
-    /// `roll` with another miss chance (Shoot's ranged weapon skill).
-    pub(super) fn roll_with_miss(&self, rng: &mut Rng, miss: f64, can_crit: bool) -> Outcome {
+    /// `roll` with another miss and crit chance (Shoot: its ranged weapon skill,
+    /// and no crit from a melee weapon stone).
+    pub(super) fn roll_with_miss(&self, rng: &mut Rng, miss: f64, crit: f64) -> Outcome {
         let u = rng.unit() * 100.0;
         if u < miss {
             Outcome::Miss
-        } else if can_crit && u < miss + (100.0 - miss) * self.st().crit_percent / 100.0 {
+        } else if crit > 0.0 && u < miss + (100.0 - miss) * crit / 100.0 {
             Outcome::Crit
         } else {
             Outcome::Hit

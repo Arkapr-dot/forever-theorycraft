@@ -135,7 +135,7 @@ pub struct Ability {
     /// Spends all combo points; needs `min_combo_points` of them (default 5).
     #[serde(default)]
     pub finisher: bool,
-    /// Energy a landed hit gives back.
+    /// Energy a landed hit gives back; with no attack to roll, energy it gives on use.
     #[serde(default)]
     pub energy_gain: f64,
     /// Strikes with the off-hand weapon, for the off hand's share of damage.
