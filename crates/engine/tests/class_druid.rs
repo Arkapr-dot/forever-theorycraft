@@ -536,6 +536,30 @@ fn bear_swipe_hand_calculated() {
 }
 
 #[test]
+fn bear_maul_on_an_add_counts_as_add_damage() {
+    // As in the Maul test (swings at 0, 2.5 and 5 s, Maul on the third), but the boss
+    // cannot be hit from 4 s on and an add stands then: the first two swings hit the
+    // boss, the Maul swing the add.
+    let (d, mut c) = certain_bear();
+    let mut away = forever_engine::UptimeWindow::new(5.5, forever_engine::Access::None);
+    away.add = Some(forever_engine::AddTarget {
+        level_diff: 0,
+        armor: 0.0,
+        others: 0,
+        boss_in_reach: false,
+    });
+    c.fight.uptime = vec![
+        forever_engine::UptimeWindow::new(4.0, forever_engine::Access::All),
+        away,
+    ];
+    let swing = 150.0 + 540.0 / 14.0 * 2.5;
+    let r = simulate(&d, &c).unwrap();
+    close(source(&r, "maul").add_damage, swing + 128.0);
+    close(source(&r, "melee").add_damage, 0.0);
+    close(source(&r, "melee").damage, 2.0 * swing);
+}
+
+#[test]
 fn druid_bear_golden() {
     let a = simulate(&data(), &bear_example()).unwrap();
     let b = simulate(&data(), &bear_example()).unwrap();
