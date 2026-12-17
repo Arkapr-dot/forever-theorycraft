@@ -70,6 +70,7 @@ pub(crate) struct Model<'a> {
     pub(super) duration_bonus: Vec<f64>,
     /// Energy a landed hit gives back, per ability (talents included).
     pub(super) energy_gain: Vec<f64>,
+    pub(super) rage_gain: Vec<f64>,
     /// The fight starts out of combat and stealthed.
     pub(super) starts_stealthed: bool,
     /// Energy cost reduction of the first ability out of combat at full energy.
@@ -456,6 +457,10 @@ impl<'a> Model<'a> {
             .iter()
             .map(|(n, a)| a.energy_gain + talents.energy_gain(n))
             .collect();
+        let rage_gain = abilities
+            .iter()
+            .map(|(n, a)| a.rage_gain + talents.rage_gain(n))
+            .collect();
         let starts_stealthed = data
             .values
             .contains_key("starts_stealthed")
@@ -658,6 +663,7 @@ impl<'a> Model<'a> {
             poisons,
             duration_bonus,
             energy_gain,
+            rage_gain,
             starts_stealthed,
             opener_discount,
             poison_chance_bonus: talents.poison_chance_percent,

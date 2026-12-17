@@ -454,15 +454,38 @@ fn off_hand_rage_talent_and_unbridled_wrath_hand_calculated() {
 }
 
 #[test]
-fn unbridled_wrath_also_triggers_on_melee_abilities() {
-    // One white swing (100 s weapon) at 0 s, Bloodthirst at 0 s and 6 s: with the chance at 100%
-    // each of the three hits adds 1 rage before Execute at 8 s.
+fn unbridled_wrath_does_not_trigger_on_melee_abilities() {
+    // One white swing (100 s weapon) at 0 s, Bloodthirst at 0 s and 6 s: the chance at 100%
+    // adds 1 rage for the white hit only (the combat log shows no trigger on abilities).
     let (mut d, mut c) = certain(500.0, 100.0, 10.0, &["bloodthirst", "execute"]);
     d.abilities.get_mut("execute").unwrap().value.rage_cost = 15.0;
     free_talents(&mut d, &["unbridled_wrath"]);
     set_per_rank(&mut d, "unbridled_wrath", 20.0);
     c.talents.insert("unbridled_wrath".into(), 5);
-    let rage = (500.0 + 160.0 / 14.0 * 100.0) * rage_per_damage() + 3.0;
+    let rage = (500.0 + 160.0 / 14.0 * 100.0) * rage_per_damage() + 1.0;
+    let r = simulate(&d, &c).unwrap();
+    close(
+        damage_of(&r, "execute"),
+        600.0 + 15.0 * (rage.min(100.0) - 15.0),
+    );
+}
+
+#[test]
+fn bloodrage_and_reckless_swings_give_rage_on_use() {
+    // Bloodrage gives 20 rage at 0 s (10 now, 10 over 10 s), Improved Berserker Rage 2 gives
+    // 10 on Berserker Rage, Reckless Swings 20: 50 rage in all, so Execute at 8 s (100 s
+    // weapon: one swing's rage as well) spends the lot above its cost.
+    let (mut d, mut c) = certain(
+        500.0,
+        100.0,
+        10.0,
+        &["bloodrage", "berserker_rage", "reckless_swings", "execute"],
+    );
+    d.abilities.get_mut("execute").unwrap().value.rage_cost = 15.0;
+    free_talents(&mut d, &["improved_berserker_rage", "reckless_swings"]);
+    c.talents.insert("improved_berserker_rage".into(), 2);
+    c.talents.insert("reckless_swings".into(), 1);
+    let rage = (500.0 + 160.0 / 14.0 * 100.0) * rage_per_damage() + 50.0;
     let r = simulate(&d, &c).unwrap();
     close(
         damage_of(&r, "execute"),
@@ -552,4 +575,4 @@ fn orc_warrior_example_is_legal_and_matches_its_golden() {
     assert!((a.dps_mean - GOLDEN_DPS).abs() < 1e-6, "dps {}", a.dps_mean);
 }
 
-const GOLDEN_DPS: f64 = 187.87060431723722;
+const GOLDEN_DPS: f64 = 189.38343549800743;

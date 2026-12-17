@@ -288,13 +288,13 @@
    "value": 100.0,
    "status": "placeholder",
    "source": "cmangos mangos-classic: Classic rage pool is 100 (1000 internal units)",
-   "note": "Classic rage cap, not confirmed for Forever."
+   "note": "Classic rage cap, not confirmed for Forever. The combat log shows a cap of 105 rage for the one warrior in it (reached 108 times); the source of the 5 is unknown (talent, gear or the Forever base), check in game."
   },
   "rage_from_damage_dealt": {
    "value": 7.5,
    "status": "placeholder",
    "source": "cmangos mangos-classic: Player::RewardRage (declaration found by code search; body not read this session)",
-   "note": "Classic: rage from a hit = damage x 7.5 / c for the attacker (2.5 / c for the one hit). Forever has no published rage formula (foreverchanges.pro lists none); check the rage a white hit gives in game. Classic formula, not confirmed for Forever (no Forever source found on foreverchanges.pro, its patch notes or the class page)."
+   "note": "Classic: rage from a hit = damage x 7.5 / c for the attacker (2.5 / c for the one hit). Forever has no published rage formula (foreverchanges.pro lists none); check the rage a white hit gives in game. Classic formula, not confirmed for Forever (no Forever source found on foreverchanges.pro, its patch notes or the class page). Combat log check (combat-log-hyjal, 16 Dec 2026): the rage between a main-hand white swing and the next ability cast is about 2.4 whether the hit does 100 or 600 damage, crit or not, at attack power 1900 or 2400 (about 730 clean swings), which contradicts a per-damage formula; rage from damage taken is about 0.013 per point (Classic 2.5 / c = 0.0106). Swings followed by another swing show about 4.4, so the rule is not settled: check the rage a white hit gives in game."
   },
   "rage_conversion_per_level_squared": {
    "value": 0.0091107836,
@@ -563,6 +563,39 @@
    "status": "placeholder",
    "source": "fc-site spellbook: foreverchanges.pro/spellbook/warrior, build 1.60.1.71427, read 17 Dec 2026 (spell ids 12294, 21551, 21552, 21553); fc-site /buffs-and-nerfs (hotfix-2026-10-30)",
    "note": "Spellbook rank 4 (level 60): 30 rage, 6 s cooldown, weapon damage plus 160 (ranks 1 to 4: 85, 110, 135, 160); the healing reduction is not simulated. The Forever patch notes (fc-site /buffs-and-nerfs, hotfix 30 Oct 2026) say it deals 150% weapon damage (was 100%); the tooltip does not, so check it in game. Normalized weapon speed and the special-attack rolls are Classic's rules, not confirmed for Forever."
+  },
+  "bloodrage": {
+   "value": {
+    "icon": "ability_racial_bloodrage",
+    "cooldown": 60.0,
+    "on_gcd": false,
+    "rage_gain": 20.0
+   },
+   "status": "verified",
+   "source": "fc-site spellbook (spell 2687: 10 rage now and 10 over 10 s, 60 s cooldown); combat-log-hyjal: 90 casts give 10 rage at once, 896 ticks of 1 rage, casts at least 60 s apart",
+   "note": "Both parts count at once (20 rage on use). The health cost (20% of base health) is not simulated; Improved Bloodrage is not simulated."
+  },
+  "berserker_rage": {
+   "value": {
+    "icon": "spell_nature_ancestralguardian",
+    "cooldown": 30.0,
+    "on_gcd": false
+   },
+   "status": "verified",
+   "source": "fc-site spellbook (spell 18499, 30 s cooldown, Berserker Stance); combat-log-hyjal: 155 casts at least 30 s apart, Improved Berserker Rage energizes 10 rage at once",
+   "note": "Gives rage only with Improved Berserker Rage (5 or 10 at once). Fear immunity and the extra rage from damage taken are not simulated."
+  },
+  "reckless_swings": {
+   "value": {
+    "icon": "ability_warrior_bloodfrenzy",
+    "talent": "reckless_swings",
+    "cooldown": 15.0,
+    "on_gcd": false,
+    "rage_gain": 20.0
+   },
+   "status": "verified",
+   "source": "fc-site spellbook (spell 1329555: 15 s cooldown, 25% of base health) and talent text (your next 4 melee attacks generate 5 additional Rage for 8 s); combat-log-hyjal: 166 casts at least 15 s apart, 631 energizes of 5 rage",
+   "note": "The four hits count at once (20 rage on use). The health cost is not simulated."
   }
  },
  "races": {

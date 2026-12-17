@@ -138,6 +138,8 @@ pub enum EffectKind {
     ArmorIgnorePercent,
     /// Energy a hit of an ability gives back, in points.
     EnergyGain,
+    /// Rage an ability without an attack gives on use, in points.
+    RageGain,
     /// Duration of an ability's damage over time or buff, in seconds.
     DurationSeconds,
     /// Damage of the character's weapon poisons, in percent; with a trigger, for a while.
@@ -339,6 +341,11 @@ impl TalentBonuses {
     /// Energy a hit of `source` gives back, in points.
     pub fn energy_gain(&self, source: &str) -> f64 {
         self.sum(EffectKind::EnergyGain, source)
+    }
+
+    /// Rage `source` gives on use, in points.
+    pub fn rage_gain(&self, source: &str) -> f64 {
+        self.sum(EffectKind::RageGain, source)
     }
 
     /// Duration change of `source`, in seconds.

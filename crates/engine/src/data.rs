@@ -153,6 +153,9 @@ pub struct Ability {
     /// Spends all combo points; needs `min_combo_points` of them (default 5).
     #[serde(default)]
     pub finisher: bool,
+    /// Rage an ability without an attack gives on use (Bloodrage).
+    #[serde(default)]
+    pub rage_gain: f64,
     /// Energy a landed hit gives back; with no attack to roll, energy it gives on use.
     #[serde(default)]
     pub energy_gain: f64,

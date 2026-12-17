@@ -385,6 +385,7 @@ impl<'a> Model<'a> {
             }
             // Energy it gives on use (Thistle Tea).
             extra.energy_gain += self.energy_gain[i];
+            out.rage_gain += self.rage_gain[i];
             if a.buff.is_none() {
                 let event = if a.enters_stealth {
                     "stealth"
@@ -581,15 +582,10 @@ impl<'a> Model<'a> {
             );
         }
         let any_crit = o == Outcome::Crit || off_crit;
-        // Forever: melee abilities use up Flurry's swings and can trigger Unbridled Wrath.
+        // Forever: melee abilities use up Flurry's swings. They do not trigger Unbridled Wrath
+        // (combat log: about 10% of Bloodthirst and Execute hits, against 60% of white hits).
         if self.stats.melee.is_some() && a.deals_direct_damage() && !a.next_swing && landed(o) {
             out.flurry = out.flurry.saturating_sub(1);
-        }
-        if a.deals_direct_damage() && self.rage_max > 0.0 {
-            let hands = u32::from(landed(o)) + u32::from(off_struck && off_landed);
-            for _ in 0..hands {
-                out.rage_gain += self.rage_on_hit_chance(rng);
-            }
         }
         if any_crit {
             self.on_melee_crit(t, rap, out);

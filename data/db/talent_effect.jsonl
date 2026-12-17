@@ -70,3 +70,4 @@
 {"class":"warrior","talent":"weaponmaster","position":0,"kind":"crit_percent","per_rank":1,"extra":{"main_hand":["axe","two_handed_axe","polearm"]}}
 {"class":"warrior","talent":"weaponmaster","position":1,"kind":"armor_ignore_percent","per_rank":3,"extra":{"main_hand":["mace","two_handed_mace","staff"]}}
 {"class":"warrior","talent":"weaponmaster","position":2,"kind":"extra_attack_percent","per_rank":1,"extra":{"main_hand":["sword","two_handed_sword"]}}
+{"class":"warrior","talent":"improved_berserker_rage","position":0,"kind":"rage_gain","per_rank":5,"extra":{"abilities":["berserker_rage"]}}
