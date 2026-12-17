@@ -64,8 +64,9 @@
   },
   "crit_damage_multiplier": {
    "value": 2.0,
-   "status": "placeholder",
-   "note": "Melee crits deal 2x in Classic; not checked in Forever."
+   "status": "verified",
+   "source": "combat-log-hyjal: rogue crits vs normal hits on level-63 bosses, median 2.00 (white swings n 313, p5-p95 1.99-2.08; abilities and bleeds 2.0)",
+   "note": "Melee and bleed crits deal 2x. Poison crits use their own 1.5x."
   },
   "rap_damage_divisor": {
    "value": 14.0,

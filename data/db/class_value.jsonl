@@ -152,7 +152,7 @@
 {"class":"rogue","key":"ap_offset","value":-20.0,"position":6,"status":"sourced","source":"cmangos mangos-classic: Player::UpdateAttackPowerAndDamage","source_id":"cmangos"}
 {"class":"rogue","key":"agility_per_crit_percent","value":29.0,"position":7,"status":"sourced","source":"cmangos mangos-classic: Player::GetMeleeCritFromAgility","note":"29 agility = 1% melee crit at level 60 (Classic). Forever hunter's 53 matches Classic, so likely unchanged.","source_id":"cmangos"}
 {"class":"rogue","key":"base_crit_percent","value":0.0,"position":8,"status":"placeholder","note":"Melee crit before agility and gear."}
-{"class":"rogue","key":"crit_damage_multiplier","value":2.0,"position":9,"status":"placeholder","note":"Melee crits deal 2x in Classic; not checked in Forever."}
+{"class":"rogue","key":"crit_damage_multiplier","value":2.0,"position":9,"status":"verified","source":"combat-log-hyjal: rogue crits vs normal hits on level-63 bosses, median 2.00 (white swings n 313, p5-p95 1.99-2.08; abilities and bleeds 2.0)","note":"Melee and bleed crits deal 2x. Poison crits use their own 1.5x.","source_id":"combat-log-hyjal"}
 {"class":"rogue","key":"rap_damage_divisor","value":14.0,"position":10,"status":"sourced","source":"fh-wiki: Attack Formulas; Classic","note":"14 attack power = 1 damage per second of weapon speed.","source_id":"fh-wiki"}
 {"class":"rogue","key":"rap_normalized_speed","value":2.4,"position":11,"status":"sourced","source":"Classic","note":"Attack power scales with 2.4 s for abilities with normalized speed (non-dagger weapons).","source_id":"classic"}
 {"class":"rogue","key":"rap_normalized_speed_dagger","value":1.7,"position":12,"status":"sourced","source":"Classic","note":"Same, with a dagger in the main hand.","source_id":"classic"}
