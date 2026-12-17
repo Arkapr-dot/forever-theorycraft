@@ -184,3 +184,6 @@
 {"enchant":"SAF-T Ultra Precision Scope","stat":"crit_percent","value":2,"position":0}
 {"enchant":"Sniper Scope","stat":"weapon_damage","value":7,"position":0}
 {"enchant":"Standard Scope","stat":"weapon_damage","value":2,"position":0}
+{"enchant":"Enchant Weapon - Minor Beastslayer","stat":"weapon_damage_vs_beast","value":2,"position":0}
+{"enchant":"Enchant Weapon - Lesser Beastslayer","stat":"weapon_damage_vs_beast","value":6,"position":0}
+{"enchant":"Enchant Weapon - Lesser Elemental Slayer","stat":"weapon_damage_vs_elemental","value":6,"position":0}

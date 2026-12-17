@@ -91,6 +91,18 @@ ENCHANT_PROCS = {
         "status": "sourced",
         "source": f"{CMANGOS}: spell_proc_item_enchant 13897 (6 per minute), spell 13897 Fiery Weapon "
                   "(40 Fire damage); fc-site enchanting: 40 Fire damage in Forever"},
+    "Enchant Weapon - Lifestealing": {
+        "name": "lifestealing", "procs_per_minute": 6, "min_damage": 30, "max_damage": 30, "school": "shadow",
+        "status": "sourced",
+        "source": f"{CMANGOS}: spell_proc_item_enchant 20004 (6 per minute), spell 20004 Life Steal "
+                  "(30 Shadow damage, the heal is not simulated); fc-site enchanting: same text in Forever, "
+                  "the rate not checked"},
+    "Enchant Weapon - Demonslaying": {
+        "name": "demonslaying", "procs_per_minute": 6, "min_damage": 75, "max_damage": 125, "school": "holy",
+        "creature": "demon", "status": "sourced",
+        "source": f"{CMANGOS}: spell_proc_item_enchant 13907 (6 per minute), spell 13907 Smite Demon "
+                  "(75-125 Holy damage against demons, the stun is not simulated); fc-site enchanting: "
+                  "same text in Forever, the rate not checked"},
 }
 # Classic proc rates of the items, written by scripts/cmangos_procs.py.
 RAW_PROCS = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data", "raw",
@@ -611,7 +623,9 @@ ENCHANT_STATS = {"strength": "strength", "agility": "agility", "stamina": "stami
                  "healing spells": "healing", "healing": "healing", "spell damage": "spell_damage",
                  "damage spells": "spell_damage",
                  "blocking": "block_percent", "dodge": "dodge_percent", "attack speed": "haste_percent",
-                 "haste": "haste_percent", "hit": "hit_percent", "critical strike": "crit_percent"}
+                 "haste": "haste_percent", "hit": "hit_percent", "critical strike": "crit_percent",
+                 # Flat damage on every hit against that creature type (cmangos aura 59).
+                 "beastslaying": "weapon_damage_vs_beast", "elemental slayer": "weapon_damage_vs_elemental"}
 
 
 def enchant_stats(text):

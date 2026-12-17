@@ -389,11 +389,18 @@ impl<'a> Model<'a> {
             [coat(0); 2]
         };
         // A ranged class has only its ranged weapon's procs.
-        let procs: Vec<OnHitProc> = if stats.melee.is_some() {
-            c.procs.clone()
-        } else {
-            c.procs.iter().filter(|p| p.ranged_only).cloned().collect()
-        };
+        // A proc with a creature type and no attack power for it (Demonslaying) fires
+        // only against that creature type.
+        let procs: Vec<OnHitProc> = c
+            .procs
+            .iter()
+            .filter(|p| stats.melee.is_some() || p.ranged_only)
+            .filter(|p| {
+                p.creature_attack_power > 0.0
+                    || p.creature.as_deref().is_none_or(|k| c.fight.is_creature(k))
+            })
+            .cloned()
+            .collect();
         // A Strength buff counts as the attack power the same Strength gives on
         // the character sheet (talents and raid buffs that scale Strength included).
         let strength_ap = |strength: f64| -> Result<f64, String> {

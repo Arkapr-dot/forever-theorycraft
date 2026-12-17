@@ -403,6 +403,13 @@ pub fn apply_gear(
         for (k, v) in &e.stats {
             if k == "weapon_damage" {
                 *weapon_bonus.entry(slot.as_str()).or_default() += v;
+            } else if let Some(kind) = k.strip_prefix("weapon_damage_vs_") {
+                // Beastslaying: flat damage on every melee and ranged hit against that creature type.
+                if c.fight.is_creature(kind) {
+                    for s in ["Main Hand", "Off Hand", "Ranged"] {
+                        *weapon_bonus.entry(s).or_default() += v;
+                    }
+                }
             } else {
                 stack(&mut stats, k, *v);
             }

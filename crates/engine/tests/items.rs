@@ -1,4 +1,4 @@
-use forever_engine::items::{ItemDb, apply_gear};
+use forever_engine::items::{GearSummary, ItemDb, apply_gear};
 use forever_engine::{Character, ClassData, derive_stats, simulate};
 
 fn hunter() -> ClassData {
@@ -491,3 +491,84 @@ fn on_use_agility_and_crit_golden() {
 }
 
 const ON_USE_CRIT_DPS: f64 = 303.38503693129354;
+
+fn combat_rogue(enchants: &[(&str, &str)], creature: &str) -> (ClassData, Character, GearSummary) {
+    let data = rogue()
+        .with_talents_json(include_str!("../../../data/rogue/talents.json"))
+        .unwrap();
+    let db = ItemDb::from_json(include_str!("../../../data/items.json")).unwrap();
+    let mut c =
+        Character::from_json(include_str!("../../../examples/human-rogue-60-combat.json")).unwrap();
+    for (slot, name) in enchants {
+        c.enchants.insert((*slot).into(), (*name).into());
+    }
+    c.fight.creature_type = Some(creature.into());
+    c.fight.iterations = 300;
+    let (g, s) = apply_gear(&data, &c, &db).unwrap();
+    (data, g, s)
+}
+
+#[test]
+fn slayer_enchants_add_weapon_damage_only_against_their_creature_hand_calculated() {
+    let (_, plain, _) = combat_rogue(&[], "beast");
+    let beastslayer = [("Main Hand", "Enchant Weapon - Lesser Beastslayer")];
+    let (_, g, s) = combat_rogue(&beastslayer, "beast");
+    assert!(s.not_simulated.iter().all(|e| !e.contains("Beastslay")));
+    // +6 on every hit against a beast, from either hand (the example has no ranged weapon).
+    for (w, p) in [
+        (g.weapon, plain.weapon.clone()),
+        (g.off_hand, plain.off_hand),
+    ] {
+        let (w, p) = (w.unwrap(), p.unwrap());
+        close(w.min_damage, p.min_damage + 6.0);
+        close(w.max_damage, p.max_damage + 6.0);
+    }
+    let (_, g, _) = combat_rogue(&beastslayer, "dragonkin");
+    close(
+        g.weapon.unwrap().min_damage,
+        plain.weapon.unwrap().min_damage,
+    );
+}
+
+#[test]
+fn demonslaying_procs_only_against_demons() {
+    let demonslaying = [("Main Hand", "Enchant Weapon - Demonslaying")];
+    for (creature, procs) in [("demon", true), ("beast", false)] {
+        let (d, g, s) = combat_rogue(&demonslaying, creature);
+        assert!(s.not_simulated.iter().all(|e| !e.contains("Demonslaying")));
+        let r = simulate(&d, &g).unwrap();
+        let casts = r
+            .sources
+            .iter()
+            .find(|x| x.name == "demonslaying")
+            .map_or(0.0, |x| x.casts);
+        assert_eq!(casts > 0.0, procs, "{creature}");
+    }
+}
+
+#[test]
+fn effect_weapon_enchants_golden() {
+    // Lifestealing in the main hand and Lesser Beastslayer in the off hand against a beast.
+    let (d, g, s) = combat_rogue(
+        &[
+            ("Main Hand", "Enchant Weapon - Lifestealing"),
+            ("Off Hand", "Enchant Weapon - Lesser Beastslayer"),
+        ],
+        "beast",
+    );
+    assert!(s.not_simulated.is_empty(), "{:?}", s.not_simulated);
+    let r = simulate(&d, &g).unwrap();
+    assert!(
+        r.sources
+            .iter()
+            .any(|x| x.name == "lifestealing" && x.casts > 0.0)
+    );
+    assert!(r.gaps.iter().any(|x| x.name == "proc:lifestealing"));
+    assert!(
+        (r.dps_mean - EFFECT_ENCHANTS_DPS).abs() < 1e-6,
+        "{}",
+        r.dps_mean
+    );
+}
+
+const EFFECT_ENCHANTS_DPS: f64 = 312.5348071087809;

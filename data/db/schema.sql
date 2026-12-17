@@ -260,7 +260,7 @@ CREATE TABLE proc (
   CHECK ((chance_percent IS NOT NULL) + (procs_per_minute IS NOT NULL) + coalesce(normalized, 0) = 1),
   CHECK (min_damage <= max_damage),
   CHECK ((dot_damage IS NULL) = (dot_seconds IS NULL)),
-  CHECK ((creature IS NULL) = (creature_attack_power IS NULL))
+  CHECK (creature_attack_power IS NULL OR creature IS NOT NULL)
 );
 
 -- Items, sets and enchants ------------------------------------------------------------------

@@ -474,6 +474,7 @@ pub struct OnHitProc {
     #[serde(default, skip_serializing_if = "is_zero")]
     pub haste_percent: f64,
     /// More attack power while the boss is this creature type (Quel'Serrar against dragonkin).
+    /// Without `creature_attack_power`, the proc fires only against this creature type.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub creature: Option<String>,
     #[serde(default, skip_serializing_if = "is_zero")]

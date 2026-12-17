@@ -63054,8 +63054,9 @@
    "skill": 90,
    "forever": "same",
    "status": "sourced",
-   "stats": {},
-   "effect": "Beastslaying +2"
+   "stats": {
+    "weapon_damage_vs_beast": 2
+   }
   },
   {
    "name": "Enchant Cloak - Minor Resistance",
@@ -63511,8 +63512,9 @@
    "skill": 175,
    "forever": "same",
    "status": "sourced",
-   "stats": {},
-   "effect": "Beastslaying +6"
+   "stats": {
+    "weapon_damage_vs_beast": 6
+   }
   },
   {
    "name": "Enchant Weapon - Lesser Elemental Slayer",
@@ -63522,8 +63524,9 @@
    "skill": 175,
    "forever": "same",
    "status": "sourced",
-   "stats": {},
-   "effect": "Elemental Slayer +6"
+   "stats": {
+    "weapon_damage_vs_elemental": 6
+   }
   },
   {
    "name": "Enchant Boots - Lesser Agility",
@@ -63962,7 +63965,17 @@
    "forever": "same",
    "status": "sourced",
    "stats": {},
-   "effect": "A chance of stunning and doing heavy damage to demons."
+   "effect": "A chance of stunning and doing heavy damage to demons.",
+   "proc": {
+    "name": "demonslaying",
+    "procs_per_minute": 6,
+    "min_damage": 75,
+    "max_damage": 125,
+    "school": "holy",
+    "creature": "demon",
+    "status": "sourced",
+    "source": "cmangos classic-db z2815: spell_proc_item_enchant 13907 (6 per minute), spell 13907 Smite Demon (75-125 Holy damage against demons, the stun is not simulated); fc-site enchanting: same text in Forever, the rate not checked"
+   }
   },
   {
    "name": "Enchant Boots - Stamina",
@@ -64885,7 +64898,16 @@
    "forever": "same",
    "status": "sourced",
    "stats": {},
-   "effect": "Often steal life from the enemy and give it to the wielder."
+   "effect": "Often steal life from the enemy and give it to the wielder.",
+   "proc": {
+    "name": "lifestealing",
+    "procs_per_minute": 6,
+    "min_damage": 30,
+    "max_damage": 30,
+    "school": "shadow",
+    "status": "sourced",
+    "source": "cmangos classic-db z2815: spell_proc_item_enchant 20004 (6 per minute), spell 20004 Life Steal (30 Shadow damage, the heal is not simulated); fc-site enchanting: same text in Forever, the rate not checked"
+   }
   },
   {
    "name": "Enchant Weapon - Mighty Intellect",

@@ -212,7 +212,8 @@ class EnchantTests(unittest.TestCase):
                          ({"healing": 35, "spell_damage": 12}, None))
         self.assertEqual(m.enchant_stats("All Stats +2")[0]["spirit"], 2)
         self.assertEqual(m.enchant_stats("Mana Regen 4 per 5 sec."), ({"mp5": 4}, None))
-        self.assertEqual(m.enchant_stats("Beastslaying +6"), ({}, "Beastslaying +6"))
+        self.assertEqual(m.enchant_stats("Beastslaying +6"), ({"weapon_damage_vs_beast": 6}, None))
+        self.assertEqual(m.enchant_stats("Fishing +2"), ({}, "Fishing +2"))
 
     def test_enchanting_page(self):
         e = {x["name"]: x for x in m.parse_enchanting_page(fixture("prof_enchanting.html"))}
