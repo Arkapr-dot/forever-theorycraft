@@ -301,7 +301,8 @@ pub struct CritStreak {
     pub crits: u32,
 }
 
-/// Spirit mana regeneration raised by `percent` for `seconds` (the cast time), paid when the cast ends.
+/// Spirit mana regeneration, always active and raised by `percent`, for `seconds` (the cast
+/// time), paid when the cast ends.
 #[derive(Debug, Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct RegenBurst {

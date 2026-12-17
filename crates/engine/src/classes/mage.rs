@@ -43,7 +43,9 @@ impl ClassRules for Mage {
         let row = c.target_level_diff.min(3);
         let base_miss = v(&format!("spell_miss_percent_diff_{row}"))?;
         let hit = c.gear_hit_percent + a.racials.hit_percent + t.hit_percent;
-        let miss_percent = (base_miss - hit).max(0.0);
+        // A part of the miss cannot be removed by hit.
+        let floor = v("spell_miss_floor_percent")?.min(base_miss);
+        let miss_percent = (base_miss - hit).max(floor);
 
         let attack_interval = weapon.speed
             / (1.0 + a.racials.haste_percent / 100.0)
@@ -62,7 +64,7 @@ impl ClassRules for Mage {
             attack_power,
             crit_percent,
             miss_percent,
-            hit_cap_percent: base_miss,
+            hit_cap_percent: base_miss - floor,
             hit_percent: hit,
             sheet_crit_percent: 0.0, // set by derive_stats
             spell_power: c.gear_spell_power,

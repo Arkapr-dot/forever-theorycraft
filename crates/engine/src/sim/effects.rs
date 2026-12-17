@@ -352,12 +352,14 @@ impl<'a> Model<'a> {
         if a.school.is_none() {
             return a.mana_cost;
         }
-        let more: f64 = (0..self.abilities.len())
+        // Cost percentages add up: Arcane Power +30% and Frost Channeling -15% make +15%
+        // (the Classic rule for spell cost modifiers; placeholder in Forever).
+        let buffs: f64 = (0..self.abilities.len())
             .filter(|&j| buff_until[j] > t + EPS)
             .filter_map(|j| self.abilities[j].1.buff.as_ref())
-            .map(|b| 1.0 + b.mana_cost_percent / 100.0)
-            .product();
-        a.mana_cost * more
+            .map(|b| b.mana_cost_percent)
+            .sum();
+        (self.base_cost[i] * (1.0 + (self.cost_talent[i] + buffs) / 100.0)).max(0.0)
     }
 
     /// The spell table: a hit roll, then a crit roll on a spell that landed. Crit chance
@@ -558,9 +560,9 @@ impl<'a> Model<'a> {
             }
             extra.mana_gain += a.mana_restore;
             if let Some(r) = &a.regen_burst {
-                // Spirit regeneration per second, raised by `percent` for `seconds`.
+                // Spirit regeneration per second, active and raised by `percent` for `seconds`.
                 extra.mana_gain +=
-                    self.spirit_tick / self.mana_tick * r.seconds * r.percent / 100.0;
+                    self.spirit_tick / self.mana_tick * r.seconds * (1.0 + r.percent / 100.0);
             }
             // Energy it gives on use (Thistle Tea).
             extra.energy_gain += self.energy_gain[i];

@@ -109,6 +109,8 @@ pub(crate) struct Model<'a> {
     /// and the damage per effect on the target with the most effects counted.
     pub(super) crit_dot: Vec<f64>,
     pub(super) base_cost: Vec<f64>,
+    /// Talent change of each ability's mana cost, in percent.
+    pub(super) cost_talent: Vec<f64>,
     pub(super) mana_refund: Vec<f64>,
     pub(super) vuln_chance: Vec<f64>,
     pub(super) effect_damage: Vec<(f64, u32)>,
@@ -210,6 +212,7 @@ impl<'a> Model<'a> {
         }
         let mut abilities = Vec::new();
         let mut base_cost = Vec::new();
+        let mut cost_talent = Vec::new();
         for name in &names {
             let tagged = data
                 .abilities
@@ -251,6 +254,7 @@ impl<'a> Model<'a> {
                 .read(&format!("ability:{name}"), tagged)
                 .at_rank(c.level, chosen);
             base_cost.push(a.mana_cost);
+            cost_talent.push(talents.mana_cost_percent(name));
             a.mana_cost = (a.mana_cost * (1.0 + talents.mana_cost_percent(name) / 100.0)).max(0.0);
             a.cast_time = (a.cast_time + talents.cast_time_seconds(name)).max(0.0);
             a.energy_cost = (a.energy_cost + talents.energy_cost(name)).max(0.0);
@@ -699,6 +703,7 @@ impl<'a> Model<'a> {
             effect_damage,
             ignite,
             base_cost,
+            cost_talent,
             gaps: {
                 let mut g = used.into_gaps();
                 if let Some(sh) = &shoot {

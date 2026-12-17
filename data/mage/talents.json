@@ -292,7 +292,7 @@
    },
    "status": "sourced",
    "evidence": "client_data",
-   "sim_note": "Intellect percent from talents is not simulated yet; the crit damage part is for Arcane spells, which are not simulated"
+   "sim_note": "Intellect percent is not simulated; the crit damage part (+100% at rank 5, Arcane crits measured 2.0x in the Hyjal log) is for Arcane spells, which are not simulated"
   },
   {
    "id": "arcane_instability",
@@ -435,7 +435,7 @@
       "abilities": ["fireball", "fire_blast", "scorch"]
      }
     ],
-    "status": "sourced",
+    "status": "placeholder",
     "source": "fc-site: /talents/mage rank texts (build 1.60.1.71427, read 17 Dec 2026)",
     "note": "The passive `ignite` ability does the burning. Stacking is Classic's rule (placeholder)."
    }
@@ -716,7 +716,7 @@
       "magnitude": 4
      }
     ],
-    "status": "sourced",
+    "status": "placeholder",
     "source": "fc-site: /talents/mage rank texts (build 1.60.1.71427, read 17 Dec 2026)",
     "note": "Which effects count is assumed (placeholder): the target's running Fire damage over time effects (Fireball, Ignite) and the Improved Scorch vulnerability."
    }

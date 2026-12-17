@@ -181,7 +181,7 @@ pub fn apply_buffs(
                 }
                 "hit_percent" => out.gear_hit_percent += v,
                 "spell_damage" if casts => out.gear_spell_power += v,
-                "spell_crit_percent" => out.gear_crit_percent += v,
+                "spell_crit_percent" if casts => out.gear_crit_percent += v,
                 "magic_damage_taken_percent" => out.target_magic_damage_percent += v,
                 "melee_attack_power" if !ranged => {
                     out.gear_attack_power += v;

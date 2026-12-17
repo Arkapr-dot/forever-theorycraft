@@ -673,7 +673,9 @@ impl<'a> Model<'a> {
                         && self.gate_allows(i, t, energy, mana, combo, &cd_ready, &buff_until, &dots)
                         && !((a.buff.is_some() || a.armor_debuff.is_some())
                             && buff_until[i] - self.gates[i].refresh_below > t + EPS)
+                        // A spell with a hit of its own (Fireball) is recast over its damage over time.
                         && !(a.dot.is_some()
+                            && !(a.school.is_some() && a.deals_direct_damage())
                             && dots[i].as_ref().is_some_and(|d| {
                                 self.gates[i].refresh_below <= 0.0
                                     || self.dot_end(i, d) - self.gates[i].refresh_below > t + EPS
