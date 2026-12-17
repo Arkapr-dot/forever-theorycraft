@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- The rogue crit damage multiplier (2.0) is now verified from the Hyjal combat log: crits against normal hits on level-63 bosses have a median of 2.00 for white swings, abilities and bleeds.
 - Security: the web app sends a Content Security Policy, only the Pages deploy job may publish, raw combat logs are gitignored, and SQLite is updated past RUSTSEC-2026-0459. A fight is capped at 3600 seconds and 100,000 fights, so a shared build file cannot hang a browser tab. ARCHITECTURE shows how a simulation flows from the page to the engine and the contracts between the parts.
 - Elemental Sharpening Stone (+2% crit, one stone or poison per weapon) and Thistle Tea (100 Energy, a rotation entry the search can pick) from Forever's item pages. World buffs stay out: Forever removes them on entering a raid instance.
 - A role picker next to Simulate (boss first, adds first, ignore adds) replaces the Fight tab's "Optimize for": with adds first the character attacks the add, at its own level and armor from the combat log, and hits the boss with abilities that reach several targets. Nythus's Unstable Dream gives 30 s of +15% haste and +1000% mana regeneration, Gharalis swaps at 37% and 87% of the kill, and Elder Minderel opens with her huntresses.
