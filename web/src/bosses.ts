@@ -178,7 +178,9 @@ export function mechanicWindows(b: Boss, family: string): UptimeWindow[] {
     const what = mechanicAccess.value[m.kind]?.[family] ?? "all";
     const add = m.kind === "adds" ? addOf(b, m) : undefined;
     for (const [x, y] of spansOf(m, kill)) {
-      // The add can be attacked for the whole window (with the "adds first" role).
+      // The add can be attacked for the whole window: with "adds first", and with every role
+      // while the boss cannot be hit. Two add windows never overlap in the data yet; if they
+      // do, the add closest to the boss (higher level, then more health) should win.
       if (add) spans.push({ a: x, b: y, access: "all", factor: 1, add });
       if (add && inReach(m)) continue;
       if (m.kind === "buff") spans.push({ a: x, b: y, access: "all", factor: 1, haste: m.haste_percent, regen: m.mana_regen_percent });

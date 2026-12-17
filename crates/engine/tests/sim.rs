@@ -889,11 +889,37 @@ fn an_add_window_moves_main_target_damage_to_adds_hand_calculated() {
     let r = simulate(&data(), &c).unwrap();
     assert!((r.sources[0].add_damage - 2.0 * shot).abs() < 1e-9);
     assert!((r.sources[0].damage - 6.0 * shot).abs() < 1e-9);
-    // Staying on the boss, the window is lost time as before: shots at 10, 13, ..., 28.
+    // Staying on the boss: it cannot be hit in the window, so the character takes the add
+    // anyway instead of standing idle, the same shots as with the add first.
     c.fight.adds = AddPlan::Boss;
     let r = simulate(&data(), &c).unwrap();
-    assert_eq!(r.sources[0].add_damage, 0.0);
+    assert!((r.sources[0].add_damage - 2.0 * shot).abs() < 1e-9);
+    assert!((r.sources[0].damage - 6.0 * shot).abs() < 1e-9);
+    assert_eq!(r.active_seconds, 29.0);
+    // Counting the boss alone, its active time is the 19 s it can be hit.
+    c.fight.goal = forever_engine::Goal::Boss;
+    let r = simulate(&data(), &c).unwrap();
+    assert!((r.dps_mean - 6.0 * shot / 29.0).abs() < 1e-9);
+    assert_eq!(r.active_seconds, 19.0);
+}
+
+#[test]
+fn active_time_leaves_out_windows_with_nothing_to_hit_hand_calculated() {
+    // No access and no add for the first 10 s: shots at 10, 13, ..., 28, and both goals
+    // count 19 active seconds of the 29.
+    let shot = (100.0 + 100.0 / 14.0 * 3.0) * 1.15;
+    let mut c = plain();
+    c.fight.uptime = vec![forever_engine::UptimeWindow::new(
+        10.0,
+        forever_engine::Access::None,
+    )];
+    let r = simulate(&data(), &c).unwrap();
     assert!((r.dps_mean - 7.0 * shot / 29.0).abs() < 1e-9);
+    assert_eq!(r.active_seconds, 19.0);
+    c.fight.goal = forever_engine::Goal::Boss;
+    assert_eq!(simulate(&data(), &c).unwrap().active_seconds, 19.0);
+    // Without windows the whole fight is active.
+    assert_eq!(simulate(&data(), &plain()).unwrap().active_seconds, 29.0);
 }
 
 #[test]

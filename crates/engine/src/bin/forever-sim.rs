@@ -155,6 +155,18 @@ fn run(args: Vec<String>) -> Result<(), String> {
                     r.total_dps_mean, r.dps_mean
                 );
             }
+            if r.active_seconds < r.duration_seconds - 1e-9 && r.active_seconds > 0.0 {
+                let counted = match c.fight.goal {
+                    forever_engine::Goal::Boss => r.dps_mean,
+                    forever_engine::Goal::AllTargets => r.total_dps_mean,
+                };
+                println!(
+                    "  Active DPS {:.1} ({:.0} of {:.0} s with something to hit)",
+                    counted * r.duration_seconds / r.active_seconds,
+                    r.active_seconds,
+                    r.duration_seconds
+                );
+            }
             println!("  {:.1} actions per minute (rotation abilities)", r.apm);
             for t in &r.talents_not_simulated {
                 println!("  Talent not simulated: {t}");

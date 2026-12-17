@@ -79,6 +79,9 @@ pub struct SimResult {
     pub dps_std_dev: f64,
     /// Damage to the boss and to adds per second; equals `dps_mean` without adds.
     pub total_dps_mean: f64,
+    /// Seconds in which the damage the goal counts can be done: the boss or an
+    /// add can be hit (goal `all_targets`), or the boss itself (goal `boss`).
+    pub active_seconds: f64,
     /// Share of the fight with full access (every ability), in percent.
     pub uptime_percent: f64,
     /// Share of the fight in which only ranged attacks are possible, in percent.
@@ -237,6 +240,10 @@ pub fn simulate_with_progress(
         dps_mean,
         dps_std_dev,
         total_dps_mean,
+        active_seconds: match model.fight.goal {
+            Goal::AllTargets => model.fight.hittable_seconds(0.0, d),
+            Goal::Boss => model.fight.boss_hittable_seconds(0.0, d),
+        },
         uptime_percent: 100.0 * model.fight.access_share(Access::All),
         ranged_only_percent: 100.0 * model.fight.access_share(Access::Ranged),
         dps_timeline,

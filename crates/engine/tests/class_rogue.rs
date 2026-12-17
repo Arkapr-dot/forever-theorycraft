@@ -2091,6 +2091,20 @@ fn combat_example_on_adds_golden() {
         "total {}",
         a.total_dps_mean
     );
+    assert_eq!(a.active_seconds, c.fight.duration_seconds);
+    // Boss first: the boss cannot be hit in the waves, so the character takes the souls
+    // there too, the same fights as with the adds first.
+    c.fight.adds = forever_engine::AddPlan::Boss;
+    let b = simulate(&d, &c).unwrap();
+    assert_eq!(
+        (b.dps_mean, b.total_dps_mean),
+        (a.dps_mean, a.total_dps_mean)
+    );
+    // Ignoring adds: the same fights, and active time is the boss's 56 s less.
+    c.fight.goal = forever_engine::Goal::Boss;
+    let i = simulate(&d, &c).unwrap();
+    assert_eq!(i.dps_mean, a.dps_mean);
+    assert!((i.active_seconds - (c.fight.duration_seconds - 56.0)).abs() < 1e-9);
 }
 
 const COMBAT_ADDS_BOSS_DPS: f64 = 214.55101292723953;

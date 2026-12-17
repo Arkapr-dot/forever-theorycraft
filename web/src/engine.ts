@@ -107,7 +107,7 @@ export interface SourceResult {
 export interface SimResult {
   /** Talents taken that change nothing in the simulation, as "Name: why". */
   talents_not_simulated: string[];
-  iterations: number; duration_seconds: number; dps_mean: number; dps_std_dev: number; /** Boss and adds per second; equals dps_mean without adds. */ total_dps_mean: number; uptime_percent: number; /** Share of the fight with only ranged attacks, in percent. */ ranged_only_percent: number; apm: number;
+  iterations: number; duration_seconds: number; dps_mean: number; dps_std_dev: number; /** Boss and adds per second; equals dps_mean without adds. */ total_dps_mean: number; /** Seconds in which damage the goal counts can be done. */ active_seconds: number; uptime_percent: number; /** Share of the fight with only ranged attacks, in percent. */ ranged_only_percent: number; apm: number;
   /** Mean DPS of all fights per 5 s bucket (the last bucket may be shorter). */
   dps_timeline: number[];
   stats: Stats; sources: SourceResult[]; gaps: Gap[];

@@ -10,7 +10,17 @@ import { clock, useWidth } from "./ui";
 interface Props {
   c: Character; cls: ClassInfo; sim?: SimResult; stale: boolean; status: Status; progress?: Progress;
   setC: (f: (old: Character) => Character) => void; rerun: () => void; openAssumptions: () => void;
+  basis: Basis; setBasis: (b: Basis) => void;
 }
+
+/** What the big DPS divides by: the whole fight, or the time something the role counts can be hit. */
+export type Basis = "fight" | "active";
+
+/** Whether some of the fight has nothing the role counts to hit. */
+export const hasDowntime = (sim: SimResult) => sim.active_seconds > 0 && sim.active_seconds < sim.duration_seconds - 1e-9;
+
+/** Seconds the DPS figures divide by. */
+export const seconds = (sim: SimResult, basis: Basis) => (basis === "active" && hasDowntime(sim) ? sim.active_seconds : sim.duration_seconds);
 
 /** Whether any damage went to adds. */
 export const hasAdds = (sim: SimResult) => sim.total_dps_mean > sim.dps_mean + 1e-9;
@@ -21,15 +31,15 @@ export const roleDps = (sim: SimResult, goal?: Goal) => (goal === "boss" ? sim.d
 /** The character's role on a fight with adds, from its add plan and goal. */
 type Role = "boss" | "adds" | "ignore";
 const ROLES: [Role, string, string][] = [
-  ["boss", "Boss first (AoE on adds)", "Stay on the boss; abilities that hit several targets also hit adds in reach. Counts boss and add damage."],
+  ["boss", "Boss first (AoE on adds)", "Stay on the boss; abilities that hit several targets also hit adds in reach. While the boss cannot be hit, attack the adds. Counts boss and add damage."],
   ["adds", "Adds first (boss as bonus)", "Attack the add while adds are up; abilities that hit several targets also hit the boss when it stands in reach. Counts boss and add damage."],
-  ["ignore", "Ignore adds (boss damage only)", "Stay on the boss and count boss damage only."],
+  ["ignore", "Ignore adds (boss damage only)", "Stay on the boss and count boss damage only. While the boss cannot be hit, attack the adds; that damage does not count."],
 ];
 const roleOf = (c: Character): Role => (c.fight.adds === "focus" ? "adds" : c.fight.goal === "boss" ? "ignore" : "boss");
 /** Whether the fight has adds the character could attack or hit. */
 const fightHasAdds = (c: Character) => (c.fight.targets ?? []).some((t) => t.extra_targets > 0) || (c.fight.uptime ?? []).some((w) => w.add);
 
-export function Encounter({ c, cls, sim, stale, status, progress, setC, rerun, openAssumptions }: Props) {
+export function Encounter({ c, cls, sim, stale, status, progress, setC, rerun, openAssumptions, basis, setBasis }: Props) {
   const [metric, setMetric] = useState<"dps" | "mana">("dps");
   const found = findBoss(c.boss);
   const boss = found?.boss.ready ? found.boss : undefined;
@@ -76,10 +86,20 @@ export function Encounter({ c, cls, sim, stale, status, progress, setC, rerun, o
 
       <div className={`plot${stale ? " stale" : ""}`}>
         <div className="summary">
-          <div className="value">{sim ? roleDps(sim, c.fight.goal).toFixed(1) : "–"}<span>{sim && hasAdds(sim) ? (bossOnly ? "boss DPS" : "total DPS") : "avg. DPS"}</span></div>
-          {sim && <small className="spread-note">{hasAdds(sim) && (bossOnly
-            ? <><span title="Boss and add damage; the big number counts the boss alone (role: ignore adds)">total {sim.total_dps_mean.toFixed(1)}</span> · </>
-            : <><span title="Damage to the boss alone; the big number adds damage to adds">boss {sim.dps_mean.toFixed(1)}</span> · </>)}± {sim.dps_std_dev.toFixed(1)} · <span title="Actions per minute: rotation abilities used, not the automatic attack">{sim.apm.toFixed(1)} APM</span></small>}
+          <div className="value">{sim ? (roleDps(sim, c.fight.goal) * sim.duration_seconds / seconds(sim, basis)).toFixed(1) : "–"}<span>{sim && hasAdds(sim) ? (bossOnly ? "boss DPS" : "total DPS") : "avg. DPS"}{sim && hasDowntime(sim) && basis === "active" ? ", active" : ""}</span></div>
+          {sim && hasDowntime(sim) && (
+            <div className="seg" role="group" aria-label="DPS over">
+              <button type="button" className={basis === "fight" ? "chosen" : ""} aria-pressed={basis === "fight"} onClick={() => setBasis("fight")}
+                title={`Damage divided by the whole fight, ${sim.duration_seconds.toFixed(0)} s, as Warcraft Logs counts it: ${roleDps(sim, c.fight.goal).toFixed(1)}`}>Fight</button>
+              <button type="button" className={basis === "active" ? "chosen" : ""} aria-pressed={basis === "active"} onClick={() => setBasis("active")}
+                title={`Damage divided by the ${sim.active_seconds.toFixed(0)} s in which ${bossOnly ? "the boss" : "the boss or an add"} can be hit: ${(roleDps(sim, c.fight.goal) * sim.duration_seconds / sim.active_seconds).toFixed(1)}`}>Active</button>
+            </div>
+          )}
+          {sim && <small className="spread-note">{hasDowntime(sim) && (basis === "active"
+            ? <><span title="Damage divided by the whole fight">fight {roleDps(sim, c.fight.goal).toFixed(1)}</span> · </>
+            : <><span title="Damage divided by the time something counted can be hit">active {(roleDps(sim, c.fight.goal) * sim.duration_seconds / sim.active_seconds).toFixed(1)}</span> · </>)}{hasAdds(sim) && (bossOnly
+            ? <><span title="Boss and add damage; the big number counts the boss alone (role: ignore adds)">total {(sim.total_dps_mean * sim.duration_seconds / seconds(sim, basis)).toFixed(1)}</span> · </>
+            : <><span title="Damage to the boss alone; the big number adds damage to adds">boss {(sim.dps_mean * sim.duration_seconds / seconds(sim, basis)).toFixed(1)}</span> · </>)}± {(sim.dps_std_dev * sim.duration_seconds / seconds(sim, basis)).toFixed(1)} · <span title="Actions per minute: rotation abilities used, not the automatic attack">{sim.apm.toFixed(1)} APM</span></small>}
           <div className="seg" role="group" aria-label="Chart">
             <button type="button" className={metric === "dps" ? "chosen" : ""} aria-pressed={metric === "dps"} onClick={() => setMetric("dps")}>DPS</button>
             {(!sim || sim.stats.mana > 0) && <button type="button" className={metric === "mana" ? "chosen" : ""} aria-pressed={metric === "mana"} onClick={() => setMetric("mana")}>Mana</button>}

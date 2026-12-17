@@ -148,16 +148,14 @@ impl<'a> Model<'a> {
         }
         let stats = derive_stats(data, c)?;
         let mut add_stats: Vec<(u32, Stats)> = Vec::new();
-        if f.adds == AddPlan::Focus {
-            for a in f.uptime.iter().filter_map(|w| w.add.as_ref()) {
-                if !(a.armor.is_finite() && a.armor >= 0.0) {
-                    return Err("an add's armor must be 0 or more".into());
-                }
-                if !add_stats.iter().any(|(d, _)| *d == a.level_diff) {
-                    let mut on_add = c.clone();
-                    on_add.target_level_diff = a.level_diff;
-                    add_stats.push((a.level_diff, derive_stats(data, &on_add)?));
-                }
+        for a in f.uptime.iter().filter_map(|w| w.add.as_ref()) {
+            if !(a.armor.is_finite() && a.armor >= 0.0) {
+                return Err("an add's armor must be 0 or more".into());
+            }
+            if !add_stats.iter().any(|(d, _)| *d == a.level_diff) {
+                let mut on_add = c.clone();
+                on_add.target_level_diff = a.level_diff;
+                add_stats.push((a.level_diff, derive_stats(data, &on_add)?));
             }
         }
         let mut used = Usage::default();

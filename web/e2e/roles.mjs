@@ -1,5 +1,7 @@
 // The role on a fight with adds (`npm run build` first): each role gives its own DPS,
 // a reload keeps it, and an older save that optimized for boss damage opens as "Ignore adds".
+// The Fight | Active switch divides by the active time, survives a reload, and hides
+// on a fight with nothing but the boss.
 import { spawn } from "node:child_process";
 import { createRequire } from "node:module";
 import assert from "node:assert/strict";
@@ -38,12 +40,24 @@ try {
     await role.selectOption(r);
     dps[r] = await run();
   }
-  // The souls stand away from Kathris: only "adds first" deals damage to them, and while
-  // they are up Kathris cannot be hit, so it is the highest. A rogue hits nothing else in reach.
+  // Kathris cannot be hit while the souls are up, so every role attacks them then: boss
+  // first and adds first are the same fights, and ignoring adds leaves the souls uncounted.
   const n = (s) => parseFloat(s);
-  assert.ok(n(dps.adds) > n(dps.boss), `adds first counts the souls: ${JSON.stringify(dps)}`);
-  assert.equal(dps.ignore, dps.boss, "nothing in reach: ignoring adds changes nothing");
+  assert.equal(dps.boss, dps.adds, `no idle time with the boss first: ${JSON.stringify(dps)}`);
+  assert.ok(n(dps.ignore) < n(dps.boss), `ignoring adds counts the boss alone: ${JSON.stringify(dps)}`);
   assert.match(dps.adds, /total DPS/);
+  assert.match(dps.ignore, /boss DPS/);
+
+  // Fight | Active: the active time leaves out the waves, so the number is higher.
+  const basis = page.getByRole("group", { name: "DPS over" });
+  const fightDps = n(await page.locator(".summary .value").innerText());
+  await basis.getByRole("button", { name: "Active" }).click();
+  const activeText = await page.locator(".summary .value").innerText();
+  assert.ok(n(activeText) > fightDps, `active ${activeText} above fight ${fightDps}`);
+  assert.match(activeText, /active/);
+  await page.reload();
+  await run();
+  assert.equal(await basis.getByRole("button", { name: "Active" }).getAttribute("aria-pressed"), "true", "a reload keeps the basis");
 
   await role.selectOption("adds");
   await page.waitForFunction((s) => JSON.parse(localStorage.getItem(s) ?? "{}").list?.[0]?.build?.fight?.adds === "focus", STORE);
@@ -56,6 +70,12 @@ try {
   await page.evaluate(([k, v]) => { localStorage.clear(); localStorage.setItem(k, v); }, [KEY, JSON.stringify({ ...build, fight: { ...fight, goal: "boss" } })]);
   await page.reload();
   assert.equal(await page.getByLabel("Role on adds").inputValue(), "ignore", "an old boss-damage save opens as ignore adds");
+
+  // A custom target with no windows: nothing is lost, so there is no switch.
+  await page.getByRole("button", { name: /^Boss:/ }).click();
+  await page.getByRole("button", { name: /Custom target/ }).click();
+  await run();
+  assert.equal(await page.getByRole("group", { name: "DPS over" }).count(), 0, "no switch without downtime");
   console.log("roles: ok", JSON.stringify(dps));
 } finally {
   await browser.close();
