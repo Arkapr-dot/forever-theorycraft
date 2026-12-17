@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Fix: the druid's Cat | Dire Bear choice is a switch on its own row under the name, so a long form name no longer wraps the class line to a second row.
 - Fix: the boss menu lists only the bosses of the raid chosen beside it, and it opens above the tabs instead of under them.
 - The druid is simulated as a level 60 Feral cat: Cat Form attack power and the form's own attack, Shred, Claw, Rake, Rip, Ferocious Bite (with its energy conversion) and the Feral talents with a damage effect, including Rend and Tear against the druid's own bleeds. The druid stays in Cat Form (no powershifting), and Omen of Clarity is left out; a notice on the character card says so. `form: "bear"` plays Dire Bear Form for fun: Maul and Swipe on the warrior's rage model, rage from damage dealt only, doubled on crits, with Enrage, Blood Frenzy, Ferocity, Savage Fury and Feral Instinct. Cat attack power now uses 3 x level (the TBC 2 x level was wrong) plus Cat Form's +12.
 - Hunter: Aspect of the Hawk (+120 ranged attack power) with Deadly Aspects' Auto Shot haste proc, Major Mana Potion and Demonic Rune as rotation entries the search can pick, and Improved Tracking only against trackable creature types. Hunter crit damage (2.0) and the global cooldown (1.5 s) are now sourced from the Forever hunter wiki and the Hyjal log.
