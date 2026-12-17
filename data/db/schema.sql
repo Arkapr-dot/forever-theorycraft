@@ -510,6 +510,9 @@ CREATE TABLE boss_target (
   npc_id INTEGER,
   creature_type TEXT,
   role TEXT NOT NULL,
+  -- An add's own level and armor, for a character who attacks it (adds windows' `target`).
+  level INTEGER CHECK (level BETWEEN 1 AND 63),
+  armor NUMBER CHECK (armor >= 0),
   status TEXT NOT NULL CHECK (status IN ('verified', 'sourced', 'conflict', 'placeholder')),
   source TEXT,
   source_id TEXT REFERENCES source (id),
@@ -546,7 +549,10 @@ CREATE TABLE mechanic_access (
   PRIMARY KEY (kind, family)
 );
 
--- A boss mechanic window: `start` is seconds, a health share ("70%") or "end-<seconds>".
+-- A boss mechanic window: `start` is seconds, a share of the kill time ("70%") or "end-<seconds>".
+-- An adds window with a `target` (a boss_target position) lets a character attack that add
+-- for the whole window; `affected` is then the share of the window in which a character
+-- who stays on the boss cannot hit it. A `buff` window gives the raid haste and mana regeneration.
 CREATE TABLE boss_window (
   boss_id TEXT NOT NULL REFERENCES boss (id),
   position INTEGER NOT NULL,
@@ -559,6 +565,9 @@ CREATE TABLE boss_window (
   cleave BOOLEAN CHECK (cleave IN (0, 1)),
   add_status TEXT CHECK (add_status IN ('verified', 'sourced', 'conflict', 'placeholder')),
   add_source TEXT,
+  target INTEGER,
+  haste_percent NUMBER CHECK (haste_percent >= 0),
+  mana_regen_percent NUMBER CHECK (mana_regen_percent >= 0),
   PRIMARY KEY (boss_id, position)
 );
 

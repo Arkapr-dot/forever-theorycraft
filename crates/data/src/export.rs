@@ -336,7 +336,7 @@ fn buffs(conn: &Connection, procs: &HashMap<String, Value>) -> Result<Value, Dat
 fn raids(conn: &Connection) -> Result<Value, DataError> {
     let targets = grouped(
         conn,
-        "SELECT boss_id, name, npc_id, creature_type, role, status, source, note FROM boss_target ORDER BY boss_id, position",
+        "SELECT boss_id, name, npc_id, creature_type, role, level, armor, status, source, note FROM boss_target ORDER BY boss_id, position",
         1,
     )?;
     let values = grouped(
@@ -346,8 +346,8 @@ fn raids(conn: &Connection) -> Result<Value, DataError> {
     )?;
     let windows = grouped(
         conn,
-        "SELECT boss_id, start, repeat_seconds, length_seconds, kind, affected, count, cleave, add_status, add_source
-         FROM boss_window ORDER BY boss_id, position",
+        "SELECT boss_id, start, repeat_seconds, length_seconds, kind, affected, count, cleave, add_status, add_source,
+         target, haste_percent, mana_regen_percent FROM boss_window ORDER BY boss_id, position",
         1,
     )?;
     let adds = grouped(
@@ -397,7 +397,7 @@ fn raids(conn: &Connection) -> Result<Value, DataError> {
                 for k in ["npc_id", "creature_type"] {
                     o.insert(k.into(), t.get(k).cloned().unwrap_or(Value::Null));
                 }
-                o.extend(pick(t, &["role", "status", "source", "note"]));
+                o.extend(pick(t, &["role", "level", "armor", "status", "source", "note"]));
                 Value::Object(o)
             });
             bo.insert("targets".into(), Value::Array(ts.collect()));

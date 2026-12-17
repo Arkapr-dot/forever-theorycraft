@@ -76,3 +76,9 @@ WHERE (v.key = 'mechanics' AND NOT EXISTS (SELECT 1 FROM boss_window w WHERE w.b
 SELECT p.name FROM proc p
 WHERE NOT EXISTS (SELECT 1 FROM item WHERE proc = p.name) AND NOT EXISTS (SELECT 1 FROM set_bonus WHERE proc = p.name)
   AND NOT EXISTS (SELECT 1 FROM enchant WHERE proc = p.name) AND NOT EXISTS (SELECT 1 FROM buff WHERE proc = p.name);
+
+-- check: an adds window's target is one of its boss's targets, and only buff windows give haste or regeneration
+SELECT w.boss_id || '.' || w.position FROM boss_window w
+WHERE (w.target IS NOT NULL AND (w.kind <> 'adds'
+       OR NOT EXISTS (SELECT 1 FROM boss_target t WHERE t.boss_id = w.boss_id AND t.position = w.target AND t.level IS NOT NULL AND t.armor IS NOT NULL)))
+   OR ((w.haste_percent IS NOT NULL OR w.mana_regen_percent IS NOT NULL) AND w.kind <> 'buff');

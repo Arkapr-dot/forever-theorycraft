@@ -496,11 +496,12 @@
         "repeat_seconds": 61,
         "length_seconds": 33,
         "kind": "adds",
-        "affected": 0.1,
+        "affected": 0,
         "count": 7,
         "cleave": false,
         "add_status": "verified",
-        "add_source": "combat-log-hyjal"
+        "add_source": "combat-log-hyjal",
+        "target": 1
        },
        {
         "start": 49,
@@ -519,7 +520,7 @@
       ],
       "status": "placeholder",
       "source": "forever-raids research (scenario model, engine.mjs and research.json)",
-      "note": "Assumed mechanic timings: start in seconds, as a share of the kill time (\"25%\") or before the end (\"end-10\"); repeat 0 means once; affected is the share of players it hits. What each mechanic allows comes from mechanic_access. Not measured. Add count and cleave (count, cleave, add_status, add_source): foreverchanges.pro gives no add counts for this boss, so 2 adds that cleave is a placeholder. Treant waves checked against the log (one kill): about 7 treants every 61 s from 27 s, each living about 23 s; melee swung at them 10% of the time while they were up, other classes more (26% of all damage went to treants)."
+      "note": "Assumed mechanic timings: start in seconds, as a share of the kill time (\"25%\") or before the end (\"end-10\"); repeat 0 means once; affected is the share of players it hits. What each mechanic allows comes from mechanic_access. Not measured. Add count and cleave (count, cleave, add_status, add_source): foreverchanges.pro gives no add counts for this boss, so 2 adds that cleave is a placeholder. Treant waves checked against the log (one kill): about 7 treants every 61 s from 27 s, each living about 23 s; melee swung at them 10% of the time while they were up, other classes more (26% of all damage went to treants). Treant windows name the add attacked (level 60, 3566 armor, from the log); Bandalar can still be hit while they are up, so a character who stays on him loses nothing (affected 0)."
      },
      "targets": [
       {
@@ -535,6 +536,8 @@
        "npc_id": 249823,
        "creature_type": null,
        "role": "add",
+       "level": 60,
+       "armor": 3566,
        "status": "verified",
        "source": "combat-log-hyjal: Hyjal Summit, 16 Dec 2026, build 1.60.1, one kill per boss, player names dropped",
        "note": "Type and ID not found."
@@ -576,11 +579,12 @@
         "repeat_seconds": 44,
         "length_seconds": 22,
         "kind": "adds",
-        "affected": 0.6,
+        "affected": 0,
         "count": 1,
         "cleave": false,
         "add_status": "verified",
-        "add_source": "combat-log-hyjal"
+        "add_source": "combat-log-hyjal",
+        "target": 2
        },
        {
         "start": 35,
@@ -592,7 +596,7 @@
       ],
       "status": "placeholder",
       "source": "forever-raids research (scenario model, engine.mjs and research.json)",
-      "note": "Assumed mechanic timings: start in seconds, as a share of the kill time (\"25%\") or before the end (\"end-10\"); repeat 0 means once; affected is the share of players it hits. What each mechanic allows comes from mechanic_access. Not measured. Add count and cleave (count, cleave, add_status, add_source): foreverchanges.pro gives no add counts for this boss, so 2 adds that cleave is a placeholder. Horrors checked against the log (one kill): one at a time at 35, 81, 135, 175 and 210 s, each living about 22 s; melee spent about 60% of those windows on it."
+      "note": "Assumed mechanic timings: start in seconds, as a share of the kill time (\"25%\") or before the end (\"end-10\"); repeat 0 means once; affected is the share of players it hits. What each mechanic allows comes from mechanic_access. Not measured. Add count and cleave (count, cleave, add_status, add_source): foreverchanges.pro gives no add counts for this boss, so 2 adds that cleave is a placeholder. Horrors checked against the log (one kill): one at a time at 35, 81, 135, 175 and 210 s, each living about 22 s; melee spent about 60% of those windows on it. Horror windows name the add attacked (level 60, 3566 armor, from the log); the boss can still be hit while it is up (affected 0)."
      },
      "targets": [
       {
@@ -608,14 +612,19 @@
        "npc_id": 265113,
        "creature_type": "Humanoid",
        "role": "add",
-       "status": "sourced",
-       "source": "https://www.wowhead.com/forever/npc=265113/foglurker"
+       "level": 62,
+       "armor": 3677,
+       "status": "verified",
+       "source": "combat-log-hyjal: Hyjal Summit, 16 Dec 2026, build 1.60.1, one kill per boss, player names dropped",
+       "note": "NPC on Wowhead (npc=265113); level, armor and health 1.2M from the log."
       },
       {
        "name": "Mist-Forgotten Horror",
        "npc_id": 257495,
        "creature_type": "Elemental",
        "role": "add",
+       "level": 60,
+       "armor": 3566,
        "status": "verified",
        "source": "combat-log-hyjal: Hyjal Summit, 16 Dec 2026, build 1.60.1, one kill per boss, player names dropped",
        "note": "Name from a spell page; no NPC record."
@@ -916,9 +925,14 @@
        {
         "start": 0,
         "repeat_seconds": 0,
-        "length_seconds": 120,
-        "kind": "off",
-        "affected": 1
+        "length_seconds": 135,
+        "kind": "adds",
+        "affected": 1,
+        "count": 2,
+        "cleave": false,
+        "add_status": "verified",
+        "add_source": "combat-log-hyjal",
+        "target": 1
        },
        {
         "start": 143,
@@ -930,7 +944,7 @@
       ],
       "status": "placeholder",
       "source": "forever-raids research (scenario model, engine.mjs and research.json)",
-      "note": "Assumed mechanic timings: start in seconds, as a share of the kill time (\"25%\") or before the end (\"end-10\"); repeat 0 means once; affected is the share of players it hits. What each mechanic allows comes from mechanic_access. Not measured. Add count and cleave (count, cleave, add_status, add_source): foreverchanges.pro gives no add counts for this boss, so 2 adds that cleave is a placeholder."
+      "note": "Assumed mechanic timings: start in seconds, as a share of the kill time (\"25%\") or before the end (\"end-10\"); repeat 0 means once; affected is the share of players it hits. What each mechanic allows comes from mechanic_access. Not measured. Add count and cleave (count, cleave, add_status, add_source): foreverchanges.pro gives no add counts for this boss, so 2 adds that cleave is a placeholder. Opening: the raid kills the two huntresses (level 63, 2517 armor, from the log) and Minderel is not hit; in the log the first hit on her came 180 s into a 520 s kill, so 135 s at this kill time."
      },
      "targets": [
       {
@@ -942,13 +956,15 @@
        "source": "https://www.wowhead.com/forever/npc=253861/elder-minderel"
       },
       {
-       "name": "Huntresses",
-       "npc_id": null,
+       "name": "Huntresses (Sylandris, Aelandra)",
+       "npc_id": 254161,
        "creature_type": null,
        "role": "add",
-       "status": "placeholder",
-       "source": "https://pullplan.net/hyjal-summit/elder-minderel.html",
-       "note": "Type and ID not found."
+       "level": 63,
+       "armor": 2517,
+       "status": "verified",
+       "source": "combat-log-hyjal: Hyjal Summit, 16 Dec 2026, build 1.60.1, one kill per boss, player names dropped",
+       "note": "Huntress Sylandris (254161) and Huntress Aelandra (254160), about 314k health each. Armor as first seen in the log, possibly after a 505 armor debuff (then 3022 base)."
       }
      ]
     },
@@ -1130,30 +1146,23 @@
      "mechanics": {
       "value": [
        {
-        "start": "32%",
+        "start": "37%",
         "repeat_seconds": 0,
-        "length_seconds": 3,
+        "length_seconds": 2,
         "kind": "swap",
         "affected": 1
        },
        {
-        "start": "79%",
+        "start": "87%",
         "repeat_seconds": 0,
-        "length_seconds": 3,
+        "length_seconds": 2,
         "kind": "swap",
-        "affected": 1
-       },
-       {
-        "start": "end-10",
-        "repeat_seconds": 0,
-        "length_seconds": 10,
-        "kind": "off",
         "affected": 1
        }
       ],
       "status": "placeholder",
       "source": "forever-raids research (scenario model, engine.mjs and research.json)",
-      "note": "Assumed mechanic timings: start in seconds, as a share of the kill time (\"25%\") or before the end (\"end-10\"); repeat 0 means once; affected is the share of players it hits. What each mechanic allows comes from mechanic_access. Not measured. Add count and cleave (count, cleave, add_status, add_source): foreverchanges.pro gives no add counts for this boss, so 2 adds that cleave is a placeholder."
+      "note": "Assumed mechanic timings: start in seconds, as a share of the kill time (\"25%\") or before the end (\"end-10\"); repeat 0 means once; affected is the share of players it hits. What each mechanic allows comes from mechanic_access. Not measured. Add count and cleave (count, cleave, add_status, add_source): foreverchanges.pro gives no add counts for this boss, so 2 adds that cleave is a placeholder. Swaps checked against the log (one kill of 182 s): Gharalis 0-67 s, Kathris 69-100 s, Gharalis 100-158 s, Kathris 160 s to the end, so two 2 s gaps at 37% and 87%; both have 3731 armor and the raid hits Kathris until the kill."
      },
      "targets": [
       {
@@ -1214,7 +1223,8 @@
         "count": 5,
         "cleave": false,
         "add_status": "verified",
-        "add_source": "combat-log-hyjal"
+        "add_source": "combat-log-hyjal",
+        "target": 1
        },
        {
         "start": "44%",
@@ -1225,7 +1235,8 @@
         "count": 8,
         "cleave": false,
         "add_status": "verified",
-        "add_source": "combat-log-hyjal"
+        "add_source": "combat-log-hyjal",
+        "target": 1
        },
        {
         "start": "72%",
@@ -1236,12 +1247,13 @@
         "count": 10,
         "cleave": false,
         "add_status": "verified",
-        "add_source": "combat-log-hyjal"
+        "add_source": "combat-log-hyjal",
+        "target": 1
        }
       ],
       "status": "placeholder",
       "source": "forever-raids research (scenario model, engine.mjs and research.json)",
-      "note": "Assumed mechanic timings: start in seconds, as a share of the kill time (\"25%\") or before the end (\"end-10\"); repeat 0 means once; affected is the share of players it hits. What each mechanic allows comes from mechanic_access. Not measured. Add count and cleave (count, cleave, add_status, add_source): foreverchanges.pro gives no add counts for this boss, so 2 adds that cleave is a placeholder. Soul phases checked against the log (one kill): 5, 8 and 10 souls at 75%, 50% and 25% health (19%, 44% and 72% of the kill), the boss not hit for 15, 21 and 20 s while the raid kills them."
+      "note": "Assumed mechanic timings: start in seconds, as a share of the kill time (\"25%\") or before the end (\"end-10\"); repeat 0 means once; affected is the share of players it hits. What each mechanic allows comes from mechanic_access. Not measured. Add count and cleave (count, cleave, add_status, add_source): foreverchanges.pro gives no add counts for this boss, so 2 adds that cleave is a placeholder. Soul phases checked against the log (one kill): 5, 8 and 10 souls at 75%, 50% and 25% health (19%, 44% and 72% of the kill), the boss not hit for 15, 21 and 20 s while the raid kills them. Soul windows name the add attacked (level 62, 3677 armor, from the log); Kathris is not hit while they are up (affected 1)."
      },
      "targets": [
       {
@@ -1257,8 +1269,11 @@
        "npc_id": 256819,
        "creature_type": "Undead",
        "role": "add",
-       "status": "sourced",
-       "source": "https://www.wowhead.com/forever/npc=256819/fragmented-soul"
+       "level": 62,
+       "armor": 3677,
+       "status": "verified",
+       "source": "combat-log-hyjal: Hyjal Summit, 16 Dec 2026, build 1.60.1, one kill per boss, player names dropped",
+       "note": "NPC on Wowhead (npc=256819); level and armor from the log (about 27k health each)."
       }
      ]
     },
@@ -1418,11 +1433,22 @@
         "length_seconds": 10,
         "kind": "double",
         "affected": 1
+       },
+       {
+        "start": 55,
+        "repeat_seconds": 0,
+        "length_seconds": 30,
+        "kind": "buff",
+        "affected": 1,
+        "add_status": "sourced",
+        "add_source": "mobalytics-nythus",
+        "haste_percent": 15,
+        "mana_regen_percent": 1000
        }
       ],
       "status": "placeholder",
       "source": "forever-raids research (scenario model, engine.mjs and research.json)",
-      "note": "Assumed mechanic timings: start in seconds, as a share of the kill time (\"25%\") or before the end (\"end-10\"); repeat 0 means once; affected is the share of players it hits. What each mechanic allows comes from mechanic_access. Not measured. Add count and cleave (count, cleave, add_status, add_source): foreverchanges.pro gives no add counts for this boss, so 2 adds that cleave is a placeholder."
+      "note": "Assumed mechanic timings: start in seconds, as a share of the kill time (\"25%\") or before the end (\"end-10\"); repeat 0 means once; affected is the share of players it hits. What each mechanic allows comes from mechanic_access. Not measured. Add count and cleave (count, cleave, add_status, add_source): foreverchanges.pro gives no add counts for this boss, so 2 adds that cleave is a placeholder. Unstable Dream (Mobalytics guide): 30 s of +15% haste and +1000% mana regeneration for players before Dreamless Waking, the 10 s window of double damage."
      },
      "targets": [
       {
@@ -1728,6 +1754,12 @@
     "shots": "double",
     "casters": "double",
     "mobile_casters": "double"
+   },
+   "buff": {
+    "melee": "all",
+    "shots": "all",
+    "casters": "all",
+    "mobile_casters": "all"
    }
   },
   "status": "placeholder",
