@@ -246,6 +246,25 @@ fn separate_damage_talents_multiply() {
 }
 
 #[test]
+fn improved_tracking_needs_a_trackable_creature_type() {
+    let mut c = plain();
+    let mut t = PATH.to_vec();
+    t.push(("improved_tracking", 5));
+    c.talents = build(&t);
+    let auto = |c: &Character| simulate(&data(), c).unwrap().sources[0].damage;
+    c.fight.creature_type = Some("Dragonkin".into());
+    let tracked = auto(&c);
+    c.fight.creature_type = Some("Mechanical".into());
+    let untracked = auto(&c);
+    // 5% against a dragonkin, nothing against a mechanical; a boss with no type counts as trackable.
+    close(tracked / untracked, 1.05);
+    c.fight.creature_type = None;
+    close(auto(&c), tracked);
+    c.fight.creature_type = Some("humanoid".into());
+    close(auto(&c), tracked);
+}
+
+#[test]
 fn a_prerequisite_with_no_points_blocks() {
     let mut c = night_elf();
     let mut t = PATH.to_vec();

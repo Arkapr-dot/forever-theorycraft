@@ -66,6 +66,10 @@ pub struct Effect {
     /// `sword`, `fist_weapon`, ...); none means any weapon.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub main_hand: Option<Vec<String>>,
+    /// Applies only against a boss of one of these creature types (case does not
+    /// matter); none means any type. A boss with no creature type set counts as a match.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub creatures: Option<Vec<String>>,
     /// A second number the effect needs, such as the energy a chance restores.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub magnitude: Option<f64>,
@@ -390,6 +394,11 @@ pub fn talent_bonuses(
         }
         let Some(effects) = &t.effects else { continue };
         for e in used.read(&format!("talent:{id}"), effects) {
+            if let (Some(kinds), Some(boss)) = (&e.creatures, &c.fight.creature_type) {
+                if !kinds.iter().any(|k| k.eq_ignore_ascii_case(boss)) {
+                    continue;
+                }
+            }
             if let Some(kinds) = &e.main_hand {
                 let holds = |w: &Option<crate::stats::Weapon>| {
                     w.as_ref()

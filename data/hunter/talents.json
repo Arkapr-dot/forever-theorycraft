@@ -746,12 +746,13 @@
     "value": [
      {
       "kind": "damage_percent",
-      "per_rank": 1
+      "per_rank": 1,
+      "creatures": ["Beast", "Demon", "Dragonkin", "Elemental", "Giant", "Humanoid", "Undead"]
      }
     ],
     "status": "placeholder",
     "source": "fc-site: /talents/hunter (build 1.60.1.71427)",
-    "note": "Assumes the boss is a trackable type (Onyxia is a dragonkin) and the matching tracking is on."
+    "note": "Applies against the seven trackable creature types (the tooltip list) and assumes the matching tracking is on; a boss with no creature type set counts as trackable."
    }
   },
   {
