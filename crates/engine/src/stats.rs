@@ -57,6 +57,12 @@ pub struct Character {
     /// "Reduces chance to be Dodged or Parried".
     #[serde(default)]
     pub gear_dodge_reduction_percent: f64,
+    /// Damage bonus from gear against the boss's creature type (an Undead Slayer set), in percent.
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub gear_damage_percent: f64,
+    /// Energy cost change per ability id from gear (a set bonus: -5 on Eviscerate).
+    #[serde(default, skip_serializing_if = "std::collections::BTreeMap::is_empty")]
+    pub gear_energy_cost: std::collections::BTreeMap<String, f64>,
     /// Weapon skill; 300 is the cap for a level 60 character.
     #[serde(default = "default_skill")]
     pub weapon_skill: f64,

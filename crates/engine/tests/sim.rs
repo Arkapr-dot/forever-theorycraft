@@ -867,6 +867,7 @@ fn add(level_diff: u32, armor: f64) -> forever_engine::AddTarget {
         armor,
         others: 0,
         boss_in_reach: false,
+        health: None,
     }
 }
 
@@ -996,6 +997,7 @@ fn multi_shot_on_an_add_hits_the_boss_in_reach_hand_calculated() {
             armor: 5500.0,
             others: 1,
             boss_in_reach: true,
+            health: None,
         },
     );
     c.fight.adds = AddPlan::Focus;

@@ -275,6 +275,7 @@ fn deep_wounds_on_an_add_ends_with_the_add_window() {
         armor: 0.0,
         others: 0,
         boss_in_reach: false,
+        health: None,
     });
     c.fight.uptime = vec![
         forever_engine::UptimeWindow::new(3.0, forever_engine::Access::All),
@@ -301,6 +302,7 @@ fn white_hits_on_an_add_give_rage_and_count_as_add_damage() {
         armor: 0.0,
         others: 0,
         boss_in_reach: false,
+        health: None,
     });
     c.fight.uptime = vec![
         forever_engine::UptimeWindow::new(3.0, forever_engine::Access::All),

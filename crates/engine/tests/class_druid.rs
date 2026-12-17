@@ -548,6 +548,7 @@ fn bear_maul_on_an_add_counts_as_add_damage() {
         armor: 0.0,
         others: 0,
         boss_in_reach: false,
+        health: None,
     });
     c.fight.uptime = vec![
         forever_engine::UptimeWindow::new(4.0, forever_engine::Access::All),

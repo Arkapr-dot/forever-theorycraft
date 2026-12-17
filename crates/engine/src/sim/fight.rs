@@ -116,6 +116,12 @@ pub struct AddTarget {
     /// The boss stands next to the add: an ability that hits several targets hits it first.
     #[serde(default)]
     pub boss_in_reach: bool,
+    /// Maximum health of each add. With it, the character's own damage kills adds (one
+    /// after another, `others + 1` in the window); without it an add dies when its
+    /// window ends. The web app leaves it out: in a raid the other players kill the adds,
+    /// so a window's end is the better kill time.
+    #[serde(default)]
+    pub health: Option<f64>,
 }
 
 /// From the previous window's end (or 0) until `until_seconds`, `extra_targets`
@@ -248,15 +254,33 @@ impl Fight {
             .and_then(|w| w.add.as_ref())
     }
 
-    /// When the add the character attacks dies: at the end of its window, unless the
-    /// fight ends there or the next window goes on with the same add (a window split
-    /// by a buff or a fear).
+    /// The add the character attacks at `t` and the end of its run: windows that
+    /// follow with the same add (split by a buff or a fear) are one run.
+    pub(super) fn add_run(&self, t: f64) -> Option<(&AddTarget, f64)> {
+        let i = self
+            .uptime
+            .iter()
+            .position(|w| t.min(self.duration_seconds - 2.0 * EPS) < w.until_seconds - EPS)?;
+        let w = &self.uptime[i];
+        let a = w.add.as_ref().filter(|_| self.on_add(w))?;
+        let end = self.uptime[i..]
+            .iter()
+            .take_while(|n| self.on_add(n) && n.add.as_ref() == Some(a))
+            .last()
+            .map_or(w.until_seconds, |n| n.until_seconds);
+        Some((a, end))
+    }
+
+    /// When an add the character attacks dies without health data: at the end of its
+    /// window, unless the fight ends there or the next window goes on with the same
+    /// add (a window split by a buff or a fear). Adds with `health` die to damage.
     pub fn kill_times(&self) -> Vec<f64> {
         self.uptime
             .iter()
             .enumerate()
             .filter(|&(i, w)| {
                 self.on_add(w)
+                    && w.add.as_ref().is_some_and(|a| a.health.is_none())
                     && w.until_seconds < self.duration_seconds - EPS
                     && !self
                         .uptime

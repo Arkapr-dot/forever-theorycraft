@@ -18,6 +18,8 @@ pub(crate) struct Model<'a> {
     /// Per damage source (auto attack first, then the rotation): crit and talent multipliers.
     pub(super) crit_mult: Vec<f64>,
     pub(super) damage_mult: Vec<f64>,
+    /// Gear's damage bonus against the boss's creature type as a factor (1 without one).
+    pub(super) gear_damage_factor: f64,
     /// Armor multipliers for the main hand and the off hand, whose weapon kind
     /// may give other talent bonuses (Hack and Slash), once every debuff is on.
     pub(super) armor_mult: [f64; 2],
@@ -217,6 +219,13 @@ impl<'a> Model<'a> {
                 }
             }
         }
+        if c.gear_damage_percent > 0.0 {
+            used.note(
+                "set bonus: damage against a creature type",
+                Status::Placeholder,
+                "assumed to multiply all of the character's own damage, not item procs; not checked in game",
+            );
+        }
         let mut abilities = Vec::new();
         for name in &names {
             let tagged = data
@@ -259,7 +268,10 @@ impl<'a> Model<'a> {
                 .read(&format!("ability:{name}"), tagged)
                 .at_rank(c.level, chosen);
             a.mana_cost = (a.mana_cost * (1.0 + talents.mana_cost_percent(name) / 100.0)).max(0.0);
-            a.energy_cost = (a.energy_cost + talents.energy_cost(name)).max(0.0);
+            a.energy_cost = (a.energy_cost
+                + talents.energy_cost(name)
+                + c.gear_energy_cost.get(name).copied().unwrap_or(0.0))
+            .max(0.0);
             a.rage_cost = (a.rage_cost + talents.rage_cost(name)).max(0.0);
             a.cooldown = (a.cooldown + talents.cooldown_seconds(name)).max(0.0);
             if a.weapon_proc.is_none()
@@ -331,7 +343,7 @@ impl<'a> Model<'a> {
             .collect();
         let damage_mult = sources
             .iter()
-            .map(|s| talents.damage_multiplier(s))
+            .map(|s| talents.damage_multiplier(s) * (1.0 + c.gear_damage_percent / 100.0))
             .collect();
         let crit_mult = sources
             .iter()
@@ -684,6 +696,7 @@ impl<'a> Model<'a> {
             abilities,
             crit_mult,
             damage_mult,
+            gear_damage_factor: 1.0 + c.gear_damage_percent / 100.0,
             armor_mult,
             armor_ramp,
             armor_k,

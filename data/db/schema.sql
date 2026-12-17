@@ -519,6 +519,8 @@ CREATE TABLE boss_target (
   -- An add's own level and armor, for a character who attacks it (adds windows' `target`).
   level INTEGER CHECK (level BETWEEN 1 AND 63),
   armor NUMBER CHECK (armor >= 0),
+  -- An add's maximum health: the character's damage kills it (Remorseless Attacks).
+  health NUMBER CHECK (health > 0),
   status TEXT NOT NULL CHECK (status IN ('verified', 'sourced', 'conflict', 'placeholder')),
   source TEXT,
   source_id TEXT REFERENCES source (id),

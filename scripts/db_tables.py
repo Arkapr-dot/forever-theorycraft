@@ -214,8 +214,8 @@ def split_raids(d, tables):
             tables.setdefault("boss", []).append({"id": b["id"], "raid_id": r["id"], "name": b["name"], "ready": b["ready"], "position": pos})
             pos += 1
             for i, t in enumerate(b["targets"]):
-                only(t, ["name", "npc_id", "creature_type", "role", "level", "armor", "status", "source", "note"], "target")
-                tables.setdefault("boss_target", []).append(tagged({"boss_id": b["id"], "position": i, **{k: t[k] for k in ("name", "npc_id", "creature_type", "role", "level", "armor") if k in t}}, t))
+                only(t, ["name", "npc_id", "creature_type", "role", "level", "armor", "health", "status", "source", "note"], "target")
+                tables.setdefault("boss_target", []).append(tagged({"boss_id": b["id"], "position": i, **{k: t[k] for k in ("name", "npc_id", "creature_type", "role", "level", "armor", "health") if k in t}}, t))
             vi = 0
             for k, v in b.items():
                 if k in ("id", "name", "ready", "targets"):
