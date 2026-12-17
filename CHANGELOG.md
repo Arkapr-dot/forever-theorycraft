@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Fix: the Casts timeline fills the page width again when the tab was open before the first simulation; it stayed at its 560 px minimum.
 - Fix: after a simulation, picking another boss no longer redraws the DPS chart and the Casts lanes with the new boss's phases; they keep those of the simulated fight until the next run.
 - New web design: cream paper and pine ink, Source Serif and Source Sans served with the site, a top bar with Simulator and Characters one click apart, and the character in a side column with its build details. Each raid shows its landscape behind the boss (The Barrow Deeps, Hyjal Summit, Onyxia's Lair), and phones put the raid first, then the character, the result and tabs that scroll sideways.
 - Poisons now resist by the larger of 1% and the rogue's special-attack miss, so hit lowers it: the 16 Dec 2026 combat log shows 32 poison misses in about 2,500 applications with no Hemorrhage miss, against the old fixed 3%. Rogue goldens move by up to about 2 DPS; the hit dependence is a fit to check in game.
