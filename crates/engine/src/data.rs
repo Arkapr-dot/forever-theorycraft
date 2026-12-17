@@ -605,6 +605,9 @@ pub struct Buff {
     /// Energy regeneration rate while it lasts, in percent (Adrenaline Rush: 100).
     #[serde(default)]
     pub energy_regen_percent: f64,
+    /// Melee swings and weapon attacks strike one more target in reach (Blade Flurry).
+    #[serde(default)]
+    pub cleave: bool,
 }
 
 impl Ability {

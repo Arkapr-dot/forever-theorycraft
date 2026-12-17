@@ -1223,6 +1223,32 @@ fn blade_flurry_hastes_swings_by_20_percent_hand_calculated() {
 }
 
 #[test]
+fn blade_flurry_swings_strike_a_second_target_hand_calculated() {
+    let (mut d, mut c) = certain();
+    set(&mut d, "base_crit_percent", -100.0);
+    c.weapon = Some(weapon(100.0, 2.0));
+    c.off_hand = Some(weapon(100.0, 2.0));
+    c.rotation = vec!["blade_flurry".into()];
+    c.fight.duration_seconds = 5.4;
+    c.fight.targets = vec![forever_engine::TargetWindow {
+        until_seconds: 5.4,
+        extra_targets: 1,
+    }];
+    let s = derive_stats(&d, &c).unwrap();
+    let hit = 100.0 + s.attack_power / 14.0 * 2.0;
+    let off = s.melee.as_ref().unwrap().off_hand_damage_multiplier;
+    // Swings at 2, 3.67 and 5.33 s come after the buff: three per hand, each copied
+    // to the add at full damage. The swings at 0 s come before it.
+    let r = simulate(&d, &c).unwrap();
+    close(r.sources[0].add_damage, 3.0 * hit * (1.0 + off));
+    close(r.sources[0].damage, 4.0 * hit * (1.0 + off));
+    // No add in reach, nothing to copy to.
+    c.fight.targets.clear();
+    let r = simulate(&d, &c).unwrap();
+    close(r.sources[0].add_damage, 0.0);
+}
+
+#[test]
 fn weapon_expertise_lowers_the_boss_dodge_hand_calculated() {
     let (mut d, mut c) = certain();
     set(&mut d, "dodge_base_percent", 5.0);
@@ -2198,5 +2224,5 @@ fn combat_example_on_adds_golden() {
     assert!((i.active_seconds - (c.fight.duration_seconds - 56.0)).abs() < 1e-9);
 }
 
-const COMBAT_ADDS_BOSS_DPS: f64 = 214.55101292723953;
-const COMBAT_ADDS_TOTAL_DPS: f64 = 315.34297529192486;
+const COMBAT_ADDS_BOSS_DPS: f64 = 214.47032178796303;
+const COMBAT_ADDS_TOTAL_DPS: f64 = 326.46655660402894;

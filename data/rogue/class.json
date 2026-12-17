@@ -1099,12 +1099,13 @@
     "on_gcd": false,
     "buff": {
      "duration": 15.0,
-     "haste_percent": 20.0
+     "haste_percent": 20.0,
+     "cleave": true
     }
    },
    "status": "sourced",
    "source": "fc-site: foreverchanges.pro/talents/rogue (Blade Flurry: 25 Energy, 2 min cooldown, +20% melee attack speed for 15 s, strikes one more nearby opponent), build 1.60.1.71427",
-   "note": "Single-target haste only: the extra target is not simulated. Assumed: it is off the global cooldown."
+   "note": "Haste and a second target: while it lasts each white swing and each weapon attack also strikes one more target in reach (an add, or the boss when the character is on an add), rolled on its own at full damage; finishers and poisons are not copied (assumed scope, not confirmed for Forever). Assumed: it is off the global cooldown."
   },
   "adrenaline_rush": {
    "value": {

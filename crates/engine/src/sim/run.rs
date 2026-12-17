@@ -32,6 +32,8 @@ pub(crate) struct RunOut {
     pub(crate) adds: f64,
     /// The main target is an add (`Model::aim`): its damage counts in `adds`.
     pub(super) on_add: bool,
+    /// A buff that makes melee attacks strike one more target is running.
+    pub(super) cleaving: bool,
     pub(super) tally: Vec<Tally>,
     pub(super) log: Vec<LogEntry>,
     /// Whether this run keeps its log (the first fight only).
@@ -165,6 +167,7 @@ impl<'a> Model<'a> {
             total: 0.0,
             adds: 0.0,
             on_add: false,
+            cleaving: false,
             tally: vec![Tally::default(); n + 1 + self.procs.len() + self.shoot.is_some() as usize],
             log: Vec::new(),
             record,
@@ -349,6 +352,10 @@ impl<'a> Model<'a> {
                 .chain(std::iter::once(self.fight.haste_at(t)))
                 .product();
             let interval = self.stats.attack_interval / haste;
+            out.cleaving = (0..n).any(|i| {
+                buff_until[i] > t + EPS
+                    && self.abilities[i].1.buff.as_ref().is_some_and(|b| b.cleave)
+            });
 
             // Finish a cast.
             if let Some((cast_end, i)) = casting {

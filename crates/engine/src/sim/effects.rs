@@ -615,8 +615,13 @@ impl<'a> Model<'a> {
         // boss's uptime factor does not apply to them). Their crits start no talent effects.
         // On an add with the boss in reach, the boss is the first extra target: it
         // rolls with the boss's level and armor and counts as boss damage.
-        if a.deals_direct_damage() && a.max_targets > 1 {
-            let extra = (a.max_targets - 1).min(adds_in_reach);
+        let max_targets = if out.cleaving && a.weapon_damage {
+            a.max_targets.max(2)
+        } else {
+            a.max_targets
+        };
+        if a.deals_direct_damage() && max_targets > 1 {
+            let extra = (max_targets - 1).min(adds_in_reach);
             let on = self.on_add.get();
             let boss_first = on.is_some() && self.fight.add_at(t).is_some_and(|x| x.boss_in_reach);
             for k in 0..extra {
