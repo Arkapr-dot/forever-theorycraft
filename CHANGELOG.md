@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Fix: after a simulation, picking another boss no longer redraws the DPS chart and the Casts lanes with the new boss's phases; they keep those of the simulated fight until the next run.
 - The web app takes the v0.2.0 look: a dark green left menu, gold accents, Crimson Text headings and Barlow text, fonts served with the site. Text and light surfaces use cream instead of pure white, in both the dark and the light theme.
 - Poisons now resist by the larger of 1% and the rogue's special-attack miss, so hit lowers it: the 16 Dec 2026 combat log shows 32 poison misses in about 2,500 applications with no Hemorrhage miss, against the old fixed 3%. Rogue goldens move by up to about 2 DPS; the hit dependence is a fit to check in game.
 - Remorseless Attacks is simulated: after an add the character attacks dies (the end of its window), the next Sinister Strike, Backstab, Ambush, Mutilate or Ghostly Strike gets +20/40% crit for 20 s. Adds still have no health, so a kill is the window end (to check in game).

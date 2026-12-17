@@ -164,6 +164,8 @@ export function App() {
     if (found) localStorage.setItem(k, JSON.stringify(found)); else localStorage.removeItem(k);
   }, [found]);
   const stale = sim !== undefined && simulated !== JSON.stringify(c);
+  /** The character as it was simulated: the result views draw its boss phases, not those of a boss picked since. */
+  const ran = useMemo<Character>(() => (simulated ? JSON.parse(simulated) : c), [simulated, c]);
 
   /** Time the first fight first runs dry: mana below the cheapest shot. */
   const manaOut = useMemo(() => (sim && sim.stats.mana > 0 ? sim.mana.find((p) => p.mana < 250)?.time : undefined), [sim]);
@@ -180,7 +182,7 @@ export function App() {
             openTalents={() => setTab("talents")} openSheet={() => setDialog("sheet")} />
           <div className="desk">
             {error && <p className="alert" role="alert">{error}</p>}
-            <Encounter c={c} cls={cls} sim={sim} stale={stale} status={status} progress={progress} setC={setC} basis={basis} setBasis={setBasis}
+            <Encounter c={c} ran={ran} cls={cls} sim={sim} stale={stale} status={status} progress={progress} setC={setC} basis={basis} setBasis={setBasis}
               rerun={() => setRuns((x) => x + 1)} openAssumptions={() => setDialog("assumptions")} />
             <div className="tabs" role="tablist" aria-label="Simulation views">
               {TABS.map(([id, name]) => (
@@ -189,7 +191,7 @@ export function App() {
             </div>
             <div className="tabpage" role="tabpanel">
               {tab === "overview" && <Overview data={data} sim={sim} goal={c.fight.goal} seconds={sim ? seconds(sim, basis) : 1} gear={stats?.gear} buffs={buffs} manaOut={manaOut} openRotation={() => setTab("rotation")} />}
-              {tab === "casts" && <Casts data={data} sim={sim} c={c} />}
+              {tab === "casts" && <Casts data={data} sim={sim} c={ran} />}
               {tab === "equipment" && <Equipment c={c} cls={cls} stats={stats} db={db} weights={weights} error={gearError} update={update} />}
               {tab === "talents" && data.talents && <TalentPanel tree={data.talents} data={data} level={c.level} build={c.talents ?? {}} defaultBuild={cls.talents}
                 onChange={(b) => setC((old) => addTalentAbilities({ ...old, talents: b }, data, old.talents))} />}

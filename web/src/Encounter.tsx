@@ -8,7 +8,7 @@ import type { Character, Goal, SimResult } from "./engine";
 import { clock, useWidth } from "./ui";
 
 interface Props {
-  c: Character; cls: ClassInfo; sim?: SimResult; stale: boolean; status: Status; progress?: Progress;
+  c: Character; /** The character the result was simulated with. */ ran: Character; cls: ClassInfo; sim?: SimResult; stale: boolean; status: Status; progress?: Progress;
   setC: (f: (old: Character) => Character) => void; rerun: () => void; openAssumptions: () => void;
   basis: Basis; setBasis: (b: Basis) => void;
 }
@@ -39,7 +39,7 @@ const roleOf = (c: Character): Role => (c.fight.adds === "focus" ? "adds" : c.fi
 /** Whether the fight has adds the character could attack or hit. */
 const fightHasAdds = (c: Character) => (c.fight.targets ?? []).some((t) => t.extra_targets > 0) || (c.fight.uptime ?? []).some((w) => w.add);
 
-export function Encounter({ c, cls, sim, stale, status, progress, setC, rerun, openAssumptions, basis, setBasis }: Props) {
+export function Encounter({ c, ran, cls, sim, stale, status, progress, setC, rerun, openAssumptions, basis, setBasis }: Props) {
   const [metric, setMetric] = useState<"dps" | "mana">("dps");
   const found = findBoss(c.boss);
   const boss = found?.boss.ready ? found.boss : undefined;
@@ -105,7 +105,7 @@ export function Encounter({ c, cls, sim, stale, status, progress, setC, rerun, o
             {(!sim || sim.stats.mana > 0) && <button type="button" className={metric === "mana" ? "chosen" : ""} aria-pressed={metric === "mana"} onClick={() => setMetric("mana")}>Mana</button>}
           </div>
         </div>
-        {sim ? <Timeline sim={sim} c={c} metric={sim.stats.mana > 0 ? metric : "dps"} /> : <div className="chart empty">{simulating ? "Simulating…" : status.running ? other : "Press Simulate to run the fights."}</div>}
+        {sim ? <Timeline sim={sim} c={ran} metric={sim.stats.mana > 0 ? metric : "dps"} /> : <div className="chart empty">{simulating ? "Simulating…" : status.running ? other : "Press Simulate to run the fights."}</div>}
       </div>
     </section>
   );

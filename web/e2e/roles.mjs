@@ -76,6 +76,14 @@ try {
   await page.getByRole("button", { name: /Custom target/ }).click();
   await run();
   assert.equal(await page.getByRole("group", { name: "DPS over" }).count(), 0, "no switch without downtime");
+  // Picking Onyxia after that run keeps the chart on the simulated fight: no flight phase.
+  await page.getByRole("button", { name: /^Boss:/ }).click();
+  const lair = page.getByRole("button", { name: /Onyxia's Lair/ });
+  if ((await lair.getAttribute("aria-expanded")) !== "true") await lair.click();
+  await page.getByRole("button", { name: /^\d+\. Onyxia/ }).click();
+  assert.equal(await page.locator(".chart svg text", { hasText: "Flight" }).count(), 0, "the chart keeps the simulated boss's phases");
+  await run();
+  assert.equal(await page.locator(".chart svg text", { hasText: "Flight" }).count(), 1, "Onyxia's flight shows once simulated");
   console.log("roles: ok", JSON.stringify(dps));
 } finally {
   await browser.close();
