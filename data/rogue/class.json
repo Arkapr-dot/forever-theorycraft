@@ -1230,11 +1230,12 @@
     "icon": "inv_drink_milk_05",
     "cooldown": 300.0,
     "on_gcd": false,
-    "energy_gain": 100.0
+    "energy_gain": 100.0,
+    "keeps_stealth": true
    },
    "status": "sourced",
    "source": "fc-site (foreverchanges.pro, build 1.60.1.71427) item 7676, read 17 Dec 2026",
-   "note": "Forever: Rogue and Druid, \"Instantly restores 100 energy. (5 Min Cooldown)\". Assumed: off the global cooldown, like other items. Put it in the rotation with a maximum energy (rotation_conditions) so none is wasted."
+   "note": "Forever: Rogue and Druid, \"Instantly restores 100 energy. (5 Min Cooldown)\". Assumed: off the global cooldown, like other items, and it does not break stealth (it touches no target). Put it in the rotation with a maximum energy (rotation_conditions) so none is wasted."
   }
  },
  "races": {
