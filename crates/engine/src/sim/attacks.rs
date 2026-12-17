@@ -243,7 +243,7 @@ impl<'a> Model<'a> {
         log: &impl Fn(&mut RunOut, f64, usize, &str, f64),
     ) {
         let row = self.abilities.len() + 1 + self.procs.len();
-        let crit = (self.st().crit_percent - sh.melee_only_crit_percent).max(0.0);
+        let crit = (self.crit() - sh.melee_only_crit_percent).max(0.0);
         let o = self.roll_with_miss(rng, sh.miss_percent, crit);
         let tl = &mut out.tally[row];
         tl.casts += 1.0;

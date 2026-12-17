@@ -113,6 +113,11 @@ pub struct OnUse {
     #[serde(default)]
     pub strength: f64,
     #[serde(default)]
+    pub agility: f64,
+    /// Crit chance in percent, melee and ranged.
+    #[serde(default)]
+    pub crit_percent: f64,
+    #[serde(default)]
     pub haste_percent: f64,
     pub duration: f64,
     pub cooldown: f64,

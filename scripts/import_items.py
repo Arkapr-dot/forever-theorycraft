@@ -167,7 +167,8 @@ def sort_effects(texts, owner, rate, proc=None, ranged=False, where="fc-site too
             proc = proc or make_proc(owner, c, rate, where, ranged)
             claimed = e["simulated"] = True
         elif c["kind"] == "on_use" and use is None:
-            use = {k: c[k] for k in ("attack_power", "strength", "haste_percent", "duration", "cooldown") if k in c}
+            use = {k: c[k] for k in ("attack_power", "strength", "agility", "crit_percent", "haste_percent", "duration",
+                                     "cooldown") if k in c}
             use.update(status="sourced", source=f"{where}: the effect and its cooldown")
             e["simulated"] = True
         elif c["kind"] == "creature_attack_power":

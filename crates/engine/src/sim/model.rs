@@ -10,6 +10,8 @@ pub(crate) struct Model<'a> {
     pub(super) add_stats: Vec<(u32, Stats)>,
     /// The add the character attacks right now: its `add_stats` index and armor; none on the boss.
     pub(super) on_add: Cell<Option<(usize, f64)>>,
+    /// Crit chance in percent from on-use buffs running now.
+    pub(super) use_crit_now: Cell<f64>,
     pub(super) auto: &'a AutoAttack,
     /// Abilities after talents (mana cost, cooldown).
     pub(super) abilities: Vec<(String, Ability)>,
@@ -63,9 +65,10 @@ pub(crate) struct Model<'a> {
     pub(super) procs: Vec<OnHitProc>,
     /// Attack power each proc's buff gives while it lasts (its Strength as attack power).
     pub(super) proc_attack_power: Vec<f64>,
-    /// On-use buffs from gear and the attack power each gives while it lasts.
+    /// On-use buffs from gear and the attack power and crit chance each gives while it lasts.
     pub(super) uses: Vec<OnUse>,
     pub(super) use_attack_power: Vec<f64>,
+    pub(super) use_crit: Vec<f64>,
     /// Flat seconds added to an ability's damage over time (talents).
     pub(super) duration_bonus: Vec<f64>,
     /// Energy a landed hit gives back, per ability (talents included).
@@ -416,10 +419,18 @@ impl<'a> Model<'a> {
             proc_attack_power.push(p.attack_power + creature + strength_ap(p.strength)?);
         }
         let uses = c.uses.clone();
-        let use_attack_power = uses
-            .iter()
-            .map(|u| Ok(u.attack_power + strength_ap(u.strength)?))
-            .collect::<Result<Vec<f64>, String>>()?;
+        // Agility and crit chance count as the sheet counts them (talents and caps included).
+        let mut use_attack_power = Vec::with_capacity(uses.len());
+        let mut use_crit = Vec::with_capacity(uses.len());
+        for u in &uses {
+            let mut more = c.clone();
+            more.strength += u.strength;
+            more.agility += u.agility;
+            more.gear_crit_percent += u.crit_percent;
+            let s = derive_stats(data, &more)?;
+            use_attack_power.push(u.attack_power + s.attack_power - stats.attack_power);
+            use_crit.push(s.crit_percent - stats.crit_percent);
+        }
         if let Some((n, _)) = abilities.iter().find(|(_, a)| {
             a.dot
                 .as_ref()
@@ -581,6 +592,7 @@ impl<'a> Model<'a> {
             stats,
             add_stats,
             on_add: Cell::new(None),
+            use_crit_now: Cell::new(0.0),
             auto: &data.auto_attack,
             abilities,
             crit_mult,
@@ -671,6 +683,7 @@ impl<'a> Model<'a> {
             proc_attack_power,
             uses,
             use_attack_power,
+            use_crit,
             shoot,
         })
     }

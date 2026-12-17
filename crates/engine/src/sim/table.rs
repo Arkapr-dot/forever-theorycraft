@@ -54,6 +54,11 @@ impl<'a> Model<'a> {
             .map_or(&self.stats, |(i, _)| &self.add_stats[i].1)
     }
 
+    /// The crit chance against the target attacked now, with on-use buffs running.
+    pub(super) fn crit(&self) -> f64 {
+        self.st().crit_percent + self.use_crit_now.get()
+    }
+
     /// The stats against the target a damage over time is on (`on_add`) at `t`.
     pub(super) fn st_for(&self, on_add: bool, t: f64) -> &Stats {
         match self.fight.window(t).and_then(|w| w.add.as_ref()) {
@@ -88,11 +93,7 @@ impl<'a> Model<'a> {
     /// Forever hunter wiki's two-roll system; cmangos). Drawn once: the part of
     /// the roll past the miss chance is scaled to the landed shots.
     pub(super) fn roll(&self, rng: &mut Rng, can_crit: bool) -> Outcome {
-        let crit = if can_crit {
-            self.st().crit_percent
-        } else {
-            0.0
-        };
+        let crit = if can_crit { self.crit() } else { 0.0 };
         self.roll_with_miss(rng, self.st().miss_percent, crit)
     }
 
@@ -129,7 +130,7 @@ impl<'a> Model<'a> {
 
     /// An attack that cannot miss or be dodged: a crit roll at the character's crit chance.
     pub(super) fn roll_sure(&self, rng: &mut Rng, can_crit: bool) -> Outcome {
-        if can_crit && rng.unit() * 100.0 < self.st().crit_percent {
+        if can_crit && rng.unit() * 100.0 < self.crit() {
             Outcome::Crit
         } else {
             Outcome::Hit
@@ -147,7 +148,10 @@ impl<'a> Model<'a> {
         can_crit: bool,
         crit_bonus: f64,
     ) -> Outcome {
-        let Some(o) = self.st().outcomes_with_crit(auto, off_hand, crit_bonus) else {
+        let Some(o) =
+            self.st()
+                .outcomes_with_crit(auto, off_hand, crit_bonus + self.use_crit_now.get())
+        else {
             return Outcome::Hit;
         };
         let u = rng.unit() * 100.0;

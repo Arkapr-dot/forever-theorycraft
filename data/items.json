@@ -13882,10 +13882,18 @@
    "effects": [
     {
      "text": "Use: Marks your target, increasing your Critical Strike chance against them by 5% for 20 sec. This effect is doubled against Orcs and Ogres. (5 Min Cooldown)",
-     "kind": "unknown"
+     "kind": "on_use",
+     "simulated": true
     }
    ],
    "unique": true,
+   "use": {
+    "crit_percent": 5,
+    "duration": 20,
+    "cooldown": 300,
+    "status": "sourced",
+    "source": "fc-site tooltip: the effect and its cooldown; the doubling against Orcs and Ogres is left out"
+   },
    "sources": [
     {
      "type": "quest",
@@ -57644,10 +57652,18 @@
    "effects": [
     {
      "text": "Use: Increase your agility by 33 for 30 sec. If there is an elemental nearby, gain an additional 33. (5 Min Cooldown)",
-     "kind": "unknown"
+     "kind": "on_use",
+     "simulated": true
     }
    ],
    "unique": true,
+   "use": {
+    "agility": 33,
+    "duration": 30,
+    "cooldown": 300,
+    "status": "sourced",
+    "source": "fc-site tooltip: the effect and its cooldown; the extra 33 near an elemental is left out"
+   },
    "sources": [
     {
      "type": "dungeon",

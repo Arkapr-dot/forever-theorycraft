@@ -124,7 +124,8 @@ def split_items(d, tables, stat_ids):
             only(e, ["text", "kind", "simulated"], f"item {it['id']} effect")
             tables.setdefault("item_effect", []).append({"item_id": it["id"], "position": i, **e})
         if "use" in it:
-            only(it["use"], ["attack_power", "strength", "haste_percent", "duration", "cooldown", "status", "source"],
+            only(it["use"], ["attack_power", "strength", "agility", "crit_percent", "haste_percent", "duration", "cooldown",
+                             "status", "source"],
                  f"item {it['id']} use")
             row_use = {"item_id": it["id"], **it["use"]}
             if source_id(it["use"]["source"]):

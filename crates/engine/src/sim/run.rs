@@ -335,6 +335,12 @@ impl<'a> Model<'a> {
                     .filter(|&u| self.use_active(u, t - pull))
                     .map(|u| self.use_attack_power[u])
                     .sum::<f64>();
+            self.use_crit_now.set(
+                (0..self.uses.len())
+                    .filter(|&u| self.use_active(u, t - pull))
+                    .map(|u| self.use_crit[u])
+                    .sum(),
+            );
             let haste: f64 = (0..n)
                 .filter(|&i| buff_until[i] > t + EPS)
                 .filter_map(|i| self.abilities[i].1.buff.as_ref())
@@ -521,7 +527,9 @@ impl<'a> Model<'a> {
                         if d.bleed && extra.bleed_until > t + EPS {
                             dmg *= 1.0 + extra.bleed_percent / 100.0;
                         }
-                        if d.can_crit && rng.unit() * 100.0 < self.st_for(d.on_add, t).crit_percent
+                        if d.can_crit
+                            && rng.unit() * 100.0
+                                < (self.st_for(d.on_add, t).crit_percent + self.use_crit_now.get())
                         {
                             dmg *= self.crit_mult[i + 1];
                             out.tally[i + 1].crits += 1.0;
@@ -592,7 +600,8 @@ impl<'a> Model<'a> {
                     * self.damage_mult[i + 1]
                     * (1.0 + (self.poison_damage_bonus + venom) / 100.0)
                     * self.fight.damage_factor(t);
-                let crit = rng.unit() * 100.0 < self.st_for(on_add, t).crit_percent;
+                let crit = rng.unit() * 100.0
+                    < (self.st_for(on_add, t).crit_percent + self.use_crit_now.get());
                 if crit {
                     dmg *= p.crit_multiplier;
                 }

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- On-use Agility and crit trinkets are simulated: Flamebreak Talisman (+33 Agility for 30 s) and Blackhand's Breadth (+5% crit for 20 s), each on a 5 min cooldown; the bonus near an elemental and against Orcs and Ogres is left out. The rogue and hunter example goldens moved because their gear holds Blackhand's Breadth.
 - Ranged-weapon procs are simulated: 13 bows, guns and crossbows (Dark Iron Rifle, Shell Launcher Shotgun, Featherstorm Longbow, ...) proc from a hunter's Auto Shot or a melee class's Shoot at 3 per minute, the cmangos rate (a placeholder for the Forever-only weapons). No golden moves.
 - Fix: the Casts timeline fills the page width again when the tab was open before the first simulation; it stayed at its 560 px minimum.
 - Fix: after a simulation, picking another boss no longer redraws the DPS chart and the Casts lanes with the new boss's phases; they keep those of the simulated fight until the next run.

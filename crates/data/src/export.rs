@@ -154,7 +154,8 @@ fn items(conn: &Connection, procs: &HashMap<String, Value>) -> Result<Value, Dat
     )?;
     let uses = grouped(
         conn,
-        "SELECT item_id, attack_power, strength, haste_percent, duration, cooldown, status, source FROM item_use",
+        "SELECT item_id, attack_power, strength, agility, crit_percent, haste_percent, duration, cooldown, status, source
+         FROM item_use",
         1,
     )?;
     let classes = grouped(

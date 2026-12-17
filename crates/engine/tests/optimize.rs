@@ -90,7 +90,8 @@ fn a_hunter_rotation_with_serpent_sting_above_sniper_shot_is_fixed() {
 // Moved when the first energy tick began to come at a random point of its interval,
 // when Expose Armor became a candidate (the example has no Sunder Armor), and when
 // Thistle Tea became one.
-const COMBAT_SEARCH_DPS: f64 = 387.22500848165373;
+// Moved when Blackhand's Breadth's on-use crit (in the example gear) was simulated.
+const COMBAT_SEARCH_DPS: f64 = 389.89715598026;
 
 #[test]
 fn combat_search_matches_its_golden() {

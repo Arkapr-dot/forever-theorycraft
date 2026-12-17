@@ -190,7 +190,7 @@ impl<'a> Model<'a> {
             }
             let mut dmg = p.min_damage + rng.unit() * (p.max_damage - p.min_damage);
             let physical = p.school.as_deref() == Some("physical");
-            let crit = rng.unit() * 100.0 < self.st().crit_percent;
+            let crit = rng.unit() * 100.0 < self.crit();
             if crit {
                 // cmangos: a melee-class proc crits like a melee hit; a magic one by 1.5
                 // (its spell miss, resist and spell crit chance are not simulated yet).
@@ -301,7 +301,7 @@ impl<'a> Model<'a> {
             return;
         }
         let mut dmg = p.min_damage + rng.unit() * (p.max_damage - p.min_damage);
-        let crit = rng.unit() * 100.0 < self.st().crit_percent;
+        let crit = rng.unit() * 100.0 < self.crit();
         if crit {
             dmg *= p.crit_multiplier;
         }
@@ -368,7 +368,7 @@ impl<'a> Model<'a> {
                 + sd.cap_per_extra_point * (n - 1.0)
                 + sd.cap_ap_per_point * n * rap)
                 * if sd.cap_crit_scaling {
-                    1.0 + self.st().crit_percent / 100.0
+                    1.0 + self.crit() / 100.0
                 } else {
                     1.0
                 };
@@ -537,8 +537,7 @@ impl<'a> Model<'a> {
         // its own crit; a sure crit makes both crit.
         let mut off_crit = false;
         if landed(o) && a.both_hands {
-            off_crit = a.can_crit
-                && rng.unit() * 100.0 < self.st().crit_percent + bonus + self.off_crit_delta;
+            off_crit = a.can_crit && rng.unit() * 100.0 < self.crit() + bonus + self.off_crit_delta;
             let oo = if off_crit {
                 Outcome::Crit
             } else {

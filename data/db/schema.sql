@@ -326,6 +326,8 @@ CREATE TABLE item_use (
   item_id INTEGER PRIMARY KEY REFERENCES item (id),
   attack_power INTEGER,
   strength INTEGER,
+  agility INTEGER,
+  crit_percent NUMBER,
   haste_percent NUMBER,
   duration INTEGER NOT NULL CHECK (duration > 0),
   cooldown INTEGER NOT NULL CHECK (cooldown >= duration),
