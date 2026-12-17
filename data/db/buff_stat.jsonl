@@ -29,3 +29,4 @@
 {"buff":"strength_of_earth_totem","stat":"strength","value":53,"position":0}
 {"buff":"trueshot_aura","stat":"ranged_attack_power","value":90,"position":0}
 {"buff":"winterfall_firewater","stat":"melee_attack_power","value":35,"position":0}
+{"buff":"curse_of_the_elements","stat":"magic_damage_taken_percent","value":10,"position":5}

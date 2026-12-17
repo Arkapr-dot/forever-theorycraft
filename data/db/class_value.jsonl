@@ -83,6 +83,8 @@
 {"class":"mage","key":"talent_points_first_level","value":10.0,"position":23,"status":"verified","source":"user, 15 Dec 2026","note":"The first talent point comes at level 10, then one per level: 51 points at level 60.","source_id":"user"}
 {"class":"mage","key":"talent_points_per_tier","value":5.0,"position":24,"status":"placeholder","note":"Points needed in a tree to open each next tier (Classic rule)."}
 {"class":"mage","key":"talent_prerequisite_full_rank","value":1.0,"position":25,"status":"placeholder","note":"1 = a talent's prerequisite must be at full rank (Classic rule)."}
+{"class":"mage","key":"crit_damage_multiplier","value":1.5,"position":26,"status":"placeholder","note":"Spell crits deal 1.5x (Classic). Forever not checked; the Ice Shards and Arcane Mind crit damage talents add to the bonus."}
+{"class":"mage","key":"auto_attack_enabled","value":0.0,"position":27,"status":"placeholder","note":"0 = the wand is not simulated: a raid mage casts. Wanding when out of mana is not a rotation entry yet."}
 {"class":"paladin","key":"ap_per_strength","value":2.0,"position":0,"status":"placeholder","note":"Melee attack power per strength. Classic rule; not checked for Forever Paladins."}
 {"class":"paladin","key":"ap_per_level","value":3.0,"position":1,"status":"placeholder","note":"Melee attack power per level. Classic rule; not checked for Forever Paladins."}
 {"class":"paladin","key":"ap_offset","value":-20.0,"position":2,"status":"placeholder","note":"Hunter ranged attack power uses -20 (verified for Hunters at level 1); assumed the same for Paladin melee."}

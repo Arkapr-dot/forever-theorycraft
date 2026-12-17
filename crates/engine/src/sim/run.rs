@@ -178,7 +178,7 @@ impl<'a> Model<'a> {
         let mut t = 0.0;
         // Auto attacks start at the pull: nothing can be hit before it.
         let pull = self.fight.pull_seconds();
-        let mut next_auto = pull;
+        let mut next_auto = if self.auto_on { pull } else { f64::INFINITY };
         let mut casting: Option<(f64, usize)> = None;
         // Adds in reach when the current cast started.
         let mut cast_adds = 0;
@@ -276,6 +276,7 @@ impl<'a> Model<'a> {
                 let a = &self.abilities[i].1;
                 a.cast_time > 0.0
                     && a.weapon_proc.is_none()
+                    && !a.passive
                     && mana + EPS >= a.mana_cost
                     && energy + EPS >= a.energy_cost
                     && self.targets_allow(i, 0.0)
@@ -363,7 +364,7 @@ impl<'a> Model<'a> {
                     casting = None;
                     // Mana is taken when the cast finishes (checked when it starts),
                     // which is also when the five-second rule starts.
-                    let cost = self.abilities[i].1.mana_cost;
+                    let cost = self.mana_cost(i, t, &buff_until);
                     mana -= cost;
                     if cost > 0.0 {
                         last_mana_use = t;
@@ -387,6 +388,8 @@ impl<'a> Model<'a> {
                     energy = (energy + extra.energy_gain + out.energy_gain).min(self.energy_max);
                     extra.energy_gain = 0.0;
                     out.energy_gain = 0.0;
+                    mana = (mana + extra.mana_gain).min(self.stats.mana);
+                    extra.mana_gain = 0.0;
                     if self.abilities[i].1.resets_auto_shot {
                         next_auto = t + interval;
                     }
@@ -471,10 +474,19 @@ impl<'a> Model<'a> {
 
             // Damage over time ticks.
             for i in 0..n {
+                let spell_mult = if dots[i]
+                    .as_ref()
+                    .is_some_and(|d| d.spell && d.next_tick <= t + EPS)
+                {
+                    self.spell_multiplier(i, t, &extra, &buff_until, &dots)
+                } else {
+                    1.0
+                };
                 if let Some(d) = &mut dots[i] {
                     if d.next_tick <= t + EPS {
-                        let mut dmg = (d.tick_damage + d.rap_per_tick * rap)
+                        let mut dmg = (d.tick_damage + d.sp_per_tick + d.rap_per_tick * rap)
                             * d.modifier
+                            * spell_mult
                             * self.fight.damage_factor(t);
                         if d.bleed && extra.bleed_until > t + EPS {
                             dmg *= 1.0 + extra.bleed_percent / 100.0;
@@ -581,7 +593,13 @@ impl<'a> Model<'a> {
                         })
                         .map(|(e, _)| e.amount)
                         .sum();
-                    (self.regen_while_casting_percent + active).min(self.regen_cap_percent) / 100.0
+                    let buffed: f64 = (0..n)
+                        .filter(|&i| buff_until[i] > t + EPS)
+                        .filter_map(|i| self.abilities[i].1.buff.as_ref())
+                        .map(|b| b.regen_while_casting_percent)
+                        .sum();
+                    (self.regen_while_casting_percent + active + buffed).min(self.regen_cap_percent)
+                        / 100.0
                 } else {
                     1.0
                 };
@@ -621,7 +639,9 @@ impl<'a> Model<'a> {
                 let pick = (0..n).find(|&i| {
                     let a = &self.abilities[i].1;
                     cd_ready[i] <= t + EPS
-                        && mana + EPS >= a.mana_cost
+                        && mana + EPS >= self.mana_cost(i, t, &buff_until)
+                        && !a.passive
+                        && !(a.crit_streak.is_some() && extra.streak.is_some())
                         && energy + EPS
                             >= self.energy_cost(
                                 i,
@@ -658,6 +678,14 @@ impl<'a> Model<'a> {
                                 self.gates[i].refresh_below <= 0.0
                                     || self.dot_end(i, d) - self.gates[i].refresh_below > t + EPS
                             }))
+                        // A vulnerability at its full stacks is not renewed until it runs low.
+                        && !(a.vulnerability.as_ref().is_some_and(|v| {
+                            extra.vulnerability.is_some_and(|(src, stacks, until)| {
+                                src == i
+                                    && stacks >= v.max_stacks
+                                    && until - self.gates[i].refresh_below > t + EPS
+                            })
+                        }))
                         && self.reachable(i, t)
                 });
                 let Some(i) = pick else { break };
@@ -666,7 +694,7 @@ impl<'a> Model<'a> {
                     extra.stealth_free = None; // the window is used up by this cast
                 }
                 if a.cast_time <= 0.0 {
-                    mana -= a.mana_cost;
+                    mana -= self.mana_cost(i, t, &buff_until);
                     energy -= self.energy_cost(
                         i,
                         ooc && energy + EPS >= self.energy_max,
@@ -715,6 +743,8 @@ impl<'a> Model<'a> {
                     energy = (energy + extra.energy_gain + out.energy_gain).min(self.energy_max);
                     extra.energy_gain = 0.0;
                     out.energy_gain = 0.0;
+                    mana = (mana + extra.mana_gain).min(self.stats.mana);
+                    extra.mana_gain = 0.0;
                 }
                 if !a.keeps_stealth {
                     ooc = false;
@@ -806,6 +836,9 @@ impl<'a> Model<'a> {
                         next = next.min(later(self.dot_end(i, d) - rb));
                     }
                 }
+            }
+            if let Some((src, _, until)) = extra.vulnerability {
+                next = next.min(later(until - self.gates[src].refresh_below));
             }
             if next > end + EPS {
                 if record {

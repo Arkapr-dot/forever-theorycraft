@@ -225,6 +225,34 @@ pub struct Ability {
     pub flat_damage: f64,
     #[serde(default)]
     pub rap_coefficient: f64,
+    /// A spell: its school (`fire`, `frost`, ...). A spell rolls the spell table (hit,
+    /// then crit), deals `min_damage` to `max_damage` plus spell power times
+    /// `sp_coefficient`, takes the target's magic damage debuffs and ignores armor.
+    #[serde(default)]
+    pub school: Option<String>,
+    #[serde(default)]
+    pub min_damage: f64,
+    #[serde(default)]
+    pub max_damage: f64,
+    /// Share of spell power added to the hit, 1.0 = all of it.
+    #[serde(default)]
+    pub sp_coefficient: f64,
+    /// Never cast: an effect the engine runs by itself (Ignite). It joins the
+    /// abilities when its talent is taken and has its own result row.
+    #[serde(default)]
+    pub passive: bool,
+    /// A landed hit may put a damage taken debuff of its school on the target (Improved Scorch).
+    #[serde(default)]
+    pub vulnerability: Option<Vulnerability>,
+    /// Using it starts a streak of crit chance for one school (Combustion).
+    #[serde(default)]
+    pub crit_streak: Option<CritStreak>,
+    /// Mana it restores when used (a mana potion).
+    #[serde(default)]
+    pub mana_restore: f64,
+    /// Finishing it gives mana as extra spirit regeneration (Evocation).
+    #[serde(default)]
+    pub regen_burst: Option<RegenBurst>,
     #[serde(default)]
     pub armor_applies: bool,
     #[serde(default)]
@@ -250,6 +278,35 @@ pub struct Ability {
     /// Game icon name, for display.
     #[serde(default)]
     pub icon: Option<String>,
+}
+
+/// A debuff that raises the damage the target takes from the caster's spells of `school`,
+/// per stack, until `duration` after the last application. The chance comes from talents.
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Vulnerability {
+    pub school: String,
+    pub percent_per_stack: f64,
+    pub max_stacks: u32,
+    pub duration: f64,
+}
+
+/// Each landed hit of a `school` spell adds `percent_per_hit` crit chance for that school,
+/// until `crits` crits have landed.
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct CritStreak {
+    pub school: String,
+    pub percent_per_hit: f64,
+    pub crits: u32,
+}
+
+/// Spirit mana regeneration raised by `percent` for `seconds` (the cast time), paid when the cast ends.
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct RegenBurst {
+    pub seconds: f64,
+    pub percent: f64,
 }
 
 /// A time window in which stealth abilities can be used without stealth.
@@ -309,6 +366,13 @@ pub struct AbilityRank {
     /// Replaces the armor debuff's reduction per combo point.
     #[serde(default)]
     pub armor_per_point: Option<f64>,
+    /// Replace a spell's damage range and spell power share.
+    #[serde(default)]
+    pub min_damage: Option<f64>,
+    #[serde(default)]
+    pub max_damage: Option<f64>,
+    #[serde(default)]
+    pub sp_coefficient: Option<f64>,
 }
 
 /// A debuff a hit puts on the target.
@@ -533,6 +597,15 @@ impl Ability {
             if let Some(g) = r.energy_gain {
                 a.energy_gain = g;
             }
+            if let Some(x) = r.min_damage {
+                a.min_damage = x;
+            }
+            if let Some(x) = r.max_damage {
+                a.max_damage = x;
+            }
+            if let Some(x) = r.sp_coefficient {
+                a.sp_coefficient = x;
+            }
             if let Some(d) = a.dot.as_mut() {
                 if let Some(t) = r.dot_total_damage {
                     d.total_damage = t;
@@ -583,6 +656,12 @@ pub struct Dot {
     /// Share of ranged attack power added over the whole duration.
     #[serde(default)]
     pub rap_total_coefficient: f64,
+    /// Share of spell power added over the whole duration.
+    #[serde(default)]
+    pub sp_total_coefficient: f64,
+    /// Most stacks a repeated application builds (Ignite); each adds its own damage.
+    #[serde(default)]
+    pub max_stacks: u32,
     #[serde(default)]
     pub can_crit: bool,
     /// Total damage, duration and attack power per tick by combo points spent
@@ -605,6 +684,14 @@ pub struct Buff {
     /// Energy regeneration rate while it lasts, in percent (Adrenaline Rush: 100).
     #[serde(default)]
     pub energy_regen_percent: f64,
+    /// Spell damage and spell mana cost while it lasts, in percent (Arcane Power).
+    #[serde(default)]
+    pub damage_percent: f64,
+    #[serde(default)]
+    pub mana_cost_percent: f64,
+    /// Share of spirit regeneration that continues while casting (Mage Armor), in percent.
+    #[serde(default)]
+    pub regen_while_casting_percent: f64,
 }
 
 impl Ability {
@@ -617,6 +704,7 @@ impl Ability {
         self.weapon_damage
             || self.flat_damage > 0.0
             || self.rap_coefficient > 0.0
+            || self.max_damage > 0.0
             || self.combo_damage.is_some()
     }
 }

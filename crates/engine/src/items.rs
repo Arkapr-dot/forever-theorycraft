@@ -481,7 +481,8 @@ pub fn apply_gear(
             "attack_power" => out.gear_attack_power += v,
             "ranged_attack_power" if ranged => out.gear_attack_power += v,
             "ranged_attack_power" => out.ranged_only_attack_power += v,
-            "crit_percent" => out.gear_crit_percent += v,
+            "crit_percent" | "spell_crit_percent" => out.gear_crit_percent += v,
+            "spell_damage" => out.gear_spell_power += v,
             // Melee only: a ranged class's attacks do not get it.
             "melee_crit_percent" if !ranged => out.gear_crit_percent += v,
             "haste_percent" => out.gear_haste_percent = haste_sum(out.gear_haste_percent, v),

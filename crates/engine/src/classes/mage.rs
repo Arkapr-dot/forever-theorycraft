@@ -1,5 +1,5 @@
-//! Mage rules (phase 0): spell crit from intellect, the spell hit table and
-//! the wand. Spell casting itself is not simulated yet.
+//! Mage rules: spell crit from intellect, the spell hit table and spell power.
+//! The casts themselves run in the shared spell model (`sim/`).
 
 use super::{Apply, ClassRules};
 use crate::data::{ClassData, Usage};
@@ -65,6 +65,7 @@ impl ClassRules for Mage {
             hit_cap_percent: base_miss,
             hit_percent: hit,
             sheet_crit_percent: 0.0, // set by derive_stats
+            spell_power: c.gear_spell_power,
             attack_interval,
             gaps: Vec::new(),
             melee: None,
@@ -75,6 +76,7 @@ impl ClassRules for Mage {
     fn weight_stats(&self) -> &'static [(&'static str, f64, Apply)] {
         &[
             ("intellect", 20.0, |c, d| c.intellect += d),
+            ("spell_power", 20.0, |c, d| c.gear_spell_power += d),
             ("crit_percent", 1.0, |c, d| c.gear_crit_percent += d),
             ("hit_percent", 1.0, |c, d| c.gear_hit_percent += d),
         ]

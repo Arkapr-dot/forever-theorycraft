@@ -217,11 +217,13 @@
    "name": "Curse of the Elements",
    "group": "debuff",
    "for": ["caster"],
-   "effect": "Magic resistances -75 and magic damage taken +10%.",
+   "stats": {
+    "magic_damage_taken_percent": 10
+   },
    "preset": "raid",
    "status": "sourced",
    "source": "fc-site (foreverchanges.pro, build 1.60.1.71427) warlock spellbook, spell 1311680",
-   "note": "One curse per Warlock."
+   "note": "One curse per Warlock. Magic resistance -75 is not simulated: Forever spells meet no resistance on level 60 to 63 targets. Magic damage taken +10% multiplies every spell, as the tooltip says."
   },
   {
    "id": "elixir_of_the_mongoose",

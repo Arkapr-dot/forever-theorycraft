@@ -10,6 +10,7 @@ pub(super) struct Gate {
     pub(super) min_combo: u32,
     pub(super) max_combo: u32,
     pub(super) min_mana_percent: f64,
+    pub(super) max_mana_percent: f64,
     pub(super) refresh_below: f64,
     pub(super) buff_up: Option<usize>,
     pub(super) buff_down: Option<usize>,
@@ -54,6 +55,8 @@ impl<'a> Model<'a> {
             && combo <= g.max_combo
             && (g.min_mana_percent <= 0.0
                 || mana + EPS >= self.stats.mana * g.min_mana_percent / 100.0)
+            && (g.max_mana_percent.is_infinite()
+                || mana <= self.stats.mana * g.max_mana_percent / 100.0 + EPS)
             && g.buff_up.is_none_or(up)
             && !g.buff_down.is_some_and(up)
             && g.ready.is_none_or(ready)

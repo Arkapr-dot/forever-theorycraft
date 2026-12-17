@@ -12,6 +12,10 @@ pub(super) struct DotState {
     pub(super) can_crit: bool,
     /// A bleed takes extra damage while the target carries the caster's bleed debuff.
     pub(super) bleed: bool,
+    /// Spell power added to each tick, and whether the target's magic damage
+    /// modifiers apply to it (a spell's damage over time, not Ignite).
+    pub(super) sp_per_tick: f64,
+    pub(super) spell: bool,
 }
 
 /// A target marked by a stored-damage finisher (Death Mark).
@@ -40,6 +44,15 @@ pub(super) struct Extra {
     pub(super) stealth_free: Option<(usize, f64)>,
     /// Energy the next finisher costs less (Boot Knife).
     pub(super) finisher_discount: f64,
+    /// Mana given back since the last check (Master of the Elements, Evocation).
+    pub(super) mana_gain: f64,
+    /// The target's vulnerability to the caster's spells (Improved Scorch): the
+    /// ability that applied it, its stacks and when it ends.
+    pub(super) vulnerability: Option<(usize, u32, f64)>,
+    /// A crit streak (Combustion) is running: its ability, hits so far, crits left.
+    pub(super) streak: Option<(usize, u32, u32)>,
+    /// Stacks of the passive burning (Ignite) on the target.
+    pub(super) ignite_stacks: u32,
 }
 
 /// Damage over time from a proc (Bloodrazor's bleed): a new proc replaces it.
@@ -295,6 +308,178 @@ impl<'a> Model<'a> {
         log(out, t, i + 1, if crit { "crit" } else { "hit" }, dmg);
     }
 
+    /// Damage multiplier of the target and the caster's buffs on a spell of ability `i` at
+    /// `t`: magic damage taken (Curse of the Elements), the school's vulnerability (Improved
+    /// Scorch), buffs such as Arcane Power, and talents that count effects on the target.
+    pub(super) fn spell_multiplier(
+        &self,
+        i: usize,
+        t: f64,
+        extra: &Extra,
+        buff_until: &[f64],
+        dots: &[Option<DotState>],
+    ) -> f64 {
+        let school = self.abilities[i].1.school.as_deref();
+        let vulnerable = |src: usize, stacks: u32, until: f64| {
+            let v = self.abilities[src].1.vulnerability.as_ref();
+            v.filter(|v| until > t + EPS && Some(v.school.as_str()) == school)
+                .map_or(0.0, |v| v.percent_per_stack * stacks as f64)
+        };
+        let vuln = extra
+            .vulnerability
+            .map_or(0.0, |(src, stacks, until)| vulnerable(src, stacks, until));
+        let buffs: f64 = (0..self.abilities.len())
+            .filter(|&j| buff_until[j] > t + EPS)
+            .filter_map(|j| self.abilities[j].1.buff.as_ref())
+            .map(|b| 1.0 + b.damage_percent / 100.0)
+            .product();
+        let (per_effect, cap) = self.effect_damage[i];
+        let effects = if per_effect > 0.0 {
+            let own = (0..self.abilities.len())
+                .filter(|&j| dots[j].is_some() && self.abilities[j].1.school.as_deref() == school)
+                .count() as u32;
+            let debuff = u32::from(vuln > 0.0);
+            per_effect * (own + debuff).min(cap) as f64
+        } else {
+            0.0
+        };
+        (1.0 + self.magic_taken / 100.0) * (1.0 + vuln / 100.0) * buffs * (1.0 + effects / 100.0)
+    }
+
+    /// Mana ability `i` costs at `t`: spells cost more under Arcane Power.
+    pub(super) fn mana_cost(&self, i: usize, t: f64, buff_until: &[f64]) -> f64 {
+        let a = &self.abilities[i].1;
+        if a.school.is_none() {
+            return a.mana_cost;
+        }
+        let more: f64 = (0..self.abilities.len())
+            .filter(|&j| buff_until[j] > t + EPS)
+            .filter_map(|j| self.abilities[j].1.buff.as_ref())
+            .map(|b| 1.0 + b.mana_cost_percent / 100.0)
+            .product();
+        a.mana_cost * more
+    }
+
+    /// The spell table: a hit roll, then a crit roll on a spell that landed. Crit chance
+    /// adds the talents of this spell and a running crit streak of its school.
+    pub(super) fn roll_spell(&self, rng: &mut Rng, i: usize, extra: &Extra) -> Outcome {
+        let a = &self.abilities[i].1;
+        let streak = extra.streak.map_or(0.0, |(src, hits, _)| {
+            self.abilities[src]
+                .1
+                .crit_streak
+                .as_ref()
+                .filter(|s| Some(s.school.as_str()) == a.school.as_deref())
+                .map_or(0.0, |s| s.percent_per_hit * hits as f64)
+        });
+        let crit = if a.can_crit {
+            self.st().crit_percent + self.crit_bonus[i] + streak
+        } else {
+            0.0
+        };
+        self.roll_with_miss(rng, self.st().miss_percent, crit)
+    }
+
+    /// One landed spell hit: damage roll plus spell power times the ability's share, then
+    /// talents, the target's multipliers and the crit.
+    pub(super) fn spell_damage(&self, i: usize, o: Outcome, rng: &mut Rng, mult: f64) -> f64 {
+        let a = &self.abilities[i].1;
+        let crit = if o == Outcome::Crit {
+            self.crit_mult[i + 1]
+        } else {
+            1.0
+        };
+        (a.min_damage
+            + rng.unit() * (a.max_damage - a.min_damage)
+            + a.sp_coefficient * self.stats.spell_power)
+            * self.damage_mult[i + 1]
+            * mult
+            * crit
+    }
+
+    /// What a landed spell hit sets going: the school's vulnerability, a crit streak, Ignite
+    /// and the mana a crit gives back (Master of the Elements).
+    #[allow(clippy::too_many_arguments)]
+    fn spell_effects(
+        &self,
+        i: usize,
+        o: Outcome,
+        t: f64,
+        dmg: f64,
+        rng: &mut Rng,
+        out: &mut RunOut,
+        dots: &mut [Option<DotState>],
+        extra: &mut Extra,
+        log: &impl Fn(&mut RunOut, f64, usize, &str, f64),
+    ) {
+        let a = &self.abilities[i].1;
+        if let Some(v) = &a.vulnerability {
+            let chance = self.vuln_chance[i];
+            if chance > 0.0 && (chance >= 100.0 || rng.unit() * 100.0 < chance) {
+                let stacks = match extra.vulnerability {
+                    Some((src, s, until)) if src == i && until > t + EPS => {
+                        (s + 1).min(v.max_stacks)
+                    }
+                    _ => 1,
+                };
+                extra.vulnerability = Some((i, stacks, t + v.duration));
+                log(out, t, i + 1, "debuff", 0.0);
+            }
+        }
+        let crit = o == Outcome::Crit;
+        if let Some((src, hits, left)) = extra.streak {
+            let school = self.abilities[src]
+                .1
+                .crit_streak
+                .as_ref()
+                .map(|s| s.school.as_str());
+            if school == a.school.as_deref() {
+                let left = left.saturating_sub(u32::from(crit));
+                extra.streak = (left > 0).then_some((src, hits + 1, left));
+            }
+        }
+        if !crit {
+            return;
+        }
+        extra.mana_gain += self.mana_refund[i] / 100.0 * self.base_cost[i];
+        let (Some(g), true) = (self.ignite, self.crit_dot[i] > 0.0) else {
+            return;
+        };
+        // Ignite: a share of the crit's damage burns on, a stack per crit up to the maximum.
+        let d = self.abilities[g].1.dot.as_ref().expect("a passive burning");
+        let ticks = (d.duration / d.tick_interval).round().max(1.0);
+        let factor = self.fight.damage_factor(t);
+        let per_tick = if factor > 0.0 {
+            dmg / factor * self.crit_dot[i] / 100.0 / ticks
+        } else {
+            0.0
+        };
+        match &mut dots[g] {
+            Some(x) => {
+                if extra.ignite_stacks < d.max_stacks.max(1) {
+                    x.tick_damage += per_tick;
+                    extra.ignite_stacks += 1;
+                }
+                x.ticks_left = ticks as u32;
+            }
+            slot => {
+                *slot = Some(DotState {
+                    next_tick: t + d.tick_interval,
+                    ticks_left: ticks as u32,
+                    tick_damage: per_tick,
+                    rap_per_tick: 0.0,
+                    modifier: 1.0,
+                    can_crit: false,
+                    bleed: false,
+                    sp_per_tick: 0.0,
+                    spell: false,
+                });
+                extra.ignite_stacks = 1;
+            }
+        }
+        log(out, t, g + 1, "apply", 0.0);
+    }
+
     /// Applies ability `i` at time `t`; returns its direct damage.
     #[allow(clippy::too_many_arguments)]
     pub(super) fn resolve(
@@ -368,6 +553,15 @@ impl<'a> Model<'a> {
             if !a.next_crit_abilities.is_empty() {
                 extra.sure_crit = Some(i);
             }
+            if let Some(cs) = &a.crit_streak {
+                extra.streak = Some((i, 0, cs.crits));
+            }
+            extra.mana_gain += a.mana_restore;
+            if let Some(r) = &a.regen_burst {
+                // Spirit regeneration per second, raised by `percent` for `seconds`.
+                extra.mana_gain +=
+                    self.spirit_tick / self.mana_tick * r.seconds * r.percent / 100.0;
+            }
             // Energy it gives on use (Thistle Tea).
             extra.energy_gain += self.energy_gain[i];
             if a.buff.is_none() {
@@ -375,6 +569,8 @@ impl<'a> Model<'a> {
                     "stealth"
                 } else if self.energy_gain[i] > 0.0 {
                     "energy"
+                } else if a.mana_restore > 0.0 || a.regen_burst.is_some() {
+                    "mana"
                 } else if a.resets_cooldowns {
                     "reset"
                 } else {
@@ -405,6 +601,8 @@ impl<'a> Model<'a> {
             } else {
                 self.roll_sure(rng, a.can_crit)
             }
+        } else if a.school.is_some() {
+            self.roll_spell(rng, i, extra)
         } else if self.stats.melee.is_some() {
             self.roll_table(rng, false, a.off_hand, a.can_crit, bonus)
         } else {
@@ -434,14 +632,23 @@ impl<'a> Model<'a> {
             } else {
                 1.0
             };
+            let spell_mult = if a.school.is_some() {
+                self.spell_multiplier(i, t, extra, buff_until, dots)
+            } else {
+                1.0
+            };
             if a.deals_direct_damage() {
-                dmg = self.direct_damage(i, o, rng, rap, points, t, a.off_hand, debuff)
-                    * self.fight.damage_factor(t)
+                dmg = if a.school.is_some() {
+                    self.spell_damage(i, o, rng, spell_mult)
+                } else {
+                    self.direct_damage(i, o, rng, rap, points, t, a.off_hand, debuff)
+                } * self.fight.damage_factor(t)
                     * poisoned;
             }
             if let Some(d) = &a.dot {
                 // A table by combo points gives total damage, duration and attack power per
                 // tick; talents lengthen the duration at the same damage per tick.
+                let ticks_total = (d.duration / d.tick_interval).round().max(1.0);
                 let (total, duration, rap_per_tick) =
                     match d.by_points.get(points.max(1) as usize - 1) {
                         Some(p) if !d.by_points.is_empty() => {
@@ -466,6 +673,8 @@ impl<'a> Model<'a> {
                     modifier: self.damage_mult[i + 1] * armor,
                     can_crit: d.can_crit,
                     bleed: a.bleed,
+                    sp_per_tick: d.sp_total_coefficient * self.stats.spell_power / ticks_total,
+                    spell: a.school.is_some(),
                 });
             }
             if let Some(d) = &a.armor_debuff {
@@ -489,6 +698,9 @@ impl<'a> Model<'a> {
             }
             if let Some(w) = &a.ignores_stealth_for {
                 extra.stealth_free = Some((i, t + w.seconds));
+            }
+            if a.school.is_some() {
+                self.spell_effects(i, o, t, dmg, rng, out, dots, extra, log);
             }
         }
         // Both weapons (Mutilate): a landed main hand brings the off hand, which rolls

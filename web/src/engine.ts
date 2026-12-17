@@ -66,7 +66,7 @@ export interface RotationCondition {
   /** Combo points on the target: at least / at most. */
   min_combo_points?: number; max_combo_points?: number;
   /** Mana at least this share of the maximum, in percent. */
-  min_mana_percent?: number;
+  min_mana_percent?: number; max_mana_percent?: number;
   /** Its own buff or damage over time may be recast with at most this many seconds left. */
   refresh_below?: number;
   /** A rotation ability whose buff or damage over time is up / down. */
@@ -90,7 +90,7 @@ export interface EnergyStats { max: number; per_tick: number; tick_seconds: numb
 export interface Stats {
   strength: number; agility: number; stamina: number; intellect: number; spirit: number; health: number; mana: number;
   weapon: Weapon; ammo_dps: number;
-  attack_power: number; crit_percent: number; miss_percent: number; hit_cap_percent: number; attack_interval: number;
+  attack_power: number; spell_power: number; crit_percent: number; miss_percent: number; hit_cap_percent: number; attack_interval: number;
   /** Character sheet values: hit from gear, race and talents, and crit before level suppression. */
   hit_percent: number; sheet_crit_percent: number;
   melee: MeleeStats | null; energy: EnergyStats | null;

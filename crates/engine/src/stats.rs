@@ -50,6 +50,13 @@ pub struct Character {
     pub gear_haste_percent: f64,
     #[serde(default)]
     pub gear_hit_percent: f64,
+    /// Spell damage from gear and buffs.
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub gear_spell_power: f64,
+    /// Magic damage the target takes more from every spell, in percent (Curse of the Elements);
+    /// `apply_buffs` fills it.
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub target_magic_damage_percent: f64,
     /// Lowers the target's dodge (and parry) chance, from gear: Forever's
     /// "Reduces chance to be Dodged or Parried".
     #[serde(default)]
@@ -162,9 +169,11 @@ pub struct RotationCondition {
     pub min_combo_points: Option<u32>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub max_combo_points: Option<u32>,
-    /// Mana is at least this share of the maximum, in percent.
+    /// Mana is at least / at most this share of the maximum, in percent.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub min_mana_percent: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub max_mana_percent: Option<f64>,
     /// The ability's own buff or damage over time may be recast once at most
     /// this many seconds are left (re-applying overwrites it).
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -246,6 +255,8 @@ pub struct Stats {
     pub weapon: Weapon,
     pub ammo_dps: f64,
     pub attack_power: f64,
+    /// Spell damage added to spells; 0 for classes that do not cast.
+    pub spell_power: f64,
     /// Crit chance against the chosen target, after level suppression.
     pub crit_percent: f64,
     /// Miss chance against the chosen target, after hit.
