@@ -258,6 +258,61 @@ impl<'a> Model<'a> {
         log(out, t, row, outcome_name(o), dmg);
     }
 
+    /// The melee swing of a weaving trip: a white swing on the melee table (miss,
+    /// dodge, glancing blow, crit, hit), weapon damage plus melee attack power at
+    /// the weapon's speed, after armor.
+    pub(super) fn weave_swing(
+        &self,
+        w: &WeaveModel,
+        t: f64,
+        rng: &mut Rng,
+        out: &mut RunOut,
+        log: &impl Fn(&mut RunOut, f64, usize, &str, f64),
+    ) {
+        let row = self.abilities.len() + 1 + self.procs.len() + self.shoot.is_some() as usize;
+        let o = &w.outcomes;
+        let u = rng.unit() * 100.0;
+        let outcome = if u < o.miss {
+            Outcome::Miss
+        } else if u < o.miss + o.dodge {
+            Outcome::Dodge
+        } else if u < o.miss + o.dodge + o.glance {
+            Outcome::Glance
+        } else if u < o.miss + o.dodge + o.glance + o.crit {
+            Outcome::Crit
+        } else {
+            Outcome::Hit
+        };
+        let tl = &mut out.tally[row];
+        tl.casts += 1.0;
+        match outcome {
+            Outcome::Miss => tl.misses += 1.0,
+            Outcome::Dodge => tl.dodges += 1.0,
+            Outcome::Glance => tl.glances += 1.0,
+            Outcome::Crit => tl.crits += 1.0,
+            Outcome::Hit => tl.hits += 1.0,
+        }
+        let mut dmg = 0.0;
+        if landed(outcome) {
+            let wp = &w.weapon;
+            let base = wp.min_damage
+                + rng.unit() * (wp.max_damage - wp.min_damage)
+                + w.attack_power / self.rap_divisor * wp.speed;
+            let shape = match outcome {
+                Outcome::Crit => w.crit_mult,
+                Outcome::Glance => w.glance_low + rng.unit() * (w.glance_high - w.glance_low),
+                _ => 1.0,
+            };
+            dmg = base
+                * self.hand_armor(false, t, out.debuff_armor(t))
+                * shape
+                * self.fight.damage_factor(t);
+        }
+        out.tally[row].credit(dmg, out.on_add);
+        out.add(t, dmg);
+        log(out, t, row, outcome_name(outcome), dmg);
+    }
+
     /// A landed melee hit may give one extra main-hand swing (Hack and Slash), by the
     /// chance of the hand that hit; it cannot chain.
     pub(super) fn extra_attack(

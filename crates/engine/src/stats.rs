@@ -73,6 +73,9 @@ pub struct Character {
     /// A melee class's ranged weapon, for Shoot while only ranged attacks are possible.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub ranged_weapon: Option<Weapon>,
+    /// Melee weaving for a hunter, off unless set (see `Weave`).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub weave: Option<Weave>,
     /// For a melee class: attack power from buffs that only melee attacks get
     /// (Battle Shout; inside `gear_attack_power`), and ranged attack power
     /// from gear and buffs that only Shoot gets.
@@ -187,6 +190,19 @@ fn default_class() -> String {
 
 fn default_skill() -> f64 {
     300.0
+}
+
+/// A hunter's melee weaving: after an Auto Shot the hunter runs through the
+/// dead zone, swings the melee weapon once if its swing is ready on arrival,
+/// and runs back (Forever hunter wiki, Melee Weaving).
+#[derive(Debug, Clone, PartialEq, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct Weave {
+    /// The melee weapon.
+    pub weapon: Weapon,
+    /// Extra run speed in percent (Strider Kick gives 30 for 3 s; it is not simulated).
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub movement_speed_percent: f64,
 }
 
 #[derive(Debug, Clone, PartialEq, Deserialize, Serialize)]

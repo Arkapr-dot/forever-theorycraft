@@ -104,6 +104,23 @@ pub(crate) struct Model<'a> {
     /// A melee class's Shoot, when it has a ranged weapon and the fight has
     /// ranged-only windows; its result row comes after the procs.
     pub(super) shoot: Option<ShootModel>,
+    /// A hunter's melee weaving, when the character sets it; its result row
+    /// comes after Shoot.
+    pub(super) weave: Option<WeaveModel>,
+}
+
+/// Melee weaving: the trip through the dead zone and the melee swing.
+pub(super) struct WeaveModel {
+    pub(super) weapon: Weapon,
+    pub(super) outcomes: crate::melee::Outcomes,
+    pub(super) glance_low: f64,
+    pub(super) glance_high: f64,
+    pub(super) attack_power: f64,
+    pub(super) crit_mult: f64,
+    /// Seconds from an Auto Shot to the swing and from the swing to being back
+    /// at range (each: half the reaction time plus one way through the dead zone).
+    pub(super) out_seconds: f64,
+    pub(super) back_seconds: f64,
 }
 
 /// Shoot for a melee class: the ranged weapon on its own timer.
@@ -576,6 +593,48 @@ impl<'a> Model<'a> {
             }
             _ => None,
         };
+        let weave = match &c.weave {
+            Some(_) if !data.auto_attack.ranged => {
+                return Err("melee weaving is for ranged classes".into());
+            }
+            Some(w) => {
+                let skill = c.weapon_skill;
+                let table = melee_table(data, c, skill, stats.hit_percent, false, &mut used)?;
+                let mut v = |name: &str| data.value(&mut used, name);
+                let attack_power = v("map_per_level")? * c.level as f64
+                    + v("map_per_strength")? * stats.strength
+                    + v("map_per_agility")? * stats.agility
+                    + v("map_offset")?
+                    + c.gear_attack_power;
+                let speed = v("weave_run_speed_yards")? * (1.0 + w.movement_speed_percent / 100.0);
+                let leg = v("weave_dead_zone_yards")? / speed + v("weave_reaction_seconds")? / 2.0;
+                let mut ws = stats.clone();
+                ws.melee = Some(crate::melee::MeleeStats {
+                    off_hand: None,
+                    off_hand_table: None,
+                    off_hand_interval: 0.0,
+                    off_hand_damage_multiplier: 0.0,
+                    dodge_percent: table.dodge_percent,
+                    glance_percent: table.glance_percent,
+                    glance_low: table.glance_low,
+                    glance_high: table.glance_high,
+                    auto_miss_percent: table.auto_miss_percent,
+                    normalized_speed: 0.0,
+                });
+                ws.miss_percent = table.miss_percent;
+                Some(WeaveModel {
+                    weapon: w.weapon.clone(),
+                    outcomes: ws.outcomes(true).expect("melee table set above"),
+                    glance_low: table.glance_low,
+                    glance_high: table.glance_high,
+                    attack_power: attack_power.max(0.0),
+                    crit_mult: base_crit,
+                    out_seconds: leg,
+                    back_seconds: leg,
+                })
+            }
+            None => None,
+        };
         Ok(Self {
             fight: f,
             stats,
@@ -647,6 +706,17 @@ impl<'a> Model<'a> {
                             .into(),
                     });
                 }
+                if weave.is_some() {
+                    g.push(Gap {
+                        name: "ability:Melee weave".into(),
+                        status: Status::Placeholder,
+                        source: "one white swing per trip when the swing is ready on arrival, \
+                                 melee attack table and attack power as Classic, melee crit \
+                                 as ranged crit, no melee haste, no Raptor Strike (Forever \
+                                 not checked)"
+                            .into(),
+                    });
+                }
                 for u in &c.uses {
                     if u.status != Status::Verified {
                         g.push(Gap {
@@ -672,6 +742,7 @@ impl<'a> Model<'a> {
             uses,
             use_attack_power,
             shoot,
+            weave,
         })
     }
 
@@ -684,6 +755,7 @@ impl<'a> Model<'a> {
             .chain(self.abilities.iter().map(|(n, _)| n.clone()))
             .chain(self.procs.iter().map(|p| p.name.clone()))
             .chain(self.shoot.iter().map(|sh| sh.name.clone()))
+            .chain(self.weave.iter().map(|_| "Melee weave".to_string()))
             .collect()
     }
 }

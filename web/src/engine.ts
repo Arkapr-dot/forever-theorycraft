@@ -31,6 +31,8 @@ export interface Character {
   gear_attack_power: number; gear_crit_percent: number; gear_hit_percent: number;
   weapon?: Weapon;
   off_hand?: Weapon;
+  /** A hunter weaves melee swings between Auto Shots; off when not set. */
+  weave?: { weapon: Weapon; movement_speed_percent?: number };
   /** Combo points a finisher waits for (5 when not listed). */
   min_combo_points?: Record<string, number>;
   rotation_conditions?: Record<string, RotationCondition>;

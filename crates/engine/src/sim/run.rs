@@ -168,7 +168,13 @@ impl<'a> Model<'a> {
             adds: 0.0,
             on_add: false,
             cleaving: false,
-            tally: vec![Tally::default(); n + 1 + self.procs.len() + self.shoot.is_some() as usize],
+            tally: vec![
+                Tally::default();
+                n + 1
+                    + self.procs.len()
+                    + self.shoot.is_some() as usize
+                    + self.weave.is_some() as usize
+            ],
             log: Vec::new(),
             record,
             mana: Vec::new(),
@@ -210,6 +216,11 @@ impl<'a> Model<'a> {
             .is_some_and(|m| m.off_hand.is_some());
         let mut next_off = pull;
         let mut next_shot = pull;
+        // Melee weaving: when the melee swing is ready, the pending trip's swing
+        // time, and when the hunter is back at range.
+        let mut next_melee = pull;
+        let mut weave_swing: Option<f64> = None;
+        let mut weave_back = f64::NEG_INFINITY;
         let mut energy = self.energy_max;
         // The server ticks energy on its own clock, so the first tick comes at a
         // random point in the first interval. Its own generator keeps the combat
@@ -251,6 +262,8 @@ impl<'a> Model<'a> {
                     self.abilities[src - 1].0.clone()
                 } else if src <= n + self.procs.len() {
                     self.procs[src - 1 - n].name.clone()
+                } else if src == n + 1 + self.procs.len() + self.shoot.is_some() as usize {
+                    "Melee weave".to_string()
                 } else {
                     self.shoot
                         .as_ref()
@@ -411,7 +424,18 @@ impl<'a> Model<'a> {
             }
 
             // The auto attack fires during casts unless the cast blocks it.
-            let blocked = casting.is_some_and(|(_, i)| self.abilities[i].1.blocks_auto_shot);
+            let blocked = casting.is_some_and(|(_, i)| self.abilities[i].1.blocks_auto_shot)
+                || t < weave_back - EPS;
+            // The melee swing of a weaving trip, when the hunter is in melee range.
+            if let (Some(w), Some(at)) = (&self.weave, weave_swing)
+                && at <= t + EPS
+            {
+                weave_swing = None;
+                self.weave_swing(w, t, &mut rng, &mut out, &log);
+                next_melee = t + w.weapon.speed;
+                // A melee swing resets the ranged swing timer (fh-wiki: Melee Weaving).
+                next_auto = (t + interval).max(weave_back);
+            }
             let access = self.fight.access(t);
             // Out of reach, the attack timers wait for the next time they may attack.
             let ranged_auto = self.stats.melee.is_none();
@@ -487,6 +511,17 @@ impl<'a> Model<'a> {
                     self.auto_shot_procs(t, &mut rng, &mut out, &log);
                 }
                 next_auto = t + interval;
+                // Weave when the swing will be ready on arrival: not during a cast,
+                // and only when everything can be hit.
+                if let Some(w) = &self.weave
+                    && casting.is_none()
+                    && access == Access::All
+                    && weave_swing.is_none()
+                    && next_melee <= t + w.out_seconds + EPS
+                {
+                    weave_swing = Some(t + w.out_seconds);
+                    weave_back = t + w.out_seconds + w.back_seconds;
+                }
             }
 
             // Damage over time and a mark on an add end with the add.
@@ -649,7 +684,7 @@ impl<'a> Model<'a> {
             }
 
             // Rotation: first usable ability in priority order.
-            while casting.is_none() {
+            while casting.is_none() && t >= weave_back - EPS {
                 // A landed Ghostly Strike lets its named abilities skip the stealth requirement.
                 let stealth_free = |i: usize, t: f64| {
                     extra.stealth_free.is_some_and(|(src, until)| {
@@ -822,6 +857,12 @@ impl<'a> Model<'a> {
             next = next.min(next_energy_tick).min(self.fight.next_edge(t));
             if self.shoot.is_some() && access == Access::Ranged {
                 next = next.min(next_shot.max(t + EPS));
+            }
+            if let Some(at) = weave_swing.filter(|&at| at > t + EPS) {
+                next = next.min(at);
+            }
+            if weave_back > t + EPS {
+                next = next.min(weave_back);
             }
             if let Some(m) = &out.mark {
                 next = next.min(m.until);

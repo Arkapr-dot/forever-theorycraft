@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Hunter melee weaving is an opt-in setting (`weave` with a melee weapon, default off, so no result moves): after an Auto Shot the hunter runs the 6.67 yd dead zone, swings once if the swing is ready, and runs back, and the swing resets the Auto Shot timer as the Forever hunter wiki describes. Melee attack power, table and crit are Classic placeholders listed in the results; Raptor Strike and Strider Kick are not simulated and the web app has no control for it yet.
 - Hunter: Aspect of the Hawk (+120 ranged attack power) with Deadly Aspects' Auto Shot haste proc, Major Mana Potion and Demonic Rune as rotation entries the search can pick, and Improved Tracking only against trackable creature types. Hunter crit damage (2.0) and the global cooldown (1.5 s) are now sourced from the Forever hunter wiki and the Hyjal log.
 - Fix: the Casts timeline fills the page width again when the tab was open before the first simulation; it stayed at its 560 px minimum.
 - Fix: after a simulation, picking another boss no longer redraws the DPS chart and the Casts lanes with the new boss's phases; they keep those of the simulated fight until the next run.

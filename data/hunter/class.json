@@ -194,6 +194,126 @@
    "value": 1.0,
    "status": "placeholder",
    "note": "1 = a talent's prerequisite must be at full rank (Classic rule); ForeverChanges only reports which talent it is."
+  },
+  "dodge_base_percent": {
+   "value": 5.0,
+   "status": "placeholder",
+   "source": "cmangos mangos-classic: Unit::GetDodgeChance, CalculateEffectiveDodgeChance",
+   "note": "A boss dodges 5% at equal level. Hunter melee swings of a weave use it. Classic formula, not confirmed for Forever; check in game."
+  },
+  "dodge_per_skill_gap": {
+   "value": 0.1,
+   "status": "placeholder",
+   "source": "cmangos mangos-classic: Unit::CalculateEffectiveDodgeChance",
+   "note": "Extra dodge % per point of defense above weapon skill (6.5% against a +3 boss). Hunter melee swings of a weave use it. Classic formula, not confirmed for Forever; check in game."
+  },
+  "dodge_per_skill_surplus": {
+   "value": 0.04,
+   "status": "placeholder",
+   "source": "cmangos mangos-classic: Unit::CalculateEffectiveDodgeChance",
+   "note": "Dodge lost per point of weapon skill above defense. Hunter melee swings of a weave use it. Classic formula, not confirmed for Forever; check in game."
+  },
+  "glance_base_percent": {
+   "value": 10.0,
+   "status": "placeholder",
+   "source": "cmangos mangos-classic: Unit::CalculateEffectiveGlanceChance",
+   "note": "Auto-attack glance chance at equal skill and defense; 40% against a +3 boss. Hunter melee swings of a weave use it. Classic formula, not confirmed for Forever; check in game."
+  },
+  "glance_per_skill_gap": {
+   "value": 2.0,
+   "status": "placeholder",
+   "source": "cmangos mangos-classic: Unit::CalculateEffectiveGlanceChance",
+   "note": "Glance % per point of defense above weapon skill. Hunter melee swings of a weave use it. Classic formula, not confirmed for Forever; check in game."
+  },
+  "glance_high_base": {
+   "value": 1.2,
+   "status": "placeholder",
+   "source": "cmangos mangos-classic: Unit::CalculateGlanceAmount",
+   "note": "Glancing blows deal a random 55% to 75% of damage at a gap of 15. Hunter melee swings of a weave use it. Classic formula, not confirmed for Forever; check in game."
+  },
+  "glance_high_per_skill": {
+   "value": 0.03,
+   "status": "placeholder",
+   "source": "cmangos mangos-classic: Unit::CalculateGlanceAmount",
+   "note": "Hunter melee swings of a weave use it. Classic formula, not confirmed for Forever; check in game."
+  },
+  "glance_high_min": {
+   "value": 0.2,
+   "status": "placeholder",
+   "source": "cmangos mangos-classic: Unit::CalculateGlanceAmount",
+   "note": "Hunter melee swings of a weave use it. Classic formula, not confirmed for Forever; check in game."
+  },
+  "glance_high_max": {
+   "value": 0.99,
+   "status": "placeholder",
+   "source": "cmangos mangos-classic: Unit::CalculateGlanceAmount",
+   "note": "Hunter melee swings of a weave use it. Classic formula, not confirmed for Forever; check in game."
+  },
+  "glance_low_base": {
+   "value": 1.3,
+   "status": "placeholder",
+   "source": "cmangos mangos-classic: Unit::CalculateGlanceAmount",
+   "note": "Hunter melee swings of a weave use it. Classic formula, not confirmed for Forever; check in game."
+  },
+  "glance_low_per_skill": {
+   "value": 0.05,
+   "status": "placeholder",
+   "source": "cmangos mangos-classic: Unit::CalculateGlanceAmount",
+   "note": "Hunter melee swings of a weave use it. Classic formula, not confirmed for Forever; check in game."
+  },
+  "glance_low_min": {
+   "value": 0.01,
+   "status": "placeholder",
+   "source": "cmangos mangos-classic: Unit::CalculateGlanceAmount",
+   "note": "Hunter melee swings of a weave use it. Classic formula, not confirmed for Forever; check in game."
+  },
+  "glance_low_max": {
+   "value": 0.91,
+   "status": "placeholder",
+   "source": "cmangos mangos-classic: Unit::CalculateGlanceAmount",
+   "note": "Hunter melee swings of a weave use it. Classic formula, not confirmed for Forever; check in game."
+  },
+  "map_per_level": {
+   "value": 2.0,
+   "status": "placeholder",
+   "source": "cmangos mangos-classic: Player::UpdateAttackPowerAndDamage",
+   "note": "Melee attack power = 2 x level + strength + agility - 20 (Classic). The Forever wiki gives only 1 MAP per Strength and per Agility. Classic formula, not confirmed for Forever; check in game."
+  },
+  "map_per_strength": {
+   "value": 1.0,
+   "status": "sourced",
+   "source": "fh-wiki: Stat Mechanics (1 Strength = 1 MAP)",
+   "note": ""
+  },
+  "map_per_agility": {
+   "value": 1.0,
+   "status": "sourced",
+   "source": "fh-wiki: Stat Mechanics (1 Agility = 1 MAP)",
+   "note": ""
+  },
+  "map_offset": {
+   "value": -20.0,
+   "status": "placeholder",
+   "source": "cmangos mangos-classic: Player::UpdateAttackPowerAndDamage",
+   "note": "Melee attack power offset. Classic formula, not confirmed for Forever; check in game."
+  },
+  "weave_dead_zone_yards": {
+   "value": 6.67,
+   "status": "sourced",
+   "source": "fh-wiki: Melee Weaving (dead-zone width about 6.67 yd against most NPCs and bosses; 6 yd against small targets)",
+   "note": "One-way distance between the melee and the ranged boundary."
+  },
+  "weave_run_speed_yards": {
+   "value": 7.0,
+   "status": "sourced",
+   "source": "fh-wiki: Melee Weaving (base run speed about 7 yd/s)",
+   "note": ""
+  },
+  "weave_reaction_seconds": {
+   "value": 0.65,
+   "status": "sourced",
+   "source": "fh-wiki: Melee Weaving (excellent execution accumulates about 0.6 to 0.7 s of reaction time over a weave)",
+   "note": "Midpoint, split evenly between the trip in and the trip out. A slower player has more."
   }
  },
  "abilities": {
