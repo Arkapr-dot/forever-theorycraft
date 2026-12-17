@@ -268,7 +268,7 @@ fn rogue_golden() {
 }
 
 // Moved when the first energy tick began to come at a random point of its interval.
-const GOLDEN_DPS: f64 = 174.45624385518147;
+const GOLDEN_DPS: f64 = 173.3012842761264;
 
 #[test]
 fn example_build_is_a_legal_51_point_build() {
@@ -860,6 +860,34 @@ fn venom_boosts_deadly_poison_ticks_while_it_runs_hand_calculated() {
 }
 
 #[test]
+fn a_poison_resist_is_the_larger_of_its_floor_and_the_special_attack_miss() {
+    // Poison chance 100%, no floor, 50% miss (hit lowers it): about half the poisons that
+    // come up are resisted; with the floor alone they never are.
+    let (mut d, mut c) = certain();
+    let p = d
+        .abilities
+        .get_mut("instant_poison")
+        .unwrap()
+        .value
+        .weapon_proc
+        .as_mut()
+        .unwrap();
+    p.chance_percent = 100.0;
+    p.resist_percent = 0.0;
+    set(&mut d, "base_miss_percent", 50.0);
+    c.weapon_poisons[0] = Some("instant_poison".into());
+    c.fight.duration_seconds = 100.0;
+    c.fight.iterations = 20;
+    let r = simulate(&d, &c).unwrap();
+    let ip = source(&r, "instant_poison");
+    let share = ip.misses / (ip.misses + ip.hits + ip.crits);
+    assert!((0.4..0.6).contains(&share), "resisted share {share}");
+    set(&mut d, "base_miss_percent", 0.0);
+    let r = simulate(&d, &c).unwrap();
+    close(source(&r, "instant_poison").misses, 0.0);
+}
+
+#[test]
 fn deadly_poison_starts_again_on_a_new_target_hand_calculated() {
     use forever_engine::{Access, AddTarget, UptimeWindow};
     let (mut d, mut c) = certain();
@@ -1446,7 +1474,7 @@ fn combat_example_is_legal_and_matches_its_golden() {
 }
 
 // Moved when the first energy tick began to come at a random point of its interval.
-const COMBAT_DPS: f64 = 305.15585447590615;
+const COMBAT_DPS: f64 = 305.6585262726961;
 
 #[test]
 fn dagger_example_is_legal_and_matches_its_golden() {
@@ -1463,7 +1491,7 @@ fn dagger_example_is_legal_and_matches_its_golden() {
 }
 
 // Moved when the first energy tick began to come at a random point of its interval.
-const DAGGERS_DPS: f64 = 292.0131142491772;
+const DAGGERS_DPS: f64 = 292.8802163749033;
 
 fn cond(c: &mut Character, id: &str, k: forever_engine::stats::RotationCondition) {
     c.rotation_conditions.insert(id.into(), k);
@@ -1726,7 +1754,7 @@ fn combat_example_with_rotation_conditions_matches_its_golden() {
 }
 
 // Moved when the first energy tick began to come at a random point of its interval.
-const COMBAT_CONDITIONS_DPS: f64 = 303.9911689836828;
+const COMBAT_CONDITIONS_DPS: f64 = 304.20326329993077;
 
 #[test]
 fn sheet_hit_and_crit_hand_calculated() {
@@ -1943,7 +1971,7 @@ fn ghostly_strike_rotation_matches_its_golden() {
 }
 
 // Moved when the first energy tick began to come at a random point of its interval.
-const GHOSTLY_DPS: f64 = 203.304527348016;
+const GHOSTLY_DPS: f64 = 202.19156047690942;
 
 // ---- Boss phases: only ranged attacks (Shoot) ----
 
@@ -2140,7 +2168,7 @@ fn onyxia_access_phases_golden() {
 }
 
 // Moved when the first energy tick began to come at a random point of its interval.
-const ONYXIA_ROGUE_DPS: f64 = 99.31367595255254;
+const ONYXIA_ROGUE_DPS: f64 = 98.9549494746547;
 
 #[test]
 fn boot_knife_shank_adds_two_points_and_a_cheaper_finisher_hand_calculated() {
@@ -2263,5 +2291,5 @@ fn combat_example_on_adds_golden() {
     assert!((i.active_seconds - (c.fight.duration_seconds - 56.0)).abs() < 1e-9);
 }
 
-const COMBAT_ADDS_BOSS_DPS: f64 = 214.47032178796303;
-const COMBAT_ADDS_TOTAL_DPS: f64 = 326.46655660402894;
+const COMBAT_ADDS_BOSS_DPS: f64 = 215.54401211193198;
+const COMBAT_ADDS_TOTAL_DPS: f64 = 327.3473719743249;

@@ -264,7 +264,7 @@ impl<'a> Model<'a> {
         if rng.unit() * 100.0 >= chance {
             return;
         }
-        if rng.unit() * 100.0 < p.resist_percent {
+        if rng.unit() * 100.0 < p.resist_percent.max(self.st().miss_percent) {
             out.tally[i + 1].misses += 1.0;
             log(out, t, i + 1, "resist", 0.0);
             return;

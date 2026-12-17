@@ -394,7 +394,7 @@ fn item_procs_uses_and_creature_attack_power_golden() {
     assert!((r.dps_mean - ITEM_PROCS_DPS).abs() < 1e-6, "{}", r.dps_mean);
 }
 
-const ITEM_PROCS_DPS: f64 = 295.426_392_865_433_57;
+const ITEM_PROCS_DPS: f64 = 296.22807671022406;
 
 #[test]
 fn item_weapon_damage_goes_on_every_weapon_hand_calculated() {

@@ -488,7 +488,7 @@
      "chance_percent": 20.0,
      "min_damage": 91.0,
      "max_damage": 121.0,
-     "resist_percent": 3.0,
+     "resist_percent": 1.0,
      "crit_multiplier": 1.5
     },
     "ranks": [
@@ -520,14 +520,14 @@
    },
    "status": "sourced",
    "source": "fc-site spellbook: foreverchanges.pro/spellbook/rogue, build 1.60.1.71427 (Instant Poison VI, spell id 11343)",
-   "note": "Forever rank VI: 20% chance per strike, 91 to 121 nature damage (Classic 112-148). Applied to both weapons, or to the main hand when Deadly Poison is also in the rotation. Resist chance 3%: a Forever combat log shows 2 misses in 75 poison applications (Instant and Deadly Poison, Elder Tangleclaw), not the Classic 17% spell miss against a +3 boss. The 1.5x crit multiplier is a placeholder; procs on white hits and Hemorrhage, not on Eviscerate."
+   "note": "Forever rank VI: 20% chance per strike, 91 to 121 nature damage (Classic 112-148). Applied to both weapons, or to the main hand when Deadly Poison is also in the rotation. Resist chance: the larger of 1% and the rogue's special-attack miss chance (hit lowers it). Forever combat logs show 2 misses in 75 applications (Elder Tangleclaw, hit 10.8%) and 32 misses in about 2,500 (Instant 12 of 987, Deadly 20 of 1,516, the 16 Dec 2026 log, where Hemorrhage never missed), not the Classic 17% spell miss against a +3 boss; the dependence on hit is a fit, not confirmed. The 1.5x crit multiplier is a placeholder; procs on white hits and Hemorrhage, not on Eviscerate."
   },
   "deadly_poison": {
    "value": {
     "icon": "ability_rogue_dualweild",
     "weapon_proc": {
      "chance_percent": 30.0,
-     "resist_percent": 3.0,
+     "resist_percent": 1.0,
      "crit_multiplier": 1.5,
      "stack_dot": {
       "total_damage": 124.0,
@@ -562,7 +562,7 @@
    },
    "status": "conflict",
    "source": "fc-site spellbook: foreverchanges.pro/spellbook/rogue, build 1.60.1.71427 (Deadly Poison I to V, spell ids 2835, 2837, 11357, 11358, 25347); wcl-log (Elder Tangleclaw, 11 Dec 2026)",
-   "note": "Forever: 30% chance per strike, a stack deals 124 nature damage over 12 s (rank V; IV: 96), ticks every 3 s, up to 5 stacks. The combat log disagrees with the tooltip: rank IV ticked for 37.5 per stack, not 24, and 1.5 more per stack per +100 attack power (Crusader), so each tick adds about 1.4% of attack power per stack (a fit from 33 ticks, not a tooltip value). Ticks crit for 1.5x (4 of 33). The ticks keep a 3 s rhythm through refreshes and one more lands when it expires (log). With a second poison it coats the off hand. Resist chance as Instant Poison (log: 2 misses in 75 applications)."
+   "note": "Forever: 30% chance per strike, a stack deals 124 nature damage over 12 s (rank V; IV: 96), ticks every 3 s, up to 5 stacks. The combat log disagrees with the tooltip: rank IV ticked for 37.5 per stack, not 24, and 1.5 more per stack per +100 attack power (Crusader), so each tick adds about 1.4% of attack power per stack (a fit from 33 ticks, not a tooltip value). Ticks crit for 1.5x (4 of 33). The ticks keep a 3 s rhythm through refreshes and one more lands when it expires (log). With a second poison it coats the off hand. Resist chance as Instant Poison."
   },
   "shank": {
    "value": {

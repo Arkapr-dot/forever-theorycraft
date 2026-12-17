@@ -382,7 +382,8 @@ pub struct WeaponProc {
     pub min_damage: f64,
     #[serde(default)]
     pub max_damage: f64,
-    /// Chance in percent that the target resists it.
+    /// Least chance in percent that the target resists it; the character's special-attack
+    /// miss chance (lowered by hit) counts too when it is higher.
     #[serde(default)]
     pub resist_percent: f64,
     /// Crit damage multiplier of the proc.
