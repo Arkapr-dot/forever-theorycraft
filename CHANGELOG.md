@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Fix: the boss menu lists only the bosses of the raid chosen beside it, and it opens above the tabs instead of under them.
 - Hunter: Aspect of the Hawk (+120 ranged attack power) with Deadly Aspects' Auto Shot haste proc, Major Mana Potion and Demonic Rune as rotation entries the search can pick, and Improved Tracking only against trackable creature types. Hunter crit damage (2.0) and the global cooldown (1.5 s) are now sourced from the Forever hunter wiki and the Hyjal log.
 - The warrior's default rotation starts with Bloodrage, and its character card shows the rage cap instead of mana. Death Wish now raises white swings too.
 - The Fury warrior is simulated: rage from white-hit damage (no regeneration, none from damage taken), Heroic Strike on the next swing, Bloodthirst, Whirlwind with both weapons, Execute in the last 20% of the fight (an assumption: the simulation has no boss health), Death Wish, Flurry, Deep Wounds, Impale, Dual Wield Specialization and the other damage and rage talents. The rage formula is Classic's and the combat log contradicts it (flat rage per white hit); Bloodrage, Berserker Rage and Reckless Swings give rage on use, and Unbridled Wrath no longer triggers on abilities (combat log).

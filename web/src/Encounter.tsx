@@ -1,8 +1,8 @@
 // The fight being simulated: boss picker, Simulate button, average DPS and the timeline.
-import { ChevronDown, ChevronRight, Clock, Info, Play } from "lucide-react";
+import { ChevronDown, Clock, Info, Play } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { Progress, Status } from "./App";
-import { findBoss, phaseTimes, raids, withBoss } from "./bosses";
+import { findBoss, phaseTimes, raids, withBoss, type Raid } from "./bosses";
 import { CUSTOM, type ClassInfo } from "./classes";
 import type { Character, Goal, SimResult } from "./engine";
 import { clock, useWidth } from "./ui";
@@ -70,7 +70,7 @@ export function Encounter({ c, ran, cls, sim, stale, status, progress, setC, rer
               <option value={CUSTOM}>Custom target</option>
             </select>
           </label>
-          <BossMenu current={boss ? boss.id : CUSTOM} label={boss ? boss.name : "Custom target"} pick={pick} />
+          {raid ? <BossMenu raid={raid} current={boss!.id} label={boss!.name} pick={pick} /> : <h2 className="bossname">Custom target</h2>}
           <button type="button" className="timing" onClick={openAssumptions}
             title={boss ? `Level +${boss.level_diff?.value} · armor ${boss.armor?.value} · enrage ${boss.enrage_seconds?.value} s. Typical full-raid kill time; see the model assumptions.` : "Set the target on the Fight tab"}>
             <Clock size={15} aria-hidden />
@@ -146,10 +146,9 @@ function niceMax(v: number): [number, number] {
   return [step * 4, step];
 }
 
-/** The boss picker: raids fold open to their bosses (all folded at first), plus a custom target. */
-function BossMenu({ current, label, pick }: { current: string; label: string; pick: (id: string) => void }) {
+/** The boss picker: the bosses of the chosen raid, in kill order (the raid itself is picked beside it). */
+function BossMenu({ raid, current, label, pick }: { raid: Raid; current: string; label: string; pick: (id: string) => void }) {
   const [open, setOpen] = useState(false);
-  const [unfolded, setUnfolded] = useState<string[]>([]);
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!open) return;
@@ -159,8 +158,6 @@ function BossMenu({ current, label, pick }: { current: string; label: string; pi
     document.addEventListener("keydown", esc);
     return () => { document.removeEventListener("mousedown", away); document.removeEventListener("keydown", esc); };
   }, [open]);
-  const toggle = (id: string) => setUnfolded((u) => (u.includes(id) ? u.filter((x) => x !== id) : [...u, id]));
-  const allOpen = unfolded.length === raids.length;
   const choose = (id: string) => { pick(id); setOpen(false); };
   return (
     <div className="bossmenu" ref={ref}>
@@ -169,37 +166,15 @@ function BossMenu({ current, label, pick }: { current: string; label: string; pi
       </button>
       {open && (
         <div className="bosspop">
-          <div className="bosspophead">
-            <small>Raids</small>
-            <button type="button" className="linkish" onClick={() => setUnfolded(allOpen ? [] : raids.map((r) => r.id))}>{allOpen ? "Collapse all" : "Expand all"}</button>
-          </div>
-          {raids.map((r) => {
-            const on = unfolded.includes(r.id);
-            const ready = r.bosses.filter((b) => b.ready).length;
-            return (
-              <div key={r.id} className="raidgroup">
-                <button type="button" className="raidrow" aria-expanded={on} onClick={() => toggle(r.id)}>
-                  <ChevronRight size={16} aria-hidden className={on ? "turned" : ""} />
-                  <b>{r.name}</b>
-                  <small>{r.players} players · {ready === r.bosses.length ? `${ready} ${ready === 1 ? "boss" : "bosses"}` : `${ready} of ${r.bosses.length} bosses`}</small>
+          <ol>
+            {raid.bosses.map((b, i) => (
+              <li key={b.id}>
+                <button type="button" disabled={!b.ready} className={b.id === current ? "on" : ""} onClick={() => choose(b.id)}>
+                  <span>{i + 1}. {b.name}</span><small>{b.ready ? clock(b.kill_seconds!.value) : "soon"}</small>
                 </button>
-                {on && (
-                  <ol>
-                    {r.bosses.map((b, i) => (
-                      <li key={b.id}>
-                        <button type="button" disabled={!b.ready} className={b.id === current ? "on" : ""} onClick={() => choose(b.id)}>
-                          <span>{i + 1}. {b.name}</span><small>{b.ready ? clock(b.kill_seconds!.value) : "soon"}</small>
-                        </button>
-                      </li>
-                    ))}
-                  </ol>
-                )}
-              </div>
-            );
-          })}
-          <button type="button" className={`raidrow custom${current === CUSTOM ? " on" : ""}`} onClick={() => choose(CUSTOM)}>
-            <b>Custom target</b><small>set level, armor and length</small>
-          </button>
+              </li>
+            ))}
+          </ol>
         </div>
       )}
     </div>
