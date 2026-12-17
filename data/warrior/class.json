@@ -63,38 +63,39 @@
   },
   "base_miss_percent": {
    "value": 5.0,
-   "status": "sourced",
+   "status": "placeholder",
    "source": "fh-wiki: Ranged Attack Table; cmangos mangos-classic: Unit::CalculateEffectiveMissChance",
-   "note": "Miss chance at equal level."
+   "note": "Miss chance at equal level. Classic or Hunter-wiki stand-in for the warrior: no Forever source for melee warriors, check in game."
   },
   "miss_per_skill_gap_near": {
    "value": 0.1,
-   "status": "sourced",
+   "status": "placeholder",
    "source": "fh-wiki: Ranged Attack Table; cmangos mangos-classic: Unit::CalculateEffectiveMissChance",
-   "note": "Extra miss % per point of defense above weapon skill, while the gap is 10 or less."
+   "note": "Extra miss % per point of defense above weapon skill, while the gap is 10 or less. Classic or Hunter-wiki stand-in for the warrior: no Forever source for melee warriors, check in game."
   },
   "miss_per_skill_gap_far": {
    "value": 0.2,
-   "status": "sourced",
+   "status": "placeholder",
    "source": "fh-wiki: Ranged Attack Table; cmangos mangos-classic: Unit::CalculateEffectiveMissChance",
-   "note": "Same, once the gap is above 10 (the whole gap counts)."
+   "note": "Same, once the gap is above 10 (the whole gap counts). Classic or Hunter-wiki stand-in for the warrior: no Forever source for melee warriors, check in game."
   },
   "hit_suppression_gap": {
    "value": 10.0,
-   "status": "sourced",
-   "source": "fh-wiki: Ranged Attack Table; cmangos mangos-classic: Unit::CalculateEffectiveMissChance"
+   "status": "placeholder",
+   "source": "fh-wiki: Ranged Attack Table; cmangos mangos-classic: Unit::CalculateEffectiveMissChance",
+   "note": " Classic or Hunter-wiki stand-in for the warrior: no Forever source for melee warriors, check in game."
   },
   "hit_suppression_per_skill": {
    "value": 0.2,
-   "status": "sourced",
+   "status": "placeholder",
    "source": "fh-wiki: Ranged Attack Table; cmangos mangos-classic: Unit::CalculateEffectiveMissChance",
-   "note": "Part of the miss chance beyond a gap of 10 that hit cannot remove. Hit cap 9% against a +3 boss at skill 300 (miss is 8% at 0 hit, as in Classic)."
+   "note": "Part of the miss chance beyond a gap of 10 that hit cannot remove. Hit cap 9% against a +3 boss at skill 300 (miss is 8% at 0 hit, as in Classic). Classic or Hunter-wiki stand-in for the warrior: no Forever source for melee warriors, check in game."
   },
   "crit_suppression_per_level": {
    "value": 1.0,
-   "status": "sourced",
+   "status": "placeholder",
    "source": "cmangos mangos-classic: Unit::CalculateEffectiveCritChance",
-   "note": "All crit loses 1% per target level above you."
+   "note": "All crit loses 1% per target level above you. Classic or Hunter-wiki stand-in for the warrior: no Forever source for melee warriors, check in game."
   },
   "crit_gear_suppression_per_level": {
    "value": 0.6,
@@ -171,98 +172,105 @@
   },
   "rap_normalized_speed": {
    "value": 2.4,
-   "status": "sourced",
+   "status": "placeholder",
    "source": "Classic",
-   "note": "Attack power scales with 2.4 s for abilities with normalized speed (non-dagger weapons)."
+   "note": "Attack power scales with 2.4 s for abilities with normalized speed (non-dagger weapons). Classic or Hunter-wiki stand-in for the warrior: no Forever source for melee warriors, check in game."
   },
   "rap_normalized_speed_dagger": {
    "value": 1.7,
-   "status": "sourced",
+   "status": "placeholder",
    "source": "Classic",
-   "note": "Same, with a dagger in the main hand."
+   "note": "Same, with a dagger in the main hand. Classic or Hunter-wiki stand-in for the warrior: no Forever source for melee warriors, check in game."
   },
   "dodge_base_percent": {
    "value": 5.0,
-   "status": "sourced",
+   "status": "placeholder",
    "source": "cmangos mangos-classic: Unit::GetDodgeChance, CalculateEffectiveDodgeChance",
-   "note": "A boss dodges 5% at equal level."
+   "note": "A boss dodges 5% at equal level. Classic or Hunter-wiki stand-in for the warrior: no Forever source for melee warriors, check in game."
   },
   "dodge_per_skill_gap": {
    "value": 0.1,
-   "status": "sourced",
+   "status": "placeholder",
    "source": "cmangos mangos-classic: Unit::CalculateEffectiveDodgeChance",
-   "note": "Extra dodge % per point of defense above weapon skill (6.5% against a +3 boss)."
+   "note": "Extra dodge % per point of defense above weapon skill (6.5% against a +3 boss). Classic or Hunter-wiki stand-in for the warrior: no Forever source for melee warriors, check in game."
   },
   "dodge_per_skill_surplus": {
    "value": 0.04,
-   "status": "sourced",
+   "status": "placeholder",
    "source": "cmangos mangos-classic: Unit::CalculateEffectiveDodgeChance",
-   "note": "Dodge lost per point of weapon skill above defense."
+   "note": "Dodge lost per point of weapon skill above defense. Classic or Hunter-wiki stand-in for the warrior: no Forever source for melee warriors, check in game."
   },
   "dual_wield_miss_percent": {
    "value": 19.0,
-   "status": "sourced",
+   "status": "placeholder",
    "source": "cmangos mangos-classic: Unit::CalculateEffectiveMissChance",
-   "note": "Extra miss on auto attacks while dual wielding; hit removes it like normal miss."
+   "note": "Extra miss on auto attacks while dual wielding; hit removes it like normal miss. Classic or Hunter-wiki stand-in for the warrior: no Forever source for melee warriors, check in game."
   },
   "off_hand_damage_multiplier": {
    "value": 0.5,
-   "status": "sourced",
+   "status": "placeholder",
    "source": "cmangos mangos-classic: Unit constructor (off-hand 50% damage)",
-   "note": "Share of damage the off hand deals; Dual Wield Specialization raises it."
+   "note": "Share of damage the off hand deals; Dual Wield Specialization raises it. Classic or Hunter-wiki stand-in for the warrior: no Forever source for melee warriors, check in game."
   },
   "glance_base_percent": {
    "value": 10.0,
-   "status": "sourced",
+   "status": "placeholder",
    "source": "cmangos mangos-classic: Unit::CalculateEffectiveGlanceChance",
-   "note": "Auto-attack glance chance at equal skill and defense; 40% against a +3 boss."
+   "note": "Auto-attack glance chance at equal skill and defense; 40% against a +3 boss. Classic or Hunter-wiki stand-in for the warrior: no Forever source for melee warriors, check in game."
   },
   "glance_per_skill_gap": {
    "value": 2.0,
-   "status": "sourced",
+   "status": "placeholder",
    "source": "cmangos mangos-classic: Unit::CalculateEffectiveGlanceChance",
-   "note": "Glance % per point of defense above weapon skill."
+   "note": "Glance % per point of defense above weapon skill. Classic or Hunter-wiki stand-in for the warrior: no Forever source for melee warriors, check in game."
   },
   "glance_high_base": {
    "value": 1.2,
-   "status": "sourced",
+   "status": "placeholder",
    "source": "cmangos mangos-classic: Unit::CalculateGlanceAmount",
-   "note": "Glancing blows deal a random 55% to 75% of damage at a gap of 15."
+   "note": "Glancing blows deal a random 55% to 75% of damage at a gap of 15. Classic or Hunter-wiki stand-in for the warrior: no Forever source for melee warriors, check in game."
   },
   "glance_high_per_skill": {
    "value": 0.03,
-   "status": "sourced",
-   "source": "cmangos mangos-classic: Unit::CalculateGlanceAmount"
+   "status": "placeholder",
+   "source": "cmangos mangos-classic: Unit::CalculateGlanceAmount",
+   "note": " Classic or Hunter-wiki stand-in for the warrior: no Forever source for melee warriors, check in game."
   },
   "glance_high_min": {
    "value": 0.2,
-   "status": "sourced",
-   "source": "cmangos mangos-classic: Unit::CalculateGlanceAmount"
+   "status": "placeholder",
+   "source": "cmangos mangos-classic: Unit::CalculateGlanceAmount",
+   "note": " Classic or Hunter-wiki stand-in for the warrior: no Forever source for melee warriors, check in game."
   },
   "glance_high_max": {
    "value": 0.99,
-   "status": "sourced",
-   "source": "cmangos mangos-classic: Unit::CalculateGlanceAmount"
+   "status": "placeholder",
+   "source": "cmangos mangos-classic: Unit::CalculateGlanceAmount",
+   "note": " Classic or Hunter-wiki stand-in for the warrior: no Forever source for melee warriors, check in game."
   },
   "glance_low_base": {
    "value": 1.3,
-   "status": "sourced",
-   "source": "cmangos mangos-classic: Unit::CalculateGlanceAmount"
+   "status": "placeholder",
+   "source": "cmangos mangos-classic: Unit::CalculateGlanceAmount",
+   "note": " Classic or Hunter-wiki stand-in for the warrior: no Forever source for melee warriors, check in game."
   },
   "glance_low_per_skill": {
    "value": 0.05,
-   "status": "sourced",
-   "source": "cmangos mangos-classic: Unit::CalculateGlanceAmount"
+   "status": "placeholder",
+   "source": "cmangos mangos-classic: Unit::CalculateGlanceAmount",
+   "note": " Classic or Hunter-wiki stand-in for the warrior: no Forever source for melee warriors, check in game."
   },
   "glance_low_min": {
    "value": 0.01,
-   "status": "sourced",
-   "source": "cmangos mangos-classic: Unit::CalculateGlanceAmount"
+   "status": "placeholder",
+   "source": "cmangos mangos-classic: Unit::CalculateGlanceAmount",
+   "note": " Classic or Hunter-wiki stand-in for the warrior: no Forever source for melee warriors, check in game."
   },
   "glance_low_max": {
    "value": 0.91,
-   "status": "sourced",
-   "source": "cmangos mangos-classic: Unit::CalculateGlanceAmount"
+   "status": "placeholder",
+   "source": "cmangos mangos-classic: Unit::CalculateGlanceAmount",
+   "note": " Classic or Hunter-wiki stand-in for the warrior: no Forever source for melee warriors, check in game."
   },
   "crit_damage_multiplier": {
    "value": 2.0,
@@ -278,33 +286,33 @@
   },
   "rage_max": {
    "value": 100.0,
-   "status": "sourced",
+   "status": "placeholder",
    "source": "cmangos mangos-classic: Classic rage pool is 100 (1000 internal units)",
-   "note": "Rage cap. Forever not checked in game."
+   "note": "Classic rage cap, not confirmed for Forever."
   },
   "rage_from_damage_dealt": {
    "value": 7.5,
    "status": "placeholder",
    "source": "cmangos mangos-classic: Player::RewardRage (declaration found by code search; body not read this session)",
-   "note": "Classic: rage from a hit = damage x 7.5 / c for the attacker (2.5 / c for the one hit). Forever has no published rage formula (foreverchanges.pro lists none); check the rage a white hit gives in game."
+   "note": "Classic: rage from a hit = damage x 7.5 / c for the attacker (2.5 / c for the one hit). Forever has no published rage formula (foreverchanges.pro lists none); check the rage a white hit gives in game. Classic formula, not confirmed for Forever (no Forever source found on foreverchanges.pro, its patch notes or the class page)."
   },
   "rage_conversion_per_level_squared": {
    "value": 0.0091107836,
    "status": "placeholder",
    "source": "cmangos mangos-classic: Player::RewardRage (formula recalled, not re-read this session)",
-   "note": "c = 0.0091107836 x level^2 + 3.225598133 x level + 4.2652911, which is 230.6 at level 60 (Classic)."
+   "note": "c = 0.0091107836 x level^2 + 3.225598133 x level + 4.2652911, which is 230.6 at level 60 (Classic). Classic formula, not confirmed for Forever (no Forever source found on foreverchanges.pro, its patch notes or the class page)."
   },
   "rage_conversion_per_level": {
    "value": 3.225598133,
    "status": "placeholder",
    "source": "cmangos mangos-classic: Player::RewardRage (formula recalled, not re-read this session)",
-   "note": "See rage_conversion_per_level_squared."
+   "note": "See rage_conversion_per_level_squared. Classic formula, not confirmed for Forever (no Forever source found on foreverchanges.pro, its patch notes or the class page)."
   },
   "rage_conversion_base": {
    "value": 4.2652911,
    "status": "placeholder",
    "source": "cmangos mangos-classic: Player::RewardRage (formula recalled, not re-read this session)",
-   "note": "See rage_conversion_per_level_squared."
+   "note": "See rage_conversion_per_level_squared. Classic formula, not confirmed for Forever (no Forever source found on foreverchanges.pro, its patch notes or the class page)."
   },
   "default_offhand_dps_base": {
    "value": 3.5,
@@ -325,6 +333,12 @@
    "value": 0.25,
    "status": "placeholder",
    "note": "See default_offhand_dps_base."
+  },
+  "stance_crit_min_level": {
+   "value": 30.0,
+   "status": "sourced",
+   "source": "fc-site spellbook: Berserker Stance (spell 2458) is trained at level 30, foreverchanges.pro/spellbook/warrior, build 1.60.1.71427",
+   "note": "Below this level the warrior has no Berserker Stance, so no stance crit."
   }
  },
  "abilities": {
@@ -378,9 +392,9 @@
      }
     ]
    },
-   "status": "sourced",
+   "status": "placeholder",
    "source": "fc-site spellbook: foreverchanges.pro/spellbook/warrior, build 1.60.1.71427, read 17 Dec 2026 (spell ids 23881, 23892, 23893, 23894)",
-   "note": "Rank 4 (level 60): 30 rage, 6 s cooldown, damage = 45% of attack power + 48 (ranks 1 to 4: +30, +37, +43, +48). Forever's tooltip is rewritten against Classic; the movement speed bonus is not simulated. Armor applies and it can crit and miss (assumed like a Classic special attack; not checked)."
+   "note": "Spellbook rank 4 (level 60): 30 rage, 6 s cooldown, damage = 45% of attack power + 48 (ranks 1 to 4: +30, +37, +43, +48); the movement speed bonus is not simulated. Assumptions: it rolls miss, dodge and crit like a Classic special attack and armor applies (not in the tooltip). The combat log shows crits of 2.20x with Impale (combat-log-hyjal)."
   },
   "whirlwind": {
    "value": {
@@ -395,9 +409,9 @@
     "max_targets": 4,
     "hands_roll_apart": true
    },
-   "status": "sourced",
+   "status": "placeholder",
    "source": "fc-site spellbook: foreverchanges.pro/spellbook/warrior, build 1.60.1.71427, read 17 Dec 2026 (spell ids 1680)",
-   "note": "30 rage in Classic; Forever: 25 rage, 10 s cooldown, weapon damage from both melee weapons to up to 4 enemies within 8 yards (Berserker Stance, level 36). Each hand rolls its own attack table. Normalized weapon speed (2.4 for one-handers) is Classic's rule, not in the tooltip, so check it in game."
+   "note": "Spellbook: 25 rage, 10 s cooldown, weapon damage from both melee weapons to up to 4 enemies within 8 yards (Berserker Stance, level 36). Assumptions: each hand rolls its own attack table, and normalized weapon speed (2.4 for one-handers, Classic's rule; not in the tooltip)."
   },
   "execute": {
    "value": {
@@ -442,9 +456,9 @@
      }
     ]
    },
-   "status": "sourced",
+   "status": "placeholder",
    "source": "fc-site spellbook: foreverchanges.pro/spellbook/warrior, build 1.60.1.71427, read 17 Dec 2026 (spell ids 5308, 20658, 20660, 20661, 20662)",
-   "note": "Only usable at 20% health or less (Forever tooltip). Rank 5 (level 56): 15 rage, 600 damage plus 15 per rage above the cost; all rage is spent. Ranks 1 to 5: 125/3, 200/6, 325/9, 450/12, 600/15. Armor applies and it can crit and miss (assumed). The simulation has no boss health, so it counts the last 20% of the fight's duration."
+   "note": "Spellbook rank 5 (level 56): 15 rage, 600 damage plus 15 per rage above the cost, all rage spent, only usable at 20% health or less. Assumptions: it rolls miss, dodge and crit and armor applies; the simulation has no boss health, so the window is the last 20% of the fight's duration."
   },
   "heroic_strike": {
    "value": {
@@ -505,9 +519,9 @@
      }
     ]
    },
-   "status": "sourced",
+   "status": "placeholder",
    "source": "fc-site spellbook: foreverchanges.pro/spellbook/warrior, build 1.60.1.71427, read 17 Dec 2026 (spell ids 78, 284, 285, 1608, 11564, 11565, 11566, 11567, 25286)",
-   "note": "Rank 9 (level 60): 15 rage, +157 melee damage on the next main-hand swing (ranks 1 to 9: 11, 21, 32, 44, 58, 80, 111, 138, 157). It replaces that swing, rolls the special-attack table (no dual-wield miss penalty, no glancing blow) and the rage is spent when the swing lands; a swing that lands with too little rage stays a normal white hit (Classic rule, assumed). Its damage gives rage like a white hit."
+   "note": "Rank 9 (level 60): 15 rage, +157 melee damage on the next main-hand swing (ranks 1 to 9: 11, 21, 32, 44, 58, 80, 111, 138, 157; spellbook). Assumptions (Classic rules, not confirmed for Forever; the patch notes only say queuing no longer raises the off-hand hit chance): it replaces that swing, rolls the special-attack table (no dual-wield miss penalty, no glancing blow), rage is spent only when the swing connects (a miss or dodge keeps it; a swing with too little rage stays white), and its own damage gives no rage (rage comes from white damage only; recalled from cmangos, not read)."
   },
   "mortal_strike": {
    "value": {
@@ -522,6 +536,7 @@
     "normalized_speed": true,
     "procs_enchants": true,
     "flat_damage": 160.0,
+    "weapon_percent": 150.0,
     "ranks": [
      {
       "level": 40,
@@ -545,9 +560,9 @@
      }
     ]
    },
-   "status": "sourced",
-   "source": "fc-site spellbook: foreverchanges.pro/spellbook/warrior, build 1.60.1.71427, read 17 Dec 2026 (spell ids 12294, 21551, 21552, 21553)",
-   "note": "Rank 4 (level 60): 30 rage, 6 s cooldown, weapon damage plus 160 (ranks 1 to 4: 85, 110, 135, 160); the healing reduction is not simulated. Normalized weapon speed is Classic's rule (assumed)."
+   "status": "placeholder",
+   "source": "fc-site spellbook: foreverchanges.pro/spellbook/warrior, build 1.60.1.71427, read 17 Dec 2026 (spell ids 12294, 21551, 21552, 21553); fc-site /buffs-and-nerfs (hotfix-2026-10-30)",
+   "note": "Spellbook rank 4 (level 60): 30 rage, 6 s cooldown, weapon damage plus 160 (ranks 1 to 4: 85, 110, 135, 160); the healing reduction is not simulated. The Forever patch notes (fc-site /buffs-and-nerfs, hotfix 30 Oct 2026) say it deals 150% weapon damage (was 100%); the tooltip does not, so check it in game. Normalized weapon speed and the special-attack rolls are Classic's rules, not confirmed for Forever."
   }
  },
  "races": {

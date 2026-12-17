@@ -309,6 +309,202 @@ fn berserker_stance_adds_crit_like_talent_crit() {
     close(derive_stats(&d, &c).unwrap().crit_percent, 8.0);
 }
 
+/// Changes the talent's first effect to `per_rank`, for a chance of 100% in a test.
+fn set_per_rank(d: &mut ClassData, id: &str, per_rank: f64) {
+    let t = d
+        .talents
+        .as_mut()
+        .unwrap()
+        .talents
+        .iter_mut()
+        .find(|t| t.id == id)
+        .unwrap();
+    t.effects.as_mut().unwrap().value[0].per_rank = Some(per_rank);
+}
+
+#[test]
+fn a_missed_heroic_strike_keeps_its_rage() {
+    // Everything misses (100%), so only Anger Management's rage arrives: 1 at 3, 6 and 9 s.
+    // Heroic Strike costs 1 and swings at 0, 2, ..., 8 s. It queues at 3 s and misses at 4 s;
+    // the rage is kept, so it queues again at once and misses at 6 and 8 s: 3 uses.
+    // Had a miss spent the rage it would be used at 4 and 8 s only.
+    let (mut d, mut c) = certain(100.0, 2.0, 9.0, &["heroic_strike"]);
+    set(&mut d, "base_miss_percent", 100.0);
+    d.abilities
+        .get_mut("heroic_strike")
+        .unwrap()
+        .value
+        .rage_cost = 1.0;
+    free_talents(&mut d, &["anger_management"]);
+    c.talents.insert("anger_management".into(), 1);
+    let r = simulate(&d, &c).unwrap();
+    assert_eq!(r.sources[1].casts, 3.0);
+    assert_eq!(r.sources[1].misses, 3.0);
+}
+
+#[test]
+fn heroic_strike_damage_gives_no_rage() {
+    // A 100 s weapon swings once, at 0 s. Heroic Strike (no cost) is queued after it but has no
+    // swing before the end, and Execute at 8 s has only the white hit's rage.
+    let (mut d, c) = certain(500.0, 100.0, 10.0, &["heroic_strike", "execute"]);
+    d.abilities.get_mut("execute").unwrap().value.rage_cost = 15.0;
+    let rage = (500.0 + 160.0 / 14.0 * 100.0) * rage_per_damage();
+    let r = simulate(&d, &c).unwrap();
+    close(
+        damage_of(&r, "execute"),
+        600.0 + 15.0 * (rage.min(100.0) - 15.0),
+    );
+}
+
+#[test]
+fn flurry_ends_after_three_swings() {
+    // White swings only glance (never crit); Bloodthirst crits once at 0 s (cooldown 100 s).
+    // Flurry rank 3 hastes the next three swing timers: swings at 0, 2, 3.54, 5.08, 6.62,
+    // then 2 s apart again, 8.62: six in 9.8 s (seven if it never ended, five without it).
+    let (mut d, mut c) = certain(100.0, 2.0, 9.8, &["bloodthirst"]);
+    set(&mut d, "glance_base_percent", 100.0);
+    d.abilities.get_mut("bloodthirst").unwrap().value.cooldown = 100.0;
+    free_talents(&mut d, &["flurry"]);
+    c.talents.insert("flurry".into(), 3);
+    c.gear_crit_percent = 200.0;
+    assert_eq!(simulate(&d, &c).unwrap().sources[0].casts, 6.0);
+    c.talents.clear();
+    assert_eq!(simulate(&d, &c).unwrap().sources[0].casts, 5.0);
+}
+
+#[test]
+fn melee_abilities_use_up_flurry_swings() {
+    // Forever: Flurry's three swings are also used up by melee abilities. White swings only
+    // glance; Bloodthirst crits at 0 s (once), then Execute (free, no crit) lands at 1.5 s,
+    // 3 s and 4.5 s. Swings: 0 s, 2 s (hasted timer, 1 charge left after Execute at 1.5 s and
+    // the swing's own), 3.54 s (Execute at 3 s took the last): then 5.54 s. In 5.3 s that is
+    // three swings; with swings alone it would be four (0, 2, 3.54, 5.08).
+    let (mut d, mut c) = certain(100.0, 2.0, 5.3, &["bloodthirst", "execute"]);
+    set(&mut d, "glance_base_percent", 100.0);
+    d.abilities.get_mut("bloodthirst").unwrap().value.cooldown = 100.0;
+    let e = d.abilities.get_mut("execute").unwrap();
+    e.value.below_health_percent = None;
+    e.value.can_crit = false;
+    free_talents(&mut d, &["flurry"]);
+    c.talents.insert("flurry".into(), 3);
+    c.gear_crit_percent = 200.0;
+    let r = simulate(&d, &c).unwrap();
+    assert_eq!(r.sources[0].casts, 3.0);
+}
+
+#[test]
+fn rage_is_capped_at_100() {
+    // A 5000 damage weapon gives far more than 100 rage a hit: Execute at 8 s and again at 9.5 s
+    // always has exactly 100: 600 + 15 x (100 - 15) each.
+    let (mut d, c) = certain(5000.0, 3.0, 10.0, &["execute"]);
+    d.abilities.get_mut("execute").unwrap().value.rage_cost = 15.0;
+    let r = simulate(&d, &c).unwrap();
+    close(damage_of(&r, "execute"), 2.0 * (600.0 + 15.0 * 85.0));
+}
+
+#[test]
+fn off_hand_rage_talent_and_unbridled_wrath_hand_calculated() {
+    // Both weapons swing once at 0 s (100 s weapons, 100 damage): 1242.857 for the main hand;
+    // the off hand deals 62.5% of that with Dual Wield Specialization 5 (50% x 1.25) and makes
+    // 50% more rage. Unbridled Wrath at 100% adds 1 rage per landed white hit (2).
+    let (mut d, mut c) = certain(100.0, 100.0, 10.0, &["execute"]);
+    d.abilities.get_mut("execute").unwrap().value.rage_cost = 15.0;
+    free_talents(&mut d, &["dual_wield_specialization", "unbridled_wrath"]);
+    set_per_rank(&mut d, "unbridled_wrath", 20.0);
+    c.off_hand = Some(weapon(100.0, 100.0));
+    c.talents.insert("dual_wield_specialization".into(), 5);
+    let hit = 100.0 + 160.0 / 14.0 * 100.0;
+    let plain = hit * rage_per_damage() + hit * 0.625 * rage_per_damage() * 1.5;
+    let r = simulate(&d, &c).unwrap();
+    close(damage_of(&r, "execute"), 600.0 + 15.0 * (plain - 15.0));
+    c.talents.insert("unbridled_wrath".into(), 5);
+    let r = simulate(&d, &c).unwrap();
+    close(
+        damage_of(&r, "execute"),
+        600.0 + 15.0 * (plain + 2.0 - 15.0),
+    );
+}
+
+#[test]
+fn unbridled_wrath_also_triggers_on_melee_abilities() {
+    // One white swing (100 s weapon) at 0 s, Bloodthirst at 0 s and 6 s: with the chance at 100%
+    // each of the three hits adds 1 rage before Execute at 8 s.
+    let (mut d, mut c) = certain(500.0, 100.0, 10.0, &["bloodthirst", "execute"]);
+    d.abilities.get_mut("execute").unwrap().value.rage_cost = 15.0;
+    free_talents(&mut d, &["unbridled_wrath"]);
+    set_per_rank(&mut d, "unbridled_wrath", 20.0);
+    c.talents.insert("unbridled_wrath".into(), 5);
+    let rage = (500.0 + 160.0 / 14.0 * 100.0) * rage_per_damage() + 3.0;
+    let r = simulate(&d, &c).unwrap();
+    close(
+        damage_of(&r, "execute"),
+        600.0 + 15.0 * (rage.min(100.0) - 15.0),
+    );
+}
+
+#[test]
+fn rage_cost_talents_lower_the_cost() {
+    // Improved Execute 2 takes 5 off Execute's 15: 600 + 15 x (rage - 10) at 8 s and 9.5 s.
+    let (mut d, mut c) = certain(900.0, 3.0, 10.0, &["execute"]);
+    d.abilities.get_mut("execute").unwrap().value.rage_cost = 15.0;
+    free_talents(&mut d, &["improved_execute", "improved_heroic_strike"]);
+    c.talents.insert("improved_execute".into(), 2);
+    let rage = (900.0 + 160.0 / 14.0 * 3.0) * rage_per_damage();
+    let r = simulate(&d, &c).unwrap();
+    close(
+        damage_of(&r, "execute"),
+        (600.0 + 15.0 * (3.0 * rage - 10.0)) + (600.0 + 15.0 * (rage - 10.0)),
+    );
+    // Improved Heroic Strike 3 takes 3 off its 15: two swings of 6.92 rage (13.84) are enough
+    // for 12 but not for 15, so it takes the swing at 4 s only with the talent.
+    let (mut d, mut c) = certain(190.0, 2.0, 5.0, &["heroic_strike"]);
+    d.abilities
+        .get_mut("heroic_strike")
+        .unwrap()
+        .value
+        .rage_cost = 15.0;
+    free_talents(&mut d, &["improved_heroic_strike"]);
+    assert_eq!(simulate(&d, &c).unwrap().sources[1].casts, 0.0);
+    c.talents.insert("improved_heroic_strike".into(), 3);
+    assert_eq!(simulate(&d, &c).unwrap().sources[1].casts, 1.0);
+}
+
+#[test]
+fn impale_makes_ability_crits_2_2x_and_white_crits_stay_2x() {
+    // Every hit crits. Bloodthirst: 0.45 x 160 + 48 = 120, x 2.2 with Impale 2 (2 + 0.2 x 1).
+    // The white swing at 0 s: (100 + 160 / 14 x 2) x 2.0.
+    let (mut d, mut c) = certain(100.0, 2.0, 1.0, &["bloodthirst"]);
+    free_talents(&mut d, &["impale"]);
+    c.talents.insert("impale".into(), 2);
+    c.gear_crit_percent = 200.0;
+    let r = simulate(&d, &c).unwrap();
+    close(damage_of(&r, "bloodthirst"), 120.0 * 2.2);
+    close(
+        damage_of(&r, "auto_attack"),
+        (100.0 + 160.0 / 14.0 * 2.0) * 2.0,
+    );
+}
+
+#[test]
+fn whirlwind_hits_up_to_four_targets() {
+    // Three adds in reach: the boss and the adds each take both hands, and the adds' share is
+    // counted as add damage.
+    let (d, mut c) = certain(100.0, 2.0, 5.0, &["whirlwind"]);
+    c.off_hand = Some(weapon(100.0, 2.0));
+    c.fight.targets = vec![forever_engine::TargetWindow {
+        until_seconds: 5.0,
+        extra_targets: 3,
+    }];
+    let r = simulate(&d, &c).unwrap();
+    let both = (100.0 + 160.0 / 14.0 * 2.4) * 1.5;
+    close(r.sources[1].damage, both);
+    close(r.sources[1].add_damage, 3.0 * both);
+    // Five targets stand there but Whirlwind hits four; with one add it hits two.
+    c.fight.targets[0].extra_targets = 1;
+    let r = simulate(&d, &c).unwrap();
+    close(r.sources[1].add_damage, both);
+}
+
 const EXAMPLE: &str = concat!(
     env!("CARGO_MANIFEST_DIR"),
     "/../../examples/orc-warrior-60.json"
@@ -328,4 +524,4 @@ fn orc_warrior_example_is_legal_and_matches_its_golden() {
     assert!((a.dps_mean - GOLDEN_DPS).abs() < 1e-6, "dps {}", a.dps_mean);
 }
 
-const GOLDEN_DPS: f64 = 216.1913259623279;
+const GOLDEN_DPS: f64 = 187.87060431723722;

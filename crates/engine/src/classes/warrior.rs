@@ -72,7 +72,11 @@ impl ClassRules for Warrior {
         let bonus_crit = (c.gear_crit_percent
             + a.racials.crit_percent
             + t.crit_percent
-            + v("stance_crit_percent")?
+            + if c.level >= v("stance_crit_min_level")? as u32 {
+                v("stance_crit_percent")?
+            } else {
+                0.0
+            }
             - v("crit_gear_suppression_per_level")? * diff)
             .max(0.0);
         let crit_percent =

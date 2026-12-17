@@ -176,7 +176,7 @@
     ],
     "status": "placeholder",
     "source": "fc-site: /talents/warrior (build 1.60.1.71427, read 17 Dec 2026)",
-    "note": "A melee crit starts a 12 s bleed worth 20% per rank of the main-hand weapon's average damage with attack power, a new crit replaces it. Ticks every 3 s (Classic; the tooltip gives no tick), no armor, no crit. The attack power share of the average is assumed (character sheet damage)."
+    "note": "A melee crit starts a 12 s bleed worth 20% per rank of the main-hand weapon's average damage, a new crit replaces it. Ticks every 3 s with no crits and no armor: the Hyjal combat log shows 'Deep Wound' ticks 3.0 s apart with 0 crits (combat-log-hyjal). The attack power share of the average is assumed (character sheet damage). Forever's patch note says it no longer scales with attack power on the off-hand weapon, so the main hand's attack power share is kept."
    }
   },
   {
@@ -238,7 +238,7 @@
     ],
     "status": "sourced",
     "source": "fc-site: /talents/warrior (build 1.60.1.71427, read 17 Dec 2026)",
-    "note": "Crit damage bonus of abilities +10% per rank (white hits excluded)."
+    "note": "Crit damage bonus of abilities +10% per rank (white hits excluded). At rank 2 abilities crit for 2.2x; the Hyjal combat log shows Bloodthirst, Whirlwind, Heroic Strike and Execute crits at 2.20x against level-63 bosses (combat-log-hyjal). The log has no talent data, so this is consistent with Impale, not proof."
    }
   },
   {
@@ -469,7 +469,7 @@
     ],
     "status": "sourced",
     "source": "fc-site: /talents/warrior (build 1.60.1.71427, read 17 Dec 2026)",
-    "note": "12% per rank chance of 1 extra rage on a landed white hit or Heroic Strike (weapon damage)."
+    "note": "12% per rank chance of 1 extra rage when you deal melee damage with a weapon: white hits and, since the 16 Nov 2026 hotfix (fc-site /buffs-and-nerfs), melee abilities too. Forever gives 1 rage whatever weapon you wield."
    }
   },
   {
@@ -763,7 +763,7 @@
     ],
     "status": "placeholder",
     "source": "fc-site: /talents/warrior (build 1.60.1.71427, read 17 Dec 2026)",
-    "note": "+10% per rank melee attack speed for the next 3 swings after a melee crit. Each swing timer set while charges last uses one charge; a new crit refills 3 (assumed)."
+    "note": "+10% per rank melee attack speed for the next 3 swings after a melee crit. Forever (fc-site /buffs-and-nerfs): the swings are also used up by melee abilities, not only auto attacks. Assumed: an auto swing's timer uses one charge, a landed direct-damage ability uses one, a new crit refills 3."
    }
   },
   {

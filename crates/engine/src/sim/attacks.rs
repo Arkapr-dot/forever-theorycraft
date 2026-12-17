@@ -110,7 +110,12 @@ impl<'a> Model<'a> {
         } else {
             1.0
         };
-        let mut rage = damage * self.rage_per_damage * hand;
+        damage * self.rage_per_damage * hand + self.rage_on_hit_chance(rng)
+    }
+
+    /// Extra rage from talent chances (Unbridled Wrath) on a landed weapon hit or ability.
+    pub(super) fn rage_on_hit_chance(&self, rng: &mut Rng) -> f64 {
+        let mut rage = 0.0;
         for &(chance, amount) in &self.rage_on_hit {
             if rng.unit() * 100.0 < chance {
                 rage += amount;

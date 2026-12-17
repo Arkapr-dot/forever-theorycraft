@@ -39,7 +39,7 @@ fn orc_level_1_stats() {
     let s = derive_stats(&data(), &orc(1, 0)).unwrap();
     close(s.attack_power, 3.0 + 2.0 * 26.0 - 20.0); // 35
     close(s.health, 20.0 + 20.0 + 4.0 * 10.0); // 80
-    close(s.crit_percent, 17.0 / 20.0 + 3.0);
+    close(s.crit_percent, 17.0 / 20.0); // no Berserker Stance before level 30
     close(s.miss_percent, 0.0); // defense 5 is far below weapon skill 300
 }
 

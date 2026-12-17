@@ -458,8 +458,8 @@ impl<'a> Model<'a> {
                         .take()
                         .filter(|&i| rage + EPS >= self.abilities[i].1.rage_cost);
                     if let Some(i) = strike {
-                        rage -= self.abilities[i].1.rage_cost;
                         out.tally[i + 1].casts += 1.0;
+                        let missed = out.tally[i + 1].misses + out.tally[i + 1].dodges;
                         let dealt = self.resolve(
                             i,
                             t,
@@ -475,8 +475,10 @@ impl<'a> Model<'a> {
                             &log,
                         );
                         out.add(t, dealt);
-                        if dealt > 0.0 {
-                            out.rage_gain += self.rage_from_hit(dealt, false, &mut rng);
+                        // Rage is spent only when the swing connects; it gives none itself
+                        // (rage comes from white damage only, assumed).
+                        if out.tally[i + 1].misses + out.tally[i + 1].dodges == missed {
+                            rage -= self.abilities[i].1.rage_cost;
                         }
                     } else {
                         self.swing(

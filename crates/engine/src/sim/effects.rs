@@ -512,6 +512,7 @@ impl<'a> Model<'a> {
         // Both weapons (Mutilate): a landed main hand brings the off hand, which rolls
         // its own crit; a sure crit makes both crit.
         let mut off_crit = false;
+        let mut off_landed = false;
         // Whirlwind: the off hand rolls its own table, whatever the main hand did.
         let off_struck = a.hands_roll_apart
             && self
@@ -543,6 +544,7 @@ impl<'a> Model<'a> {
                 out.add(t, off_dmg);
             }
             off_crit = oo == Outcome::Crit;
+            off_landed = landed(oo);
             log(
                 out,
                 t,
@@ -579,6 +581,16 @@ impl<'a> Model<'a> {
             );
         }
         let any_crit = o == Outcome::Crit || off_crit;
+        // Forever: melee abilities use up Flurry's swings and can trigger Unbridled Wrath.
+        if self.stats.melee.is_some() && a.deals_direct_damage() && !a.next_swing && landed(o) {
+            out.flurry = out.flurry.saturating_sub(1);
+        }
+        if a.deals_direct_damage() && self.rage_max > 0.0 {
+            let hands = u32::from(landed(o)) + u32::from(off_struck && off_landed);
+            for _ in 0..hands {
+                out.rage_gain += self.rage_on_hit_chance(rng);
+            }
+        }
         if any_crit {
             self.on_melee_crit(t, rap, out);
         }
