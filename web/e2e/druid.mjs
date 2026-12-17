@@ -22,11 +22,9 @@ try {
   await page.reload();
 
   // Kathris: three waves of souls away from the boss.
+  await page.getByLabel("Raid").selectOption({ label: "Hyjal Summit" });
   await page.getByRole("button", { name: /^Boss:/ }).click();
-  const kathris = page.getByRole("button", { name: /Kathris the Haunted/ });
-  const hyjal = page.getByRole("button", { name: /Hyjal Summit/ });
-  if ((await hyjal.getAttribute("aria-expanded")) !== "true") await hyjal.click();
-  await kathris.click();
+  await page.getByRole("button", { name: /Kathris the Haunted/ }).click();
   const role = page.getByLabel("Role on adds");
   assert.equal(await role.inputValue(), "boss", "the default role is boss first");
 
