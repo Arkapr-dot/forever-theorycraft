@@ -96,7 +96,7 @@ const ui: Record<string, Pick<ClassInfo, "subtitle" | "rotation" | "defaultRace"
     defaultRace: "orc",
     subtitle: "Fury warrior DPS simulator for WoW Forever",
     // Execute only works in the last 20% of the fight; Heroic Strike is the rage sink.
-    rotation: ["death_wish", "bloodthirst", "mortal_strike", "whirlwind", "execute", "heroic_strike"],
+    rotation: ["bloodrage", "death_wish", "bloodthirst", "mortal_strike", "whirlwind", "execute", "heroic_strike"],
   },
 };
 
