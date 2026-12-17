@@ -130,8 +130,9 @@ impl<'a> Model<'a> {
         {
             return Err("uptime windows must be in time order".into());
         }
-        if !(f.duration_seconds > 0.0) {
-            return Err("fight duration must be above 0".into());
+        // Upper limits keep a shared build file from running a browser tab for hours.
+        if !(f.duration_seconds > 0.0 && f.duration_seconds <= 3600.0) {
+            return Err("fight duration must be above 0 and at most 3600 seconds".into());
         }
         if f.targets
             .windows(2)
@@ -142,8 +143,8 @@ impl<'a> Model<'a> {
         if !(0.0..=100.0).contains(&f.precast_percent) {
             return Err("precast_percent must be between 0 and 100".into());
         }
-        if f.iterations == 0 {
-            return Err("iterations must be at least 1".into());
+        if !(1..=100_000).contains(&f.iterations) {
+            return Err("iterations must be between 1 and 100000".into());
         }
         let stats = derive_stats(data, c)?;
         let mut add_stats: Vec<(u32, Stats)> = Vec::new();

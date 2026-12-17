@@ -10,5 +10,5 @@ name = "forever-data"
 path = "src/main.rs"
 
 [dependencies]
-rusqlite = { version = "0.37", features = ["bundled", "column_decltype"] }
+rusqlite = { version = "0.41", features = ["bundled", "column_decltype"] }
 serde_json = { version = "1", features = ["preserve_order"] }

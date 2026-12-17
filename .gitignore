@@ -8,3 +8,6 @@
 /web/src/generated/
 .claude/worktrees/
 __pycache__/
+# Raw combat logs hold player names: never commit them.
+/logs/
+*CombatLog*.txt
