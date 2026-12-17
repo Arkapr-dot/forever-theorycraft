@@ -15,16 +15,6 @@ impl<'a> Model<'a> {
         log: &impl Fn(&mut RunOut, f64, usize, &str, f64),
         extra_ok: bool,
     ) {
-        let m = self
-            .stats
-            .melee
-            .as_ref()
-            .expect("melee swing needs melee stats");
-        let w = if off_hand {
-            m.off_hand.as_ref().unwrap_or(&self.stats.weapon)
-        } else {
-            &self.stats.weapon
-        };
         let o = self.roll_table(
             rng,
             true,
@@ -32,15 +22,8 @@ impl<'a> Model<'a> {
             true,
             if off_hand { self.off_crit_delta } else { 0.0 },
         );
-        let st = self.st();
-        let table = st
-            .melee
-            .as_ref()
-            .unwrap_or(m)
-            .hand(off_hand, st.miss_percent);
         let tl = &mut out.tally[0];
         tl.casts += 1.0;
-        let mut dmg = 0.0;
         match o {
             Outcome::Miss => tl.misses += 1.0,
             Outcome::Dodge => tl.dodges += 1.0,
@@ -48,32 +31,13 @@ impl<'a> Model<'a> {
             Outcome::Hit => tl.hits += 1.0,
             Outcome::Crit => tl.crits += 1.0,
         }
-        if landed(o) {
-            let base = w.min_damage
-                + rng.unit() * (w.max_damage - w.min_damage)
-                + rap / self.rap_divisor * w.speed;
-            let shape = match o {
-                Outcome::Crit => self.crit_mult[0],
-                Outcome::Glance => {
-                    table.glance_low + rng.unit() * (table.glance_high - table.glance_low)
-                }
-                _ => 1.0,
-            };
-            let hand = if off_hand {
-                m.off_hand_damage_multiplier
-            } else {
-                1.0
-            };
-            dmg = base
-                * hand
-                * self.damage_mult[0]
-                * self.hand_armor(off_hand, t, out.debuff_armor(t))
-                * shape
-                * self.damage_factor(t);
-        }
+        let dmg = self.swing_damage(o, off_hand, t, rap, rng, out.debuff_armor(t));
         out.tally[0].credit(dmg, out.on_add);
         out.add(t, dmg);
         log(out, t, 0, outcome_name(o), dmg);
+        if out.cleaving && self.fight.extra_targets(t) > 0 {
+            self.cleave_swing(off_hand, t, rap, rng, out, log);
+        }
         if landed(o) {
             out.rage_gain += self.rage_from_hit(dmg, off_hand, rng);
         }
@@ -156,6 +120,107 @@ impl<'a> Model<'a> {
             }
             _ => 1.0,
         }
+    }
+
+    /// Damage of a swing that rolled `o`, against the target `on_add` points at.
+    fn swing_damage(
+        &self,
+        o: Outcome,
+        off_hand: bool,
+        t: f64,
+        rap: f64,
+        rng: &mut Rng,
+        debuff: f64,
+    ) -> f64 {
+        if !landed(o) {
+            return 0.0;
+        }
+        let m = self
+            .stats
+            .melee
+            .as_ref()
+            .expect("melee swing needs melee stats");
+        let w = if off_hand {
+            m.off_hand.as_ref().unwrap_or(&self.stats.weapon)
+        } else {
+            &self.stats.weapon
+        };
+        let st = self.st();
+        let table = st
+            .melee
+            .as_ref()
+            .unwrap_or(m)
+            .hand(off_hand, st.miss_percent);
+        let base = w.min_damage
+            + rng.unit() * (w.max_damage - w.min_damage)
+            + rap / self.rap_divisor * w.speed;
+        let shape = match o {
+            Outcome::Crit => self.crit_mult[0],
+            Outcome::Glance => {
+                table.glance_low + rng.unit() * (table.glance_high - table.glance_low)
+            }
+            _ => 1.0,
+        };
+        let hand = if off_hand {
+            m.off_hand_damage_multiplier
+        } else {
+            1.0
+        };
+        base * hand
+            * self.damage_mult[0]
+            * self.hand_armor(off_hand, t, debuff)
+            * shape
+            * self.damage_factor(t)
+    }
+
+    /// Blade Flurry: the swing strikes one more target in reach, rolled on its own
+    /// and at full damage (the window's damage factor does not apply, as for an
+    /// ability's extra targets). On an add with the boss in reach the boss is that target.
+    /// It starts no poisons or procs.
+    fn cleave_swing(
+        &self,
+        off_hand: bool,
+        t: f64,
+        rap: f64,
+        rng: &mut Rng,
+        out: &mut RunOut,
+        log: &impl Fn(&mut RunOut, f64, usize, &str, f64),
+    ) {
+        let on = self.on_add.get();
+        let boss = on.is_some() && self.fight.add_at(t).is_some_and(|x| x.boss_in_reach);
+        if boss {
+            self.on_add.set(None);
+        }
+        let o = self.roll_table(
+            rng,
+            true,
+            off_hand,
+            true,
+            if off_hand { self.off_crit_delta } else { 0.0 },
+        );
+        let debuff = if boss { out.debuff_armor(t) } else { 0.0 };
+        let dmg = self.swing_damage(o, off_hand, t, rap, rng, debuff) / self.fight.damage_factor(t);
+        if landed(o) {
+            if boss {
+                out.tally[0].damage += dmg;
+                out.add_to_boss(t, dmg);
+            } else {
+                out.tally[0].add_damage += dmg;
+                out.add_to_adds(t, dmg);
+            }
+            log(
+                out,
+                t,
+                0,
+                &format!(
+                    "{} ({})",
+                    outcome_name(o),
+                    if boss { "boss" } else { "add" }
+                ),
+                dmg,
+            );
+        }
+        self.on_add.set(on);
     }
 
     /// The unhasted speed of the main hand or the off hand weapon.

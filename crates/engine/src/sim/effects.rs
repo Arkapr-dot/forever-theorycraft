@@ -44,6 +44,8 @@ pub(super) struct Extra {
     pub(super) stealth_free: Option<(usize, f64)>,
     /// Energy the next finisher costs less (Boot Knife).
     pub(super) finisher_discount: f64,
+    /// The latest kill a use of a Remorseless Attacks ability has taken its crit from.
+    pub(super) kill_used: f64,
 }
 
 /// Damage over time from a proc (Bloodrazor's bleed): a new proc replaces it.
@@ -262,7 +264,7 @@ impl<'a> Model<'a> {
         if rng.unit() * 100.0 >= chance {
             return;
         }
-        if rng.unit() * 100.0 < p.resist_percent {
+        if rng.unit() * 100.0 < p.resist_percent.max(self.st().miss_percent) {
             out.tally[i + 1].misses += 1.0;
             log(out, t, i + 1, "resist", 0.0);
             return;
@@ -410,7 +412,21 @@ impl<'a> Model<'a> {
         if sure {
             extra.sure_crit = None;
         }
-        let bonus = self.crit_bonus[i] + if sure { 100.0 } else { 0.0 };
+        // The newest kill still inside its window gives its crit to this one use.
+        let (kill_points, kill_seconds) = self.kill_crit[i];
+        let kill = self
+            .kills
+            .iter()
+            .copied()
+            .filter(|&k| k <= t + EPS && t < k + kill_seconds - EPS && k > extra.kill_used)
+            .fold(f64::NEG_INFINITY, f64::max);
+        let kill_bonus = if kill_points > 0.0 && kill > f64::NEG_INFINITY {
+            extra.kill_used = kill;
+            kill_points
+        } else {
+            0.0
+        };
+        let bonus = self.crit_bonus[i] + kill_bonus + if sure { 100.0 } else { 0.0 };
         let o = if a.cannot_miss {
             if sure {
                 if a.can_crit {
@@ -513,7 +529,6 @@ impl<'a> Model<'a> {
         // Both weapons (Mutilate): a landed main hand brings the off hand, which rolls
         // its own crit; a sure crit makes both crit.
         let mut off_crit = false;
-        let mut off_landed = false;
         // Whirlwind: the off hand rolls its own table, whatever the main hand did.
         let off_struck = a.hands_roll_apart
             && self
@@ -545,7 +560,6 @@ impl<'a> Model<'a> {
                 out.add(t, off_dmg);
             }
             off_crit = oo == Outcome::Crit;
-            off_landed = landed(oo);
             log(
                 out,
                 t,
@@ -665,8 +679,13 @@ impl<'a> Model<'a> {
         // boss's uptime factor does not apply to them). Their crits start no talent effects.
         // On an add with the boss in reach, the boss is the first extra target: it
         // rolls with the boss's level and armor and counts as boss damage.
-        if a.deals_direct_damage() && a.max_targets > 1 {
-            let extra = (a.max_targets - 1).min(adds_in_reach);
+        let max_targets = if out.cleaving && a.weapon_damage {
+            a.max_targets.max(2)
+        } else {
+            a.max_targets
+        };
+        if a.deals_direct_damage() && max_targets > 1 {
+            let extra = (max_targets - 1).min(adds_in_reach);
             let on = self.on_add.get();
             let boss_first = on.is_some() && self.fight.add_at(t).is_some_and(|x| x.boss_in_reach);
             for k in 0..extra {

@@ -1,17 +1,22 @@
-// The active character: portrait, name, level/race/class, talent summary and key stats.
-import { ChevronDown, ChevronRight, BookOpen, Pencil, Network } from "lucide-react";
+// The active character: class art, name, level/race/class, talent summary and key stats.
+import { ArrowRight, ChevronDown, ChevronRight, BookOpen, Pencil, Network } from "lucide-react";
 import { useState } from "react";
 import { classById, classes, newCharacter, type ClassInfo } from "./classes";
 import type { Character, ClassData, Stats } from "./engine";
 import { budget, inTree, spent, treeNames } from "./talents";
-import { classColor, clock, GameIcon } from "./ui";
+import { classColor, clock } from "./ui";
+import hunterArt from "./art/hunter.webp";
+
+/** Ink artwork per class; the others show their initial until they have art. */
+/** Class portraits; a class without one shows its initial. */
+export const ART: Record<string, string> = { hunter: hunterArt };
 
 interface Props {
   c: Character; cls: ClassInfo; stats?: Stats; manaOut?: number;
   /** True when the shown simulation matches the current character. */
   simulated: boolean;
   setC: (f: (old: Character) => Character) => void;
-  openTalents: () => void; openSheet: () => void;
+  openTalents: () => void; openSheet: () => void; manage: () => void;
 }
 
 const num = (d: ClassData, name: string) => {
@@ -25,7 +30,7 @@ function manaPer5(d: ClassData, spirit: number, mp5: number) {
   return ((num(d, "spirit_regen_base") + num(d, "spirit_regen_per_spirit") * spirit) * 5) / tick + mp5;
 }
 
-export function CharacterCard({ c, cls, stats, manaOut, simulated, setC, openTalents, openSheet }: Props) {
+export function CharacterCard({ c, cls, stats, manaOut, simulated, setC, openTalents, openSheet, manage }: Props) {
   const [editing, setEditing] = useState(false);
   const data = cls.data as ClassData;
   const tree = data.talents;
@@ -36,46 +41,46 @@ export function CharacterCard({ c, cls, stats, manaOut, simulated, setC, openTal
   const s = stats;
 
   return (
-    <aside className="profile" aria-label="Active character">
-      <div className="portrait" style={{ ["--cls" as string]: classColor[cls.id] ?? "#8a98ca" }}>
-        <div className="crest" aria-hidden><GameIcon icon={`classicon_${cls.id}`} name={cls.name} size={72} /></div>
-        <div className="identity">
-          {editing ? (
-            <input className="nameinput" autoFocus defaultValue={c.name} aria-label="Character name" maxLength={40}
-              onBlur={(e) => { const v = e.target.value.trim(); setC((o) => ({ ...o, name: v || o.name })); setEditing(false); }}
-              onKeyDown={(e) => { if (e.key === "Enter" || e.key === "Escape") e.currentTarget.blur(); }} />
-          ) : (
-            <div className="namerow">
-              <h2 className="who">{c.name}</h2>
-              <button type="button" className="iconbtn" aria-label="Rename" title="Rename" onClick={() => setEditing(true)}><Pencil size={16} /></button>
-            </div>
-          )}
-          <div className="idline">
-            <label className="inline">
-              Level
-              <input type="number" min={1} max={60} value={c.level} aria-label="Level"
-                onChange={(e) => setC((o) => newCharacter(cls, o.race, Number(e.target.value) || 1, o))} />
-            </label>
-            <span aria-hidden>·</span>
-            <label className="inline pick">
-              <span>{cls.races.find((r) => r.id === c.race)?.name ?? "Race"}</span>
-              <ChevronDown size={14} aria-hidden />
-              <select value={c.race ?? ""} aria-label="Race" onChange={(e) => setC((o) => newCharacter(cls, e.target.value, o.level, o))}>
-                {cls.races.map((r) => (
-                  <option key={r.id} value={r.id} disabled={r.status === "missing"} title={r.note}>
-                    {r.name}{r.status === "missing" ? " (no data yet)" : r.status === "placeholder" ? " (estimated)" : ""}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label className="inline pick classname" style={{ color: classColor[cls.id] }}>
-              <span>{cls.name}</span>
-              <ChevronDown size={14} aria-hidden />
-              <select value={cls.id} aria-label="Class" onChange={(e) => setC((o) => newCharacter(classById(e.target.value), o.race, o.level, o))}>
-                {classes.map((k) => <option key={k.id} value={k.id} disabled={!k.ready}>{k.name}{k.ready ? "" : " (coming soon)"}</option>)}
-              </select>
-            </label>
+    <aside className="profile" aria-label="Active character" style={{ ["--cls" as string]: classColor[cls.id] ?? "#8a98ca" }}>
+      <div className="portrait">
+        {ART[cls.id] ? <img src={ART[cls.id]} alt="" /> : <span aria-hidden>{cls.name[0]}</span>}
+      </div>
+      <div className="identity">
+        {editing ? (
+          <input className="nameinput" autoFocus defaultValue={c.name} aria-label="Character name" maxLength={40}
+            onBlur={(e) => { const v = e.target.value.trim(); setC((o) => ({ ...o, name: v || o.name })); setEditing(false); }}
+            onKeyDown={(e) => { if (e.key === "Enter" || e.key === "Escape") e.currentTarget.blur(); }} />
+        ) : (
+          <div className="namerow">
+            <h2 className="who">{c.name}</h2>
+            <button type="button" className="iconbtn" aria-label="Rename" title="Rename" onClick={() => setEditing(true)}><Pencil size={16} /></button>
           </div>
+        )}
+        <div className="idline">
+          <label className="inline">
+            Level
+            <input type="number" min={1} max={60} value={c.level} aria-label="Level"
+              onChange={(e) => setC((o) => newCharacter(cls, o.race, Number(e.target.value) || 1, o))} />
+          </label>
+          <span aria-hidden>·</span>
+          <label className="inline pick">
+            <span>{cls.races.find((r) => r.id === c.race)?.name ?? "Race"}</span>
+            <ChevronDown size={14} aria-hidden />
+            <select value={c.race ?? ""} aria-label="Race" onChange={(e) => setC((o) => newCharacter(cls, e.target.value, o.level, o))}>
+              {cls.races.map((r) => (
+                <option key={r.id} value={r.id} disabled={r.status === "missing"} title={r.note}>
+                  {r.name}{r.status === "missing" ? " (no data yet)" : r.status === "placeholder" ? " (estimated)" : ""}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="inline pick classname">
+            <span>{cls.name}</span>
+            <ChevronDown size={14} aria-hidden />
+            <select value={cls.id} aria-label="Class" onChange={(e) => setC((o) => newCharacter(classById(e.target.value), o.race, o.level, o))}>
+              {classes.map((k) => <option key={k.id} value={k.id} disabled={!k.ready}>{k.name}{k.ready ? "" : " (coming soon)"}</option>)}
+            </select>
+          </label>
         </div>
       </div>
 
@@ -93,6 +98,8 @@ export function CharacterCard({ c, cls, stats, manaOut, simulated, setC, openTal
           </button>
         )}
 
+        <details className="builddetails" open={!window.matchMedia("(max-width: 660px)").matches}>
+        <summary>Build details</summary>
         <section className="statblock">
           <h3>Offense</h3>
           <div className="stat"><span>Attack power</span><b>{s ? s.attack_power.toFixed(0) : "–"}</b></div>
@@ -117,10 +124,12 @@ export function CharacterCard({ c, cls, stats, manaOut, simulated, setC, openTal
           </div>
         </section>
         )}
+        </details>
 
         <button type="button" className="detailslink" onClick={openSheet} disabled={!stats}>
           <span className="row"><BookOpen size={17} aria-hidden /> Character details</span><ChevronRight size={16} aria-hidden />
         </button>
+        <button type="button" className="managelink" onClick={manage}>Manage characters <ArrowRight size={15} aria-hidden /></button>
       </div>
     </aside>
   );

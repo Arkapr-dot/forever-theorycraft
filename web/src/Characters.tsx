@@ -6,6 +6,7 @@ import { add, duplicate, exportBuild, newId, readBuild, remove, withEntry, type 
 import { classById, newCharacter } from "./classes";
 import type { ClassData } from "./engine";
 import { inTree, treeNames } from "./talents";
+import { ART } from "./CharacterCard";
 import { classColor, GameIcon } from "./ui";
 
 interface Props {
@@ -33,7 +34,7 @@ function Card({ e, active, only, setStore, open }: { e: Entry; active: boolean; 
   return (
     <li className={`charcard${active ? " open" : ""}`} style={{ ["--cls" as string]: classColor[cls.id] ?? "#8a98ca" }}>
       <div className="charhead">
-        <GameIcon icon={`classicon_${cls.id}`} name={cls.name} size={40} />
+        {ART[cls.id] ? <img className="charart" src={ART[cls.id]} alt="" /> : <GameIcon icon={`classicon_${cls.id}`} name={cls.name} size={40} />}
         <div className="charname">
           {renaming ? (
             <input className="nameinput" autoFocus defaultValue={c.name} aria-label="Character name" maxLength={40}
@@ -44,7 +45,7 @@ function Card({ e, active, only, setStore, open }: { e: Entry; active: boolean; 
               }}
               onKeyDown={(ev) => { if (ev.key === "Enter" || ev.key === "Escape") ev.currentTarget.blur(); }} />
           ) : <h3>{c.name}</h3>}
-          <small>Level {c.level} {race} <span style={{ color: classColor[cls.id] }}>{cls.name}</span></small>
+          <small>Level {c.level} {race} <span className="classname">{cls.name}</span></small>
         </div>
         {active && <span className="badge">Open</span>}
       </div>

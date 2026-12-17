@@ -181,6 +181,9 @@ pub enum EffectKind {
     /// A crit makes the target bleed for this share of the main-hand weapon's average
     /// damage over `magnitude` seconds, in `tick_seconds` steps (Deep Wounds).
     BleedOnCritWeaponPercent,
+    /// Crit chance in points for the next use of the listed abilities after a kill,
+    /// for `magnitude` seconds (Remorseless Attacks).
+    KillCritPercent,
 }
 
 impl Effect {
@@ -311,6 +314,18 @@ impl TalentBonuses {
             if e.kind == EffectKind::ComboRefund && e.covers(source) {
                 out.0 = e.magnitude.unwrap_or(5.0).max(0.0) as u32;
                 out.1 += v.max(0.0) as u32;
+            }
+        }
+        out
+    }
+
+    /// Crit points the next use of `source` gets after a kill, and for how many seconds.
+    pub fn kill_crit(&self, source: &str) -> (f64, f64) {
+        let mut out = (0.0, 0.0);
+        for (e, v) in &self.scoped {
+            if e.kind == EffectKind::KillCritPercent && e.covers(source) {
+                out.0 += v;
+                out.1 = e.magnitude.unwrap_or(0.0);
             }
         }
         out

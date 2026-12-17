@@ -406,7 +406,8 @@ pub struct WeaponProc {
     pub min_damage: f64,
     #[serde(default)]
     pub max_damage: f64,
-    /// Chance in percent that the target resists it.
+    /// Least chance in percent that the target resists it; the character's special-attack
+    /// miss chance (lowered by hit) counts too when it is higher.
     #[serde(default)]
     pub resist_percent: f64,
     /// Crit damage multiplier of the proc.
@@ -635,6 +636,9 @@ pub struct Buff {
     /// All damage dealt, in percent, while it lasts (Death Wish).
     #[serde(default)]
     pub damage_percent: f64,
+    /// Melee swings and weapon attacks strike one more target in reach (Blade Flurry).
+    #[serde(default)]
+    pub cleave: bool,
 }
 
 impl Ability {
