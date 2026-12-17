@@ -86,6 +86,10 @@ pub(crate) struct Model<'a> {
     pub(super) combo_on_crit: Vec<f64>,
     /// Per ability: the combo points a finisher must spend, and the points it gives back.
     pub(super) combo_refund: Vec<(u32, u32)>,
+    /// Per ability: extra damage in percent of direct hits while the target bleeds (talents).
+    pub(super) bleeding_percent: Vec<f64>,
+    /// Energy a finisher with `energy_conversion` turns into damage; set before it resolves.
+    pub(super) spare_energy: Cell<f64>,
     pub(super) combo_on_hit: Vec<Vec<ComboChance>>,
     pub(super) max_energy_use: Vec<f64>,
     pub(super) gates: Vec<Gate>,
@@ -509,6 +513,10 @@ impl<'a> Model<'a> {
             .iter()
             .map(|(n, _)| talents.combo_on_hit(n))
             .collect();
+        let bleeding_percent = abilities
+            .iter()
+            .map(|(n, _)| talents.bleeding_damage_percent(n))
+            .collect();
         let max_energy_use = abilities
             .iter()
             .map(|(n, _)| {
@@ -666,6 +674,8 @@ impl<'a> Model<'a> {
             crit_bonus,
             combo_on_crit,
             combo_refund,
+            bleeding_percent,
+            spare_energy: Cell::new(0.0),
             combo_on_hit,
             max_energy_use,
             gates,

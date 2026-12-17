@@ -44,6 +44,8 @@ pub(super) struct Extra {
     pub(super) stealth_free: Option<(usize, f64)>,
     /// Energy the next finisher costs less (Boot Knife).
     pub(super) finisher_discount: f64,
+    /// A landed finisher turned all the energy left into damage: the pool is empty.
+    pub(super) energy_spent: bool,
 }
 
 /// Damage over time from a proc (Bloodrazor's bleed): a new proc replaces it.
@@ -452,9 +454,22 @@ impl<'a> Model<'a> {
                 1.0
             };
             if a.deals_direct_damage() {
+                // Rend and Tear: the character's own bleed is running on the target.
+                let bleeding = if self.bleeding_percent[i] > 0.0
+                    && dots[self.dot_slot(0, t)..][..self.abilities.len()]
+                        .iter()
+                        .flatten()
+                        .any(|d| d.bleed)
+                {
+                    1.0 + self.bleeding_percent[i] / 100.0
+                } else {
+                    1.0
+                };
                 dmg = self.direct_damage(i, o, rng, rap, points, t, a.off_hand, debuff)
                     * self.damage_factor(t)
-                    * poisoned;
+                    * poisoned
+                    * bleeding;
+                extra.energy_spent = a.energy_conversion > 0.0;
             }
             if let Some(d) = &a.dot {
                 // A table by combo points gives total damage, duration and attack power per

@@ -1,4 +1,4 @@
-use forever_engine::{Character, ClassData, derive_stats, talent_points};
+use forever_engine::{Character, ClassData, derive_stats, simulate, talent_points};
 use std::collections::{BTreeMap, BTreeSet};
 
 fn data() -> ClassData {
@@ -19,32 +19,320 @@ fn night_elf_level_1_hand_calculated() {
         Character::from_json(r#"{"class":"druid","race":"night_elf","level":1,"weapon_skill":5}"#)
             .unwrap();
     let s = derive_stats(&data(), &c).unwrap();
-    close(s.attack_power, 2.0 * 18.0 - 20.0);
+    // Cat Form: 2 x level + 2 x strength + agility - 20.
+    close(s.attack_power, 2.0 + 36.0 + 25.0 - 20.0);
     close(s.crit_percent, 25.0 / 20.0);
     close(s.health, 33.0 + 19.0);
     // first 20 intellect give 1 mana each, the other 2 give 15
     close(s.mana, 17.0 + 20.0 + 2.0 * 15.0);
     close(s.miss_percent, 5.0);
-    close(s.attack_interval, 3.0);
+    // The cat swings every second for 0.85 to 1.25 x level, whatever weapon it holds.
+    close(s.attack_interval, 1.0);
+    close(s.weapon.min_damage, 0.85);
+    close(s.weapon.max_damage, 1.25);
 }
 
 #[test]
-fn night_elf_level_60_hand_calculated() {
+fn night_elf_level_60_cat_hand_calculated() {
     // Base row: 62 str, 65 agi, 69 sta, 100 int, 110 spi, 1483 health, 1244 mana.
-    let c =
-        Character::from_json(include_str!("../../../examples/night-elf-druid-60.json")).unwrap();
+    let c = example();
     let s = derive_stats(&data(), &c).unwrap();
-    // strength 62 + 80 = 142: 2 * 142 - 20 + 100 gear
-    close(s.attack_power, 364.0);
-    // agility 125 / 20, gear crit 2 loses 0.6 * 3, everything loses 3
-    close(s.crit_percent, 125.0 / 20.0 + (2.0 - 1.8) - 3.0);
-    close(s.health, 1483.0 + 20.0 + 49.0 * 10.0);
-    close(s.mana, 1244.0 + 20.0 + (100.0 + 120.0 - 20.0) * 15.0);
-    // +3 target, skill 300: gap 15, miss 5 + 15 * 0.2 = 8, suppression 1; 4 hit counts as 3.
+    // Strength 62 + 100, Heart of the Wild 5 ranks: +10%.
+    close(s.strength, 162.0 * 1.1);
+    // 2 x 60 + 2 x 178.2 + 195 - 20, 120 gear, Predatory Strikes 3 ranks: 1.5 x level.
+    close(s.attack_power, 120.0 + 356.4 + 195.0 - 20.0 + 120.0 + 90.0);
+    // Agility 195 / 20; gear 4 + Sharpened Claws 6 + Leader of the Pack 3, minus 0.6 x 3
+    // for the level gap; everything loses 3.
+    close(s.crit_percent, 195.0 / 20.0 + (4.0 + 6.0 + 3.0 - 1.8) - 3.0);
+    // Mana comes from intellect 160: the first 20 give 1 each, then 15 each.
+    close(s.mana, 1244.0 + 20.0 + 140.0 * 15.0);
+    // +3 target, skill 300: gap 15, miss 5 + 15 x 0.2 = 8, suppression 1; 6 hit counts as 5.
     close(s.hit_cap_percent, 9.0);
-    close(s.miss_percent, 5.0);
-    // placeholders are listed
-    assert!(s.gaps.iter().any(|g| g.name == "ap_per_strength"));
+    close(s.miss_percent, 3.0);
+    // Level 60 cat damage 51 to 75 at 1.0 s; 100 energy, 20 every 2 s.
+    close(s.weapon.min_damage, 51.0);
+    close(s.weapon.max_damage, 75.0);
+    let e = s.energy.as_ref().unwrap();
+    close(e.max, 100.0);
+    close(e.per_tick, 20.0);
+    close(e.tick_seconds, 2.0);
+    // the unverified cat sheet is listed
+    assert!(s.gaps.iter().any(|g| g.name == "cat_ap_per_strength"));
+}
+
+fn example() -> Character {
+    Character::from_json(include_str!("../../../examples/night-elf-druid-60.json")).unwrap()
+}
+
+fn set(d: &mut ClassData, name: &str, value: f64) {
+    d.values.get_mut(name).unwrap().value = value;
+}
+
+/// A level 60 cat whose attacks always land for a fixed amount: no race, gear, crit,
+/// miss, dodge or armor; the cat hits for exactly 60 and every ability costs nothing
+/// but the ones a test sets. Attack power 2 x 60 + 2 x 100 + 100 - 20 = 400.
+fn certain() -> (ClassData, Character) {
+    let mut d = data();
+    for name in [
+        "base_miss_percent",
+        "dodge_base_percent",
+        "glance_base_percent",
+    ] {
+        set(&mut d, name, 0.0);
+    }
+    set(&mut d, "agility_per_crit_percent", 1e9);
+    set(&mut d, "cat_damage_min_per_level", 1.0);
+    set(&mut d, "cat_damage_max_per_level", 1.0);
+    for a in d.abilities.values_mut() {
+        for r in &mut a.value.ranks {
+            if let Some(cd) = r.combo_damage.as_mut() {
+                cd.max_one_point = cd.min_one_point;
+            }
+        }
+    }
+    let mut c = example();
+    c.race = None;
+    c.talents.clear();
+    c.strength = 100.0;
+    c.agility = 100.0;
+    c.gear_attack_power = 0.0;
+    c.gear_crit_percent = 0.0;
+    c.gear_hit_percent = 0.0;
+    c.target_level_diff = 0;
+    c.weapon_skill = 300.0;
+    c.fight.target_armor = 0.0;
+    c.fight.iterations = 2;
+    c.fight.energy_tick_phase = Some(2.0); // energy ticks at 2, 4, 6 s
+    (d, c)
+}
+
+fn source<'a>(
+    r: &'a forever_engine::SimResult,
+    name: &str,
+) -> &'a forever_engine::sim::SourceResult {
+    r.sources.iter().find(|s| s.name == name).unwrap()
+}
+
+#[test]
+fn cat_auto_attack_hand_calculated() {
+    let (d, mut c) = certain();
+    c.rotation.clear();
+    c.fight.duration_seconds = 3.5;
+    // Attack power 400 adds 400 / 14 per second of speed; swings at 0, 1, 2 and 3 s.
+    let r = simulate(&d, &c).unwrap();
+    close(source(&r, "melee").damage, 4.0 * (60.0 + 400.0 / 14.0));
+}
+
+#[test]
+fn shred_hand_calculated() {
+    let (d, mut c) = certain();
+    c.rotation = vec!["shred".into()];
+    c.fight.duration_seconds = 0.5;
+    // 200% of the cat's hit (60 + 400 / 14 x 1.0 s) plus 80 at rank 5.
+    let r = simulate(&d, &c).unwrap();
+    close(
+        source(&r, "shred").damage,
+        2.0 * (60.0 + 400.0 / 14.0) + 80.0,
+    );
+    close(source(&r, "shred").casts, 1.0);
+}
+
+#[test]
+fn claw_hand_calculated() {
+    let (d, mut c) = certain();
+    c.rotation = vec!["claw".into()];
+    c.fight.duration_seconds = 0.5;
+    // 140% of the hit plus 115 at rank 5.
+    let r = simulate(&d, &c).unwrap();
+    close(
+        source(&r, "claw").damage,
+        1.4 * (60.0 + 400.0 / 14.0) + 115.0,
+    );
+}
+
+#[test]
+fn rake_hand_calculated() {
+    let (d, mut c) = certain();
+    c.rotation = vec!["rake".into()];
+    c.fight.duration_seconds = 9.5;
+    // Rank 4: 76 at once and 126 over 9 s in ticks at 3, 6 and 9 s; the bleed ending at
+    // 9 s lets a second Rake hit for 76 (its own ticks come after the fight).
+    let r = simulate(&d, &c).unwrap();
+    close(source(&r, "rake").casts, 2.0);
+    close(source(&r, "rake").damage, 2.0 * 76.0 + 126.0);
+    close(source(&r, "rake").ticks, 3.0);
+}
+
+#[test]
+fn rip_by_combo_points_hand_calculated() {
+    // Shreds cost nothing here and build a point a second; Rip waits for n points.
+    for (points, total, per_tick_ap) in [
+        (1u32, 305.0, 0.01),
+        (2, 497.0, 0.02),
+        (3, 688.0, 0.03),
+        (4, 880.0, 0.04),
+        (5, 1071.0, 0.04),
+    ] {
+        let (mut d, mut c) = certain();
+        d.abilities.get_mut("shred").unwrap().value.energy_cost = 0.0;
+        c.rotation = vec!["rip".into(), "shred".into()];
+        c.min_combo_points.insert("rip".into(), points);
+        // Rip at `points` seconds; its six ticks come 2 s apart, the sixth 12 s later,
+        // when a second Rip starts that the fight ends 0.5 s after.
+        c.fight.duration_seconds = points as f64 + 12.5;
+        let r = simulate(&d, &c).unwrap();
+        let rip = source(&r, "rip");
+        close(rip.casts, 2.0);
+        close(rip.ticks, 6.0);
+        // 400 attack power x min(0.06 x points, 0.24) / 6 per tick, 12 s in all.
+        close(rip.damage, total + 6.0 * per_tick_ap * 400.0);
+    }
+}
+
+#[test]
+fn ferocious_bite_converts_spare_energy_hand_calculated() {
+    let (mut d, mut c) = certain();
+    d.abilities.get_mut("shred").unwrap().value.energy_cost = 0.0;
+    c.rotation = vec!["ferocious_bite".into(), "shred".into()];
+    c.fight.duration_seconds = 11.5;
+    // Shreds at 0 to 4 s build five points. Rank 6 at 5 points: 969 plus 0.03 x 400 x 5 attack
+    // power. The bite at 5 s costs 35 of the 100 energy, and the 65 left give 3.3 each, which
+    // empties the pool. Ticks at 6, 8 and 10 s give 60 energy: the next five points come at
+    // 10 s, so the bite at 11 s spends 35 and converts 25.
+    let r = simulate(&d, &c).unwrap();
+    let bite = source(&r, "ferocious_bite");
+    close(bite.casts, 2.0);
+    close(
+        bite.damage,
+        (969.0 + 60.0 + 65.0 * 3.3) + (969.0 + 60.0 + 25.0 * 3.3),
+    );
+}
+
+fn talented() -> (ClassData, Character) {
+    let (d, mut c) = certain();
+    // Ferocity 5, Savage Fury 2, Shredding Attacks 3, Predatory Strikes 3 and Rend and
+    // Tear 5, with the points in the tiers below that they need.
+    c.talents = [
+        ("ferocity", 5),
+        ("feral_swiftness", 2),
+        ("feral_instinct", 3),
+        ("brutal_impact", 2),
+        ("thick_hide", 3),
+        ("shredding_attacks", 3),
+        ("savage_fury", 2),
+        ("feral_charge", 1),
+        ("predatory_strikes", 3),
+        ("predatory_discipline", 1),
+        ("rend_and_tear", 5),
+    ]
+    .into_iter()
+    .map(|(k, v)| (k.to_string(), v))
+    .collect();
+    (d, c)
+}
+
+#[test]
+fn rend_and_tear_needs_the_characters_own_bleed_hand_calculated() {
+    let (d, mut c) = talented();
+    // Attack power 400 + 90 (Predatory Strikes: 1.5 x level); Shred costs 60 - 18.
+    let hit = 2.0 * (60.0 + 490.0 / 14.0) + 80.0;
+    c.rotation = vec!["shred".into()];
+    c.fight.duration_seconds = 0.5;
+    let r = simulate(&d, &c).unwrap();
+    // Savage Fury 2 ranks: +10%.
+    close(source(&r, "shred").damage, hit * 1.1);
+    // Rake (cost 40 - 5 from Ferocity) first: its bleed is on the target at 1 s, when the
+    // Shred lands, for Rend and Tear's +15% (energy 100 - 35 = 65, Shred needs 42).
+    c.rotation = vec!["rake".into(), "shred".into()];
+    c.fight.duration_seconds = 1.5;
+    let r = simulate(&d, &c).unwrap();
+    close(source(&r, "shred").damage, hit * 1.1 * 1.15);
+    close(source(&r, "shred").casts, 1.0);
+}
+
+#[test]
+fn crit_damage_of_natural_instinct_hand_calculated() {
+    let (d, mut c) = certain();
+    c.talents = [
+        ("ferocity", 5),
+        ("feral_swiftness", 2),
+        ("feral_instinct", 3),
+        ("brutal_impact", 2),
+        ("thick_hide", 3),
+        ("shredding_attacks", 3),
+        ("savage_fury", 2),
+        ("feral_charge", 1),
+        ("predatory_strikes", 3),
+        ("predatory_discipline", 1),
+        ("sharpened_claws", 2),
+        ("natural_instinct", 2),
+    ]
+    .into_iter()
+    .map(|(k, v)| (k.to_string(), v))
+    .collect();
+    let t = forever_engine::talents::talent_bonuses(&d, &c, &mut Default::default()).unwrap();
+    // 2x with +20% of the bonus is 2.2x on abilities, nothing on white hits.
+    close(t.crit_damage_percent("shred"), 20.0);
+    close(t.crit_damage_percent("melee"), 0.0);
+    close(t.crit_percent, 6.0);
+}
+
+#[test]
+fn blood_frenzy_adds_a_combo_point_on_a_crit_hand_calculated() {
+    let (d, mut c) = certain();
+    let t = |c: &Character| {
+        forever_engine::talents::talent_bonuses(&d, c, &mut Default::default()).unwrap()
+    };
+    c.talents = [
+        ("ferocity", 5),
+        ("feral_swiftness", 2),
+        ("feral_instinct", 3),
+        ("brutal_impact", 2),
+        ("thick_hide", 3),
+        ("sharpened_claws", 2),
+        ("blood_frenzy", 2),
+    ]
+    .into_iter()
+    .map(|(k, v)| (k.to_string(), v))
+    .collect();
+    // The talent needs Sharpened Claws; at 2 ranks it is certain for Claw, Shred and Rake only.
+    close(t(&c).combo_on_crit_percent("claw"), 100.0);
+    close(t(&c).combo_on_crit_percent("shred"), 100.0);
+    close(t(&c).combo_on_crit_percent("rake"), 100.0);
+    close(t(&c).combo_on_crit_percent("ferocious_bite"), 0.0);
+}
+
+#[test]
+fn leader_of_the_pack_is_not_counted_twice() {
+    let db =
+        forever_engine::buffs::BuffDb::from_json(include_str!("../../../data/buffs.json")).unwrap();
+    let mut c = example();
+    c.buffs = vec!["leader_of_the_pack".into()];
+    let (out, summary) = forever_engine::buffs::apply_buffs(&data(), &c, &db).unwrap();
+    close(out.gear_crit_percent, c.gear_crit_percent);
+    assert!(summary.applied.is_empty());
+    // Without the talent the raid buff counts.
+    c.talents.remove("leader_of_the_pack");
+    let (out, _) = forever_engine::buffs::apply_buffs(&data(), &c, &db).unwrap();
+    close(out.gear_crit_percent, c.gear_crit_percent + 3.0);
+}
+
+#[test]
+fn druid_golden() {
+    let a = simulate(&data(), &example()).unwrap();
+    let b = simulate(&data(), &example()).unwrap();
+    assert_eq!(a.dps_mean, b.dps_mean);
+    // Golden value: update deliberately when the model or data changes.
+    assert!((a.dps_mean - GOLDEN_DPS).abs() < 1e-6, "dps {}", a.dps_mean);
+}
+
+const GOLDEN_DPS: f64 = 183.10652194966937;
+
+#[test]
+fn example_build_is_a_legal_51_point_build() {
+    let c = example();
+    assert_eq!(c.talents.values().sum::<u32>(), 51);
+    derive_stats(&data(), &c).unwrap();
 }
 
 #[test]

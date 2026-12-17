@@ -345,7 +345,8 @@ impl<'a> Model<'a> {
         } else {
             0.0
         };
-        (weapon + a.flat_damage + a.rap_coefficient * rap + combo_damage + rage_bonus)
+        let energy = a.energy_conversion * self.spare_energy.get();
+        (weapon + a.flat_damage + a.rap_coefficient * rap + combo_damage + rage_bonus + energy)
             * self.damage_mult[i + 1]
             * armor
             * crit

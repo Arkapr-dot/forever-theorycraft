@@ -287,7 +287,19 @@
     "5": "Reduces the cost of your Maul, Primal Bite, Swipe, Claw, and Rake abilities by 5 Rage or Energy."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "effects": {
+    "value": [
+     {
+      "kind": "energy_cost",
+      "per_rank": -1,
+      "abilities": ["claw", "rake"]
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/druid (build 1.60.1.71427)",
+    "note": "1 energy cheaper per rank on Claw and Rake (the tooltip also lists Maul, Primal Bite and Swipe, which are bear or unused)."
+   }
   },
   {
    "id": "calc_druid_restoration_furor",
@@ -306,7 +318,8 @@
     "5": "Gives you a 100% chance to gain 10 Rage when shapeshifting into Bear Form or Dire Bear Form. Shapeshifting into Cat Form restores 100% of the Energy you had when last in Cat Form, plus 10 Energy per second spent outside Bear Form or Dire Bear Form, up to 100 Energy."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "sim_note": "Furor restores energy when shifting into Cat Form; the fight starts in Cat Form, so it changes nothing without powershifting (a gap)."
   },
   {
    "id": "feral_swiftness",
@@ -322,7 +335,8 @@
     "2": "Increases your movement speed while in Cat Form by 30%, and increases your chance to Dodge by 4%."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "sim_note": "Movement speed and the druid's own dodge: no effect on damage dealt."
   },
   {
    "id": "feral_instinct",
@@ -339,7 +353,8 @@
     "3": "Increases damage done by your Swipe ability by 30% and reduces the chance enemies have to detect you while Prowling as if you were 3 levels higher."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "sim_note": "Swipe is a bear ability and prowl detection has no use against a raid boss."
   },
   {
    "id": "brutal_impact",
@@ -355,7 +370,8 @@
     "2": "Increases the stun duration of your Bash and Pounce abilities by 1 sec and reduces the cooldown of Bash by 30 sec."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "sim_note": "Bash and Pounce stun: no effect on damage dealt."
   },
   {
    "id": "thick_hide",
@@ -372,7 +388,8 @@
     "3": "While in Bear Form, Cat Form, Dire Bear Form, or Moonkin Form, you gain 180 additional base Armor per level and another 3.00 base Armor for each point of defense skill beyond five times your level. This amount can be further increased by multipliers from those forms."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "sim_note": "Armor of the druid: boss attacks on the druid are not simulated."
   },
   {
    "id": "shredding_attacks",
@@ -389,7 +406,19 @@
     "3": "Reduces the Energy cost of your Shred ability by 18 and reduces the Rage cost of your Lacerate ability by 3."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "effects": {
+    "value": [
+     {
+      "kind": "energy_cost",
+      "per_rank": -6,
+      "abilities": ["shred"]
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/druid (build 1.60.1.71427)",
+    "note": "6 energy per rank off Shred. The site says it replaces Improved Shred (3 ranks); its Lacerate part is bear only."
+   }
   },
   {
    "id": "savage_fury",
@@ -405,7 +434,19 @@
     "2": "Increases the damage caused by your Claw, Rake, Shred, Maul, and Swipe abilities by 10%."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "effects": {
+    "value": [
+     {
+      "kind": "damage_percent",
+      "per_rank": 5,
+      "abilities": ["claw", "rake", "shred"]
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/druid (build 1.60.1.71427)",
+    "note": "5% per rank on Claw, Rake and Shred (also on the Rake bleed)."
+   }
   },
   {
    "id": "feral_charge",
@@ -420,7 +461,8 @@
     "1": "Requires Bear Form, Dire Bear Form\nCharge an enemy, immobilizing them and interrupting any spell they are casting for 4 sec.\n\nLeap behind an enemy."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "sim_note": "A bear charge and a leap: not simulated, the character starts in melee range."
   },
   {
    "id": "sharpened_claws",
@@ -436,7 +478,18 @@
     "2": "Increases your critical strike chance while in Bear Form, Dire Bear Form, or Cat Form by 6%."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "effects": {
+    "value": [
+     {
+      "kind": "crit_percent",
+      "per_rank": 3
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/druid (build 1.60.1.71427)",
+    "note": "3% crit per rank in Cat Form; counted like other talent crit, suppressed by target level."
+   }
   },
   {
    "id": "predatory_strikes",
@@ -453,7 +506,18 @@
     "3": "Increases your melee Attack Power in Cat Form, Bear Form, and Dire Bear Form by 150% of your level."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "effects": {
+    "value": [
+     {
+      "kind": "attack_power_per_level",
+      "per_rank": 0.5
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/druid (build 1.60.1.71427)",
+    "note": "Attack power in Cat Form = 50% of level per rank (30, 60, 90 at level 60)."
+   }
   },
   {
    "id": "lacerate",
@@ -468,7 +532,8 @@
     "1": "Lacerates the enemy target, making them bleed for 20 damage over 15 sec plus 20% weapon damage per existing application of Lacerate on the target. Causes a high amount of threat. This effect stacks up to 5 times on the same target. Its threat multiplier is now 1.5 on its weapon damage and 2.3 on its bleed (both were 3.33)."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "sim_note": "Bear Form ability."
   },
   {
    "id": "predatory_discipline",
@@ -483,7 +548,8 @@
     "1": "Your Ferocious Bite ability no longer converts extra Energy into damage, but still deals extra damage based on your excess Energy."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "sim_note": "Not simulated: the tooltip is ambiguous (no conversion, yet extra damage from excess energy); Ferocious Bite keeps its conversion."
   },
   {
    "id": "blood_frenzy",
@@ -499,7 +565,19 @@
     "2": "Gives you a 100% chance to gain an additional 5 Rage any time you get a critical strike while in Bear Form or Dire Bear Form. In addition, your non-periodic critical strikes from Cat Form abilities that generate Combo Points have a 100% chance to add an additional Combo Point."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "effects": {
+    "value": [
+     {
+      "kind": "combo_point_on_crit_percent",
+      "per_rank": 50,
+      "abilities": ["claw", "shred", "rake"]
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/druid (build 1.60.1.71427)",
+    "note": "50% per rank that a non-periodic crit of a combo point builder adds a combo point. This is Classic's Primal Fury under its Forever name (site patch notes); its rage part is bear only."
+   }
   },
   {
    "id": "leader_of_the_pack",
@@ -514,7 +592,18 @@
     "1": "While in Cat Form, Bear Form, or Dire Bear Form, the Leader of the Pack increases the Critical Strike chance of all party or raid members within 45 yards by 3%."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "effects": {
+    "value": [
+     {
+      "kind": "crit_percent",
+      "per_rank": 3
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/druid (build 1.60.1.71427)",
+    "note": "3% crit for the druid in Cat Form. The raid buff of the same name in data/buffs.json is skipped for a druid with the talent."
+   }
   },
   {
    "id": "natural_instinct",
@@ -530,7 +619,19 @@
     "2": "Increases the critical strike damage bonus of your melee abilities by 20% and increases your spell healing by 25% of your Intellect."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "effects": {
+    "value": [
+     {
+      "kind": "crit_damage_percent",
+      "per_rank": 10,
+      "abilities": ["claw", "shred", "rake", "ferocious_bite"]
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/druid (build 1.60.1.71427)",
+    "note": "Crit damage bonus of melee abilities, 10% of the bonus per rank (2x becomes 2.1x, 2.2x). Assumed not to cover white attacks (the tooltip says abilities)."
+   }
   },
   {
    "id": "rend_and_tear",
@@ -549,7 +650,19 @@
     "5": "Increases damage done by your melee abilities on Bleeding targets by 15%."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "effects": {
+    "value": [
+     {
+      "kind": "bleeding_damage_percent",
+      "per_rank": 3,
+      "abilities": ["claw", "shred", "rake", "ferocious_bite"]
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/druid (build 1.60.1.71427)",
+    "note": "3% per rank on direct melee abilities while Rake or Rip is on the target; the character's own bleeds count, other players' bleeds do not."
+   }
   },
   {
    "id": "natural_reaction",
@@ -568,7 +681,8 @@
     "5": "Increases your dodge chance by 10%, and gives you a 100% chance to gain 5 Rage each time you dodge."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "sim_note": "Dodge chance and rage on dodge: boss attacks on the druid are not simulated."
   },
   {
    "id": "primal_bite",
@@ -583,7 +697,8 @@
     "1": "Bite the target, dealing 100% normal damage plus 42 and generating a high amount of threat. Its threat multiplier is now 2.1 (was 3)."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "sim_note": "Bear Form ability."
   },
   {
    "id": "shifting_power",
@@ -598,7 +713,8 @@
     "1": "Instantly convert 55% of base Mana into 40 Energy. Shifting Power's cost is reduced by effects that reduce the cost of Shapeshifting."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "sim_note": "Powershifting (mana to energy) is left out of the rotation: the engine has no shapeshift or mana-to-energy action for a cat yet."
   },
   {
    "id": "nature_s_focus",
@@ -636,7 +752,18 @@
     "5": "Increases your Intellect by 10%. In addition, while in Bear Form or Dire Bear Form your Stamina is increased by 20% and while in Cat Form your Strength is increased by 10%."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "effects": {
+    "value": [
+     {
+      "kind": "strength_percent",
+      "per_rank": 2
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/druid (build 1.60.1.71427)",
+    "note": "Strength in Cat Form, 2% per rank. Its intellect and bear stamina parts are not simulated."
+   }
   },
   {
    "id": "naturalist",

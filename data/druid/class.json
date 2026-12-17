@@ -3,119 +3,258 @@
  "game_build": "WoW Forever build 1.60.1.71427 (foreverchanges.pro), read 15 Dec 2026",
  "auto_attack": {
   "icon": "ability_meleedamage",
-  "name": "auto_attack",
+  "name": "melee",
   "ranged": false,
   "uses_ammo": false
  },
  "values": {
-  "ap_per_strength": {
-   "value": 2.0,
-   "status": "placeholder",
-   "note": "Melee attack power per strength in caster form (Classic druid rule); no Forever source found."
-  },
-  "ap_offset": {
-   "value": -20.0,
-   "status": "placeholder",
-   "note": "Melee attack power = 2 x strength - 20 in caster form (Classic). The Forever hunter sheet showed -20 where Classic had -10, so check this on a druid sheet."
-  },
   "cat_ap_per_level": {
    "value": 2.0,
-   "status": "placeholder",
-   "note": "Cat Form (later phase, not read yet): Classic gave 2 x level + 2 x strength + agility - 20. Forever's Cat Form tooltip says +12 attack power plus agility instead of +40."
+   "status": "conflict",
+   "source": "cmangos",
+   "note": "Cat Form attack power = 2 x level + 2 x strength + agility - 20 (Classic character sheet; the Forever Cat Form tooltip (spell 768) says +12 attack power plus Agility where Classic said +40, so Forever may differ by a flat amount). Check on a cat sheet in game."
   },
-  "bear_ap_per_level": {
-   "value": 3.0,
-   "status": "placeholder",
-   "note": "Bear Form (later phase, not read yet): Classic gave 3 x level + 2 x strength - 20."
+  "cat_ap_per_strength": {
+   "value": 2.0,
+   "status": "conflict",
+   "source": "cmangos",
+   "note": "Cat Form attack power = 2 x level + 2 x strength + agility - 20 (Classic character sheet; the Forever Cat Form tooltip (spell 768) says +12 attack power plus Agility where Classic said +40, so Forever may differ by a flat amount). Check on a cat sheet in game."
+  },
+  "cat_ap_per_agility": {
+   "value": 1.0,
+   "status": "conflict",
+   "source": "cmangos",
+   "note": "Cat Form attack power = 2 x level + 2 x strength + agility - 20 (Classic character sheet; the Forever Cat Form tooltip (spell 768) says +12 attack power plus Agility where Classic said +40, so Forever may differ by a flat amount). Check on a cat sheet in game."
+  },
+  "cat_ap_offset": {
+   "value": -20.0,
+   "status": "conflict",
+   "source": "cmangos",
+   "note": "Cat Form attack power = 2 x level + 2 x strength + agility - 20 (Classic character sheet; the Forever Cat Form tooltip (spell 768) says +12 attack power plus Agility where Classic said +40, so Forever may differ by a flat amount). Check on a cat sheet in game."
+  },
+  "cat_attack_speed": {
+   "value": 1.0,
+   "status": "sourced",
+   "source": "cmangos",
+   "note": "Seconds between Cat Form attacks (mangos-classic StatSystem.cpp, Unit::CalculateMinMaxDamage: feral forms use the form's attack time, 1.0 s for the cat). Not checked in Forever."
+  },
+  "cat_damage_min_per_level": {
+   "value": 0.85,
+   "status": "sourced",
+   "source": "cmangos",
+   "note": "Cat Form auto attack minimum damage = 0.85 x level x attack speed, before attack power (mangos-classic StatSystem.cpp). The equipped weapon is not used. Not checked in Forever."
+  },
+  "cat_damage_max_per_level": {
+   "value": 1.25,
+   "status": "sourced",
+   "source": "cmangos",
+   "note": "Cat Form auto attack maximum damage = 1.25 x level x attack speed (mangos-classic StatSystem.cpp). Not checked in Forever."
   },
   "agility_per_crit_percent": {
    "value": 20.0,
    "status": "placeholder",
-   "note": "Melee crit per agility at level 60 (Classic druid: 20 agility = 1%). Forever may differ (hunter is 53)."
+   "source": "classic",
+   "note": "Melee crit per agility at level 60 (Classic druid: 20 agility = 1%). Forever may differ (hunter is 53, rogue 29)."
   },
   "base_crit_percent": {
    "value": 0.0,
    "status": "placeholder",
-   "note": "Melee crit before agility and gear; the Classic druid base was not looked up."
+   "note": "Melee crit before agility and gear."
   },
   "intellect_per_spell_crit_percent": {
    "value": 60.0,
    "status": "placeholder",
+   "source": "classic",
    "note": "Spell crit per intellect at level 60 (Classic druid: 60 intellect = 1%). Not read yet: Stats has no spell crit field."
+  },
+  "crit_damage_multiplier": {
+   "value": 2.0,
+   "status": "sourced",
+   "source": "project-data",
+   "note": "Melee and bleed crits deal 2x; verified for the rogue in the Hyjal combat log (data/rogue/class.json), assumed the same for a cat."
+  },
+  "rap_damage_divisor": {
+   "value": 14.0,
+   "status": "sourced",
+   "source": "fh-wiki",
+   "note": "14 attack power = 1 damage per second of weapon speed."
+  },
+  "rap_normalized_speed": {
+   "value": 1.0,
+   "status": "sourced",
+   "source": "cmangos",
+   "note": "In a feral form attack power scales with the form's own speed (1.0 s), not a weapon's normalized speed (mangos-classic GetAPMultiplier)."
   },
   "base_miss_percent": {
    "value": 5.0,
-   "status": "placeholder",
-   "note": "Melee miss chance at equal level; copied from the hunter ranged table (fh-wiki), not checked for melee."
+   "status": "sourced",
+   "source": "fh-wiki",
+   "note": "Miss chance at equal level."
   },
   "miss_per_skill_gap_near": {
    "value": 0.1,
-   "status": "placeholder",
-   "note": "Copied from the hunter attack table; melee not checked."
+   "status": "sourced",
+   "source": "fh-wiki",
+   "note": "Extra miss % per point of defense above weapon skill, while the gap is 10 or less."
   },
   "miss_per_skill_gap_far": {
    "value": 0.2,
-   "status": "placeholder",
-   "note": "Copied from the hunter attack table; melee not checked."
+   "status": "sourced",
+   "source": "fh-wiki",
+   "note": "Same, once the gap is above 10 (the whole gap counts)."
   },
   "hit_suppression_gap": {
    "value": 10.0,
-   "status": "placeholder",
-   "note": "Copied from the hunter attack table; melee not checked."
+   "status": "sourced",
+   "source": "fh-wiki",
+   "note": "Melee table copied from the rogue data; not checked for a druid."
   },
   "hit_suppression_per_skill": {
    "value": 0.2,
-   "status": "placeholder",
-   "note": "Copied from the hunter attack table; melee not checked."
+   "status": "sourced",
+   "source": "fh-wiki",
+   "note": "Melee table copied from the rogue data; not checked for a druid."
   },
   "crit_suppression_per_level": {
    "value": 1.0,
-   "status": "placeholder",
-   "note": "Copied from the hunter attack table; melee not checked."
+   "status": "sourced",
+   "source": "cmangos",
+   "note": "All crit loses 1% per target level above you."
   },
   "crit_gear_suppression_per_level": {
    "value": 0.6,
    "status": "placeholder",
-   "note": "Copied from the hunter attack table; melee not checked."
+   "source": "fh-wiki",
+   "note": "Copied from the hunter (ranged); not checked for melee."
+  },
+  "dodge_base_percent": {
+   "value": 5.0,
+   "status": "sourced",
+   "source": "cmangos",
+   "note": "A boss dodges 5% at equal level."
+  },
+  "dodge_per_skill_gap": {
+   "value": 0.1,
+   "status": "sourced",
+   "source": "cmangos",
+   "note": "Extra dodge % per point of defense above weapon skill (6.5% against a +3 boss)."
+  },
+  "dodge_per_skill_surplus": {
+   "value": 0.04,
+   "status": "sourced",
+   "source": "cmangos",
+   "note": "Dodge lost per point of weapon skill above defense."
+  },
+  "dual_wield_miss_percent": {
+   "value": 19.0,
+   "status": "sourced",
+   "source": "cmangos",
+   "note": "Extra miss on auto attacks while dual wielding; a druid does not dual wield."
+  },
+  "glance_base_percent": {
+   "value": 10.0,
+   "status": "sourced",
+   "source": "cmangos",
+   "note": "Auto-attack glance chance at equal skill and defense; 40% against a +3 boss."
+  },
+  "glance_per_skill_gap": {
+   "value": 2.0,
+   "status": "sourced",
+   "source": "cmangos",
+   "note": "Glance % per point of defense above weapon skill."
+  },
+  "glance_high_base": {
+   "value": 1.2,
+   "status": "sourced",
+   "source": "cmangos",
+   "note": "Glancing blows deal a random 55% to 75% of damage at a gap of 15."
+  },
+  "glance_high_per_skill": {
+   "value": 0.03,
+   "status": "sourced",
+   "source": "cmangos",
+   "note": "Melee table as for the rogue (cmangos Unit::RollMeleeOutcomeAgainst); not checked for a druid."
+  },
+  "glance_high_min": {
+   "value": 0.2,
+   "status": "sourced",
+   "source": "cmangos",
+   "note": "Melee table as for the rogue (cmangos Unit::RollMeleeOutcomeAgainst); not checked for a druid."
+  },
+  "glance_high_max": {
+   "value": 0.99,
+   "status": "sourced",
+   "source": "cmangos",
+   "note": "Melee table as for the rogue (cmangos Unit::RollMeleeOutcomeAgainst); not checked for a druid."
+  },
+  "glance_low_base": {
+   "value": 1.3,
+   "status": "sourced",
+   "source": "cmangos",
+   "note": "Melee table as for the rogue (cmangos Unit::RollMeleeOutcomeAgainst); not checked for a druid."
+  },
+  "glance_low_per_skill": {
+   "value": 0.05,
+   "status": "sourced",
+   "source": "cmangos",
+   "note": "Melee table as for the rogue (cmangos Unit::RollMeleeOutcomeAgainst); not checked for a druid."
+  },
+  "glance_low_min": {
+   "value": 0.01,
+   "status": "sourced",
+   "source": "cmangos",
+   "note": "Melee table as for the rogue (cmangos Unit::RollMeleeOutcomeAgainst); not checked for a druid."
+  },
+  "glance_low_max": {
+   "value": 0.91,
+   "status": "sourced",
+   "source": "cmangos",
+   "note": "Melee table as for the rogue (cmangos Unit::RollMeleeOutcomeAgainst); not checked for a druid."
+  },
+  "armor_constant_base": {
+   "value": 400.0,
+   "status": "placeholder",
+   "note": "Armor damage reduction constant: 400 + 85 x level (Classic)."
+  },
+  "armor_constant_per_level": {
+   "value": 85.0,
+   "status": "placeholder",
+   "note": "Armor damage reduction constant: 400 + 85 x level (Classic)."
   },
   "gcd_seconds": {
-   "value": 1.5,
+   "value": 1.0,
    "status": "placeholder",
-   "note": "Global cooldown (Classic). Cat Form abilities use energy and a 1 s global cooldown in Classic; not read yet."
+   "source": "classic",
+   "note": "Cat Form abilities have a 1 s global cooldown in Classic; not checked in Forever."
   },
   "energy_max": {
    "value": 100.0,
    "status": "placeholder",
-   "note": "Cat Form energy pool (Classic); not read yet."
+   "source": "classic",
+   "note": "Cat Form energy pool (Classic); the Forever Cat Form tooltip does not change it. Not checked in Forever."
   },
-  "energy_per_second": {
-   "value": 10.0,
+  "energy_per_tick": {
+   "value": 20.0,
    "status": "placeholder",
-   "note": "Cat Form energy regeneration, 20 per 2 s tick (Classic); not read yet."
+   "source": "classic",
+   "note": "+20 every 2 s (Classic). Not checked in Forever."
   },
-  "default_weapon_dps_base": {
-   "value": 3.5,
+  "energy_tick_seconds": {
+   "value": 2.0,
    "status": "placeholder",
-   "note": "Stand-in weapon damage per second at level 0, like the hunter's; no gear yet."
+   "source": "classic",
+   "note": "Energy ticks every 2 s (Classic). Not checked in Forever."
   },
-  "default_weapon_dps_per_level": {
-   "value": 0.55,
-   "status": "placeholder",
-   "note": "Stand-in weapon gains 0.55 damage per second per level; no gear yet."
-  },
-  "default_weapon_speed": {
-   "value": 3.0,
-   "status": "placeholder",
-   "note": "Speed of the stand-in two-hand weapon. Cat Form attacks use the weapon's speed too, but Forever's cat/bear weapon rules are not checked."
-  },
-  "default_weapon_spread": {
-   "value": 0.25,
-   "status": "placeholder",
-   "note": "Default weapon damage ranges from 25% below to 25% above its average hit."
+  "combo_points_max": {
+   "value": 5.0,
+   "status": "sourced",
+   "source": "fc-site",
+   "note": "Five combo points (Rip, Ferocious Bite tooltips list 1 to 5 points)."
   },
   "mana_per_intellect": {
    "value": 15.0,
    "status": "placeholder",
+   "source": "classic",
    "note": "Mana per intellect after the first 20, which give 1 each (Classic)."
   },
   "health_per_stamina": {
@@ -125,7 +264,7 @@
   },
   "talent_points_first_level": {
    "value": 10.0,
-   "status": "sourced",
+   "status": "verified",
    "source": "user, 15 Dec 2026 (for the hunter; assumed the same for every class)",
    "note": "The first talent point comes at level 10, then one per level: 51 points at level 60."
   },
@@ -140,7 +279,457 @@
    "note": "1 = a talent's prerequisite must be at full rank (Classic rule); ForeverChanges only reports which talent it is."
   }
  },
- "abilities": {},
+ "abilities": {
+  "shred": {
+   "value": {
+    "icon": "spell_shadow_vampiricaura",
+    "energy_cost": 60.0,
+    "can_crit": true,
+    "armor_applies": true,
+    "combo_points": 1,
+    "weapon_damage": true,
+    "weapon_percent": 200.0,
+    "flat_damage": 22.0,
+    "procs_enchants": true,
+    "ranks": [
+     {
+      "level": 20,
+      "rank": 1,
+      "flat_damage": 22.0
+     },
+     {
+      "level": 30,
+      "rank": 2,
+      "flat_damage": 32.0
+     },
+     {
+      "level": 38,
+      "rank": 3,
+      "flat_damage": 44.0
+     },
+     {
+      "level": 46,
+      "rank": 4,
+      "flat_damage": 64.0
+     },
+     {
+      "level": 54,
+      "rank": 5,
+      "flat_damage": 80.0
+     }
+    ]
+   },
+   "status": "sourced",
+   "source": "fc-site spellbook: foreverchanges.pro/spellbook/druid, build 1.60.1.71427 (spell ids 5221 to 9830, rank 5 at level 54)",
+   "note": "200% weapon damage plus 22 to 80 flat by rank; must be behind the target (assumed: the character always is). Cat weapon damage is the form's own (cat_damage_*), attack power scales at the cat's 1.0 s speed. Energy 60, Shredding Attacks lowers it."
+  },
+  "claw": {
+   "value": {
+    "icon": "ability_druid_rake",
+    "energy_cost": 45.0,
+    "can_crit": true,
+    "armor_applies": true,
+    "combo_points": 1,
+    "weapon_damage": true,
+    "weapon_percent": 140.0,
+    "flat_damage": 27.0,
+    "procs_enchants": true,
+    "ranks": [
+     {
+      "level": 20,
+      "rank": 1,
+      "flat_damage": 27.0
+     },
+     {
+      "level": 28,
+      "rank": 2,
+      "flat_damage": 39.0
+     },
+     {
+      "level": 38,
+      "rank": 3,
+      "flat_damage": 57.0
+     },
+     {
+      "level": 48,
+      "rank": 4,
+      "flat_damage": 88.0
+     },
+     {
+      "level": 58,
+      "rank": 5,
+      "flat_damage": 115.0
+     }
+    ]
+   },
+   "status": "sourced",
+   "source": "fc-site spellbook: foreverchanges.pro/spellbook/druid, build 1.60.1.71427 (spell ids 1082 to 9850, rank 5 at level 58)",
+   "note": "140% weapon damage plus 27 to 115 flat by rank. Energy 45, Ferocity lowers it."
+  },
+  "rake": {
+   "value": {
+    "icon": "ability_druid_disembowel",
+    "energy_cost": 40.0,
+    "can_crit": true,
+    "combo_points": 1,
+    "flat_damage": 27.0,
+    "bleed": true,
+    "dot": {
+     "total_damage": 60.0,
+     "duration": 9.0,
+     "tick_interval": 3.0
+    },
+    "ranks": [
+     {
+      "level": 24,
+      "rank": 1,
+      "flat_damage": 27.0,
+      "dot_total_damage": 60.0
+     },
+     {
+      "level": 34,
+      "rank": 2,
+      "flat_damage": 39.0,
+      "dot_total_damage": 78.0
+     },
+     {
+      "level": 44,
+      "rank": 3,
+      "flat_damage": 56.0,
+      "dot_total_damage": 96.0
+     },
+     {
+      "level": 54,
+      "rank": 4,
+      "flat_damage": 76.0,
+      "dot_total_damage": 126.0
+     }
+    ]
+   },
+   "status": "sourced",
+   "source": "fc-site spellbook: foreverchanges.pro/spellbook/druid, build 1.60.1.71427 (spell ids 1822 to 9904, rank 4 at level 54)",
+   "note": "Direct hit 27 to 76 plus a bleed of 60 to 126 over 9 s in three ticks. Classic attack power share for the bleed (cmangos) is not applied; the Forever tooltip lists none. Assumed: bleeds and the direct hit ignore armor, the direct hit can crit and the bleed cannot (Classic)."
+  },
+  "rip": {
+   "value": {
+    "icon": "ability_ghoulfrenzy",
+    "energy_cost": 30.0,
+    "finisher": true,
+    "bleed": true,
+    "dot": {
+     "total_damage": 0.0,
+     "duration": 0.0,
+     "tick_interval": 2.0,
+     "by_points": [
+      {
+       "total_damage": 57.0,
+       "duration": 12.0,
+       "rap_per_tick": 0.01
+      },
+      {
+       "total_damage": 90.0,
+       "duration": 12.0,
+       "rap_per_tick": 0.02
+      },
+      {
+       "total_damage": 123.0,
+       "duration": 12.0,
+       "rap_per_tick": 0.03
+      },
+      {
+       "total_damage": 156.0,
+       "duration": 12.0,
+       "rap_per_tick": 0.04
+      },
+      {
+       "total_damage": 189.0,
+       "duration": 12.0,
+       "rap_per_tick": 0.04
+      }
+     ]
+    },
+    "ranks": [
+     {
+      "level": 20,
+      "rank": 1,
+      "dot_by_points": [
+       {
+        "total_damage": 57.0,
+        "duration": 12.0,
+        "rap_per_tick": 0.01
+       },
+       {
+        "total_damage": 90.0,
+        "duration": 12.0,
+        "rap_per_tick": 0.02
+       },
+       {
+        "total_damage": 123.0,
+        "duration": 12.0,
+        "rap_per_tick": 0.03
+       },
+       {
+        "total_damage": 156.0,
+        "duration": 12.0,
+        "rap_per_tick": 0.04
+       },
+       {
+        "total_damage": 189.0,
+        "duration": 12.0,
+        "rap_per_tick": 0.04
+       }
+      ]
+     },
+     {
+      "level": 28,
+      "rank": 2,
+      "dot_by_points": [
+       {
+        "total_damage": 84.0,
+        "duration": 12.0,
+        "rap_per_tick": 0.01
+       },
+       {
+        "total_damage": 138.0,
+        "duration": 12.0,
+        "rap_per_tick": 0.02
+       },
+       {
+        "total_damage": 192.0,
+        "duration": 12.0,
+        "rap_per_tick": 0.03
+       },
+       {
+        "total_damage": 246.0,
+        "duration": 12.0,
+        "rap_per_tick": 0.04
+       },
+       {
+        "total_damage": 300.0,
+        "duration": 12.0,
+        "rap_per_tick": 0.04
+       }
+      ]
+     },
+     {
+      "level": 36,
+      "rank": 3,
+      "dot_by_points": [
+       {
+        "total_damage": 111.0,
+        "duration": 12.0,
+        "rap_per_tick": 0.01
+       },
+       {
+        "total_damage": 174.0,
+        "duration": 12.0,
+        "rap_per_tick": 0.02
+       },
+       {
+        "total_damage": 237.0,
+        "duration": 12.0,
+        "rap_per_tick": 0.03
+       },
+       {
+        "total_damage": 300.0,
+        "duration": 12.0,
+        "rap_per_tick": 0.04
+       },
+       {
+        "total_damage": 363.0,
+        "duration": 12.0,
+        "rap_per_tick": 0.04
+       }
+      ]
+     },
+     {
+      "level": 44,
+      "rank": 4,
+      "dot_by_points": [
+       {
+        "total_damage": 155.0,
+        "duration": 12.0,
+        "rap_per_tick": 0.01
+       },
+       {
+        "total_damage": 250.0,
+        "duration": 12.0,
+        "rap_per_tick": 0.02
+       },
+       {
+        "total_damage": 344.0,
+        "duration": 12.0,
+        "rap_per_tick": 0.03
+       },
+       {
+        "total_damage": 439.0,
+        "duration": 12.0,
+        "rap_per_tick": 0.04
+       },
+       {
+        "total_damage": 534.0,
+        "duration": 12.0,
+        "rap_per_tick": 0.04
+       }
+      ]
+     },
+     {
+      "level": 52,
+      "rank": 5,
+      "dot_by_points": [
+       {
+        "total_damage": 219.0,
+        "duration": 12.0,
+        "rap_per_tick": 0.01
+       },
+       {
+        "total_damage": 354.0,
+        "duration": 12.0,
+        "rap_per_tick": 0.02
+       },
+       {
+        "total_damage": 489.0,
+        "duration": 12.0,
+        "rap_per_tick": 0.03
+       },
+       {
+        "total_damage": 624.0,
+        "duration": 12.0,
+        "rap_per_tick": 0.04
+       },
+       {
+        "total_damage": 759.0,
+        "duration": 12.0,
+        "rap_per_tick": 0.04
+       }
+      ]
+     },
+     {
+      "level": 60,
+      "rank": 6,
+      "dot_by_points": [
+       {
+        "total_damage": 305.0,
+        "duration": 12.0,
+        "rap_per_tick": 0.01
+       },
+       {
+        "total_damage": 497.0,
+        "duration": 12.0,
+        "rap_per_tick": 0.02
+       },
+       {
+        "total_damage": 688.0,
+        "duration": 12.0,
+        "rap_per_tick": 0.03
+       },
+       {
+        "total_damage": 880.0,
+        "duration": 12.0,
+        "rap_per_tick": 0.04
+       },
+       {
+        "total_damage": 1071.0,
+        "duration": 12.0,
+        "rap_per_tick": 0.04
+       }
+      ]
+     }
+    ]
+   },
+   "status": "sourced",
+   "source": "fc-site spellbook: foreverchanges.pro/spellbook/druid, build 1.60.1.71427 (spell ids 1079 to 9896, rank 6 at level 60)",
+   "note": "Finisher bleed over 12 s in six ticks, damage by combo points (rank 6: 305, 497, 688, 880, 1071). Attack power per tick = min(0.06 x points, 0.24) / 6 of attack power, from cmangos SpellAuras (SPELLFAMILY_DRUID Rip); the Forever tooltip only says it grows with attack power, so check in game. Assumed: cannot crit (Classic), ignores armor."
+  },
+  "ferocious_bite": {
+   "value": {
+    "icon": "ability_druid_ferociousbite",
+    "energy_cost": 35.0,
+    "can_crit": true,
+    "armor_applies": true,
+    "finisher": true,
+    "combo_damage": {
+     "min_one_point": 40.0,
+     "max_one_point": 54.0,
+     "per_extra_point": 30.0,
+     "ap_per_point": 0.03
+    },
+    "energy_conversion": 0.7,
+    "procs_enchants": true,
+    "ranks": [
+     {
+      "level": 24,
+      "rank": 1,
+      "combo_damage": {
+       "min_one_point": 40.0,
+       "max_one_point": 54.0,
+       "per_extra_point": 30.0,
+       "ap_per_point": 0.03
+      },
+      "energy_conversion": 0.7
+     },
+     {
+      "level": 32,
+      "rank": 2,
+      "combo_damage": {
+       "min_one_point": 62.0,
+       "max_one_point": 82.0,
+       "per_extra_point": 45.0,
+       "ap_per_point": 0.03
+      },
+      "energy_conversion": 1.2
+     },
+     {
+      "level": 40,
+      "rank": 3,
+      "combo_damage": {
+       "min_one_point": 99.0,
+       "max_one_point": 129.0,
+       "per_extra_point": 74.0,
+       "ap_per_point": 0.03
+      },
+      "energy_conversion": 1.8
+     },
+     {
+      "level": 48,
+      "rank": 4,
+      "combo_damage": {
+       "min_one_point": 152.0,
+       "max_one_point": 202.0,
+       "per_extra_point": 115.0,
+       "ap_per_point": 0.03
+      },
+      "energy_conversion": 2.5
+     },
+     {
+      "level": 56,
+      "rank": 5,
+      "combo_damage": {
+       "min_one_point": 215.0,
+       "max_one_point": 279.0,
+       "per_extra_point": 160.0,
+       "ap_per_point": 0.03
+      },
+      "energy_conversion": 3.1
+     },
+     {
+      "level": 60,
+      "rank": 6,
+      "combo_damage": {
+       "min_one_point": 245.0,
+       "max_one_point": 321.0,
+       "per_extra_point": 181.0,
+       "ap_per_point": 0.03
+      },
+      "energy_conversion": 3.3
+     }
+    ]
+   },
+   "status": "sourced",
+   "source": "fc-site spellbook: foreverchanges.pro/spellbook/druid, build 1.60.1.71427 (spell ids 1328618 to 31018, rank 6 at level 60)",
+   "note": "Finisher: 245-321 with one point, 181 more per extra point, plus 0.03 x attack power per point (cmangos SpellEffects, as Eviscerate; not in the Forever tooltip, which only says attack power adds) and 3.3 damage per point of energy left after the cost (rank 6), which empties the pool. Energy 35. Predatory Discipline (no conversion) is not simulated."
+  }
+ },
  "races": {
   "night_elf": {
    "racials": {},

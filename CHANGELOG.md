@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- The druid is simulated as a level 60 Feral cat: Cat Form attack power and the form's own attack, Shred, Claw, Rake, Rip, Ferocious Bite (with its energy conversion) and the Feral talents with a damage effect, including Rend and Tear against the druid's own bleeds. Powershifting, Omen of Clarity and Bear Form are left out.
 - The Fury warrior is simulated: rage from white-hit damage (no regeneration, none from damage taken), Heroic Strike on the next swing, Bloodthirst, Whirlwind with both weapons, Execute in the last 20% of the fight (an assumption: the simulation has no boss health), Death Wish, Flurry, Deep Wounds, Impale, Dual Wield Specialization and the other damage and rage talents. The rage formula is Classic's and not yet checked in Forever.
 - The big DPS number has a Fight | Active switch: active DPS divides by the time something the role counts can be hit, leaving out phases such as an untargetable boss. While the boss cannot be hit, every role now attacks the adds instead of standing idle. DoTs and poisons keep their own target, and moving or a fear still stops every attack.
 - The rogue crit damage multiplier (2.0) is now verified from the Hyjal combat log: crits against normal hits on level-63 bosses have a median of 2.00 for white swings, abilities and bleeds.

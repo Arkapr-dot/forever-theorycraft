@@ -214,6 +214,10 @@ pub struct Ability {
     /// Damage that grows with the combo points spent.
     #[serde(default)]
     pub combo_damage: Option<ComboDamage>,
+    /// A finisher that turns all the energy left after its cost into this much damage
+    /// per point (Ferocious Bite); a landed hit empties the pool.
+    #[serde(default)]
+    pub energy_conversion: f64,
     #[serde(default = "yes")]
     pub on_gcd: bool,
     /// Adds a weapon damage roll, ammo and attack power, like Auto Shot.
@@ -318,6 +322,9 @@ pub struct AbilityRank {
     /// Replaces the damage per extra point of rage.
     #[serde(default)]
     pub rage_damage: Option<f64>,
+    /// Replaces the damage per point of spare energy.
+    #[serde(default)]
+    pub energy_conversion: Option<f64>,
     /// Replaces the damage over time's total damage.
     #[serde(default)]
     pub dot_total_damage: Option<f64>,
@@ -556,6 +563,9 @@ impl Ability {
             }
             if let Some(d) = r.rage_damage {
                 a.rage_damage = d;
+            }
+            if let Some(c) = r.energy_conversion {
+                a.energy_conversion = c;
             }
             if let Some(d) = a.dot.as_mut() {
                 if let Some(t) = r.dot_total_damage {

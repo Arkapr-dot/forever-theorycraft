@@ -98,6 +98,20 @@ const ui: Record<string, Pick<ClassInfo, "subtitle" | "rotation" | "defaultRace"
     // Execute only works in the last 20% of the fight; Heroic Strike is the rage sink.
     rotation: ["death_wish", "bloodthirst", "mortal_strike", "whirlwind", "execute", "heroic_strike"],
   },
+  druid: {
+    family: "melee",
+    // 35 Feral Combat / 16 Restoration Cat Form build, as in examples/night-elf-druid-60.json.
+    talents: {
+      ferocity: 5, feral_swiftness: 2, feral_instinct: 3, brutal_impact: 2, thick_hide: 3,
+      shredding_attacks: 3, savage_fury: 2, sharpened_claws: 2, predatory_strikes: 3, blood_frenzy: 2,
+      leader_of_the_pack: 1, natural_instinct: 2, rend_and_tear: 5,
+      calc_druid_feral_combat_heart_of_the_wild: 5, nature_s_focus: 5, naturalist: 5, natural_shapeshifter: 1,
+    },
+    defaultRace: "night_elf",
+    subtitle: "Feral cat druid DPS simulator for WoW Forever",
+    // Bleeds first, Ferocious Bite at 5 points while Rip runs, Shred (from behind) builds the points.
+    rotation: ["rake", "rip", "ferocious_bite", "shred"],
+  },
 };
 
 export const classes: ClassInfo[] = classList.classes.map(({ id, name, ready, proficiency }) => {
