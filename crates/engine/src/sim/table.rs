@@ -82,6 +82,21 @@ impl<'a> Model<'a> {
         });
         self.on_add.set(on);
         out.on_add = on.is_some();
+        // A new run of an add with health starts with every add of it alive.
+        let run = self.fight.add_run(t).filter(|(a, _)| a.health.is_some());
+        match run {
+            Some((a, end)) if out.add_hp.is_none_or(|h| h.run_end != end) => {
+                let health = a.health.unwrap_or(f64::INFINITY);
+                out.add_hp = Some(AddHp {
+                    run_end: end,
+                    health,
+                    left: health,
+                    spare: a.others,
+                });
+            }
+            Some(_) => {}
+            None => out.add_hp = None,
+        }
     }
 
     /// A ranged attack: a hit roll, then a crit roll on a shot that landed (the

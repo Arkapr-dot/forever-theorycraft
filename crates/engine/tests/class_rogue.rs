@@ -690,6 +690,7 @@ fn death_mark_stores_only_damage_to_its_own_target_hand_calculated() {
         armor: 0.0,
         others: 0,
         boss_in_reach: false,
+        health: None,
     });
     c.fight.uptime = vec![UptimeWindow::new(3.0, Access::All), away];
     picks(&mut c, MARK);
@@ -720,6 +721,7 @@ fn death_mark_on_an_add_ends_with_the_add() {
         armor: 0.0,
         others: 0,
         boss_in_reach: false,
+        health: None,
     });
     c.fight.uptime = vec![away];
     picks(&mut c, MARK);
@@ -913,6 +915,7 @@ fn deadly_poison_starts_again_on_a_new_target_hand_calculated() {
         armor: 0.0,
         others: 0,
         boss_in_reach: false,
+        health: None,
     });
     c.fight.uptime = vec![UptimeWindow::new(5.0, Access::All), away];
     let r = simulate(&d, &c).unwrap();
@@ -1316,6 +1319,7 @@ fn remorseless_attacks_crits_the_next_strike_after_a_kill_hand_calculated() {
         armor: 0.0,
         others: 0,
         boss_in_reach: false,
+        health: None,
     });
     c.fight.uptime = vec![
         wave,
@@ -1339,6 +1343,75 @@ fn remorseless_attacks_crits_the_next_strike_after_a_kill_hand_calculated() {
 }
 
 #[test]
+fn an_add_with_health_dies_to_damage_not_to_its_window_hand_calculated() {
+    let (mut d, mut c) = certain();
+    set(&mut d, "base_crit_percent", -100.0);
+    set(&mut d, "energy_max", 1000.0);
+    take(&mut d, &mut c, &[("remorseless_attacks", 2)]);
+    force(&mut d, "remorseless_attacks", 100.0);
+    c.rotation = vec!["sinister_strike".into()];
+    c.fight.duration_seconds = 10.0;
+    let run = |health: Option<f64>, d: &ClassData, c: &mut Character| {
+        let mut wave = forever_engine::UptimeWindow::new(3.0, forever_engine::Access::None);
+        wave.add = Some(forever_engine::AddTarget {
+            level_diff: 0,
+            armor: 0.0,
+            others: 0,
+            boss_in_reach: false,
+            health,
+        });
+        c.fight.uptime = vec![
+            wave,
+            forever_engine::UptimeWindow::new(10.0, forever_engine::Access::All),
+        ];
+        let r = simulate(d, c).unwrap();
+        let strikes: Vec<_> = r
+            .log
+            .iter()
+            .filter(|e| e.source == "sinister_strike" && e.event != "cast start")
+            .map(|e| (e.time, e.event.clone()))
+            .collect();
+        strikes
+    };
+    // 1 health: the first landed hit kills the add long before its window ends at 3 s, and
+    // the next Sinister Strike crits (0% crit otherwise) -- one crit, before 3 s.
+    let dead = run(Some(1.0), &d, &mut c);
+    let crits: Vec<_> = dead.iter().filter(|(_, e)| e == "crit").collect();
+    assert_eq!(crits.len(), 1);
+    assert!(crits[0].0 < 3.0);
+    // Health no hit can take: the add outlives its window (the raid kills it), no kill, no crit.
+    let alive = run(Some(1e12), &d, &mut c);
+    assert!(alive.iter().all(|(_, e)| e != "crit"));
+    // Without health data the old rule holds: the kill is the window's end, 3 s.
+    let old = run(None, &d, &mut c);
+    assert_eq!(old.iter().filter(|(_, e)| e == "crit").count(), 1);
+    assert!(old.iter().find(|(_, e)| e == "crit").unwrap().0 >= 3.0);
+}
+
+#[test]
+fn adds_with_health_are_killed_one_after_another_hand_calculated() {
+    let (_, c) = certain();
+    let mut f = c.fight.clone();
+    f.duration_seconds = 10.0;
+    let mut w = forever_engine::UptimeWindow::new(10.0, forever_engine::Access::None);
+    w.add = Some(forever_engine::AddTarget {
+        level_diff: 0,
+        armor: 0.0,
+        others: 2,
+        boss_in_reach: false,
+        health: Some(100.0),
+    });
+    f.uptime = vec![w];
+    f.adds = forever_engine::AddPlan::Focus;
+    // Adds with health are not killed at their window's end: damage kills them.
+    assert!(f.kill_times().is_empty());
+    f.uptime[0].add.as_mut().unwrap().health = None;
+    assert!(f.kill_times().is_empty()); // the window runs to the fight's end
+    f.duration_seconds = 20.0;
+    assert_eq!(f.kill_times(), vec![10.0]);
+}
+
+#[test]
 fn a_kill_is_the_end_of_the_add_not_of_each_window_hand_calculated() {
     let (_, c) = certain();
     let add = |armor: f64| {
@@ -1348,6 +1421,7 @@ fn a_kill_is_the_end_of_the_add_not_of_each_window_hand_calculated() {
             armor,
             others: 0,
             boss_in_reach: false,
+            health: None,
         });
         w
     };
@@ -2310,6 +2384,7 @@ fn combat_example_on_adds_golden() {
             armor: 3677.0,
             others: 4,
             boss_in_reach: false,
+            health: None,
         });
         w
     };
@@ -2351,5 +2426,49 @@ fn combat_example_on_adds_golden() {
     assert!((i.active_seconds - (c.fight.duration_seconds - 56.0)).abs() < 1e-9);
 }
 
+#[test]
+fn combat_example_on_adds_with_health_golden() {
+    // Kathris's souls as above, with 3000 health each (a rogue alone does not kill
+    // the real 27219 in a 15 s wave) and Remorseless Attacks rank 2: kills come from damage.
+    let (mut d, mut c) = geared(COMBAT);
+    // Two points from Improved Poisons buy Remorseless Attacks.
+    c.talents.insert("improved_poisons".into(), 2);
+    take(&mut d, &mut c, &[("remorseless_attacks", 2)]);
+    let wave = |until: f64| {
+        let mut w = forever_engine::UptimeWindow::new(until, forever_engine::Access::None);
+        w.add = Some(forever_engine::AddTarget {
+            level_diff: 2,
+            armor: 3677.0,
+            others: 4,
+            boss_in_reach: false,
+            health: Some(3000.0),
+        });
+        w
+    };
+    let up = |until: f64| forever_engine::UptimeWindow::new(until, forever_engine::Access::All);
+    c.fight.uptime = vec![
+        up(34.0),
+        wave(49.0),
+        up(79.0),
+        wave(100.0),
+        up(130.0),
+        wave(150.0),
+    ];
+    c.fight.adds = forever_engine::AddPlan::Focus;
+    let r = simulate(&d, &c).unwrap();
+    assert!(
+        (r.dps_mean - COMBAT_HEALTH_BOSS_DPS).abs() < 1e-6,
+        "boss {}",
+        r.dps_mean
+    );
+    assert!(
+        (r.total_dps_mean - COMBAT_HEALTH_TOTAL_DPS).abs() < 1e-6,
+        "total {}",
+        r.total_dps_mean
+    );
+}
+
+const COMBAT_HEALTH_BOSS_DPS: f64 = 212.16545282680556;
+const COMBAT_HEALTH_TOTAL_DPS: f64 = 324.3403244853762;
 const COMBAT_ADDS_BOSS_DPS: f64 = 215.54401211193198;
 const COMBAT_ADDS_TOTAL_DPS: f64 = 327.3473719743249;

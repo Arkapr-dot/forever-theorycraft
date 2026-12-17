@@ -45,7 +45,7 @@ pub(super) struct Extra {
     /// Energy the next finisher costs less (Boot Knife).
     pub(super) finisher_discount: f64,
     /// The latest kill a use of a Remorseless Attacks ability has taken its crit from.
-    pub(super) kill_used: f64,
+    pub(super) kill_used: Option<f64>,
 }
 
 /// Damage over time from a proc (Bloodrazor's bleed): a new proc replaces it.
@@ -416,11 +416,14 @@ impl<'a> Model<'a> {
         let kill = self
             .kills
             .iter()
+            .chain(out.kills.iter())
             .copied()
-            .filter(|&k| k <= t + EPS && t < k + kill_seconds - EPS && k > extra.kill_used)
+            .filter(|&k| {
+                k <= t + EPS && t < k + kill_seconds - EPS && extra.kill_used.is_none_or(|u| k > u)
+            })
             .fold(f64::NEG_INFINITY, f64::max);
         let kill_bonus = if kill_points > 0.0 && kill > f64::NEG_INFINITY {
-            extra.kill_used = kill;
+            extra.kill_used = Some(kill);
             kill_points
         } else {
             0.0

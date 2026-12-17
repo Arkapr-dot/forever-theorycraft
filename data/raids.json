@@ -538,9 +538,10 @@
        "role": "add",
        "level": 60,
        "armor": 3566,
+       "health": 28634,
        "status": "verified",
        "source": "combat-log-hyjal: Hyjal Summit, 16 Dec 2026, build 1.60.1, one kill per boss, player names dropped",
-       "note": "Type and ID not found."
+       "note": "Type and ID not found. Health: maximum health in the log (each unit)."
       }
      ]
     },
@@ -614,9 +615,10 @@
        "role": "add",
        "level": 62,
        "armor": 3677,
+       "health": 1203540,
        "status": "verified",
        "source": "combat-log-hyjal: Hyjal Summit, 16 Dec 2026, build 1.60.1, one kill per boss, player names dropped",
-       "note": "NPC on Wowhead (npc=265113); level, armor and health 1.2M from the log."
+       "note": "NPC on Wowhead (npc=265113); level, armor and health 1.2M from the log. Health: maximum health in the log (each unit)."
       },
       {
        "name": "Mist-Forgotten Horror",
@@ -625,9 +627,10 @@
        "role": "add",
        "level": 60,
        "armor": 3566,
+       "health": 56308,
        "status": "verified",
        "source": "combat-log-hyjal: Hyjal Summit, 16 Dec 2026, build 1.60.1, one kill per boss, player names dropped",
-       "note": "Name from a spell page; no NPC record."
+       "note": "Name from a spell page; no NPC record. Health: maximum health in the log (each unit)."
       }
      ]
     },
@@ -962,9 +965,10 @@
        "role": "add",
        "level": 63,
        "armor": 2517,
+       "health": 314358,
        "status": "verified",
        "source": "combat-log-hyjal: Hyjal Summit, 16 Dec 2026, build 1.60.1, one kill per boss, player names dropped",
-       "note": "Huntress Sylandris (254161) and Huntress Aelandra (254160), about 314k health each. Armor as first seen in the log, possibly after a 505 armor debuff (then 3022 base)."
+       "note": "Huntress Sylandris (254161) and Huntress Aelandra (254160), about 314k health each. Armor as first seen in the log, possibly after a 505 armor debuff (then 3022 base). Health: maximum health in the log (each unit)."
       }
      ]
     },
@@ -1271,9 +1275,10 @@
        "role": "add",
        "level": 62,
        "armor": 3677,
+       "health": 27219,
        "status": "verified",
        "source": "combat-log-hyjal: Hyjal Summit, 16 Dec 2026, build 1.60.1, one kill per boss, player names dropped",
-       "note": "NPC on Wowhead (npc=256819); level and armor from the log (about 27k health each)."
+       "note": "NPC on Wowhead (npc=256819); level and armor from the log (about 27k health each). Health: maximum health in the log (each unit)."
       }
      ]
     },

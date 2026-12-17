@@ -55,7 +55,7 @@ export type Access = "all" | "ranged" | "none";
 /** From the previous window's end until `until_seconds`: the access, and a damage multiplier (2 = double damage). */
 export interface UptimeWindow { until_seconds: number; damage_factor?: number; access?: Access; add?: AddTarget; haste_percent?: number; mana_regen_percent?: number }
 /** The add attacked in a window with `adds: "focus"`: levels above the character, armor, adds next to it, and whether the boss stands next to it. */
-export interface AddTarget { level_diff: number; armor: number; others?: number; boss_in_reach?: boolean }
+export interface AddTarget { level_diff: number; armor: number; others?: number; boss_in_reach?: boolean; health?: number }
 /** Extra targets (adds in reach) from the previous window's end until `until_seconds`. */
 export interface TargetWindow { until_seconds: number; extra_targets: number }
 /** When a rotation entry may be used, by targets in reach (the boss counts as one). */
