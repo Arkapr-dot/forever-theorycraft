@@ -267,14 +267,15 @@ impl<'a> Model<'a> {
         }
         if let Some(sd) = &p.stack_dot {
             // A new stack refreshes the duration; the ticks keep their rhythm.
-            match &mut out.poison_dot {
+            // The boss and an add each carry their own stack.
+            let slot = out.on_add as usize;
+            match &mut out.poison_dots[slot] {
                 Some(d) if d.source == i => {
                     d.stacks = (d.stacks + 1).min(sd.max_stacks);
                     d.until = t + sd.duration;
-                    d.on_add = out.on_add;
                 }
                 _ => {
-                    out.poison_dot = Some(PoisonDot {
+                    out.poison_dots[slot] = Some(PoisonDot {
                         source: i,
                         stacks: 1,
                         until: t + sd.duration,
@@ -425,7 +426,9 @@ impl<'a> Model<'a> {
         let debuff = out.debuff_armor(t);
         // Extra damage against a poisoned target (Mutilate): a Deadly Poison stack is on it.
         let poisoned = if a.poisoned_damage_percent > 0.0
-            && out.poison_dot.as_ref().is_some_and(|d| d.until > t + EPS)
+            && out.poison_dots[out.on_add as usize]
+                .as_ref()
+                .is_some_and(|d| d.until > t + EPS)
         {
             1.0 + a.poisoned_damage_percent / 100.0
         } else {
@@ -470,7 +473,7 @@ impl<'a> Model<'a> {
                 let ticks = ((duration + self.duration_bonus[i]) / d.tick_interval)
                     .round()
                     .max(1.0) as u32;
-                dots[i] = Some(DotState {
+                dots[self.dot_slot(i, t)] = Some(DotState {
                     next_tick: t + d.tick_interval,
                     ticks_left: ticks,
                     tick_damage: total / base_ticks,
@@ -643,6 +646,16 @@ impl<'a> Model<'a> {
     }
 
     /// Whether rotation entry `i` may be used with the targets in reach at `t`.
+    /// The slot of ability `i`'s damage over time on the target at `t`: the boss and an
+    /// add each carry their own.
+    pub(super) fn dot_slot(&self, i: usize, t: f64) -> usize {
+        i + if self.fight.add_at(t).is_some() {
+            self.abilities.len()
+        } else {
+            0
+        }
+    }
+
     /// The time of the last tick of ability `i`'s damage over time.
     pub(super) fn dot_end(&self, i: usize, d: &DotState) -> f64 {
         let step = self.abilities[i]

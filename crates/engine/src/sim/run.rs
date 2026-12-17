@@ -45,8 +45,8 @@ pub(crate) struct RunOut {
     pub(super) end: f64,
     /// The active mark that stores damage dealt to the target.
     pub(super) mark: Option<Mark>,
-    /// The stacking poison on the target (Deadly Poison).
-    pub(super) poison_dot: Option<PoisonDot>,
+    /// The stacking poison (Deadly Poison) on the boss, then on an add.
+    pub(super) poison_dots: [Option<PoisonDot>; 2],
     /// When each proc's buff runs out.
     pub(super) proc_until: Vec<f64>,
     /// Each proc's damage over time on the target, if running.
@@ -60,20 +60,21 @@ pub(crate) struct RunOut {
 impl RunOut {
     /// Adds damage dealt to the target at time `t`: it is also stored by an active mark.
     pub(super) fn add(&mut self, t: f64, damage: f64) {
-        self.store(t, damage, false);
+        self.store(t, damage, false, self.on_add);
         self.add_raw(t, damage);
     }
 
     /// Adds damage over time dealt at time `t`.
     /// A damage-over-time tick, counted on the target it was put on (`on_add`).
     pub(super) fn add_dot(&mut self, t: f64, damage: f64, on_add: bool) {
-        self.store(t, damage, true);
+        self.store(t, damage, true, on_add);
         self.add_to(t, damage, on_add);
     }
 
-    pub(super) fn store(&mut self, t: f64, damage: f64, dot: bool) {
+    /// A mark stores only damage to the target it is on (`on_add`).
+    pub(super) fn store(&mut self, t: f64, damage: f64, dot: bool, on_add: bool) {
         if let Some(m) = &mut self.mark {
-            if t < m.until - EPS {
+            if t < m.until - EPS && m.on_add == on_add {
                 m.stored += damage * m.rate * if dot { m.dot_multiplier } else { 1.0 };
             }
         }
@@ -172,7 +173,7 @@ impl<'a> Model<'a> {
             trigger_time: vec![0.0; self.triggered.len()],
             end,
             mark: None,
-            poison_dot: None,
+            poison_dots: [None, None],
             proc_until: vec![0.0; self.procs.len()],
             proc_dots: vec![None; self.procs.len()],
             energy_gain: 0.0,
@@ -190,7 +191,8 @@ impl<'a> Model<'a> {
         let mut gcd_ready = 0.0;
         let mut cd_ready = vec![0.0; n];
         let mut buff_until = vec![f64::NEG_INFINITY; n];
-        let mut dots: Vec<Option<DotState>> = (0..n).map(|_| None).collect();
+        // Damage over time per ability on the boss, then on an add (`Model::dot_slot`).
+        let mut dots: Vec<Option<DotState>> = (0..2 * n).map(|_| None).collect();
         let mut mana = self.stats.mana;
         let mut last_mana_use = f64::NEG_INFINITY;
         let mut trigger_until = vec![f64::NEG_INFINITY; self.triggered.len()];
@@ -474,9 +476,21 @@ impl<'a> Model<'a> {
                 next_auto = t + interval;
             }
 
+            // Damage over time on an add ends with the add.
+            if !self.fight.add_up(t) {
+                dots[n..].iter_mut().for_each(|d| *d = None);
+                for d in &mut out.proc_dots {
+                    if d.as_ref().is_some_and(|d| d.on_add) {
+                        *d = None;
+                    }
+                }
+                out.poison_dots[1] = None;
+            }
+
             // Damage over time ticks.
-            for i in 0..n {
-                if let Some(d) = &mut dots[i] {
+            for k in 0..2 * n {
+                let i = k % n;
+                if let Some(d) = &mut dots[k] {
                     if d.next_tick <= t + EPS {
                         let mut dmg = (d.tick_damage + d.rap_per_tick * rap)
                             * d.modifier
@@ -496,7 +510,7 @@ impl<'a> Model<'a> {
                             .as_ref()
                             .map_or(0.0, |x| x.tick_interval);
                         if d.ticks_left == 0 {
-                            dots[i] = None;
+                            dots[k] = None;
                         }
                         out.tally[i + 1].credit(dmg, on_add);
                         out.tally[i + 1].ticks += 1.0;
@@ -525,7 +539,13 @@ impl<'a> Model<'a> {
             }
 
             // The stacking poison ticks on its rhythm, and once more when it expires.
-            if let Some(d) = out.poison_dot.as_mut().filter(|d| d.next_tick <= t + EPS) {
+            for s in 0..2 {
+                let Some(d) = out.poison_dots[s]
+                    .as_mut()
+                    .filter(|d| d.next_tick <= t + EPS)
+                else {
+                    continue;
+                };
                 let i = d.source;
                 let on_add = d.on_add;
                 let p = self.abilities[i].1.weapon_proc.as_ref().expect("a poison");
@@ -552,7 +572,7 @@ impl<'a> Model<'a> {
                     dmg *= p.crit_multiplier;
                 }
                 if d.next_tick >= d.until - EPS {
-                    out.poison_dot = None;
+                    out.poison_dots[s] = None;
                 } else {
                     d.next_tick = (d.next_tick + sd.tick_interval).min(d.until);
                 }
@@ -662,7 +682,7 @@ impl<'a> Model<'a> {
                         && !((a.buff.is_some() || a.armor_debuff.is_some())
                             && buff_until[i] - self.gates[i].refresh_below > t + EPS)
                         && !(a.dot.is_some()
-                            && dots[i].as_ref().is_some_and(|d| {
+                            && dots[self.dot_slot(i, t)].as_ref().is_some_and(|d| {
                                 self.gates[i].refresh_below <= 0.0
                                     || self.dot_end(i, d) - self.gates[i].refresh_below > t + EPS
                             }))
@@ -787,7 +807,7 @@ impl<'a> Model<'a> {
             if let Some(m) = &out.mark {
                 next = next.min(m.until);
             }
-            if let Some(d) = &out.poison_dot {
+            for d in out.poison_dots.iter().flatten() {
                 next = next.min(d.next_tick);
             }
             for d in out.proc_dots.iter().flatten() {
@@ -808,7 +828,7 @@ impl<'a> Model<'a> {
                 if rb > 0.0 {
                     next = next.min(later(buff_until[i] - rb));
                 }
-                if let Some(d) = &dots[i] {
+                for d in [&dots[i], &dots[i + n]].into_iter().flatten() {
                     next = next.min(d.next_tick);
                     if rb > 0.0 {
                         next = next.min(later(self.dot_end(i, d) - rb));

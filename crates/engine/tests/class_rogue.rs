@@ -675,6 +675,35 @@ fn death_mark_pays_back_twelve_percent_per_point_hand_calculated() {
 }
 
 #[test]
+fn death_mark_stores_only_damage_to_its_own_target_hand_calculated() {
+    use forever_engine::{Access, AddTarget, UptimeWindow};
+    let (d, mut c) = certain();
+    c.weapon = Some(weapon(100.0, 2.0));
+    c.off_hand = Some(weapon(100.0, 2.0));
+    c.rotation = vec!["death_mark".into(), "hemorrhage".into()];
+    c.min_combo_points.insert("death_mark".into(), 1);
+    c.fight.duration_seconds = 8.0;
+    // The boss is away from 3 s and the rogue fights an add (same level, no armor).
+    let mut away = UptimeWindow::new(8.0, Access::None);
+    away.add = Some(AddTarget {
+        level_diff: c.target_level_diff,
+        armor: 0.0,
+        others: 0,
+        boss_in_reach: false,
+    });
+    c.fight.uptime = vec![UptimeWindow::new(3.0, Access::All), away];
+    picks(&mut c, MARK);
+    let r = simulate(&d, &c).unwrap();
+    // As in the case above, but only the swings and Hemorrhage at 2 s land on the marked
+    // boss; the hits on the add at 4 and 6 s are not stored, and the payout counts for the boss.
+    let swing = 100.0 + 100.0 / 14.0 * 2.0;
+    let hemorrhage = (100.0 + 100.0 / 14.0 * 1.7) * 2.1;
+    let dm = source(&r, "death_mark");
+    close(dm.damage, (swing + swing * 0.5 + hemorrhage) * 0.12);
+    assert_eq!(dm.add_damage, 0.0);
+}
+
+#[test]
 fn death_mark_stores_bleeds_at_twice_the_rate_and_stops_at_its_cap() {
     let (mut d, mut c) = certain();
     c.weapon = Some(weapon(100.0, 2.0));
@@ -803,6 +832,43 @@ fn venom_boosts_deadly_poison_ticks_while_it_runs_hand_calculated() {
         source(&r, "deadly_poison").damage,
         2.0 * 155.0 * 1.2 * 1.3 + 2.0 * 155.0 * 1.2,
     );
+}
+
+#[test]
+fn deadly_poison_starts_again_on_a_new_target_hand_calculated() {
+    use forever_engine::{Access, AddTarget, UptimeWindow};
+    let (mut d, mut c) = certain();
+    let p = d
+        .abilities
+        .get_mut("deadly_poison")
+        .unwrap()
+        .value
+        .weapon_proc
+        .as_mut()
+        .unwrap();
+    p.chance_percent = 100.0;
+    p.resist_percent = 0.0;
+    p.crit_multiplier = 1.0;
+    p.stack_dot.as_mut().unwrap().ap_per_tick = 0.0;
+    c.weapon = Some(weapon(100.0, 2.0));
+    c.off_hand = Some(weapon(100.0, 2.0));
+    c.rotation = vec!["deadly_poison".into()];
+    c.fight.duration_seconds = 12.0;
+    let mut away = UptimeWindow::new(12.0, Access::None);
+    away.add = Some(AddTarget {
+        level_diff: c.target_level_diff,
+        armor: 0.0,
+        others: 0,
+        boss_in_reach: false,
+    });
+    c.fight.uptime = vec![UptimeWindow::new(5.0, Access::All), away];
+    let r = simulate(&d, &c).unwrap();
+    // Two hits a swing (0, 2, 4 s) on the boss: 4 stacks of 31 tick at 3 s, then 5 at 6, 9
+    // and 12 s; the boss keeps its poison while the rogue fights the add from 5 s. On the
+    // add it starts again: 4 stacks after the swings at 6 and 8 s tick at 9 s, 5 at 12 s.
+    let dp = source(&r, "deadly_poison");
+    close(dp.damage, 124.0 + 3.0 * 155.0);
+    close(dp.add_damage, 124.0 + 155.0);
 }
 
 #[test]

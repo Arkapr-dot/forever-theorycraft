@@ -280,6 +280,11 @@ impl Fight {
         self.uptime.iter().find(|w| t < w.until_seconds - EPS)
     }
 
+    /// Whether an add is up at `t`, whichever target the character attacks.
+    pub fn add_up(&self, t: f64) -> bool {
+        self.window(t).is_some_and(|w| w.add.is_some())
+    }
+
     /// Damage multiplier at time `t` (1 outside the windows).
     pub fn damage_factor(&self, t: f64) -> f64 {
         // An older window's factor 0 means no access, not a multiplier.

@@ -927,6 +927,7 @@ fn a_dot_on_the_boss_stays_boss_damage_after_a_switch_to_an_add_hand_calculated(
     use forever_engine::{Access, AddPlan, UptimeWindow};
     // Serpent Sting on the boss at 0 ticks at 3, 6, 9, 12, 15 s. From 2 s the boss
     // cannot be hit and the character moves to an add, but the ticks stay on the boss.
+    // A second sting on the add at 2 s ticks at 5, 8, 11, 14 s.
     let mut c = solo("serpent_sting", 16.0);
     let mut w = UptimeWindow::new(16.0, Access::None);
     w.add = Some(add(3, 0.0));
@@ -935,7 +936,26 @@ fn a_dot_on_the_boss_stays_boss_damage_after_a_switch_to_an_add_hand_calculated(
     let r = simulate(&data(), &c).unwrap();
     let full = 5.0 * (675.0 / 5.0 + 0.15 / 5.0 * 100.0) * 1.15;
     let s = source(&r, "serpent_sting");
+    assert_eq!(s.casts, 2.0);
     assert!((s.damage - full).abs() < 1e-9);
+    assert!((s.add_damage - 4.0 / 5.0 * full).abs() < 1e-9);
+}
+
+#[test]
+fn a_dot_on_an_add_does_not_hold_back_the_boss_hand_calculated() {
+    use forever_engine::{Access, AddPlan, UptimeWindow};
+    // Serpent Sting goes on the add at 0 (the boss is away until 2 s). The add is gone at
+    // 2 s and its sting with it; a new sting on the boss ticks at 5, 8, 11, 14 s.
+    let mut c = solo("serpent_sting", 16.0);
+    let mut w = UptimeWindow::new(2.0, Access::None);
+    w.add = Some(add(3, 0.0));
+    c.fight.uptime = vec![w];
+    c.fight.adds = AddPlan::Boss;
+    let r = simulate(&data(), &c).unwrap();
+    let full = 5.0 * (675.0 / 5.0 + 0.15 / 5.0 * 100.0) * 1.15;
+    let s = source(&r, "serpent_sting");
+    assert_eq!(s.casts, 2.0);
+    assert!((s.damage - 4.0 / 5.0 * full).abs() < 1e-9);
     assert_eq!(s.add_damage, 0.0);
 }
 
