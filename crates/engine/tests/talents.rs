@@ -554,3 +554,48 @@ fn aspect_of_the_hawk_with_deadly_aspects_golden() {
         a.dps_mean
     );
 }
+
+#[test]
+fn a_mana_potion_waits_until_its_whole_amount_fits_hand_calculated() {
+    let mut c = plain();
+    c.mana = 2400.0;
+    c.mp5 = 0.0;
+    c.spirit = 0.0;
+    c.talents.clear();
+    c.fight.duration_seconds = 61.0;
+    c.rotation = vec!["major_mana_potion".into(), "arcane_shot".into()];
+    let r = simulate(&data(), &c).unwrap();
+    // Arcane Shot costs 189 every 6 s (0, 6, ... 60 s) and the tick right before each cast
+    // from 6 s on gives 15 back (the five-second rule is over): after the k-th cast
+    // 2400 - 189 k + 15 (k - 1) is 645 at 54 s and 471 at 60 s. The 1800 mana (the middle
+    // of 1350 to 2250) fits only from 600 down, so the potion comes at 60 s: 2271.
+    let mana_at = |s: f64| r.mana.iter().find(|p| p.time == s).unwrap().mana;
+    close(mana_at(55.0), 645.0);
+    close(mana_at(60.0), 2271.0);
+    let potion = r
+        .sources
+        .iter()
+        .find(|s| s.name == "major_mana_potion")
+        .unwrap();
+    assert_eq!(potion.casts, 1.0);
+}
+
+/// Fixed-seed golden: the example build on a small mana pool with a potion and a rune.
+#[test]
+fn mana_potion_and_rune_golden() {
+    let mut c = night_elf();
+    c.mana = 3000.0;
+    c.rotation.splice(
+        0..0,
+        ["major_mana_potion".to_string(), "demonic_rune".to_string()],
+    );
+    let a = simulate(&data(), &c).unwrap();
+    assert_eq!(a.dps_mean, simulate(&data(), &c).unwrap().dps_mean);
+    let used = |n: &str| a.sources.iter().find(|s| s.name == n).unwrap().casts;
+    assert!(used("major_mana_potion") > 0.0 && used("demonic_rune") > 0.0);
+    assert!(
+        (a.dps_mean - 190.69567344021294).abs() < 1e-6,
+        "dps {}",
+        a.dps_mean
+    );
+}

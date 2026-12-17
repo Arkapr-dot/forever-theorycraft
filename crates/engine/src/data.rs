@@ -138,6 +138,10 @@ pub struct Ability {
     /// Energy a landed hit gives back; with no attack to roll, energy it gives on use.
     #[serde(default)]
     pub energy_gain: f64,
+    /// Mana it restores when used, with no attack to roll (a mana potion or rune). It is
+    /// used only when the whole amount fits in the mana pool.
+    #[serde(default)]
+    pub mana_gain: f64,
     /// Strikes with the off-hand weapon, for the off hand's share of damage.
     #[serde(default)]
     pub off_hand: bool,

@@ -413,6 +413,30 @@
    "status": "placeholder",
    "source": "in-game tooltips, ranks 1-3 (user screenshots, build 1.60.1)",
    "note": "Verified in game: 365 mana, 3.5 s cast, 15 s cooldown, weapon damage plus 320 (rank 1, talent), 450 (rank 2, level 48) and 590 (rank 3, level 58). Assumed like Aimed Shot: normalized weapon speed (2.8 s), armor applies, own cooldown. The range bonus does not change damage. The spellbook (build 71427) lists a 4 s cast; the in-game reading of 3.5 s is kept (conflict, check in game)."
+  },
+  "major_mana_potion": {
+   "value": {
+    "icon": "inv_potion_76",
+    "cooldown": 120.0,
+    "cooldown_group": "potion",
+    "on_gcd": false,
+    "mana_gain": 1800
+   },
+   "status": "sourced",
+   "source": "fc-site (foreverchanges.pro, build 1.60.1.71427) item 13444, read 17 Dec 2026: \"Use: Restores 1350 to 2250 mana. (2 Min Cooldown)\"; same as Classic",
+   "note": "Gives the middle of the range. Used whenever the whole amount fits in the mana pool (none is wasted), off the global cooldown. Assumed: the 2 minute cooldown is shared with the other potion items (Classic rule, not confirmed for Forever)."
+  },
+  "demonic_rune": {
+   "value": {
+    "icon": "inv_misc_rune_04",
+    "cooldown": 120.0,
+    "cooldown_group": "rune",
+    "on_gcd": false,
+    "mana_gain": 1200
+   },
+   "status": "sourced",
+   "source": "fc-site (foreverchanges.pro, build 1.60.1.71427) item 12662, read 17 Dec 2026: \"Use: Restores 900 to 1500 mana at the cost of 600 to 1000 life. (2 Min Cooldown)\"; same as Classic",
+   "note": "Gives the middle of the range. Used whenever the whole amount fits in the mana pool (none is wasted), off the global cooldown. Assumed: the 2 minute cooldown is shared with the other rune items (Classic rule, not confirmed for Forever). The 600 to 1000 life it costs is not simulated (the Dark Rune, item 20520, is the same)."
   }
  },
  "races": {
