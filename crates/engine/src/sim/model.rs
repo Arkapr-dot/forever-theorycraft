@@ -324,7 +324,12 @@ impl<'a> Model<'a> {
             .collect();
         let rap_divisor = data.value(&mut used, "rap_damage_divisor")?;
         let gcd = if abilities.iter().any(|(_, a)| a.on_gcd) {
-            data.value(&mut used, "gcd_seconds")?
+            // A form can have its own global cooldown (Dire Bear Form: `bear_gcd_seconds`).
+            let form = c.form.as_ref().map(|f| format!("{f}_gcd_seconds"));
+            match form.filter(|k| data.values.contains_key(k)) {
+                Some(k) => data.value(&mut used, &k)?,
+                None => data.value(&mut used, "gcd_seconds")?,
+            }
         } else {
             0.0
         };

@@ -343,6 +343,12 @@
    "status": "placeholder",
    "source": "cmangos",
    "note": "See rage_from_damage_dealt. Classic formula, not confirmed for Forever."
+  },
+  "bear_gcd_seconds": {
+   "value": 1.5,
+   "status": "placeholder",
+   "source": "classic",
+   "note": "Dire Bear Form abilities have a 1.5 s global cooldown in Classic; not checked in Forever. Classic formula, not confirmed for Forever."
   }
  },
  "abilities": {
