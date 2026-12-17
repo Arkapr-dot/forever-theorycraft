@@ -85,6 +85,20 @@ const ui: Record<string, Pick<ClassInfo, "subtitle" | "rotation" | "defaultRace"
       "shank", "hemorrhage", "backstab", "sinister_strike"],
     poisons: ["instant_poison", "deadly_poison"],
   },
+  warrior: {
+    family: "melee",
+    // 32 Fury / 18 Arms Bloodthirst build, as in examples/orc-warrior-60.json.
+    talents: {
+      cruelty: 5, unbridled_wrath: 5, furious_precision: 3, enrage: 5, dual_wield_specialization: 5,
+      improved_execute: 2, death_wish: 1, flurry: 3, improved_whirlwind: 2, bloodthirst: 1,
+      improved_heroic_strike: 3, improved_rend: 3, improved_tactical_mastery: 3, improved_overpower: 2,
+      anger_management: 1, deep_wounds: 3, impale: 2, improved_charge: 2,
+    },
+    defaultRace: "orc",
+    subtitle: "Fury warrior DPS simulator for WoW Forever",
+    // Execute only works in the last 20% of the fight; Heroic Strike is the rage sink.
+    rotation: ["bloodrage", "death_wish", "bloodthirst", "mortal_strike", "whirlwind", "execute", "heroic_strike"],
+  },
 };
 
 export const classes: ClassInfo[] = classList.classes.map(({ id, name, ready, proficiency }) => {

@@ -63,6 +63,9 @@ impl<'a> Progress<'a> {
     }
 }
 
+/// Result row of the bleed that crits start (Deep Wounds).
+const BLEED_ON_CRIT_NAME: &str = "Deep Wounds";
+
 /// Mixed into a fight's seed for the energy tick phase.
 const ENERGY_PHASE_SEED: u64 = 0xd1b5_4a32_d192_ed03;
 

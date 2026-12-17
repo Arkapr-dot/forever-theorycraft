@@ -39,6 +39,12 @@ impl<'a> Model<'a> {
             self.cleave_swing(off_hand, t, rap, rng, out, log);
         }
         if landed(o) {
+            out.rage_gain += self.rage_from_hit(dmg, off_hand, rng);
+        }
+        if o == Outcome::Crit {
+            self.on_melee_crit(t, rap, out);
+        }
+        if landed(o) {
             self.poison_proc(off_hand, t, rng, out, trigger_until, log);
             self.hit_procs(
                 off_hand,
@@ -54,6 +60,65 @@ impl<'a> Model<'a> {
             if extra_ok {
                 self.extra_attack(off_hand, t, rap, rng, out, trigger_until, log);
             }
+        }
+    }
+
+    /// Rage a landed weapon hit of `damage` gives: the damage times the rage per damage
+    /// (more from the off hand with its talent), and talent chances of extra rage.
+    pub(super) fn rage_from_hit(&self, damage: f64, off_hand: bool, rng: &mut Rng) -> f64 {
+        if self.rage_max <= 0.0 {
+            return 0.0;
+        }
+        let hand = if off_hand {
+            self.off_hand_rage_mult
+        } else {
+            1.0
+        };
+        damage * self.rage_per_damage * hand + self.rage_on_hit_chance(rng)
+    }
+
+    /// Extra rage from talent chances (Unbridled Wrath) on a landed weapon hit or ability.
+    pub(super) fn rage_on_hit_chance(&self, rng: &mut Rng) -> f64 {
+        let mut rage = 0.0;
+        for &(chance, amount) in &self.rage_on_hit {
+            if rng.unit() * 100.0 < chance {
+                rage += amount;
+            }
+        }
+        rage
+    }
+
+    /// What a melee crit starts: Flurry's swings and the bleed (Deep Wounds), which
+    /// deals a share of the main-hand weapon's average damage with attack power.
+    pub(super) fn on_melee_crit(&self, t: f64, rap: f64, out: &mut RunOut) {
+        if let Some((_, swings)) = self.flurry {
+            out.flurry = swings;
+        }
+        if let Some((percent, seconds, tick)) = self.bleed_on_crit {
+            let w = &self.stats.weapon;
+            let average = (w.min_damage + w.max_damage) / 2.0 + rap / self.rap_divisor * w.speed;
+            let ticks = (seconds / tick).round().max(1.0);
+            out.bleeds[out.on_add as usize] = Some(ProcDot {
+                on_add: out.on_add,
+                next_tick: t + tick,
+                ticks_left: ticks as u32,
+                tick_damage: average * percent / 100.0 / ticks,
+                interval: tick,
+            });
+            let row = self.abilities.len() + 1 + self.procs.len() + self.shoot.is_some() as usize;
+            out.tally[row].casts += 1.0;
+        }
+    }
+
+    /// Speed factor for the next swing's timer: Flurry while it has swings left, which
+    /// each timer set uses up.
+    pub(super) fn flurry_factor(&self, out: &mut RunOut) -> f64 {
+        match self.flurry {
+            Some((factor, _)) if out.flurry > 0 => {
+                out.flurry -= 1;
+                factor
+            }
+            _ => 1.0,
         }
     }
 
@@ -105,7 +170,7 @@ impl<'a> Model<'a> {
             * self.damage_mult[0]
             * self.hand_armor(off_hand, t, debuff)
             * shape
-            * self.fight.damage_factor(t)
+            * self.damage_factor(t)
     }
 
     /// Blade Flurry: the swing strikes one more target in reach, rolled on its own
@@ -204,7 +269,7 @@ impl<'a> Model<'a> {
                 * self.damage_mult[0]
                 * self.hand_armor(false, t, out.debuff_armor(t))
                 * shape
-                * self.fight.damage_factor(t);
+                * self.damage_factor(t);
         }
         out.tally[row].credit(dmg, out.on_add);
         out.add(t, dmg);
@@ -251,7 +316,7 @@ impl<'a> Model<'a> {
             dmg = base
                 * self.hand_armor(false, t, out.debuff_armor(t))
                 * shape
-                * self.fight.damage_factor(t);
+                * self.damage_factor(t);
         }
         out.tally[row].credit(dmg, out.on_add);
         out.add(t, dmg);
@@ -340,7 +405,12 @@ impl<'a> Model<'a> {
         } else {
             1.0
         };
-        (weapon + a.flat_damage + a.rap_coefficient * rap + combo_damage)
+        let rage_bonus = if a.rage_damage > 0.0 {
+            self.rage_bonus.get()
+        } else {
+            0.0
+        };
+        (weapon + a.flat_damage + a.rap_coefficient * rap + combo_damage + rage_bonus)
             * self.damage_mult[i + 1]
             * armor
             * crit

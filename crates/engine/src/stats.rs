@@ -156,6 +156,9 @@ pub struct RotationCondition {
     /// Waits until energy is at least this (pooling).
     #[serde(skip_serializing_if = "Option::is_none")]
     pub min_energy: Option<f64>,
+    /// Waits until rage is at least this (a rage dump such as Heroic Strike keeps a reserve).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub min_rage: Option<f64>,
     /// Combo points on the target: at least / at most. For a finisher,
     /// `min_combo_points` replaces `Character::min_combo_points`.
     #[serde(skip_serializing_if = "Option::is_none")]

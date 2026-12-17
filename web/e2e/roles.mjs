@@ -22,10 +22,13 @@ try {
   await page.reload();
 
   // Kathris: three waves of souls away from the boss.
+  await page.getByLabel("Raid").selectOption({ label: "Hyjal Summit" });
   await page.getByRole("button", { name: /^Boss:/ }).click();
+  // The boss menu lists the chosen raid's bosses only, drawn above the tabs below it.
+  assert.equal(await page.locator(".bosspop").getByText(/Chillhowl/).count(), 0, "no other raid's bosses in the menu");
   const kathris = page.getByRole("button", { name: /Kathris the Haunted/ });
-  const hyjal = page.getByRole("button", { name: /Hyjal Summit/ });
-  if ((await hyjal.getAttribute("aria-expanded")) !== "true") await hyjal.click();
+  const box = await kathris.boundingBox();
+  assert.ok(await page.evaluate(([x, y]) => !!document.elementFromPoint(x, y)?.closest(".bosspop"), [box.x + box.width / 2, box.y + box.height / 2]), "the boss menu is on top");
   await kathris.click();
   const role = page.getByLabel("Role on adds");
   assert.equal(await role.inputValue(), "boss", "the default role is boss first");
@@ -77,15 +80,11 @@ try {
   assert.equal(await page.getByLabel("Role on adds").inputValue(), "ignore", "an old boss-damage save opens as ignore adds");
 
   // A custom target with no windows: nothing is lost, so there is no switch.
-  await page.getByRole("button", { name: /^Boss:/ }).click();
-  await page.getByRole("button", { name: /Custom target/ }).click();
+  await page.getByLabel("Raid").selectOption({ label: "Custom target" });
   await run();
   assert.equal(await page.getByRole("group", { name: "DPS over" }).count(), 0, "no switch without downtime");
   // Picking Onyxia after that run keeps the chart on the simulated fight: no flight phase.
-  await page.getByRole("button", { name: /^Boss:/ }).click();
-  const lair = page.getByRole("button", { name: /Onyxia's Lair/ });
-  if ((await lair.getAttribute("aria-expanded")) !== "true") await lair.click();
-  await page.getByRole("button", { name: /^\d+\. Onyxia/ }).click();
+  await page.getByLabel("Raid").selectOption({ label: "Onyxia's Lair" });
   assert.equal(await page.locator(".chart svg text", { hasText: "Flight" }).count(), 0, "the chart keeps the simulated boss's phases");
   await run();
   assert.equal(await page.locator(".chart svg text", { hasText: "Flight" }).count(), 1, "Onyxia's flight shows once simulated");
