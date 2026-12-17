@@ -244,12 +244,21 @@ impl Fight {
     }
 
     /// When the add the character attacks dies: at the end of its window, unless the
-    /// fight ends there.
+    /// fight ends there or the next window goes on with the same add (a window split
+    /// by a buff or a fear).
     pub fn kill_times(&self) -> Vec<f64> {
         self.uptime
             .iter()
-            .filter(|w| self.on_add(w) && w.until_seconds < self.duration_seconds - EPS)
-            .map(|w| w.until_seconds)
+            .enumerate()
+            .filter(|&(i, w)| {
+                self.on_add(w)
+                    && w.until_seconds < self.duration_seconds - EPS
+                    && !self
+                        .uptime
+                        .get(i + 1)
+                        .is_some_and(|n| self.on_add(n) && n.add == w.add)
+            })
+            .map(|(_, w)| w.until_seconds)
             .collect()
     }
 

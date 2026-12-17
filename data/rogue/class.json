@@ -518,7 +518,7 @@
      }
     ]
    },
-   "status": "sourced",
+   "status": "conflict",
    "source": "fc-site spellbook: foreverchanges.pro/spellbook/rogue, build 1.60.1.71427 (Instant Poison VI, spell id 11343)",
    "note": "Forever rank VI: 20% chance per strike, 91 to 121 nature damage (Classic 112-148). Applied to both weapons, or to the main hand when Deadly Poison is also in the rotation. Resist chance: the larger of 1% and the rogue's special-attack miss chance (hit lowers it). Forever combat logs show 2 misses in 75 applications (Elder Tangleclaw, hit 10.8%) and 32 misses in about 2,500 (Instant 12 of 987, Deadly 20 of 1,516, the 16 Dec 2026 log, where Hemorrhage never missed), not the Classic 17% spell miss against a +3 boss; the dependence on hit is a fit, not confirmed. The 1.5x crit multiplier is a placeholder; procs on white hits and Hemorrhage, not on Eviscerate."
   },

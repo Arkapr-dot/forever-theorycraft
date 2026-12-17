@@ -109,7 +109,8 @@ impl<'a> Model<'a> {
     }
 
     /// Blade Flurry: the swing strikes one more target in reach, rolled on its own
-    /// and at full damage. On an add with the boss in reach the boss is that target.
+    /// and at full damage (the window's damage factor does not apply, as for an
+    /// ability's extra targets). On an add with the boss in reach the boss is that target.
     /// It starts no poisons or procs.
     fn cleave_swing(
         &self,
@@ -133,7 +134,7 @@ impl<'a> Model<'a> {
             if off_hand { self.off_crit_delta } else { 0.0 },
         );
         let debuff = if boss { out.debuff_armor(t) } else { 0.0 };
-        let dmg = self.swing_damage(o, off_hand, t, rap, rng, debuff);
+        let dmg = self.swing_damage(o, off_hand, t, rap, rng, debuff) / self.fight.damage_factor(t);
         if landed(o) {
             if boss {
                 out.tally[0].damage += dmg;

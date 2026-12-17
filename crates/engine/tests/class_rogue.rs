@@ -1277,6 +1277,29 @@ fn blade_flurry_swings_strike_a_second_target_hand_calculated() {
 }
 
 #[test]
+fn blade_flurry_copies_ignore_the_window_damage_factor_hand_calculated() {
+    let (mut d, mut c) = certain();
+    set(&mut d, "base_crit_percent", -100.0);
+    c.weapon = Some(weapon(100.0, 2.0));
+    c.off_hand = Some(weapon(100.0, 2.0));
+    c.rotation = vec!["blade_flurry".into()];
+    c.fight.duration_seconds = 5.4;
+    c.fight.targets = vec![forever_engine::TargetWindow {
+        until_seconds: 5.4,
+        extra_targets: 1,
+    }];
+    // The boss takes double damage; the copies to the add stay at full damage, as an
+    // ability's extra targets do.
+    c.fight.uptime = vec![forever_engine::UptimeWindow::factor(5.4, 2.0)];
+    let s = derive_stats(&d, &c).unwrap();
+    let hit = 100.0 + s.attack_power / 14.0 * 2.0;
+    let off = s.melee.as_ref().unwrap().off_hand_damage_multiplier;
+    let r = simulate(&d, &c).unwrap();
+    close(r.sources[0].add_damage, 3.0 * hit * (1.0 + off));
+    close(r.sources[0].damage, 2.0 * 4.0 * hit * (1.0 + off));
+}
+
+#[test]
 fn remorseless_attacks_crits_the_next_strike_after_a_kill_hand_calculated() {
     let (mut d, mut c) = certain();
     set(&mut d, "base_crit_percent", -100.0);
@@ -1313,6 +1336,43 @@ fn remorseless_attacks_crits_the_next_strike_after_a_kill_hand_calculated() {
     );
     assert_eq!(after[0].event, "crit");
     assert!(after[1..].iter().all(|e| e.event == "hit"));
+}
+
+#[test]
+fn a_kill_is_the_end_of_the_add_not_of_each_window_hand_calculated() {
+    let (_, c) = certain();
+    let add = |armor: f64| {
+        let mut w = forever_engine::UptimeWindow::new(0.0, forever_engine::Access::None);
+        w.add = Some(forever_engine::AddTarget {
+            level_diff: 0,
+            armor,
+            others: 0,
+            boss_in_reach: false,
+        });
+        w
+    };
+    let at = |mut w: forever_engine::UptimeWindow, until: f64| {
+        w.until_seconds = until;
+        w
+    };
+    let mut f = c.fight.clone();
+    f.duration_seconds = 10.0;
+    // One add from 0 to 3 s, its window split at 1.5 s (a buff starting): one kill, at 3 s.
+    let mut buffed = at(add(0.0), 3.0);
+    buffed.haste_percent = 30.0;
+    f.uptime = vec![
+        at(add(0.0), 1.5),
+        buffed,
+        forever_engine::UptimeWindow::new(10.0, forever_engine::Access::All),
+    ];
+    assert_eq!(f.kill_times(), vec![3.0]);
+    // A different add follows at 1.5 s: two kills.
+    f.uptime[1].add.as_mut().unwrap().armor = 500.0;
+    assert_eq!(f.kill_times(), vec![1.5, 3.0]);
+    // An add alive when the fight ends is not killed.
+    f.uptime.pop();
+    f.duration_seconds = 3.0;
+    assert_eq!(f.kill_times(), vec![1.5]);
 }
 
 #[test]
