@@ -341,6 +341,9 @@ impl<'a> Model<'a> {
             }
         }
 
+        // When the ability the rotation picks first became usable (reaction time).
+        let mut ready_since: Option<f64> = None;
+        let reaction = self.fight.reaction_seconds;
         loop {
             self.aim(t, &mut out);
             if record {
@@ -367,6 +370,12 @@ impl<'a> Model<'a> {
                     .filter(|&u| self.use_active(u, t - pull))
                     .map(|u| self.use_attack_power[u])
                     .sum::<f64>();
+            self.use_crit_now.set(
+                (0..self.uses.len())
+                    .filter(|&u| self.use_active(u, t - pull))
+                    .map(|u| self.use_crit[u])
+                    .sum(),
+            );
             let haste: f64 = (0..n)
                 .filter(|&i| buff_until[i] > t + EPS)
                 .filter_map(|i| self.abilities[i].1.buff.as_ref())
@@ -457,7 +466,7 @@ impl<'a> Model<'a> {
                 && access == Access::Ranged
                 && next_shot <= t + EPS
             {
-                self.shoot(sh, t, &mut rng, &mut out, &log);
+                self.shoot(sh, t, rap, &mut rng, &mut out, &trigger_until, &log);
                 next_shot = t + sh.weapon.speed;
             }
             if self.stats.melee.is_some() {
@@ -550,6 +559,19 @@ impl<'a> Model<'a> {
                 log(&mut out, t, 0, outcome_name(o), dmg);
                 if dmg > 0.0 {
                     self.auto_shot_procs(t, &mut rng, &mut out, &log);
+                    // Auto Shot triggers the ranged weapon's procs.
+                    self.hit_procs(
+                        false,
+                        t,
+                        rap,
+                        &mut rng,
+                        &mut out,
+                        &trigger_until,
+                        &log,
+                        false,
+                        true,
+                        true,
+                    );
                 }
                 next_auto = t + interval;
             }
@@ -577,7 +599,9 @@ impl<'a> Model<'a> {
                         if d.bleed && extra.bleed_until > t + EPS {
                             dmg *= 1.0 + extra.bleed_percent / 100.0;
                         }
-                        if d.can_crit && rng.unit() * 100.0 < self.st_for(d.on_add, t).crit_percent
+                        if d.can_crit
+                            && rng.unit() * 100.0
+                                < (self.st_for(d.on_add, t).crit_percent + self.use_crit_now.get())
                         {
                             dmg *= self.crit_mult[i + 1];
                             out.tally[i + 1].crits += 1.0;
@@ -648,7 +672,8 @@ impl<'a> Model<'a> {
                     * self.damage_mult[i + 1]
                     * (1.0 + (self.poison_damage_bonus + venom) / 100.0)
                     * self.damage_factor(t);
-                let crit = rng.unit() * 100.0 < self.st_for(on_add, t).crit_percent;
+                let crit = rng.unit() * 100.0
+                    < (self.st_for(on_add, t).crit_percent + self.use_crit_now.get());
                 if crit {
                     dmg *= p.crit_multiplier;
                 }
@@ -801,7 +826,18 @@ impl<'a> Model<'a> {
                             }))
                         && self.reachable(i, t)
                 });
-                let Some(i) = pick else { break };
+                let Some(i) = pick else {
+                    ready_since = None;
+                    break;
+                };
+                // The press comes `reaction` seconds after something became usable.
+                if reaction > 0.0 {
+                    let since = *ready_since.get_or_insert(t);
+                    if t + EPS < since + reaction {
+                        break;
+                    }
+                    ready_since = None;
+                }
                 let a = &self.abilities[i].1;
                 if a.next_swing {
                     // Used on the next main-hand swing; rage is spent when it lands.
@@ -964,6 +1000,9 @@ impl<'a> Model<'a> {
             // An on-use buff starts or ends: attack power and haste change.
             for u in 0..self.uses.len() {
                 next = next.min(later(self.use_edge(u, t - pull) + pull));
+            }
+            if let Some(s) = ready_since {
+                next = next.min(later(s + reaction));
             }
             for i in 0..n {
                 next = next

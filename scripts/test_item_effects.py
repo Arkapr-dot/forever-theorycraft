@@ -81,6 +81,15 @@ class ClassifyTests(unittest.TestCase):
             "Use: Restores 1120 Health over 5 sec. This healing is strongest at first. If finished, gain 20 Strength for 1 min. (6 Min Cooldown)",
             {"kind": "on_use", "strength": 20, "duration": 60, "cooldown": 360},
         )
+        # Flamebreak Talisman and Blackhand's Breadth: the bonus near an elemental or on Orcs is left out.
+        self.check(
+            "Use: Increase your agility by 33 for 30 sec. If there is an elemental nearby, gain an additional 33. (5 Min Cooldown)",
+            {"kind": "on_use", "agility": 33, "duration": 30, "cooldown": 300},
+        )
+        self.check(
+            "Use: Marks your target, increasing your Critical Strike chance against them by 5% for 20 sec. This effect is doubled against Orcs and Ogres. (5 Min Cooldown)",
+            {"kind": "on_use", "crit_percent": 5, "duration": 20, "cooldown": 300},
+        )
 
     def test_creature_attack_power(self):
         self.check(

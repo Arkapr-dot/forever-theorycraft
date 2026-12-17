@@ -475,6 +475,10 @@ pub struct OnHitProc {
     /// Only a hunter's Auto Shot triggers it (Deadly Aspects), no swing or ability.
     #[serde(default, skip_serializing_if = "is_false")]
     pub auto_shot: bool,
+    /// Only ranged attacks can trigger it (a proc on the ranged weapon): a melee
+    /// class's Shoot, a ranged class's Auto Shot.
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub ranged_only: bool,
     /// Only white swings trigger it, not abilities.
     #[serde(default, skip_serializing_if = "is_false")]
     pub swings_only: bool,
@@ -508,6 +512,7 @@ pub struct OnHitProc {
     #[serde(default, skip_serializing_if = "is_zero")]
     pub haste_percent: f64,
     /// More attack power while the boss is this creature type (Quel'Serrar against dragonkin).
+    /// Without `creature_attack_power`, the proc fires only against this creature type.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub creature: Option<String>,
     #[serde(default, skip_serializing_if = "is_zero")]

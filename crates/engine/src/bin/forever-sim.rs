@@ -6,10 +6,11 @@ use std::process::ExitCode;
 
 const USAGE: &str = "usage:
   forever-sim stats   <character.json> [--data <class.json>]
-  forever-sim sim     <character.json> [--data <class.json>] [--log]
-  forever-sim weights <character.json> [--data <class.json>] [--csv <out.csv>]
-  forever-sim rotation <character.json> [--data <class.json>]
+  forever-sim sim     <character.json> [--data <class.json>] [--log] [--reaction <seconds>]
+  forever-sim weights <character.json> [--data <class.json>] [--csv <out.csv>] [--reaction <seconds>]
+  forever-sim rotation <character.json> [--data <class.json>] [--reaction <seconds>]
 The data file defaults to data/<class>/class.json for the character's class.
+--reaction sets the fight's reaction time (fight.reaction_seconds).
 A character with gear reads data/items.json.";
 
 fn main() -> ExitCode {
@@ -29,17 +30,28 @@ fn run(args: Vec<String>) -> Result<(), String> {
     let mut data_path = None;
     let mut csv_path = None;
     let mut show_log = false;
+    let mut reaction = None;
     let mut it = rest.iter();
     while let Some(a) = it.next() {
         match a.as_str() {
             "--data" => data_path = Some(it.next().ok_or(USAGE)?.clone()),
             "--csv" => csv_path = Some(it.next().ok_or(USAGE)?.clone()),
             "--log" => show_log = true,
+            "--reaction" => {
+                let v = it.next().ok_or(USAGE)?;
+                reaction = Some(
+                    v.parse::<f64>()
+                        .map_err(|_| format!("--reaction: not a number: {v}"))?,
+                );
+            }
             _ => return Err(USAGE.into()),
         }
     }
     let read = |p: &str| std::fs::read_to_string(p).map_err(|e| format!("cannot read {p}: {e}"));
-    let c = Character::from_json(&read(character_path)?)?;
+    let mut c = Character::from_json(&read(character_path)?)?;
+    if let Some(r) = reaction {
+        c.fight.reaction_seconds = r;
+    }
     let data_path = data_path.unwrap_or_else(|| format!("data/{}/class.json", c.class));
     let mut data = ClassData::from_json(&read(&data_path)?)?;
     let talents_path = std::path::Path::new(&data_path).with_file_name("talents.json");

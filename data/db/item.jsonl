@@ -23,7 +23,7 @@
 {"id":2915,"name":"Taran Icebreaker","quality":4,"item_level":52,"required_level":47,"slot":"Two-Hand","type":"Mace","icon":"inv_hammer_02","forever":"changed","status":"sourced","proc":"taran_icebreaker"}
 {"id":2933,"name":"Seal of Wrynn","quality":3,"item_level":31,"required_level":0,"slot":"Finger","icon":"inv_jewelry_ring_05","forever":"changed","status":"sourced","unique":true}
 {"id":2950,"name":"Icicle Rod","quality":2,"item_level":25,"required_level":0,"slot":"Two-Hand","type":"Staff","icon":"inv_staff_15","forever":"changed","status":"sourced"}
-{"id":3078,"name":"Naga Heartpiercer","quality":3,"item_level":27,"required_level":22,"slot":"Ranged","type":"Bow","icon":"inv_weapon_bow_04","forever":"changed","status":"sourced"}
+{"id":3078,"name":"Naga Heartpiercer","quality":3,"item_level":27,"required_level":22,"slot":"Ranged","type":"Bow","icon":"inv_weapon_bow_04","forever":"changed","status":"sourced","proc":"naga_heartpiercer"}
 {"id":3456,"name":"Dog Whistle","quality":3,"item_level":30,"required_level":25,"slot":"Trinket","icon":"ability_hunter_beastcall","forever":"changed","status":"sourced","unique":true}
 {"id":3464,"name":"Feathered Arrow","quality":2,"item_level":35,"required_level":0,"slot":"Ammo","type":"Arrow","icon":"inv_ammo_arrow_02","forever":"changed","status":"sourced","ammo_dps":3.2,"ammo_dps_source":"classic"}
 {"id":3465,"name":"Exploding Shot","quality":2,"item_level":36,"required_level":0,"slot":"Ammo","type":"Bullet","icon":"inv_ammo_bullet_02","forever":"changed","status":"sourced","ammo_dps":3.2,"ammo_dps_source":"classic"}
@@ -46,7 +46,7 @@
 {"id":6087,"name":"Chausses of Westfall","quality":3,"item_level":24,"required_level":0,"slot":"Legs","type":"Mail","icon":"inv_pants_03","forever":"changed","status":"sourced"}
 {"id":6220,"name":"Meteor Shard","quality":3,"item_level":28,"required_level":23,"slot":"One-Hand","type":"Dagger","icon":"inv_weapon_shortblade_25","forever":"changed","status":"sourced","unique":true,"proc":"meteor_shard"}
 {"id":6414,"name":"Seal of Sylvanas","quality":3,"item_level":29,"required_level":0,"slot":"Finger","icon":"inv_jewelry_ring_15","forever":"changed","status":"sourced"}
-{"id":6469,"name":"Venomstrike","quality":3,"item_level":24,"required_level":19,"slot":"Ranged","type":"Bow","icon":"inv_weapon_bow_10","forever":"changed","status":"sourced"}
+{"id":6469,"name":"Venomstrike","quality":3,"item_level":24,"required_level":19,"slot":"Ranged","type":"Bow","icon":"inv_weapon_bow_10","forever":"changed","status":"sourced","proc":"venomstrike"}
 {"id":6472,"name":"Stinging Viper","quality":3,"item_level":24,"required_level":19,"slot":"One-Hand","type":"Mace","icon":"inv_wand_10","forever":"changed","status":"sourced","proc":"stinging_viper"}
 {"id":6504,"name":"Wingblade","quality":3,"item_level":24,"required_level":0,"slot":"Main Hand","type":"Sword","icon":"inv_sword_16","forever":"changed","status":"sourced"}
 {"id":6505,"name":"Crescent Staff","quality":3,"item_level":24,"required_level":0,"slot":"Two-Hand","type":"Staff","icon":"inv_staff_04","forever":"changed","status":"sourced"}
@@ -94,7 +94,7 @@
 {"id":9394,"name":"Horned Viking Helmet","quality":3,"item_level":42,"required_level":40,"slot":"Head","type":"Plate","icon":"inv_helmet_25","forever":"changed","status":"sourced"}
 {"id":9399,"name":"Precision Arrow","quality":2,"item_level":40,"required_level":35,"slot":"Ammo","type":"Arrow","icon":"inv_ammo_arrow_01","forever":"changed","status":"sourced","ammo_dps":3.8,"ammo_dps_source":"classic"}
 {"id":9404,"name":"Olaf's All Purpose Shield","quality":3,"item_level":42,"required_level":37,"slot":"Off Hand","type":"Shield","icon":"inv_shield_02","forever":"changed","status":"sourced"}
-{"id":9412,"name":"Galgann's Fireblaster","quality":3,"item_level":47,"required_level":42,"slot":"Ranged","type":"Gun","icon":"inv_weapon_rifle_07","forever":"changed","status":"sourced"}
+{"id":9412,"name":"Galgann's Fireblaster","quality":3,"item_level":47,"required_level":42,"slot":"Ranged","type":"Gun","icon":"inv_weapon_rifle_07","forever":"changed","status":"sourced","proc":"galgann_s_fireblaster"}
 {"id":9418,"name":"Stoneslayer","quality":3,"item_level":49,"required_level":44,"slot":"Two-Hand","type":"Sword","icon":"inv_sword_47","forever":"changed","status":"sourced","proc":"stoneslayer"}
 {"id":9446,"name":"Electrocutioner Leg","quality":3,"item_level":34,"required_level":29,"slot":"Main Hand","type":"Sword","icon":"inv_sword_30","forever":"changed","status":"sourced","proc":"electrocutioner_leg"}
 {"id":9449,"name":"Manual Crowd Pummeler","quality":3,"item_level":34,"required_level":29,"slot":"Two-Hand","type":"Mace","icon":"inv_mace_14","forever":"changed","status":"sourced","unique":true}
@@ -328,7 +328,7 @@
 {"id":13141,"name":"Tooth of Gnarr","quality":3,"item_level":63,"required_level":58,"slot":"Neck","icon":"inv_jewelry_necklace_09","forever":"changed","status":"sourced"}
 {"id":13142,"name":"Brigam Girdle","quality":3,"item_level":63,"required_level":58,"slot":"Waist","type":"Plate","icon":"inv_belt_33","forever":"changed","status":"sourced"}
 {"id":13143,"name":"Mark of the Dragon Lord","quality":4,"item_level":61,"required_level":56,"slot":"Finger","icon":"inv_jewelry_ring_17","forever":"changed","status":"sourced"}
-{"id":13146,"name":"Shell Launcher Shotgun","quality":3,"item_level":58,"required_level":53,"slot":"Ranged","type":"Gun","icon":"inv_weapon_rifle_08","forever":"changed","status":"sourced"}
+{"id":13146,"name":"Shell Launcher Shotgun","quality":3,"item_level":58,"required_level":53,"slot":"Ranged","type":"Gun","icon":"inv_weapon_rifle_08","forever":"changed","status":"sourced","proc":"shell_launcher_shotgun"}
 {"id":13148,"name":"Chillpike","quality":3,"item_level":61,"required_level":56,"slot":"Two-Hand","type":"Polearm","icon":"inv_spear_05","forever":"hidden","status":"placeholder","proc":"chillpike"}
 {"id":13161,"name":"Trindlehaven Staff","quality":3,"item_level":61,"required_level":56,"slot":"Two-Hand","type":"Staff","icon":"inv_staff_29","forever":"changed","status":"sourced"}
 {"id":13162,"name":"Reiver Claws","quality":3,"item_level":61,"required_level":56,"slot":"Hands","type":"Plate","icon":"inv_gauntlets_29","forever":"changed","status":"sourced"}
@@ -508,7 +508,7 @@
 {"id":15867,"name":"Prismcharm","quality":2,"item_level":60,"required_level":0,"slot":"Trinket","icon":"inv_misc_gem_variety_02","forever":"changed","status":"sourced"}
 {"id":15873,"name":"Ragged John's Neverending Cup","quality":3,"item_level":60,"required_level":0,"slot":"Trinket","icon":"inv_drink_03","forever":"changed","status":"sourced"}
 {"id":15997,"name":"Thorium Shells","quality":2,"item_level":57,"required_level":52,"slot":"Ammo","type":"Bullet","icon":"inv_ammo_bullet_03","forever":"changed","status":"sourced","ammo_dps":5.8,"ammo_dps_source":"classic"}
-{"id":16004,"name":"Dark Iron Rifle","quality":3,"item_level":55,"required_level":50,"slot":"Ranged","type":"Gun","icon":"inv_weapon_rifle_08","forever":"changed","status":"sourced"}
+{"id":16004,"name":"Dark Iron Rifle","quality":3,"item_level":55,"required_level":50,"slot":"Ranged","type":"Gun","icon":"inv_weapon_rifle_08","forever":"changed","status":"sourced","proc":"dark_iron_rifle"}
 {"id":16007,"name":"Flawless Arcanite Rifle","quality":3,"item_level":61,"required_level":56,"slot":"Ranged","type":"Gun","icon":"inv_weapon_rifle_03","forever":"changed","status":"sourced"}
 {"id":16009,"name":"Voice Amplification Modulator","quality":2,"item_level":58,"required_level":0,"slot":"Neck","icon":"inv_jewelry_amulet_07","forever":"changed","status":"sourced"}
 {"id":16022,"name":"Arcanite Dragonling","quality":3,"item_level":60,"required_level":50,"slot":"Trinket","icon":"inv_misc_head_dragon_01","forever":"changed","status":"sourced","unique":true}
@@ -546,7 +546,7 @@
 {"id":17743,"name":"Resurgence Rod","quality":3,"item_level":53,"required_level":0,"slot":"Two-Hand","type":"Staff","icon":"inv_staff_goldfeathered_01","forever":"changed","status":"sourced"}
 {"id":17744,"name":"Heart of Noxxion","quality":3,"item_level":51,"required_level":46,"slot":"Trinket","icon":"inv_misc_gem_pearl_06","forever":"changed","status":"sourced","unique":true}
 {"id":17752,"name":"Satyr's Lash","quality":3,"item_level":50,"required_level":45,"slot":"One-Hand","type":"Dagger","icon":"inv_weapon_shortblade_09","forever":"changed","status":"sourced","unique":true,"proc":"satyr_s_lash"}
-{"id":17753,"name":"Verdant Keeper's Aim","quality":3,"item_level":53,"required_level":0,"slot":"Ranged","type":"Bow","icon":"inv_weapon_bow_03","forever":"changed","status":"sourced"}
+{"id":17753,"name":"Verdant Keeper's Aim","quality":3,"item_level":53,"required_level":0,"slot":"Ranged","type":"Bow","icon":"inv_weapon_bow_03","forever":"changed","status":"sourced","proc":"verdant_keeper_s_aim"}
 {"id":17759,"name":"Mark of Resolution","quality":2,"item_level":60,"required_level":0,"slot":"Trinket","icon":"inv_jewelry_talisman_07","forever":"changed","status":"sourced","unique":true}
 {"id":17766,"name":"Princess Theradras' Scepter","quality":3,"item_level":54,"required_level":49,"slot":"Two-Hand","type":"Mace","icon":"inv_hammer_10","forever":"changed","status":"sourced","proc":"princess_theradras_scepter"}
 {"id":17770,"name":"Branchclaw Gauntlets","quality":2,"item_level":49,"required_level":0,"slot":"Hands","type":"Plate","icon":"inv_gauntlets_30","forever":"changed","status":"sourced"}
@@ -625,7 +625,7 @@
 {"id":18384,"name":"Bile-etched Spaulders","quality":3,"item_level":62,"required_level":57,"slot":"Shoulder","type":"Plate","icon":"inv_shoulder_17","forever":"changed","status":"sourced"}
 {"id":18385,"name":"Robe of Everlasting Night","quality":3,"item_level":62,"required_level":57,"slot":"Chest","type":"Cloth","icon":"inv_chest_cloth_51","forever":"changed","status":"sourced"}
 {"id":18386,"name":"Padre's Trousers","quality":3,"item_level":61,"required_level":56,"slot":"Legs","type":"Cloth","icon":"inv_pants_06","forever":"changed","status":"sourced"}
-{"id":18388,"name":"Stoneshatter","quality":3,"item_level":62,"required_level":57,"slot":"Ranged","type":"Crossbow","icon":"inv_weapon_crossbow_08","forever":"changed","status":"sourced"}
+{"id":18388,"name":"Stoneshatter","quality":3,"item_level":62,"required_level":57,"slot":"Ranged","type":"Crossbow","icon":"inv_weapon_crossbow_08","forever":"changed","status":"sourced","proc":"stoneshatter"}
 {"id":18389,"name":"Cloak of the Cosmos","quality":3,"item_level":62,"required_level":57,"slot":"Back","type":"Cloth","icon":"inv_misc_cape_01","forever":"changed","status":"sourced"}
 {"id":18390,"name":"Tanglemoss Leggings","quality":3,"item_level":61,"required_level":57,"slot":"Legs","type":"Leather","icon":"inv_pants_14","forever":"changed","status":"sourced"}
 {"id":18391,"name":"Eyestalk Cord","quality":3,"item_level":62,"required_level":57,"slot":"Waist","type":"Leather","icon":"inv_belt_26","forever":"changed","status":"sourced"}
@@ -1188,7 +1188,7 @@
 {"id":272440,"name":"Defender's Grip Stabilizer","quality":3,"item_level":65,"required_level":60,"slot":"Trinket","forever":"new","status":"sourced","unique":true,"unique_count":1,"unique_category":"Undermine Trinkets"}
 {"id":272957,"name":"Theramore Shoulderguards","quality":4,"item_level":65,"required_level":60,"slot":"Shoulder","type":"Mail","forever":"new","status":"sourced"}
 {"id":272958,"name":"Darkspear Shoulderguards","quality":4,"item_level":65,"required_level":60,"slot":"Shoulder","type":"Mail","forever":"new","status":"sourced"}
-{"id":272999,"name":"Barbaric Crossbow","quality":3,"item_level":18,"required_level":13,"slot":"Ranged","type":"Crossbow","icon":"inv_weapon_crossbow_02","forever":"new","status":"sourced"}
+{"id":272999,"name":"Barbaric Crossbow","quality":3,"item_level":18,"required_level":13,"slot":"Ranged","type":"Crossbow","icon":"inv_weapon_crossbow_02","forever":"new","status":"sourced","proc":"barbaric_crossbow"}
 {"id":273049,"name":"Archmagister's Faceted Pendant","quality":3,"item_level":35,"required_level":30,"slot":"Neck","icon":"inv_misc_necklacea8","forever":"new","status":"sourced"}
 {"id":273089,"name":"Slither Cord","quality":3,"item_level":22,"required_level":17,"slot":"Waist","type":"Cloth","icon":"inv_belt_21","forever":"new","status":"sourced"}
 {"id":273137,"name":"Skum's Bucket","quality":3,"item_level":22,"required_level":17,"slot":"Held In Off-hand","icon":"inv_misc_1h_bucket_c_01","forever":"new","status":"sourced"}
@@ -1202,7 +1202,7 @@
 {"id":274265,"name":"Brush Cutter","quality":2,"item_level":57,"required_level":0,"slot":"One-Hand","type":"Axe","forever":"new","status":"sourced","proc":"brush_cutter"}
 {"id":274270,"name":"Weed Whacker","quality":2,"item_level":57,"required_level":0,"slot":"Two-Hand","type":"Axe","forever":"new","status":"sourced","proc":"weed_whacker"}
 {"id":274271,"name":"Deadhead Blade","quality":2,"item_level":57,"required_level":0,"slot":"One-Hand","type":"Dagger","forever":"new","status":"sourced","proc":"deadhead_blade"}
-{"id":274293,"name":"Spellsever Crossbow","quality":3,"item_level":39,"required_level":34,"slot":"Ranged","type":"Crossbow","icon":"inv_weapon_crossbow_07","forever":"new","status":"sourced"}
+{"id":274293,"name":"Spellsever Crossbow","quality":3,"item_level":39,"required_level":34,"slot":"Ranged","type":"Crossbow","icon":"inv_weapon_crossbow_07","forever":"new","status":"sourced","proc":"spellsever_crossbow"}
 {"id":274387,"name":"Swiftfeather Arrow","quality":4,"item_level":65,"required_level":60,"slot":"Ammo","type":"Arrow","forever":"new","status":"sourced","ammo_dps":24.5}
 {"id":274388,"name":"Swiftstrike Shot","quality":4,"item_level":65,"required_level":60,"slot":"Ammo","type":"Bullet","forever":"new","status":"sourced"}
 {"id":274609,"name":"Serpentbane Crown","quality":3,"item_level":42,"required_level":37,"slot":"Head","type":"Mail","icon":"inv_helmet_19","forever":"new","status":"sourced"}
@@ -1226,8 +1226,8 @@
 {"id":275044,"name":"Bloodsport Band","quality":3,"item_level":45,"required_level":0,"slot":"Finger","forever":"new","status":"sourced"}
 {"id":275045,"name":"Ogre Horn Ring","quality":3,"item_level":45,"required_level":0,"slot":"Finger","forever":"new","status":"sourced"}
 {"id":275347,"name":"Lichbane","quality":2,"item_level":59,"required_level":0,"slot":"Trinket","forever":"new","status":"sourced","unique":true}
-{"id":275439,"name":"Blunderflame Bone Bow","quality":2,"item_level":57,"required_level":0,"slot":"Ranged","type":"Bow","forever":"new","status":"sourced"}
-{"id":275441,"name":"Cremation Longbow","quality":2,"item_level":57,"required_level":0,"slot":"Ranged","type":"Bow","forever":"new","status":"sourced"}
+{"id":275439,"name":"Blunderflame Bone Bow","quality":2,"item_level":57,"required_level":0,"slot":"Ranged","type":"Bow","forever":"new","status":"sourced","proc":"blunderflame_bone_bow"}
+{"id":275441,"name":"Cremation Longbow","quality":2,"item_level":57,"required_level":0,"slot":"Ranged","type":"Bow","forever":"new","status":"sourced","proc":"cremation_longbow"}
 {"id":275604,"name":"Venomspew Gloves","quality":3,"item_level":58,"required_level":53,"slot":"Hands","type":"Cloth","forever":"new","status":"sourced"}
 {"id":275605,"name":"Venomspew Cord","quality":3,"item_level":58,"required_level":53,"slot":"Waist","type":"Cloth","forever":"new","status":"sourced"}
 {"id":275606,"name":"Venomspew Footpads","quality":3,"item_level":58,"required_level":53,"slot":"Feet","type":"Cloth","forever":"new","status":"sourced"}
@@ -1309,7 +1309,7 @@
 {"id":278215,"name":"Drape of the Black Thorn","quality":4,"item_level":65,"required_level":60,"slot":"Back","type":"Cloth","icon":"inv_misc_cape_01","forever":"new","status":"sourced"}
 {"id":278216,"name":"Bulwark of Lost Seasons","quality":4,"item_level":65,"required_level":60,"slot":"Off Hand","type":"Shield","icon":"inv_shield_1h_raidhyjalc60_d_01","forever":"new","status":"sourced"}
 {"id":278218,"name":"Rumination","quality":4,"item_level":65,"required_level":60,"slot":"One-Hand","type":"Sword","icon":"inv_sword_1h_raidhyjalc60_d_01","forever":"new","status":"sourced"}
-{"id":278219,"name":"Featherstorm Longbow","quality":4,"item_level":65,"required_level":60,"slot":"Ranged","type":"Bow","icon":"inv_bow_1h_raidhyjalc60_d_01","forever":"new","status":"sourced"}
+{"id":278219,"name":"Featherstorm Longbow","quality":4,"item_level":65,"required_level":60,"slot":"Ranged","type":"Bow","icon":"inv_bow_1h_raidhyjalc60_d_01","forever":"new","status":"sourced","proc":"featherstorm_longbow"}
 {"id":278221,"name":"Eventide Blade","quality":4,"item_level":65,"required_level":60,"slot":"Main Hand","type":"Sword","icon":"inv_sword_1h_raidhyjalc60_d_01","forever":"new","status":"sourced"}
 {"id":278226,"name":"Wand of Forgotten Wails","quality":4,"item_level":65,"required_level":60,"slot":"Ranged","type":"Wand","icon":"inv_wand_1h_raidhyjalc60_d_01","forever":"new","status":"sourced"}
 {"id":278227,"name":"Dreadmire Hatchet","quality":4,"item_level":65,"required_level":60,"slot":"One-Hand","type":"Axe","icon":"inv_axe_1h_raidhyjalc60_d_01","forever":"new","status":"sourced"}
@@ -1550,7 +1550,7 @@
 {"id":281635,"name":"Philanthropist's Ring","quality":3,"item_level":35,"required_level":0,"slot":"Finger","forever":"new","status":"sourced"}
 {"id":282558,"name":"Firebird's Cowl","quality":3,"item_level":58,"required_level":53,"slot":"Head","type":"Cloth","forever":"new","status":"sourced"}
 {"id":282632,"name":"Scalding Staff","quality":2,"item_level":51,"required_level":46,"slot":"Two-Hand","type":"Staff","forever":"new","status":"sourced","proc":"scalding_staff"}
-{"id":284050,"name":"High Elf's Recurve","quality":2,"item_level":51,"required_level":46,"slot":"Ranged","type":"Bow","forever":"new","status":"sourced"}
+{"id":284050,"name":"High Elf's Recurve","quality":2,"item_level":51,"required_level":46,"slot":"Ranged","type":"Bow","forever":"new","status":"sourced","proc":"high_elf_s_recurve"}
 {"id":284065,"name":"Crown of Maldazzar","quality":2,"item_level":58,"required_level":53,"slot":"Head","type":"Cloth","forever":"new","status":"sourced"}
 {"id":284086,"name":"Scarlet Executioner's Guise","quality":3,"item_level":62,"required_level":57,"slot":"Head","type":"Leather","forever":"new","status":"sourced"}
 {"id":284215,"name":"Ancient Lichen Vestments","quality":3,"item_level":58,"required_level":53,"slot":"Chest","type":"Leather","forever":"new","status":"sourced"}

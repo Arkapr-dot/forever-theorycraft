@@ -899,9 +899,19 @@
    "effects": [
     {
      "text": "Chance on hit: Wounds the target for 42 damage. Naga are Stunned for 2 sec.",
-     "kind": "damage_proc"
+     "kind": "damage_proc",
+     "simulated": true
     }
    ],
+   "proc": {
+    "name": "naga_heartpiercer",
+    "procs_per_minute": 3,
+    "min_damage": 42,
+    "max_damage": 42,
+    "school": "physical",
+    "status": "placeholder",
+    "source": "fc-site tooltip: the effect; no rate known: 3 per minute on ranged hits, the rate cmangos gives the Classic ranged-weapon procs (Shadow Shot, Fire Blast, ...)"
+   },
    "sources": [
     {
      "type": "dungeon",
@@ -1572,9 +1582,19 @@
    "effects": [
     {
      "text": "Chance on hit: Venom Shot the target for 23 to 33 Nature damage.",
-     "kind": "damage_proc"
+     "kind": "damage_proc",
+     "simulated": true
     }
    ],
+   "proc": {
+    "name": "venomstrike",
+    "procs_per_minute": 3,
+    "min_damage": 23,
+    "max_damage": 33,
+    "school": "nature",
+    "status": "sourced",
+    "source": "cmangos classic-db z2815: spell 29636 Venom Shot (3 per minute, ranged hits); fc-site tooltip: the effect; Forever's rate not checked"
+   },
    "sources": [
     {
      "type": "dungeon",
@@ -3017,9 +3037,19 @@
    "effects": [
     {
      "text": "Chance on hit: Strike your ranged target with a Fire Blast for 22 to 34 Fire damage.",
-     "kind": "damage_proc"
+     "kind": "damage_proc",
+     "simulated": true
     }
    ],
+   "proc": {
+    "name": "galgann_s_fireblaster",
+    "procs_per_minute": 3,
+    "min_damage": 22,
+    "max_damage": 34,
+    "school": "fire",
+    "status": "sourced",
+    "source": "cmangos classic-db z2815: spell 29633 Fire Blast (3 per minute, ranged hits); fc-site tooltip: the effect; Forever's rate not checked"
+   },
    "sources": [
     {
      "type": "dungeon",
@@ -10577,9 +10607,19 @@
    "effects": [
     {
      "text": "Chance on hit: Strike the target with a Flaming Shell for 32 to 45 Fire damage.",
-     "kind": "damage_proc"
+     "kind": "damage_proc",
+     "simulated": true
     }
    ],
+   "proc": {
+    "name": "shell_launcher_shotgun",
+    "procs_per_minute": 3,
+    "min_damage": 32,
+    "max_damage": 45,
+    "school": "fire",
+    "status": "sourced",
+    "source": "cmangos classic-db z2815: spell 29635 Flaming Shell (3 per minute, ranged hits); fc-site tooltip: the effect; Forever's rate not checked"
+   },
    "sources": [
     {
      "type": "world",
@@ -13842,10 +13882,18 @@
    "effects": [
     {
      "text": "Use: Marks your target, increasing your Critical Strike chance against them by 5% for 20 sec. This effect is doubled against Orcs and Ogres. (5 Min Cooldown)",
-     "kind": "unknown"
+     "kind": "on_use",
+     "simulated": true
     }
    ],
    "unique": true,
+   "use": {
+    "crit_percent": 5,
+    "duration": 20,
+    "cooldown": 300,
+    "status": "sourced",
+    "source": "fc-site tooltip: the effect and its cooldown; the doubling against Orcs and Ogres is left out"
+   },
    "sources": [
     {
      "type": "quest",
@@ -17501,9 +17549,19 @@
    "effects": [
     {
      "text": "Chance on hit: Fires a Shadow Shot at the target for 21 to 31 Shadow damage.",
-     "kind": "damage_proc"
+     "kind": "damage_proc",
+     "simulated": true
     }
    ],
+   "proc": {
+    "name": "dark_iron_rifle",
+    "procs_per_minute": 3,
+    "min_damage": 21,
+    "max_damage": 31,
+    "school": "shadow",
+    "status": "sourced",
+    "source": "cmangos classic-db z2815: spell 29632 Shadow Shot (3 per minute, ranged hits); fc-site tooltip: the effect; Forever's rate not checked"
+   },
    "sources": [
     {
      "type": "crafted",
@@ -20483,9 +20541,19 @@
    "effects": [
     {
      "text": "Chance on hit: Strike your target with Keeper's Sting for 23 to 33 Nature damage.",
-     "kind": "damage_proc"
+     "kind": "damage_proc",
+     "simulated": true
     }
    ],
+   "proc": {
+    "name": "verdant_keeper_s_aim",
+    "procs_per_minute": 3,
+    "min_damage": 23,
+    "max_damage": 33,
+    "school": "nature",
+    "status": "sourced",
+    "source": "cmangos classic-db z2815: spell 29637 Keeper's Sting (3 per minute, ranged hits); fc-site tooltip: the effect; Forever's rate not checked"
+   },
    "sources": [
     {
      "type": "quest",
@@ -22874,9 +22942,19 @@
     },
     {
      "text": "Chance on hit: Shatter the target, dealing 49 Physical damage. Deals 3 times as much damage to Earth Elementals, Golems, and Titan-forged.",
-     "kind": "damage_proc"
+     "kind": "damage_proc",
+     "simulated": true
     }
    ],
+   "proc": {
+    "name": "stoneshatter",
+    "procs_per_minute": 3,
+    "min_damage": 49,
+    "max_damage": 49,
+    "school": "physical",
+    "status": "placeholder",
+    "source": "fc-site tooltip: the effect; no rate known: 3 per minute on ranged hits, the rate cmangos gives the Classic ranged-weapon procs (Shadow Shot, Fire Blast, ...)"
+   },
    "sources": [
     {
      "type": "dungeon",
@@ -46029,9 +46107,19 @@
    "effects": [
     {
      "text": "Chance on hit: Wounds the target for 14 Physical damage.",
-     "kind": "damage_proc"
+     "kind": "damage_proc",
+     "simulated": true
     }
    ],
+   "proc": {
+    "name": "barbaric_crossbow",
+    "procs_per_minute": 3,
+    "min_damage": 14,
+    "max_damage": 14,
+    "school": "physical",
+    "status": "placeholder",
+    "source": "fc-site tooltip: the effect; no rate known: 3 per minute on ranged hits, the rate cmangos gives the Classic ranged-weapon procs (Shadow Shot, Fire Blast, ...)"
+   },
    "sources": [
     {
      "type": "dungeon",
@@ -48714,9 +48802,19 @@
    "effects": [
     {
      "text": "Chance on hit: Launch a magic severing bolt at the target, dealing 36 Physical damage and interrupting the spell being cast for 5 sec.",
-     "kind": "damage_proc"
+     "kind": "damage_proc",
+     "simulated": true
     }
    ],
+   "proc": {
+    "name": "spellsever_crossbow",
+    "procs_per_minute": 3,
+    "min_damage": 36,
+    "max_damage": 36,
+    "school": "physical",
+    "status": "placeholder",
+    "source": "fc-site tooltip: the effect; no rate known: 3 per minute on ranged hits, the rate cmangos gives the Classic ranged-weapon procs (Shadow Shot, Fire Blast, ...)"
+   },
    "sources": [
     {
      "type": "dungeon",
@@ -49392,9 +49490,19 @@
    "effects": [
     {
      "text": "Chance on hit: Blunderflame the target for 1 to 111 Fire damage.",
-     "kind": "damage_proc"
+     "kind": "damage_proc",
+     "simulated": true
     }
    ],
+   "proc": {
+    "name": "blunderflame_bone_bow",
+    "procs_per_minute": 3,
+    "min_damage": 1,
+    "max_damage": 111,
+    "school": "fire",
+    "status": "placeholder",
+    "source": "fc-site tooltip: the effect; no rate known: 3 per minute on ranged hits, the rate cmangos gives the Classic ranged-weapon procs (Shadow Shot, Fire Blast, ...)"
+   },
    "sources": [
     {
      "type": "quest",
@@ -49421,9 +49529,19 @@
    "effects": [
     {
      "text": "Chance on hit: Cremate the target for 56 Fire damage.",
-     "kind": "damage_proc"
+     "kind": "damage_proc",
+     "simulated": true
     }
    ],
+   "proc": {
+    "name": "cremation_longbow",
+    "procs_per_minute": 3,
+    "min_damage": 56,
+    "max_damage": 56,
+    "school": "fire",
+    "status": "placeholder",
+    "source": "fc-site tooltip: the effect; no rate known: 3 per minute on ranged hits, the rate cmangos gives the Classic ranged-weapon procs (Shadow Shot, Fire Blast, ...)"
+   },
    "sources": [
     {
      "type": "quest",
@@ -51714,9 +51832,19 @@
    "effects": [
     {
      "text": "Chance on hit: Strike your ranged target with a Storm Shot for 90 to 134 Nature damage.",
-     "kind": "damage_proc"
+     "kind": "damage_proc",
+     "simulated": true
     }
    ],
+   "proc": {
+    "name": "featherstorm_longbow",
+    "procs_per_minute": 3,
+    "min_damage": 90,
+    "max_damage": 134,
+    "school": "nature",
+    "status": "placeholder",
+    "source": "fc-site tooltip: the effect; no rate known: 3 per minute on ranged hits, the rate cmangos gives the Classic ranged-weapon procs (Shadow Shot, Fire Blast, ...)"
+   },
    "sources": [
     {
      "type": "raid",
@@ -57524,10 +57652,18 @@
    "effects": [
     {
      "text": "Use: Increase your agility by 33 for 30 sec. If there is an elemental nearby, gain an additional 33. (5 Min Cooldown)",
-     "kind": "unknown"
+     "kind": "on_use",
+     "simulated": true
     }
    ],
    "unique": true,
+   "use": {
+    "agility": 33,
+    "duration": 30,
+    "cooldown": 300,
+    "status": "sourced",
+    "source": "fc-site tooltip: the effect and its cooldown; the extra 33 near an elemental is left out"
+   },
    "sources": [
     {
      "type": "dungeon",
@@ -58495,9 +58631,18 @@
    "effects": [
     {
      "text": "Chance on hit: Strike your target with a Poisonous Sting, inflicting 27 damage every 3 sec for 9 sec.",
-     "kind": "dot_proc"
+     "kind": "dot_proc",
+     "simulated": true
     }
    ],
+   "proc": {
+    "name": "high_elf_s_recurve",
+    "procs_per_minute": 3,
+    "dot_damage": 81,
+    "dot_seconds": 9,
+    "status": "placeholder",
+    "source": "fc-site tooltip: the effect; no rate known: 3 per minute on ranged hits, the rate cmangos gives the Classic ranged-weapon procs (Shadow Shot, Fire Blast, ...)"
+   },
    "sources": [
     {
      "type": "world",
@@ -62909,8 +63054,9 @@
    "skill": 90,
    "forever": "same",
    "status": "sourced",
-   "stats": {},
-   "effect": "Beastslaying +2"
+   "stats": {
+    "weapon_damage_vs_beast": 2
+   }
   },
   {
    "name": "Enchant Cloak - Minor Resistance",
@@ -63366,8 +63512,9 @@
    "skill": 175,
    "forever": "same",
    "status": "sourced",
-   "stats": {},
-   "effect": "Beastslaying +6"
+   "stats": {
+    "weapon_damage_vs_beast": 6
+   }
   },
   {
    "name": "Enchant Weapon - Lesser Elemental Slayer",
@@ -63377,8 +63524,9 @@
    "skill": 175,
    "forever": "same",
    "status": "sourced",
-   "stats": {},
-   "effect": "Elemental Slayer +6"
+   "stats": {
+    "weapon_damage_vs_elemental": 6
+   }
   },
   {
    "name": "Enchant Boots - Lesser Agility",
@@ -63817,7 +63965,17 @@
    "forever": "same",
    "status": "sourced",
    "stats": {},
-   "effect": "A chance of stunning and doing heavy damage to demons."
+   "effect": "A chance of stunning and doing heavy damage to demons.",
+   "proc": {
+    "name": "demonslaying",
+    "procs_per_minute": 6,
+    "min_damage": 75,
+    "max_damage": 125,
+    "school": "holy",
+    "creature": "demon",
+    "status": "sourced",
+    "source": "cmangos classic-db z2815: spell_proc_item_enchant 13907 (6 per minute), spell 13907 Smite Demon (75-125 Holy damage against demons, the stun is not simulated); fc-site enchanting: same text in Forever, the rate not checked"
+   }
   },
   {
    "name": "Enchant Boots - Stamina",
@@ -64740,7 +64898,16 @@
    "forever": "same",
    "status": "sourced",
    "stats": {},
-   "effect": "Often steal life from the enemy and give it to the wielder."
+   "effect": "Often steal life from the enemy and give it to the wielder.",
+   "proc": {
+    "name": "lifestealing",
+    "procs_per_minute": 6,
+    "min_damage": 30,
+    "max_damage": 30,
+    "school": "shadow",
+    "status": "sourced",
+    "source": "cmangos classic-db z2815: spell_proc_item_enchant 20004 (6 per minute), spell 20004 Life Steal (30 Shadow damage, the heal is not simulated); fc-site enchanting: same text in Forever, the rate not checked"
+   }
   },
   {
    "name": "Enchant Weapon - Mighty Intellect",

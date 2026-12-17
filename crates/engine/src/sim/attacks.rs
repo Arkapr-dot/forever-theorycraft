@@ -56,6 +56,7 @@ impl<'a> Model<'a> {
                 log,
                 extra_ok,
                 true,
+                false,
             );
             if extra_ok {
                 self.extra_attack(off_hand, t, rap, rng, out, trigger_until, log);
@@ -300,23 +301,38 @@ impl<'a> Model<'a> {
         log(out, t, row, outcome_name(o), dmg);
         if landed(o) {
             self.poison_proc(false, t, rng, out, trigger_until, log);
-            self.hit_procs(false, t, rap, rng, out, trigger_until, log, false, true);
+            self.hit_procs(
+                false,
+                t,
+                rap,
+                rng,
+                out,
+                trigger_until,
+                log,
+                false,
+                true,
+                false,
+            );
         }
     }
 
     /// One Shot with a melee class's ranged weapon: a miss or crit roll (no
     /// dodge or glancing blow), weapon and ammo damage plus ranged attack power
-    /// at the weapon's speed, after armor. It starts no poisons or procs.
+    /// at the weapon's speed, after armor. It starts no poisons, only the ranged
+    /// weapon's procs.
+    #[allow(clippy::too_many_arguments)]
     pub(super) fn shoot(
         &self,
         sh: &ShootModel,
         t: f64,
+        rap: f64,
         rng: &mut Rng,
         out: &mut RunOut,
+        trigger_until: &[f64],
         log: &impl Fn(&mut RunOut, f64, usize, &str, f64),
     ) {
         let row = self.abilities.len() + 1 + self.procs.len();
-        let crit = (self.st().crit_percent - sh.melee_only_crit_percent).max(0.0);
+        let crit = (self.crit() - sh.melee_only_crit_percent).max(0.0);
         let o = self.roll_with_miss(rng, sh.miss_percent, crit);
         let tl = &mut out.tally[row];
         tl.casts += 1.0;
@@ -345,6 +361,20 @@ impl<'a> Model<'a> {
         out.tally[row].credit(dmg, out.on_add);
         out.add(t, dmg);
         log(out, t, row, outcome_name(o), dmg);
+        if landed(o) {
+            self.hit_procs(
+                false,
+                t,
+                rap,
+                rng,
+                out,
+                trigger_until,
+                log,
+                false,
+                true,
+                true,
+            );
+        }
     }
 
     /// A landed melee hit may give one extra main-hand swing (Hack and Slash), by the

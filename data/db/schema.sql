@@ -262,7 +262,7 @@ CREATE TABLE proc (
   CHECK ((chance_percent IS NOT NULL) + (procs_per_minute IS NOT NULL) + coalesce(normalized, 0) = 1),
   CHECK (min_damage <= max_damage),
   CHECK ((dot_damage IS NULL) = (dot_seconds IS NULL)),
-  CHECK ((creature IS NULL) = (creature_attack_power IS NULL))
+  CHECK (creature_attack_power IS NULL OR creature IS NOT NULL)
 );
 
 -- Items, sets and enchants ------------------------------------------------------------------
@@ -328,6 +328,8 @@ CREATE TABLE item_use (
   item_id INTEGER PRIMARY KEY REFERENCES item (id),
   attack_power INTEGER,
   strength INTEGER,
+  agility INTEGER,
+  crit_percent NUMBER,
   haste_percent NUMBER,
   duration INTEGER NOT NULL CHECK (duration > 0),
   cooldown INTEGER NOT NULL CHECK (cooldown >= duration),

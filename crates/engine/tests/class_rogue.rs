@@ -1534,7 +1534,8 @@ fn combat_example_is_legal_and_matches_its_golden() {
 }
 
 // Moved when the first energy tick began to come at a random point of its interval.
-const COMBAT_DPS: f64 = 305.6585262726961;
+// Moved when Blackhand's Breadth's on-use crit (in the example gear) was simulated.
+const COMBAT_DPS: f64 = 307.71618248073173;
 
 #[test]
 fn dagger_example_is_legal_and_matches_its_golden() {
@@ -1551,7 +1552,8 @@ fn dagger_example_is_legal_and_matches_its_golden() {
 }
 
 // Moved when the first energy tick began to come at a random point of its interval.
-const DAGGERS_DPS: f64 = 292.8802163749033;
+// Moved when Blackhand's Breadth's on-use crit (in the example gear) was simulated.
+const DAGGERS_DPS: f64 = 294.6597326199969;
 
 fn cond(c: &mut Character, id: &str, k: forever_engine::stats::RotationCondition) {
     c.rotation_conditions.insert(id.into(), k);
@@ -1814,7 +1816,8 @@ fn combat_example_with_rotation_conditions_matches_its_golden() {
 }
 
 // Moved when the first energy tick began to come at a random point of its interval.
-const COMBAT_CONDITIONS_DPS: f64 = 304.20326329993077;
+// Moved when Blackhand's Breadth's on-use crit (in the example gear) was simulated.
+const COMBAT_CONDITIONS_DPS: f64 = 306.2598727391879;
 
 #[test]
 fn sheet_hit_and_crit_hand_calculated() {
@@ -2351,5 +2354,6 @@ fn combat_example_on_adds_golden() {
     assert!((i.active_seconds - (c.fight.duration_seconds - 56.0)).abs() < 1e-9);
 }
 
-const COMBAT_ADDS_BOSS_DPS: f64 = 215.54401211193198;
-const COMBAT_ADDS_TOTAL_DPS: f64 = 327.3473719743249;
+// Moved when Blackhand's Breadth's on-use crit (in the example gear) was simulated.
+const COMBAT_ADDS_BOSS_DPS: f64 = 217.60166831996727;
+const COMBAT_ADDS_TOTAL_DPS: f64 = 329.405028182361;

@@ -1094,3 +1094,91 @@ fn night_elf_hunter_60_buff_window_golden() {
 }
 
 const NIGHT_ELF_BUFF_DPS: f64 = 137.20843840665003;
+
+#[test]
+fn auto_shot_triggers_the_ranged_weapon_proc_only_hand_calculated() {
+    use forever_engine::{OnHitProc, Status};
+    let mut c = plain();
+    let fire = |name: &str, ranged_only: bool| OnHitProc {
+        name: name.into(),
+        chance_percent: 100.0,
+        procs_per_minute: None,
+        min_damage: 40.0,
+        max_damage: 40.0,
+        crit_multiplier: 1.5,
+        extra_attack_power: None,
+        main_hand_only: false,
+        off_hand_only: false,
+        ranged_only,
+        auto_shot: false,
+        swings_only: false,
+        strength: 0.0,
+        duration: 0.0,
+        energy: 0.0,
+        normalized: false,
+        school: Some("fire".into()),
+        dot_damage: 0.0,
+        dot_seconds: 0.0,
+        extra_attacks: 0,
+        attack_power: 0.0,
+        haste_percent: 0.0,
+        creature: None,
+        creature_attack_power: 0.0,
+        status: Status::Verified,
+        source: "test".into(),
+    };
+    // A melee weapon's proc does nothing for a hunter; the bow's fires on each of the
+    // 10 shots for 40 fire damage (no crit, no armor).
+    c.procs = vec![fire("sword", false), fire("bow", true)];
+    let r = simulate(&data(), &c).unwrap();
+    assert!(r.sources.iter().all(|s| s.name != "sword"));
+    let bow = source(&r, "bow");
+    assert_eq!(bow.casts, 10.0);
+    assert!((bow.damage - 400.0).abs() < 1e-9);
+}
+
+#[test]
+fn reaction_time_delays_each_press_hand_calculated() {
+    // Aimed Shot (6 s cooldown from the cast start) with 0.5 s reaction: usable at 0,
+    // pressed at 0.5; usable again at 6.5, pressed at 7.
+    let mut c = solo("aimed_shot", 12.0);
+    c.fight.reaction_seconds = 0.5;
+    let r = simulate(&data(), &c).unwrap();
+    let starts: Vec<f64> = r
+        .log
+        .iter()
+        .filter(|e| e.source == "aimed_shot" && e.event == "cast start")
+        .map(|e| e.time)
+        .collect();
+    assert_eq!(starts.len(), 2, "{starts:?}");
+    assert!((starts[0] - 0.5).abs() < 1e-9, "{starts:?}");
+    assert!((starts[1] - 7.0).abs() < 1e-9, "{starts:?}");
+    for bad in [-0.1, 2.5] {
+        c.fight.reaction_seconds = bad;
+        let e = simulate(&data(), &c).unwrap_err();
+        assert!(
+            e.contains("reaction_seconds must be between 0 and 2"),
+            "{e}"
+        );
+    }
+}
+
+#[test]
+fn night_elf_hunter_60_reaction_golden() {
+    let mut c =
+        Character::from_json(include_str!("../../../examples/night-elf-hunter-60.json")).unwrap();
+    c.fight.reaction_seconds = 0.25;
+    let r = simulate(&data(), &c).unwrap();
+    assert!(
+        r.dps_mean < NIGHT_ELF_DPS,
+        "reaction should cost: {}",
+        r.dps_mean
+    );
+    assert!(
+        (r.dps_mean - NIGHT_ELF_REACTION_DPS).abs() < 1e-6,
+        "dps {}",
+        r.dps_mean
+    );
+}
+
+const NIGHT_ELF_REACTION_DPS: f64 = 118.3990358376802;

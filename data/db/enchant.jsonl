@@ -9,7 +9,7 @@
 {"name":"Enchant Chest - Minor Absorption","profession":"enchanting","group":"Chest","skill":40,"forever":"same","status":"sourced","effect":"Has a 2% chance per hit of giving you 10 points of damage absorption. Cannot occur more often than once every 5 sec.","position":8}
 {"name":"Enchant Cloak - Minor Protection","profession":"enchanting","group":"Cloak","skill":90,"forever":"same","status":"sourced","position":9}
 {"name":"Enchant Bracer - Minor Healing Power","profession":"enchanting","group":"Bracer","skill":90,"forever":"new","status":"sourced","position":10}
-{"name":"Enchant Weapon - Minor Beastslayer","profession":"enchanting","group":"Weapon","skill":90,"forever":"same","status":"sourced","effect":"Beastslaying +2","position":11}
+{"name":"Enchant Weapon - Minor Beastslayer","profession":"enchanting","group":"Weapon","skill":90,"forever":"same","status":"sourced","position":11}
 {"name":"Enchant Cloak - Minor Resistance","profession":"enchanting","group":"Cloak","skill":45,"forever":"same","status":"sourced","position":12}
 {"name":"Enchant Bracer - Minor Stamina","profession":"enchanting","group":"Bracer","skill":50,"forever":"same","status":"sourced","position":13}
 {"name":"Enchant 2H Weapon - Lesser Intellect","profession":"enchanting","group":"2H Weapon","skill":100,"forever":"same","status":"sourced","position":14}
@@ -47,8 +47,8 @@
 {"name":"Enchant Chest - Minor Stats","profession":"enchanting","group":"Chest","skill":150,"forever":"same","status":"sourced","position":46}
 {"name":"Enchant Cloak - Defense","profession":"enchanting","group":"Cloak","skill":155,"forever":"same","status":"sourced","position":47}
 {"name":"Enchant Shield - Lesser Stamina","profession":"enchanting","group":"Shield","skill":155,"forever":"same","status":"sourced","position":48}
-{"name":"Enchant Weapon - Lesser Beastslayer","profession":"enchanting","group":"Weapon","skill":175,"forever":"same","status":"sourced","effect":"Beastslaying +6","position":49}
-{"name":"Enchant Weapon - Lesser Elemental Slayer","profession":"enchanting","group":"Weapon","skill":175,"forever":"same","status":"sourced","effect":"Elemental Slayer +6","position":50}
+{"name":"Enchant Weapon - Lesser Beastslayer","profession":"enchanting","group":"Weapon","skill":175,"forever":"same","status":"sourced","position":49}
+{"name":"Enchant Weapon - Lesser Elemental Slayer","profession":"enchanting","group":"Weapon","skill":175,"forever":"same","status":"sourced","position":50}
 {"name":"Enchant Boots - Lesser Agility","profession":"enchanting","group":"Boots","skill":160,"forever":"same","status":"sourced","position":51}
 {"name":"Enchant Chest - Greater Stamina","profession":"enchanting","group":"Chest","skill":160,"forever":"same","status":"sourced","position":52}
 {"name":"Enchant Bracer - Spirit","profession":"enchanting","group":"Bracer","skill":165,"forever":"same","status":"sourced","position":53}
@@ -84,7 +84,7 @@
 {"name":"Enchant Gloves - Advanced Herbalism","profession":"enchanting","group":"Gloves","skill":225,"forever":"same","status":"sourced","effect":"Herbalism +5","position":83}
 {"name":"Enchant Bracer - Intellect","profession":"enchanting","group":"Bracer","skill":210,"forever":"same","status":"sourced","position":84}
 {"name":"Enchant Gloves - Agility","profession":"enchanting","group":"Gloves","skill":210,"forever":"same","status":"sourced","position":85}
-{"name":"Enchant Weapon - Demonslaying","profession":"enchanting","group":"Weapon","skill":230,"forever":"same","status":"sourced","effect":"A chance of stunning and doing heavy damage to demons.","position":86}
+{"name":"Enchant Weapon - Demonslaying","profession":"enchanting","group":"Weapon","skill":230,"forever":"same","status":"sourced","effect":"A chance of stunning and doing heavy damage to demons.","position":86,"proc":"demonslaying"}
 {"name":"Enchant Boots - Stamina","profession":"enchanting","group":"Boots","skill":215,"forever":"same","status":"sourced","position":87}
 {"name":"Enchant Bracer - Deflection","profession":"enchanting","group":"Bracer","skill":235,"forever":"same","status":"sourced","position":88}
 {"name":"Enchant Shield - Frost Resistance","profession":"enchanting","group":"Shield","skill":235,"forever":"same","status":"sourced","position":89}
@@ -159,7 +159,7 @@
 {"name":"Enchant Off-Hand - Wisdom","profession":"enchanting","group":"Off-Hand","skill":300,"forever":"new","status":"sourced","position":158}
 {"name":"Enchant Weapon - Crusader","profession":"enchanting","group":"Weapon","skill":300,"forever":"same","status":"sourced","effect":"Often when attacking in melee it heals for 100 and increases Strength by 100 for 15 sec.","position":159,"proc":"crusader"}
 {"name":"Enchant Weapon - Healing Power","profession":"enchanting","group":"Weapon","skill":300,"forever":"same","status":"sourced","position":160}
-{"name":"Enchant Weapon - Lifestealing","profession":"enchanting","group":"Weapon","skill":300,"forever":"same","status":"sourced","effect":"Often steal life from the enemy and give it to the wielder.","position":161}
+{"name":"Enchant Weapon - Lifestealing","profession":"enchanting","group":"Weapon","skill":300,"forever":"same","status":"sourced","effect":"Often steal life from the enemy and give it to the wielder.","position":161,"proc":"lifestealing"}
 {"name":"Enchant Weapon - Mighty Intellect","profession":"enchanting","group":"Weapon","skill":300,"forever":"same","status":"sourced","position":162}
 {"name":"Enchant Weapon - Mighty Spirit","profession":"enchanting","group":"Weapon","skill":300,"forever":"same","status":"sourced","position":163}
 {"name":"Enchant Weapon - Spell Power","profession":"enchanting","group":"Weapon","skill":300,"forever":"same","status":"sourced","position":164}

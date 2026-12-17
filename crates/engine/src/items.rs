@@ -113,6 +113,11 @@ pub struct OnUse {
     #[serde(default)]
     pub strength: f64,
     #[serde(default)]
+    pub agility: f64,
+    /// Crit chance in percent, melee and ranged.
+    #[serde(default)]
+    pub crit_percent: f64,
+    #[serde(default)]
     pub haste_percent: f64,
     pub duration: f64,
     pub cooldown: f64,
@@ -293,7 +298,9 @@ pub fn apply_gear(
         if let Some(p) = &item.on_hit {
             let mut p = p.clone();
             // A weapon's chance on hit comes from hits with that weapon only.
-            if item.weapon.is_some() && *slot == "Off Hand" {
+            if item.weapon.is_some() && *slot == "Ranged" {
+                p.ranged_only = true;
+            } else if item.weapon.is_some() && *slot == "Off Hand" {
                 p.off_hand_only = true;
                 p.name.push_str("_off_hand");
             } else if item.weapon.is_some() && *slot == "Main Hand" {
@@ -396,6 +403,13 @@ pub fn apply_gear(
         for (k, v) in &e.stats {
             if k == "weapon_damage" {
                 *weapon_bonus.entry(slot.as_str()).or_default() += v;
+            } else if let Some(kind) = k.strip_prefix("weapon_damage_vs_") {
+                // Beastslaying: flat damage on every melee and ranged hit against that creature type.
+                if c.fight.is_creature(kind) {
+                    for s in ["Main Hand", "Off Hand", "Ranged"] {
+                        *weapon_bonus.entry(s).or_default() += v;
+                    }
+                }
             } else {
                 stack(&mut stats, k, *v);
             }
