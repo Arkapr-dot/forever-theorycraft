@@ -27,7 +27,7 @@ export interface Boss {
   /** Boss health; not used by the simulation yet. */
   health?: Tagged<number>;
   /** NPCs in the encounter: the objective and its adds, with creature type for attack power against it (items). */
-  targets?: { name: string; npc_id: number | null; creature_type: string | null; role: string; level?: number; armor?: number; status: Status; source: string; note?: string }[];
+  targets?: { name: string; npc_id: number | null; creature_type: string | null; role: string; level?: number; armor?: number; health?: number; status: Status; source: string; note?: string }[];
 }
 export interface Raid { id: string; name: string; players: number; bosses: Boss[] }
 /** `start`: seconds, a share of the kill time ("25%") or seconds before the end ("end-10"). `repeat_seconds` 0 means once. */

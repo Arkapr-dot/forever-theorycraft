@@ -337,7 +337,7 @@ fn buffs(conn: &Connection, procs: &HashMap<String, Value>) -> Result<Value, Dat
 fn raids(conn: &Connection) -> Result<Value, DataError> {
     let targets = grouped(
         conn,
-        "SELECT boss_id, name, npc_id, creature_type, role, level, armor, status, source, note FROM boss_target ORDER BY boss_id, position",
+        "SELECT boss_id, name, npc_id, creature_type, role, level, armor, health, status, source, note FROM boss_target ORDER BY boss_id, position",
         1,
     )?;
     let values = grouped(
@@ -400,7 +400,9 @@ fn raids(conn: &Connection) -> Result<Value, DataError> {
                 }
                 o.extend(pick(
                     t,
-                    &["role", "level", "armor", "status", "source", "note"],
+                    &[
+                        "role", "level", "armor", "health", "status", "source", "note",
+                    ],
                 ));
                 Value::Object(o)
             });

@@ -23,6 +23,7 @@ pub use fight::{
 pub(crate) use model::Model;
 use model::*;
 use pick::*;
+use run::AddHp;
 pub(crate) use run::RunOut;
 use table::*;
 

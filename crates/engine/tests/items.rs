@@ -572,3 +572,38 @@ fn effect_weapon_enchants_golden() {
 }
 
 const EFFECT_ENCHANTS_DPS: f64 = 312.5348071087809;
+fn set_bonus_energy_cost_and_damage_against_undead_hand_calculated() {
+    let items = ItemDb::from_json(
+        r#"{
+        "items": [
+          {"id": 1, "name": "Hands", "slot": "Hands", "type": "Leather", "set_id": 5},
+          {"id": 2, "name": "Legs", "slot": "Legs", "type": "Leather", "set_id": 5}
+        ],
+        "sets": [
+          {"id": 5, "name": "Test Set", "items": [1, 2],
+           "bonuses": [{"pieces": 2,
+                        "stats": {"energy_cost_eviscerate": -5, "energy_cost_rupture": -5, "damage_percent_vs_undead": 2},
+                        "effects": [{"text": "Decrease the energy cost of Eviscerate and Rupture by 5.", "kind": "unknown", "simulated": true}]}]}
+        ]}"#,
+    )
+    .unwrap();
+    let mut c = character("rogue", &[("Hands", 1), ("Legs", 2)]);
+    // Not an undead boss: the energy cost counts, the damage does not.
+    let (g, s) = apply_gear(&rogue(), &c, &items).unwrap();
+    close(g.gear_energy_cost["eviscerate"], -5.0);
+    close(g.gear_energy_cost["rupture"], -5.0);
+    close(g.gear_damage_percent, 0.0);
+    assert!(s.not_simulated.is_empty());
+    c.fight.creature_type = Some("Undead".into());
+    let (g, _) = apply_gear(&rogue(), &c, &items).unwrap();
+    close(g.gear_damage_percent, 2.0);
+    // One piece: no bonus.
+    let one = character("rogue", &[("Hands", 1)]);
+    assert!(
+        apply_gear(&rogue(), &one, &items)
+            .unwrap()
+            .0
+            .gear_energy_cost
+            .is_empty()
+    );
+}

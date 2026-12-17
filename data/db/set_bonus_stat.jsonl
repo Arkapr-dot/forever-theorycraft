@@ -179,3 +179,11 @@
 {"set_id":81,"bonus":1,"stat":"spell_damage","value":23,"position":0}
 {"set_id":81,"bonus":1,"stat":"healing","value":23,"position":1}
 {"set_id":81,"bonus":3,"stat":"hit_percent","value":1,"position":0}
+{"set_id":478,"bonus":2,"stat":"energy_cost_eviscerate","value":-5,"position":0}
+{"set_id":478,"bonus":2,"stat":"energy_cost_rupture","value":-5,"position":1}
+{"set_id":2099,"bonus":4,"stat":"energy_cost_eviscerate","value":-5,"position":0}
+{"set_id":2099,"bonus":4,"stat":"energy_cost_death_mark","value":-5,"position":1}
+{"set_id":533,"bonus":0,"stat":"damage_percent_vs_undead","value":2,"position":0}
+{"set_id":534,"bonus":0,"stat":"damage_percent_vs_undead","value":2,"position":0}
+{"set_id":535,"bonus":0,"stat":"damage_percent_vs_undead","value":2,"position":0}
+{"set_id":536,"bonus":0,"stat":"damage_percent_vs_undead","value":2,"position":0}

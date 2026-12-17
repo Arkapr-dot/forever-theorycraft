@@ -76,7 +76,7 @@
 {"set_id":2098,"bonus":1,"position":0,"text":"Reduces the cooldown of your Counterspell by 5 sec.","kind":"spell"}
 {"set_id":2098,"bonus":2,"position":0,"text":"Increases damage done by your spells and effects by up to 21 when fighting Elementals.","kind":"spell"}
 {"set_id":2098,"bonus":4,"position":0,"text":"Reduces the cooldown on Arcane Power by 60 sec, causes Combustion to last until you have dealt 4 critical strikes, and increases your chance to trigger Fingers of Frost by 5%.","kind":"unknown"}
-{"set_id":2099,"bonus":4,"position":0,"text":"Reduces the cost of your Eviscerate and Death Mark abilities by 5 Energy.","kind":"unknown"}
+{"set_id":2099,"bonus":4,"position":0,"text":"Reduces the cost of your Eviscerate and Death Mark abilities by 5 Energy.","kind":"unknown","simulated":true}
 {"set_id":2099,"bonus":1,"position":0,"text":"Reduces the cooldown of your Kidney Shot ability by 3 sec.","kind":"utility"}
 {"set_id":2100,"bonus":1,"position":0,"text":"Reduces the cast time of your Banish spell by 1.5 sec.","kind":"spell"}
 {"set_id":2100,"bonus":2,"position":0,"text":"Increases damage done by your spells and effects by up to 21 when fighting Demons.","kind":"spell"}
@@ -137,7 +137,7 @@
 {"set_id":476,"bonus":2,"position":0,"text":"Increase the range of your Lightning Bolt spell by 5 yds.","kind":"spell"}
 {"set_id":477,"bonus":1,"position":0,"text":"Decreases the cooldown of Concussive Shot by 1 sec.","kind":"utility"}
 {"set_id":477,"bonus":2,"position":0,"text":"Increases the duration of Serpent Sting by 3 sec.","kind":"utility"}
-{"set_id":478,"bonus":2,"position":0,"text":"Decrease the energy cost of Eviscerate and Rupture by 5.","kind":"unknown"}
+{"set_id":478,"bonus":2,"position":0,"text":"Decrease the energy cost of Eviscerate and Rupture by 5.","kind":"unknown","simulated":true}
 {"set_id":478,"bonus":1,"position":0,"text":"Decreases the cooldown of Blind by 20 sec.","kind":"utility"}
 {"set_id":479,"bonus":2,"position":0,"text":"Increases the critical hit chance of your Starfire spell 3%.","kind":"spell"}
 {"set_id":479,"bonus":1,"position":0,"text":"Increases the duration of Faerie Fire by 5 sec.","kind":"utility"}
@@ -179,10 +179,10 @@
 {"set_id":520,"bonus":0,"position":0,"text":"+200 Armor.","kind":"utility"}
 {"set_id":520,"bonus":2,"position":0,"text":"Reduces the hit chance of Silence and Interrupt effects against you by 10%.","kind":"utility"}
 {"set_id":520,"bonus":4,"position":0,"text":"The Ironweave hardens under duress, reducing damage taken while Stunned by 15%.","kind":"utility"}
-{"set_id":533,"bonus":0,"position":0,"text":"Increases your damage against undead by 2%.","kind":"unknown"}
-{"set_id":534,"bonus":0,"position":0,"text":"Increases your damage against undead by 2%.","kind":"unknown"}
-{"set_id":535,"bonus":0,"position":0,"text":"Increases your damage against undead by 2%.","kind":"unknown"}
-{"set_id":536,"bonus":0,"position":0,"text":"Increases your damage against undead by 2%.","kind":"unknown"}
+{"set_id":533,"bonus":0,"position":0,"text":"Increases your damage against undead by 2%.","kind":"unknown","simulated":true}
+{"set_id":534,"bonus":0,"position":0,"text":"Increases your damage against undead by 2%.","kind":"unknown","simulated":true}
+{"set_id":535,"bonus":0,"position":0,"text":"Increases your damage against undead by 2%.","kind":"unknown","simulated":true}
+{"set_id":536,"bonus":0,"position":0,"text":"Increases your damage against undead by 2%.","kind":"unknown","simulated":true}
 {"set_id":65,"bonus":0,"position":0,"text":"Chance on Hit: Immobilizes the target and lowers their armor by 100 for 10 sec.","kind":"utility"}
 {"set_id":81,"bonus":2,"position":0,"text":"Falling below 25% health grants Return to Sender, reflecting the next spell cast on you within 6 sec. Can only occur once every 3 min.","kind":"spell"}
 {"set_id":81,"bonus":0,"position":0,"text":"Increases run speed by 8%.","kind":"utility"}

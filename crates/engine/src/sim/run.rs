@@ -64,6 +64,19 @@ pub(crate) struct RunOut {
     pub(super) bleeds: [Option<ProcDot>; 2],
     /// The character's own armor debuff on the target (Expose Armor): until, armor.
     pub(super) armor_debuff: (f64, f64),
+    /// Adds the character killed with damage (their health is known), by time.
+    pub(super) kills: Vec<f64>,
+    /// The add being attacked: the end of its run, health left, adds left after it.
+    pub(super) add_hp: Option<AddHp>,
+}
+
+/// An add's health while the character attacks it (`AddTarget::health`).
+#[derive(Clone, Copy)]
+pub(super) struct AddHp {
+    pub(super) run_end: f64,
+    pub(super) health: f64,
+    pub(super) left: f64,
+    pub(super) spare: u32,
 }
 
 impl RunOut {
@@ -98,10 +111,28 @@ impl RunOut {
     fn add_to(&mut self, t: f64, damage: f64, on_add: bool) {
         if on_add {
             self.adds += damage;
+            self.hurt_add(t, damage);
         } else {
             self.total += damage;
         }
         self.bucket(t, damage);
+    }
+
+    /// Damage to the add being attacked: it dies at 0 health (a kill at `t`), then the
+    /// next add of the run steps in, and when none is left the damage kills nothing.
+    fn hurt_add(&mut self, t: f64, damage: f64) {
+        let Some(mut hp) = self.add_hp else { return };
+        hp.left -= damage;
+        while hp.left <= 0.0 {
+            self.kills.push(t);
+            if hp.spare > 0 {
+                hp.spare -= 1;
+                hp.left += hp.health;
+            } else {
+                hp.left = f64::INFINITY;
+            }
+        }
+        self.add_hp = Some(hp);
     }
 
     /// Adds damage at time `t` to its timeline bucket, which shows all damage.
@@ -197,6 +228,8 @@ impl<'a> Model<'a> {
             flurry: 0,
             bleeds: [None, None],
             armor_debuff: (f64::NEG_INFINITY, 0.0),
+            kills: Vec::new(),
+            add_hp: None,
         };
         // The model is shared between fights: start each on the boss.
         self.aim(0.0, &mut out);
@@ -714,7 +747,10 @@ impl<'a> Model<'a> {
             // A mark pays out the damage it stored, up to its cap.
             if out.mark.as_ref().is_some_and(|m| m.until <= t + EPS) {
                 let m = out.mark.take().expect("checked above");
-                let dmg = m.stored.min(m.cap) * self.damage_mult[m.source + 1];
+                // The stored damage already carries the gear's damage bonus (an Undead Slayer
+                // set), so the mark's rate and its payout take it out of the mark's multiplier.
+                let dmg =
+                    m.stored.min(m.cap) * self.damage_mult[m.source + 1] / self.gear_damage_factor;
                 let tl = &mut out.tally[m.source + 1];
                 tl.hits += 1.0;
                 tl.credit(dmg, m.on_add);
