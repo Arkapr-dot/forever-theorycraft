@@ -111,6 +111,8 @@ pub(super) struct ShootModel {
     pub(super) crit_mult: f64,
     /// Miss chance from the ranged weapon's own skill.
     pub(super) miss_percent: f64,
+    /// Crit Shoot does not get (a melee weapon stone).
+    pub(super) melee_only_crit_percent: f64,
 }
 
 impl<'a> Model<'a> {
@@ -561,6 +563,7 @@ impl<'a> Model<'a> {
                     ammo_dps: if w.kind == "thrown" { 0.0 } else { c.ammo_dps },
                     attack_power: attack_power.max(0.0),
                     crit_mult: base_crit,
+                    melee_only_crit_percent: c.melee_only_crit_percent,
                 })
             }
             _ => None,

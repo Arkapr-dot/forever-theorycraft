@@ -171,7 +171,12 @@ pub fn apply_buffs(
                 "intellect" => out.intellect += v,
                 "spirit" => out.spirit += v,
                 "mp5" => out.mp5 += v,
-                "crit_percent" => out.gear_crit_percent += v,
+                "crit_percent" => {
+                    out.gear_crit_percent += v;
+                    if weapon_bound {
+                        out.melee_only_crit_percent += v;
+                    }
+                }
                 "hit_percent" => out.gear_hit_percent += v,
                 "melee_attack_power" if !ranged => {
                     out.gear_attack_power += v;

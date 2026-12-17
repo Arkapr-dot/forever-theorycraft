@@ -80,6 +80,9 @@ pub struct Character {
     pub melee_only_attack_power: f64,
     #[serde(default, skip_serializing_if = "is_zero")]
     pub ranged_only_attack_power: f64,
+    /// Crit from a weapon stone that only melee weapons get (inside `gear_crit_percent`).
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub melee_only_crit_percent: f64,
     #[serde(default)]
     pub ammo_dps: f64,
     #[serde(default)]

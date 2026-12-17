@@ -256,6 +256,7 @@ fn a_crit_stone_needs_a_free_weapon_and_one_stone_fits_a_hand() {
     // crit aura to every fitting hand).
     let (c, sum) = apply_buffs(&class("rogue"), &rogue(&["keen"]), &db()).unwrap();
     assert_eq!(c.gear_crit_percent, 2.0);
+    assert_eq!(c.melee_only_crit_percent, 2.0);
     assert!(sum.not_simulated.is_empty());
     // Poisons on both hands: no room, no crit.
     let mut p = rogue(&["keen"]);

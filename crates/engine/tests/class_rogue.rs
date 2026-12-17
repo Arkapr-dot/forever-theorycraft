@@ -1891,6 +1891,35 @@ fn shoot_misses_by_the_ranged_weapon_skill_hand_calculated() {
 }
 
 #[test]
+fn shoot_gets_no_crit_from_a_melee_weapon_stone_hand_calculated() {
+    use forever_engine::{Access, UptimeWindow};
+    // Crit from a stone (cmangos: a crit aura limited to melee weapons) counts for
+    // swings, not for Shoot: with 100% of it, every swing crits and no shot does.
+    let (d, mut c) = certain();
+    c.weapon = Some(weapon(100.0, 2.0));
+    c.off_hand = Some(weapon(100.0, 100.0));
+    c.ranged_weapon = Some(forever_engine::stats::Weapon {
+        min_damage: 100.0,
+        max_damage: 100.0,
+        speed: 3.0,
+        dagger: false,
+        kind: "bow".into(),
+    });
+    c.gear_crit_percent = 100.0;
+    c.melee_only_crit_percent = 100.0;
+    c.fight.duration_seconds = 20.0;
+    c.fight.uptime = vec![
+        UptimeWindow::new(5.0, Access::All),
+        UptimeWindow::new(15.0, Access::Ranged),
+    ];
+    let r = simulate(&d, &c).unwrap();
+    let s = source(&r, "shoot");
+    assert_eq!((s.casts, s.crits), (4.0, 0.0));
+    let m = source(&r, "melee");
+    assert!(m.crits > 0.0 && m.hits == 0.0, "{} {}", m.crits, m.hits);
+}
+
+#[test]
 fn nothing_is_used_while_the_boss_is_out_of_reach() {
     use forever_engine::{Access, UptimeWindow};
     // A fear from 3 to 9 s: no swing and no ability.
