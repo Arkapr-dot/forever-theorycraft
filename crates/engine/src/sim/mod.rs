@@ -6,6 +6,7 @@ use crate::melee::melee_table;
 use crate::stats::{Character, Stats, Weapon, derive_stats};
 use crate::talents::{ComboChance, EffectKind, TriggerEvent, TriggeredEffect, talent_bonuses};
 use serde::{Deserialize, Serialize};
+use std::cell::Cell;
 
 mod attacks;
 mod effects;
@@ -16,7 +17,9 @@ mod run;
 mod table;
 
 use effects::*;
-pub use fight::{Access, ArmorStep, Fight, Goal, GroupArmor, TargetWindow, UptimeWindow};
+pub use fight::{
+    Access, AddPlan, AddTarget, ArmorStep, Fight, Goal, GroupArmor, TargetWindow, UptimeWindow,
+};
 pub(crate) use model::Model;
 use model::*;
 use pick::*;

@@ -2004,3 +2004,45 @@ fn boot_knife_shank_adds_two_points_and_a_cheaper_finisher_hand_calculated() {
         .collect();
     assert_eq!(hemo, vec![2.0, 6.0]);
 }
+
+#[test]
+fn combat_example_on_adds_golden() {
+    // Three add waves (level 62, 3677 armor, four more adds next to the one attacked),
+    // the boss out of reach: Kathris's souls.
+    let (d, mut c) = geared(COMBAT);
+    let wave = |until: f64| {
+        let mut w = forever_engine::UptimeWindow::new(until, forever_engine::Access::None);
+        w.add = Some(forever_engine::AddTarget {
+            level_diff: 2,
+            armor: 3677.0,
+            others: 4,
+            boss_in_reach: false,
+        });
+        w
+    };
+    let up = |until: f64| forever_engine::UptimeWindow::new(until, forever_engine::Access::All);
+    c.fight.uptime = vec![
+        up(34.0),
+        wave(49.0),
+        up(79.0),
+        wave(100.0),
+        up(130.0),
+        wave(150.0),
+    ];
+    c.fight.adds = forever_engine::AddPlan::Focus;
+    let a = simulate(&d, &c).unwrap();
+    assert!(a.total_dps_mean > a.dps_mean);
+    assert!(
+        (a.dps_mean - COMBAT_ADDS_BOSS_DPS).abs() < 1e-6,
+        "boss {}",
+        a.dps_mean
+    );
+    assert!(
+        (a.total_dps_mean - COMBAT_ADDS_TOTAL_DPS).abs() < 1e-6,
+        "total {}",
+        a.total_dps_mean
+    );
+}
+
+const COMBAT_ADDS_BOSS_DPS: f64 = 214.55101292723953;
+const COMBAT_ADDS_TOTAL_DPS: f64 = 315.34297529192486;

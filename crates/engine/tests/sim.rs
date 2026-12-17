@@ -442,7 +442,7 @@ fn precast_lands_the_first_cast_early_hand_calculated() {
 
 #[test]
 fn no_precast_without_cast_time_abilities_and_bad_values_fail() {
-    let mut c = solo("arcane_shot", 12.0);
+    let mut c = solo("arcane_shot", 10.0);
     let base = simulate(&data(), &c).unwrap().dps_mean;
     c.fight.precast_percent = 50.0;
     assert_eq!(simulate(&data(), &c).unwrap().dps_mean, base);
@@ -843,3 +843,176 @@ fn a_rank_the_character_has_not_learned_is_an_error() {
     c.ability_ranks.insert("serpent_sting".into(), 58);
     assert!(simulate(&data(), &c).is_err());
 }
+
+/// A window until `until` in which the raid fights an add (access `none` for the boss).
+fn add_window(until: f64, add: forever_engine::AddTarget) -> Vec<forever_engine::UptimeWindow> {
+    let mut w = forever_engine::UptimeWindow::new(until, forever_engine::Access::None);
+    w.add = Some(add);
+    vec![w]
+}
+
+fn add(level_diff: u32, armor: f64) -> forever_engine::AddTarget {
+    forever_engine::AddTarget {
+        level_diff,
+        armor,
+        others: 0,
+        boss_in_reach: false,
+    }
+}
+
+#[test]
+fn an_add_window_moves_main_target_damage_to_adds_hand_calculated() {
+    use forever_engine::AddPlan;
+    // Auto Shot at 0, 3, ..., 27 s; the add is up until 10 s (shots at 0, 3, 6, 9).
+    let shot = (100.0 + 100.0 / 14.0 * 3.0) * 1.15;
+    let mut c = plain();
+    c.fight.uptime = add_window(10.0, add(3, 0.0));
+    c.fight.adds = AddPlan::Focus;
+    let r = simulate(&data(), &c).unwrap();
+    assert_eq!(r.sources[0].casts, 10.0);
+    assert!((r.sources[0].add_damage - 4.0 * shot).abs() < 1e-9);
+    assert!((r.sources[0].damage - 6.0 * shot).abs() < 1e-9);
+    assert!((r.dps_mean - 6.0 * shot / 29.0).abs() < 1e-9);
+    assert!((r.total_dps_mean - 10.0 * shot / 29.0).abs() < 1e-9);
+    // Against the add's armor (5500 halves damage at level 60); the boss has none.
+    c.fight.uptime = add_window(10.0, add(3, 5500.0));
+    let r = simulate(&data(), &c).unwrap();
+    assert!((r.sources[0].add_damage - 2.0 * shot).abs() < 1e-9);
+    assert!((r.sources[0].damage - 6.0 * shot).abs() < 1e-9);
+    // Staying on the boss, the window is lost time as before: shots at 10, 13, ..., 28.
+    c.fight.adds = AddPlan::Boss;
+    let r = simulate(&data(), &c).unwrap();
+    assert_eq!(r.sources[0].add_damage, 0.0);
+    assert!((r.dps_mean - 7.0 * shot / 29.0).abs() < 1e-9);
+}
+
+#[test]
+fn rolls_against_an_add_use_its_level_hand_calculated() {
+    use forever_engine::AddPlan;
+    // 5% hit: no misses against a level-60 add, some against the +3 boss.
+    let mut c = plain();
+    c.gear_hit_percent = 5.0;
+    let mut same = c.clone();
+    same.target_level_diff = 0;
+    assert_eq!(derive_stats(&data(), &same).unwrap().miss_percent, 0.0);
+    assert!(derive_stats(&data(), &c).unwrap().miss_percent > 0.0);
+    c.fight.uptime = add_window(29.0, add(0, 0.0));
+    c.fight.adds = AddPlan::Focus;
+    c.fight.iterations = 50;
+    let r = simulate(&data(), &c).unwrap();
+    let shot = (100.0 + 100.0 / 14.0 * 3.0) * 1.15;
+    // Every shot lands, and Lethal Shots' crit is no longer suppressed by the level gap.
+    let s = &r.sources[0];
+    assert_eq!(s.misses, 0.0);
+    assert!((s.hits + s.crits - 10.0).abs() < 1e-9);
+    assert!(s.crits > 0.0);
+    assert!(s.add_damage >= 10.0 * shot - 1e-9);
+    assert_eq!(r.dps_mean, 0.0);
+}
+
+#[test]
+fn multi_shot_on_an_add_hits_the_boss_in_reach_hand_calculated() {
+    use forever_engine::AddPlan;
+    // Multi-Shot at 0 s on an add (5500 armor halves it) with the boss (no armor) and
+    // one more add in reach.
+    let mut c = solo("multi_shot", 1.0);
+    c.fight.uptime = add_window(
+        10.0,
+        forever_engine::AddTarget {
+            level_diff: 3,
+            armor: 5500.0,
+            others: 1,
+            boss_in_reach: true,
+        },
+    );
+    c.fight.adds = AddPlan::Focus;
+    let r = simulate(&data(), &c).unwrap();
+    let hit = (100.0 + 100.0 / 14.0 * 2.8 + 150.0) * 1.15;
+    let m = source(&r, "multi_shot");
+    assert!((m.damage - hit).abs() < 1e-9, "boss {}", m.damage);
+    assert!((m.add_damage - hit).abs() < 1e-9, "adds {}", m.add_damage);
+    // Without the boss in reach Multi-Shot hits the two adds only.
+    c.fight.uptime[0].add.as_mut().unwrap().boss_in_reach = false;
+    let r = simulate(&data(), &c).unwrap();
+    assert_eq!(source(&r, "multi_shot").damage, 0.0);
+}
+
+#[test]
+fn a_haste_window_shortens_the_swing_timer_hand_calculated() {
+    // 15% haste for the whole fight: Auto Shot every 3 / 1.15 s, 12 shots in 29 s.
+    let mut c = plain();
+    let mut w = forever_engine::UptimeWindow::new(29.0, forever_engine::Access::All);
+    w.haste_percent = 15.0;
+    c.fight.uptime = vec![w];
+    let r = simulate(&data(), &c).unwrap();
+    assert_eq!(r.sources[0].casts, 12.0);
+}
+
+#[test]
+fn a_mana_regen_window_multiplies_regeneration_hand_calculated() {
+    use forever_engine::stats::RotationCondition;
+    // One Arcane Shot at 0 s (held afterwards below full mana), then regeneration
+    // that does not refill its cost in 10 s, even doubled (1000% would be 11 times).
+    let gain = |regen: f64| {
+        let mut c = solo("arcane_shot", 10.0);
+        c.rotation_conditions.insert(
+            "arcane_shot".into(),
+            RotationCondition {
+                min_mana_percent: Some(100.0),
+                ..Default::default()
+            },
+        );
+        let mut w = forever_engine::UptimeWindow::new(10.0, forever_engine::Access::All);
+        w.mana_regen_percent = regen;
+        c.fight.uptime = vec![w];
+        let r = simulate(&data(), &c).unwrap();
+        assert_eq!(source(&r, "arcane_shot").casts, 1.0);
+        let lowest = r.mana.iter().map(|p| p.mana).fold(f64::INFINITY, f64::min);
+        r.mana.last().unwrap().mana - lowest
+    };
+    let base = gain(0.0);
+    assert!(base > 0.0);
+    assert!((gain(100.0) - 2.0 * base).abs() < 1e-6);
+}
+
+#[test]
+fn a_haste_window_speeds_casts_hand_calculated() {
+    // Aimed Shot (2 s cast) at 0 s lands at 2 / 1.5 = 1.33 s with 50% haste.
+    let mut c = solo("aimed_shot", 1.5);
+    let mut w = forever_engine::UptimeWindow::new(1.5, forever_engine::Access::All);
+    w.haste_percent = 50.0;
+    c.fight.uptime = vec![w];
+    let r = simulate(&data(), &c).unwrap();
+    assert!(source(&r, "aimed_shot").damage > 0.0);
+    c.fight.uptime.clear();
+    let r = simulate(&data(), &c).unwrap();
+    assert_eq!(source(&r, "aimed_shot").damage, 0.0);
+}
+
+#[test]
+fn night_elf_hunter_60_buff_window_golden() {
+    // A raid buff from 60 to 90 s: 15% haste and 1000% mana regeneration.
+    let mut c =
+        Character::from_json(include_str!("../../../examples/night-elf-hunter-60.json")).unwrap();
+    let mut w = forever_engine::UptimeWindow::new(90.0, forever_engine::Access::All);
+    w.haste_percent = 15.0;
+    w.mana_regen_percent = 1000.0;
+    c.fight.uptime = vec![
+        forever_engine::UptimeWindow::new(60.0, forever_engine::Access::All),
+        w,
+    ];
+    let r = simulate(&data(), &c).unwrap();
+    let plain = simulate(
+        &data(),
+        &Character::from_json(include_str!("../../../examples/night-elf-hunter-60.json")).unwrap(),
+    )
+    .unwrap();
+    assert!(r.dps_mean > plain.dps_mean);
+    assert!(
+        (r.dps_mean - NIGHT_ELF_BUFF_DPS).abs() < 1e-6,
+        "dps {}",
+        r.dps_mean
+    );
+}
+
+const NIGHT_ELF_BUFF_DPS: f64 = 137.03984514352504;

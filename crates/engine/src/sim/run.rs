@@ -15,10 +15,23 @@ pub(super) struct Tally {
     pub(super) glances: f64,
 }
 
+impl Tally {
+    /// Counts damage dealt to the main target: an add's (`on_add`) or the boss's.
+    pub(super) fn credit(&mut self, damage: f64, on_add: bool) {
+        if on_add {
+            self.add_damage += damage;
+        } else {
+            self.damage += damage;
+        }
+    }
+}
+
 pub(crate) struct RunOut {
     pub(crate) total: f64,
     /// Damage to adds.
     pub(crate) adds: f64,
+    /// The main target is an add (`Model::aim`): its damage counts in `adds`.
+    pub(super) on_add: bool,
     pub(super) tally: Vec<Tally>,
     pub(super) log: Vec<LogEntry>,
     /// Whether this run keeps its log (the first fight only).
@@ -65,9 +78,19 @@ impl RunOut {
         }
     }
 
-    /// Adds damage at time `t` to the total and to its timeline bucket.
+    /// Adds damage to the main target at time `t` to the total (or to the adds,
+    /// when the main target is an add) and to its timeline bucket.
     pub(super) fn add_raw(&mut self, t: f64, damage: f64) {
-        self.total += damage;
+        if self.on_add {
+            self.adds += damage;
+        } else {
+            self.total += damage;
+        }
+        self.bucket(t, damage);
+    }
+
+    /// Adds damage at time `t` to its timeline bucket, which shows all damage.
+    fn bucket(&mut self, t: f64, damage: f64) {
         let last = self.timeline.len().saturating_sub(1);
         if let Some(b) = self
             .timeline
@@ -103,11 +126,16 @@ impl RunOut {
         }
     }
 
-    /// Damage to adds: in the timeline (which shows all damage) but not in `total`.
+    /// Damage to an extra target that is an add: in the timeline but not in `total`.
     pub(super) fn add_to_adds(&mut self, t: f64, damage: f64) {
         self.adds += damage;
-        self.total -= damage;
-        self.add_raw(t, damage);
+        self.bucket(t, damage);
+    }
+
+    /// Damage to the boss as an extra target, while the main target is an add.
+    pub(super) fn add_to_boss(&mut self, t: f64, damage: f64) {
+        self.total += damage;
+        self.bucket(t, damage);
     }
 }
 
@@ -129,6 +157,7 @@ impl<'a> Model<'a> {
         let mut out = RunOut {
             total: 0.0,
             adds: 0.0,
+            on_add: false,
             tally: vec![Tally::default(); n + 1 + self.procs.len() + self.shoot.is_some() as usize],
             log: Vec::new(),
             record,
@@ -144,6 +173,8 @@ impl<'a> Model<'a> {
             energy_gain: 0.0,
             armor_debuff: (f64::NEG_INFINITY, 0.0),
         };
+        // The model is shared between fights: start each on the boss.
+        self.aim(0.0, &mut out);
         let mut t = 0.0;
         // Auto attacks start at the pull: nothing can be hit before it.
         let pull = self.fight.pull_seconds();
@@ -275,6 +306,7 @@ impl<'a> Model<'a> {
         }
 
         loop {
+            self.aim(t, &mut out);
             if record {
                 sample(&mut out, &mut next_sample, t - EPS, mana);
             }
@@ -306,6 +338,7 @@ impl<'a> Model<'a> {
                         .filter(|&u| self.use_active(u, t - pull))
                         .map(|u| 1.0 + self.uses[u].haste_percent / 100.0),
                 )
+                .chain(std::iter::once(self.fight.haste_at(t)))
                 .product();
             let interval = self.stats.attack_interval / haste;
 
@@ -430,7 +463,7 @@ impl<'a> Model<'a> {
                             * self.fight.damage_factor(t)
                     }
                 };
-                out.tally[0].damage += dmg;
+                out.tally[0].credit(dmg, out.on_add);
                 out.add(t, dmg);
                 log(&mut out, t, 0, outcome_name(o), dmg);
                 next_auto = t + interval;
@@ -446,7 +479,7 @@ impl<'a> Model<'a> {
                         if d.bleed && extra.bleed_until > t + EPS {
                             dmg *= 1.0 + extra.bleed_percent / 100.0;
                         }
-                        if d.can_crit && rng.unit() * 100.0 < self.stats.crit_percent {
+                        if d.can_crit && rng.unit() * 100.0 < self.st().crit_percent {
                             dmg *= self.crit_mult[i + 1];
                             out.tally[i + 1].crits += 1.0;
                         }
@@ -459,7 +492,7 @@ impl<'a> Model<'a> {
                         if d.ticks_left == 0 {
                             dots[i] = None;
                         }
-                        out.tally[i + 1].damage += dmg;
+                        out.tally[i + 1].credit(dmg, out.on_add);
                         out.tally[i + 1].ticks += 1.0;
                         out.add_dot(t, dmg);
                         log(&mut out, t, i + 1, "tick", dmg);
@@ -477,7 +510,7 @@ impl<'a> Model<'a> {
                     if d.ticks_left == 0 {
                         out.proc_dots[k] = None;
                     }
-                    out.tally[row0 + k].damage += dmg;
+                    out.tally[row0 + k].credit(dmg, out.on_add);
                     out.tally[row0 + k].ticks += 1.0;
                     out.add_dot(t, dmg);
                     log(&mut out, t, row0 + k, "tick", dmg);
@@ -506,7 +539,7 @@ impl<'a> Model<'a> {
                     * self.damage_mult[i + 1]
                     * (1.0 + (self.poison_damage_bonus + venom) / 100.0)
                     * self.fight.damage_factor(t);
-                let crit = rng.unit() * 100.0 < self.stats.crit_percent;
+                let crit = rng.unit() * 100.0 < self.st().crit_percent;
                 if crit {
                     dmg *= p.crit_multiplier;
                 }
@@ -520,7 +553,7 @@ impl<'a> Model<'a> {
                 if crit {
                     tl.crits += 1.0;
                 }
-                tl.damage += dmg;
+                tl.credit(dmg, out.on_add);
                 out.add_dot(t, dmg);
                 log(&mut out, t, i + 1, "tick", dmg);
             }
@@ -531,7 +564,7 @@ impl<'a> Model<'a> {
                 let dmg = m.stored.min(m.cap) * self.damage_mult[m.source + 1];
                 let tl = &mut out.tally[m.source + 1];
                 tl.hits += 1.0;
-                tl.damage += dmg;
+                tl.credit(dmg, out.on_add);
                 out.add_raw(t, dmg);
                 log(&mut out, t, m.source + 1, "payout", dmg);
             }
@@ -552,7 +585,9 @@ impl<'a> Model<'a> {
                 } else {
                     1.0
                 };
-                mana = (mana + self.mp5_tick + self.spirit_tick * share).min(self.stats.mana);
+                mana = (mana
+                    + (self.mp5_tick + self.spirit_tick * share) * self.fight.mana_regen_at(t))
+                .min(self.stats.mana);
                 next_mana_tick += self.mana_tick;
             }
 
@@ -656,7 +691,8 @@ impl<'a> Model<'a> {
                 }
                 out.tally[i + 1].casts += 1.0;
                 if a.cast_time > 0.0 {
-                    casting = Some((t + a.cast_time, i));
+                    // A boss buff on the raid (the fight window's haste) speeds casts too.
+                    casting = Some((t + a.cast_time / self.fight.haste_at(t), i));
                     cast_adds = self.fight.extra_targets(t);
                     log(&mut out, t, i + 1, "cast start", 0.0);
                 } else {

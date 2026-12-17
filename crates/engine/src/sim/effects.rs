@@ -169,7 +169,7 @@ impl<'a> Model<'a> {
             }
             let mut dmg = p.min_damage + rng.unit() * (p.max_damage - p.min_damage);
             let physical = p.school.as_deref() == Some("physical");
-            let crit = rng.unit() * 100.0 < self.stats.crit_percent;
+            let crit = rng.unit() * 100.0 < self.st().crit_percent;
             if crit {
                 // cmangos: a melee-class proc crits like a melee hit; a magic one by 1.5
                 // (its spell miss, resist and spell crit chance are not simulated yet).
@@ -190,7 +190,7 @@ impl<'a> Model<'a> {
             } else {
                 tl.hits += 1.0;
             }
-            tl.damage += dmg;
+            tl.credit(dmg, out.on_add);
             out.add(t, dmg);
             log(out, t, row0 + k, if crit { "crit" } else { "hit" }, dmg);
         }
@@ -277,7 +277,7 @@ impl<'a> Model<'a> {
             return;
         }
         let mut dmg = p.min_damage + rng.unit() * (p.max_damage - p.min_damage);
-        let crit = rng.unit() * 100.0 < self.stats.crit_percent;
+        let crit = rng.unit() * 100.0 < self.st().crit_percent;
         if crit {
             dmg *= p.crit_multiplier;
         }
@@ -290,7 +290,7 @@ impl<'a> Model<'a> {
         } else {
             tl.hits += 1.0;
         }
-        tl.damage += dmg;
+        tl.credit(dmg, out.on_add);
         out.add(t, dmg);
         log(out, t, i + 1, if crit { "crit" } else { "hit" }, dmg);
     }
@@ -344,7 +344,7 @@ impl<'a> Model<'a> {
                 + sd.cap_per_extra_point * (n - 1.0)
                 + sd.cap_ap_per_point * n * rap)
                 * if sd.cap_crit_scaling {
-                    1.0 + self.stats.crit_percent / 100.0
+                    1.0 + self.st().crit_percent / 100.0
                 } else {
                     1.0
                 };
@@ -492,7 +492,7 @@ impl<'a> Model<'a> {
         let mut off_crit = false;
         if landed(o) && a.both_hands {
             off_crit = a.can_crit
-                && rng.unit() * 100.0 < self.stats.crit_percent + bonus + self.off_crit_delta;
+                && rng.unit() * 100.0 < self.st().crit_percent + bonus + self.off_crit_delta;
             let oo = if off_crit {
                 Outcome::Crit
             } else {
@@ -507,7 +507,7 @@ impl<'a> Model<'a> {
             } else {
                 tl.hits += 1.0;
             }
-            tl.damage += off_dmg;
+            tl.credit(off_dmg, out.on_add);
             out.add(t, off_dmg);
             log(
                 out,
@@ -579,7 +579,7 @@ impl<'a> Model<'a> {
                 out.trigger_time[k] = covered;
             }
         }
-        out.tally[i + 1].damage += dmg;
+        out.tally[i + 1].credit(dmg, out.on_add);
         log(out, t, i + 1, outcome_name(o), dmg);
         if landed(o) && a.weapon_damage {
             self.extra_attack(a.off_hand, t, rap, rng, out, trigger_until, log);
@@ -591,20 +591,35 @@ impl<'a> Model<'a> {
         // Adds in reach (counted when the cast started, as the rotation decided then):
         // each extra target rolls its own attack and damage, at full damage (the
         // boss's uptime factor does not apply to them). Their crits start no talent effects.
+        // On an add with the boss in reach, the boss is the first extra target: it
+        // rolls with the boss's level and armor and counts as boss damage.
         if a.deals_direct_damage() && a.max_targets > 1 {
             let extra = (a.max_targets - 1).min(adds_in_reach);
-            for _ in 0..extra {
+            let on = self.on_add.get();
+            let boss_first = on.is_some() && self.fight.add_at(t).is_some_and(|x| x.boss_in_reach);
+            for k in 0..extra {
+                let boss = boss_first && k == 0;
+                if boss {
+                    self.on_add.set(None);
+                }
                 let o = if self.stats.melee.is_some() {
                     self.roll_table(rng, false, a.off_hand, a.can_crit, self.crit_bonus[i])
                 } else {
                     self.roll(rng, a.can_crit)
                 };
-                if landed(o) {
+                if landed(o) && boss {
+                    let debuff = out.debuff_armor(t);
+                    let hit = self.direct_damage(i, o, rng, rap, points, t, a.off_hand, debuff);
+                    out.tally[i + 1].damage += hit;
+                    out.add_to_boss(t, hit);
+                    log(out, t, i + 1, &format!("{} (boss)", outcome_name(o)), hit);
+                } else if landed(o) {
                     let add = self.direct_damage(i, o, rng, rap, points, t, a.off_hand, 0.0);
                     out.tally[i + 1].add_damage += add;
                     out.add_to_adds(t, add);
                     log(out, t, i + 1, &format!("{} (add)", outcome_name(o)), add);
                 }
+                self.on_add.set(on);
             }
         }
         dmg
