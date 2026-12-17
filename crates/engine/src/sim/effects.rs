@@ -44,6 +44,8 @@ pub(super) struct Extra {
     pub(super) stealth_free: Option<(usize, f64)>,
     /// Energy the next finisher costs less (Boot Knife).
     pub(super) finisher_discount: f64,
+    /// The latest kill a use of a Remorseless Attacks ability has taken its crit from.
+    pub(super) kill_used: f64,
 }
 
 /// Damage over time from a proc (Bloodrazor's bleed): a new proc replaces it.
@@ -409,7 +411,21 @@ impl<'a> Model<'a> {
         if sure {
             extra.sure_crit = None;
         }
-        let bonus = self.crit_bonus[i] + if sure { 100.0 } else { 0.0 };
+        // The newest kill still inside its window gives its crit to this one use.
+        let (kill_points, kill_seconds) = self.kill_crit[i];
+        let kill = self
+            .kills
+            .iter()
+            .copied()
+            .filter(|&k| k <= t + EPS && t < k + kill_seconds - EPS && k > extra.kill_used)
+            .fold(f64::NEG_INFINITY, f64::max);
+        let kill_bonus = if kill_points > 0.0 && kill > f64::NEG_INFINITY {
+            extra.kill_used = kill;
+            kill_points
+        } else {
+            0.0
+        };
+        let bonus = self.crit_bonus[i] + kill_bonus + if sure { 100.0 } else { 0.0 };
         let o = if a.cannot_miss {
             if sure {
                 if a.can_crit {

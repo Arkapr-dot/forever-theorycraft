@@ -243,6 +243,16 @@ impl Fight {
             .and_then(|w| w.add.as_ref())
     }
 
+    /// When the add the character attacks dies: at the end of its window, unless the
+    /// fight ends there.
+    pub fn kill_times(&self) -> Vec<f64> {
+        self.uptime
+            .iter()
+            .filter(|w| self.on_add(w) && w.until_seconds < self.duration_seconds - EPS)
+            .map(|w| w.until_seconds)
+            .collect()
+    }
+
     /// Whether the character attacks window `w`'s add: always with `adds: focus`,
     /// and with any plan while the boss itself cannot be hit (no idle time).
     fn on_add(&self, w: &UptimeWindow) -> bool {

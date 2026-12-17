@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Remorseless Attacks is simulated: after an add the character attacks dies (the end of its window), the next Sinister Strike, Backstab, Ambush, Mutilate or Ghostly Strike gets +20/40% crit for 20 s. Adds still have no health, so a kill is the window end (to check in game).
 - Blade Flurry now strikes a second target: while it runs, each white swing and weapon attack is copied to one more target in reach (an add, or the boss when attacking an add). Finishers and poisons are not copied (assumed scope, to check in game). This moves the rogue add golden.
 - Mortal Shots now raises Serpent Sting tick crits too (2.3x in the Hyjal log), which moves the hunter goldens by about 0.1 DPS. The rogue melee miss rows taken from the ranged attack table are now placeholders to check in game.
 - The big DPS number has a Fight | Active switch: active DPS divides by the time something the role counts can be hit, leaving out phases such as an untargetable boss. While the boss cannot be hit, every role now attacks the adds instead of standing idle. DoTs and poisons keep their own target, and moving or a fear still stops every attack.

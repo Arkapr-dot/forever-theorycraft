@@ -1249,6 +1249,45 @@ fn blade_flurry_swings_strike_a_second_target_hand_calculated() {
 }
 
 #[test]
+fn remorseless_attacks_crits_the_next_strike_after_a_kill_hand_calculated() {
+    let (mut d, mut c) = certain();
+    set(&mut d, "base_crit_percent", -100.0);
+    set(&mut d, "energy_max", 1000.0);
+    take(&mut d, &mut c, &[("remorseless_attacks", 2)]);
+    force(&mut d, "remorseless_attacks", 100.0);
+    c.rotation = vec!["sinister_strike".into()];
+    c.fight.duration_seconds = 10.0;
+    // An add the character attacks until 3 s: it dies then, and the first Sinister Strike
+    // after that crits for sure (0% crit otherwise); the next one does not.
+    let mut wave = forever_engine::UptimeWindow::new(3.0, forever_engine::Access::None);
+    wave.add = Some(forever_engine::AddTarget {
+        level_diff: 0,
+        armor: 0.0,
+        others: 0,
+        boss_in_reach: false,
+    });
+    c.fight.uptime = vec![
+        wave,
+        forever_engine::UptimeWindow::new(10.0, forever_engine::Access::All),
+    ];
+    let r = simulate(&d, &c).unwrap();
+    let strikes: Vec<_> = r
+        .log
+        .iter()
+        .filter(|e| e.source == "sinister_strike" && e.event != "cast start")
+        .collect();
+    let after: Vec<_> = strikes.iter().filter(|e| e.time >= 3.0).collect();
+    assert!(
+        strikes
+            .iter()
+            .filter(|e| e.time < 3.0)
+            .all(|e| e.event == "hit")
+    );
+    assert_eq!(after[0].event, "crit");
+    assert!(after[1..].iter().all(|e| e.event == "hit"));
+}
+
+#[test]
 fn weapon_expertise_lowers_the_boss_dodge_hand_calculated() {
     let (mut d, mut c) = certain();
     set(&mut d, "dodge_base_percent", 5.0);
