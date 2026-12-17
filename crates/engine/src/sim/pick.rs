@@ -7,6 +7,7 @@ use super::*;
 #[derive(Debug, Clone, Default)]
 pub(super) struct Gate {
     pub(super) min_energy: f64,
+    pub(super) min_rage: f64,
     pub(super) min_combo: u32,
     pub(super) max_combo: u32,
     pub(super) min_mana_percent: f64,
@@ -40,6 +41,7 @@ impl<'a> Model<'a> {
         i: usize,
         t: f64,
         energy: f64,
+        rage: f64,
         mana: f64,
         combo: u32,
         cd_ready: &[f64],
@@ -50,6 +52,7 @@ impl<'a> Model<'a> {
         let up = |j: usize| buff_until[j] > t + EPS || dots[self.dot_slot(j, t)].is_some();
         let ready = |j: usize| cd_ready[j] <= t + EPS;
         energy + EPS >= g.min_energy
+            && rage + EPS >= g.min_rage
             && combo >= g.min_combo
             && combo <= g.max_combo
             && (g.min_mana_percent <= 0.0

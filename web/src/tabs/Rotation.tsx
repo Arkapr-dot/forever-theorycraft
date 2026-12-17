@@ -13,7 +13,7 @@ const when: { id: string; text: string; cond?: RotationCondition }[] = [
 ];
 const whenOf = (k?: RotationCondition) => (k?.min_targets ?? 1) >= 2 ? "aoe" : (k?.max_targets ?? Infinity) <= 1 ? "single" : "always";
 
-type NumKey = "min_energy" | "max_energy" | "min_combo_points" | "max_combo_points" | "min_mana_percent" | "refresh_below";
+type NumKey = "min_energy" | "min_rage" | "max_energy" | "min_combo_points" | "max_combo_points" | "min_mana_percent" | "refresh_below";
 type IdKey = "buff_up" | "buff_down" | "ready" | "not_ready";
 
 /** A short summary of an entry's conditions beyond the target count, for example "energy ≥ 60 · 5+ CP · Slice and dice up". */
@@ -21,6 +21,7 @@ function summary(k?: RotationCondition) {
   if (!k) return "";
   const out: string[] = [];
   if (k.min_energy !== undefined) out.push(`energy ≥ ${k.min_energy}`);
+  if (k.min_rage !== undefined) out.push(`rage ≥ ${k.min_rage}`);
   if (k.max_energy !== undefined) out.push(`energy ≤ ${k.max_energy}`);
   if (k.min_combo_points !== undefined) out.push(`${k.min_combo_points}+ CP`);
   if (k.max_combo_points !== undefined) out.push(`≤ ${k.max_combo_points} CP`);
@@ -91,6 +92,7 @@ export function Rotation({ c, data, update, status, progress, found, setFound, f
   const [editing, setEditing] = useState<string>();
   const vals = Object.values(data.abilities).map((x) => x.value);
   const usesEnergy = vals.some((v) => v.energy_cost !== undefined);
+  const usesRage = vals.some((v) => v.rage_cost !== undefined);
   const usesCombo = vals.some((v) => v.finisher);
   const usesMana = vals.some((v) => v.mana_cost !== undefined);
   const lasts = (a: string) => Boolean(data.abilities[a]?.value.buff || data.abilities[a]?.value.dot);
@@ -207,6 +209,7 @@ export function Rotation({ c, data, update, status, progress, found, setFound, f
                 {rankPick(a)}
                 {usesEnergy && num(a, "min_energy", "Energy at least")}
                 {usesEnergy && num(a, "max_energy", "Energy at most")}
+                {usesRage && num(a, "min_rage", "Rage at least")}
                 {usesCombo && num(a, "min_combo_points", "Combo points at least")}
                 {usesCombo && num(a, "max_combo_points", "Combo points at most")}
                 {usesMana && num(a, "min_mana_percent", "Mana at least %")}

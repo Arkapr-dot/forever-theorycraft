@@ -73,6 +73,9 @@ pub struct Effect {
     /// A second number the effect needs, such as the energy a chance restores.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub magnitude: Option<f64>,
+    /// Seconds between ticks of `bleed_on_crit_weapon_percent`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub tick_seconds: Option<f64>,
     /// With `combo_point_chance_percent`: the next finisher costs this much less energy
     /// when the chance adds its points (Boot Knife).
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -139,6 +142,8 @@ pub enum EffectKind {
     ArmorIgnorePercent,
     /// Energy a hit of an ability gives back, in points.
     EnergyGain,
+    /// Rage an ability without an attack gives on use, in points.
+    RageGain,
     /// Duration of an ability's damage over time or buff, in seconds.
     DurationSeconds,
     /// Damage of the character's weapon poisons, in percent; with a trigger, for a while.
@@ -165,6 +170,21 @@ pub enum EffectKind {
     /// Combo points a finisher gives back when it spends at least `magnitude`
     /// of them (5 when not set): Improved Expose Armor.
     ComboRefund,
+    /// Rage cost, in points (negative is cheaper).
+    RageCost,
+    /// Chance to hit with the off hand, in percentage points.
+    OffHandHitPercent,
+    /// Rage the off hand's attacks generate, in percent more.
+    OffHandRagePercent,
+    /// Chance in percent that a landed weapon hit generates `magnitude` more rage (1 when not set).
+    RageOnHitChancePercent,
+    /// Rage per rank generated every `magnitude` seconds in combat (Anger Management).
+    RagePerInterval,
+    /// Melee attack speed in percent for the next `magnitude` swings after a melee crit (Flurry).
+    SwingHasteOnCritPercent,
+    /// A crit makes the target bleed for this share of the main-hand weapon's average
+    /// damage over `magnitude` seconds, in `tick_seconds` steps (Deep Wounds).
+    BleedOnCritWeaponPercent,
     /// Crit chance in points for the next use of the listed abilities after a kill,
     /// for `magnitude` seconds (Remorseless Attacks).
     KillCritPercent,
@@ -208,6 +228,16 @@ pub struct TalentBonuses {
     pub dodge_percent: f64,
     pub finisher_combo_percent: f64,
     pub extra_attack_percent: f64,
+    pub off_hand_hit_percent: f64,
+    pub off_hand_rage_percent: f64,
+    /// Rage on a landed weapon hit: chance in percent and amount.
+    pub rage_on_hit: Vec<(f64, f64)>,
+    /// Rage generated at a steady pace in combat: amount and seconds between.
+    pub rage_per_interval: Vec<(f64, f64)>,
+    /// Flurry: haste in percent and the number of swings it lasts.
+    pub swing_haste_on_crit: Option<(f64, u32)>,
+    /// Deep Wounds: share of the weapon's average damage in percent, duration and tick.
+    pub bleed_on_crit: Option<(f64, f64, f64)>,
     /// Weapon-kind effects (Hack and Slash) per hand, [main hand, off hand]: each
     /// hand gets the bonus of the weapon it holds. The main-hand values are also
     /// in the totals above, which abilities on the main hand use.
@@ -322,9 +352,19 @@ impl TalentBonuses {
         self.sum(EffectKind::EnergyCost, source)
     }
 
+    /// Rage cost change of `source`, in points.
+    pub fn rage_cost(&self, source: &str) -> f64 {
+        self.sum(EffectKind::RageCost, source)
+    }
+
     /// Energy a hit of `source` gives back, in points.
     pub fn energy_gain(&self, source: &str) -> f64 {
         self.sum(EffectKind::EnergyGain, source)
+    }
+
+    /// Rage `source` gives on use, in points.
+    pub fn rage_gain(&self, source: &str) -> f64 {
+        self.sum(EffectKind::RageGain, source)
     }
 
     /// Duration change of `source`, in seconds.
@@ -475,6 +515,33 @@ pub fn talent_bonuses(
                 EffectKind::DodgePercent => out.dodge_percent += v,
                 EffectKind::FinisherComboPointPercent => out.finisher_combo_percent += v,
                 EffectKind::ExtraAttackPercent => out.extra_attack_percent += v,
+                EffectKind::OffHandHitPercent => out.off_hand_hit_percent += v,
+                EffectKind::OffHandRagePercent => out.off_hand_rage_percent += v,
+                EffectKind::RageOnHitChancePercent => {
+                    out.rage_on_hit.push((v, e.magnitude.unwrap_or(1.0)))
+                }
+                EffectKind::RagePerInterval => {
+                    let secs = e
+                        .magnitude
+                        .filter(|s| *s > 0.0)
+                        .ok_or_else(|| format!("{}: the effect needs a magnitude", t.name))?;
+                    out.rage_per_interval.push((v, secs));
+                }
+                EffectKind::SwingHasteOnCritPercent => {
+                    let swings = e
+                        .magnitude
+                        .ok_or_else(|| format!("{}: the effect needs a magnitude", t.name))?;
+                    out.swing_haste_on_crit = Some((v, swings.max(0.0) as u32));
+                }
+                EffectKind::BleedOnCritWeaponPercent => {
+                    let (secs, tick) = e.magnitude.zip(e.tick_seconds).ok_or_else(|| {
+                        format!("{}: the effect needs a magnitude and tick_seconds", t.name)
+                    })?;
+                    if !(tick > 0.0 && secs >= tick) {
+                        return Err(format!("{}: invalid bleed duration or tick", t.name));
+                    }
+                    out.bleed_on_crit = Some((v, secs, tick));
+                }
                 EffectKind::FinisherEnergyPercentPerPoint => {
                     let energy = e
                         .magnitude
