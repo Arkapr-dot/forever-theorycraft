@@ -623,3 +623,108 @@ fn an_on_use_buff_runs_at_the_pull_and_each_cooldown_hand_calculated() {
     // A sourced use is listed among the values not checked in game.
     assert!(r.gaps.iter().any(|g| g.name.starts_with("use:")));
 }
+
+#[test]
+fn haste_does_not_change_a_per_minute_proc_chance_per_hit() {
+    let (d, mut c) = certain();
+    c.weapon = Some(weapon(100.0, 2.0));
+    c.fight.duration_seconds = 600.0;
+    c.fight.iterations = 20;
+    // 15 per minute on a 2.0 s main hand is 50% per hit; the chance uses the weapon's own
+    // speed, so 100% haste doubles the swings but not the chance.
+    c.procs = vec![OnHitProc {
+        procs_per_minute: Some(15.0),
+        chance_percent: 0.0,
+        strength: 100.0,
+        duration: 1.0,
+        main_hand_only: true,
+        ..proc("crusader")
+    }];
+    let share = |c: &Character| {
+        let r = simulate(&d, c).unwrap();
+        source(&r, "crusader").casts / source(&r, "melee").casts
+    };
+    // The off hand swings once at 0 s and never procs a main-hand enchant, so the
+    // share of all melee swings is a little under one half.
+    let slow = share(&c);
+    assert!((slow - 0.5).abs() < 0.03, "{slow}");
+    c.gear_haste_percent = 100.0;
+    let fast = share(&c);
+    assert!((fast - 0.5).abs() < 0.03, "{fast}");
+}
+
+#[test]
+fn two_crusaders_stack_hand_calculated() {
+    let (d, mut c) = certain();
+    c.weapon = Some(weapon(100.0, 2.0));
+    c.fight.duration_seconds = 2.5;
+    // One on each weapon, each always procs on its hand's swing at 0 s: 100 Strength
+    // each for 15 s, and a rogue gets 1 attack power per Strength.
+    c.procs = vec![
+        OnHitProc {
+            strength: 100.0,
+            duration: 15.0,
+            main_hand_only: true,
+            ..proc("crusader")
+        },
+        OnHitProc {
+            strength: 100.0,
+            duration: 15.0,
+            off_hand_only: true,
+            ..proc("crusader_off_hand")
+        },
+    ];
+    let ap = derive_stats(&d, &c).unwrap().attack_power;
+    let r = simulate(&d, &c).unwrap();
+    let at_2s: Vec<f64> = r
+        .log
+        .iter()
+        .filter(|e| e.source == "melee" && e.time > 1.0)
+        .map(|e| e.damage)
+        .collect();
+    assert_eq!(at_2s.len(), 1);
+    close(at_2s[0], 100.0 + (ap + 200.0) / 14.0 * 2.0);
+}
+
+#[test]
+fn shoot_ignores_attack_power_from_procs_hand_calculated() {
+    use forever_engine::{Access, UptimeWindow};
+    let (mut d, mut c) = certain();
+    for (name, v) in [
+        ("base_crit_percent", 0.0),
+        ("agility_per_crit_percent", 1e9),
+    ] {
+        d.values.get_mut(name).unwrap().value = v;
+    }
+    c.gear_crit_percent = 0.0;
+    c.weapon = Some(weapon(100.0, 2.0));
+    c.ranged_weapon = Some(forever_engine::stats::Weapon {
+        min_damage: 100.0,
+        max_damage: 100.0,
+        speed: 3.0,
+        dagger: false,
+        kind: "bow".into(),
+    });
+    c.ammo_dps = 10.0;
+    c.fight.duration_seconds = 20.0;
+    c.fight.uptime = vec![
+        UptimeWindow::new(5.0, Access::All),
+        UptimeWindow::new(15.0, Access::Ranged),
+    ];
+    // A Strength proc (always on from the swing at 0 s, refreshed every 2 s) is running
+    // during every shot, but Shoot counts only its own ranged attack power.
+    let shots = |c: &Character| {
+        let r = simulate(&d, c).unwrap();
+        source(&r, "shoot").damage
+    };
+    let plain = shots(&c);
+    c.procs = vec![OnHitProc {
+        strength: 100.0,
+        duration: 15.0,
+        main_hand_only: true,
+        ..proc("crusader")
+    }];
+    // Shots at 5, 8, 11 and 14 s.
+    assert!(plain > 0.0);
+    close(shots(&c), plain);
+}
