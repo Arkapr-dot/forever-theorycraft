@@ -51,8 +51,9 @@
   },
   "crit_damage_multiplier": {
    "value": 2.0,
-   "status": "placeholder",
-   "note": "Ranged crits deal 2x; the wiki says crit bonuses add to the base multiplier, not verified."
+   "status": "sourced",
+   "source": "fh-wiki: Attack Formulas (a physical crit starts from 2.00x; bonuses add to it); Forever combat log 16 Dec 2026 (Hyjal Summit): crit damage is about 2.3 times non-crit damage for Auto, Aimed, Arcane and Serpent Sting with Mortal Shots 5 (+0.30x)",
+   "note": "Ranged crits deal 2x, plus crit damage bonuses added to it (Mortal Shots 2.3x). The combat log agrees on the totals; no log of a hunter without Mortal Shots has been checked."
   },
   "base_miss_percent": {
    "value": 5.0,
@@ -108,8 +109,9 @@
   },
   "gcd_seconds": {
    "value": 1.5,
-   "status": "placeholder",
-   "note": "Global cooldown (Classic)."
+   "status": "sourced",
+   "source": "fh-wiki: Melee Weaving, Global Cooldown (1.5 sec)",
+   "note": "Global cooldown 1.5 s; not measured in a combat log."
   },
   "mana_tick_seconds": {
    "value": 2.0,
@@ -423,8 +425,8 @@
     "mana_gain": 1800
    },
    "status": "sourced",
-   "source": "fc-site (foreverchanges.pro, build 1.60.1.71427) item 13444, read 17 Dec 2026: \"Use: Restores 1350 to 2250 mana. (2 Min Cooldown)\"; same as Classic",
-   "note": "Gives the middle of the range. Used whenever the whole amount fits in the mana pool (none is wasted), off the global cooldown. Assumed: the 2 minute cooldown is shared with the other potion items (Classic rule, not confirmed for Forever)."
+   "source": "fc-site (foreverchanges.pro, build 1.60.1.71427) item 13444, read 17 Dec 2026: \"Use: Restores 1350 to 2250 mana. (2 Min Cooldown)\"; same as Classic; fh-wiki: Consumables (one active potion every 2 minutes)",
+   "note": "Gives the middle of the range. Used whenever the whole amount fits in the mana pool (none is wasted), off the global cooldown. The 2 minute cooldown is shared with the other active potions (fh-wiki: Consumables)."
   },
   "demonic_rune": {
    "value": {
@@ -435,8 +437,8 @@
     "mana_gain": 1200
    },
    "status": "sourced",
-   "source": "fc-site (foreverchanges.pro, build 1.60.1.71427) item 12662, read 17 Dec 2026: \"Use: Restores 900 to 1500 mana at the cost of 600 to 1000 life. (2 Min Cooldown)\"; same as Classic",
-   "note": "Gives the middle of the range. Used whenever the whole amount fits in the mana pool (none is wasted), off the global cooldown. Assumed: the 2 minute cooldown is shared with the other rune items (Classic rule, not confirmed for Forever). The 600 to 1000 life it costs is not simulated (the Dark Rune, item 20520, is the same)."
+   "source": "fc-site (foreverchanges.pro, build 1.60.1.71427) item 12662, read 17 Dec 2026: \"Use: Restores 900 to 1500 mana at the cost of 600 to 1000 life. (2 Min Cooldown)\"; same as Classic; fh-wiki: Consumables (Demonic and Dark Runes do not share the potion cooldown)",
+   "note": "Gives the middle of the range. Used whenever the whole amount fits in the mana pool (none is wasted), off the global cooldown. Its own cooldown, apart from potions (fh-wiki: Consumables); that Dark and Demonic Runes share one cooldown is the Classic rule, not confirmed for Forever. The 600 to 1000 life it costs is not simulated (the Dark Rune, item 20520, is the same)."
   }
  },
  "races": {

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Hunter: Aspect of the Hawk (+120 ranged attack power) with Deadly Aspects' Auto Shot haste proc, Major Mana Potion and Demonic Rune as rotation entries the search can pick, and Improved Tracking only against trackable creature types. Hunter crit damage (2.0) and the global cooldown (1.5 s) are now sourced from the Forever hunter wiki and the Hyjal log.
 - Mortal Shots now raises Serpent Sting tick crits too (2.3x in the Hyjal log), which moves the hunter goldens by about 0.1 DPS. The rogue melee miss rows taken from the ranged attack table are now placeholders to check in game.
 - The big DPS number has a Fight | Active switch: active DPS divides by the time something the role counts can be hit, leaving out phases such as an untargetable boss. While the boss cannot be hit, every role now attacks the adds instead of standing idle. DoTs and poisons keep their own target, and moving or a fear still stops every attack.
 - The rogue crit damage multiplier (2.0) is now verified from the Hyjal combat log: crits against normal hits on level-63 bosses have a median of 2.00 for white swings, abilities and bleeds.
