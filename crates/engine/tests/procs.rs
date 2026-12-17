@@ -85,6 +85,7 @@ fn proc(name: &str) -> OnHitProc {
         extra_attack_power: None,
         main_hand_only: false,
         off_hand_only: false,
+        ranged_only: false,
         swings_only: false,
         strength: 0.0,
         duration: 0.0,
@@ -599,6 +600,8 @@ fn an_on_use_buff_runs_at_the_pull_and_each_cooldown_hand_calculated() {
         name: "Earthstrike".into(),
         attack_power: 280.0,
         strength: 0.0,
+        agility: 0.0,
+        crit_percent: 0.0,
         haste_percent: 0.0,
         duration: 20.0,
         cooldown: 120.0,
@@ -728,4 +731,93 @@ fn shoot_ignores_attack_power_from_procs_hand_calculated() {
     // Shots at 5, 8, 11 and 14 s.
     assert!(plain > 0.0);
     close(shots(&c), plain);
+}
+
+#[test]
+fn a_ranged_weapon_proc_comes_from_shoot_only_hand_calculated() {
+    let (d, mut c) = certain();
+    c.weapon = Some(weapon(100.0, 2.0));
+    c.ranged_weapon = Some(forever_engine::stats::Weapon {
+        min_damage: 100.0,
+        max_damage: 100.0,
+        speed: 3.0,
+        dagger: false,
+        kind: "bow".into(),
+    });
+    c.fight.duration_seconds = 20.0;
+    c.fight.uptime = vec![
+        UptimeWindow::new(5.0, Access::All),
+        UptimeWindow::new(15.0, Access::Ranged),
+    ];
+    // 20 per minute on the 3.0 s bow is 100%: every shot (5, 8, 11 and 14 s) procs it,
+    // no melee swing does.
+    c.procs = vec![OnHitProc {
+        chance_percent: 0.0,
+        procs_per_minute: Some(20.0),
+        min_damage: 30.0,
+        max_damage: 30.0,
+        ranged_only: true,
+        ..proc("dark_iron_rifle")
+    }];
+    let r = simulate(&d, &c).unwrap();
+    let p = source(&r, "dark_iron_rifle");
+    assert_eq!(p.casts, 4.0);
+    close(p.damage, 4.0 * 30.0);
+    assert!(
+        r.log
+            .iter()
+            .filter(|e| e.source == "dark_iron_rifle")
+            .all(|e| e.time >= 5.0 && e.time < 15.0)
+    );
+    // At 10 per minute the 3.0 s bow procs it on half the shots.
+    c.procs[0].procs_per_minute = Some(10.0);
+    c.fight.duration_seconds = 600.0;
+    c.fight.uptime = vec![UptimeWindow::new(600.0, Access::Ranged)];
+    c.fight.iterations = 20;
+    let r = simulate(&d, &c).unwrap();
+    let share = source(&r, "dark_iron_rifle").casts / source(&r, "shoot").casts;
+    assert!((share - 0.5).abs() < 0.05, "{share}");
+}
+
+#[test]
+fn an_on_use_agility_or_crit_buff_hand_calculated() {
+    let (mut d, mut c) = certain();
+    // No crit from Agility or anything else: the buff's crit alone.
+    d.values.get_mut("base_crit_percent").unwrap().value = 0.0;
+    d.values.get_mut("agility_per_crit_percent").unwrap().value = 1e9;
+    c.gear_crit_percent = 0.0;
+    c.weapon = Some(weapon(100.0, 2.0));
+    c.fight.duration_seconds = 125.0;
+    let use_ = |agility: f64, crit_percent: f64| forever_engine::items::OnUse {
+        name: "Flamebreak Talisman".into(),
+        attack_power: 0.0,
+        strength: 0.0,
+        agility,
+        crit_percent,
+        haste_percent: 0.0,
+        duration: 30.0,
+        cooldown: 300.0,
+        status: Status::Sourced,
+        source: "test".into(),
+    };
+    let ap = derive_stats(&d, &c).unwrap().attack_power;
+    let main = |r: &forever_engine::SimResult, time: f64| {
+        r.log
+            .iter()
+            .find(|e| e.source == "melee" && (e.time - time).abs() < 1e-9 && e.damage > 100.0)
+            .unwrap()
+            .damage
+    };
+    // 33 Agility for 30 s: a rogue gets 1 attack power per point.
+    c.uses = vec![use_(33.0, 0.0)];
+    let r = simulate(&d, &c).unwrap();
+    close(main(&r, 28.0), 100.0 + (ap + 33.0) / 14.0 * 2.0);
+    close(main(&r, 30.0), 100.0 + ap / 14.0 * 2.0);
+    // 100% crit for 30 s: every swing in the window crits for double damage, none after.
+    c.uses = vec![use_(0.0, 100.0)];
+    let r = simulate(&d, &c).unwrap();
+    let hit = 100.0 + ap / 14.0 * 2.0;
+    close(main(&r, 28.0), 2.0 * hit);
+    close(main(&r, 30.0), hit);
+    assert_eq!(source(&r, "melee").crits, 15.0 + 1.0);
 }

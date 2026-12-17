@@ -19,5 +19,6 @@ cargo test
 cargo run -q --bin forever-sim -- sim examples/night-elf-hunter-60.json     # class, race and level only
 cargo run -q --bin forever-sim -- sim examples/lone-wolf-hunter.json        # older style: sheet stats and a weapon
 cargo run -q --bin forever-sim -- weights examples/lone-wolf-hunter.json --csv weights.csv
+cargo run -q --bin forever-sim -- sim examples/night-elf-hunter-60.json --reaction 0.25   # 0.25 s reaction time before each press
 cd web && npm install && npm run dev   # builds the engine to WebAssembly, then serves the app
 ```

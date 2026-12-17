@@ -120,6 +120,7 @@ const STAT_NAMES: Record<string, string> = {
   attack_power: "Attack Power", ranged_attack_power: "Ranged Attack Power", crit_percent: "Crit %", hit_percent: "Hit %",
   spell_damage: "Spell Damage", mp5: "MP5", spell_crit_percent: "Spell Crit %",
   dodge_reduction_percent: "% Less Dodged or Parried", melee_crit_percent: "Melee Crit %", haste_percent: "Haste %",
+  weapon_damage_vs_beast: "Beastslaying", weapon_damage_vs_elemental: "Elemental Slayer",
 };
 export const statText = (stats: Record<string, number>) =>
   Object.entries(stats).filter(([k]) => k !== "armor").map(([k, v]) =>

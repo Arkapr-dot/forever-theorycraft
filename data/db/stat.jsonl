@@ -47,3 +47,5 @@
 {"id":"stamina"}
 {"id":"strength"}
 {"id":"weapon_damage"}
+{"id":"weapon_damage_vs_beast"}
+{"id":"weapon_damage_vs_elemental"}

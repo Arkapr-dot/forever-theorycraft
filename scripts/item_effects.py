@@ -8,8 +8,8 @@
 - `extra_attack`: a chance to gain `extra_attacks` attacks.
 - `stat_proc`: a chance to gain `attack_power`, `strength`, `haste_percent` or `energy` for
   `duration` seconds (attack power against a creature type: `creature`, `creature_attack_power`).
-- `on_use`: a use effect that gives `attack_power`, `strength` or `haste_percent` for
-  `duration` seconds, with a `cooldown` in seconds.
+- `on_use`: a use effect that gives `attack_power`, `strength`, `agility`, `crit_percent` or
+  `haste_percent` for `duration` seconds, with a `cooldown` in seconds.
 - `creature_attack_power`: `attack_power` against one `creature` type, always on.
 - `spell`: changes only spells, healing or mana.
 - `utility`: has no effect on damage: resistances, health, movement, professions, effects
@@ -228,6 +228,14 @@ def classify(text):
             return res
 
     if low.startswith("use:"):
+        # Agility or crit chance for a while; the bonus near an elemental or against Orcs is left out.
+        m = re.match(r"^Use: Increase your agility by " + NUM + r" for " + NUM + r" (sec|min)\.", t) or re.match(
+            r"^Use: Marks your target, increasing your Critical Strike chance against them by " + NUM
+            + r"% for " + NUM + r" (sec|min)\.", t)
+        if m and _cooldown(t):
+            key = "agility" if "agility" in low else "crit_percent"
+            return {"kind": "on_use", key: _n(m.group(1)), "duration": _seconds(m.group(2), m.group(3)),
+                    "cooldown": _cooldown(t)}
         buff = _buff(t)
         if buff and _duration(t) and _cooldown(t) and not re.search(r"damage|creature|elemental nearby", low):
             res.update(kind="on_use", **buff, duration=_duration(t), cooldown=_cooldown(t))

@@ -344,6 +344,7 @@ fn fire_proc(school: &str) -> forever_engine::OnHitProc {
         off_hand_only: false,
         swings_only: false,
         auto_shot: false,
+        ranged_only: false,
         strength: 0.0,
         duration: 0.0,
         energy: 0.0,

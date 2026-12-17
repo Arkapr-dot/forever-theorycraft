@@ -48,7 +48,7 @@ export interface Character {
   gear?: Record<string, number>; enchants?: Record<string, string>;
   /** Raid buffs, boss debuffs and consumables by id from data/buffs.json; a build saved before them has none. */
   buffs?: string[];
-  fight: { duration_seconds: number; target_armor: number; iterations: number; seed: number; uptime?: UptimeWindow[]; precast_percent?: number; targets?: TargetWindow[]; goal?: Goal; adds?: AddPlan; /** The boss's creature type: attack power against it counts. */ creature_type?: string };
+  fight: { duration_seconds: number; target_armor: number; iterations: number; seed: number; uptime?: UptimeWindow[]; precast_percent?: number; /** Seconds between an ability becoming usable and its press. */ reaction_seconds?: number; targets?: TargetWindow[]; goal?: Goal; adds?: AddPlan; /** The boss's creature type: attack power against it counts. */ creature_type?: string };
 }
 /** What the character can do: everything, only ranged attacks (a melee class shoots), or nothing. */
 export type Access = "all" | "ranged" | "none";
