@@ -650,6 +650,9 @@ impl<'a> Model<'a> {
         }
         if any_crit {
             self.on_melee_crit(t, rap, out);
+            if self.rage_max > 0.0 {
+                out.rage_gain += self.rage_on_crit_chance(rng);
+            }
         }
         if landed(o) {
             if a.finisher {

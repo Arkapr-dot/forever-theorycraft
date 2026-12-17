@@ -19,8 +19,8 @@ fn night_elf_level_1_hand_calculated() {
         Character::from_json(r#"{"class":"druid","race":"night_elf","level":1,"weapon_skill":5}"#)
             .unwrap();
     let s = derive_stats(&data(), &c).unwrap();
-    // Cat Form: 2 x level + 2 x strength + agility - 20.
-    close(s.attack_power, 2.0 + 36.0 + 25.0 - 20.0);
+    // Cat Form: 3 x level + 2 x strength + agility - 20, plus the form's 12.
+    close(s.attack_power, 3.0 + 36.0 + 25.0 - 20.0 + 12.0);
     close(s.crit_percent, 25.0 / 20.0);
     close(s.health, 33.0 + 19.0);
     // first 20 intellect give 1 mana each, the other 2 give 15
@@ -39,8 +39,13 @@ fn night_elf_level_60_cat_hand_calculated() {
     let s = derive_stats(&data(), &c).unwrap();
     // Strength 62 + 100, Heart of the Wild 5 ranks: +10%.
     close(s.strength, 162.0 * 1.1);
-    // 2 x 60 + 2 x 178.2 + 195 - 20, 120 gear, Predatory Strikes 3 ranks: 1.5 x level.
-    close(s.attack_power, 120.0 + 356.4 + 195.0 - 20.0 + 120.0 + 90.0);
+    // 3 x 60 + 2 x 178.2 + 195 - 20 + 12 (Cat Form), 120 gear, Predatory Strikes 3 ranks:
+    // 1.5 x level: 933.4.
+    close(
+        s.attack_power,
+        180.0 + 356.4 + 195.0 - 20.0 + 12.0 + 120.0 + 90.0,
+    );
+    close(s.attack_power, 933.4);
     // Agility 195 / 20; gear 4 + Sharpened Claws 6 + Leader of the Pack 3, minus 0.6 x 3
     // for the level gap; everything loses 3.
     close(s.crit_percent, 195.0 / 20.0 + (4.0 + 6.0 + 3.0 - 1.8) - 3.0);
@@ -70,7 +75,9 @@ fn set(d: &mut ClassData, name: &str, value: f64) {
 
 /// A level 60 cat whose attacks always land for a fixed amount: no race, gear, crit,
 /// miss, dodge or armor; the cat hits for exactly 60 and every ability costs nothing
-/// but the ones a test sets. Attack power 2 x 60 + 2 x 100 + 100 - 20 = 400.
+/// but the ones a test sets. Attack power 3 x 60 + 2 x 100 + 100 - 20 + 12 = 472.
+const AP: f64 = 472.0;
+
 fn certain() -> (ClassData, Character) {
     let mut d = data();
     for name in [
@@ -118,9 +125,9 @@ fn cat_auto_attack_hand_calculated() {
     let (d, mut c) = certain();
     c.rotation.clear();
     c.fight.duration_seconds = 3.5;
-    // Attack power 400 adds 400 / 14 per second of speed; swings at 0, 1, 2 and 3 s.
+    // Attack power 472 adds 472 / 14 per second of speed; swings at 0, 1, 2 and 3 s.
     let r = simulate(&d, &c).unwrap();
-    close(source(&r, "melee").damage, 4.0 * (60.0 + 400.0 / 14.0));
+    close(source(&r, "melee").damage, 4.0 * (60.0 + AP / 14.0));
 }
 
 #[test]
@@ -128,12 +135,9 @@ fn shred_hand_calculated() {
     let (d, mut c) = certain();
     c.rotation = vec!["shred".into()];
     c.fight.duration_seconds = 0.5;
-    // 200% of the cat's hit (60 + 400 / 14 x 1.0 s) plus 80 at rank 5.
+    // 200% of the cat's hit (60 + 472 / 14 x 1.0 s) plus 80 at rank 5.
     let r = simulate(&d, &c).unwrap();
-    close(
-        source(&r, "shred").damage,
-        2.0 * (60.0 + 400.0 / 14.0) + 80.0,
-    );
+    close(source(&r, "shred").damage, 2.0 * (60.0 + AP / 14.0) + 80.0);
     close(source(&r, "shred").casts, 1.0);
 }
 
@@ -144,10 +148,7 @@ fn claw_hand_calculated() {
     c.fight.duration_seconds = 0.5;
     // 140% of the hit plus 115 at rank 5.
     let r = simulate(&d, &c).unwrap();
-    close(
-        source(&r, "claw").damage,
-        1.4 * (60.0 + 400.0 / 14.0) + 115.0,
-    );
+    close(source(&r, "claw").damage, 1.4 * (60.0 + AP / 14.0) + 115.0);
 }
 
 #[test]
@@ -184,8 +185,8 @@ fn rip_by_combo_points_hand_calculated() {
         let rip = source(&r, "rip");
         close(rip.casts, 2.0);
         close(rip.ticks, 6.0);
-        // 400 attack power x min(0.06 x points, 0.24) / 6 per tick, 12 s in all.
-        close(rip.damage, total + 6.0 * per_tick_ap * 400.0);
+        // 472 attack power x min(0.06 x points, 0.24) / 6 per tick, 12 s in all.
+        close(rip.damage, total + 6.0 * per_tick_ap * AP);
     }
 }
 
@@ -195,7 +196,7 @@ fn ferocious_bite_converts_spare_energy_hand_calculated() {
     d.abilities.get_mut("shred").unwrap().value.energy_cost = 0.0;
     c.rotation = vec!["ferocious_bite".into(), "shred".into()];
     c.fight.duration_seconds = 11.5;
-    // Shreds at 0 to 4 s build five points. Rank 6 at 5 points: 969 plus 0.03 x 400 x 5 attack
+    // Shreds at 0 to 4 s build five points. Rank 6 at 5 points: 969 plus 0.03 x 472 x 5 attack
     // power. The bite at 5 s costs 35 of the 100 energy, and the 65 left give 3.3 each, which
     // empties the pool. Ticks at 6, 8 and 10 s give 60 energy: the next five points come at
     // 10 s, so the bite at 11 s spends 35 and converts 25.
@@ -204,7 +205,7 @@ fn ferocious_bite_converts_spare_energy_hand_calculated() {
     close(bite.casts, 2.0);
     close(
         bite.damage,
-        (969.0 + 60.0 + 65.0 * 3.3) + (969.0 + 60.0 + 25.0 * 3.3),
+        (969.0 + 0.15 * AP + 65.0 * 3.3) + (969.0 + 0.15 * AP + 25.0 * 3.3),
     );
 }
 
@@ -215,10 +216,10 @@ fn a_bite_with_exactly_its_cost_converts_nothing_hand_calculated() {
     set(&mut d, "energy_max", 35.0);
     c.rotation = vec!["ferocious_bite".into(), "shred".into()];
     c.fight.duration_seconds = 5.5;
-    // Five points at 5 s with 35 energy, all of it the cost: 969 plus 0.03 x 400 x 5 only.
+    // Five points at 5 s with 35 energy, all of it the cost: 969 plus 0.03 x 472 x 5 only.
     let r = simulate(&d, &c).unwrap();
     close(source(&r, "ferocious_bite").casts, 1.0);
-    close(source(&r, "ferocious_bite").damage, 969.0 + 60.0);
+    close(source(&r, "ferocious_bite").damage, 969.0 + 0.15 * AP);
 }
 
 #[test]
@@ -261,11 +262,11 @@ fn rend_bite(rake_seconds: f64) -> f64 {
     );
     c.fight.duration_seconds = 5.5;
     // Rake at 0 s (35 energy), Shreds at 1 to 4 s: five points. The bite at 5 s finds 100
-    // energy, spends 35 and converts 65. Attack power 490.
+    // energy, spends 35 and converts 65. Attack power 562.
     let r = simulate(&d, &c).unwrap();
     let bite = source(&r, "ferocious_bite");
     close(bite.casts, 1.0);
-    bite.damage / (969.0 + 0.03 * 5.0 * 490.0 + 65.0 * 3.3)
+    bite.damage / (969.0 + 0.03 * 5.0 * (AP + 90.0) + 65.0 * 3.3)
 }
 
 #[test]
@@ -302,8 +303,8 @@ fn talented() -> (ClassData, Character) {
 #[test]
 fn rend_and_tear_needs_the_characters_own_bleed_hand_calculated() {
     let (d, mut c) = talented();
-    // Attack power 400 + 90 (Predatory Strikes: 1.5 x level); Shred costs 60 - 18.
-    let hit = 2.0 * (60.0 + 490.0 / 14.0) + 80.0;
+    // Attack power 472 + 90 (Predatory Strikes: 1.5 x level); Shred costs 60 - 18.
+    let hit = 2.0 * (60.0 + (AP + 90.0) / 14.0) + 80.0;
     c.rotation = vec!["shred".into()];
     c.fight.duration_seconds = 0.5;
     let r = simulate(&d, &c).unwrap();
@@ -394,7 +395,7 @@ fn druid_golden() {
     assert!((a.dps_mean - GOLDEN_DPS).abs() < 1e-6, "dps {}", a.dps_mean);
 }
 
-const GOLDEN_DPS: f64 = 198.02398731533071;
+const GOLDEN_DPS: f64 = 202.9770056939517;
 
 #[test]
 fn example_build_is_a_legal_51_point_build() {
@@ -559,6 +560,138 @@ fn bear_maul_on_an_add_counts_as_add_damage() {
     close(source(&r, "melee").damage, 2.0 * swing);
 }
 
+/// Rage per point of damage at level 60: 7.5 / (0.0091107836 x 3600 + 3.225598133 x 60 + 4.2652911).
+const RAGE_PER_DAMAGE: f64 = 7.5 / 230.600_000_04;
+
+/// A bear whose swings always crit (base crit 100) and whose Swipe costs `cost` rage;
+/// rotation Swipe only, so the casts show whether the rage reached the cost.
+fn crit_bear(cost: f64, crit: bool, talents: &[(&str, u32)]) -> (ClassData, Character) {
+    let (mut d, mut c) = certain_bear();
+    set(&mut d, "base_crit_percent", if crit { 100.0 } else { 0.0 });
+    d.abilities.get_mut("swipe").unwrap().value.rage_cost = cost;
+    c.rotation = vec!["swipe".into()];
+    c.fight.duration_seconds = 0.5;
+    c.talents = talents.iter().map(|(k, v)| (k.to_string(), *v)).collect();
+    (d, c)
+}
+
+fn swipe_casts(d: &ClassData, c: &Character) -> f64 {
+    source(&simulate(d, c).unwrap(), "swipe").casts
+}
+
+#[test]
+fn bear_crit_gives_twice_the_rage_hand_calculated() {
+    // Swing 150 + 540 / 14 x 2.5 = 246.43 gives 8.015 rage; a crit (492.86) gives
+    // 492.86 x 7.5 / 230.6 = 16.03 doubled by the bear's +100% crit rage: 32.06.
+    let swing = 150.0 + 540.0 / 14.0 * 2.5;
+    assert!((swing * RAGE_PER_DAMAGE - 8.0148).abs() < 1e-3);
+    let (d, c) = crit_bear(8.0, false, &[]);
+    close(swipe_casts(&d, &c), 1.0);
+    let (d, c) = crit_bear(8.02, false, &[]);
+    close(swipe_casts(&d, &c), 0.0);
+    let crit_rage = 2.0 * 2.0 * swing * RAGE_PER_DAMAGE;
+    assert!((crit_rage - 32.0592).abs() < 1e-3, "{crit_rage}");
+    let (d, c) = crit_bear(crit_rage - 1e-6, true, &[]);
+    close(swipe_casts(&d, &c), 1.0);
+    let (d, c) = crit_bear(crit_rage + 1e-6, true, &[]);
+    close(swipe_casts(&d, &c), 0.0);
+}
+
+#[test]
+fn blood_frenzy_gives_five_rage_on_a_bear_crit_hand_calculated() {
+    let talents = [
+        ("ferocity", 5),
+        ("feral_swiftness", 2),
+        ("feral_instinct", 3),
+        ("brutal_impact", 2),
+        ("thick_hide", 3),
+        ("sharpened_claws", 2),
+        ("blood_frenzy", 2),
+    ];
+    // Rank 2 is certain: 5 more rage on the crit, 37.0592 in all. Ferocity 5 makes Swipe
+    // 5 cheaper, so its listed cost is 5 above what the pool must reach.
+    let crit_rage = 2.0 * 2.0 * (150.0 + 540.0 / 14.0 * 2.5) * RAGE_PER_DAMAGE + 5.0;
+    let (d, c) = crit_bear(crit_rage + 5.0 - 1e-6, true, &talents);
+    close(swipe_casts(&d, &c), 1.0);
+    let (d, c) = crit_bear(crit_rage + 5.0 + 1e-6, true, &talents);
+    close(swipe_casts(&d, &c), 0.0);
+}
+
+#[test]
+fn ferocity_makes_maul_and_swipe_cheaper_in_rage_hand_calculated() {
+    // Two swings by 2.5 s give 16.03 rage at 2.5 s, one non-crit 8.015 at 0 s. Swipe at 20
+    // waits for the third swing; with Ferocity 5 (15 rage) it is ready after the second.
+    let (d, mut c) = crit_bear(20.0, false, &[]);
+    c.fight.duration_seconds = 3.0;
+    close(swipe_casts(&d, &c), 0.0);
+    c.talents.insert("ferocity".into(), 5);
+    close(swipe_casts(&d, &c), 1.0);
+    // Maul 15 becomes 10: one swing's 8.015 is not enough, two are.
+    let (d, mut c) = certain_bear();
+    c.talents.insert("ferocity".into(), 5);
+    let t = forever_engine::talents::talent_bonuses(&d, &c, &mut Default::default()).unwrap();
+    close(t.rage_cost("maul"), -5.0);
+    close(t.rage_cost("swipe"), -5.0);
+    close(t.rage_cost("shred"), 0.0);
+    close(t.energy_cost("claw"), -5.0);
+}
+
+#[test]
+fn bear_swipe_waits_for_the_one_and_a_half_second_gcd_hand_calculated() {
+    // Crits give 32.06 rage at 0 s; Swipe costs 5, so only the 1.5 s global cooldown spaces
+    // the casts: 1 cast in 1.2 s (a 1.0 s GCD would give 2), 2 casts in 1.6 s.
+    let (d, mut c) = crit_bear(5.0, true, &[]);
+    c.fight.duration_seconds = 1.2;
+    close(swipe_casts(&d, &c), 1.0);
+    c.fight.duration_seconds = 1.6;
+    close(swipe_casts(&d, &c), 2.0);
+}
+
+#[test]
+fn savage_fury_feral_instinct_and_natural_instinct_raise_swipe_hand_calculated() {
+    let talents = [
+        ("ferocity", 5),
+        ("feral_swiftness", 2),
+        ("feral_instinct", 3),
+        ("brutal_impact", 2),
+        ("thick_hide", 3),
+        ("shredding_attacks", 3),
+        ("savage_fury", 2),
+        ("feral_charge", 1),
+        ("predatory_strikes", 3),
+        ("predatory_discipline", 1),
+        ("sharpened_claws", 2),
+        ("natural_instinct", 2),
+    ];
+    // Swipe rank 5: 83, +10% Savage Fury and +30% Feral Instinct (both on the base).
+    let (d, c) = crit_bear(0.0, false, &talents);
+    close(
+        source(&simulate(&d, &c).unwrap(), "swipe").damage,
+        83.0 * 1.1 * 1.3,
+    );
+    // A crit deals 2.2x with Natural Instinct 2.
+    let (d, c) = crit_bear(0.0, true, &talents);
+    close(
+        source(&simulate(&d, &c).unwrap(), "swipe").damage,
+        83.0 * 1.1 * 1.3 * 2.2,
+    );
+}
+
+#[test]
+fn enrage_gives_thirty_rage_once_a_minute_hand_calculated() {
+    // 10 rage now and 20 over 10 s count at once: 30. Swipe (20) is castable at 0 s
+    // although one swing gives 8.
+    let (d, mut c) = crit_bear(20.0, false, &[]);
+    c.rotation = vec!["enrage".into(), "swipe".into()];
+    let r = simulate(&d, &c).unwrap();
+    close(source(&r, "enrage").casts, 1.0);
+    close(source(&r, "swipe").casts, 1.0);
+    // Its cooldown is 60 s: casts at 0 and 60 s.
+    c.rotation = vec!["enrage".into()];
+    c.fight.duration_seconds = 61.0;
+    close(source(&simulate(&d, &c).unwrap(), "enrage").casts, 2.0);
+}
+
 #[test]
 fn druid_bear_golden() {
     let a = simulate(&data(), &bear_example()).unwrap();
@@ -572,4 +705,4 @@ fn druid_bear_golden() {
     );
 }
 
-const GOLDEN_BEAR_DPS: f64 = 83.82319274689564;
+const GOLDEN_BEAR_DPS: f64 = 104.01576803626044;

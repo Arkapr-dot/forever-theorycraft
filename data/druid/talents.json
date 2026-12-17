@@ -294,11 +294,16 @@
       "kind": "energy_cost",
       "per_rank": -1,
       "abilities": ["claw", "rake"]
+     },
+     {
+      "kind": "rage_cost",
+      "per_rank": -1,
+      "abilities": ["maul", "swipe"]
      }
     ],
     "status": "sourced",
     "source": "fc-site: /talents/druid (build 1.60.1.71427)",
-    "note": "1 energy cheaper per rank on Claw and Rake (the tooltip also lists Maul, Primal Bite and Swipe, which are bear or unused)."
+    "note": "1 energy cheaper per rank on Claw and Rake, 1 rage cheaper per rank on Maul and Swipe (Primal Bite is not simulated)."
    }
   },
   {
@@ -354,7 +359,18 @@
    },
    "status": "sourced",
    "evidence": "client_data",
-   "sim_note": "Swipe is a bear ability and prowl detection has no use against a raid boss."
+   "effects": {
+    "value": [
+     {
+      "kind": "damage_percent",
+      "per_rank": 10,
+      "abilities": ["swipe"]
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/druid (build 1.60.1.71427)",
+    "note": "10% per rank on Swipe; the stealth-detection part is not simulated."
+   }
   },
   {
    "id": "brutal_impact",
@@ -440,12 +456,12 @@
      {
       "kind": "damage_percent",
       "per_rank": 5,
-      "abilities": ["claw", "rake", "shred"]
+      "abilities": ["claw", "rake", "shred", "maul", "swipe"]
      }
     ],
     "status": "sourced",
     "source": "fc-site: /talents/druid (build 1.60.1.71427)",
-    "note": "5% per rank on Claw, Rake and Shred (also on the Rake bleed)."
+    "note": "5% per rank on Claw, Rake, Shred, Maul and Swipe (also on the Rake bleed)."
    }
   },
   {
@@ -572,11 +588,16 @@
       "kind": "combo_point_on_crit_percent",
       "per_rank": 50,
       "abilities": ["claw", "shred", "rake"]
+     },
+     {
+      "kind": "rage_on_crit_chance_percent",
+      "per_rank": 50,
+      "magnitude": 5
      }
     ],
     "status": "sourced",
     "source": "fc-site: /talents/druid (build 1.60.1.71427)",
-    "note": "50% per rank that a non-periodic crit of a combo point builder adds a combo point. This is Classic's Primal Fury under its Forever name (site patch notes); its rage part is bear only."
+    "note": "Per rank, 50% chance on a crit of a combo point builder to add a combo point (Cat Form) and 50% chance of 5 more rage on any crit (Bear Form); rank 2 is 100% for both. The combo point part is Classic's Primal Fury under its Forever name (site patch notes)."
    }
   },
   {
@@ -625,12 +646,12 @@
      {
       "kind": "crit_damage_percent",
       "per_rank": 10,
-      "abilities": ["claw", "shred", "rake", "ferocious_bite", "rip"]
+      "abilities": ["claw", "shred", "rake", "ferocious_bite", "rip", "maul", "swipe"]
      }
     ],
     "status": "sourced",
     "source": "fc-site: /talents/druid (build 1.60.1.71427)",
-    "note": "Crit damage bonus of melee abilities and bleeds, 10% of the bonus per rank (2x becomes 2.1x, 2.2x). The combat log measured 2.2x on Claw, Shred, Ferocious Bite, Rake and Rip ticks, as rank 2 gives; white attacks are assumed not covered. Whether that druid had rank 2 is not known."
+    "note": "Crit damage bonus of melee abilities (Maul and Swipe too) and bleeds, 10% of the bonus per rank (2x becomes 2.1x, 2.2x). The combat log measured 2.2x on Claw, Shred, Ferocious Bite, Rake and Rip ticks, as rank 2 gives; white attacks are assumed not covered. Whether that druid had rank 2 is not known."
    }
   },
   {

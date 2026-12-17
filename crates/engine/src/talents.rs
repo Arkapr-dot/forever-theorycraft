@@ -185,6 +185,8 @@ pub enum EffectKind {
     OffHandRagePercent,
     /// Chance in percent that a landed weapon hit generates `magnitude` more rage (1 when not set).
     RageOnHitChancePercent,
+    /// Chance in percent that a crit generates `magnitude` more rage (Blood Frenzy in Bear Form).
+    RageOnCritChancePercent,
     /// Rage per rank generated every `magnitude` seconds in combat (Anger Management).
     RagePerInterval,
     /// Melee attack speed in percent for the next `magnitude` swings after a melee crit (Flurry).
@@ -240,6 +242,8 @@ pub struct TalentBonuses {
     pub off_hand_rage_percent: f64,
     /// Rage on a landed weapon hit: chance in percent and amount.
     pub rage_on_hit: Vec<(f64, f64)>,
+    /// Rage on a crit: chance in percent and amount.
+    pub rage_on_crit: Vec<(f64, f64)>,
     /// Rage generated at a steady pace in combat: amount and seconds between.
     pub rage_per_interval: Vec<(f64, f64)>,
     /// Flurry: haste in percent and the number of swings it lasts.
@@ -534,6 +538,9 @@ pub fn talent_bonuses(
                 EffectKind::OffHandRagePercent => out.off_hand_rage_percent += v,
                 EffectKind::RageOnHitChancePercent => {
                     out.rage_on_hit.push((v, e.magnitude.unwrap_or(1.0)))
+                }
+                EffectKind::RageOnCritChancePercent => {
+                    out.rage_on_crit.push((v, e.magnitude.unwrap_or(1.0)))
                 }
                 EffectKind::RagePerInterval => {
                     let secs = e

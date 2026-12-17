@@ -121,7 +121,7 @@ const ui: Record<string, Pick<ClassInfo, "subtitle" | "rotation" | "defaultRace"
     // Bleeds first, Ferocious Bite at 5 points while Rip runs, Shred (from behind) builds the points.
     rotation: ["rake", "rip", "ferocious_bite", "shred"],
     // Maul takes the next swing; Swipe only spends rage above Maul's 15.
-    altForm: { id: "bear", name: "Dire Bear", rotation: ["maul", "swipe"], conditions: { swipe: { min_rage: 35 } } },
+    altForm: { id: "bear", name: "Dire Bear", rotation: ["enrage", "maul", "swipe"], conditions: { swipe: { min_rage: 35 } } },
   },
 };
 

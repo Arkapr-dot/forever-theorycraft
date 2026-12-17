@@ -44,11 +44,7 @@ impl ClassRules for Druid {
             + v(&format!("{form}_ap_per_strength"))? * strength
             + v(&format!("{form}_ap_per_agility"))? * a.agility
             + v(&format!("{form}_ap_offset"))?
-            + if bear {
-                v("bear_form_attack_power")?
-            } else {
-                0.0
-            }
+            + v(&format!("{form}_form_attack_power"))?
             + c.gear_attack_power
             + t.attack_power;
 

@@ -108,6 +108,10 @@ pub(crate) struct Model<'a> {
     pub(super) rage_per_damage: f64,
     pub(super) off_hand_rage_mult: f64,
     pub(super) rage_on_hit: Vec<(f64, f64)>,
+    /// Rage from a crit: chance and amount (Blood Frenzy), and the factor on the rage
+    /// a crit's damage gives (2 for a bear: 100% more).
+    pub(super) rage_on_crit: Vec<(f64, f64)>,
+    pub(super) crit_rage_mult: f64,
     pub(super) rage_per_interval: Vec<(f64, f64)>,
     /// Flurry: the attack speed factor and the swings it lasts after a melee crit.
     pub(super) flurry: Option<(f64, u32)>,
@@ -599,6 +603,12 @@ impl<'a> Model<'a> {
         } else {
             0.0
         };
+        let crit_rage_mult = if rage_max > 0.0 && data.values.contains_key("bear_crit_rage_percent")
+        {
+            1.0 + data.value(&mut used, "bear_crit_rage_percent")? / 100.0
+        } else {
+            1.0
+        };
         let usable_from = abilities
             .iter()
             .map(|(_, a)| {
@@ -709,6 +719,8 @@ impl<'a> Model<'a> {
             rage_per_damage,
             off_hand_rage_mult: 1.0 + talents.off_hand_rage_percent / 100.0,
             rage_on_hit: talents.rage_on_hit.clone(),
+            rage_on_crit: talents.rage_on_crit.clone(),
+            crit_rage_mult,
             rage_per_interval: talents.rage_per_interval.clone(),
             flurry: talents
                 .swing_haste_on_crit

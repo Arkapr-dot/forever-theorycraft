@@ -9,28 +9,28 @@
  },
  "values": {
   "cat_ap_per_level": {
-   "value": 2.0,
+   "value": 3.0,
    "status": "conflict",
    "source": "classic",
-   "note": "Classic cat attack power formula (2 x level + 2 x strength + agility - 20) from memory, unconfirmed by any source read. The Forever Cat Form tooltip (spell 768) says '+12 attack power plus Agility' where Classic said +40, so Forever's formula is unknown. Check on a cat sheet in game. Classic formula, not confirmed for Forever."
+   "note": "cmangos-classic gives a druid 3 x level + 2 x strength - 20 attack power, plus agility in Cat Form; the 2 x level in earlier data was TBC's cat formula and is not valid here. Forever's Cat Form adds +12 attack power (cat_form_attack_power). Still `conflict` until a cat sheet is checked in game. Classic formula, not confirmed for Forever."
   },
   "cat_ap_per_strength": {
    "value": 2.0,
    "status": "conflict",
    "source": "classic",
-   "note": "Classic cat attack power formula (2 x level + 2 x strength + agility - 20) from memory, unconfirmed by any source read. The Forever Cat Form tooltip (spell 768) says '+12 attack power plus Agility' where Classic said +40, so Forever's formula is unknown. Check on a cat sheet in game. Classic formula, not confirmed for Forever."
+   "note": "Classic cat attack power formula (3 x level + 2 x strength + agility - 20 plus the form's +12, cmangos-classic). The Forever Cat Form tooltip (spell 768) says '+12 attack power plus Agility' where Classic said +40, so Forever's formula is unknown. Check on a cat sheet in game. Classic formula, not confirmed for Forever."
   },
   "cat_ap_per_agility": {
    "value": 1.0,
    "status": "conflict",
    "source": "classic",
-   "note": "Classic cat attack power formula (2 x level + 2 x strength + agility - 20) from memory, unconfirmed by any source read. The Forever Cat Form tooltip (spell 768) says '+12 attack power plus Agility' where Classic said +40, so Forever's formula is unknown. Check on a cat sheet in game. Classic formula, not confirmed for Forever."
+   "note": "Classic cat attack power formula (3 x level + 2 x strength + agility - 20 plus the form's +12, cmangos-classic). The Forever Cat Form tooltip (spell 768) says '+12 attack power plus Agility' where Classic said +40, so Forever's formula is unknown. Check on a cat sheet in game. Classic formula, not confirmed for Forever."
   },
   "cat_ap_offset": {
    "value": -20.0,
    "status": "conflict",
    "source": "classic",
-   "note": "Classic cat attack power formula (2 x level + 2 x strength + agility - 20) from memory, unconfirmed by any source read. The Forever Cat Form tooltip (spell 768) says '+12 attack power plus Agility' where Classic said +40, so Forever's formula is unknown. Check on a cat sheet in game. Classic formula, not confirmed for Forever."
+   "note": "Classic cat attack power formula (3 x level + 2 x strength + agility - 20 plus the form's +12, cmangos-classic). The Forever Cat Form tooltip (spell 768) says '+12 attack power plus Agility' where Classic said +40, so Forever's formula is unknown. Check on a cat sheet in game. Classic formula, not confirmed for Forever."
   },
   "cat_attack_speed": {
    "value": 1.0,
@@ -83,7 +83,7 @@
    "value": 1.0,
    "status": "placeholder",
    "source": "classic",
-   "note": "In a feral form attack power scales with the form's own speed (1.0 s), not a weapon's normalized speed (mangos-classic GetAPMultiplier). (Classic server code, cmangos mangos-classic, read as search fragments only.) Not checked in Forever. Classic formula, not confirmed for Forever."
+   "note": "Attack power is scaled with the form's own speed (1.0 s for the cat, 2.5 s for the bear) here; this is an assumption. cmangos GetAPMultiplier uses the weapon's normalized speed only for weapon attacks and does not say a feral form's speed is used. Not checked in Forever. Classic formula, not confirmed for Forever."
   },
   "base_miss_percent": {
    "value": 5.0,
@@ -349,6 +349,18 @@
    "status": "placeholder",
    "source": "classic",
    "note": "Dire Bear Form abilities have a 1.5 s global cooldown in Classic; not checked in Forever. Classic formula, not confirmed for Forever."
+  },
+  "cat_form_attack_power": {
+   "value": 12.0,
+   "status": "sourced",
+   "source": "fc-site Cat Form (spell 768), foreverchanges.pro/spellbook/druid, build 1.60.1.71427, read 17 Dec 2026",
+   "note": "Cat Form tooltip: +12 attack power plus Agility (Classic had +40)."
+  },
+  "bear_crit_rage_percent": {
+   "value": 100.0,
+   "status": "sourced",
+   "source": "Forever patch 1.60.1.70291 (Bear and Dire Bear Form crits generate 100% more rage), as given by the project lead from the Forever patch notes",
+   "note": "A crit's damage gives twice the rage: a 246.43 swing gives 8.015 rage, a 492.86 crit 32.06."
   }
  },
  "abilities": {
@@ -896,7 +908,18 @@
    },
    "status": "placeholder",
    "source": "fc-site spellbook: foreverchanges.pro/spellbook/druid, build 1.60.1.71427, read 17 Dec 2026 (spell ids 779, 780, 769, 9754, 9908, rank 5 at level 54)",
-   "note": "Rank 5: 20 rage, 83 damage to up to 3 enemies (ranks 1 to 5: 18, 25, 36, 60, 83). Single target here (only the boss is hit); no attack power or weapon damage term is listed, so none is applied. The 1.5 s Bear Form global cooldown is Classic: the class's 1.0 s is used (not confirmed for Forever). Treated as a physical hit that can crit and is reduced by armor (Classic)."
+   "note": "Rank 5: 20 rage, 83 damage to up to 3 enemies (ranks 1 to 5: 18, 25, 36, 60, 83). Single target here (only the boss is hit); no attack power or weapon damage term is listed, so none is applied. Swipe is on the Bear Form global cooldown of 1.5 s (bear_gcd_seconds, Classic, not confirmed for Forever). Treated as a physical hit that can crit and is reduced by armor (Classic)."
+  },
+  "enrage": {
+   "value": {
+    "icon": "ability_druid_enrage",
+    "cooldown": 60.0,
+    "on_gcd": false,
+    "rage_gain": 30.0
+   },
+   "status": "sourced",
+   "source": "fc-site spellbook: foreverchanges.pro/spellbook/druid, build 1.60.1.71427, read 17 Dec 2026 (spell 5229: 10 rage now and another 20 over 10 s, 1 min cooldown, Bear or Dire Bear Form)",
+   "note": "Both parts count at once (30 rage on use). The armor reduction (27% Bear, 16% Dire Bear) is not simulated. Off the global cooldown: assumed as for Bloodrage, not in the tooltip."
   }
  },
  "races": {
