@@ -261,6 +261,34 @@ fn deep_wounds_bleeds_for_a_share_of_the_weapon_damage() {
 }
 
 #[test]
+fn deep_wounds_on_an_add_ends_with_the_add_window() {
+    // 4 s weapon, every swing crits, an add stands from 3 to 8 s while the boss cannot be
+    // hit. Swings: 0 s (boss), 4 s (add), 8 s (boss). The boss bleed from 0 ticks at 3 and 6 s
+    // (the swing at 8 refreshes it before its tick at 9; its own tick at 11 is out); the add bleed from 4 s ticks at 7 s
+    // and is gone when the window ends at 8 s, so the tick at 10 s never lands.
+    let (mut d, mut c) = crit_character(4.0, 10.5, &[]);
+    free_talents(&mut d, &["deep_wounds"]);
+    c.talents.insert("deep_wounds".into(), 3);
+    let mut away = forever_engine::UptimeWindow::new(8.0, forever_engine::Access::None);
+    away.add = Some(forever_engine::AddTarget {
+        level_diff: 0,
+        armor: 0.0,
+        others: 0,
+        boss_in_reach: false,
+    });
+    c.fight.uptime = vec![
+        forever_engine::UptimeWindow::new(3.0, forever_engine::Access::All),
+        away,
+    ];
+    let r = simulate(&d, &c).unwrap();
+    let average = 100.0 + 160.0 / 14.0 * 4.0;
+    let tick = average * 0.6 / 4.0;
+    let bleed = r.sources.iter().find(|s| s.name == "Deep Wounds").unwrap();
+    close(bleed.add_damage, tick);
+    close(bleed.damage, 2.0 * tick);
+}
+
+#[test]
 fn anger_management_gives_one_rage_every_three_seconds() {
     // One swing at 0 s (100 s weapon): 500 + 160 / 14 x 100 = 1642.86 damage. Execute opens at
     // 8 s with the swing's rage plus ticks at 3 and 6 s.
