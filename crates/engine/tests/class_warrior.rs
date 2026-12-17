@@ -25,7 +25,8 @@ fn orc_level_60_stats() {
     close(s.attack_power, 3.0 * 60.0 + 2.0 * 123.0 - 20.0); // 406
     close(s.health, 1689.0 + 20.0 + 92.0 * 10.0); // 2629
     close(s.mana, 0.0);
-    close(s.crit_percent, 77.0 / 20.0 - 3.0); // 0.85
+    // 77 / 20 agility, plus 3% Berserker Stance less 1.8 level suppression (it counts like talent crit), less 3.
+    close(s.crit_percent, 77.0 / 20.0 + (3.0 - 1.8) - 3.0); // 2.05
     close(s.hit_cap_percent, 5.0 + 15.0 * 0.2 + 5.0 * 0.2); // 9
     close(s.miss_percent, 8.0); // 3 points of hit suppression are not hit
     close(s.attack_interval, 2.6);
@@ -38,7 +39,7 @@ fn orc_level_1_stats() {
     let s = derive_stats(&data(), &orc(1, 0)).unwrap();
     close(s.attack_power, 3.0 + 2.0 * 26.0 - 20.0); // 35
     close(s.health, 20.0 + 20.0 + 4.0 * 10.0); // 80
-    close(s.crit_percent, 17.0 / 20.0);
+    close(s.crit_percent, 17.0 / 20.0 + 3.0);
     close(s.miss_percent, 0.0); // defense 5 is far below weapon skill 300
 }
 
@@ -57,7 +58,7 @@ fn every_class_race_has_60_levels() {
     let d = data();
     assert_eq!(d.races.len(), 8);
     assert!(d.races.values().all(|r| r.levels.len() == 60));
-    assert!(d.abilities.is_empty());
+    assert!(d.abilities.contains_key("bloodthirst"));
 }
 
 #[test]

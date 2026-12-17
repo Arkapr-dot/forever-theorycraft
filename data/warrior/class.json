@@ -5,6 +5,7 @@
   "icon": "ability_meleedamage",
   "name": "auto_attack",
   "ranged": false,
+  "dual_wield": true,
   "uses_ammo": false
  },
  "shoot": {
@@ -62,38 +63,44 @@
   },
   "base_miss_percent": {
    "value": 5.0,
-   "status": "placeholder",
-   "note": "Hunter ranged attack table value reused for the melee table until a melee source is found. Miss chance at equal level."
+   "status": "sourced",
+   "source": "fh-wiki: Ranged Attack Table; cmangos mangos-classic: Unit::CalculateEffectiveMissChance",
+   "note": "Miss chance at equal level."
   },
   "miss_per_skill_gap_near": {
    "value": 0.1,
-   "status": "placeholder",
-   "note": "Hunter ranged attack table value reused for the melee table until a melee source is found. Extra miss % per point of defense above weapon skill, while the gap is 10 or less."
+   "status": "sourced",
+   "source": "fh-wiki: Ranged Attack Table; cmangos mangos-classic: Unit::CalculateEffectiveMissChance",
+   "note": "Extra miss % per point of defense above weapon skill, while the gap is 10 or less."
   },
   "miss_per_skill_gap_far": {
    "value": 0.2,
-   "status": "placeholder",
-   "note": "Hunter ranged attack table value reused for the melee table until a melee source is found. Extra miss % per point of gap when the gap is 11 or more."
+   "status": "sourced",
+   "source": "fh-wiki: Ranged Attack Table; cmangos mangos-classic: Unit::CalculateEffectiveMissChance",
+   "note": "Same, once the gap is above 10 (the whole gap counts)."
   },
   "hit_suppression_gap": {
    "value": 10.0,
-   "status": "placeholder",
-   "note": "Hunter ranged attack table value reused for the melee table until a melee source is found. Hit is suppressed by (gap - 10) x 0.2% when the gap is above this."
+   "status": "sourced",
+   "source": "fh-wiki: Ranged Attack Table; cmangos mangos-classic: Unit::CalculateEffectiveMissChance"
   },
   "hit_suppression_per_skill": {
    "value": 0.2,
-   "status": "placeholder",
-   "note": "Hunter ranged attack table value reused for the melee table until a melee source is found. See hit_suppression_gap."
+   "status": "sourced",
+   "source": "fh-wiki: Ranged Attack Table; cmangos mangos-classic: Unit::CalculateEffectiveMissChance",
+   "note": "Part of the miss chance beyond a gap of 10 that hit cannot remove. Hit cap 9% against a +3 boss at skill 300 (miss is 8% at 0 hit, as in Classic)."
   },
   "crit_suppression_per_level": {
    "value": 1.0,
-   "status": "placeholder",
-   "note": "Hunter ranged attack table value reused for the melee table until a melee source is found. Crit chance falls 1% per level the target is above you."
+   "status": "sourced",
+   "source": "cmangos mangos-classic: Unit::CalculateEffectiveCritChance",
+   "note": "All crit loses 1% per target level above you."
   },
   "crit_gear_suppression_per_level": {
    "value": 0.6,
    "status": "placeholder",
-   "note": "Hunter ranged attack table value reused for the melee table until a melee source is found. Crit from gear, talents and buffs is suppressed about 1.8% more against +3 targets; assumed linear (0.6 per level)."
+   "source": "fh-wiki: Stat Mechanics",
+   "note": "Copied from the hunter (ranged); not checked for melee."
   },
   "armor_constant_base": {
    "value": 400.0,
@@ -155,9 +162,394 @@
    "value": 0.25,
    "status": "placeholder",
    "note": "Stand-in melee weapon until items exist: damage per second at level 0 plus 0.55 per level (36.5 at 60), speed 2.6 s, 25% spread."
+  },
+  "rap_damage_divisor": {
+   "value": 14.0,
+   "status": "sourced",
+   "source": "fh-wiki: Attack Formulas; Classic",
+   "note": "14 attack power = 1 damage per second of weapon speed."
+  },
+  "rap_normalized_speed": {
+   "value": 2.4,
+   "status": "sourced",
+   "source": "Classic",
+   "note": "Attack power scales with 2.4 s for abilities with normalized speed (non-dagger weapons)."
+  },
+  "rap_normalized_speed_dagger": {
+   "value": 1.7,
+   "status": "sourced",
+   "source": "Classic",
+   "note": "Same, with a dagger in the main hand."
+  },
+  "dodge_base_percent": {
+   "value": 5.0,
+   "status": "sourced",
+   "source": "cmangos mangos-classic: Unit::GetDodgeChance, CalculateEffectiveDodgeChance",
+   "note": "A boss dodges 5% at equal level."
+  },
+  "dodge_per_skill_gap": {
+   "value": 0.1,
+   "status": "sourced",
+   "source": "cmangos mangos-classic: Unit::CalculateEffectiveDodgeChance",
+   "note": "Extra dodge % per point of defense above weapon skill (6.5% against a +3 boss)."
+  },
+  "dodge_per_skill_surplus": {
+   "value": 0.04,
+   "status": "sourced",
+   "source": "cmangos mangos-classic: Unit::CalculateEffectiveDodgeChance",
+   "note": "Dodge lost per point of weapon skill above defense."
+  },
+  "dual_wield_miss_percent": {
+   "value": 19.0,
+   "status": "sourced",
+   "source": "cmangos mangos-classic: Unit::CalculateEffectiveMissChance",
+   "note": "Extra miss on auto attacks while dual wielding; hit removes it like normal miss."
+  },
+  "off_hand_damage_multiplier": {
+   "value": 0.5,
+   "status": "sourced",
+   "source": "cmangos mangos-classic: Unit constructor (off-hand 50% damage)",
+   "note": "Share of damage the off hand deals; Dual Wield Specialization raises it."
+  },
+  "glance_base_percent": {
+   "value": 10.0,
+   "status": "sourced",
+   "source": "cmangos mangos-classic: Unit::CalculateEffectiveGlanceChance",
+   "note": "Auto-attack glance chance at equal skill and defense; 40% against a +3 boss."
+  },
+  "glance_per_skill_gap": {
+   "value": 2.0,
+   "status": "sourced",
+   "source": "cmangos mangos-classic: Unit::CalculateEffectiveGlanceChance",
+   "note": "Glance % per point of defense above weapon skill."
+  },
+  "glance_high_base": {
+   "value": 1.2,
+   "status": "sourced",
+   "source": "cmangos mangos-classic: Unit::CalculateGlanceAmount",
+   "note": "Glancing blows deal a random 55% to 75% of damage at a gap of 15."
+  },
+  "glance_high_per_skill": {
+   "value": 0.03,
+   "status": "sourced",
+   "source": "cmangos mangos-classic: Unit::CalculateGlanceAmount"
+  },
+  "glance_high_min": {
+   "value": 0.2,
+   "status": "sourced",
+   "source": "cmangos mangos-classic: Unit::CalculateGlanceAmount"
+  },
+  "glance_high_max": {
+   "value": 0.99,
+   "status": "sourced",
+   "source": "cmangos mangos-classic: Unit::CalculateGlanceAmount"
+  },
+  "glance_low_base": {
+   "value": 1.3,
+   "status": "sourced",
+   "source": "cmangos mangos-classic: Unit::CalculateGlanceAmount"
+  },
+  "glance_low_per_skill": {
+   "value": 0.05,
+   "status": "sourced",
+   "source": "cmangos mangos-classic: Unit::CalculateGlanceAmount"
+  },
+  "glance_low_min": {
+   "value": 0.01,
+   "status": "sourced",
+   "source": "cmangos mangos-classic: Unit::CalculateGlanceAmount"
+  },
+  "glance_low_max": {
+   "value": 0.91,
+   "status": "sourced",
+   "source": "cmangos mangos-classic: Unit::CalculateGlanceAmount"
+  },
+  "crit_damage_multiplier": {
+   "value": 2.0,
+   "status": "sourced",
+   "source": "combat-log-hyjal: rogue crits vs normal hits on level-63 bosses, median 2.00 (white swings n 313, p5-p95 1.99-2.08; abilities and bleeds 2.0)",
+   "note": "Verified for the rogue (melee and bleed crits deal 2x). The same crit rule is assumed for the warrior: not logged yet, so check a warrior combat log."
+  },
+  "stance_crit_percent": {
+   "value": 3.0,
+   "status": "sourced",
+   "source": "fc-site spellbook: Berserker Stance (spell 2458), foreverchanges.pro/spellbook/warrior, build 1.60.1.71427",
+   "note": "Berserker Stance raises crit chance by 3% (Forever: same numbers as Classic). The rotation assumes the warrior fights in Berserker Stance (Whirlwind needs it); the 10% extra damage taken does not matter for DPS. Counted like crit from talents (suppressed by target level)."
+  },
+  "rage_max": {
+   "value": 100.0,
+   "status": "sourced",
+   "source": "cmangos mangos-classic: Classic rage pool is 100 (1000 internal units)",
+   "note": "Rage cap. Forever not checked in game."
+  },
+  "rage_from_damage_dealt": {
+   "value": 7.5,
+   "status": "placeholder",
+   "source": "cmangos mangos-classic: Player::RewardRage (declaration found by code search; body not read this session)",
+   "note": "Classic: rage from a hit = damage x 7.5 / c for the attacker (2.5 / c for the one hit). Forever has no published rage formula (foreverchanges.pro lists none); check the rage a white hit gives in game."
+  },
+  "rage_conversion_per_level_squared": {
+   "value": 0.0091107836,
+   "status": "placeholder",
+   "source": "cmangos mangos-classic: Player::RewardRage (formula recalled, not re-read this session)",
+   "note": "c = 0.0091107836 x level^2 + 3.225598133 x level + 4.2652911, which is 230.6 at level 60 (Classic)."
+  },
+  "rage_conversion_per_level": {
+   "value": 3.225598133,
+   "status": "placeholder",
+   "source": "cmangos mangos-classic: Player::RewardRage (formula recalled, not re-read this session)",
+   "note": "See rage_conversion_per_level_squared."
+  },
+  "rage_conversion_base": {
+   "value": 4.2652911,
+   "status": "placeholder",
+   "source": "cmangos mangos-classic: Player::RewardRage (formula recalled, not re-read this session)",
+   "note": "See rage_conversion_per_level_squared."
+  },
+  "default_offhand_dps_base": {
+   "value": 3.5,
+   "status": "placeholder",
+   "note": "Stand-in off-hand weapon until items exist: same as the main hand (36.5 damage per second at 60, speed 2.6 s, 25% spread)."
+  },
+  "default_offhand_dps_per_level": {
+   "value": 0.55,
+   "status": "placeholder",
+   "note": "See default_offhand_dps_base."
+  },
+  "default_offhand_speed": {
+   "value": 2.6,
+   "status": "placeholder",
+   "note": "See default_offhand_dps_base."
+  },
+  "default_offhand_spread": {
+   "value": 0.25,
+   "status": "placeholder",
+   "note": "See default_offhand_dps_base."
   }
  },
- "abilities": {},
+ "abilities": {
+  "death_wish": {
+   "value": {
+    "icon": "spell_shadow_deathpact",
+    "talent": "death_wish",
+    "cooldown": 180.0,
+    "on_gcd": true,
+    "rage_cost": 10.0,
+    "buff": {
+     "duration": 30.0,
+     "damage_percent": 20.0
+    }
+   },
+   "status": "sourced",
+   "source": "fc-site spellbook: foreverchanges.pro/spellbook/warrior, build 1.60.1.71427, read 17 Dec 2026 (spell ids 12328)",
+   "note": "Rank 1: 10 rage, 3 min cooldown, +20% physical damage done for 30 s (Forever tooltip; the 5% extra damage taken does not matter for DPS). Needs the Death Wish talent."
+  },
+  "bloodthirst": {
+   "value": {
+    "icon": "spell_nature_bloodlust",
+    "talent": "bloodthirst",
+    "cooldown": 6.0,
+    "on_gcd": true,
+    "can_crit": true,
+    "armor_applies": true,
+    "rage_cost": 30.0,
+    "rap_coefficient": 0.45,
+    "flat_damage": 48.0,
+    "ranks": [
+     {
+      "level": 40,
+      "rank": 1,
+      "flat_damage": 30.0
+     },
+     {
+      "level": 48,
+      "rank": 2,
+      "flat_damage": 37.0
+     },
+     {
+      "level": 54,
+      "rank": 3,
+      "flat_damage": 43.0
+     },
+     {
+      "level": 60,
+      "rank": 4,
+      "flat_damage": 48.0
+     }
+    ]
+   },
+   "status": "sourced",
+   "source": "fc-site spellbook: foreverchanges.pro/spellbook/warrior, build 1.60.1.71427, read 17 Dec 2026 (spell ids 23881, 23892, 23893, 23894)",
+   "note": "Rank 4 (level 60): 30 rage, 6 s cooldown, damage = 45% of attack power + 48 (ranks 1 to 4: +30, +37, +43, +48). Forever's tooltip is rewritten against Classic; the movement speed bonus is not simulated. Armor applies and it can crit and miss (assumed like a Classic special attack; not checked)."
+  },
+  "whirlwind": {
+   "value": {
+    "icon": "ability_whirlwind",
+    "cooldown": 10.0,
+    "on_gcd": true,
+    "can_crit": true,
+    "armor_applies": true,
+    "rage_cost": 25.0,
+    "weapon_damage": true,
+    "normalized_speed": true,
+    "max_targets": 4,
+    "hands_roll_apart": true
+   },
+   "status": "sourced",
+   "source": "fc-site spellbook: foreverchanges.pro/spellbook/warrior, build 1.60.1.71427, read 17 Dec 2026 (spell ids 1680)",
+   "note": "30 rage in Classic; Forever: 25 rage, 10 s cooldown, weapon damage from both melee weapons to up to 4 enemies within 8 yards (Berserker Stance, level 36). Each hand rolls its own attack table. Normalized weapon speed (2.4 for one-handers) is Classic's rule, not in the tooltip, so check it in game."
+  },
+  "execute": {
+   "value": {
+    "icon": "inv_sword_48",
+    "on_gcd": true,
+    "can_crit": true,
+    "armor_applies": true,
+    "rage_cost": 15.0,
+    "below_health_percent": 20.0,
+    "rage_damage": 15.0,
+    "flat_damage": 600.0,
+    "ranks": [
+     {
+      "level": 24,
+      "rank": 1,
+      "flat_damage": 125.0,
+      "rage_damage": 3.0
+     },
+     {
+      "level": 32,
+      "rank": 2,
+      "flat_damage": 200.0,
+      "rage_damage": 6.0
+     },
+     {
+      "level": 40,
+      "rank": 3,
+      "flat_damage": 325.0,
+      "rage_damage": 9.0
+     },
+     {
+      "level": 48,
+      "rank": 4,
+      "flat_damage": 450.0,
+      "rage_damage": 12.0
+     },
+     {
+      "level": 56,
+      "rank": 5,
+      "flat_damage": 600.0,
+      "rage_damage": 15.0
+     }
+    ]
+   },
+   "status": "sourced",
+   "source": "fc-site spellbook: foreverchanges.pro/spellbook/warrior, build 1.60.1.71427, read 17 Dec 2026 (spell ids 5308, 20658, 20660, 20661, 20662)",
+   "note": "Only usable at 20% health or less (Forever tooltip). Rank 5 (level 56): 15 rage, 600 damage plus 15 per rage above the cost; all rage is spent. Ranks 1 to 5: 125/3, 200/6, 325/9, 450/12, 600/15. Armor applies and it can crit and miss (assumed). The simulation has no boss health, so it counts the last 20% of the fight's duration."
+  },
+  "heroic_strike": {
+   "value": {
+    "icon": "ability_rogue_ambush",
+    "on_gcd": false,
+    "can_crit": true,
+    "armor_applies": true,
+    "rage_cost": 15.0,
+    "weapon_damage": true,
+    "next_swing": true,
+    "procs_enchants": true,
+    "flat_damage": 157.0,
+    "ranks": [
+     {
+      "level": 1,
+      "rank": 1,
+      "flat_damage": 11.0
+     },
+     {
+      "level": 8,
+      "rank": 2,
+      "flat_damage": 21.0
+     },
+     {
+      "level": 16,
+      "rank": 3,
+      "flat_damage": 32.0
+     },
+     {
+      "level": 24,
+      "rank": 4,
+      "flat_damage": 44.0
+     },
+     {
+      "level": 32,
+      "rank": 5,
+      "flat_damage": 58.0
+     },
+     {
+      "level": 40,
+      "rank": 6,
+      "flat_damage": 80.0
+     },
+     {
+      "level": 48,
+      "rank": 7,
+      "flat_damage": 111.0
+     },
+     {
+      "level": 56,
+      "rank": 8,
+      "flat_damage": 138.0
+     },
+     {
+      "level": 60,
+      "rank": 9,
+      "flat_damage": 157.0
+     }
+    ]
+   },
+   "status": "sourced",
+   "source": "fc-site spellbook: foreverchanges.pro/spellbook/warrior, build 1.60.1.71427, read 17 Dec 2026 (spell ids 78, 284, 285, 1608, 11564, 11565, 11566, 11567, 25286)",
+   "note": "Rank 9 (level 60): 15 rage, +157 melee damage on the next main-hand swing (ranks 1 to 9: 11, 21, 32, 44, 58, 80, 111, 138, 157). It replaces that swing, rolls the special-attack table (no dual-wield miss penalty, no glancing blow) and the rage is spent when the swing lands; a swing that lands with too little rage stays a normal white hit (Classic rule, assumed). Its damage gives rage like a white hit."
+  },
+  "mortal_strike": {
+   "value": {
+    "icon": "ability_warrior_savageblow",
+    "talent": "mortal_strike",
+    "cooldown": 6.0,
+    "on_gcd": true,
+    "can_crit": true,
+    "armor_applies": true,
+    "rage_cost": 30.0,
+    "weapon_damage": true,
+    "normalized_speed": true,
+    "procs_enchants": true,
+    "flat_damage": 160.0,
+    "ranks": [
+     {
+      "level": 40,
+      "rank": 1,
+      "flat_damage": 85.0
+     },
+     {
+      "level": 48,
+      "rank": 2,
+      "flat_damage": 110.0
+     },
+     {
+      "level": 54,
+      "rank": 3,
+      "flat_damage": 135.0
+     },
+     {
+      "level": 60,
+      "rank": 4,
+      "flat_damage": 160.0
+     }
+    ]
+   },
+   "status": "sourced",
+   "source": "fc-site spellbook: foreverchanges.pro/spellbook/warrior, build 1.60.1.71427, read 17 Dec 2026 (spell ids 12294, 21551, 21552, 21553)",
+   "note": "Rank 4 (level 60): 30 rage, 6 s cooldown, weapon damage plus 160 (ranks 1 to 4: 85, 110, 135, 160); the healing reduction is not simulated. Normalized weapon speed is Classic's rule (assumed)."
+  }
+ },
  "races": {
   "human": {
    "racials": {

@@ -63,6 +63,8 @@ export interface RotationCondition {
   min_targets?: number; max_targets?: number;
   /** Energy at most / at least this. */
   max_energy?: number; min_energy?: number;
+  /** Rage at least this (a rage dump keeps a reserve). */
+  min_rage?: number;
   /** Combo points on the target: at least / at most. */
   min_combo_points?: number; max_combo_points?: number;
   /** Mana at least this share of the maximum, in percent. */

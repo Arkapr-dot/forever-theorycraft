@@ -92,6 +92,24 @@ pub(crate) struct Model<'a> {
     /// Finishers: chance in percent to add a combo point; per point, chance and energy restored.
     pub(super) finisher_combo_percent: f64,
     pub(super) finisher_energy: Vec<(f64, f64)>,
+    /// Rage classes: the pool's size (0 for others), rage per point of damage dealt,
+    /// the multiplier on the off hand's rage, and rage from talents: a chance per
+    /// landed weapon hit, and a steady amount every so many seconds in combat.
+    pub(super) rage_max: f64,
+    pub(super) rage_per_damage: f64,
+    pub(super) off_hand_rage_mult: f64,
+    pub(super) rage_on_hit: Vec<(f64, f64)>,
+    pub(super) rage_per_interval: Vec<(f64, f64)>,
+    /// Flurry: the attack speed factor and the swings it lasts after a melee crit.
+    pub(super) flurry: Option<(f64, u32)>,
+    /// Deep Wounds: share of the weapon's average damage in percent, duration and tick.
+    pub(super) bleed_on_crit: Option<(f64, f64, f64)>,
+    /// All-damage multiplier of the buffs running now (Death Wish), set each step.
+    pub(super) buff_damage: Cell<f64>,
+    /// Rage above the cost that an ability with `rage_damage` turns into damage now.
+    pub(super) rage_bonus: Cell<f64>,
+    /// Per rotation entry: when it becomes usable (`below_health_percent`), as time in the fight.
+    pub(super) usable_from: Vec<f64>,
     /// Chance in percent that a landed melee hit gives an extra main-hand swing.
     /// Chance in percent of an extra attack after a landed hit, by hand [main, off].
     pub(super) hand_extra_attack: [f64; 2],
@@ -223,8 +241,14 @@ impl<'a> Model<'a> {
                 .at_rank(c.level, chosen);
             a.mana_cost = (a.mana_cost * (1.0 + talents.mana_cost_percent(name) / 100.0)).max(0.0);
             a.energy_cost = (a.energy_cost + talents.energy_cost(name)).max(0.0);
+            a.rage_cost = (a.rage_cost + talents.rage_cost(name)).max(0.0);
             a.cooldown = (a.cooldown + talents.cooldown_seconds(name)).max(0.0);
-            if a.weapon_proc.is_none() && a.cooldown <= 0.0 && !a.on_gcd && a.cast_time <= 0.0 {
+            if a.weapon_proc.is_none()
+                && a.cooldown <= 0.0
+                && !a.on_gcd
+                && a.cast_time <= 0.0
+                && !a.next_swing
+            {
                 return Err(format!(
                     "{name} needs a cooldown, a cast time or the global cooldown"
                 ));
@@ -520,6 +544,7 @@ impl<'a> Model<'a> {
                 };
                 Ok(Gate {
                     min_energy: k.min_energy.unwrap_or(0.0),
+                    min_rage: k.min_rage.unwrap_or(0.0),
                     min_combo: k.min_combo_points.unwrap_or(0),
                     max_combo: k.max_combo_points.unwrap_or(u32::MAX),
                     min_mana_percent: k.min_mana_percent.unwrap_or(0.0),
@@ -531,6 +556,29 @@ impl<'a> Model<'a> {
                 })
             })
             .collect::<Result<Vec<_>, String>>()?;
+        let rage_max = if data.values.contains_key("rage_max") {
+            data.value(&mut used, "rage_max")?
+        } else {
+            0.0
+        };
+        // Classic: rage = damage x 7.5 / c, with c = 0.0091107836 L^2 + 3.225598133 L + 4.2652911.
+        let rage_per_damage = if rage_max > 0.0 {
+            let l = c.level as f64;
+            data.value(&mut used, "rage_from_damage_dealt")?
+                / (data.value(&mut used, "rage_conversion_per_level_squared")? * l * l
+                    + data.value(&mut used, "rage_conversion_per_level")? * l
+                    + data.value(&mut used, "rage_conversion_base")?)
+        } else {
+            0.0
+        };
+        let usable_from = abilities
+            .iter()
+            .map(|(_, a)| {
+                a.below_health_percent.map_or(f64::NEG_INFINITY, |p| {
+                    f.duration_seconds * (1.0 - p / 100.0)
+                })
+            })
+            .collect();
         let stats_melee_norm = stats.melee.as_ref().map(|m| m.normalized_speed);
         let ranged_ok = abilities
             .iter()
@@ -624,6 +672,18 @@ impl<'a> Model<'a> {
             finisher_combo_percent: talents.finisher_combo_percent,
             finisher_energy: talents.finisher_energy.clone(),
             hand_extra_attack: talents.hand_extra_attack_percent,
+            rage_max,
+            rage_per_damage,
+            off_hand_rage_mult: 1.0 + talents.off_hand_rage_percent / 100.0,
+            rage_on_hit: talents.rage_on_hit.clone(),
+            rage_per_interval: talents.rage_per_interval.clone(),
+            flurry: talents
+                .swing_haste_on_crit
+                .map(|(p, swings)| (1.0 + p / 100.0, swings)),
+            bleed_on_crit: talents.bleed_on_crit,
+            buff_damage: Cell::new(1.0),
+            rage_bonus: Cell::new(0.0),
+            usable_from,
             ranged_ok,
             gaps: {
                 let mut g = used.into_gaps();
@@ -673,6 +733,12 @@ impl<'a> Model<'a> {
             .chain(self.abilities.iter().map(|(n, _)| n.clone()))
             .chain(self.procs.iter().map(|p| p.name.clone()))
             .chain(self.shoot.iter().map(|sh| sh.name.clone()))
+            .chain(self.bleed_on_crit.map(|_| BLEED_ON_CRIT_NAME.to_string()))
             .collect()
+    }
+
+    /// Damage multiplier at `t`: the fight's uptime windows and the buffs running now.
+    pub(super) fn damage_factor(&self, t: f64) -> f64 {
+        self.fight.damage_factor(t) * self.buff_damage.get()
     }
 }

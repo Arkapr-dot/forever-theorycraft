@@ -125,6 +125,24 @@ pub struct Ability {
     /// Energy spent when used (energy classes).
     #[serde(default)]
     pub energy_cost: f64,
+    /// Rage spent when used (rage classes); an ability with `rage_damage` spends all rage.
+    #[serde(default)]
+    pub rage_cost: f64,
+    /// Heroic Strike: used on the next main-hand swing instead of that swing, with the
+    /// special-attack table; rage is spent only when the swing lands, and that swing
+    /// gives rage like a white hit.
+    #[serde(default)]
+    pub next_swing: bool,
+    /// Execute: damage per point of rage above the cost (all rage is spent).
+    #[serde(default)]
+    pub rage_damage: f64,
+    /// Usable only while the target has at most this share of its health left, in
+    /// percent. With no health model, the last such share of the fight's duration.
+    #[serde(default)]
+    pub below_health_percent: Option<f64>,
+    /// Strikes with both weapons and each hand rolls its own attack table (Whirlwind).
+    #[serde(default)]
+    pub hands_roll_apart: bool,
     /// Combo points a hit awards (builders).
     #[serde(default)]
     pub combo_points: u32,
@@ -297,6 +315,9 @@ pub struct AbilityRank {
     /// Replaces the energy a hit gives back.
     #[serde(default)]
     pub energy_gain: Option<f64>,
+    /// Replaces the damage per extra point of rage.
+    #[serde(default)]
+    pub rage_damage: Option<f64>,
     /// Replaces the damage over time's total damage.
     #[serde(default)]
     pub dot_total_damage: Option<f64>,
@@ -533,6 +554,9 @@ impl Ability {
             if let Some(g) = r.energy_gain {
                 a.energy_gain = g;
             }
+            if let Some(d) = r.rage_damage {
+                a.rage_damage = d;
+            }
             if let Some(d) = a.dot.as_mut() {
                 if let Some(t) = r.dot_total_damage {
                     d.total_damage = t;
@@ -605,6 +629,9 @@ pub struct Buff {
     /// Energy regeneration rate while it lasts, in percent (Adrenaline Rush: 100).
     #[serde(default)]
     pub energy_regen_percent: f64,
+    /// All damage dealt, in percent, while it lasts (Death Wish).
+    #[serde(default)]
+    pub damage_percent: f64,
 }
 
 impl Ability {

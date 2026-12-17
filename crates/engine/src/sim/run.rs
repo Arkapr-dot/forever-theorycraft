@@ -54,6 +54,12 @@ pub(crate) struct RunOut {
     pub(super) proc_dots: Vec<Option<ProcDot>>,
     /// Energy restored by procs, not yet added.
     pub(super) energy_gain: f64,
+    /// Rage from hits, not yet added.
+    pub(super) rage_gain: f64,
+    /// Swings left that Flurry speeds up.
+    pub(super) flurry: u32,
+    /// The bleed a crit started (Deep Wounds) on the boss and on an add, if running.
+    pub(super) bleeds: [Option<ProcDot>; 2],
     /// The character's own armor debuff on the target (Expose Armor): until, armor.
     pub(super) armor_debuff: (f64, f64),
 }
@@ -165,7 +171,13 @@ impl<'a> Model<'a> {
             total: 0.0,
             adds: 0.0,
             on_add: false,
-            tally: vec![Tally::default(); n + 1 + self.procs.len() + self.shoot.is_some() as usize],
+            tally: vec![
+                Tally::default();
+                n + 1
+                    + self.procs.len()
+                    + self.shoot.is_some() as usize
+                    + self.bleed_on_crit.is_some() as usize
+            ],
             log: Vec::new(),
             record,
             mana: Vec::new(),
@@ -178,6 +190,9 @@ impl<'a> Model<'a> {
             proc_until: vec![0.0; self.procs.len()],
             proc_dots: vec![None; 2 * self.procs.len()],
             energy_gain: 0.0,
+            rage_gain: 0.0,
+            flurry: 0,
+            bleeds: [None, None],
             armor_debuff: (f64::NEG_INFINITY, 0.0),
         };
         // The model is shared between fights: start each on the boss.
@@ -208,6 +223,14 @@ impl<'a> Model<'a> {
         let mut next_off = pull;
         let mut next_shot = pull;
         let mut energy = self.energy_max;
+        // Rage starts empty and does not regenerate; Heroic Strike waits for the next swing.
+        let mut rage = 0.0_f64;
+        let mut queued: Option<usize> = None;
+        let mut next_rage: Vec<f64> = self
+            .rage_per_interval
+            .iter()
+            .map(|&(_, secs)| pull + secs)
+            .collect();
         // The server ticks energy on its own clock, so the first tick comes at a
         // random point in the first interval. Its own generator keeps the combat
         // rolls the same.
@@ -248,6 +271,8 @@ impl<'a> Model<'a> {
                     self.abilities[src - 1].0.clone()
                 } else if src <= n + self.procs.len() {
                     self.procs[src - 1 - n].name.clone()
+                } else if self.shoot.is_none() || src > n + 1 + self.procs.len() {
+                    BLEED_ON_CRIT_NAME.to_string()
                 } else {
                     self.shoot
                         .as_ref()
@@ -318,6 +343,13 @@ impl<'a> Model<'a> {
             if record {
                 sample(&mut out, &mut next_sample, t - EPS, mana);
             }
+            self.buff_damage.set(
+                (0..n)
+                    .filter(|&i| buff_until[i] > t + EPS)
+                    .filter_map(|i| self.abilities[i].1.buff.as_ref())
+                    .map(|b| 1.0 + b.damage_percent / 100.0)
+                    .product(),
+            );
             let rap = self.stats.attack_power
                 + (0..n)
                     .filter(|&i| buff_until[i] > t + EPS)
@@ -421,17 +453,44 @@ impl<'a> Model<'a> {
             }
             if self.stats.melee.is_some() {
                 if next_auto <= t + EPS && !defer_swings {
-                    self.swing(
-                        false,
-                        t,
-                        rap,
-                        &mut rng,
-                        &mut out,
-                        &trigger_until,
-                        &log,
-                        true,
-                    );
-                    next_auto = t + interval;
+                    // A queued Heroic Strike takes the swing if there is rage for it.
+                    let strike = queued
+                        .take()
+                        .filter(|&i| rage + EPS >= self.abilities[i].1.rage_cost);
+                    if let Some(i) = strike {
+                        rage -= self.abilities[i].1.rage_cost;
+                        out.tally[i + 1].casts += 1.0;
+                        let dealt = self.resolve(
+                            i,
+                            t,
+                            rap,
+                            &mut rng,
+                            &mut out,
+                            &mut dots,
+                            &mut buff_until,
+                            &mut trigger_until,
+                            &mut combo,
+                            &mut extra,
+                            self.fight.extra_targets(t),
+                            &log,
+                        );
+                        out.add(t, dealt);
+                        if dealt > 0.0 {
+                            out.rage_gain += self.rage_from_hit(dealt, false, &mut rng);
+                        }
+                    } else {
+                        self.swing(
+                            false,
+                            t,
+                            rap,
+                            &mut rng,
+                            &mut out,
+                            &trigger_until,
+                            &log,
+                            true,
+                        );
+                    }
+                    next_auto = t + interval / self.flurry_factor(&mut out);
                     ooc = false;
                     stealthed = false;
                 }
@@ -442,10 +501,12 @@ impl<'a> Model<'a> {
                         .melee
                         .as_ref()
                         .map_or(0.0, |m| m.off_hand_interval);
-                    next_off = t + off_interval / haste;
+                    next_off = t + off_interval / haste / self.flurry_factor(&mut out);
                 }
                 energy = (energy + out.energy_gain).min(self.energy_max);
                 out.energy_gain = 0.0;
+                rage = (rage + out.rage_gain).min(self.rage_max);
+                out.rage_gain = 0.0;
             } else if !blocked && next_auto <= t + EPS {
                 let o = self.roll(&mut rng, true);
                 let debuff = out.debuff_armor(t);
@@ -468,7 +529,7 @@ impl<'a> Model<'a> {
                             * self.damage_mult[0]
                             * self.hand_armor(false, t, debuff)
                             * crit
-                            * self.fight.damage_factor(t)
+                            * self.damage_factor(t)
                     }
                 };
                 out.tally[0].credit(dmg, out.on_add);
@@ -483,6 +544,7 @@ impl<'a> Model<'a> {
                 let p = self.procs.len();
                 out.proc_dots[p..].iter_mut().for_each(|d| *d = None);
                 out.poison_dots[1] = None;
+                out.bleeds[1] = None;
                 if out.mark.as_ref().is_some_and(|m| m.on_add) {
                     out.mark = None;
                 }
@@ -495,7 +557,7 @@ impl<'a> Model<'a> {
                     if d.next_tick <= t + EPS {
                         let mut dmg = (d.tick_damage + d.rap_per_tick * rap)
                             * d.modifier
-                            * self.fight.damage_factor(t);
+                            * self.damage_factor(t);
                         if d.bleed && extra.bleed_until > t + EPS {
                             dmg *= 1.0 + extra.bleed_percent / 100.0;
                         }
@@ -527,7 +589,7 @@ impl<'a> Model<'a> {
             for s in 0..2 * self.procs.len() {
                 let k = s % self.procs.len();
                 if let Some(d) = out.proc_dots[s].as_mut().filter(|d| d.next_tick <= t + EPS) {
-                    let dmg = d.tick_damage * self.fight.damage_factor(t);
+                    let dmg = d.tick_damage * self.damage_factor(t);
                     let on_add = d.on_add;
                     d.ticks_left -= 1;
                     d.next_tick += d.interval;
@@ -569,7 +631,7 @@ impl<'a> Model<'a> {
                     * d.stacks as f64
                     * self.damage_mult[i + 1]
                     * (1.0 + (self.poison_damage_bonus + venom) / 100.0)
-                    * self.fight.damage_factor(t);
+                    * self.damage_factor(t);
                 let crit = rng.unit() * 100.0 < self.st_for(on_add, t).crit_percent;
                 if crit {
                     dmg *= p.crit_multiplier;
@@ -587,6 +649,25 @@ impl<'a> Model<'a> {
                 tl.credit(dmg, on_add);
                 out.add_dot(t, dmg, on_add);
                 log(&mut out, t, i + 1, "tick", dmg);
+            }
+
+            // Deep Wounds: the bleed a crit started, never a crit itself, ignoring armor.
+            for s in 0..2 {
+                let Some(d) = out.bleeds[s].as_mut().filter(|d| d.next_tick <= t + EPS) else {
+                    continue;
+                };
+                let dmg = d.tick_damage * self.damage_mult[0] * self.damage_factor(t);
+                let on_add = d.on_add;
+                d.ticks_left -= 1;
+                d.next_tick += d.interval;
+                if d.ticks_left == 0 {
+                    out.bleeds[s] = None;
+                }
+                let row = n + 1 + self.procs.len() + self.shoot.is_some() as usize;
+                out.tally[row].credit(dmg, on_add);
+                out.tally[row].ticks += 1.0;
+                out.add_dot(t, dmg, on_add);
+                log(&mut out, t, row, "tick", dmg);
             }
 
             // A mark pays out the damage it stored, up to its cap.
@@ -623,6 +704,14 @@ impl<'a> Model<'a> {
                 next_mana_tick += self.mana_tick;
             }
 
+            // Rage a talent generates at a steady pace while in combat (Anger Management).
+            for (k, &(amount, secs)) in self.rage_per_interval.iter().enumerate() {
+                if next_rage[k] <= t + EPS {
+                    rage = (rage + amount).min(self.rage_max);
+                    next_rage[k] += secs;
+                }
+            }
+
             // Energy regeneration: a fixed gain every tick, no five-second rule.
             if next_energy_tick <= t + EPS {
                 let regen = 1.0
@@ -653,6 +742,9 @@ impl<'a> Model<'a> {
                     let a = &self.abilities[i].1;
                     cd_ready[i] <= t + EPS
                         && mana + EPS >= a.mana_cost
+                        && rage + EPS >= a.rage_cost
+                        && t + EPS >= self.usable_from[i]
+                        && !(a.next_swing && queued.is_some())
                         && energy + EPS
                             >= self.energy_cost(
                                 i,
@@ -681,7 +773,7 @@ impl<'a> Model<'a> {
                         // A builder at the combo point cap would waste points: wait for the finisher.
                         && !(a.combo_points > 0 && self.has_finisher && combo >= self.combo_max)
                         && !(a.on_gcd && gcd_ready > t + EPS)
-                        && self.gate_allows(i, t, energy, mana, combo, &cd_ready, &buff_until, &dots)
+                        && self.gate_allows(i, t, energy, rage, mana, combo, &cd_ready, &buff_until, &dots)
                         && !((a.buff.is_some() || a.armor_debuff.is_some())
                             && buff_until[i] - self.gates[i].refresh_below > t + EPS)
                         && !(a.dot.is_some()
@@ -693,8 +785,21 @@ impl<'a> Model<'a> {
                 });
                 let Some(i) = pick else { break };
                 let a = &self.abilities[i].1;
+                if a.next_swing {
+                    // Used on the next main-hand swing; rage is spent when it lands.
+                    queued = Some(i);
+                    continue;
+                }
                 if a.requires_stealth && !stealthed {
                     extra.stealth_free = None; // the window is used up by this cast
+                }
+                if a.rage_damage > 0.0 {
+                    // Execute turns the rage above its cost into damage and spends it all.
+                    self.rage_bonus
+                        .set((rage - a.rage_cost).max(0.0) * a.rage_damage);
+                    rage = 0.0;
+                } else {
+                    rage -= a.rage_cost;
                 }
                 if a.cast_time <= 0.0 {
                     mana -= a.mana_cost;
@@ -746,6 +851,8 @@ impl<'a> Model<'a> {
                     energy = (energy + extra.energy_gain + out.energy_gain).min(self.energy_max);
                     extra.energy_gain = 0.0;
                     out.energy_gain = 0.0;
+                    rage = (rage + out.rage_gain).min(self.rage_max);
+                    out.rage_gain = 0.0;
                 }
                 if !a.keeps_stealth {
                     ooc = false;
@@ -813,8 +920,16 @@ impl<'a> Model<'a> {
             for d in out.poison_dots.iter().flatten() {
                 next = next.min(d.next_tick);
             }
-            for d in out.proc_dots.iter().flatten() {
+            for d in out
+                .proc_dots
+                .iter()
+                .flatten()
+                .chain(out.bleeds.iter().flatten())
+            {
                 next = next.min(d.next_tick);
+            }
+            for &x in &next_rage {
+                next = next.min(x);
             }
             let later = |x: f64| if x > t + EPS { x } else { f64::INFINITY };
             next = next
@@ -826,7 +941,10 @@ impl<'a> Model<'a> {
                 next = next.min(later(self.use_edge(u, t - pull) + pull));
             }
             for i in 0..n {
-                next = next.min(later(cd_ready[i])).min(later(buff_until[i]));
+                next = next
+                    .min(later(cd_ready[i]))
+                    .min(later(buff_until[i]))
+                    .min(later(self.usable_from[i]));
                 let rb = self.gates[i].refresh_below;
                 if rb > 0.0 {
                     next = next.min(later(buff_until[i] - rb));

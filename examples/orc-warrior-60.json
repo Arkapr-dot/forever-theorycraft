@@ -1,15 +1,58 @@
 {
   "class": "warrior",
-  "name": "Orc warrior",
+  "name": "Orc Fury warrior (dual wield, Forever gear)",
   "race": "orc",
   "level": 60,
   "target_level_diff": 3,
-  "talents": {},
-  "rotation": [],
+  "talents": {
+    "cruelty": 5,
+    "unbridled_wrath": 5,
+    "furious_precision": 3,
+    "enrage": 5,
+    "dual_wield_specialization": 5,
+    "improved_execute": 2,
+    "death_wish": 1,
+    "flurry": 3,
+    "improved_whirlwind": 2,
+    "bloodthirst": 1,
+    "improved_heroic_strike": 3,
+    "improved_rend": 3,
+    "improved_tactical_mastery": 3,
+    "improved_overpower": 2,
+    "anger_management": 1,
+    "deep_wounds": 3,
+    "impale": 2,
+    "improved_charge": 2
+  },
+  "rotation": [
+    "death_wish",
+    "bloodthirst",
+    "whirlwind",
+    "execute",
+    "heroic_strike"
+  ],
   "fight": {
     "duration_seconds": 180,
     "target_armor": 3731,
     "iterations": 1000,
     "seed": 1
+  },
+  "gear": {
+    "Head": 20521,
+    "Shoulder": 277117,
+    "Chest": 279486,
+    "Wrist": 278549,
+    "Hands": 278496,
+    "Waist": 13142,
+    "Legs": 22385,
+    "Feet": 21995,
+    "Neck": 278271,
+    "Back": 18204,
+    "Finger 1": 19384,
+    "Finger 2": 19325,
+    "Trinket 1": 280065,
+    "Trinket 2": 13213,
+    "Main Hand": 279259,
+    "Off Hand": 278227
   }
 }

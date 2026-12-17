@@ -190,7 +190,7 @@ impl<'a> Model<'a> {
                     p.crit_multiplier
                 };
             }
-            dmg *= self.fight.damage_factor(t);
+            dmg *= self.damage_factor(t);
             if physical {
                 dmg *= self.hand_armor(off_hand, t, out.debuff_armor(t));
             }
@@ -297,7 +297,7 @@ impl<'a> Model<'a> {
         }
         dmg *= self.damage_mult[i + 1]
             * (1.0 + (self.poison_damage_bonus + active(EffectKind::PoisonDamagePercent)) / 100.0)
-            * self.fight.damage_factor(t);
+            * self.damage_factor(t);
         let tl = &mut out.tally[i + 1];
         if crit {
             tl.crits += 1.0;
@@ -453,7 +453,7 @@ impl<'a> Model<'a> {
             };
             if a.deals_direct_damage() {
                 dmg = self.direct_damage(i, o, rng, rap, points, t, a.off_hand, debuff)
-                    * self.fight.damage_factor(t)
+                    * self.damage_factor(t)
                     * poisoned;
             }
             if let Some(d) = &a.dot {
@@ -512,6 +512,45 @@ impl<'a> Model<'a> {
         // Both weapons (Mutilate): a landed main hand brings the off hand, which rolls
         // its own crit; a sure crit makes both crit.
         let mut off_crit = false;
+        // Whirlwind: the off hand rolls its own table, whatever the main hand did.
+        let off_struck = a.hands_roll_apart
+            && self
+                .stats
+                .melee
+                .as_ref()
+                .is_some_and(|m| m.off_hand.is_some());
+        if off_struck {
+            let oo = self.roll_table(
+                rng,
+                false,
+                true,
+                a.can_crit,
+                self.crit_bonus[i] + self.off_crit_delta,
+            );
+            let tl = &mut out.tally[i + 1];
+            match oo {
+                Outcome::Miss => tl.misses += 1.0,
+                Outcome::Dodge => tl.dodges += 1.0,
+                Outcome::Glance => tl.glances += 1.0,
+                Outcome::Hit => tl.hits += 1.0,
+                Outcome::Crit => tl.crits += 1.0,
+            }
+            let mut off_dmg = 0.0;
+            if landed(oo) {
+                off_dmg = self.direct_damage(i, oo, rng, rap, points, t, true, debuff)
+                    * self.damage_factor(t);
+                out.tally[i + 1].credit(off_dmg, out.on_add);
+                out.add(t, off_dmg);
+            }
+            off_crit = oo == Outcome::Crit;
+            log(
+                out,
+                t,
+                i + 1,
+                &format!("{} (off hand)", outcome_name(oo)),
+                off_dmg,
+            );
+        }
         if landed(o) && a.both_hands {
             off_crit = a.can_crit
                 && rng.unit() * 100.0 < self.st().crit_percent + bonus + self.off_crit_delta;
@@ -521,7 +560,7 @@ impl<'a> Model<'a> {
                 Outcome::Hit
             };
             let off_dmg = self.direct_damage(i, oo, rng, rap, points, t, true, debuff)
-                * self.fight.damage_factor(t)
+                * self.damage_factor(t)
                 * poisoned;
             let tl = &mut out.tally[i + 1];
             if off_crit {
@@ -540,6 +579,9 @@ impl<'a> Model<'a> {
             );
         }
         let any_crit = o == Outcome::Crit || off_crit;
+        if any_crit {
+            self.on_melee_crit(t, rap, out);
+        }
         if landed(o) {
             if a.finisher {
                 *combo = 0;
@@ -563,7 +605,7 @@ impl<'a> Model<'a> {
             if a.combo_points > 0 && any_crit && chance > 0.0 && rng.unit() * 100.0 < chance {
                 *combo = (*combo + 1).min(self.combo_max);
             }
-            let hands: &[bool] = if a.both_hands {
+            let hands: &[bool] = if a.both_hands || off_struck {
                 &[false, true]
             } else if a.off_hand {
                 &[true]
@@ -624,22 +666,32 @@ impl<'a> Model<'a> {
                 if boss {
                     self.on_add.set(None);
                 }
-                let o = if self.stats.melee.is_some() {
-                    self.roll_table(rng, false, a.off_hand, a.can_crit, self.crit_bonus[i])
+                // Whirlwind strikes each extra target with both weapons.
+                let hands: &[bool] = if off_struck {
+                    &[a.off_hand, true]
                 } else {
-                    self.roll(rng, a.can_crit)
+                    &[a.off_hand]
                 };
-                if landed(o) && boss {
-                    let debuff = out.debuff_armor(t);
-                    let hit = self.direct_damage(i, o, rng, rap, points, t, a.off_hand, debuff);
-                    out.tally[i + 1].damage += hit;
-                    out.add_to_boss(t, hit);
-                    log(out, t, i + 1, &format!("{} (boss)", outcome_name(o)), hit);
-                } else if landed(o) {
-                    let add = self.direct_damage(i, o, rng, rap, points, t, a.off_hand, 0.0);
-                    out.tally[i + 1].add_damage += add;
-                    out.add_to_adds(t, add);
-                    log(out, t, i + 1, &format!("{} (add)", outcome_name(o)), add);
+                for (h, &hand) in hands.iter().enumerate() {
+                    let o = if self.stats.melee.is_some() {
+                        let bonus =
+                            self.crit_bonus[i] + if h == 1 { self.off_crit_delta } else { 0.0 };
+                        self.roll_table(rng, false, hand, a.can_crit, bonus)
+                    } else {
+                        self.roll(rng, a.can_crit)
+                    };
+                    if landed(o) && boss {
+                        let debuff = out.debuff_armor(t);
+                        let hit = self.direct_damage(i, o, rng, rap, points, t, hand, debuff);
+                        out.tally[i + 1].damage += hit;
+                        out.add_to_boss(t, hit);
+                        log(out, t, i + 1, &format!("{} (boss)", outcome_name(o)), hit);
+                    } else if landed(o) {
+                        let add = self.direct_damage(i, o, rng, rap, points, t, hand, 0.0);
+                        out.tally[i + 1].add_damage += add;
+                        out.add_to_adds(t, add);
+                        log(out, t, i + 1, &format!("{} (add)", outcome_name(o)), add);
+                    }
                 }
                 self.on_add.set(on);
             }
