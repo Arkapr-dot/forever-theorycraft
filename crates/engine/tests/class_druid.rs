@@ -453,3 +453,99 @@ fn spellbook_ranks_have_unique_spell_ids() {
         .collect();
     assert_eq!(ids.len(), v["spells"].as_array().unwrap().len());
 }
+
+fn bear_example() -> Character {
+    Character::from_json(include_str!(
+        "../../../examples/night-elf-druid-bear-60.json"
+    ))
+    .unwrap()
+}
+
+#[test]
+fn dire_bear_sheet_hand_calculated() {
+    let s = derive_stats(&data(), &bear_example()).unwrap();
+    // Strength 162 (Heart of the Wild does not raise it in a bear). 3 x 60 + 2 x 162 - 20,
+    // Dire Bear Form 180, 120 gear, Predatory Strikes 3 ranks: 1.5 x level.
+    close(s.strength, 162.0);
+    close(s.attack_power, 180.0 + 324.0 - 20.0 + 180.0 + 120.0 + 90.0);
+    // No energy; the bear swings every 2.5 s for 0.85 to 1.25 x level x 2.5.
+    assert!(s.energy.is_none());
+    close(s.attack_interval, 2.5);
+    close(s.weapon.min_damage, 127.5);
+    close(s.weapon.max_damage, 187.5);
+    assert!(s.gaps.iter().any(|g| g.name == "bear_ap_per_strength"));
+}
+
+#[test]
+fn unknown_form_is_an_error() {
+    let mut c = bear_example();
+    c.form = Some("moonkin".into());
+    assert!(derive_stats(&data(), &c).is_err());
+}
+
+/// A level 60 bear whose attacks always land for exactly 150 (60 x 2.5 s); attack power
+/// 3 x 60 + 2 x 100 - 20 + 180 = 540, so a swing deals 150 + 540 / 14 x 2.5.
+fn certain_bear() -> (ClassData, Character) {
+    let (d, mut c) = certain();
+    c.form = Some("bear".into());
+    c.rotation = vec!["maul".into()];
+    c.rotation_conditions.clear();
+    c.fight.duration_seconds = 5.5;
+    (d, c)
+}
+
+#[test]
+fn bear_maul_hand_calculated() {
+    let (d, c) = certain_bear();
+    let swing = 150.0 + 540.0 / 14.0 * 2.5;
+    // Swings at 0, 2.5 and 5 s. Each gives damage x 7.5 / 230.6015 rage (level 60:
+    // 0.0091107836 x 3600 + 3.225598133 x 60 + 4.2652911), 8.01 for the first. The two
+    // swings before 5 s bring 16.03 rage, enough for Maul (15), which takes the
+    // 5 s swing: the swing's damage plus 128, rolled on the special-attack table.
+    let r = simulate(&d, &c).unwrap();
+    close(source(&r, "maul").casts, 1.0);
+    close(source(&r, "maul").damage, swing + 128.0);
+    close(source(&r, "melee").damage, 2.0 * swing);
+}
+
+#[test]
+fn bear_without_rage_does_not_maul_and_cat_has_none() {
+    let (d, mut c) = certain_bear();
+    // One swing at 0 s gives 8 rage: not enough for Maul.
+    c.fight.duration_seconds = 1.0;
+    let r = simulate(&d, &c).unwrap();
+    close(source(&r, "maul").casts, 0.0);
+    // A cat with the same rotation never has rage: Maul never fires.
+    let (d, mut c) = certain();
+    c.rotation = vec!["maul".into()];
+    c.fight.duration_seconds = 6.0;
+    let r = simulate(&d, &c).unwrap();
+    close(source(&r, "maul").casts, 0.0);
+}
+
+#[test]
+fn bear_swipe_hand_calculated() {
+    let (d, mut c) = certain_bear();
+    // Rage is worth waiting for: Swipe (20 rage) waits for 20; the first swing at 0 s
+    // gives 8.01 and the second at 2.5 s 16.03, the third at 5 s 24.04: Swipe at 5 s
+    // (after that swing) deals its flat 83 at rank 5.
+    c.rotation = vec!["swipe".into()];
+    let r = simulate(&d, &c).unwrap();
+    close(source(&r, "swipe").casts, 1.0);
+    close(source(&r, "swipe").damage, 83.0);
+}
+
+#[test]
+fn druid_bear_golden() {
+    let a = simulate(&data(), &bear_example()).unwrap();
+    let b = simulate(&data(), &bear_example()).unwrap();
+    assert_eq!(a.dps_mean, b.dps_mean);
+    // Golden value: update deliberately when the model or data changes.
+    assert!(
+        (a.dps_mean - GOLDEN_BEAR_DPS).abs() < 1e-6,
+        "dps {}",
+        a.dps_mean
+    );
+}
+
+const GOLDEN_BEAR_DPS: f64 = 83.82319274689564;

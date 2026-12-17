@@ -277,6 +277,72 @@
    "value": 1.0,
    "status": "placeholder",
    "note": "1 = a talent's prerequisite must be at full rank (Classic rule); ForeverChanges only reports which talent it is."
+  },
+  "bear_ap_per_level": {
+   "value": 3.0,
+   "status": "placeholder",
+   "source": "classic",
+   "note": "Classic Bear and Dire Bear Form attack power (3 x level + 2 x strength - 20, plus the form's own bonus), from memory of cmangos StatSystem.cpp, not re-read. Classic formula, not confirmed for Forever."
+  },
+  "bear_ap_per_strength": {
+   "value": 2.0,
+   "status": "placeholder",
+   "source": "classic",
+   "note": "See bear_ap_per_level. Classic formula, not confirmed for Forever."
+  },
+  "bear_ap_per_agility": {
+   "value": 0.0,
+   "status": "placeholder",
+   "source": "classic",
+   "note": "A bear gets no attack power from agility (Classic). Classic formula, not confirmed for Forever."
+  },
+  "bear_ap_offset": {
+   "value": -20.0,
+   "status": "placeholder",
+   "source": "classic",
+   "note": "See bear_ap_per_level. Classic formula, not confirmed for Forever."
+  },
+  "bear_form_attack_power": {
+   "value": 180.0,
+   "status": "sourced",
+   "source": "fc-site Dire Bear Form (spell 9634), foreverchanges.pro/spellbook/druid, build 1.60.1.71427, read 17 Dec 2026",
+   "note": "Dire Bear Form tooltip: 'increasing Attack Power by 180' (same as the Classic text; Bear Form is 120). Assumed to add to the formula above. The Forever Cat Form tooltip changed from 40 to 12, so check the bear sheet in game."
+  },
+  "bear_attack_speed": {
+   "value": 2.5,
+   "status": "placeholder",
+   "source": "classic",
+   "note": "Seconds between Bear and Dire Bear Form attacks (cmangos shapeshift aura sets the form's attack time to 2.5 s). Forever tooltips do not list it. Classic formula, not confirmed for Forever."
+  },
+  "rage_max": {
+   "value": 100.0,
+   "status": "placeholder",
+   "source": "cmangos",
+   "note": "Bear rage pool (Classic). Used only in Bear Form. Classic formula, not confirmed for Forever."
+  },
+  "rage_from_damage_dealt": {
+   "value": 7.5,
+   "status": "placeholder",
+   "source": "cmangos",
+   "note": "Same rage-from-damage rule as the warrior (cmangos Player::RewardRage); a bear gets rage from damage dealt, damage taken is not simulated. Classic formula, not confirmed for Forever."
+  },
+  "rage_conversion_per_level_squared": {
+   "value": 0.0091107836,
+   "status": "placeholder",
+   "source": "cmangos",
+   "note": "See rage_from_damage_dealt. Classic formula, not confirmed for Forever."
+  },
+  "rage_conversion_per_level": {
+   "value": 3.225598133,
+   "status": "placeholder",
+   "source": "cmangos",
+   "note": "See rage_from_damage_dealt. Classic formula, not confirmed for Forever."
+  },
+  "rage_conversion_base": {
+   "value": 4.2652911,
+   "status": "placeholder",
+   "source": "cmangos",
+   "note": "See rage_from_damage_dealt. Classic formula, not confirmed for Forever."
   }
  },
  "abilities": {
@@ -730,6 +796,101 @@
    "status": "placeholder",
    "source": "fc-site spellbook: foreverchanges.pro/spellbook/druid, build 1.60.1.71427 (spell ids 1328618 to 31018, rank 6 at level 60)",
    "note": "Finisher: 245-321 with one point, 181 more per extra point, plus 0.03 x attack power per point (cmangos SpellEffects, as Eviscerate; not in the Forever tooltip, which only says attack power adds) and 3.3 damage per point of energy left after the cost (rank 6), which empties the pool. Energy 35. Predatory Discipline (no conversion) is not simulated. Status placeholder because the attack power coefficient is a Classic cmangos value, not in the Forever tooltip; the damage numbers per rank are sourced from fc-site. Attack power coefficient: Classic formula, not confirmed for Forever."
+  },
+  "maul": {
+   "value": {
+    "icon": "ability_druid_maul",
+    "on_gcd": false,
+    "can_crit": true,
+    "armor_applies": true,
+    "rage_cost": 15.0,
+    "weapon_damage": true,
+    "next_swing": true,
+    "procs_enchants": true,
+    "flat_damage": 128.0,
+    "ranks": [
+     {
+      "level": 10,
+      "rank": 1,
+      "flat_damage": 18.0
+     },
+     {
+      "level": 18,
+      "rank": 2,
+      "flat_damage": 27.0
+     },
+     {
+      "level": 26,
+      "rank": 3,
+      "flat_damage": 37.0
+     },
+     {
+      "level": 34,
+      "rank": 4,
+      "flat_damage": 49.0
+     },
+     {
+      "level": 42,
+      "rank": 5,
+      "flat_damage": 71.0
+     },
+     {
+      "level": 50,
+      "rank": 6,
+      "flat_damage": 101.0
+     },
+     {
+      "level": 58,
+      "rank": 7,
+      "flat_damage": 128.0
+     }
+    ]
+   },
+   "status": "placeholder",
+   "source": "fc-site spellbook: foreverchanges.pro/spellbook/druid, build 1.60.1.71427, read 17 Dec 2026 (spell ids 6807 to 9881, rank 7 at level 58)",
+   "note": "Rank 7: 15 rage, +128 damage on the next attack (ranks 1 to 7: 18, 27, 37, 49, 71, 101, 128). Forever lowers its threat only. Modelled as Heroic Strike: used on the next swing instead of it, special-attack table, rage spent only when it lands. Weapon damage on top of the bonus is Classic behaviour, not confirmed for Forever; a bear form attack scales with the form's 2.5 s speed (Classic, not confirmed for Forever)."
+  },
+  "swipe": {
+   "value": {
+    "icon": "inv_misc_monsterclaw_03",
+    "on_gcd": true,
+    "can_crit": true,
+    "armor_applies": true,
+    "rage_cost": 20.0,
+    "flat_damage": 83.0,
+    "max_targets": 3,
+    "procs_enchants": true,
+    "ranks": [
+     {
+      "level": 16,
+      "rank": 1,
+      "flat_damage": 18.0
+     },
+     {
+      "level": 24,
+      "rank": 2,
+      "flat_damage": 25.0
+     },
+     {
+      "level": 34,
+      "rank": 3,
+      "flat_damage": 36.0
+     },
+     {
+      "level": 44,
+      "rank": 4,
+      "flat_damage": 60.0
+     },
+     {
+      "level": 54,
+      "rank": 5,
+      "flat_damage": 83.0
+     }
+    ]
+   },
+   "status": "placeholder",
+   "source": "fc-site spellbook: foreverchanges.pro/spellbook/druid, build 1.60.1.71427, read 17 Dec 2026 (spell ids 779, 780, 769, 9754, 9908, rank 5 at level 54)",
+   "note": "Rank 5: 20 rage, 83 damage to up to 3 enemies (ranks 1 to 5: 18, 25, 36, 60, 83). Single target here (only the boss is hit); no attack power or weapon damage term is listed, so none is applied. The 1.5 s Bear Form global cooldown is Classic: the class's 1.0 s is used (not confirmed for Forever). Treated as a physical hit that can crit and is reduced by armor (Classic)."
   }
  },
  "races": {

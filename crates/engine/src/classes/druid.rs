@@ -1,9 +1,11 @@
-//! Druid rules: the character sheet in Cat Form (feral melee DPS).
+//! Druid rules: the character sheet in Cat Form (feral melee DPS), or in Dire Bear Form
+//! with `form: "bear"`.
 //!
-//! Cat Form replaces the weapon: auto attacks and weapon-damage abilities use the form's
-//! own damage and attack speed, attack power comes from strength and agility, and energy
-//! and combo points work as for the rogue. Bear Form and the Balance spell model come
-//! in later phases.
+//! A form replaces the weapon: auto attacks and weapon-damage abilities use the form's
+//! own damage and attack speed. The cat's attack power comes from strength and agility,
+//! and energy and combo points work as for the rogue; the bear has no energy, gets rage
+//! from the damage it deals (the warrior's rage model) and its own attack power. The
+//! druid stays in its form for the whole fight. The Balance spell model comes later.
 
 use super::{Apply, ClassRules};
 use crate::data::{ClassData, Usage};
@@ -22,16 +24,31 @@ impl ClassRules for Druid {
     ) -> Result<Stats, String> {
         let a = attributes(data, c, used)?;
         let t = talent_bonuses(data, c, used)?;
+        let bear = match c.form.as_deref() {
+            None | Some("cat") => false,
+            Some("bear") => true,
+            Some(f) => return Err(format!("unknown druid form `{f}`; use cat or bear")),
+        };
+        let form = if bear { "bear" } else { "cat" };
         let mut v = |name: &str| data.value(used, name);
         let diff = c.target_level_diff as f64;
         let level = c.level as f64;
 
-        // Heart of the Wild raises strength in Cat Form.
-        let strength = a.strength * (1.0 + t.strength_percent / 100.0);
-        let attack_power = v("cat_ap_per_level")? * level
-            + v("cat_ap_per_strength")? * strength
-            + v("cat_ap_per_agility")? * a.agility
-            + v("cat_ap_offset")?
+        // Heart of the Wild raises strength in Cat Form (in Bear Form it raises stamina).
+        let strength = if bear {
+            a.strength
+        } else {
+            a.strength * (1.0 + t.strength_percent / 100.0)
+        };
+        let attack_power = v(&format!("{form}_ap_per_level"))? * level
+            + v(&format!("{form}_ap_per_strength"))? * strength
+            + v(&format!("{form}_ap_per_agility"))? * a.agility
+            + v(&format!("{form}_ap_offset"))?
+            + if bear {
+                v("bear_form_attack_power")?
+            } else {
+                0.0
+            }
             + c.gear_attack_power
             + t.attack_power;
 
@@ -46,7 +63,7 @@ impl ClassRules for Druid {
 
         // The cat's attack: the form's damage range at its own speed; the equipped weapon
         // only brings its stats.
-        let speed = v("cat_attack_speed")?;
+        let speed = v(&format!("{form}_attack_speed"))?;
         let weapon = Weapon {
             min_damage: v("cat_damage_min_per_level")? * level.min(60.0) * speed,
             max_damage: v("cat_damage_max_per_level")? * level.min(60.0) * speed,
@@ -61,10 +78,14 @@ impl ClassRules for Druid {
         let dodge =
             (table.dodge_percent + t.dodge_percent - c.gear_dodge_reduction_percent).max(0.0);
         let haste = (1.0 + a.racials.haste_percent / 100.0) * (1.0 + c.gear_haste_percent / 100.0);
-        let energy = EnergyStats {
-            max: v("energy_max")? + t.max_energy,
-            per_tick: v("energy_per_tick")?,
-            tick_seconds: v("energy_tick_seconds")?,
+        let energy = if bear {
+            None
+        } else {
+            Some(EnergyStats {
+                max: v("energy_max")? + t.max_energy,
+                per_tick: v("energy_per_tick")?,
+                tick_seconds: v("energy_tick_seconds")?,
+            })
         };
 
         Ok(Stats {
@@ -95,9 +116,9 @@ impl ClassRules for Druid {
                 glance_high: table.glance_high,
                 auto_miss_percent: table.auto_miss_percent,
                 // The form's attack speed, not a weapon's, scales attack power.
-                normalized_speed: v("cat_attack_speed")?,
+                normalized_speed: speed,
             }),
-            energy: Some(energy),
+            energy,
             gaps: Vec::new(),
         })
     }

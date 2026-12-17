@@ -564,7 +564,8 @@ impl<'a> Model<'a> {
                 })
             })
             .collect::<Result<Vec<_>, String>>()?;
-        let rage_max = if data.values.contains_key("rage_max") {
+        // An energy user (a druid in Cat Form) has no rage.
+        let rage_max = if data.values.contains_key("rage_max") && energy_max <= 0.0 {
             data.value(&mut used, "rage_max")?
         } else {
             0.0
