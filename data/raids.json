@@ -466,10 +466,10 @@
      "name": "Bandalar",
      "ready": true,
      "health": {
-      "value": 1510000,
-      "status": "sourced",
-      "source": "forever-raids research; https://pullplan.net/hyjal-summit/bandalar.html",
-      "note": "Forever boss health from the encounter guide; may be rounded. Not used by the simulation yet."
+      "value": 1505108,
+      "status": "verified",
+      "source": "combat-log-hyjal: Hyjal Summit, 16 Dec 2026, build 1.60.1, one kill per boss, player names dropped",
+      "note": "Maximum health in the log. Not used by the simulation yet."
      },
      "kill_seconds": {
       "value": 162,
@@ -479,28 +479,28 @@
      },
      "level_diff": {
       "value": 3,
-      "status": "placeholder",
-      "source": "Classic raid bosses",
-      "note": "Assumed three levels above a level 60 player, like Classic raid bosses. Forever level not checked: target the boss in game."
+      "status": "verified",
+      "source": "combat-log-hyjal: Hyjal Summit, 16 Dec 2026, build 1.60.1, one kill per boss, player names dropped",
+      "note": "Level 63 in the log's unit info, three above a level 60 player."
      },
      "armor": {
       "value": 3731,
-      "status": "placeholder",
-      "source": "Classic raid bosses (cmangos creature_template)",
-      "note": "Armor of most Classic level 63 raid bosses. Forever value unknown."
+      "status": "verified",
+      "source": "combat-log-hyjal: Hyjal Summit, 16 Dec 2026, build 1.60.1, one kill per boss, player names dropped",
+      "note": "First armor in the log's unit info, before Faerie Fire, Curse of Recklessness and Sunder Armor lower it."
      },
      "mechanics": {
       "value": [
        {
-        "start": 20,
+        "start": 27,
         "repeat_seconds": 61,
-        "length_seconds": 8,
+        "length_seconds": 33,
         "kind": "adds",
-        "affected": 0.5,
-        "count": 2,
-        "cleave": true,
-        "add_status": "placeholder",
-        "add_source": "fc-raids-adds"
+        "affected": 0.1,
+        "count": 7,
+        "cleave": false,
+        "add_status": "verified",
+        "add_source": "combat-log-hyjal"
        },
        {
         "start": 49,
@@ -519,7 +519,7 @@
       ],
       "status": "placeholder",
       "source": "forever-raids research (scenario model, engine.mjs and research.json)",
-      "note": "Assumed mechanic timings: start in seconds, as a share of the kill time (\"25%\") or before the end (\"end-10\"); repeat 0 means once; affected is the share of players it hits. What each mechanic allows comes from mechanic_access. Not measured. Add count and cleave (count, cleave, add_status, add_source): foreverchanges.pro gives no add counts for this boss, so 2 adds that cleave is a placeholder."
+      "note": "Assumed mechanic timings: start in seconds, as a share of the kill time (\"25%\") or before the end (\"end-10\"); repeat 0 means once; affected is the share of players it hits. What each mechanic allows comes from mechanic_access. Not measured. Add count and cleave (count, cleave, add_status, add_source): foreverchanges.pro gives no add counts for this boss, so 2 adds that cleave is a placeholder. Treant waves checked against the log (one kill): about 7 treants every 61 s from 27 s, each living about 23 s; melee swung at them 10% of the time while they were up, other classes more (26% of all damage went to treants)."
      },
      "targets": [
       {
@@ -532,11 +532,11 @@
       },
       {
        "name": "Treant",
-       "npc_id": null,
+       "npc_id": 249823,
        "creature_type": null,
        "role": "add",
-       "status": "placeholder",
-       "source": "https://pullplan.net/hyjal-summit/bandalar.html",
+       "status": "verified",
+       "source": "combat-log-hyjal: Hyjal Summit, 16 Dec 2026, build 1.60.1, one kill per boss, player names dropped",
        "note": "Type and ID not found."
       }
      ]
@@ -546,10 +546,10 @@
      "name": "Old Gloomlurker",
      "ready": true,
      "health": {
-      "value": 1430000,
-      "status": "sourced",
-      "source": "forever-raids research; https://pullplan.net/hyjal-summit/old-gloomlurker.html",
-      "note": "Forever boss health from the encounter guide; may be rounded. Not used by the simulation yet."
+      "value": 1428900,
+      "status": "verified",
+      "source": "combat-log-hyjal: Hyjal Summit, 16 Dec 2026, build 1.60.1, one kill per boss, player names dropped",
+      "note": "Maximum health in the log. Not used by the simulation yet."
      },
      "kill_seconds": {
       "value": 193,
@@ -559,28 +559,28 @@
      },
      "level_diff": {
       "value": 3,
-      "status": "placeholder",
-      "source": "Classic raid bosses",
-      "note": "Assumed three levels above a level 60 player, like Classic raid bosses. Forever level not checked: target the boss in game."
+      "status": "verified",
+      "source": "combat-log-hyjal: Hyjal Summit, 16 Dec 2026, build 1.60.1, one kill per boss, player names dropped",
+      "note": "Level 63 in the log's unit info, three above a level 60 player."
      },
      "armor": {
       "value": 3731,
-      "status": "placeholder",
-      "source": "Classic raid bosses (cmangos creature_template)",
-      "note": "Armor of most Classic level 63 raid bosses. Forever value unknown."
+      "status": "verified",
+      "source": "combat-log-hyjal: Hyjal Summit, 16 Dec 2026, build 1.60.1, one kill per boss, player names dropped",
+      "note": "First armor in the log's unit info, before Faerie Fire, Curse of Recklessness and Sunder Armor lower it."
      },
      "mechanics": {
       "value": [
        {
-        "start": 33,
+        "start": 35,
         "repeat_seconds": 44,
-        "length_seconds": 7,
+        "length_seconds": 22,
         "kind": "adds",
         "affected": 0.6,
-        "count": 2,
-        "cleave": true,
-        "add_status": "placeholder",
-        "add_source": "fc-raids-adds"
+        "count": 1,
+        "cleave": false,
+        "add_status": "verified",
+        "add_source": "combat-log-hyjal"
        },
        {
         "start": 35,
@@ -592,7 +592,7 @@
       ],
       "status": "placeholder",
       "source": "forever-raids research (scenario model, engine.mjs and research.json)",
-      "note": "Assumed mechanic timings: start in seconds, as a share of the kill time (\"25%\") or before the end (\"end-10\"); repeat 0 means once; affected is the share of players it hits. What each mechanic allows comes from mechanic_access. Not measured. Add count and cleave (count, cleave, add_status, add_source): foreverchanges.pro gives no add counts for this boss, so 2 adds that cleave is a placeholder."
+      "note": "Assumed mechanic timings: start in seconds, as a share of the kill time (\"25%\") or before the end (\"end-10\"); repeat 0 means once; affected is the share of players it hits. What each mechanic allows comes from mechanic_access. Not measured. Add count and cleave (count, cleave, add_status, add_source): foreverchanges.pro gives no add counts for this boss, so 2 adds that cleave is a placeholder. Horrors checked against the log (one kill): one at a time at 35, 81, 135, 175 and 210 s, each living about 22 s; melee spent about 60% of those windows on it."
      },
      "targets": [
       {
@@ -613,11 +613,11 @@
       },
       {
        "name": "Mist-Forgotten Horror",
-       "npc_id": null,
+       "npc_id": 257495,
        "creature_type": "Elemental",
        "role": "add",
-       "status": "placeholder",
-       "source": "https://www.wowhead.com/forever/spell=1271867/writhing-agony",
+       "status": "verified",
+       "source": "combat-log-hyjal: Hyjal Summit, 16 Dec 2026, build 1.60.1, one kill per boss, player names dropped",
        "note": "Name from a spell page; no NPC record."
       }
      ]
@@ -627,10 +627,10 @@
      "name": "Time-Lost Battalion",
      "ready": true,
      "health": {
-      "value": 2550000,
-      "status": "sourced",
-      "source": "forever-raids research; https://pullplan.net/hyjal-summit/time-lost-battalion.html",
-      "note": "Forever boss health from the encounter guide; may be rounded. Not used by the simulation yet."
+      "value": 2405315,
+      "status": "verified",
+      "source": "combat-log-hyjal: Hyjal Summit, 16 Dec 2026, build 1.60.1, one kill per boss, player names dropped",
+      "note": "Vaelorian 809,710 (from the pull), Basaltus 881,155 (from about 47 s) and Astraea 714,450 (from about 119 s); trash waves about every 60 s come on top. Not used by the simulation yet."
      },
      "kill_seconds": {
       "value": 355,
@@ -640,15 +640,15 @@
      },
      "level_diff": {
       "value": 3,
-      "status": "placeholder",
-      "source": "Classic raid bosses",
-      "note": "Assumed three levels above a level 60 player, like Classic raid bosses. Forever level not checked: target the boss in game."
+      "status": "verified",
+      "source": "combat-log-hyjal: Hyjal Summit, 16 Dec 2026, build 1.60.1, one kill per boss, player names dropped",
+      "note": "Level 63 in the log's unit info, three above a level 60 player."
      },
      "armor": {
       "value": 3731,
-      "status": "placeholder",
-      "source": "Classic raid bosses (cmangos creature_template)",
-      "note": "Armor of most Classic level 63 raid bosses. Forever value unknown."
+      "status": "verified",
+      "source": "combat-log-hyjal: Hyjal Summit, 16 Dec 2026, build 1.60.1, one kill per boss, player names dropped",
+      "note": "Basaltus and Astraea are first seen at 3226 (3731 after one 505 debuff); Vaelorian, the first boss, has 3022."
      },
      "mechanics": {
       "value": [
@@ -724,10 +724,10 @@
      "name": "Sylvestris Dusksong",
      "ready": true,
      "health": {
-      "value": 2800000,
-      "status": "sourced",
-      "source": "forever-raids research; https://pullplan.net/hyjal-summit/sylvestris-dusksong.html",
-      "note": "Forever boss health from the encounter guide; may be rounded. Not used by the simulation yet."
+      "value": 2829222,
+      "status": "verified",
+      "source": "combat-log-hyjal: Hyjal Summit, 16 Dec 2026, build 1.60.1, one kill per boss, player names dropped",
+      "note": "Maximum health in the log; Sylvestris and Stormwraith share it (Stormwraith first seen at 79%). Not used by the simulation yet."
      },
      "kill_seconds": {
       "value": 296,
@@ -737,15 +737,15 @@
      },
      "level_diff": {
       "value": 3,
-      "status": "placeholder",
-      "source": "Classic raid bosses",
-      "note": "Assumed three levels above a level 60 player, like Classic raid bosses. Forever level not checked: target the boss in game."
+      "status": "verified",
+      "source": "combat-log-hyjal: Hyjal Summit, 16 Dec 2026, build 1.60.1, one kill per boss, player names dropped",
+      "note": "Level 63 in the log's unit info, three above a level 60 player."
      },
      "armor": {
       "value": 3731,
-      "status": "placeholder",
-      "source": "Classic raid bosses (cmangos creature_template)",
-      "note": "Armor of most Classic level 63 raid bosses. Forever value unknown."
+      "status": "verified",
+      "source": "combat-log-hyjal: Hyjal Summit, 16 Dec 2026, build 1.60.1, one kill per boss, player names dropped",
+      "note": "Stormwraith shows 3731 in the log's unit info; Sylvestris is first seen at 3226, which is 3731 after one 505 debuff."
      },
      "mechanics": {
       "value": [
@@ -786,11 +786,11 @@
       },
       {
        "name": "Stormwraith",
-       "npc_id": null,
+       "npc_id": 250071,
        "creature_type": "Beast",
        "role": "objective",
-       "status": "placeholder",
-       "source": "https://www.warcrafttavern.com/forever/guides/sylvestris-dusksong/",
+       "status": "verified",
+       "source": "combat-log-hyjal: Hyjal Summit, 16 Dec 2026, build 1.60.1, one kill per boss, player names dropped",
        "note": "Type from a guide; no NPC record."
       }
      ]
@@ -800,10 +800,10 @@
      "name": "Anara Chillwind",
      "ready": true,
      "health": {
-      "value": 1290000,
-      "status": "sourced",
-      "source": "forever-raids research; https://pullplan.net/hyjal-summit/anara-chillwind.html",
-      "note": "Forever boss health from the encounter guide; may be rounded. Not used by the simulation yet."
+      "value": 1287725,
+      "status": "verified",
+      "source": "combat-log-hyjal: Hyjal Summit, 16 Dec 2026, build 1.60.1, one kill per boss, player names dropped",
+      "note": "Maximum health in the log. Not used by the simulation yet."
      },
      "kill_seconds": {
       "value": 153,
@@ -813,15 +813,15 @@
      },
      "level_diff": {
       "value": 3,
-      "status": "placeholder",
-      "source": "Classic raid bosses",
-      "note": "Assumed three levels above a level 60 player, like Classic raid bosses. Forever level not checked: target the boss in game."
+      "status": "verified",
+      "source": "combat-log-hyjal: Hyjal Summit, 16 Dec 2026, build 1.60.1, one kill per boss, player names dropped",
+      "note": "Level 63 in the log's unit info, three above a level 60 player."
      },
      "armor": {
-      "value": 3731,
-      "status": "placeholder",
-      "source": "Classic raid bosses (cmangos creature_template)",
-      "note": "Armor of most Classic level 63 raid bosses. Forever value unknown."
+      "value": 3022,
+      "status": "verified",
+      "source": "combat-log-hyjal: Hyjal Summit, 16 Dec 2026, build 1.60.1, one kill per boss, player names dropped",
+      "note": "First armor in the log's unit info, before Faerie Fire, Curse of Recklessness and Sunder Armor lower it."
      },
      "mechanics": {
       "value": [
@@ -889,9 +889,9 @@
      "ready": true,
      "health": {
       "value": 1428900,
-      "status": "sourced",
-      "source": "forever-raids research; https://pullplan.net/hyjal-summit/elder-minderel.html",
-      "note": "Forever boss health from the encounter guide; may be rounded. Not used by the simulation yet."
+      "status": "verified",
+      "source": "combat-log-hyjal: Hyjal Summit, 16 Dec 2026, build 1.60.1, one kill per boss, player names dropped",
+      "note": "Maximum health in the log. Not used by the simulation yet."
      },
      "kill_seconds": {
       "value": 390,
@@ -901,15 +901,15 @@
      },
      "level_diff": {
       "value": 3,
-      "status": "placeholder",
-      "source": "Classic raid bosses",
-      "note": "Assumed three levels above a level 60 player, like Classic raid bosses. Forever level not checked: target the boss in game."
+      "status": "verified",
+      "source": "combat-log-hyjal: Hyjal Summit, 16 Dec 2026, build 1.60.1, one kill per boss, player names dropped",
+      "note": "Level 63 in the log's unit info, three above a level 60 player."
      },
      "armor": {
       "value": 3731,
-      "status": "placeholder",
-      "source": "Classic raid bosses (cmangos creature_template)",
-      "note": "Armor of most Classic level 63 raid bosses. Forever value unknown."
+      "status": "verified",
+      "source": "combat-log-hyjal: Hyjal Summit, 16 Dec 2026, build 1.60.1, one kill per boss, player names dropped",
+      "note": "First armor in the log's unit info, before Faerie Fire, Curse of Recklessness and Sunder Armor lower it."
      },
      "mechanics": {
       "value": [
@@ -955,7 +955,7 @@
     {
      "id": "tracker_stillwind",
      "name": "Tracker Stillwind",
-     "ready": true,
+     "ready": false,
      "health": {
       "value": 2310000,
       "status": "sourced",
@@ -1044,10 +1044,10 @@
      "name": "Ancient of Decay",
      "ready": true,
      "health": {
-      "value": 1580000,
-      "status": "sourced",
-      "source": "forever-raids research; https://pullplan.net/hyjal-summit/ancient-of-decay.html",
-      "note": "Forever boss health from the encounter guide; may be rounded. Not used by the simulation yet."
+      "value": 1581270,
+      "status": "verified",
+      "source": "combat-log-hyjal: Hyjal Summit, 16 Dec 2026, build 1.60.1, one kill per boss, player names dropped",
+      "note": "Maximum health in the log. Not used by the simulation yet."
      },
      "kill_seconds": {
       "value": 211,
@@ -1057,22 +1057,22 @@
      },
      "level_diff": {
       "value": 3,
-      "status": "placeholder",
-      "source": "Classic raid bosses",
-      "note": "Assumed three levels above a level 60 player, like Classic raid bosses. Forever level not checked: target the boss in game."
+      "status": "verified",
+      "source": "combat-log-hyjal: Hyjal Summit, 16 Dec 2026, build 1.60.1, one kill per boss, player names dropped",
+      "note": "Level 63 in the log's unit info, three above a level 60 player."
      },
      "armor": {
       "value": 3731,
-      "status": "placeholder",
-      "source": "Classic raid bosses (cmangos creature_template)",
-      "note": "Armor of most Classic level 63 raid bosses. Forever value unknown."
+      "status": "verified",
+      "source": "combat-log-hyjal: Hyjal Summit, 16 Dec 2026, build 1.60.1, one kill per boss, player names dropped",
+      "note": "First armor in the log's unit info, before Faerie Fire, Curse of Recklessness and Sunder Armor lower it."
      },
      "mechanics": {
       "value": [
        {
-        "start": 6,
-        "repeat_seconds": 50,
-        "length_seconds": 7,
+        "start": 28,
+        "repeat_seconds": 52,
+        "length_seconds": 14,
         "kind": "move",
         "affected": 1
        },
@@ -1086,7 +1086,7 @@
       ],
       "status": "placeholder",
       "source": "forever-raids research (scenario model, engine.mjs and research.json)",
-      "note": "Assumed mechanic timings: start in seconds, as a share of the kill time (\"25%\") or before the end (\"end-10\"); repeat 0 means once; affected is the share of players it hits. What each mechanic allows comes from mechanic_access. Not measured. Add count and cleave (count, cleave, add_status, add_source): foreverchanges.pro gives no add counts for this boss, so 2 adds that cleave is a placeholder."
+      "note": "Assumed mechanic timings: start in seconds, as a share of the kill time (\"25%\") or before the end (\"end-10\"); repeat 0 means once; affected is the share of players it hits. What each mechanic allows comes from mechanic_access. Not measured. Add count and cleave (count, cleave, add_status, add_source): foreverchanges.pro gives no add counts for this boss, so 2 adds that cleave is a placeholder. The first move window is checked against the log (one kill): at least half of melee stopped swinging at 28, 80, 132 and 183 s, for 13-15 s each."
      },
      "targets": [
       {
@@ -1103,6 +1103,12 @@
      "id": "gharalis_the_abyssal",
      "name": "Gharalis the Abyssal",
      "ready": true,
+     "health": {
+      "value": 1819466,
+      "status": "verified",
+      "source": "combat-log-hyjal: Hyjal Summit, 16 Dec 2026, build 1.60.1, one kill per boss, player names dropped",
+      "note": "Gharalis has two lives of 600,138 (back to full about 35 s after the first death) and Kathris (619,190) joins at about 69 s. Not used by the simulation yet."
+     },
      "kill_seconds": {
       "value": 182,
       "status": "sourced",
@@ -1111,15 +1117,15 @@
      },
      "level_diff": {
       "value": 3,
-      "status": "placeholder",
-      "source": "Classic raid bosses",
-      "note": "Assumed three levels above a level 60 player, like Classic raid bosses. Forever level not checked: target the boss in game."
+      "status": "verified",
+      "source": "combat-log-hyjal: Hyjal Summit, 16 Dec 2026, build 1.60.1, one kill per boss, player names dropped",
+      "note": "Level 63 in the log's unit info, three above a level 60 player."
      },
      "armor": {
       "value": 3731,
-      "status": "placeholder",
-      "source": "Classic raid bosses (cmangos creature_template)",
-      "note": "Armor of most Classic level 63 raid bosses. Forever value unknown."
+      "status": "verified",
+      "source": "combat-log-hyjal: Hyjal Summit, 16 Dec 2026, build 1.60.1, one kill per boss, player names dropped",
+      "note": "First armor in the log's unit info, before Faerie Fire, Curse of Recklessness and Sunder Armor lower it."
      },
      "mechanics": {
       "value": [
@@ -1160,11 +1166,11 @@
       },
       {
        "name": "Kathris (hull exposure)",
-       "npc_id": null,
+       "npc_id": 254472,
        "creature_type": null,
        "role": "objective",
-       "status": "placeholder",
-       "source": "https://pullplan.net/hyjal-summit/gharalis.html",
+       "status": "verified",
+       "source": "combat-log-hyjal: Hyjal Summit, 16 Dec 2026, build 1.60.1, one kill per boss, player names dropped",
        "note": "Type and ID not found."
       }
      ]
@@ -1174,10 +1180,10 @@
      "name": "Kathris the Haunted",
      "ready": true,
      "health": {
-      "value": 1800000,
-      "status": "sourced",
-      "source": "forever-raids research; https://pullplan.net/hyjal-summit/kathris.html",
-      "note": "Forever boss health from the encounter guide; may be rounded. Not used by the simulation yet."
+      "value": 1795500,
+      "status": "verified",
+      "source": "combat-log-hyjal: Hyjal Summit, 16 Dec 2026, build 1.60.1, one kill per boss, player names dropped",
+      "note": "The encounter starts at 40% of 4,488,750 maximum health, so 1,795,500 is taken. Not used by the simulation yet."
      },
      "kill_seconds": {
       "value": 231,
@@ -1187,55 +1193,55 @@
      },
      "level_diff": {
       "value": 3,
-      "status": "placeholder",
-      "source": "Classic raid bosses",
-      "note": "Assumed three levels above a level 60 player, like Classic raid bosses. Forever level not checked: target the boss in game."
+      "status": "verified",
+      "source": "combat-log-hyjal: Hyjal Summit, 16 Dec 2026, build 1.60.1, one kill per boss, player names dropped",
+      "note": "Level 63 in the log's unit info, three above a level 60 player."
      },
      "armor": {
       "value": 3731,
-      "status": "placeholder",
-      "source": "Classic raid bosses (cmangos creature_template)",
-      "note": "Armor of most Classic level 63 raid bosses. Forever value unknown."
+      "status": "verified",
+      "source": "combat-log-hyjal: Hyjal Summit, 16 Dec 2026, build 1.60.1, one kill per boss, player names dropped",
+      "note": "First armor in the log's unit info, before Faerie Fire, Curse of Recklessness and Sunder Armor lower it."
      },
      "mechanics": {
       "value": [
        {
-        "start": "25%",
+        "start": "19%",
         "repeat_seconds": 0,
-        "length_seconds": 6,
+        "length_seconds": 15,
         "kind": "adds",
-        "affected": 0.5,
-        "count": 2,
-        "cleave": true,
-        "add_status": "placeholder",
-        "add_source": "fc-raids-adds"
+        "affected": 1,
+        "count": 5,
+        "cleave": false,
+        "add_status": "verified",
+        "add_source": "combat-log-hyjal"
        },
        {
-        "start": "50%",
+        "start": "44%",
         "repeat_seconds": 0,
-        "length_seconds": 7,
+        "length_seconds": 21,
         "kind": "adds",
-        "affected": 0.7,
-        "count": 2,
-        "cleave": true,
-        "add_status": "placeholder",
-        "add_source": "fc-raids-adds"
+        "affected": 1,
+        "count": 8,
+        "cleave": false,
+        "add_status": "verified",
+        "add_source": "combat-log-hyjal"
        },
        {
-        "start": "75%",
+        "start": "72%",
         "repeat_seconds": 0,
-        "length_seconds": 8,
+        "length_seconds": 20,
         "kind": "adds",
-        "affected": 0.8,
-        "count": 2,
-        "cleave": true,
-        "add_status": "placeholder",
-        "add_source": "fc-raids-adds"
+        "affected": 1,
+        "count": 10,
+        "cleave": false,
+        "add_status": "verified",
+        "add_source": "combat-log-hyjal"
        }
       ],
       "status": "placeholder",
       "source": "forever-raids research (scenario model, engine.mjs and research.json)",
-      "note": "Assumed mechanic timings: start in seconds, as a share of the kill time (\"25%\") or before the end (\"end-10\"); repeat 0 means once; affected is the share of players it hits. What each mechanic allows comes from mechanic_access. Not measured. Add count and cleave (count, cleave, add_status, add_source): foreverchanges.pro gives no add counts for this boss, so 2 adds that cleave is a placeholder."
+      "note": "Assumed mechanic timings: start in seconds, as a share of the kill time (\"25%\") or before the end (\"end-10\"); repeat 0 means once; affected is the share of players it hits. What each mechanic allows comes from mechanic_access. Not measured. Add count and cleave (count, cleave, add_status, add_source): foreverchanges.pro gives no add counts for this boss, so 2 adds that cleave is a placeholder. Soul phases checked against the log (one kill): 5, 8 and 10 souls at 75%, 50% and 25% health (19%, 44% and 72% of the kill), the boss not hit for 15, 21 and 20 s while the raid kills them."
      },
      "targets": [
       {

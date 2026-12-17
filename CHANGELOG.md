@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Nine Hyjal Summit bosses now use level, armor and health from a combat log (16 Dec 2026), and the add waves of Bandalar, Old Gloomlurker and Kathris and Ancient of Decay's move window follow the log: adds out of reach cost boss time instead of adding cleave targets. Anara Chillwind has 3022 armor, the others 3731.
+
 - Mutilate (both daggers, +50% on a poisoned target), Vanish (a second opener in the fight), Preparation, and Expose Armor with Improved Expose Armor are now simulated; Expose Armor replaces Sunder Armor instead of stacking with it. Puncturing Wounds, Lethality, Opportunity, Seal Fate and Elusiveness now count Mutilate or Vanish.
 
 - Item effects are now simulated from data: chance-on-hit damage, bleeds, extra attacks (Hand of Justice, Thrash Blade) and buffs, on-use trinkets used on cooldown, gear haste, and attack power against the boss's creature type. The import sorts every effect text into a kind and takes proc rates from cmangos; effects without a damage effect are listed as such, and unknown ones stay warnings.

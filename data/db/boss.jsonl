@@ -12,7 +12,7 @@
 {"id":"sylvestris_dusksong","raid_id":"hyjal_summit","name":"Sylvestris Dusksong","ready":true,"position":11}
 {"id":"anara_chillwind","raid_id":"hyjal_summit","name":"Anara Chillwind","ready":true,"position":12}
 {"id":"elder_minderel","raid_id":"hyjal_summit","name":"Elder Minderel","ready":true,"position":13}
-{"id":"tracker_stillwind","raid_id":"hyjal_summit","name":"Tracker Stillwind","ready":true,"position":14}
+{"id":"tracker_stillwind","raid_id":"hyjal_summit","name":"Tracker Stillwind","ready":false,"position":14}
 {"id":"ancient_of_decay","raid_id":"hyjal_summit","name":"Ancient of Decay","ready":true,"position":15}
 {"id":"gharalis_the_abyssal","raid_id":"hyjal_summit","name":"Gharalis the Abyssal","ready":true,"position":16}
 {"id":"kathris_the_haunted","raid_id":"hyjal_summit","name":"Kathris the Haunted","ready":true,"position":17}
