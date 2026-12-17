@@ -6,9 +6,15 @@ import { findBoss, phaseTimes, raids, withBoss } from "./bosses";
 import { CUSTOM, type ClassInfo } from "./classes";
 import type { Character, Goal, SimResult } from "./engine";
 import { clock, useWidth } from "./ui";
+import barrowArt from "./art/barrow-deeps.webp";
+import hyjalArt from "./art/hyjal-summit.webp";
+import onyxiaArt from "./art/onyxias-lair.webp";
+
+/** Ink landscape per raid; bosses of one raid share it. */
+const ART: Record<string, string> = { barrow_deeps: barrowArt, hyjal_summit: hyjalArt, onyxias_lair: onyxiaArt };
 
 interface Props {
-  c: Character; cls: ClassInfo; sim?: SimResult; stale: boolean; status: Status; progress?: Progress;
+  c: Character; /** The character the result was simulated with. */ ran: Character; cls: ClassInfo; sim?: SimResult; stale: boolean; status: Status; progress?: Progress;
   setC: (f: (old: Character) => Character) => void; rerun: () => void; openAssumptions: () => void;
   basis: Basis; setBasis: (b: Basis) => void;
 }
@@ -39,10 +45,11 @@ const roleOf = (c: Character): Role => (c.fight.adds === "focus" ? "adds" : c.fi
 /** Whether the fight has adds the character could attack or hit. */
 const fightHasAdds = (c: Character) => (c.fight.targets ?? []).some((t) => t.extra_targets > 0) || (c.fight.uptime ?? []).some((w) => w.add);
 
-export function Encounter({ c, cls, sim, stale, status, progress, setC, rerun, openAssumptions, basis, setBasis }: Props) {
+export function Encounter({ c, ran, cls, sim, stale, status, progress, setC, rerun, openAssumptions, basis, setBasis }: Props) {
   const [metric, setMetric] = useState<"dps" | "mana">("dps");
   const found = findBoss(c.boss);
   const boss = found?.boss.ready ? found.boss : undefined;
+  const raid = boss ? found!.raid : undefined;
   const pick = (id: string) => setC((old) => (id === CUSTOM ? { ...old, boss: CUSTOM, buffs: old.buffs ?? [], fight: { ...old.fight, uptime: [], targets: [] } } : withBoss(old, id, cls.family)));
   const simulating = status.running && status.kind === "sim";
   const other = status.kind === "rotation" ? "Finding rotation…" : "Calculating EP…";
@@ -54,13 +61,21 @@ export function Encounter({ c, cls, sim, stale, status, progress, setC, rerun, o
   return (
     <section className="report">
       <div className="encounter">
-        <div>
+        {raid && <img className="land" src={ART[raid.id]} alt="" />}
+        <div className="context">
+          <label className="raidpick">
+            <span>{raid ? raid.name : "Custom target"}</span><ChevronDown size={14} aria-hidden />
+            <select aria-label="Raid" value={raid ? raid.id : CUSTOM} onChange={(e) => pick(raids.find((r) => r.id === e.target.value)?.bosses.find((b) => b.ready)?.id ?? CUSTOM)}>
+              {raids.map((r) => <option key={r.id} value={r.id} disabled={!r.bosses.some((b) => b.ready)}>{r.name}</option>)}
+              <option value={CUSTOM}>Custom target</option>
+            </select>
+          </label>
           <BossMenu current={boss ? boss.id : CUSTOM} label={boss ? boss.name : "Custom target"} pick={pick} />
           <button type="button" className="timing" onClick={openAssumptions}
             title={boss ? `Level +${boss.level_diff?.value} · armor ${boss.armor?.value} · enrage ${boss.enrage_seconds?.value} s. Typical full-raid kill time; see the model assumptions.` : "Set the target on the Fight tab"}>
-            <Clock size={16} aria-hidden />
-            {boss ? `${clock(c.fight.duration_seconds)} average kill` : `${clock(c.fight.duration_seconds)} fight · level +${c.target_level_diff} · armor ${c.fight.target_armor}`}
-            <Info size={15} aria-hidden />
+            <Clock size={15} aria-hidden />
+            {boss ? `${raid!.players} players · ${clock(c.fight.duration_seconds)} average kill` : `${clock(c.fight.duration_seconds)} fight · level +${c.target_level_diff} · armor ${c.fight.target_armor}`}
+            <Info size={14} aria-hidden />
           </button>
         </div>
         <div className="runbox">
@@ -105,7 +120,7 @@ export function Encounter({ c, cls, sim, stale, status, progress, setC, rerun, o
             {(!sim || sim.stats.mana > 0) && <button type="button" className={metric === "mana" ? "chosen" : ""} aria-pressed={metric === "mana"} onClick={() => setMetric("mana")}>Mana</button>}
           </div>
         </div>
-        {sim ? <Timeline sim={sim} c={c} metric={sim.stats.mana > 0 ? metric : "dps"} /> : <div className="chart empty">{simulating ? "Simulating…" : status.running ? other : "Press Simulate to run the fights."}</div>}
+        {sim ? <Timeline sim={sim} c={ran} metric={sim.stats.mana > 0 ? metric : "dps"} /> : <div className="chart empty">{simulating ? "Simulating…" : status.running ? other : "Press Simulate to run the fights."}</div>}
       </div>
     </section>
   );

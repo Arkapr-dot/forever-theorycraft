@@ -396,7 +396,7 @@ fn mutilate_and_expose_armor_golden() {
     golden(&d, &c, MUTILATE_DPS);
 }
 
-const MUTILATE_DPS: f64 = 391.70628741279654;
+const MUTILATE_DPS: f64 = 392.85874942100367;
 
 #[test]
 fn vanish_and_preparation_golden() {
@@ -426,4 +426,4 @@ fn vanish_and_preparation_golden() {
     golden(&d, &c, VANISH_DPS);
 }
 
-const VANISH_DPS: f64 = 290.3760378892214;
+const VANISH_DPS: f64 = 292.15702475907966;

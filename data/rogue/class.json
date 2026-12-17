@@ -488,7 +488,7 @@
      "chance_percent": 20.0,
      "min_damage": 91.0,
      "max_damage": 121.0,
-     "resist_percent": 3.0,
+     "resist_percent": 1.0,
      "crit_multiplier": 1.5
     },
     "ranks": [
@@ -518,16 +518,16 @@
      }
     ]
    },
-   "status": "sourced",
+   "status": "conflict",
    "source": "fc-site spellbook: foreverchanges.pro/spellbook/rogue, build 1.60.1.71427 (Instant Poison VI, spell id 11343)",
-   "note": "Forever rank VI: 20% chance per strike, 91 to 121 nature damage (Classic 112-148). Applied to both weapons, or to the main hand when Deadly Poison is also in the rotation. Resist chance 3%: a Forever combat log shows 2 misses in 75 poison applications (Instant and Deadly Poison, Elder Tangleclaw), not the Classic 17% spell miss against a +3 boss. The 1.5x crit multiplier is a placeholder; procs on white hits and Hemorrhage, not on Eviscerate."
+   "note": "Forever rank VI: 20% chance per strike, 91 to 121 nature damage (Classic 112-148). Applied to both weapons, or to the main hand when Deadly Poison is also in the rotation. Resist chance: the larger of 1% and the rogue's special-attack miss chance (hit lowers it). Forever combat logs show 2 misses in 75 applications (Elder Tangleclaw, hit 10.8%) and 32 misses in about 2,500 (Instant 12 of 987, Deadly 20 of 1,516, the 16 Dec 2026 log, where Hemorrhage never missed), not the Classic 17% spell miss against a +3 boss; the dependence on hit is a fit, not confirmed. The 1.5x crit multiplier is a placeholder; procs on white hits and Hemorrhage, not on Eviscerate."
   },
   "deadly_poison": {
    "value": {
     "icon": "ability_rogue_dualweild",
     "weapon_proc": {
      "chance_percent": 30.0,
-     "resist_percent": 3.0,
+     "resist_percent": 1.0,
      "crit_multiplier": 1.5,
      "stack_dot": {
       "total_damage": 124.0,
@@ -562,7 +562,7 @@
    },
    "status": "conflict",
    "source": "fc-site spellbook: foreverchanges.pro/spellbook/rogue, build 1.60.1.71427 (Deadly Poison I to V, spell ids 2835, 2837, 11357, 11358, 25347); wcl-log (Elder Tangleclaw, 11 Dec 2026)",
-   "note": "Forever: 30% chance per strike, a stack deals 124 nature damage over 12 s (rank V; IV: 96), ticks every 3 s, up to 5 stacks. The combat log disagrees with the tooltip: rank IV ticked for 37.5 per stack, not 24, and 1.5 more per stack per +100 attack power (Crusader), so each tick adds about 1.4% of attack power per stack (a fit from 33 ticks, not a tooltip value). Ticks crit for 1.5x (4 of 33). The ticks keep a 3 s rhythm through refreshes and one more lands when it expires (log). With a second poison it coats the off hand. Resist chance as Instant Poison (log: 2 misses in 75 applications)."
+   "note": "Forever: 30% chance per strike, a stack deals 124 nature damage over 12 s (rank V; IV: 96), ticks every 3 s, up to 5 stacks. The combat log disagrees with the tooltip: rank IV ticked for 37.5 per stack, not 24, and 1.5 more per stack per +100 attack power (Crusader), so each tick adds about 1.4% of attack power per stack (a fit from 33 ticks, not a tooltip value). Ticks crit for 1.5x (4 of 33). The ticks keep a 3 s rhythm through refreshes and one more lands when it expires (log). With a second poison it coats the off hand. Resist chance as Instant Poison."
   },
   "shank": {
    "value": {
@@ -943,9 +943,9 @@
      }
     ]
    },
-   "status": "placeholder",
+   "status": "conflict",
    "source": "fc-site spellbook: foreverchanges.pro/spellbook/rogue, build 1.60.1.71427 (Death Mark, spell ids 1316709, 1325756 to 1325758, rank 4 at level 60)",
-   "note": "Numbers are from the tooltip: 25 Energy, 10 s cooldown, 12% of the damage dealt per combo point stored for 6 s (Garrote and Rupture damage at twice the rate), then dealt up to a cap of 601.5 + 367.5 per extra point, plus 6% attack power per point. The rules are guesses: all damage to the target in the window counts (auto attacks, abilities, poisons, bleeds); it cannot miss; the payout ignores armor and crit; the cap grows with the crit chance (the talent page shows the cap 3% higher than the spellbook, read as a crit factor); Coup de Grace raises both the storage rate and the payout."
+   "note": "Numbers are from the tooltip: 25 Energy, 10 s cooldown, 12% of the damage dealt per combo point stored for 6 s (Garrote and Rupture damage at twice the rate), then dealt up to a cap of 601.5 + 367.5 per extra point, plus 6% attack power per point. The rules are guesses: all damage to the target in the window counts (auto attacks, abilities, poisons, bleeds); it cannot miss; the payout ignores armor and crit; the cap grows with the crit chance (the talent page shows the cap 3% higher than the spellbook, read as a crit factor); Coup de Grace raises both the storage rate and the payout. combat-log-hyjal check (17 Dec 2026, one rogue, 240 payouts within 6 s of a cast): the payout is one physical tick 6 s after the cast, never a crit and never missed (2 absorbed of 242), as modelled. Payout over 12% per point of the stored damage has median 1.12 (10th to 90th percentile 0.93 to 1.29) with Garrote and Rupture counted twice and every other damage counted; a fit of the four damage kinds gives about 1.05 direct, 2.5 bleeds, 0.9 Deadly Poison ticks, 0.1 Instant Poison, so bleeds may be stored above 2x and Instant Poison may not be stored. The cap disagrees: payouts reach 4418 at 5 points and attack power 1934, above the cap in this data (2701 times 1.36 crit); the cap needs an in-game check."
   },
   "sinister_strike": {
    "value": {
@@ -1099,12 +1099,13 @@
     "on_gcd": false,
     "buff": {
      "duration": 15.0,
-     "haste_percent": 20.0
+     "haste_percent": 20.0,
+     "cleave": true
     }
    },
    "status": "sourced",
    "source": "fc-site: foreverchanges.pro/talents/rogue (Blade Flurry: 25 Energy, 2 min cooldown, +20% melee attack speed for 15 s, strikes one more nearby opponent), build 1.60.1.71427",
-   "note": "Single-target haste only: the extra target is not simulated. Assumed: it is off the global cooldown."
+   "note": "Haste and a second target: while it lasts each white swing and each weapon attack also strikes one more target in reach (an add, or the boss when the character is on an add), rolled on its own at full damage; finishers and poisons are not copied (assumed scope, not confirmed for Forever). Assumed: it is off the global cooldown."
   },
   "adrenaline_rush": {
    "value": {

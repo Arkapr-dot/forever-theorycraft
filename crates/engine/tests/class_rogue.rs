@@ -268,7 +268,7 @@ fn rogue_golden() {
 }
 
 // Moved when the first energy tick began to come at a random point of its interval.
-const GOLDEN_DPS: f64 = 174.45624385518147;
+const GOLDEN_DPS: f64 = 173.3012842761264;
 
 #[test]
 fn example_build_is_a_legal_51_point_build() {
@@ -860,6 +860,34 @@ fn venom_boosts_deadly_poison_ticks_while_it_runs_hand_calculated() {
 }
 
 #[test]
+fn a_poison_resist_is_the_larger_of_its_floor_and_the_special_attack_miss() {
+    // Poison chance 100%, no floor, 50% miss (hit lowers it): about half the poisons that
+    // come up are resisted; with the floor alone they never are.
+    let (mut d, mut c) = certain();
+    let p = d
+        .abilities
+        .get_mut("instant_poison")
+        .unwrap()
+        .value
+        .weapon_proc
+        .as_mut()
+        .unwrap();
+    p.chance_percent = 100.0;
+    p.resist_percent = 0.0;
+    set(&mut d, "base_miss_percent", 50.0);
+    c.weapon_poisons[0] = Some("instant_poison".into());
+    c.fight.duration_seconds = 100.0;
+    c.fight.iterations = 20;
+    let r = simulate(&d, &c).unwrap();
+    let ip = source(&r, "instant_poison");
+    let share = ip.misses / (ip.misses + ip.hits + ip.crits);
+    assert!((0.4..0.6).contains(&share), "resisted share {share}");
+    set(&mut d, "base_miss_percent", 0.0);
+    let r = simulate(&d, &c).unwrap();
+    close(source(&r, "instant_poison").misses, 0.0);
+}
+
+#[test]
 fn deadly_poison_starts_again_on_a_new_target_hand_calculated() {
     use forever_engine::{Access, AddTarget, UptimeWindow};
     let (mut d, mut c) = certain();
@@ -1223,6 +1251,131 @@ fn blade_flurry_hastes_swings_by_20_percent_hand_calculated() {
 }
 
 #[test]
+fn blade_flurry_swings_strike_a_second_target_hand_calculated() {
+    let (mut d, mut c) = certain();
+    set(&mut d, "base_crit_percent", -100.0);
+    c.weapon = Some(weapon(100.0, 2.0));
+    c.off_hand = Some(weapon(100.0, 2.0));
+    c.rotation = vec!["blade_flurry".into()];
+    c.fight.duration_seconds = 5.4;
+    c.fight.targets = vec![forever_engine::TargetWindow {
+        until_seconds: 5.4,
+        extra_targets: 1,
+    }];
+    let s = derive_stats(&d, &c).unwrap();
+    let hit = 100.0 + s.attack_power / 14.0 * 2.0;
+    let off = s.melee.as_ref().unwrap().off_hand_damage_multiplier;
+    // Swings at 2, 3.67 and 5.33 s come after the buff: three per hand, each copied
+    // to the add at full damage. The swings at 0 s come before it.
+    let r = simulate(&d, &c).unwrap();
+    close(r.sources[0].add_damage, 3.0 * hit * (1.0 + off));
+    close(r.sources[0].damage, 4.0 * hit * (1.0 + off));
+    // No add in reach, nothing to copy to.
+    c.fight.targets.clear();
+    let r = simulate(&d, &c).unwrap();
+    close(r.sources[0].add_damage, 0.0);
+}
+
+#[test]
+fn blade_flurry_copies_ignore_the_window_damage_factor_hand_calculated() {
+    let (mut d, mut c) = certain();
+    set(&mut d, "base_crit_percent", -100.0);
+    c.weapon = Some(weapon(100.0, 2.0));
+    c.off_hand = Some(weapon(100.0, 2.0));
+    c.rotation = vec!["blade_flurry".into()];
+    c.fight.duration_seconds = 5.4;
+    c.fight.targets = vec![forever_engine::TargetWindow {
+        until_seconds: 5.4,
+        extra_targets: 1,
+    }];
+    // The boss takes double damage; the copies to the add stay at full damage, as an
+    // ability's extra targets do.
+    c.fight.uptime = vec![forever_engine::UptimeWindow::factor(5.4, 2.0)];
+    let s = derive_stats(&d, &c).unwrap();
+    let hit = 100.0 + s.attack_power / 14.0 * 2.0;
+    let off = s.melee.as_ref().unwrap().off_hand_damage_multiplier;
+    let r = simulate(&d, &c).unwrap();
+    close(r.sources[0].add_damage, 3.0 * hit * (1.0 + off));
+    close(r.sources[0].damage, 2.0 * 4.0 * hit * (1.0 + off));
+}
+
+#[test]
+fn remorseless_attacks_crits_the_next_strike_after_a_kill_hand_calculated() {
+    let (mut d, mut c) = certain();
+    set(&mut d, "base_crit_percent", -100.0);
+    set(&mut d, "energy_max", 1000.0);
+    take(&mut d, &mut c, &[("remorseless_attacks", 2)]);
+    force(&mut d, "remorseless_attacks", 100.0);
+    c.rotation = vec!["sinister_strike".into()];
+    c.fight.duration_seconds = 10.0;
+    // An add the character attacks until 3 s: it dies then, and the first Sinister Strike
+    // after that crits for sure (0% crit otherwise); the next one does not.
+    let mut wave = forever_engine::UptimeWindow::new(3.0, forever_engine::Access::None);
+    wave.add = Some(forever_engine::AddTarget {
+        level_diff: 0,
+        armor: 0.0,
+        others: 0,
+        boss_in_reach: false,
+    });
+    c.fight.uptime = vec![
+        wave,
+        forever_engine::UptimeWindow::new(10.0, forever_engine::Access::All),
+    ];
+    let r = simulate(&d, &c).unwrap();
+    let strikes: Vec<_> = r
+        .log
+        .iter()
+        .filter(|e| e.source == "sinister_strike" && e.event != "cast start")
+        .collect();
+    let after: Vec<_> = strikes.iter().filter(|e| e.time >= 3.0).collect();
+    assert!(
+        strikes
+            .iter()
+            .filter(|e| e.time < 3.0)
+            .all(|e| e.event == "hit")
+    );
+    assert_eq!(after[0].event, "crit");
+    assert!(after[1..].iter().all(|e| e.event == "hit"));
+}
+
+#[test]
+fn a_kill_is_the_end_of_the_add_not_of_each_window_hand_calculated() {
+    let (_, c) = certain();
+    let add = |armor: f64| {
+        let mut w = forever_engine::UptimeWindow::new(0.0, forever_engine::Access::None);
+        w.add = Some(forever_engine::AddTarget {
+            level_diff: 0,
+            armor,
+            others: 0,
+            boss_in_reach: false,
+        });
+        w
+    };
+    let at = |mut w: forever_engine::UptimeWindow, until: f64| {
+        w.until_seconds = until;
+        w
+    };
+    let mut f = c.fight.clone();
+    f.duration_seconds = 10.0;
+    // One add from 0 to 3 s, its window split at 1.5 s (a buff starting): one kill, at 3 s.
+    let mut buffed = at(add(0.0), 3.0);
+    buffed.haste_percent = 30.0;
+    f.uptime = vec![
+        at(add(0.0), 1.5),
+        buffed,
+        forever_engine::UptimeWindow::new(10.0, forever_engine::Access::All),
+    ];
+    assert_eq!(f.kill_times(), vec![3.0]);
+    // A different add follows at 1.5 s: two kills.
+    f.uptime[1].add.as_mut().unwrap().armor = 500.0;
+    assert_eq!(f.kill_times(), vec![1.5, 3.0]);
+    // An add alive when the fight ends is not killed.
+    f.uptime.pop();
+    f.duration_seconds = 3.0;
+    assert_eq!(f.kill_times(), vec![1.5]);
+}
+
+#[test]
 fn weapon_expertise_lowers_the_boss_dodge_hand_calculated() {
     let (mut d, mut c) = certain();
     set(&mut d, "dodge_base_percent", 5.0);
@@ -1381,7 +1534,7 @@ fn combat_example_is_legal_and_matches_its_golden() {
 }
 
 // Moved when the first energy tick began to come at a random point of its interval.
-const COMBAT_DPS: f64 = 305.15585447590615;
+const COMBAT_DPS: f64 = 305.6585262726961;
 
 #[test]
 fn dagger_example_is_legal_and_matches_its_golden() {
@@ -1398,7 +1551,7 @@ fn dagger_example_is_legal_and_matches_its_golden() {
 }
 
 // Moved when the first energy tick began to come at a random point of its interval.
-const DAGGERS_DPS: f64 = 292.0131142491772;
+const DAGGERS_DPS: f64 = 292.8802163749033;
 
 fn cond(c: &mut Character, id: &str, k: forever_engine::stats::RotationCondition) {
     c.rotation_conditions.insert(id.into(), k);
@@ -1661,7 +1814,7 @@ fn combat_example_with_rotation_conditions_matches_its_golden() {
 }
 
 // Moved when the first energy tick began to come at a random point of its interval.
-const COMBAT_CONDITIONS_DPS: f64 = 303.9911689836828;
+const COMBAT_CONDITIONS_DPS: f64 = 304.20326329993077;
 
 #[test]
 fn sheet_hit_and_crit_hand_calculated() {
@@ -1878,7 +2031,7 @@ fn ghostly_strike_rotation_matches_its_golden() {
 }
 
 // Moved when the first energy tick began to come at a random point of its interval.
-const GHOSTLY_DPS: f64 = 203.304527348016;
+const GHOSTLY_DPS: f64 = 202.19156047690942;
 
 // ---- Boss phases: only ranged attacks (Shoot) ----
 
@@ -2075,7 +2228,7 @@ fn onyxia_access_phases_golden() {
 }
 
 // Moved when the first energy tick began to come at a random point of its interval.
-const ONYXIA_ROGUE_DPS: f64 = 99.31367595255254;
+const ONYXIA_ROGUE_DPS: f64 = 98.9549494746547;
 
 #[test]
 fn boot_knife_shank_adds_two_points_and_a_cheaper_finisher_hand_calculated() {
@@ -2198,5 +2351,5 @@ fn combat_example_on_adds_golden() {
     assert!((i.active_seconds - (c.fight.duration_seconds - 56.0)).abs() < 1e-9);
 }
 
-const COMBAT_ADDS_BOSS_DPS: f64 = 214.55101292723953;
-const COMBAT_ADDS_TOTAL_DPS: f64 = 315.34297529192486;
+const COMBAT_ADDS_BOSS_DPS: f64 = 215.54401211193198;
+const COMBAT_ADDS_TOTAL_DPS: f64 = 327.3473719743249;

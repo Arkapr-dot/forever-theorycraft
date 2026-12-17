@@ -54,3 +54,4 @@
 {"class":"rogue","talent":"vigor","position":0,"kind":"max_energy","per_rank":5}
 {"class":"rogue","talent":"vile_poisons","position":0,"kind":"damage_percent","per_rank":4,"extra":{"abilities":["instant_poison","deadly_poison"]}}
 {"class":"rogue","talent":"weapon_expertise","position":0,"kind":"dodge_percent","per_rank":-1}
+{"class":"rogue","talent":"remorseless_attacks","position":0,"kind":"kill_crit_percent","extra":{"by_rank":[20,40],"magnitude":20,"abilities":["sinister_strike","backstab","ambush","mutilate","ghostly_strike"]}}

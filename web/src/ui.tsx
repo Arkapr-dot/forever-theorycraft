@@ -1,5 +1,5 @@
 // Small shared pieces: names, game icons, bars, dialogs and time formats.
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { X } from "lucide-react";
 import type { ClassData } from "./engine";
 import { iconUrl } from "./talents";
@@ -62,11 +62,10 @@ export function Modal({ open, title, onClose, children }: { open: boolean; title
 }
 
 /** Width of an element, kept up to date. */
-export function useWidth<T extends HTMLElement>(): [React.RefObject<T | null>, number] {
-  const ref = useRef<T>(null);
+export function useWidth<T extends HTMLElement>(): [(el: T | null) => void, number] {
   const [w, setW] = useState(0);
-  useEffect(() => {
-    const el = ref.current;
+  // A callback ref, so an element that appears after the first render (the Casts lanes once a result exists) is measured too.
+  const ref = useCallback((el: T | null) => {
     if (!el) return;
     const ro = new ResizeObserver(([e]) => setW(e.contentRect.width));
     ro.observe(el);

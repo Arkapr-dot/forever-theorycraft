@@ -86,6 +86,10 @@ pub(crate) struct Model<'a> {
     pub(super) combo_on_crit: Vec<f64>,
     /// Per ability: the combo points a finisher must spend, and the points it gives back.
     pub(super) combo_refund: Vec<(u32, u32)>,
+    /// Per rotation entry: crit points after a kill and for how long (Remorseless Attacks).
+    pub(super) kill_crit: Vec<(f64, f64)>,
+    /// When the fight kills an add the character attacks.
+    pub(super) kills: Vec<f64>,
     pub(super) combo_on_hit: Vec<Vec<ComboChance>>,
     pub(super) max_energy_use: Vec<f64>,
     pub(super) gates: Vec<Gate>,
@@ -482,6 +486,10 @@ impl<'a> Model<'a> {
                 }
             })
             .collect();
+        let kill_crit = abilities
+            .iter()
+            .map(|(n, _)| talents.kill_crit(n))
+            .collect();
         let combo_on_hit = abilities
             .iter()
             .map(|(n, _)| talents.combo_on_hit(n))
@@ -619,6 +627,8 @@ impl<'a> Model<'a> {
             crit_bonus,
             combo_on_crit,
             combo_refund,
+            kill_crit,
+            kills: f.kill_times(),
             combo_on_hit,
             max_energy_use,
             gates,

@@ -36,7 +36,19 @@
    },
    "status": "sourced",
    "evidence": "client_data",
-   "sim_note": "Needs a killing blow; a single-boss fight has none before the end, so it is not simulated."
+   "effects": {
+    "value": [
+     {
+      "kind": "kill_crit_percent",
+      "by_rank": [20, 40],
+      "magnitude": 20,
+      "abilities": ["sinister_strike", "backstab", "ambush", "mutilate", "ghostly_strike"]
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/rogue (build 1.60.1.71427)",
+    "note": "Crit chance on the next Sinister Strike, Backstab, Ambush, Mutilate or Ghostly Strike for 20 s after a kill. A kill is modelled as the end of the window of an add the character attacks (adds have no health); a single-boss fight has none."
+   }
   },
   {
    "id": "malice",
