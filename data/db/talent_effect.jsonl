@@ -4,7 +4,7 @@
 {"class":"hunter","talent":"efficiency","position":0,"kind":"mana_cost_percent","per_rank":-3,"extra":{"abilities":["aimed_shot","multi_shot","arcane_shot","serpent_sting","sniper_shot"]}}
 {"class":"hunter","talent":"improved_arcane_shot","position":0,"kind":"cooldown_seconds","per_rank":-0.3,"extra":{"abilities":["arcane_shot"]}}
 {"class":"hunter","talent":"improved_stings","position":0,"kind":"damage_percent","extra":{"abilities":["serpent_sting"],"by_rank":[6,13,20]}}
-{"class":"hunter","talent":"improved_tracking","position":0,"kind":"damage_percent","per_rank":1}
+{"class":"hunter","talent":"improved_tracking","position":0,"kind":"damage_percent","per_rank":1,"extra":{"creatures":["Beast","Demon","Dragonkin","Elemental","Giant","Humanoid","Undead"]}}
 {"class":"hunter","talent":"lethal_attacks","position":0,"kind":"crit_percent","per_rank":1}
 {"class":"hunter","talent":"lightning_reflexes","position":0,"kind":"agility_percent","per_rank":3}
 {"class":"hunter","talent":"lone_wolf","position":0,"kind":"damage_percent","per_rank":15}
