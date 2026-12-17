@@ -8,7 +8,7 @@
 {"class":"hunter","talent":"lethal_attacks","position":0,"kind":"crit_percent","per_rank":1}
 {"class":"hunter","talent":"lightning_reflexes","position":0,"kind":"agility_percent","per_rank":3}
 {"class":"hunter","talent":"lone_wolf","position":0,"kind":"damage_percent","per_rank":15}
-{"class":"hunter","talent":"mortal_shots","position":0,"kind":"crit_damage_percent","per_rank":6,"extra":{"abilities":["auto_shot","aimed_shot","multi_shot","arcane_shot","sniper_shot"]}}
+{"class":"hunter","talent":"mortal_shots","position":0,"kind":"crit_damage_percent","per_rank":6,"extra":{"abilities":["auto_shot","aimed_shot","multi_shot","arcane_shot","sniper_shot","serpent_sting"]}}
 {"class":"hunter","talent":"ranged_weapon_specialization","position":0,"kind":"damage_percent","per_rank":1,"extra":{"abilities":["auto_shot","aimed_shot","multi_shot","sniper_shot"]}}
 {"class":"hunter","talent":"rapid_killing","position":0,"kind":"cooldown_seconds","per_rank":-60,"extra":{"abilities":["rapid_fire"]}}
 {"class":"hunter","talent":"rapid_recuperation","position":0,"kind":"regen_while_casting_percent","per_rank":25,"extra":{"trigger":{"on":"hit","abilities":["serpent_sting"],"seconds":15}}}
@@ -80,3 +80,5 @@
 {"class":"druid","talent":"natural_instinct","position":0,"kind":"crit_damage_percent","per_rank":10,"extra":{"abilities":["claw","shred","rake","ferocious_bite","rip"]}}
 {"class":"druid","talent":"rend_and_tear","position":0,"kind":"bleeding_damage_percent","per_rank":3,"extra":{"abilities":["claw","shred","rake","ferocious_bite"]}}
 {"class":"druid","talent":"calc_druid_feral_combat_heart_of_the_wild","position":0,"kind":"strength_percent","per_rank":2}
+{"class":"warrior","talent":"improved_berserker_rage","position":0,"kind":"rage_gain","per_rank":5,"extra":{"abilities":["berserker_rage"]}}
+{"class":"rogue","talent":"remorseless_attacks","position":0,"kind":"kill_crit_percent","extra":{"by_rank":[20,40],"magnitude":20,"abilities":["sinister_strike","backstab","ambush","mutilate","ghostly_strike"]}}

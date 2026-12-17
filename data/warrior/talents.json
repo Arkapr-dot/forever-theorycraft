@@ -467,9 +467,9 @@
       "magnitude": 1.0
      }
     ],
-    "status": "sourced",
+    "status": "conflict",
     "source": "fc-site: /talents/warrior (build 1.60.1.71427, read 17 Dec 2026)",
-    "note": "12% per rank chance of 1 extra rage when you deal melee damage with a weapon: white hits and, since the 16 Nov 2026 hotfix (fc-site /buffs-and-nerfs), melee abilities too. Forever gives 1 rage whatever weapon you wield."
+    "note": "12% per rank chance of 1 extra rage when you deal melee damage with a weapon. The patch notes (fc-site /buffs-and-nerfs, 16 Nov 2026) say melee abilities trigger it too, but the combat log shows 1 rage after 61% of white swings and 63% of Heroic Strikes (rank 5 is 60%) and after only about 10% of Bloodthirst and Execute hits, so melee abilities other than Heroic Strike and Cleave are not simulated as triggers. Forever gives 1 rage whatever weapon you wield."
    }
   },
   {
@@ -602,7 +602,12 @@
    },
    "status": "sourced",
    "evidence": "client_data",
-   "sim_note": "Needs a health cost and a 15 s cooldown ability; not simulated yet."
+   "effects": {
+    "value": [],
+    "status": "verified",
+    "source": "fc-site: /talents/warrior (build 1.60.1.71427, read 17 Dec 2026); combat-log-hyjal: 5 rage on each of the next 4 melee attacks, 15 s cooldown",
+    "note": "Simulated as the ability reckless_swings: 20 rage on use. The health cost is not simulated."
+   }
   },
   {
    "id": "improved_execute",
@@ -647,7 +652,18 @@
    },
    "status": "sourced",
    "evidence": "client_data",
-   "sim_note": "Berserker Rage is not simulated."
+   "effects": {
+    "value": [
+     {
+      "kind": "rage_gain",
+      "per_rank": 5,
+      "abilities": ["berserker_rage"]
+     }
+    ],
+    "status": "verified",
+    "source": "fc-site: /talents/warrior (build 1.60.1.71427, read 17 Dec 2026); combat-log-hyjal: Berserker Rage energizes 10 rage at once",
+    "note": "Rank 1 gives 5 rage, rank 2 gives 10. The movement-impair removal is not simulated."
+   }
   },
   {
    "id": "death_wish",

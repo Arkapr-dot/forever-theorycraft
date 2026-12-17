@@ -145,6 +145,8 @@ pub enum EffectKind {
     ArmorIgnorePercent,
     /// Energy a hit of an ability gives back, in points.
     EnergyGain,
+    /// Rage an ability without an attack gives on use, in points.
+    RageGain,
     /// Duration of an ability's damage over time or buff, in seconds.
     DurationSeconds,
     /// Damage of the character's weapon poisons, in percent; with a trigger, for a while.
@@ -186,6 +188,9 @@ pub enum EffectKind {
     /// A crit makes the target bleed for this share of the main-hand weapon's average
     /// damage over `magnitude` seconds, in `tick_seconds` steps (Deep Wounds).
     BleedOnCritWeaponPercent,
+    /// Crit chance in points for the next use of the listed abilities after a kill,
+    /// for `magnitude` seconds (Remorseless Attacks).
+    KillCritPercent,
 }
 
 impl Effect {
@@ -327,6 +332,18 @@ impl TalentBonuses {
         out
     }
 
+    /// Crit points the next use of `source` gets after a kill, and for how many seconds.
+    pub fn kill_crit(&self, source: &str) -> (f64, f64) {
+        let mut out = (0.0, 0.0);
+        for (e, v) in &self.scoped {
+            if e.kind == EffectKind::KillCritPercent && e.covers(source) {
+                out.0 += v;
+                out.1 = e.magnitude.unwrap_or(0.0);
+            }
+        }
+        out
+    }
+
     pub fn crit_damage_percent(&self, source: &str) -> f64 {
         self.sum(EffectKind::CritDamagePercent, source)
     }
@@ -352,6 +369,11 @@ impl TalentBonuses {
     /// Energy a hit of `source` gives back, in points.
     pub fn energy_gain(&self, source: &str) -> f64 {
         self.sum(EffectKind::EnergyGain, source)
+    }
+
+    /// Rage `source` gives on use, in points.
+    pub fn rage_gain(&self, source: &str) -> f64 {
+        self.sum(EffectKind::RageGain, source)
     }
 
     /// Duration change of `source`, in seconds.

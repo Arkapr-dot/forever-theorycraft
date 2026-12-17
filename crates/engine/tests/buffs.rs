@@ -281,3 +281,22 @@ fn a_crit_stone_needs_a_free_weapon_and_one_stone_fits_a_hand() {
         ["Keen: the weapons carry poisons or another stone"]
     );
 }
+
+fn warrior(buffs: &[&str]) -> Character {
+    let mut c = Character::from_json(
+        r#"{"class":"warrior","race":"orc","level":60,"fight":{"target_armor":3000}}"#,
+    )
+    .unwrap();
+    c.buffs = buffs.iter().map(|s| s.to_string()).collect();
+    c
+}
+
+#[test]
+fn a_warrior_takes_the_melee_armor_debuffs_and_they_do_not_stack() {
+    // Sunder 2250 and Fire 505 off 3000 armor; Sunder with Expose is an error as for the rogue.
+    let data = class("warrior");
+    let (c, _) = apply_buffs(&data, &warrior(&["sunder", "fire"]), &db()).unwrap();
+    assert_eq!(c.fight.target_armor, 3000.0 - 2250.0 - 505.0);
+    let err = apply_buffs(&data, &warrior(&["sunder", "expose"]), &db()).unwrap_err();
+    assert_eq!(err, "Expose and Sunder do not stack");
+}

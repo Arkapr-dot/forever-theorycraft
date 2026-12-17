@@ -70,6 +70,7 @@ pub(crate) struct Model<'a> {
     pub(super) duration_bonus: Vec<f64>,
     /// Energy a landed hit gives back, per ability (talents included).
     pub(super) energy_gain: Vec<f64>,
+    pub(super) rage_gain: Vec<f64>,
     /// The fight starts out of combat and stealthed.
     pub(super) starts_stealthed: bool,
     /// Energy cost reduction of the first ability out of combat at full energy.
@@ -90,6 +91,10 @@ pub(crate) struct Model<'a> {
     pub(super) bleeding_percent: Vec<f64>,
     /// Energy a finisher with `energy_conversion` turns into damage; set before it resolves.
     pub(super) spare_energy: Cell<f64>,
+    /// Per rotation entry: crit points after a kill and for how long (Remorseless Attacks).
+    pub(super) kill_crit: Vec<(f64, f64)>,
+    /// When the fight kills an add the character attacks.
+    pub(super) kills: Vec<f64>,
     pub(super) combo_on_hit: Vec<Vec<ComboChance>>,
     pub(super) max_energy_use: Vec<f64>,
     pub(super) gates: Vec<Gate>,
@@ -465,6 +470,10 @@ impl<'a> Model<'a> {
             .iter()
             .map(|(n, a)| a.energy_gain + talents.energy_gain(n))
             .collect();
+        let rage_gain = abilities
+            .iter()
+            .map(|(n, a)| a.rage_gain + talents.rage_gain(n))
+            .collect();
         let starts_stealthed = data
             .values
             .contains_key("starts_stealthed")
@@ -513,6 +522,10 @@ impl<'a> Model<'a> {
                     (5, 0)
                 }
             })
+            .collect();
+        let kill_crit = abilities
+            .iter()
+            .map(|(n, _)| talents.kill_crit(n))
             .collect();
         let combo_on_hit = abilities
             .iter()
@@ -672,6 +685,7 @@ impl<'a> Model<'a> {
             poisons,
             duration_bonus,
             energy_gain,
+            rage_gain,
             starts_stealthed,
             opener_discount,
             poison_chance_bonus: talents.poison_chance_percent,
@@ -682,6 +696,8 @@ impl<'a> Model<'a> {
             combo_refund,
             bleeding_percent,
             spare_energy: Cell::new(0.0),
+            kill_crit,
+            kills: f.kill_times(),
             combo_on_hit,
             max_energy_use,
             gates,

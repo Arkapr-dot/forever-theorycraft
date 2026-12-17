@@ -12,6 +12,8 @@
     "e2e": "node e2e/save-reload.mjs && node e2e/characters.mjs && node e2e/roles.mjs"
   },
   "dependencies": {
+    "@fontsource/source-sans-3": "5.3.2",
+    "@fontsource/source-serif-4": "5.3.2",
     "lucide-react": "1.92.0",
     "react": "19.3.1",
     "react-dom": "19.3.1"

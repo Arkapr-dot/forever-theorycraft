@@ -153,6 +153,9 @@ pub struct Ability {
     /// Spends all combo points; needs `min_combo_points` of them (default 5).
     #[serde(default)]
     pub finisher: bool,
+    /// Rage an ability without an attack gives on use (Bloodrage).
+    #[serde(default)]
+    pub rage_gain: f64,
     /// Energy a landed hit gives back; with no attack to roll, energy it gives on use.
     #[serde(default)]
     pub energy_gain: f64,
@@ -410,7 +413,8 @@ pub struct WeaponProc {
     pub min_damage: f64,
     #[serde(default)]
     pub max_damage: f64,
-    /// Chance in percent that the target resists it.
+    /// Least chance in percent that the target resists it; the character's special-attack
+    /// miss chance (lowered by hit) counts too when it is higher.
     #[serde(default)]
     pub resist_percent: f64,
     /// Crit damage multiplier of the proc.
@@ -642,6 +646,9 @@ pub struct Buff {
     /// All damage dealt, in percent, while it lasts (Death Wish).
     #[serde(default)]
     pub damage_percent: f64,
+    /// Melee swings and weapon attacks strike one more target in reach (Blade Flurry).
+    #[serde(default)]
+    pub cleave: bool,
 }
 
 impl Ability {

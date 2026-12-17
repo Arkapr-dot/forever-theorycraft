@@ -261,6 +261,57 @@ fn deep_wounds_bleeds_for_a_share_of_the_weapon_damage() {
 }
 
 #[test]
+fn deep_wounds_on_an_add_ends_with_the_add_window() {
+    // 4 s weapon, every swing crits, an add stands from 3 to 8 s while the boss cannot be
+    // hit. Swings: 0 s (boss), 4 s (add), 8 s (boss). The boss bleed from 0 ticks at 3 and 6 s
+    // (the swing at 8 refreshes it before its tick at 9; its own tick at 11 is out); the add bleed from 4 s ticks at 7 s
+    // and is gone when the window ends at 8 s, so the tick at 10 s never lands.
+    let (mut d, mut c) = crit_character(4.0, 10.5, &[]);
+    free_talents(&mut d, &["deep_wounds"]);
+    c.talents.insert("deep_wounds".into(), 3);
+    let mut away = forever_engine::UptimeWindow::new(8.0, forever_engine::Access::None);
+    away.add = Some(forever_engine::AddTarget {
+        level_diff: 0,
+        armor: 0.0,
+        others: 0,
+        boss_in_reach: false,
+    });
+    c.fight.uptime = vec![
+        forever_engine::UptimeWindow::new(3.0, forever_engine::Access::All),
+        away,
+    ];
+    let r = simulate(&d, &c).unwrap();
+    let average = 100.0 + 160.0 / 14.0 * 4.0;
+    let tick = average * 0.6 / 4.0;
+    let bleed = r.sources.iter().find(|s| s.name == "Deep Wounds").unwrap();
+    close(bleed.add_damage, tick);
+    close(bleed.damage, 2.0 * tick);
+}
+
+#[test]
+fn white_hits_on_an_add_give_rage_and_count_as_add_damage() {
+    // 4 s weapon, certain hits of 100 + 160 / 14 x 4 = 145.714, add from 3 s on (boss cannot
+    // be hit). Swings at 0 (boss), 4 and 8 (add): 1 boss hit and 2 add hits, and the
+    // rage of all three goes to Heroic Strike's pool.
+    let (d, mut c) = certain(100.0, 4.0, 10.0, &[]);
+    let mut away = forever_engine::UptimeWindow::new(10.0, forever_engine::Access::None);
+    away.add = Some(forever_engine::AddTarget {
+        level_diff: 0,
+        armor: 0.0,
+        others: 0,
+        boss_in_reach: false,
+    });
+    c.fight.uptime = vec![
+        forever_engine::UptimeWindow::new(3.0, forever_engine::Access::All),
+        away,
+    ];
+    let r = simulate(&d, &c).unwrap();
+    let hit = 100.0 + 160.0 / 14.0 * 4.0;
+    close(r.sources[0].damage, hit);
+    close(r.sources[0].add_damage, 2.0 * hit);
+}
+
+#[test]
 fn anger_management_gives_one_rage_every_three_seconds() {
     // One swing at 0 s (100 s weapon): 500 + 160 / 14 x 100 = 1642.86 damage. Execute opens at
     // 8 s with the swing's rage plus ticks at 3 and 6 s.
@@ -426,15 +477,38 @@ fn off_hand_rage_talent_and_unbridled_wrath_hand_calculated() {
 }
 
 #[test]
-fn unbridled_wrath_also_triggers_on_melee_abilities() {
-    // One white swing (100 s weapon) at 0 s, Bloodthirst at 0 s and 6 s: with the chance at 100%
-    // each of the three hits adds 1 rage before Execute at 8 s.
+fn unbridled_wrath_does_not_trigger_on_melee_abilities() {
+    // One white swing (100 s weapon) at 0 s, Bloodthirst at 0 s and 6 s: the chance at 100%
+    // adds 1 rage for the white hit only (the combat log shows no trigger on abilities).
     let (mut d, mut c) = certain(500.0, 100.0, 10.0, &["bloodthirst", "execute"]);
     d.abilities.get_mut("execute").unwrap().value.rage_cost = 15.0;
     free_talents(&mut d, &["unbridled_wrath"]);
     set_per_rank(&mut d, "unbridled_wrath", 20.0);
     c.talents.insert("unbridled_wrath".into(), 5);
-    let rage = (500.0 + 160.0 / 14.0 * 100.0) * rage_per_damage() + 3.0;
+    let rage = (500.0 + 160.0 / 14.0 * 100.0) * rage_per_damage() + 1.0;
+    let r = simulate(&d, &c).unwrap();
+    close(
+        damage_of(&r, "execute"),
+        600.0 + 15.0 * (rage.min(100.0) - 15.0),
+    );
+}
+
+#[test]
+fn bloodrage_and_reckless_swings_give_rage_on_use() {
+    // Bloodrage gives 20 rage at 0 s (10 now, 10 over 10 s), Improved Berserker Rage 2 gives
+    // 10 on Berserker Rage, Reckless Swings 20: 50 rage in all, so Execute at 8 s (100 s
+    // weapon: one swing's rage as well) spends the lot above its cost.
+    let (mut d, mut c) = certain(
+        500.0,
+        100.0,
+        10.0,
+        &["bloodrage", "berserker_rage", "reckless_swings", "execute"],
+    );
+    d.abilities.get_mut("execute").unwrap().value.rage_cost = 15.0;
+    free_talents(&mut d, &["improved_berserker_rage", "reckless_swings"]);
+    c.talents.insert("improved_berserker_rage".into(), 2);
+    c.talents.insert("reckless_swings".into(), 1);
+    let rage = (500.0 + 160.0 / 14.0 * 100.0) * rage_per_damage() + 50.0;
     let r = simulate(&d, &c).unwrap();
     close(
         damage_of(&r, "execute"),
@@ -524,4 +598,4 @@ fn orc_warrior_example_is_legal_and_matches_its_golden() {
     assert!((a.dps_mean - GOLDEN_DPS).abs() < 1e-6, "dps {}", a.dps_mean);
 }
 
-const GOLDEN_DPS: f64 = 187.87060431723722;
+const GOLDEN_DPS: f64 = 189.38343549800743;
