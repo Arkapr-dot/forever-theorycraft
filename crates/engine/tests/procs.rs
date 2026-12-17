@@ -98,6 +98,7 @@ fn proc(name: &str) -> OnHitProc {
         haste_percent: 0.0,
         creature: None,
         creature_attack_power: 0.0,
+        auto_shot: false,
         status: Status::Verified,
         source: "test".into(),
     }

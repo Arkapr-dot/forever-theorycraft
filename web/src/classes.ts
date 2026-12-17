@@ -69,7 +69,8 @@ const ui: Record<string, Pick<ClassInfo, "subtitle" | "rotation" | "defaultRace"
     },
     defaultRace: "night_elf",
     subtitle: "Lone Wolf hunter DPS simulator for WoW Forever",
-    rotation: ["hunters_mark", "rapid_fire", "serpent_sting", "aimed_shot", "multi_shot", "arcane_shot", "sniper_shot"],
+    // The potion and the rune wait until their whole amount fits in the mana pool.
+    rotation: ["major_mana_potion", "demonic_rune", "hunters_mark", "rapid_fire", "serpent_sting", "aimed_shot", "multi_shot", "arcane_shot", "sniper_shot"],
   },
   rogue: {
     family: "melee",

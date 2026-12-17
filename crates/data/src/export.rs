@@ -21,7 +21,7 @@ pub fn export(conn: &Connection) -> Result<Vec<File>, DataError> {
         conn,
         "SELECT name, chance_percent, procs_per_minute, normalized, min_damage, max_damage, school, dot_damage,
                 dot_seconds, extra_attacks, extra_attack_power, main_hand_only, energy, swings_only, strength,
-                attack_power, haste_percent, creature, creature_attack_power, duration, status, source FROM proc",
+                attack_power, haste_percent, creature, creature_attack_power, duration, auto_shot, status, source FROM proc",
     )?
     .into_iter()
     .map(|p| (text(&p["name"]), Value::Object(p)))
@@ -301,7 +301,7 @@ fn buffs(conn: &Connection, procs: &HashMap<String, Value>) -> Result<Value, Dat
     let mut list_ = Vec::new();
     for b in rows(
         conn,
-        "SELECT id, name, \"group\", armor_reduction, weapon_damage, stat_percent, proc, talent, effect, exclusive,
+        "SELECT id, name, \"group\", armor_reduction, weapon_damage, stat_percent, proc, proc_talent, talent, effect, exclusive,
                 preset, status, source, note FROM buff ORDER BY position",
     )? {
         let id = text(&b["id"]);
@@ -325,7 +325,7 @@ fn buffs(conn: &Connection, procs: &HashMap<String, Value>) -> Result<Value, Dat
         if let Some(p) = b.get("proc") {
             o.insert("proc".into(), procs[&text(p)].clone());
         }
-        o.extend(pick(&b, &["talent", "effect", "exclusive", "preset", "status", "source", "note"]));
+        o.extend(pick(&b, &["proc_talent", "talent", "effect", "exclusive", "preset", "status", "source", "note"]));
         list_.push(Value::Object(o));
     }
     let mut out = meta(conn, "buffs.json")?;

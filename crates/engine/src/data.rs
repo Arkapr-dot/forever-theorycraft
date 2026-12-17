@@ -159,6 +159,10 @@ pub struct Ability {
     /// Energy a landed hit gives back; with no attack to roll, energy it gives on use.
     #[serde(default)]
     pub energy_gain: f64,
+    /// Mana it restores when used, with no attack to roll (a mana potion or rune). It is
+    /// used only when the whole amount fits in the mana pool.
+    #[serde(default)]
+    pub mana_gain: f64,
     /// Strikes with the off-hand weapon, for the off hand's share of damage.
     #[serde(default)]
     pub off_hand: bool,
@@ -468,6 +472,9 @@ pub struct OnHitProc {
     /// Only hits with the off hand can trigger it (an enchant on the off-hand weapon).
     #[serde(default, skip_serializing_if = "is_false")]
     pub off_hand_only: bool,
+    /// Only a hunter's Auto Shot triggers it (Deadly Aspects), no swing or ability.
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub auto_shot: bool,
     /// Only white swings trigger it, not abilities.
     #[serde(default, skip_serializing_if = "is_false")]
     pub swings_only: bool,

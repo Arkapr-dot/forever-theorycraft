@@ -445,6 +445,30 @@
    "status": "sourced",
    "source": "fc-site (foreverchanges.pro, build 1.60.1.71427) item 18262, read 17 Dec 2026",
    "note": "+2% critical strike chance on a melee weapon for 30 minutes. One stone or poison per weapon; the bonus counts for both hands, as cmangos applies a weapon-bound crit aura to every fitting weapon (assumed for Forever)."
+  },
+  {
+   "id": "aspect_of_the_hawk",
+   "name": "Aspect of the Hawk",
+   "group": "raid",
+   "for": ["ranged"],
+   "stats": {
+    "ranged_attack_power": 120
+   },
+   "proc": {
+    "name": "deadly_aspects",
+    "chance_percent": 2,
+    "haste_percent": 30,
+    "duration": 12,
+    "auto_shot": true,
+    "status": "sourced",
+    "source": "fc-site (foreverchanges.pro, build 1.60.1.71427) /talents/hunter, Deadly Aspects: while Aspect of the Hawk is active, Auto Shot has a 2% chance per rank of increasing ranged attack speed by 30% for 12 sec"
+   },
+   "proc_talent": "deadly_aspects",
+   "exclusive": "aspect",
+   "preset": "raid",
+   "status": "sourced",
+   "source": "fc-site (foreverchanges.pro, build 1.60.1.71427) hunter spellbook, spell 25296 (rank 7, +120 ranged attack power, same as Classic), read 17 Dec 2026",
+   "note": "The hunter's own aspect, on for the whole fight (its 120 mana is not spent). Deadly Aspects adds the Auto Shot haste proc."
   }
  ]
 }

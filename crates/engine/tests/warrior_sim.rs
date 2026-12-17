@@ -291,10 +291,11 @@ fn deep_wounds_on_an_add_ends_with_the_add_window() {
 #[test]
 fn white_hits_on_an_add_give_rage_and_count_as_add_damage() {
     // 4 s weapon, certain hits of 100 + 160 / 14 x 4 = 145.714, add from 3 s on (boss cannot
-    // be hit). Swings at 0 (boss), 4 and 8 (add): 1 boss hit and 2 add hits, and the
-    // rage of all three goes to Heroic Strike's pool.
-    let (d, mut c) = certain(100.0, 4.0, 10.0, &[]);
-    let mut away = forever_engine::UptimeWindow::new(10.0, forever_engine::Access::None);
+    // be hit). Swings at 0 (boss), 4 and 8 (add): 1 boss hit and 2 add hits. An 11 s fight
+    // opens Execute at 8.8 s, after all three swings: rage 3 x 145.714 x 0.03252 = 14.22.
+    let (mut d, mut c) = certain(100.0, 4.0, 11.0, &["execute"]);
+    d.abilities.get_mut("execute").unwrap().value.rage_cost = 10.0;
+    let mut away = forever_engine::UptimeWindow::new(11.0, forever_engine::Access::None);
     away.add = Some(forever_engine::AddTarget {
         level_diff: 0,
         armor: 0.0,
@@ -307,8 +308,87 @@ fn white_hits_on_an_add_give_rage_and_count_as_add_damage() {
     ];
     let r = simulate(&d, &c).unwrap();
     let hit = 100.0 + 160.0 / 14.0 * 4.0;
+    let rage = 3.0 * hit * rage_per_damage();
+    assert!((rage - 14.22).abs() < 0.01);
     close(r.sources[0].damage, hit);
     close(r.sources[0].add_damage, 2.0 * hit);
+    close(r.sources[1].add_damage, 600.0 + 15.0 * (rage - 10.0));
+}
+
+#[test]
+fn death_wish_raises_whirlwind_extra_targets_but_not_fire_procs() {
+    // Death Wish (+20%) is up from the first swing on: Whirlwind (both hands 50% off hand,
+    // 100 + 160 / 14 x 2.4) hits the boss and 3 adds, each at x 1.2.
+    let (d, mut c) = certain(100.0, 2.0, 5.0, &["death_wish", "whirlwind"]);
+    c.off_hand = Some(weapon(100.0, 2.0));
+    c.fight.targets = vec![forever_engine::TargetWindow {
+        until_seconds: 5.0,
+        extra_targets: 3,
+    }];
+    let r = simulate(&d, &c).unwrap();
+    let both = (100.0 + 160.0 / 14.0 * 2.4) * 1.5 * 1.2;
+    close(damage_of(&r, "whirlwind"), both);
+    close(r.sources[2].add_damage, 3.0 * both);
+}
+
+fn fire_proc(school: &str) -> forever_engine::OnHitProc {
+    forever_engine::OnHitProc {
+        name: "spark".into(),
+        chance_percent: 100.0,
+        min_damage: 50.0,
+        max_damage: 50.0,
+        crit_multiplier: 1.5,
+        procs_per_minute: None,
+        extra_attack_power: None,
+        main_hand_only: true,
+        off_hand_only: false,
+        swings_only: false,
+        auto_shot: false,
+        strength: 0.0,
+        duration: 0.0,
+        energy: 0.0,
+        normalized: false,
+        school: Some(school.into()),
+        dot_damage: 0.0,
+        dot_seconds: 0.0,
+        extra_attacks: 0,
+        attack_power: 0.0,
+        haste_percent: 0.0,
+        creature: None,
+        creature_attack_power: 0.0,
+        status: forever_engine::Status::Placeholder,
+        source: "test".into(),
+    }
+}
+
+#[test]
+fn death_wish_raises_physical_procs_only() {
+    // Swings at 0 and 2 s, Death Wish after the first: the proc deals 50 at 0 s and, at 2 s,
+    // 50 x 1.2 = 60 when physical but 50 when it is fire.
+    let (d, mut c) = certain(100.0, 2.0, 3.0, &["death_wish"]);
+    c.procs = vec![fire_proc("physical")];
+    let r = simulate(&d, &c).unwrap();
+    close(damage_of(&r, "spark"), 110.0);
+    c.procs = vec![fire_proc("fire")];
+    let r = simulate(&d, &c).unwrap();
+    close(damage_of(&r, "spark"), 100.0);
+}
+
+#[test]
+fn unbridled_wrath_triggers_on_a_landed_heroic_strike() {
+    // 6 s weapon: white swing at 0 s, Heroic Strike (no cost) on the swing at 6 s. At 100%
+    // the chance gives 1 rage on each; Execute at 8 s sees both: white rage + 2.
+    let (mut d, mut c) = certain(500.0, 6.0, 10.0, &["heroic_strike", "execute"]);
+    d.abilities.get_mut("execute").unwrap().value.rage_cost = 15.0;
+    free_talents(&mut d, &["unbridled_wrath"]);
+    set_per_rank(&mut d, "unbridled_wrath", 20.0);
+    c.talents.insert("unbridled_wrath".into(), 5);
+    let rage = (500.0 + 160.0 / 14.0 * 6.0) * rage_per_damage() + 2.0;
+    let r = simulate(&d, &c).unwrap();
+    close(
+        damage_of(&r, "execute"),
+        600.0 + 15.0 * (rage.min(100.0) - 15.0),
+    );
 }
 
 #[test]
@@ -598,4 +678,4 @@ fn orc_warrior_example_is_legal_and_matches_its_golden() {
     assert!((a.dps_mean - GOLDEN_DPS).abs() < 1e-6, "dps {}", a.dps_mean);
 }
 
-const GOLDEN_DPS: f64 = 189.38343549800743;
+const GOLDEN_DPS: f64 = 191.386155629733;

@@ -434,6 +434,8 @@ impl<'a> Model<'a> {
                     energy = (energy + extra.energy_gain + out.energy_gain).min(self.energy_max);
                     extra.energy_gain = 0.0;
                     out.energy_gain = 0.0;
+                    mana = (mana + extra.mana_gain).min(self.stats.mana);
+                    extra.mana_gain = 0.0;
                     if self.abilities[i].1.resets_auto_shot {
                         next_auto = t + interval;
                     }
@@ -483,9 +485,11 @@ impl<'a> Model<'a> {
                         );
                         out.add(t, dealt);
                         // Rage is spent only when the swing connects; it gives none itself
-                        // (rage comes from white damage only, assumed).
+                        // (rage comes from white damage only, assumed), only Unbridled Wrath's chance.
                         if out.tally[i + 1].misses + out.tally[i + 1].dodges == missed {
                             rage -= self.abilities[i].1.rage_cost;
+                            // Unbridled Wrath triggers on a landed Heroic Strike (combat log: 63%).
+                            out.rage_gain += self.rage_on_hit_chance(&mut rng);
                         }
                     } else {
                         self.swing(
@@ -544,6 +548,9 @@ impl<'a> Model<'a> {
                 out.tally[0].credit(dmg, out.on_add);
                 out.add(t, dmg);
                 log(&mut out, t, 0, outcome_name(o), dmg);
+                if dmg > 0.0 {
+                    self.auto_shot_procs(t, &mut rng, &mut out, &log);
+                }
                 next_auto = t + interval;
             }
 
@@ -765,6 +772,8 @@ impl<'a> Model<'a> {
                         // Stealthed at the pull with an opener in the rotation: it opens the
                         // fight, whatever its place; nothing that would break stealth goes first.
                         && !(defer_swings && stealthed && !a.requires_stealth && !a.keeps_stealth)
+                        // A potion or rune waits until its whole amount fits.
+                        && !(a.mana_gain > 0.0 && mana + a.mana_gain > self.stats.mana + EPS)
                         && !(a.requires_dagger && !dagger)
                         // Both weapons (Mutilate): an off hand, a dagger too when daggers are needed.
                         && !(a.both_hands
@@ -865,6 +874,8 @@ impl<'a> Model<'a> {
                     energy = (energy + extra.energy_gain + out.energy_gain).min(self.energy_max);
                     extra.energy_gain = 0.0;
                     out.energy_gain = 0.0;
+                    mana = (mana + extra.mana_gain).min(self.stats.mana);
+                    extra.mana_gain = 0.0;
                     rage = (rage + out.rage_gain).min(self.rage_max);
                     out.rage_gain = 0.0;
                 }

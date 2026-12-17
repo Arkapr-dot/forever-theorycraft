@@ -246,6 +246,25 @@ fn separate_damage_talents_multiply() {
 }
 
 #[test]
+fn improved_tracking_needs_a_trackable_creature_type() {
+    let mut c = plain();
+    let mut t = PATH.to_vec();
+    t.push(("improved_tracking", 5));
+    c.talents = build(&t);
+    let auto = |c: &Character| simulate(&data(), c).unwrap().sources[0].damage;
+    c.fight.creature_type = Some("Dragonkin".into());
+    let tracked = auto(&c);
+    c.fight.creature_type = Some("Mechanical".into());
+    let untracked = auto(&c);
+    // 5% against a dragonkin, nothing against a mechanical; a boss with no type counts as trackable.
+    close(tracked / untracked, 1.05);
+    c.fight.creature_type = None;
+    close(auto(&c), tracked);
+    c.fight.creature_type = Some("humanoid".into());
+    close(auto(&c), tracked);
+}
+
+#[test]
 fn a_prerequisite_with_no_points_blocks() {
     let mut c = night_elf();
     let mut t = PATH.to_vec();
@@ -474,4 +493,109 @@ fn mortal_shots_raises_serpent_sting_tick_crits_hand_calculated() {
     c.talents = build(&t);
     let more = simulate(&data(), &c).unwrap().sources[1].damage;
     close(more / base, 2.3 / 2.0);
+}
+
+#[test]
+fn deadly_aspects_haste_proc_on_auto_shot_hand_calculated() {
+    let mut c = plain();
+    c.target_level_diff = 0;
+    c.gear_hit_percent = 5.0; // no misses against an equal-level target
+    let shots = |c: &Character| simulate(&data(), c).unwrap().sources[0].casts;
+    // A 3 s weapon, a 29 s fight: shots at 0, 3, ... 27 s.
+    assert_eq!(shots(&c), 10.0);
+    // A certain 100% haste proc lasting 12 s, refreshed by every shot: the shot at 0 s is
+    // followed 3 s later (the proc starts after it), then every 1.5 s: 0, 3, 4.5, ... 28.5 s.
+    let mut p: forever_engine::OnHitProc = serde_json::from_str(
+        r#"{"name":"deadly_aspects","chance_percent":100,"haste_percent":100,"duration":12,
+            "auto_shot":true,"status":"sourced","source":"test"}"#,
+    )
+    .unwrap();
+    c.procs = vec![p.clone()];
+    assert_eq!(shots(&c), 19.0);
+    // A proc that is not Auto Shot's does nothing for a hunter.
+    p.auto_shot = false;
+    c.procs = vec![p];
+    assert_eq!(shots(&c), 10.0);
+}
+
+#[test]
+fn aspect_of_the_hawk_gives_attack_power_and_deadly_aspects_chance() {
+    let db = forever_engine::BuffDb::from_json(include_str!("../../../data/buffs.json")).unwrap();
+    let mut c = plain();
+    c.talents.clear();
+    c.buffs = vec!["aspect_of_the_hawk".into()];
+    // No Deadly Aspects: only the 120 ranged attack power.
+    let (g, _) = forever_engine::apply_buffs(&data(), &c, &db).unwrap();
+    close(g.gear_attack_power, 120.0);
+    assert!(g.procs.is_empty());
+    // Rank 5: 2% per rank is a 10% chance per Auto Shot.
+    c.talents = build(&[("deadly_aspects", 5)]);
+    let (g, _) = forever_engine::apply_buffs(&data(), &c, &db).unwrap();
+    close(g.procs[0].chance_percent, 10.0);
+    close(g.procs[0].haste_percent, 30.0);
+    close(g.procs[0].duration, 12.0);
+}
+
+/// Fixed-seed golden: the example build with Aspect of the Hawk and Deadly Aspects 5 in
+/// place of Improved Arcane Shot 5.
+#[test]
+fn aspect_of_the_hawk_with_deadly_aspects_golden() {
+    let db = forever_engine::BuffDb::from_json(include_str!("../../../data/buffs.json")).unwrap();
+    let mut c = night_elf();
+    c.talents.remove("improved_arcane_shot");
+    c.talents.insert("deadly_aspects".into(), 5);
+    c.buffs = vec!["aspect_of_the_hawk".into()];
+    let (g, _) = forever_engine::apply_buffs(&data(), &c, &db).unwrap();
+    let a = simulate(&data(), &g).unwrap();
+    assert_eq!(a.dps_mean, simulate(&data(), &g).unwrap().dps_mean);
+    assert!(
+        (a.dps_mean - 135.88582603652733).abs() < 1e-6,
+        "dps {}",
+        a.dps_mean
+    );
+}
+
+#[test]
+fn a_mana_potion_waits_until_its_whole_amount_fits_hand_calculated() {
+    let mut c = plain();
+    c.mana = 2400.0;
+    c.mp5 = 0.0;
+    c.spirit = 0.0;
+    c.talents.clear();
+    c.fight.duration_seconds = 61.0;
+    c.rotation = vec!["major_mana_potion".into(), "arcane_shot".into()];
+    let r = simulate(&data(), &c).unwrap();
+    // Arcane Shot costs 189 every 6 s (0, 6, ... 60 s) and the tick right before each cast
+    // from 6 s on gives 15 back (the five-second rule is over): after the k-th cast
+    // 2400 - 189 k + 15 (k - 1) is 645 at 54 s and 471 at 60 s. The 1800 mana (the middle
+    // of 1350 to 2250) fits only from 600 down, so the potion comes at 60 s: 2271.
+    let mana_at = |s: f64| r.mana.iter().find(|p| p.time == s).unwrap().mana;
+    close(mana_at(55.0), 645.0);
+    close(mana_at(60.0), 2271.0);
+    let potion = r
+        .sources
+        .iter()
+        .find(|s| s.name == "major_mana_potion")
+        .unwrap();
+    assert_eq!(potion.casts, 1.0);
+}
+
+/// Fixed-seed golden: the example build on a small mana pool with a potion and a rune.
+#[test]
+fn mana_potion_and_rune_golden() {
+    let mut c = night_elf();
+    c.mana = 3000.0;
+    c.rotation.splice(
+        0..0,
+        ["major_mana_potion".to_string(), "demonic_rune".to_string()],
+    );
+    let a = simulate(&data(), &c).unwrap();
+    assert_eq!(a.dps_mean, simulate(&data(), &c).unwrap().dps_mean);
+    let used = |n: &str| a.sources.iter().find(|s| s.name == n).unwrap().casts;
+    assert!(used("major_mana_potion") > 0.0 && used("demonic_rune") > 0.0);
+    assert!(
+        (a.dps_mean - 190.69567344021294).abs() < 1e-6,
+        "dps {}",
+        a.dps_mean
+    );
 }

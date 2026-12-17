@@ -274,9 +274,9 @@
   },
   "crit_damage_multiplier": {
    "value": 2.0,
-   "status": "sourced",
+   "status": "placeholder",
    "source": "combat-log-hyjal: rogue crits vs normal hits on level-63 bosses, median 2.00 (white swings n 313, p5-p95 1.99-2.08; abilities and bleeds 2.0)",
-   "note": "Verified for the rogue (melee and bleed crits deal 2x). The same crit rule is assumed for the warrior: not logged yet, so check a warrior combat log."
+   "note": "Verified for the rogue (melee and bleed crits deal 2x). The same crit rule is assumed for the warrior: not logged yet, so check a warrior combat log. Rests on a rogue log, not a warrior one: check in game."
   },
   "stance_crit_percent": {
    "value": 3.0,
@@ -292,7 +292,7 @@
   },
   "rage_from_damage_dealt": {
    "value": 7.5,
-   "status": "placeholder",
+   "status": "conflict",
    "source": "cmangos mangos-classic: Player::RewardRage (declaration found by code search; body not read this session)",
    "note": "Classic: rage from a hit = damage x 7.5 / c for the attacker (2.5 / c for the one hit). Forever has no published rage formula (foreverchanges.pro lists none); check the rage a white hit gives in game. Classic formula, not confirmed for Forever (no Forever source found on foreverchanges.pro, its patch notes or the class page). Combat log check (combat-log-hyjal, 16 Dec 2026): the rage between a main-hand white swing and the next ability cast is about 2.4 whether the hit does 100 or 600 damage, crit or not, at attack power 1900 or 2400 (about 730 clean swings), which contradicts a per-damage formula; rage from damage taken is about 0.013 per point (Classic 2.5 / c = 0.0106). Swings followed by another swing show about 4.4, so the rule is not settled: check the rage a white hit gives in game."
   },
