@@ -704,6 +704,31 @@ fn death_mark_stores_only_damage_to_its_own_target_hand_calculated() {
 }
 
 #[test]
+fn death_mark_on_an_add_ends_with_the_add() {
+    use forever_engine::{Access, AddTarget, UptimeWindow};
+    let (d, mut c) = certain();
+    c.weapon = Some(weapon(100.0, 2.0));
+    c.off_hand = Some(weapon(100.0, 2.0));
+    c.rotation = vec!["death_mark".into(), "hemorrhage".into()];
+    c.min_combo_points.insert("death_mark".into(), 1);
+    c.fight.duration_seconds = 8.0;
+    // The boss is away until 3 s: Death Mark goes on the add at 1 s, which is gone at 3 s,
+    // before the mark would pay out at 7 s.
+    let mut away = UptimeWindow::new(3.0, Access::None);
+    away.add = Some(AddTarget {
+        level_diff: c.target_level_diff,
+        armor: 0.0,
+        others: 0,
+        boss_in_reach: false,
+    });
+    c.fight.uptime = vec![away];
+    picks(&mut c, MARK);
+    let r = simulate(&d, &c).unwrap();
+    assert_eq!(source(&r, "death_mark").add_damage, 0.0);
+    assert!(!r.log.iter().any(|e| e.event == "payout" && e.time < 7.5));
+}
+
+#[test]
 fn death_mark_stores_bleeds_at_twice_the_rate_and_stops_at_its_cap() {
     let (mut d, mut c) = certain();
     c.weapon = Some(weapon(100.0, 2.0));

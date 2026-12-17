@@ -50,6 +50,7 @@ pub(crate) struct RunOut {
     /// When each proc's buff runs out.
     pub(super) proc_until: Vec<f64>,
     /// Each proc's damage over time on the target, if running.
+    /// (On the boss, then on an add.)
     pub(super) proc_dots: Vec<Option<ProcDot>>,
     /// Energy restored by procs, not yet added.
     pub(super) energy_gain: f64,
@@ -175,7 +176,7 @@ impl<'a> Model<'a> {
             mark: None,
             poison_dots: [None, None],
             proc_until: vec![0.0; self.procs.len()],
-            proc_dots: vec![None; self.procs.len()],
+            proc_dots: vec![None; 2 * self.procs.len()],
             energy_gain: 0.0,
             armor_debuff: (f64::NEG_INFINITY, 0.0),
         };
@@ -476,15 +477,15 @@ impl<'a> Model<'a> {
                 next_auto = t + interval;
             }
 
-            // Damage over time on an add ends with the add.
+            // Damage over time and a mark on an add end with the add.
             if !self.fight.add_up(t) {
                 dots[n..].iter_mut().for_each(|d| *d = None);
-                for d in &mut out.proc_dots {
-                    if d.as_ref().is_some_and(|d| d.on_add) {
-                        *d = None;
-                    }
-                }
+                let p = self.procs.len();
+                out.proc_dots[p..].iter_mut().for_each(|d| *d = None);
                 out.poison_dots[1] = None;
+                if out.mark.as_ref().is_some_and(|m| m.on_add) {
+                    out.mark = None;
+                }
             }
 
             // Damage over time ticks.
@@ -498,7 +499,8 @@ impl<'a> Model<'a> {
                         if d.bleed && extra.bleed_until > t + EPS {
                             dmg *= 1.0 + extra.bleed_percent / 100.0;
                         }
-                        if d.can_crit && rng.unit() * 100.0 < self.st().crit_percent {
+                        if d.can_crit && rng.unit() * 100.0 < self.st_for(d.on_add, t).crit_percent
+                        {
                             dmg *= self.crit_mult[i + 1];
                             out.tally[i + 1].crits += 1.0;
                         }
@@ -522,14 +524,15 @@ impl<'a> Model<'a> {
 
             // Damage over time from procs: magic or bleeding, never a crit.
             let row0 = n + 1;
-            for k in 0..self.procs.len() {
-                if let Some(d) = out.proc_dots[k].as_mut().filter(|d| d.next_tick <= t + EPS) {
+            for s in 0..2 * self.procs.len() {
+                let k = s % self.procs.len();
+                if let Some(d) = out.proc_dots[s].as_mut().filter(|d| d.next_tick <= t + EPS) {
                     let dmg = d.tick_damage * self.fight.damage_factor(t);
                     let on_add = d.on_add;
                     d.ticks_left -= 1;
                     d.next_tick += d.interval;
                     if d.ticks_left == 0 {
-                        out.proc_dots[k] = None;
+                        out.proc_dots[s] = None;
                     }
                     out.tally[row0 + k].credit(dmg, on_add);
                     out.tally[row0 + k].ticks += 1.0;
@@ -567,7 +570,7 @@ impl<'a> Model<'a> {
                     * self.damage_mult[i + 1]
                     * (1.0 + (self.poison_damage_bonus + venom) / 100.0)
                     * self.fight.damage_factor(t);
-                let crit = rng.unit() * 100.0 < self.st().crit_percent;
+                let crit = rng.unit() * 100.0 < self.st_for(on_add, t).crit_percent;
                 if crit {
                     dmg *= p.crit_multiplier;
                 }

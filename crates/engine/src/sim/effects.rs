@@ -161,7 +161,9 @@ impl<'a> Model<'a> {
             if p.dot_damage > 0.0 {
                 let ticks = (p.dot_seconds / PROC_DOT_PERIOD).round().max(1.0);
                 let interval = p.dot_seconds / ticks;
-                out.proc_dots[k] = Some(ProcDot {
+                // The boss and an add each carry their own.
+                let slot = k + if out.on_add { self.procs.len() } else { 0 };
+                out.proc_dots[slot] = Some(ProcDot {
                     next_tick: t + interval,
                     ticks_left: ticks as u32,
                     tick_damage: p.dot_damage / ticks,
