@@ -483,9 +483,11 @@ impl<'a> Model<'a> {
                         );
                         out.add(t, dealt);
                         // Rage is spent only when the swing connects; it gives none itself
-                        // (rage comes from white damage only, assumed).
+                        // (rage comes from white damage only, assumed), only Unbridled Wrath's chance.
                         if out.tally[i + 1].misses + out.tally[i + 1].dodges == missed {
                             rage -= self.abilities[i].1.rage_cost;
+                            // Unbridled Wrath triggers on a landed Heroic Strike (combat log: 63%).
+                            out.rage_gain += self.rage_on_hit_chance(&mut rng);
                         }
                     } else {
                         self.swing(

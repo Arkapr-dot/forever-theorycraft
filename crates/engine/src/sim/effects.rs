@@ -192,7 +192,12 @@ impl<'a> Model<'a> {
                     p.crit_multiplier
                 };
             }
-            dmg *= self.damage_factor(t);
+            // Buffs such as Death Wish raise physical damage only.
+            dmg *= if physical {
+                self.damage_factor(t)
+            } else {
+                self.fight.damage_factor(t)
+            };
             if physical {
                 dmg *= self.hand_armor(off_hand, t, out.debuff_armor(t));
             }
@@ -709,12 +714,14 @@ impl<'a> Model<'a> {
                     };
                     if landed(o) && boss {
                         let debuff = out.debuff_armor(t);
-                        let hit = self.direct_damage(i, o, rng, rap, points, t, hand, debuff);
+                        let hit = self.direct_damage(i, o, rng, rap, points, t, hand, debuff)
+                            * self.buff_damage.get();
                         out.tally[i + 1].damage += hit;
                         out.add_to_boss(t, hit);
                         log(out, t, i + 1, &format!("{} (boss)", outcome_name(o)), hit);
                     } else if landed(o) {
-                        let add = self.direct_damage(i, o, rng, rap, points, t, hand, 0.0);
+                        let add = self.direct_damage(i, o, rng, rap, points, t, hand, 0.0)
+                            * self.buff_damage.get();
                         out.tally[i + 1].add_damage += add;
                         out.add_to_adds(t, add);
                         log(out, t, i + 1, &format!("{} (add)", outcome_name(o)), add);
