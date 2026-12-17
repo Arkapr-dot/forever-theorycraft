@@ -89,7 +89,7 @@ fn same_seed_same_result_golden() {
 }
 
 // Moved when shots began to crit only after they land (two rolls).
-const GOLDEN_DPS: f64 = 219.5236445098913;
+const GOLDEN_DPS: f64 = 219.96699503989115;
 
 #[test]
 fn no_mana_means_no_abilities_with_cost() {
@@ -257,7 +257,7 @@ fn night_elf_hunter_60_golden() {
 }
 
 // Moved when shots began to crit only after they land (two rolls).
-const NIGHT_ELF_DPS: f64 = 120.18318006569478;
+const NIGHT_ELF_DPS: f64 = 120.27071294819491;
 
 #[test]
 fn night_elf_hunter_onyxia_golden() {
@@ -283,7 +283,7 @@ fn night_elf_hunter_onyxia_golden() {
 }
 
 // Moved when shots began to crit only after they land (two rolls).
-const ONYXIA_DPS: f64 = 88.57287917633192;
+const ONYXIA_DPS: f64 = 88.59883620903382;
 
 #[test]
 fn a_cast_fails_when_the_target_leaves_reach_before_it_lands() {
@@ -475,7 +475,7 @@ fn night_elf_hunter_60_precast_golden() {
 }
 
 // Moved when shots began to crit only after they land (two rolls).
-const NIGHT_ELF_PRECAST_DPS: f64 = 121.11608476374236;
+const NIGHT_ELF_PRECAST_DPS: f64 = 121.19036442811732;
 
 #[test]
 fn precast_waits_for_a_no_damage_opening() {
@@ -633,8 +633,8 @@ fn night_elf_hunter_60_adds_golden() {
 }
 
 // Moved when shots began to crit only after they land (two rolls).
-const NIGHT_ELF_ADDS_BOSS_DPS: f64 = 120.04168153413445;
-const NIGHT_ELF_ADDS_TOTAL_DPS: f64 = 123.622_247_068_148_33;
+const NIGHT_ELF_ADDS_BOSS_DPS: f64 = 120.13260477475944;
+const NIGHT_ELF_ADDS_TOTAL_DPS: f64 = 123.71317030877321;
 
 #[test]
 fn adds_are_counted_when_the_cast_starts() {
@@ -1093,4 +1093,4 @@ fn night_elf_hunter_60_buff_window_golden() {
     );
 }
 
-const NIGHT_ELF_BUFF_DPS: f64 = 137.03984514352504;
+const NIGHT_ELF_BUFF_DPS: f64 = 137.20843840665003;

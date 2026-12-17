@@ -458,3 +458,20 @@ fn apm_counts_rotation_abilities_hand_calculated() {
     // 5 Arcane Shots (0, 6, ..., 24 s) in 29 s; Auto Shot is not an action.
     close(r.apm, 5.0 / (29.0 / 60.0));
 }
+
+#[test]
+fn mortal_shots_raises_serpent_sting_tick_crits_hand_calculated() {
+    // combat-log-hyjal: Serpent Sting ticks crit for 2.3x, as Mortal Shots 5/5 gives (2 + 30% of the bonus).
+    let mut c = plain();
+    c.target_level_diff = 0;
+    c.gear_hit_percent = 5.0;
+    c.gear_crit_percent = 100.0; // every tick crits
+    c.rotation = vec!["serpent_sting".into()];
+    c.talents = build(&PATH);
+    let base = simulate(&data(), &c).unwrap().sources[1].damage;
+    let mut t = PATH.to_vec();
+    t.extend([("careful_aim", 5), ("mortal_shots", 5)]);
+    c.talents = build(&t);
+    let more = simulate(&data(), &c).unwrap().sources[1].damage;
+    close(more / base, 2.3 / 2.0);
+}

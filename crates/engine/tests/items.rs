@@ -305,7 +305,7 @@ fn real_gear_golden() {
     assert!((r.dps_mean - GOLDEN_DPS).abs() < 1e-6, "{}", r.dps_mean);
 }
 
-const GOLDEN_DPS: f64 = 192.516_808_240_213_32;
+const GOLDEN_DPS: f64 = 192.88572967771327;
 
 #[test]
 fn weapon_enchant_and_set_bonus_procs_are_simulated_instead_of_listed() {

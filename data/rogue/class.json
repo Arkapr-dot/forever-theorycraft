@@ -88,32 +88,33 @@
   },
   "base_miss_percent": {
    "value": 5.0,
-   "status": "sourced",
+   "status": "placeholder",
    "source": "fh-wiki: Ranged Attack Table; cmangos mangos-classic: Unit::CalculateEffectiveMissChance",
-   "note": "Miss chance at equal level."
+   "note": "Miss chance at equal level. Taken from Forever's ranged attack table (fh-wiki) and assumed the same for melee; check in game."
   },
   "miss_per_skill_gap_near": {
    "value": 0.1,
-   "status": "sourced",
+   "status": "placeholder",
    "source": "fh-wiki: Ranged Attack Table; cmangos mangos-classic: Unit::CalculateEffectiveMissChance",
-   "note": "Extra miss % per point of defense above weapon skill, while the gap is 10 or less."
+   "note": "Extra miss % per point of defense above weapon skill, while the gap is 10 or less. Taken from Forever's ranged attack table (fh-wiki) and assumed the same for melee; check in game."
   },
   "miss_per_skill_gap_far": {
    "value": 0.2,
-   "status": "sourced",
+   "status": "placeholder",
    "source": "fh-wiki: Ranged Attack Table; cmangos mangos-classic: Unit::CalculateEffectiveMissChance",
-   "note": "Same, once the gap is above 10 (the whole gap counts)."
+   "note": "Same, once the gap is above 10 (the whole gap counts). Taken from Forever's ranged attack table (fh-wiki) and assumed the same for melee; check in game."
   },
   "hit_suppression_gap": {
    "value": 10.0,
-   "status": "sourced",
-   "source": "fh-wiki: Ranged Attack Table; cmangos mangos-classic: Unit::CalculateEffectiveMissChance"
+   "status": "placeholder",
+   "source": "fh-wiki: Ranged Attack Table; cmangos mangos-classic: Unit::CalculateEffectiveMissChance",
+   "note": "Taken from Forever's ranged attack table (fh-wiki) and assumed the same for melee; check in game."
   },
   "hit_suppression_per_skill": {
    "value": 0.2,
-   "status": "sourced",
+   "status": "placeholder",
    "source": "fh-wiki: Ranged Attack Table; cmangos mangos-classic: Unit::CalculateEffectiveMissChance",
-   "note": "Part of the miss chance beyond a gap of 10 that hit cannot remove. Hit cap 9% against a +3 boss at skill 300 (miss is 8% at 0 hit, as in Classic)."
+   "note": "Part of the miss chance beyond a gap of 10 that hit cannot remove. Hit cap 9% against a +3 boss at skill 300 (miss is 8% at 0 hit, as in Classic). Taken from Forever's ranged attack table (fh-wiki) and assumed the same for melee; check in game."
   },
   "crit_suppression_per_level": {
    "value": 1.0,

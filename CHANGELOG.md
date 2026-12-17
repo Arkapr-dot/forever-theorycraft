@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Mortal Shots now raises Serpent Sting tick crits too (2.3x in the Hyjal log), which moves the hunter goldens by about 0.1 DPS. The rogue melee miss rows taken from the ranged attack table are now placeholders to check in game.
 - The big DPS number has a Fight | Active switch: active DPS divides by the time something the role counts can be hit, leaving out phases such as an untargetable boss. While the boss cannot be hit, every role now attacks the adds instead of standing idle. DoTs and poisons keep their own target, and moving or a fear still stops every attack.
 - The rogue crit damage multiplier (2.0) is now verified from the Hyjal combat log: crits against normal hits on level-63 bosses have a median of 2.00 for white swings, abilities and bleeds.
 - Security: the web app sends a Content Security Policy, only the Pages deploy job may publish, raw combat logs are gitignored, and SQLite is updated past RUSTSEC-2026-0459. A fight is capped at 3600 seconds and 100,000 fights, so a shared build file cannot hang a browser tab. ARCHITECTURE shows how a simulation flows from the page to the engine and the contracts between the parts.
