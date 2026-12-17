@@ -60537,11 +60537,15 @@
     },
     {
      "pieces": 5,
-     "stats": {},
+     "stats": {
+      "energy_cost_eviscerate": -5,
+      "energy_cost_rupture": -5
+     },
      "effects": [
       {
        "text": "Decrease the energy cost of Eviscerate and Rupture by 5.",
-       "kind": "unknown"
+       "kind": "unknown",
+       "simulated": true
       }
      ]
     }
@@ -61306,11 +61310,14 @@
    "bonuses": [
     {
      "pieces": 3,
-     "stats": {},
+     "stats": {
+      "damage_percent_vs_undead": 2
+     },
      "effects": [
       {
        "text": "Increases your damage against undead by 2%.",
-       "kind": "unknown"
+       "kind": "unknown",
+       "simulated": true
       }
      ]
     }
@@ -61323,11 +61330,14 @@
    "bonuses": [
     {
      "pieces": 3,
-     "stats": {},
+     "stats": {
+      "damage_percent_vs_undead": 2
+     },
      "effects": [
       {
        "text": "Increases your damage against undead by 2%.",
-       "kind": "unknown"
+       "kind": "unknown",
+       "simulated": true
       }
      ]
     }
@@ -61340,11 +61350,14 @@
    "bonuses": [
     {
      "pieces": 3,
-     "stats": {},
+     "stats": {
+      "damage_percent_vs_undead": 2
+     },
      "effects": [
       {
        "text": "Increases your damage against undead by 2%.",
-       "kind": "unknown"
+       "kind": "unknown",
+       "simulated": true
       }
      ]
     }
@@ -61357,11 +61370,14 @@
    "bonuses": [
     {
      "pieces": 3,
-     "stats": {},
+     "stats": {
+      "damage_percent_vs_undead": 2
+     },
      "effects": [
       {
        "text": "Increases your damage against undead by 2%.",
-       "kind": "unknown"
+       "kind": "unknown",
+       "simulated": true
       }
      ]
     }
@@ -61988,11 +62004,15 @@
     },
     {
      "pieces": 5,
-     "stats": {},
+     "stats": {
+      "energy_cost_eviscerate": -5,
+      "energy_cost_death_mark": -5
+     },
      "effects": [
       {
        "text": "Reduces the cost of your Eviscerate and Death Mark abilities by 5 Energy.",
-       "kind": "unknown"
+       "kind": "unknown",
+       "simulated": true
       }
      ]
     }

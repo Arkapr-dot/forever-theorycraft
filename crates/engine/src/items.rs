@@ -491,6 +491,17 @@ pub fn apply_gear(
                     out.gear_attack_power += v;
                 }
             }
+            // Damage against one creature type counts only against that boss.
+            s if s.starts_with("damage_percent_vs_") => {
+                if c.fight.is_creature(&s["damage_percent_vs_".len()..]) {
+                    out.gear_damage_percent += v;
+                }
+            }
+            s if s.starts_with("energy_cost_") => {
+                *out.gear_energy_cost
+                    .entry(s["energy_cost_".len()..].to_string())
+                    .or_default() += v;
+            }
             "hit_percent" => out.gear_hit_percent += v,
             "dodge_reduction_percent" => out.gear_dodge_reduction_percent += v,
             s if [&skill, &off_skill, &shoot_skill]

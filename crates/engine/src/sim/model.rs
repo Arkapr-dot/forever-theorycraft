@@ -226,7 +226,10 @@ impl<'a> Model<'a> {
                 .read(&format!("ability:{name}"), tagged)
                 .at_rank(c.level, chosen);
             a.mana_cost = (a.mana_cost * (1.0 + talents.mana_cost_percent(name) / 100.0)).max(0.0);
-            a.energy_cost = (a.energy_cost + talents.energy_cost(name)).max(0.0);
+            a.energy_cost = (a.energy_cost
+                + talents.energy_cost(name)
+                + c.gear_energy_cost.get(name).copied().unwrap_or(0.0))
+            .max(0.0);
             a.cooldown = (a.cooldown + talents.cooldown_seconds(name)).max(0.0);
             if a.weapon_proc.is_none() && a.cooldown <= 0.0 && !a.on_gcd && a.cast_time <= 0.0 {
                 return Err(format!(
@@ -292,7 +295,7 @@ impl<'a> Model<'a> {
             .collect();
         let damage_mult = sources
             .iter()
-            .map(|s| talents.damage_multiplier(s))
+            .map(|s| talents.damage_multiplier(s) * (1.0 + c.gear_damage_percent / 100.0))
             .collect();
         let crit_mult = sources
             .iter()

@@ -2472,3 +2472,63 @@ const COMBAT_HEALTH_BOSS_DPS: f64 = 212.16545282680556;
 const COMBAT_HEALTH_TOTAL_DPS: f64 = 324.3403244853762;
 const COMBAT_ADDS_BOSS_DPS: f64 = 215.54401211193198;
 const COMBAT_ADDS_TOTAL_DPS: f64 = 327.3473719743249;
+
+#[test]
+fn a_set_bonus_that_lowers_an_energy_cost_hand_calculated() {
+    // 79 Energy, no regeneration: Sinister Strike (45) leaves 34, one short of Eviscerate's
+    // 35. Madcap's 5-piece and Grimstitch's 5-piece take 5 off: Eviscerate (30) is cast.
+    let (mut d, mut c) = certain();
+    set(&mut d, "energy_max", 79.0);
+    set(&mut d, "energy_per_tick", 0.0);
+    set(&mut d, "starts_stealthed", 0.0);
+    c.rotation = vec!["eviscerate".into(), "sinister_strike".into()];
+    c.min_combo_points.insert("eviscerate".into(), 1);
+    c.fight.duration_seconds = 10.0;
+    let r = simulate(&d, &c).unwrap();
+    assert_eq!(source(&r, "eviscerate").casts, 0.0);
+    c.gear_energy_cost.insert("eviscerate".into(), -5.0);
+    let r = simulate(&d, &c).unwrap();
+    assert_eq!(source(&r, "eviscerate").casts, 1.0);
+    // The cost never goes below 0, and another ability's bonus does not apply to it.
+    c.gear_energy_cost.clear();
+    c.gear_energy_cost.insert("rupture".into(), -5.0);
+    let r = simulate(&d, &c).unwrap();
+    assert_eq!(source(&r, "eviscerate").casts, 0.0);
+}
+
+#[test]
+fn damage_from_gear_scales_every_hit_hand_calculated() {
+    // Undead Slayer's 3-piece: +2% damage against undead. The same fight and seed roll the
+    // same hits, so each source's damage is 1.02 times as large.
+    let (mut d, mut c) = certain();
+    set(&mut d, "energy_max", 1000.0);
+    set(&mut d, "base_crit_percent", -100.0);
+    c.rotation = vec!["sinister_strike".into()];
+    c.fight.duration_seconds = 10.0;
+    let base = simulate(&d, &c).unwrap();
+    c.gear_damage_percent = 2.0;
+    let more = simulate(&d, &c).unwrap();
+    assert!(base.dps_mean > 0.0);
+    close(more.dps_mean, base.dps_mean * 1.02);
+    close(
+        source(&more, "sinister_strike").damage,
+        source(&base, "sinister_strike").damage * 1.02,
+    );
+}
+
+#[test]
+fn combat_example_with_set_bonuses_golden() {
+    // Grimstitch's 5-piece (Eviscerate and Death Mark 5 Energy cheaper) and an Undead
+    // Slayer 3-piece (+2% damage) on the Combat example, fixed seed.
+    let (d, mut c) = geared(COMBAT);
+    c.gear_energy_cost.insert("eviscerate".into(), -5.0);
+    c.gear_damage_percent = 2.0;
+    let r = simulate(&d, &c).unwrap();
+    assert!(
+        (r.dps_mean - COMBAT_SET_DPS).abs() < 1e-6,
+        "dps {}",
+        r.dps_mean
+    );
+}
+
+const COMBAT_SET_DPS: f64 = 313.5805524947868;

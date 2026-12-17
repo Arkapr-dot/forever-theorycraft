@@ -13,9 +13,13 @@
 {"id":"block_percent"}
 {"id":"block_value"}
 {"id":"crit_percent"}
+{"id":"damage_percent_vs_undead"}
 {"id":"defense"}
 {"id":"dodge_percent"}
 {"id":"dodge_reduction_percent"}
+{"id":"energy_cost_death_mark"}
+{"id":"energy_cost_eviscerate"}
+{"id":"energy_cost_rupture"}
 {"id":"fire_resistance"}
 {"id":"fire_spell_damage"}
 {"id":"frost_resistance"}
