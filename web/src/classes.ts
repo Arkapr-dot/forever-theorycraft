@@ -33,6 +33,8 @@ export interface ClassInfo {
   races: RaceOption[];
   /** Ability priority a new character starts with. */
   rotation: string[];
+  /** A class that can play a second form for the whole fight: its id and the rotation (with conditions) it starts with. */
+  altForm?: { id: string; name: string; rotation: string[]; conditions?: Character["rotation_conditions"] };
   /** Poisons a new character puts on [main hand, off hand]. */
   poisons?: [string, string];
   defaultRace?: string;
@@ -56,7 +58,7 @@ export const fightFields: Field[] = [
   f("Random seed", (c) => c.fight.seed, (c, v) => (c.fight.seed = Math.round(v))),
 ];
 
-const ui: Record<string, Pick<ClassInfo, "subtitle" | "rotation" | "defaultRace" | "family" | "talents" | "poisons" | "notice">> = {
+const ui: Record<string, Pick<ClassInfo, "subtitle" | "rotation" | "defaultRace" | "family" | "talents" | "poisons" | "notice" | "altForm">> = {
   hunter: {
     family: "shots",
     // 38 Marksmanship / 13 Survival Lone Wolf build, as in examples/night-elf-hunter-60.json.
@@ -112,10 +114,13 @@ const ui: Record<string, Pick<ClassInfo, "subtitle" | "rotation" | "defaultRace"
     defaultRace: "night_elf",
     subtitle: "Feral cat druid DPS simulator for WoW Forever",
     notice:
-      "The druid stays in Cat Form for the whole fight: no powershifting, so Furor and shifting for energy are not simulated, and neither is Omen of Clarity. " +
-      "Many cat numbers (attack power, attack speed, energy, bleeds) are Classic stand-ins until checked in game, so treat druid DPS as an estimate.",
+      "The druid stays in one form for the whole fight: no powershifting, so Furor and shifting for energy are not simulated, and neither is Omen of Clarity. " +
+      "Bear is a fun DPS option (Dire Bear Form, Maul and Swipe): it does not shift, and rage from damage taken is not counted, only rage from damage dealt. " +
+      "Many cat and bear numbers (attack power, attack speed, energy, bleeds) are Classic stand-ins until checked in game, so treat druid DPS as an estimate.",
     // Bleeds first, Ferocious Bite at 5 points while Rip runs, Shred (from behind) builds the points.
     rotation: ["rake", "rip", "ferocious_bite", "shred"],
+    // Maul takes the next swing; Swipe only spends rage above Maul's 15.
+    altForm: { id: "bear", name: "Dire Bear", rotation: ["maul", "swipe"], conditions: { swipe: { min_rage: 35 } } },
   },
 };
 
@@ -219,6 +224,7 @@ export function newCharacter(cls: ClassInfo, race?: string, level = 60, keep?: P
     const kept = Object.entries(m ?? {}).filter(([id]) => cls.data?.abilities[id] !== undefined);
     return kept.length ? Object.fromEntries(kept) : undefined;
   };
+  if (sameClass && keep?.form && cls.altForm?.id === keep.form) c.form = keep.form;
   if (sameClass) {
     const conditions = known(keep?.rotation_conditions), ranks = known(keep?.ability_ranks), combo = known(keep?.min_combo_points);
     if (conditions) c.rotation_conditions = conditions;

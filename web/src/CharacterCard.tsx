@@ -75,6 +75,22 @@ export function CharacterCard({ c, cls, stats, manaOut, simulated, setC, openTal
                 {classes.map((k) => <option key={k.id} value={k.id} disabled={!k.ready}>{k.name}{k.ready ? "" : " (coming soon)"}</option>)}
               </select>
             </label>
+            {cls.altForm && (
+              <label className="inline pick">
+                <span>{c.form === cls.altForm.id ? cls.altForm.name : "Cat"}</span>
+                <ChevronDown size={14} aria-hidden />
+                <select value={c.form ?? ""} aria-label="Form" onChange={(e) => setC((o) => {
+                  const alt = cls.altForm!;
+                  const { form: _f, rotation_conditions: _k, ...rest } = o;
+                  return e.target.value === alt.id
+                    ? { ...rest, form: alt.id, rotation: [...alt.rotation], ...(alt.conditions && { rotation_conditions: structuredClone(alt.conditions) }) }
+                    : { ...rest, rotation: [...cls.rotation] };
+                })}>
+                  <option value="">Cat</option>
+                  <option value={cls.altForm.id}>{cls.altForm.name}</option>
+                </select>
+              </label>
+            )}
           </div>
         </div>
       </div>
@@ -102,7 +118,12 @@ export function CharacterCard({ c, cls, stats, manaOut, simulated, setC, openTal
           <div className="stat"><span>{data.auto_attack.ranged ? "Ranged speed" : "Attack speed"}</span><b>{s ? `${s.attack_interval.toFixed(2)} s` : "–"}</b></div>
         </section>
 
-        {s?.energy || (!s && data.values.energy_max) ? (
+        {c.form && data.values.rage_max ? (
+          <section className="statblock">
+            <h3>Resources</h3>
+            <div className="stat" title="Rage comes from damage dealt only"><span>Rage</span><b>{num(data, "rage_max").toFixed(0)}</b></div>
+          </section>
+        ) : s?.energy || (!s && data.values.energy_max) ? (
           <section className="statblock">
             <h3>Resources</h3>
             <div className="stat"><span>Energy</span><b>{s?.energy ? s.energy.max.toFixed(0) : "–"}</b></div>
