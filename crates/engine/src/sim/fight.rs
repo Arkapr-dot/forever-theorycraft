@@ -41,6 +41,10 @@ pub struct Fight {
     /// attack power against it counts.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub creature_type: Option<String>,
+    /// Seconds between an ability becoming usable and its press (reaction time
+    /// and latency); 0 presses at once.
+    #[serde(skip_serializing_if = "is_zero")]
+    pub reaction_seconds: f64,
 }
 
 /// From the previous step's end (or 0) until `until_seconds`, the target has `armor`.
@@ -230,6 +234,7 @@ impl Default for Fight {
             armor_ramp: Vec::new(),
             armor_groups: Vec::new(),
             creature_type: None,
+            reaction_seconds: 0.0,
         }
     }
 }

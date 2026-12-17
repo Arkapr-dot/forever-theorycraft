@@ -150,6 +150,9 @@ impl<'a> Model<'a> {
         if !(0.0..=100.0).contains(&f.precast_percent) {
             return Err("precast_percent must be between 0 and 100".into());
         }
+        if !(0.0..=2.0).contains(&f.reaction_seconds) {
+            return Err("reaction_seconds must be between 0 and 2".into());
+        }
         if !(1..=100_000).contains(&f.iterations) {
             return Err("iterations must be between 1 and 100000".into());
         }

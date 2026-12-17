@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- A fight setting for reaction time (`fight.reaction_seconds`, 0 to 2 s, default 0) delays each press after the ability becomes usable; the CLI takes `--reaction <seconds>` and the Fight page has a Reaction time input. No golden moves.
 - Weapon enchants Lifestealing (30 Shadow damage, 6 per minute) and Demonslaying (75-125 Holy against demons) proc, and Beastslayer and Elemental Slayer add their damage to every hit against that creature type. The heal and the stun are not simulated. No golden moves.
 - On-use Agility and crit trinkets are simulated: Flamebreak Talisman (+33 Agility for 30 s) and Blackhand's Breadth (+5% crit for 20 s), each on a 5 min cooldown; the bonus near an elemental and against Orcs and Ogres is left out. The rogue and hunter example goldens moved because their gear holds Blackhand's Breadth.
 - Ranged-weapon procs are simulated: 13 bows, guns and crossbows (Dark Iron Rifle, Shell Launcher Shotgun, Featherstorm Longbow, ...) proc from a hunter's Auto Shot or a melee class's Shoot at 3 per minute, the cmangos rate (a placeholder for the Forever-only weapons). No golden moves.

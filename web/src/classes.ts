@@ -50,6 +50,7 @@ export const fightFields: Field[] = [
   f("Target armor", (c) => c.fight.target_armor, (c, v) => (c.fight.target_armor = v)),
   f("Duration", (c) => c.fight.duration_seconds, (c, v) => (c.fight.duration_seconds = v), "seconds"),
   f("Precast", (c) => c.fight.precast_percent ?? 0, (c, v) => (c.fight.precast_percent = Math.max(0, Math.min(100, v))), "% of the first cast"),
+  f("Reaction time", (c) => c.fight.reaction_seconds ?? 0, (c, v) => (c.fight.reaction_seconds = Math.max(0, Math.min(2, v))), "seconds before each press, 0 to 2", 0.05),
   f("Fights to average", (c) => c.fight.iterations, (c, v) => (c.fight.iterations = Math.max(1, Math.round(v)))),
   f("Random seed", (c) => c.fight.seed, (c, v) => (c.fight.seed = Math.round(v))),
 ];

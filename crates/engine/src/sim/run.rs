@@ -316,6 +316,9 @@ impl<'a> Model<'a> {
             }
         }
 
+        // When the ability the rotation picks first became usable (reaction time).
+        let mut ready_since: Option<f64> = None;
+        let reaction = self.fight.reaction_seconds;
         loop {
             self.aim(t, &mut out);
             if record {
@@ -722,7 +725,18 @@ impl<'a> Model<'a> {
                             }))
                         && self.reachable(i, t)
                 });
-                let Some(i) = pick else { break };
+                let Some(i) = pick else {
+                    ready_since = None;
+                    break;
+                };
+                // The press comes `reaction` seconds after something became usable.
+                if reaction > 0.0 {
+                    let since = *ready_since.get_or_insert(t);
+                    if t + EPS < since + reaction {
+                        break;
+                    }
+                    ready_since = None;
+                }
                 let a = &self.abilities[i].1;
                 if a.requires_stealth && !stealthed {
                     extra.stealth_free = None; // the window is used up by this cast
@@ -855,6 +869,9 @@ impl<'a> Model<'a> {
             // An on-use buff starts or ends: attack power and haste change.
             for u in 0..self.uses.len() {
                 next = next.min(later(self.use_edge(u, t - pull) + pull));
+            }
+            if let Some(s) = ready_since {
+                next = next.min(later(s + reaction));
             }
             for i in 0..n {
                 next = next.min(later(cd_ready[i])).min(later(buff_until[i]));
