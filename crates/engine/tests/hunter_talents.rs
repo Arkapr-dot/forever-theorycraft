@@ -349,6 +349,130 @@ fn rapid_killing_boosts_the_next_shot_after_a_kill_hand_calculated() {
     close(with.dps_mean, without.dps_mean);
 }
 
+
+fn kill_window(c: &mut Character, until: f64, end: f64) {
+    let mut wave = UptimeWindow::new(until, Access::None);
+    wave.add = Some(AddTarget {
+        level_diff: 0,
+        armor: 0.0,
+        others: 0,
+        boss_in_reach: false,
+        health: None,
+    });
+    c.fight.uptime = vec![wave, UptimeWindow::new(end, Access::All)];
+}
+
+#[test]
+fn rapid_killing_runs_out_after_twenty_seconds_and_is_used_by_one_shot() {
+    let (mut d, mut c) = certain();
+    take(&mut d, &mut c, &[("rapid_killing", 2)]);
+    c.rotation = vec!["arcane_shot".into()];
+    let hit = 196.0 + 0.1 * derive_stats(&d, &c).unwrap().attack_power;
+    // Shots every 6 s, the add dies at 3 s: the shot at 6 s is boosted, those at 12 and 18 s
+    // are not (the one boost is used up).
+    c.fight.duration_seconds = 20.0;
+    kill_window(&mut c, 3.0, 20.0);
+    let r = simulate(&d, &c).unwrap();
+    let dmg: Vec<f64> = r
+        .log
+        .iter()
+        .filter(|e| e.source == "arcane_shot" && e.event == "hit")
+        .map(|e| e.damage)
+        .collect();
+    assert_eq!(dmg.len(), 4);
+    close(dmg[1], hit * 1.2);
+    close(dmg[2], hit);
+    close(dmg[3], hit);
+    // A 30 s cooldown: the shot at 30 s is after the 20 s window (3 + 20 = 23 s): no boost.
+    d.abilities.get_mut("arcane_shot").unwrap().value.cooldown = 30.0;
+    c.fight.duration_seconds = 40.0;
+    kill_window(&mut c, 3.0, 40.0);
+    let r = simulate(&d, &c).unwrap();
+    let dmg: Vec<f64> = r
+        .log
+        .iter()
+        .filter(|e| e.source == "arcane_shot" && e.event == "hit")
+        .map(|e| e.damage)
+        .collect();
+    assert_eq!(dmg.len(), 2);
+    close(dmg[1], hit);
+}
+
+#[test]
+fn a_trap_comes_back_after_its_thirty_second_cooldown() {
+    let (d, mut c) = certain();
+    c.rotation = vec!["immolation_trap".into()];
+    c.fight.duration_seconds = 29.9;
+    close(row(&simulate(&d, &c).unwrap(), "immolation_trap").casts, 1.0);
+    c.fight.duration_seconds = 30.5;
+    close(row(&simulate(&d, &c).unwrap(), "immolation_trap").casts, 2.0);
+}
+
+#[test]
+fn explosive_trap_ticks_seven_times_over_twenty_seconds() {
+    let (d, mut c) = certain();
+    c.rotation = vec!["explosive_trap".into()];
+    // 20 s in 3 s ticks rounds to 7, each 330 / 7.
+    let r = simulate(&d, &c).unwrap();
+    let t = row(&r, "explosive_trap");
+    close(t.ticks, 7.0);
+    close(t.damage, 236.0 + 330.0);
+}
+
+#[test]
+fn a_mongoose_bite_rolls_expose_prey_again_hand_calculated() {
+    let (mut d, mut c) = certain();
+    weave(&mut c);
+    take(&mut d, &mut c, &[("expose_prey", 2)]);
+    force(&mut d, "expose_prey", 100.0);
+    d.abilities.get_mut("mongoose_bite").unwrap().value.cooldown = 0.5;
+    c.rotation = vec!["hunters_mark".into(), "mongoose_bite".into()];
+    // The first swing (white, 1.28 s) enables the bite; every bite lands and enables it
+    // again, so swings 2 to 7 are bites. If a bite did not roll, only one would be.
+    let r = simulate(&d, &c).unwrap();
+    close(row(&r, "mongoose_bite").casts, 6.0);
+    close(row(&r, "Melee weave").casts, 1.0);
+}
+
+#[test]
+fn strider_kick_holds_back_aimed_shot_and_multi_shot_hand_calculated() {
+    // The kick at 1.277857 s starts the shared 6 s cooldown: nothing from the group
+    // before 7.277857 s.
+    for shot in ["multi_shot", "aimed_shot"] {
+        let (mut d, mut c) = certain();
+        weave(&mut c);
+        take(&mut d, &mut c, &[("strider_kick", 1)]);
+        c.rotation = vec!["strider_kick".into(), shot.into()];
+        let r = simulate(&d, &c).unwrap();
+        let first = r.log.iter().find(|e| e.source == shot).unwrap();
+        assert!(first.time >= 1.277857 + 6.0 - 1e-6, "{shot} at {}", first.time);
+    }
+}
+
+#[test]
+fn melee_abilities_meet_armor_dodge_and_miss_hand_calculated() {
+    // Armor constant 400 + 85 x 60 = 5500: 5500 armor halves the damage.
+    let (d, mut c) = certain();
+    weave(&mut c);
+    c.rotation = vec!["raptor_strike".into()];
+    let base = swing(&d, &c) + 70.0;
+    c.fight.target_armor = 5500.0;
+    let r = simulate(&d, &c).unwrap();
+    close(row(&r, "raptor_strike").damage, 4.0 * base * 0.5);
+    // Every attack dodged or missed: the casts, cooldown and mana are spent, no damage.
+    for name in ["dodge_base_percent", "base_miss_percent"] {
+        let (mut d, mut c) = certain();
+        weave(&mut c);
+        c.rotation = vec!["raptor_strike".into()];
+        set(&mut d, name, 100.0);
+        let r = simulate(&d, &c).unwrap();
+        let rs = row(&r, "raptor_strike");
+        close(rs.casts, 4.0);
+        close(rs.damage, 0.0);
+        close(rs.dodges + rs.misses, 4.0);
+    }
+}
+
 /// Fixed-seed golden: a weaving Survival hunter with Expose Prey, Lacerating Strikes and
 /// the melee abilities against the example fight.
 #[test]
