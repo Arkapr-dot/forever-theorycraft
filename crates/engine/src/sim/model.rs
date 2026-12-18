@@ -36,6 +36,19 @@ pub(crate) struct Model<'a> {
     pub(super) off_crit_delta: f64,
     pub(super) rap_divisor: f64,
     pub(super) gcd: f64,
+    /// Global cooldown per rotation entry (talents shorten it for some abilities).
+    pub(super) gcd_of: Vec<f64>,
+    /// Per rotation entry: it needs another stance than the character's own, so each use
+    /// changes stance and back, keeping at most `rage_retained` rage at each change.
+    pub(super) dance: Vec<bool>,
+    pub(super) rage_retained: f64,
+    /// A shield is in the off hand.
+    pub(super) shield: bool,
+    /// Enrage: damage in percent, seconds, and chance per attack taken in percent.
+    pub(super) damage_when_hit: Vec<(f64, f64, f64)>,
+    /// Bloodthrill: the ability whose window opens, the chance in percent and the
+    /// rotation index of the damage over time the target must carry.
+    pub(super) window_chances: Vec<(usize, f64, Option<usize>)>,
     pub(super) mana_tick: f64,
     /// Mana per tick from spirit (paused within five seconds of spending
     /// mana) and from mp5 (always).
@@ -344,6 +357,10 @@ impl<'a> Model<'a> {
             .max(0.0);
             a.rage_cost = (a.rage_cost + talents.rage_cost(name)).max(0.0);
             a.cooldown = (a.cooldown + talents.cooldown_seconds(name)).max(0.0);
+            if talents.keeps_swing(name) {
+                a.blocks_auto_shot = false;
+                a.resets_auto_shot = false;
+            }
             if a.weapon_proc.is_none()
                 && !a.passive
                 && a.cooldown <= 0.0
@@ -437,6 +454,31 @@ impl<'a> Model<'a> {
         } else {
             0.0
         };
+        let gcd_of: Vec<f64> = abilities
+            .iter()
+            .map(|(n, _)| (gcd + talents.gcd_seconds(n)).max(0.0))
+            .collect();
+        let home_stance = c.stance.as_deref().unwrap_or("berserker");
+        let dance: Vec<bool> = abilities
+            .iter()
+            .map(|(_, a)| !a.stances.is_empty() && !a.stances.iter().any(|s| s == home_stance))
+            .collect();
+        let rage_retained = if data.values.contains_key("stance_rage_retained") {
+            data.value(&mut used, "stance_rage_retained")? + talents.rage_retained
+        } else {
+            0.0
+        };
+        let window_chances = talents
+            .window_chances
+            .iter()
+            .filter_map(|(name, chance, dot)| {
+                let at = abilities.iter().position(|(n, _)| n == name)?;
+                let dot = dot
+                    .as_ref()
+                    .and_then(|d| abilities.iter().position(|(n, _)| n == d));
+                Some((at, *chance, dot))
+            })
+            .collect();
         // Classes without mana (energy classes) leave the mana values out.
         let (mana_tick, spirit_tick, five_second_rule, regen_cap_percent) =
             if data.values.contains_key("mana_tick_seconds") {
@@ -938,6 +980,12 @@ impl<'a> Model<'a> {
             finisher_combo_percent: talents.finisher_combo_percent,
             finisher_energy: talents.finisher_energy.clone(),
             hand_extra_attack: talents.hand_extra_attack_percent,
+            gcd_of,
+            dance,
+            rage_retained,
+            shield: c.shield,
+            damage_when_hit: talents.damage_when_hit.clone(),
+            window_chances,
             rage_max,
             rage_per_damage,
             off_hand_rage_mult: 1.0 + talents.off_hand_rage_percent / 100.0,

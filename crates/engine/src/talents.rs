@@ -83,6 +83,15 @@ pub struct Effect {
     /// Applies only while the hunter has a pet (Focused Fire).
     #[serde(default, skip_serializing_if = "is_false")]
     pub needs_pet: bool,
+    /// A chance in percent the effect needs besides its amount (Enrage: 30).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub chance_percent: Option<f64>,
+    /// The damage over time (an ability id) the target must carry (Bloodthrill: Rend).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub target_dot: Option<String>,
+    /// Applies only while a shield is equipped (Bastion).
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub needs_shield: bool,
     /// Makes the effect temporary: it starts when an ability hits or crits.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub trigger: Option<Trigger>,
@@ -215,6 +224,18 @@ pub enum EffectKind {
     /// Damage in percent per effect of the caster on the target, up to `magnitude`
     /// effects (Fire Power).
     DamagePercentPerEffect,
+    /// Global cooldown of the listed abilities, in seconds (negative is shorter).
+    GcdSeconds,
+    /// The listed cast-time abilities no longer delay or restart the melee swing (Improved Slam).
+    KeepsSwing,
+    /// Rage kept when changing stance, in points.
+    RageRetained,
+    /// With `chance_percent`, a landed attack on the character gives this much damage in
+    /// percent for `magnitude` seconds (Enrage). Needs the fight's `boss_attacks`.
+    DamageWhenHitPercent,
+    /// Chance in percent that a landed main-hand melee hit opens the window of the listed
+    /// abilities (Overpower), while the target carries the `target_dot` of the character.
+    WindowChancePercent,
 }
 
 impl Effect {
@@ -268,6 +289,13 @@ pub struct TalentBonuses {
     pub swing_haste_on_crit: Option<(f64, u32)>,
     /// Deep Wounds: share of the weapon's average damage in percent, duration and tick.
     pub bleed_on_crit: Option<(f64, f64, f64)>,
+    /// Rage kept when the stance changes, in points (Improved Tactical Mastery).
+    pub rage_retained: f64,
+    /// Enrage: damage in percent, seconds, and the chance per attack taken in percent.
+    pub damage_when_hit: Vec<(f64, f64, f64)>,
+    /// Chances in percent that a landed main-hand hit opens an ability's window: the
+    /// ability, the chance and the damage over time the target must carry.
+    pub window_chances: Vec<(String, f64, Option<String>)>,
     /// Weapon-kind effects (Hack and Slash) per hand, [main hand, off hand]: each
     /// hand gets the bonus of the weapon it holds. The main-hand values are also
     /// in the totals above, which abilities on the main hand use.
@@ -407,6 +435,16 @@ impl TalentBonuses {
         self.sum(EffectKind::DurationSeconds, source)
     }
 
+    /// Global cooldown change of `source`, in seconds.
+    pub fn gcd_seconds(&self, source: &str) -> f64 {
+        self.sum(EffectKind::GcdSeconds, source)
+    }
+
+    /// Whether `source` keeps the melee swing running while it is cast.
+    pub fn keeps_swing(&self, source: &str) -> bool {
+        self.sum(EffectKind::KeepsSwing, source) > 0.0
+    }
+
     /// Cast time change of `source`, in seconds.
     pub fn cast_time_seconds(&self, source: &str) -> f64 {
         self.sum(EffectKind::CastTimeSeconds, source)
@@ -519,6 +557,9 @@ pub fn talent_bonuses(
             if e.needs_pet && c.pet.is_none() {
                 continue;
             }
+            if e.needs_shield && !c.shield {
+                continue;
+            }
             if let (Some(kinds), Some(boss)) = (&e.creatures, &c.fight.creature_type) {
                 if !kinds.iter().any(|k| k.eq_ignore_ascii_case(boss)) {
                     continue;
@@ -590,6 +631,19 @@ pub fn talent_bonuses(
                 EffectKind::ExtraAttackPercent => out.extra_attack_percent += v,
                 EffectKind::OffHandHitPercent => out.off_hand_hit_percent += v,
                 EffectKind::OffHandRagePercent => out.off_hand_rage_percent += v,
+                EffectKind::RageRetained => out.rage_retained += v,
+                EffectKind::DamageWhenHitPercent => {
+                    let (secs, chance) = e.magnitude.zip(e.chance_percent).ok_or_else(|| {
+                        format!("{}: the effect needs a magnitude and chance_percent", t.name)
+                    })?;
+                    out.damage_when_hit.push((v, secs, chance));
+                }
+                EffectKind::WindowChancePercent => {
+                    for a in e.abilities.iter().flatten() {
+                        out.window_chances
+                            .push((a.clone(), v, e.target_dot.clone()));
+                    }
+                }
                 EffectKind::RageOnHitChancePercent => {
                     out.rage_on_hit.push((v, e.magnitude.unwrap_or(1.0)))
                 }

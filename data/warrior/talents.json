@@ -68,7 +68,18 @@
    },
    "status": "sourced",
    "evidence": "client_data",
-   "sim_note": "Rend is not in the rotation."
+   "effects": {
+    "value": [
+     {
+      "kind": "damage_percent",
+      "abilities": ["rend"],
+      "by_rank": [12.0, 23.0, 35.0]
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/warrior (build 1.60.1.71427, read 17 Dec 2026)",
+    "note": "Rend's bleed +12%, +23%, +35% (by rank, tooltip)."
+   }
   },
   {
    "id": "improved_charge",
@@ -85,7 +96,18 @@
    },
    "status": "sourced",
    "evidence": "client_data",
-   "sim_note": "Charge is not simulated (the fight starts in melee)."
+   "effects": {
+    "value": [
+     {
+      "kind": "rage_gain",
+      "per_rank": 3,
+      "abilities": ["charge"]
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/warrior (build 1.60.1.71427, read 17 Dec 2026)",
+    "note": "+3 rage per rank on Charge, which the simulation casts once at the pull. The Battle Stance change back to the character's stance keeps only the retained rage (class value `stance_rage_retained`, Improved Tactical Mastery), so the extra rage counts only up to it."
+   }
   },
   {
    "id": "improved_tactical_mastery",
@@ -103,7 +125,17 @@
    },
    "status": "sourced",
    "evidence": "client_data",
-   "sim_note": "Stance changes are not simulated."
+   "effects": {
+    "value": [
+     {
+      "kind": "rage_retained",
+      "per_rank": 5
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/warrior (build 1.60.1.71427, read 17 Dec 2026); spellbook Tactical Mastery (spell text)",
+    "note": "+5 rage per rank kept at a stance change on top of the base 10. Only abilities that need another stance than the character's own (`stance`, default Berserker) change stance in the simulation: Rend, Overpower, Charge, Spearing Strike and Revenge for a Berserker warrior; each use caps the rage at the retained amount on the way in and out. A character who keeps Battle Stance (stance `battle`) pays nothing and gains nothing from it; the stance's 3% crit (Berserker) is not switched during the short change (assumed). The stance change's own 1 s cooldown is ignored."
+   }
   },
   {
    "id": "improved_overpower",
@@ -120,7 +152,18 @@
    },
    "status": "sourced",
    "evidence": "client_data",
-   "sim_note": "Overpower is not simulated (needs a dodge window)."
+   "effects": {
+    "value": [
+     {
+      "kind": "crit_percent",
+      "per_rank": 25,
+      "abilities": ["overpower"]
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/warrior (build 1.60.1.71427, read 17 Dec 2026)",
+    "note": "Overpower crit chance +25% per rank, added as crit points to the roll (the tooltip says \"by 25%\": read as points, as the other warrior crit talents)."
+   }
   },
   {
    "id": "anger_management",
@@ -193,7 +236,12 @@
    },
    "status": "sourced",
    "evidence": "client_data",
-   "sim_note": "Not simulated yet: the new Forever attack is not in the rotation."
+   "effects": {
+    "value": [],
+    "status": "sourced",
+    "source": "data/warrior/class.json: the ability of the same name",
+    "note": "Teaches Spearing Strike (data/warrior/class.json): the ability of the same name."
+   }
   },
   {
    "id": "two_handed_weapon_specialization",
@@ -211,7 +259,18 @@
    },
    "status": "sourced",
    "evidence": "client_data",
-   "sim_note": "Needs a two-hander: the simulation covers dual wield."
+   "effects": {
+    "value": [
+     {
+      "kind": "damage_percent",
+      "per_rank": 2,
+      "main_hand": ["two_handed_sword", "two_handed_axe", "two_handed_mace", "polearm", "staff"]
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/warrior (build 1.60.1.71427, read 17 Dec 2026)",
+    "note": "+2% per rank of all damage while a two-handed weapon is the main hand (the weapon kinds the data names: two-handed sword, axe, mace, polearm and staff)."
+   }
   },
   {
    "id": "impale",
@@ -256,7 +315,19 @@
    },
    "status": "sourced",
    "evidence": "client_data",
-   "sim_note": "Overpower is not simulated."
+   "effects": {
+    "value": [
+     {
+      "kind": "window_chance_percent",
+      "per_rank": 10,
+      "abilities": ["overpower"],
+      "target_dot": "rend"
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/warrior (build 1.60.1.71427, read 17 Dec 2026)",
+    "note": "A landed main-hand melee hit (swing or ability) against a target that carries the character's Rend has a 10% per rank chance to open the Overpower window (as a dodge does)."
+   }
   },
   {
    "id": "sweeping_strikes",
@@ -330,7 +401,33 @@
    },
    "status": "sourced",
    "evidence": "client_data",
-   "sim_note": "Slam is not simulated."
+   "effects": {
+    "value": [
+     {
+      "kind": "cooldown_seconds",
+      "per_rank": -2.5,
+      "abilities": ["slam"]
+     },
+     {
+      "kind": "cast_time_seconds",
+      "per_rank": -0.25,
+      "abilities": ["slam"]
+     },
+     {
+      "kind": "gcd_seconds",
+      "per_rank": -0.25,
+      "abilities": ["slam"]
+     },
+     {
+      "kind": "keeps_swing",
+      "per_rank": 1,
+      "abilities": ["slam"]
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/warrior (build 1.60.1.71427, read 17 Dec 2026)",
+    "note": "Slam: cooldown -2.5 s per rank, cast time and global cooldown -0.25 s per rank, and it no longer holds back or restarts the main-hand swing."
+   }
   },
   {
    "id": "improved_hamstring",
@@ -552,7 +649,19 @@
    },
    "status": "sourced",
    "evidence": "client_data",
-   "sim_note": "Needs damage taken, which the simulation does not model."
+   "effects": {
+    "value": [
+     {
+      "kind": "damage_when_hit_percent",
+      "per_rank": 2,
+      "magnitude": 12.0,
+      "chance_percent": 30.0
+     }
+    ],
+    "status": "placeholder",
+    "source": "fc-site: /talents/warrior (build 1.60.1.71427, read 17 Dec 2026); no source for the boss's attacks on the character",
+    "note": "30% chance per damaging attack taken, +2% per rank physical damage for 12 s (tooltip). No boss data has attacks on the character, so it needs the fight setting `boss_attacks` (interval between the boss's attacks, share avoided): with none set the boss never hits and Enrage never starts. A non-avoided attack gets one 30% roll; a new proc refreshes the 12 s."
+   }
   },
   {
    "id": "dual_wield_specialization",
@@ -818,7 +927,18 @@
    },
    "status": "sourced",
    "evidence": "client_data",
-   "sim_note": "Bloodrage is not simulated."
+   "effects": {
+    "value": [
+     {
+      "kind": "rage_gain",
+      "per_rank": 5,
+      "abilities": ["bloodrage"]
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/warrior (build 1.60.1.71427, read 17 Dec 2026)",
+    "note": "+25% per rank of all the rage Bloodrage gives: 20 rage (10 at once, 10 over 10 s) makes +5 per rank."
+   }
   },
   {
    "id": "shield_specialization",
@@ -896,7 +1016,18 @@
    },
    "status": "sourced",
    "evidence": "client_data",
-   "sim_note": "Revenge is not simulated."
+   "effects": {
+    "value": [
+     {
+      "kind": "damage_percent",
+      "per_rank": 20,
+      "abilities": ["revenge"]
+     }
+    ],
+    "status": "placeholder",
+    "source": "fc-site: /talents/warrior (build 1.60.1.71427, read 17 Dec 2026); no source for the boss's attacks on the character",
+    "note": "Revenge +20% damage per rank. Revenge needs a blocked, dodged or parried attack, so it is usable only with the fight setting `boss_attacks` (with `avoided_percent` above 0)."
+   }
   },
   {
    "id": "improved_thunder_clap",
@@ -1085,7 +1216,18 @@
    },
    "status": "sourced",
    "evidence": "client_data",
-   "sim_note": "Protection: no rotation ability of the Fury build is affected yet."
+   "effects": {
+    "value": [
+     {
+      "kind": "rage_cost",
+      "per_rank": -1,
+      "abilities": ["heroic_strike", "bloodthirst", "whirlwind", "execute", "mortal_strike", "rend", "overpower", "slam", "spearing_strike", "revenge", "shield_slam"]
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/warrior (build 1.60.1.71427, read 17 Dec 2026)",
+    "note": "Rage cost -1 per rank on the offensive abilities (Heroic Strike, Bloodthirst, Whirlwind, Execute, Mortal Strike, Rend, Overpower, Slam, Spearing Strike, Revenge, Shield Slam). The tooltip says \"offensive abilities\" without a list: this list is the reading taken. A cost never goes below 0."
+   }
   },
   {
    "id": "bastion",
@@ -1105,7 +1247,18 @@
    },
    "status": "sourced",
    "evidence": "client_data",
-   "sim_note": "Needs a shield; not simulated."
+   "effects": {
+    "value": [
+     {
+      "kind": "damage_percent",
+      "per_rank": 2,
+      "needs_shield": true
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/warrior (build 1.60.1.71427, read 17 Dec 2026)",
+    "note": "+2% per rank of all damage while a shield is equipped. The character's `shield` flag (set by an Off Hand shield in gear) switches it on."
+   }
   },
   {
    "id": "shield_slam",
@@ -1121,7 +1274,12 @@
    },
    "status": "sourced",
    "evidence": "client_data",
-   "sim_note": "Needs a shield; not simulated."
+   "effects": {
+    "value": [],
+    "status": "sourced",
+    "source": "data/warrior/class.json: the ability of the same name",
+    "note": "Teaches Shield Slam (data/warrior/class.json): the ability of the same name."
+   }
   }
  ]
 }

@@ -60,6 +60,13 @@ pub(crate) struct RunOut {
     pub(super) rage_gain: f64,
     /// Swings left that Flurry speeds up.
     pub(super) flurry: u32,
+    /// Attacks the target dodged, and landed main-hand melee hits, so far.
+    pub(super) dodged: u32,
+    pub(super) mh_landed: u32,
+    /// When the windows of `dodge` and `avoided` last opened (see `Ability::window`).
+    pub(super) window_open: [f64; 2],
+    /// Enrage: when it ends and its damage in percent.
+    pub(super) enrage: (f64, f64),
     /// The bleed a crit started (Deep Wounds) on the boss and on an add, if running.
     pub(super) bleeds: [Option<ProcDot>; 2],
     /// The character's own armor debuff on the target (Expose Armor): until, armor.
@@ -220,6 +227,10 @@ impl<'a> Model<'a> {
             energy_gain: 0.0,
             rage_gain: 0.0,
             flurry: 0,
+            dodged: 0,
+            mh_landed: 0,
+            window_open: [f64::NEG_INFINITY; 2],
+            enrage: (f64::NEG_INFINITY, 0.0),
             bleeds: [None, None],
             armor_debuff: (f64::NEG_INFINITY, 0.0),
             kills: Vec::new(),
@@ -388,17 +399,45 @@ impl<'a> Model<'a> {
         // When the ability the rotation picks first became usable (reaction time).
         let mut ready_since: Option<f64> = None;
         let reaction = self.fight.reaction_seconds;
+        // The boss's attacks on the character (Enrage, Revenge), and the dodges and
+        // main-hand hits already looked at for the Overpower windows.
+        let mut next_attack = match self.fight.boss_attacks {
+            Some(b) if b.interval_seconds > 0.0 => pull + b.interval_seconds,
+            _ => f64::INFINITY,
+        };
+        let (mut seen_dodged, mut seen_mh) = (0, 0);
         loop {
             self.aim(t, &mut out);
             if record {
                 sample(&mut out, &mut next_sample, t - EPS, mana);
             }
+            // The boss attacks: an avoided attack opens Revenge, a landed one may start Enrage.
+            if let Some(b) = self.fight.boss_attacks {
+                while next_attack <= t + EPS {
+                    if rng.unit() * 100.0 < b.avoided_percent {
+                        out.window_open[1] = next_attack;
+                    } else {
+                        for &(percent, seconds, chance) in &self.damage_when_hit {
+                            if rng.unit() * 100.0 < chance {
+                                out.enrage = (next_attack + seconds, percent);
+                            }
+                        }
+                    }
+                    next_attack += b.interval_seconds;
+                }
+            }
+            let enrage = if out.enrage.0 > t + EPS {
+                1.0 + out.enrage.1 / 100.0
+            } else {
+                1.0
+            };
             self.buff_damage.set(
                 (0..n)
                     .filter(|&i| buff_until[i] > t + EPS)
                     .filter_map(|i| self.abilities[i].1.buff.as_ref())
                     .map(|b| 1.0 + b.damage_percent / 100.0)
-                    .product(),
+                    .product::<f64>()
+                    * enrage,
             );
             let rap = self.stats.attack_power
                 + (0..n)
@@ -550,7 +589,10 @@ impl<'a> Model<'a> {
                 next_shot = t + sh.weapon.speed;
             }
             if self.stats.melee.is_some() {
-                if next_auto <= t + EPS && !defer_swings {
+                // A cast that holds the swing back (Slam) delays it until the cast ends.
+                let swing_held =
+                    casting.is_some_and(|(_, i)| self.abilities[i].1.blocks_auto_shot);
+                if next_auto <= t + EPS && !defer_swings && !swing_held {
                     // A queued Heroic Strike takes the swing if there is rage for it.
                     let strike = queued
                         .take()
@@ -875,6 +917,23 @@ impl<'a> Model<'a> {
                 next_energy_tick += self.energy_tick;
             }
 
+            // A dodge opens the Overpower window; Bloodthrill opens it on main-hand hits
+            // against a target that carries its damage over time (Rend).
+            if out.dodged > seen_dodged {
+                out.window_open[0] = t;
+            }
+            seen_dodged = out.dodged;
+            for _ in seen_mh..out.mh_landed {
+                for &(at, chance, dot) in &self.window_chances {
+                    let carries = dot.is_none_or(|d| dots[self.dot_slot(d, t)].is_some());
+                    if carries && rng.unit() * 100.0 < chance {
+                        let avoided = self.abilities[at].1.window.as_deref() == Some("avoided");
+                        out.window_open[usize::from(avoided)] = t;
+                    }
+                }
+            }
+            seen_mh = out.mh_landed;
+
             // Rotation: first usable ability in priority order.
             while casting.is_none() && t >= weave_back - EPS {
                 // A landed Ghostly Strike lets its named abilities skip the stealth requirement.
@@ -892,7 +951,18 @@ impl<'a> Model<'a> {
                     let a = &self.abilities[i].1;
                     cd_ready[i] <= t + EPS
                         && mana + EPS >= self.mana_cost(i, t, &buff_until)
-                        && rage + EPS >= a.rage_cost
+                        && (if self.dance[i] {
+                            rage.min(self.rage_retained)
+                        } else {
+                            rage
+                        }) + EPS
+                            >= a.rage_cost
+                        && !(a.opener_only && t > pull + EPS)
+                        && !(a.requires_shield && !self.shield)
+                        && a.window.as_deref().is_none_or(|w| {
+                            out.window_open[usize::from(w == "avoided")] + a.window_seconds + EPS
+                                >= t
+                        })
                         && t + EPS >= self.usable_from[i]
                         && !(a.next_swing && queued.is_some())
                         && !a.passive
@@ -968,6 +1038,13 @@ impl<'a> Model<'a> {
                 if a.requires_stealth && !stealthed {
                     extra.stealth_free = None; // the window is used up by this cast
                 }
+                if let Some(w) = &a.window {
+                    out.window_open[usize::from(w == "avoided")] = f64::NEG_INFINITY;
+                }
+                if self.dance[i] {
+                    // Changing stance keeps only so much rage.
+                    rage = rage.min(self.rage_retained);
+                }
                 if a.rage_damage > 0.0 {
                     // Execute turns the rage above its cost into damage and spends it all.
                     self.rage_bonus
@@ -999,7 +1076,7 @@ impl<'a> Model<'a> {
                     }
                 }
                 if a.on_gcd {
-                    gcd_ready = t + self.gcd;
+                    gcd_ready = t + self.gcd_of[i];
                 }
                 out.tally[i + 1].casts += 1.0;
                 if a.cast_time > 0.0 {
@@ -1035,6 +1112,9 @@ impl<'a> Model<'a> {
                     extra.mana_gain = 0.0;
                     rage = (rage + out.rage_gain).min(self.rage_max);
                     out.rage_gain = 0.0;
+                    if self.dance[i] {
+                        rage = rage.min(self.rage_retained);
+                    }
                 }
                 if !a.keeps_stealth {
                     ooc = false;
@@ -1122,6 +1202,7 @@ impl<'a> Model<'a> {
             for &x in &next_rage {
                 next = next.min(x);
             }
+            next = next.min(next_attack);
             let later = |x: f64| if x > t + EPS { x } else { f64::INFINITY };
             next = next
                 .min(later(gcd_ready))

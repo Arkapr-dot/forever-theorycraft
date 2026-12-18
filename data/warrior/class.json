@@ -339,6 +339,12 @@
    "status": "sourced",
    "source": "fc-site spellbook: Berserker Stance (spell 2458) is trained at level 30, foreverchanges.pro/spellbook/warrior, build 1.60.1.71427",
    "note": "Below this level the warrior has no Berserker Stance, so no stance crit."
+  },
+  "stance_rage_retained": {
+   "value": 10.0,
+   "status": "sourced",
+   "source": "fc-site spellbook: Tactical Mastery (foreverchanges.pro/spellbook/warrior, build 1.60.1.71427, read 17 Dec 2026): \"You retain up to 10 Rage when you change Stances.\"",
+   "note": "Rage kept at each stance change before Improved Tactical Mastery adds 5 per rank. Only used when an ability needs another stance than the character's own (`stance`)."
   }
  },
  "abilities": {
@@ -407,7 +413,8 @@
     "weapon_damage": true,
     "normalized_speed": true,
     "max_targets": 4,
-    "hands_roll_apart": true
+    "hands_roll_apart": true,
+    "stances": ["berserker"]
    },
    "status": "placeholder",
    "source": "fc-site spellbook: foreverchanges.pro/spellbook/warrior, build 1.60.1.71427, read 17 Dec 2026 (spell ids 1680)",
@@ -423,6 +430,7 @@
     "below_health_percent": 20.0,
     "rage_damage": 15.0,
     "flat_damage": 600.0,
+    "stances": ["battle", "berserker"],
     "ranks": [
      {
       "level": 24,
@@ -573,13 +581,14 @@
    },
    "status": "verified",
    "source": "fc-site spellbook (spell 2687: 10 rage now and 10 over 10 s, 60 s cooldown); combat-log-hyjal: 90 casts give 10 rage at once, 896 ticks of 1 rage, casts at least 60 s apart",
-   "note": "Both parts count at once (20 rage on use). The health cost (20% of base health) is not simulated; Improved Bloodrage is not simulated."
+   "note": "Both parts count at once (20 rage on use). The health cost (20% of base health) is not simulated; Improved Bloodrage adds 25% per rank of the 20 rage."
   },
   "berserker_rage": {
    "value": {
     "icon": "spell_nature_ancestralguardian",
     "cooldown": 30.0,
-    "on_gcd": false
+    "on_gcd": false,
+    "stances": ["berserker"]
    },
    "status": "verified",
    "source": "fc-site spellbook (spell 18499, 30 s cooldown, Berserker Stance); combat-log-hyjal: 155 casts at least 30 s apart, Improved Berserker Rage energizes 10 rage at once",
@@ -596,6 +605,273 @@
    "status": "verified",
    "source": "fc-site spellbook (spell 1329555: 15 s cooldown, 25% of base health) and talent text (your next 4 melee attacks generate 5 additional Rage for 8 s); combat-log-hyjal: 166 casts at least 15 s apart, 631 energizes of 5 rage",
    "note": "The four hits count at once (20 rage on use). The health cost is not simulated."
+  },
+  "rend": {
+   "value": {
+    "icon": "ability_gouge",
+    "on_gcd": true,
+    "can_crit": false,
+    "armor_applies": false,
+    "rage_cost": 10.0,
+    "bleed": true,
+    "stances": ["battle", "defensive"],
+    "dot": {
+     "total_damage": 147.0,
+     "duration": 21.0,
+     "tick_interval": 3.0,
+     "can_crit": false
+    },
+    "ranks": [
+     {
+      "level": 40,
+      "rank": 5,
+      "dot_total_damage": 98.0
+     },
+     {
+      "level": 50,
+      "rank": 6,
+      "dot_total_damage": 126.0
+     },
+     {
+      "level": 60,
+      "rank": 7,
+      "dot_total_damage": 147.0
+     }
+    ]
+   },
+   "status": "placeholder",
+   "source": "fc-site spellbook: foreverchanges.pro/spellbook/warrior, build 1.60.1.71427, read 17 Dec 2026 (spell ids 772 to 11574, rank 7 at level 60)",
+   "note": "Rank 7 (level 60): 10 rage, 147 bleed damage over 21 s (ranks 5 to 7: 98, 126, 147; the tooltip lists no attack power share). Assumptions, Classic rules not confirmed for Forever: ticks every 3 s, it rolls the melee table like a special attack (it can miss or be dodged), the bleed ignores armor and never crits. Needs Battle or Defensive Stance: a Berserker warrior changes stance for each use."
+  },
+  "overpower": {
+   "value": {
+    "icon": "inv_sword_05",
+    "cooldown": 5.0,
+    "on_gcd": true,
+    "can_crit": true,
+    "armor_applies": true,
+    "rage_cost": 5.0,
+    "weapon_damage": true,
+    "normalized_speed": true,
+    "flat_damage": 35.0,
+    "cannot_dodge": true,
+    "window": "dodge",
+    "window_seconds": 5.0,
+    "stances": ["battle"],
+    "procs_enchants": true,
+    "ranks": [
+     {
+      "level": 12,
+      "rank": 1,
+      "flat_damage": 5.0
+     },
+     {
+      "level": 28,
+      "rank": 2,
+      "flat_damage": 15.0
+     },
+     {
+      "level": 44,
+      "rank": 3,
+      "flat_damage": 25.0
+     },
+     {
+      "level": 60,
+      "rank": 4,
+      "flat_damage": 35.0
+     }
+    ]
+   },
+   "status": "placeholder",
+   "source": "fc-site spellbook: foreverchanges.pro/spellbook/warrior, build 1.60.1.71427, read 17 Dec 2026 (spell ids 7384, 7887, 11584, 11585)",
+   "note": "Rank 4 (level 60): 5 rage, 5 s cooldown, weapon damage plus 35, only usable after the target dodges, cannot be dodged (Forever tooltip). Assumptions, not in the tooltip: the window stays open 5 s after a dodge (Classic), the roll still has a miss chance, armor applies, normalized weapon speed. A dodge of any swing or ability opens it. Needs Battle Stance: a Berserker warrior changes stance for each use."
+  },
+  "charge": {
+   "value": {
+    "icon": "ability_warrior_charge",
+    "cooldown": 15.0,
+    "on_gcd": false,
+    "rage_gain": 15.0,
+    "opener_only": true,
+    "stances": ["battle"],
+    "ranks": [
+     {
+      "level": 4,
+      "rank": 1,
+      "rage_gain": 9.0
+     },
+     {
+      "level": 26,
+      "rank": 2,
+      "rage_gain": 12.0
+     },
+     {
+      "level": 46,
+      "rank": 3,
+      "rage_gain": 15.0
+     }
+    ]
+   },
+   "status": "placeholder",
+   "source": "fc-site spellbook: foreverchanges.pro/spellbook/warrior, build 1.60.1.71427, read 17 Dec 2026 (spell ids 100, 6178, 11578, rank 3 at level 46)",
+   "note": "Rank 3 (level 46): generates 15 rage (ranks 1 to 3: 9, 12, 15), 15 s cooldown, cannot be used in combat, needs Battle Stance (Forever tooltip). The simulation uses it once at the pull, then changes to the character's stance, which keeps only the retained rage. The 1 s stun and the movement are not simulated."
+  },
+  "slam": {
+   "value": {
+    "icon": "ability_warrior_decisivestrike",
+    "cast_time": 1.5,
+    "cooldown": 15.0,
+    "on_gcd": true,
+    "can_crit": true,
+    "armor_applies": true,
+    "rage_cost": 15.0,
+    "weapon_damage": true,
+    "flat_damage": 87.0,
+    "blocks_auto_shot": true,
+    "resets_auto_shot": true,
+    "procs_enchants": true,
+    "ranks": [
+     {
+      "level": 20,
+      "rank": 1,
+      "flat_damage": 16.0
+     },
+     {
+      "level": 30,
+      "rank": 2,
+      "flat_damage": 32.0
+     },
+     {
+      "level": 38,
+      "rank": 3,
+      "flat_damage": 43.0
+     },
+     {
+      "level": 46,
+      "rank": 4,
+      "flat_damage": 68.0
+     },
+     {
+      "level": 54,
+      "rank": 5,
+      "flat_damage": 87.0
+     }
+    ]
+   },
+   "status": "placeholder",
+   "source": "fc-site spellbook: foreverchanges.pro/spellbook/warrior, build 1.60.1.71427, read 17 Dec 2026 (spell ids 1240193, 1464, 8820, 11604, 11605)",
+   "note": "Rank 5 (level 54): 15 rage, 1.5 s cast, 15 s cooldown (Forever: Classic has none), weapon damage plus 87 (ranks 1 to 5: 16, 32, 43, 68, 87). Assumptions, Classic rules: the cast holds the main-hand swing back and restarts its timer afterwards (Improved Slam removes both), actual weapon speed, special-attack table, armor applies."
+  },
+  "spearing_strike": {
+   "value": {
+    "icon": "inv_spear_01",
+    "talent": "spearing_strike",
+    "cooldown": 20.0,
+    "on_gcd": true,
+    "can_crit": true,
+    "armor_applies": true,
+    "rage_cost": 15.0,
+    "weapon_damage": true,
+    "normalized_speed": true,
+    "weapon_percent": 75.0,
+    "creature_bonus": {
+     "creatures": ["giant", "dragonkin"],
+     "weapon_percent": 75.0
+    },
+    "stances": ["battle"],
+    "procs_enchants": true
+   },
+   "status": "placeholder",
+   "source": "fc-site spellbook: foreverchanges.pro/spellbook/warrior, build 1.60.1.71427, read 17 Dec 2026 (spell ids 1310222)",
+   "note": "Forever talent attack: 15 rage, 20 s cooldown, 75% weapon damage plus 75% more against Giants, Dragonkin and mounted targets (mounted targets are not simulated); needs Battle Stance, so a Berserker warrior changes stance for each use. Assumptions: normalized weapon speed and the special-attack table with armor."
+  },
+  "revenge": {
+   "value": {
+    "icon": "ability_warrior_revenge",
+    "cooldown": 5.0,
+    "on_gcd": true,
+    "can_crit": true,
+    "armor_applies": true,
+    "rage_cost": 5.0,
+    "flat_damage": 153.0,
+    "rap_coefficient": 0.225,
+    "window": "avoided",
+    "window_seconds": 5.0,
+    "stances": ["defensive"],
+    "ranks": [
+     {
+      "level": 14,
+      "rank": 1,
+      "flat_damage": 22.0
+     },
+     {
+      "level": 24,
+      "rank": 2,
+      "flat_damage": 34.0
+     },
+     {
+      "level": 34,
+      "rank": 3,
+      "flat_damage": 48.0
+     },
+     {
+      "level": 44,
+      "rank": 4,
+      "flat_damage": 82.0
+     },
+     {
+      "level": 54,
+      "rank": 5,
+      "flat_damage": 121.0
+     },
+     {
+      "level": 60,
+      "rank": 6,
+      "flat_damage": 153.0
+     }
+    ]
+   },
+   "status": "placeholder",
+   "source": "fc-site spellbook: foreverchanges.pro/spellbook/warrior, build 1.60.1.71427, read 17 Dec 2026 (spell ids 6572, 6574, 7379, 11600, 11601, 25288)",
+   "note": "Rank 6 (level 60): 5 rage, 5 s cooldown, 138 to 168 plus 22.5% of attack power (the average, 153, is used; ranks 1 to 6 averages 22, 34, 48, 82, 121, 153), must follow a block, dodge or parry, needs Defensive Stance (Forever tooltip). The 5 s window and the table roll are assumptions. Usable only when the fight sets `boss_attacks` (no boss data has the boss's attacks on the character)."
+  },
+  "shield_slam": {
+   "value": {
+    "icon": "inv_shield_05",
+    "talent": "shield_slam",
+    "cooldown": 6.0,
+    "on_gcd": true,
+    "can_crit": true,
+    "armor_applies": true,
+    "rage_cost": 20.0,
+    "flat_damage": 655.0,
+    "requires_shield": true,
+    "ranks": [
+     {
+      "level": 40,
+      "rank": 1,
+      "flat_damage": 430.0
+     },
+     {
+      "level": 48,
+      "rank": 2,
+      "flat_damage": 505.0
+     },
+     {
+      "level": 54,
+      "rank": 3,
+      "flat_damage": 580.0
+     },
+     {
+      "level": 60,
+      "rank": 4,
+      "flat_damage": 655.0
+     }
+    ]
+   },
+   "status": "placeholder",
+   "source": "fc-site spellbook: foreverchanges.pro/spellbook/warrior, build 1.60.1.71427, read 17 Dec 2026 (spell ids 23922 to 23925, rank 4 at level 60)",
+   "note": "Rank 4 (level 60): 20 rage, 6 s cooldown, 640 to 670 damage (average 655; ranks 1 to 4: 430, 505, 580, 655) plus Block Value, needs a shield (Forever tooltip). Block Value is not simulated (the character has none), so the damage is low by that amount; the dispel and the threat are not simulated. Assumed a special-attack roll with armor."
   }
  },
  "races": {

@@ -455,6 +455,9 @@ pub fn apply_gear(
     {
         out.off_hand = Some(w);
     }
+    out.shield = worn
+        .get("Off Hand")
+        .is_some_and(|i| i.kind.as_deref() == Some("Shield"));
     // A melee class keeps its ranged weapon for Shoot.
     if !ranged
         && let Some(w) = worn

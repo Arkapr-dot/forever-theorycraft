@@ -153,9 +153,30 @@ pub struct Ability {
     /// Spends all combo points; needs `min_combo_points` of them (default 5).
     #[serde(default)]
     pub finisher: bool,
-    /// Rage an ability without an attack gives on use (Bloodrage).
+    /// Rage an ability without an attack gives on use (Bloodrage, Charge).
     #[serde(default)]
     pub rage_gain: f64,
+    /// Stances the ability can be used in (`battle`, `berserker`, `defensive`); none means
+    /// any. Out of the character's own stance, the simulation changes stance for the use
+    /// and back, and the rage kept at each change is capped (Tactical Mastery).
+    #[serde(default)]
+    pub stances: Vec<String>,
+    /// Usable only in a window opened by an event: `dodge` (the target dodged an attack,
+    /// Overpower) or `avoided` (the character blocked, dodged or parried, Revenge).
+    #[serde(default)]
+    pub window: Option<String>,
+    /// How long that window stays open, in seconds.
+    #[serde(default)]
+    pub window_seconds: f64,
+    /// Usable only at the start of the fight, before combat begins (Charge).
+    #[serde(default)]
+    pub opener_only: bool,
+    /// Needs a shield in the off hand (Shield Slam).
+    #[serde(default)]
+    pub requires_shield: bool,
+    /// More weapon damage against some creature types (Spearing Strike).
+    #[serde(default)]
+    pub creature_bonus: Option<CreatureBonus>,
     /// Energy a landed hit gives back; with no attack to roll, energy it gives on use.
     #[serde(default)]
     pub energy_gain: f64,
@@ -169,6 +190,9 @@ pub struct Ability {
     /// Never misses or gets dodged; it can still crit.
     #[serde(default)]
     pub cannot_miss: bool,
+    /// Rolls the melee table but cannot be dodged (Overpower).
+    #[serde(default)]
+    pub cannot_dodge: bool,
     /// Usable only while the character is stealthed: at the start of a fight
     /// that begins in stealth (`starts_stealthed`), until the first ability or swing.
     #[serde(default)]
@@ -339,6 +363,14 @@ pub struct RegenBurst {
     pub percent: f64,
 }
 
+/// Extra share of the weapon damage against bosses of these creature types.
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct CreatureBonus {
+    pub creatures: Vec<String>,
+    pub weapon_percent: f64,
+}
+
 /// A time window in which stealth abilities can be used without stealth.
 #[derive(Debug, Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -387,6 +419,9 @@ pub struct AbilityRank {
     /// Replaces the damage per extra point of rage.
     #[serde(default)]
     pub rage_damage: Option<f64>,
+    /// Replaces the rage an ability gives on use.
+    #[serde(default)]
+    pub rage_gain: Option<f64>,
     /// Replaces the damage per point of spare energy.
     #[serde(default)]
     pub energy_conversion: Option<f64>,
@@ -644,6 +679,9 @@ impl Ability {
             }
             if let Some(d) = r.rage_damage {
                 a.rage_damage = d;
+            }
+            if let Some(g) = r.rage_gain {
+                a.rage_gain = g;
             }
             if let Some(c) = r.energy_conversion {
                 a.energy_conversion = c;
