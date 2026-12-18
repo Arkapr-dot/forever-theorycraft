@@ -176,7 +176,7 @@ export function App() {
       <main className={page === "characters" ? "wrap library" : "wrap"}>
         {page === "characters" ? <Characters store={store} setStore={setStore} open={open} /> : (
         <div className="studio">
-          <CharacterCard c={c} cls={cls} stats={stats} manaOut={stale ? undefined : manaOut} simulated={sim !== undefined && !stale} setC={setC}
+          <CharacterCard c={c} cls={cls} stats={stats} db={db} manaOut={stale ? undefined : manaOut} simulated={sim !== undefined && !stale} setC={setC}
             openTalents={() => setTab("talents")} openSheet={() => setDialog("sheet")} manage={() => setPage("characters")} />
           <div className="desk">
             {error && <p className="alert" role="alert">{error}</p>}
