@@ -51,7 +51,7 @@ try {
   assert.match(await page.locator(".summary .value").innerText(), /active/);
   await page.getByText(/values not verified/).first().waitFor();
   // Bear Form.
-  await page.getByLabel("Form").selectOption("bear");
+  await page.getByRole("group", { name: "Form" }).getByRole("button", { name: "Dire Bear" }).click();
   await role.selectOption("adds");
   const bear = await run();
   assert.ok(n(bear) > 0, `the bear deals damage: ${bear}`);
