@@ -583,21 +583,14 @@ fn class_file(conn: &Connection, class: &str) -> Result<Value, DataError> {
     for a in rows(
         conn,
         &q(
-            "SELECT kind, icon, name, ranged, dual_wield, uses_ammo, disabled FROM class_attack WHERE class = ?class ORDER BY kind",
+            "SELECT kind, icon, name, ranged, dual_wield, uses_ammo FROM class_attack WHERE class = ?class ORDER BY kind",
         ),
     )? {
         out.insert(
             text(&a["kind"]),
             Value::Object(pick(
                 &a,
-                &[
-                    "icon",
-                    "name",
-                    "ranged",
-                    "dual_wield",
-                    "uses_ammo",
-                    "disabled",
-                ],
+                &["icon", "name", "ranged", "dual_wield", "uses_ammo"],
             )),
         );
     }

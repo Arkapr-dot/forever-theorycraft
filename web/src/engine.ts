@@ -34,7 +34,7 @@ export interface Character {
   /** A hunter weaves melee swings between Auto Shots; off when not set. */
   weave?: { weapon: Weapon; movement_speed_percent?: number };
   /** A hunter's pet (its white attack only); none when not set. Lone Wolf needs none. */
-  pet?: { family: string; swing_seconds?: number; happiness?: "happy" | "content" | "unhappy" };
+  pet?: { family: string; swing_seconds?: number; happiness?: "happy" | "content" | "unhappy"; abilities?: string[] };
   /** Combo points a finisher waits for (5 when not listed). */
   min_combo_points?: Record<string, number>;
   rotation_conditions?: Record<string, RotationCondition>;
@@ -74,13 +74,17 @@ export interface RotationCondition {
   /** Combo points on the target: at least / at most. */
   min_combo_points?: number; max_combo_points?: number;
   /** Mana at least this share of the maximum, in percent. */
-  min_mana_percent?: number;
+  min_mana_percent?: number; max_mana_percent?: number;
   /** Its own buff or damage over time may be recast with at most this many seconds left. */
   refresh_below?: number;
   /** A rotation ability whose buff or damage over time is up / down. */
   buff_up?: string; buff_down?: string;
   /** A rotation ability whose cooldown is ready / not ready. */
   ready?: string; not_ready?: string;
+  /** At least this many Eclipse charges are stored. */
+  min_charges?: number;
+  /** A spell state that must hold / must not hold, `name` or `name:count`: clearcast, missile_barrage, presence_of_mind, frozen, winters_chill, heating_up, arcane_blast. */
+  status?: string; status_down?: string;
 }
 export interface Weapon { min_damage: number; max_damage: number; speed: number; dagger?: boolean; /** Lower case kind: sword, dagger, fist_weapon, ... */ kind?: string }
 /** Melee attack table and off hand (melee classes); percentages 0 to 100, glance shares 0 to 1. */
@@ -98,7 +102,7 @@ export interface EnergyStats { max: number; per_tick: number; tick_seconds: numb
 export interface Stats {
   strength: number; agility: number; stamina: number; intellect: number; spirit: number; health: number; mana: number;
   weapon: Weapon; ammo_dps: number;
-  attack_power: number; crit_percent: number; miss_percent: number; hit_cap_percent: number; attack_interval: number;
+  attack_power: number; spell_power: number; crit_percent: number; miss_percent: number; hit_cap_percent: number; attack_interval: number;
   /** Character sheet values: hit from gear, race and talents, and crit before level suppression. */
   hit_percent: number; sheet_crit_percent: number;
   melee: MeleeStats | null; energy: EnergyStats | null;

@@ -53,6 +53,17 @@ pub struct Character {
     pub gear_haste_percent: f64,
     #[serde(default)]
     pub gear_hit_percent: f64,
+    /// Spell damage from gear and buffs.
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub gear_spell_power: f64,
+    /// Magic damage the target takes more from every spell, in percent (Curse of the Elements);
+    /// `apply_buffs` fills it.
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub target_magic_damage_percent: f64,
+    /// The target's resistance to the caster's spells, in points (Classic scale: 5 per level of
+    /// the target above the caster); 0 where the log shows no resists.
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub target_spell_resistance: f64,
     /// Lowers the target's dodge (and parry) chance, from gear: Forever's
     /// "Reduces chance to be Dodged or Parried".
     #[serde(default)]
@@ -60,12 +71,6 @@ pub struct Character {
     /// Damage bonus from gear against the boss's creature type (an Undead Slayer set), in percent.
     #[serde(default, skip_serializing_if = "is_zero")]
     pub gear_damage_percent: f64,
-    /// Spell damage from gear, added to every school (the items' "spell damage").
-    #[serde(default, skip_serializing_if = "is_zero")]
-    pub gear_spell_damage: f64,
-    /// Spell damage of one school only, from enchants and buffs (`shadow`, `fire`).
-    #[serde(default, skip_serializing_if = "std::collections::BTreeMap::is_empty")]
-    pub gear_school_damage: std::collections::BTreeMap<String, f64>,
     /// Energy cost change per ability id from gear (a set bonus: -5 on Eviscerate).
     #[serde(default, skip_serializing_if = "std::collections::BTreeMap::is_empty")]
     pub gear_energy_cost: std::collections::BTreeMap<String, f64>,
@@ -85,6 +90,13 @@ pub struct Character {
     /// The off-hand weapon of a dual-wielding class; without one the class's default is used.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub off_hand: Option<Weapon>,
+    /// The warrior's own stance (`battle`, `berserker`, `defensive`); none means Berserker.
+    /// Abilities that need another stance change it and back, and lose rage.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub stance: Option<String>,
+    /// A shield in the off hand (gear sets it): Bastion and the shield abilities need it.
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub shield: bool,
     /// A melee class's ranged weapon, for Shoot while only ranged attacks are possible.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub ranged_weapon: Option<Weapon>,
@@ -192,13 +204,18 @@ pub struct RotationCondition {
     pub min_combo_points: Option<u32>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub max_combo_points: Option<u32>,
-    /// Mana is at least this share of the maximum, in percent.
+    /// Mana is at least / at most this share of the maximum, in percent.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub min_mana_percent: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub max_mana_percent: Option<f64>,
     /// The ability's own buff or damage over time may be recast once at most
     /// this many seconds are left (re-applying overwrites it).
     #[serde(skip_serializing_if = "Option::is_none")]
     pub refresh_below: Option<f64>,
+    /// At least this many Eclipse charges are stored (a cast-time charge from Wrath).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub min_charges: Option<u32>,
     /// A rotation ability whose buff or damage over time must be up / down.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub buff_up: Option<String>,
@@ -209,6 +226,13 @@ pub struct RotationCondition {
     pub ready: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub not_ready: Option<String>,
+    /// A spell state that must hold / must not hold, optionally with a count: `clearcast`,
+    /// `missile_barrage`, `presence_of_mind`, `frozen`, `heating_up` (stacks), `winters_chill`
+    /// (stacks), `arcane_blast` (stacks) as `name` or `name:count` (at least `count`).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub status: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub status_down: Option<String>,
 }
 
 fn default_class() -> String {
@@ -220,7 +244,7 @@ fn default_skill() -> f64 {
 }
 
 /// A hunter's pet: its family sets the damage modifier, and it attacks with its
-/// white attack (Bite, Claw and the family abilities are not simulated).
+/// white attack and the Claw and Bite it is set to autocast (family abilities are not simulated).
 #[derive(Debug, Clone, PartialEq, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct Pet {
@@ -232,6 +256,9 @@ pub struct Pet {
     /// `happy` (the default), `content` or `unhappy`.
     #[serde(default = "happy", skip_serializing_if = "is_happy")]
     pub happiness: String,
+    /// Abilities the pet casts on autocast, in priority order (`claw`, `bite`); none by default.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub abilities: Vec<String>,
 }
 
 fn happy() -> String {
@@ -312,6 +339,8 @@ pub struct Stats {
     pub weapon: Weapon,
     pub ammo_dps: f64,
     pub attack_power: f64,
+    /// Spell damage added to spells; 0 for classes that do not cast.
+    pub spell_power: f64,
     /// Crit chance against the chosen target, after level suppression.
     pub crit_percent: f64,
     /// Miss chance against the chosen target, after hit.
@@ -353,7 +382,7 @@ pub struct Attributes {
 }
 
 /// 1 point each for the first 20, then `per_point` each (Classic health and mana).
-fn pool(points: f64, per_point: f64) -> f64 {
+pub(crate) fn pool(points: f64, per_point: f64) -> f64 {
     points.min(20.0).max(0.0) + (points - 20.0).max(0.0) * per_point
 }
 

@@ -1,9 +1,7 @@
-//! Warlock rules: attributes, spell crit and the spell attack table. Spells (Shadow Bolt,
-//! Corruption, Bane of Agony, Immolate, Life Tap) run in the shared simulation; their
-//! damage adds the gear's spell damage times a coefficient from the data.
+//! Warlock rules: attributes, spell crit, spell power and the spell attack table.
 //!
 //! Stats mean: `crit_percent` is spell crit, `miss_percent` and `hit_cap_percent`
-//! use the spell table, `attack_power` is melee, and the weapon is the wand (never fired).
+//! use the spell table, `attack_power` is melee, and the weapon is the wand.
 
 use super::{Apply, ClassRules};
 use crate::data::{ClassData, Usage};
@@ -32,7 +30,7 @@ impl ClassRules for Warlock {
 
         // Spell crit: intellect plus gear, talents and racials; Classic has no
         // level suppression for spells.
-        let crit_percent = (v("base_crit_percent")?
+        let crit_percent = (v("base_spell_crit_percent")?
             + a.intellect / v("intellect_per_spell_crit_percent")?
             + c.gear_crit_percent
             + a.racials.crit_percent
@@ -69,6 +67,7 @@ impl ClassRules for Warlock {
             hit_cap_percent,
             hit_percent: hit,
             sheet_crit_percent: 0.0, // set by derive_stats
+            spell_power: c.gear_spell_power + t.spell_damage,
             attack_interval,
             gaps: Vec::new(),
             melee: None,
@@ -78,7 +77,7 @@ impl ClassRules for Warlock {
 
     fn weight_stats(&self) -> &'static [(&'static str, f64, Apply)] {
         &[
-            ("spell_damage", 20.0, |c, d| c.gear_spell_damage += d),
+            ("spell_power", 20.0, |c, d| c.gear_spell_power += d),
             ("intellect", 20.0, |c, d| c.intellect += d),
             ("crit_percent", 1.0, |c, d| c.gear_crit_percent += d),
             ("hit_percent", 1.0, |c, d| c.gear_hit_percent += d),

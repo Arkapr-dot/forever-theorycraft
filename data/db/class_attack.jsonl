@@ -6,6 +6,6 @@
 {"class":"rogue","kind":"auto_attack","icon":"ability_meleedamage","name":"melee","ranged":false,"dual_wield":true}
 {"class":"rogue","kind":"shoot","icon":"ability_marksmanship","name":"shoot"}
 {"class":"shaman","kind":"auto_attack","icon":"ability_meleedamage","name":"auto_attack","ranged":false,"uses_ammo":false}
-{"class":"warlock","kind":"auto_attack","icon":"ability_shootwand","name":"wand","ranged":true,"uses_ammo":false,"disabled":true}
+{"class":"warlock","kind":"auto_attack","icon":"ability_shootwand","name":"shoot","ranged":true,"uses_ammo":false}
 {"class":"warrior","kind":"auto_attack","icon":"ability_meleedamage","name":"auto_attack","ranged":false,"uses_ammo":false,"dual_wield":true}
 {"class":"warrior","kind":"shoot","icon":"ability_marksmanship","name":"shoot"}

@@ -73,8 +73,6 @@ CREATE TABLE class_attack (
   ranged BOOLEAN CHECK (ranged IN (0, 1)),
   dual_wield BOOLEAN CHECK (dual_wield IN (0, 1)),
   uses_ammo BOOLEAN CHECK (uses_ammo IN (0, 1)),
-  -- A caster's wand is not part of the rotation: the auto attack never fires.
-  disabled BOOLEAN CHECK (disabled IN (0, 1)),
   PRIMARY KEY (class, kind)
 );
 

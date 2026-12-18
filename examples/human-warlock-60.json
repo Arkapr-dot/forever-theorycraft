@@ -4,7 +4,7 @@
   "race": "human",
   "level": 60,
   "target_level_diff": 3,
-  "gear_spell_damage": 300,
+  "gear_spell_power": 300,
   "demon": "imp",
   "talents": {
     "improved_life_tap": 2, "suppression": 5, "improved_corruption": 5,

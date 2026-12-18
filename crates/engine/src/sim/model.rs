@@ -36,6 +36,19 @@ pub(crate) struct Model<'a> {
     pub(super) off_crit_delta: f64,
     pub(super) rap_divisor: f64,
     pub(super) gcd: f64,
+    /// Global cooldown per rotation entry (talents shorten it for some abilities).
+    pub(super) gcd_of: Vec<f64>,
+    /// Per rotation entry: it needs another stance than the character's own, so each use
+    /// changes stance and back, keeping at most `rage_retained` rage at each change.
+    pub(super) dance: Vec<bool>,
+    pub(super) rage_retained: f64,
+    /// A shield is in the off hand.
+    pub(super) shield: bool,
+    /// Enrage: damage in percent, seconds, and chance per attack taken in percent.
+    pub(super) damage_when_hit: Vec<(f64, f64, f64)>,
+    /// Bloodthrill: the ability whose window opens, the chance in percent and the
+    /// rotation index of the damage over time the target must carry.
+    pub(super) window_chances: Vec<(usize, f64, Option<usize>)>,
     pub(super) mana_tick: f64,
     /// Mana per tick from spirit (paused within five seconds of spending
     /// mana) and from mp5 (always).
@@ -89,8 +102,8 @@ pub(crate) struct Model<'a> {
     /// percent that a crit or a landed hit adds a combo point, and the most
     /// energy it may be used at.
     pub(super) crit_bonus: Vec<f64>,
-    /// Per ability: the spell damage of its school from gear, enchants and buffs.
-    pub(super) spell_power: Vec<f64>,
+    /// Per ability: spell power added to the character's (a demon's spells use a share).
+    pub(super) sp_adjust: Vec<f64>,
     /// Per ability: multiplier on its direct damage (Aftermath).
     pub(super) direct_bonus: Vec<f64>,
     /// Per ability: chance in percent that it spares the damage over time it consumes.
@@ -114,6 +127,15 @@ pub(crate) struct Model<'a> {
     pub(super) spare_energy: Cell<f64>,
     /// Per rotation entry: crit points after a kill and for how long (Remorseless Attacks).
     pub(super) kill_crit: Vec<(f64, f64)>,
+    /// Per rotation entry: damage percent after a kill and for how long (Rapid Killing).
+    pub(super) kill_damage: Vec<(f64, f64)>,
+    /// Per rotation entry: chance in percent that an attack on a marked target enables it,
+    /// and for how many seconds (Expose Prey).
+    pub(super) enable: Vec<(f64, f64)>,
+    /// Per rotation entry: share of a hit's damage that bleeds on (Lacerating Strikes).
+    pub(super) hit_bleed: Vec<f64>,
+    /// Rotation index of Hunter's Mark, the mark Expose Prey asks for.
+    pub(super) mark_index: Option<usize>,
     /// When the fight kills an add the character attacks.
     pub(super) kills: Vec<f64>,
     pub(super) combo_on_hit: Vec<Vec<ComboChance>>,
@@ -157,6 +179,65 @@ pub(crate) struct Model<'a> {
     pub(super) weave: Option<WeaveModel>,
     /// A hunter's pet; its result row comes after the weave's.
     pub(super) pet: Option<PetModel>,
+    /// The automatic attack (wand) runs; a caster that only casts leaves it off.
+    pub(super) auto_on: bool,
+    /// Spells: magic damage the target takes more, in percent (Curse of the Elements).
+    pub(super) magic_taken: f64,
+    /// Per ability: share of a crit's damage that burns on (Ignite), the base mana cost
+    /// and the share of it a crit gives back, the chance to apply its vulnerability
+    /// and the damage per effect on the target with the most effects counted.
+    pub(super) crit_dot: Vec<f64>,
+    pub(super) base_cost: Vec<f64>,
+    /// Talent change of each ability's mana cost, in percent.
+    pub(super) cost_talent: Vec<f64>,
+    pub(super) mana_refund: Vec<f64>,
+    /// Per ability: keeps the energy a finisher would turn into damage (Predatory Discipline).
+    pub(super) keeps_energy: Vec<bool>,
+    /// Per ability: multiplier on its damage over time (Genesis).
+    pub(super) periodic_mult: Vec<f64>,
+    /// Per ability: charges a cast stores (count, most, seconds) and the cast time change
+    /// while a charge is stored (Eclipse).
+    pub(super) charges_grant: Vec<(u32, u32, f64)>,
+    pub(super) charged_cast: Vec<f64>,
+    /// Nature's Grace: spell haste in percent and its seconds.
+    pub(super) grace: Option<(f64, f64)>,
+    /// Chance and rage at the pull (Furor).
+    pub(super) rage_on_shift: Vec<(f64, f64)>,
+    pub(super) vuln_chance: Vec<f64>,
+    /// Per ability: growth of each tick over the one before, in percent.
+    pub(super) tick_growth: Vec<f64>,
+    /// Per ability: hit that belongs to it alone, the crit it gains late in the fight (from
+    /// when, in seconds) and the damage it gains while some ability's damage over time runs.
+    pub(super) hit_bonus: Vec<f64>,
+    pub(super) late_crit: Vec<(f64, f64)>,
+    pub(super) dot_bonus: Vec<Vec<(f64, Vec<usize>)>>,
+    /// Miss that no hit removes, for spells with a hit of their own.
+    pub(super) spell_miss_floor: f64,
+    /// Mana per regeneration tick that one more full spirit adds (Spirit Tap, Dark Inspiration).
+    pub(super) spirit_part: f64,
+    pub(super) effect_damage: Vec<(f64, u32)>,
+    /// Index of the passive damage over time that crits start (Ignite).
+    pub(super) ignite: Option<usize>,
+    /// Per ability: the chances a landed hit starts a spell state (Clearcasting, Fingers of Frost).
+    pub(super) chances: Vec<SpellChances>,
+    /// Per ability: cast time lost per Heating Up stack in percent and the most stacks; how long
+    /// the stacks last.
+    pub(super) heat: Vec<(f64, u32)>,
+    pub(super) heat_max: u32,
+    pub(super) heat_seconds: f64,
+    /// Seconds Frozen (Frostbite) and Fingers of Frost last, and the spells it covers.
+    pub(super) frozen_seconds: f64,
+    pub(super) fof_seconds: f64,
+    pub(super) fof_charges: u32,
+    /// Winter's Chill: most stacks and seconds.
+    pub(super) winters_chill_max: u32,
+    pub(super) winters_chill_seconds: f64,
+    /// Crit chance of all spells against a Frozen target (Shatter).
+    pub(super) shatter: f64,
+    /// Share of spell damage the target's resistance leaves.
+    pub(super) resist_mult: f64,
+    /// The ability whose stacks raise spell power (Arcane Blast).
+    pub(super) stacking: Option<usize>,
 }
 
 /// The pet's white attack: `(base DPS + pet attack power / 14) x swing x modifiers`.
@@ -175,6 +256,21 @@ pub(super) struct PetModel {
     pub(super) damage_mult: f64,
     /// Frenzy: chance (0 to 1) on a crit, attack speed in percent, seconds.
     pub(super) frenzy: Option<(f64, f64, f64)>,
+    /// Autocast abilities in priority order, the Focus pool, its regeneration a second
+    /// (talents included) and the table of a yellow attack.
+    pub(super) abilities: Vec<PetAbility>,
+    pub(super) focus_max: f64,
+    pub(super) focus_regen: f64,
+    pub(super) special: crate::melee::Outcomes,
+}
+
+/// Claw or Bite: a damage range for a Focus cost, with a cooldown (0 for none).
+pub(super) struct PetAbility {
+    pub(super) name: String,
+    pub(super) min: f64,
+    pub(super) max: f64,
+    pub(super) focus: f64,
+    pub(super) cooldown: f64,
 }
 
 /// Melee weaving: the trip through the dead zone and the melee swing.
@@ -189,6 +285,23 @@ pub(super) struct WeaveModel {
     /// at range (each: half the reaction time plus one way through the dead zone).
     pub(super) out_seconds: f64,
     pub(super) back_seconds: f64,
+    /// The character's stats with the melee table, for the special-attack table of a
+    /// weaving ability.
+    pub(super) table_stats: Stats,
+    /// Way back through the dead zone: yards, base run speed in yards a second, extra run
+    /// speed in percent and half the reaction time.
+    pub(super) dead_zone: f64,
+    pub(super) run_speed: f64,
+    pub(super) movement_percent: f64,
+    pub(super) half_reaction: f64,
+}
+
+impl WeaveModel {
+    /// Seconds to run back with `extra` percent more run speed.
+    pub(super) fn back_with(&self, extra: f64) -> f64 {
+        self.dead_zone / (self.run_speed * (1.0 + (self.movement_percent + extra) / 100.0))
+            + self.half_reaction
+    }
 }
 
 /// Shoot for a melee class: the ranged weapon on its own timer.
@@ -304,7 +417,21 @@ impl<'a> Model<'a> {
                 "assumed to multiply all of the character's own damage, not item procs; not checked in game",
             );
         }
+        // Passive effects (Ignite) join the abilities once their talent is taken.
+        for (id, tagged) in &data.abilities {
+            let a = &tagged.value;
+            if a.passive
+                && !names.contains(id)
+                && a.talent
+                    .as_ref()
+                    .is_some_and(|t| c.talents.get(t).copied().unwrap_or(0) > 0)
+            {
+                names.push(id.clone());
+            }
+        }
         let mut abilities = Vec::new();
+        let mut base_cost = Vec::new();
+        let mut cost_talent = Vec::new();
         for name in &names {
             let tagged = data
                 .abilities
@@ -345,16 +472,36 @@ impl<'a> Model<'a> {
             let mut a = used
                 .read(&format!("ability:{name}"), tagged)
                 .at_rank(c.level, chosen);
+            if a.mana_cost_base_percent > 0.0 {
+                // A share of the base mana (race and level, before intellect).
+                let base = c
+                    .race
+                    .as_ref()
+                    .and_then(|r| data.races.get(r))
+                    .and_then(|r| r.levels.get((c.level as usize).wrapping_sub(1)))
+                    .map_or(stats.mana, |row| row[6]);
+                a.mana_cost = a.mana_cost_base_percent / 100.0 * base;
+            }
+            base_cost.push(a.mana_cost);
+            cost_talent.push(talents.mana_cost_percent(name));
             a.mana_cost = (a.mana_cost * (1.0 + talents.mana_cost_percent(name) / 100.0)).max(0.0);
+            a.cast_time = (a.cast_time + talents.cast_time_seconds(name)).max(0.0);
             a.energy_cost = (a.energy_cost
                 + talents.energy_cost(name)
                 + c.gear_energy_cost.get(name).copied().unwrap_or(0.0))
             .max(0.0);
             a.rage_cost = (a.rage_cost + talents.rage_cost(name)).max(0.0);
-            a.cast_time = (a.cast_time + talents.cast_time_seconds(name)).max(0.0);
             a.mana_gain *= 1.0 + talents.mana_gain_percent(name) / 100.0;
             a.cooldown = (a.cooldown + talents.cooldown_seconds(name)).max(0.0);
+            if talents.keeps_swing(name) {
+                a.blocks_auto_shot = false;
+                a.resets_auto_shot = false;
+            }
+            if a.cooldown_is_weapon_speed {
+                a.cooldown = stats.attack_interval;
+            }
             if a.weapon_proc.is_none()
+                && !a.passive
                 && a.cooldown <= 0.0
                 && !a.on_gcd
                 && a.cast_time <= 0.0
@@ -386,7 +533,8 @@ impl<'a> Model<'a> {
                 && f.uptime
                     .iter()
                     .any(|w| w.add.as_ref().is_some_and(|a| a.armor > 0.0)));
-        let armor_k = if armored {
+        // A caster's data has no armor values: nothing it casts meets armor.
+        let armor_k = if armored && data.values.contains_key("armor_constant_base") {
             data.value(&mut used, "armor_constant_base")?
                 + data.value(&mut used, "armor_constant_per_level")? * c.level as f64
         } else {
@@ -425,11 +573,30 @@ impl<'a> Model<'a> {
             .iter()
             .map(|s| talents.damage_multiplier(s) * (1.0 + c.gear_damage_percent / 100.0))
             .collect();
+        // A druid's spells crit for less than its melee attacks.
+        let spell_crit = if data.values.contains_key("spell_crit_damage_multiplier") {
+            data.value(&mut used, "spell_crit_damage_multiplier")?
+        } else {
+            base_crit
+        };
         let crit_mult = sources
             .iter()
-            .map(|s| base_crit + talents.crit_damage_percent(s) / 100.0 * (base_crit - 1.0))
+            .enumerate()
+            .map(|(k, s)| {
+                let base = if k > 0 && abilities[k - 1].1.school.is_some() {
+                    spell_crit
+                } else {
+                    base_crit
+                };
+                base + talents.crit_damage_percent(s) / 100.0 * (base - 1.0)
+            })
             .collect();
-        let rap_divisor = data.value(&mut used, "rap_damage_divisor")?;
+        // Casters have no attack power values: nothing reads them.
+        let rap_divisor = if data.values.contains_key("rap_damage_divisor") {
+            data.value(&mut used, "rap_damage_divisor")?
+        } else {
+            1.0
+        };
         let gcd = if abilities.iter().any(|(_, a)| a.on_gcd) {
             // A form can have its own global cooldown (Dire Bear Form: `bear_gcd_seconds`).
             let form = c.form.as_ref().map(|f| format!("{f}_gcd_seconds"));
@@ -440,6 +607,33 @@ impl<'a> Model<'a> {
         } else {
             0.0
         };
+        let gcd_of: Vec<f64> = abilities
+            .iter()
+            .map(|(n, _)| (gcd + talents.gcd_seconds(n)).max(0.0))
+            .collect();
+        let home_stance = c.stance.as_deref().unwrap_or("berserker");
+        let dance: Vec<bool> = abilities
+            .iter()
+            .map(|(_, a)| !a.stances.is_empty() && !a.stances.iter().any(|s| s == home_stance))
+            .collect();
+        let rage_retained = if data.values.contains_key("stance_rage_retained") {
+            data.value(&mut used, "stance_rage_retained")? + talents.rage_retained
+        } else {
+            0.0
+        };
+        let window_chances = talents
+            .window_chances
+            .iter()
+            .filter_map(|(name, chance, dot)| {
+                let at = abilities.iter().position(|(n, _)| n == name)?;
+                // A damage over time the rotation does not cast is never on the target.
+                let dot = match dot {
+                    Some(d) => Some(abilities.iter().position(|(n, _)| n == d)?),
+                    None => None,
+                };
+                Some((at, *chance, dot))
+            })
+            .collect();
         // Classes without mana (energy classes) leave the mana values out.
         let (mana_tick, spirit_tick, five_second_rule, regen_cap_percent) =
             if data.values.contains_key("mana_tick_seconds") {
@@ -609,11 +803,16 @@ impl<'a> Model<'a> {
             .as_ref()
             .and_then(|m| m.off_hand.as_ref())
             .is_some_and(|w| w.dagger);
+        let rap_norm = if data.values.contains_key("rap_normalized_speed") {
+            data.value(&mut used, "rap_normalized_speed")?
+        } else {
+            1.0
+        };
         let off_hand_norm_speed =
             if off_hand_dagger && data.values.contains_key("rap_normalized_speed_dagger") {
                 data.value(&mut used, "rap_normalized_speed_dagger")?
             } else {
-                data.value(&mut used, "rap_normalized_speed")?
+                rap_norm
             };
         let crit_bonus = abilities
             .iter()
@@ -627,18 +826,16 @@ impl<'a> Model<'a> {
         } else {
             1.0
         };
-        let spell_power = abilities
+        let sp_adjust: Vec<f64> = abilities
             .iter()
             .map(|(_, a)| {
-                a.spell_school.as_ref().map_or(0.0, |school| {
-                    let own = c.gear_spell_damage
-                        + c.gear_school_damage.get(school).copied().unwrap_or(0.0);
-                    if a.autocast {
-                        own * demon_share + talents.spell_damage
-                    } else {
-                        own + talents.spell_damage
-                    }
-                })
+                // A demon's spells use a share of the warlock's gear spell power; the
+                // talents' spell damage (Demonic Knowledge) is whole.
+                if a.autocast {
+                    -(stats.spell_power - talents.spell_damage) * (1.0 - demon_share)
+                } else {
+                    0.0
+                }
             })
             .collect();
         let direct_bonus = abilities
@@ -708,6 +905,19 @@ impl<'a> Model<'a> {
             .iter()
             .map(|(n, _)| talents.kill_crit(n))
             .collect();
+        let kill_damage = abilities
+            .iter()
+            .map(|(n, _)| talents.kill_damage(n))
+            .collect();
+        let enable = abilities
+            .iter()
+            .map(|(n, _)| talents.marked_enable(n))
+            .collect();
+        let hit_bleed = abilities
+            .iter()
+            .map(|(n, _)| talents.bleed_on_hit_percent(n))
+            .collect();
+        let mark_index = abilities.iter().position(|(n, _)| n == "hunters_mark");
         let combo_on_hit = abilities
             .iter()
             .map(|(n, _)| talents.combo_on_hit(n))
@@ -746,6 +956,7 @@ impl<'a> Model<'a> {
                 let Some(k) = c.rotation_conditions.get(n) else {
                     return Ok(Gate {
                         max_combo: u32::MAX,
+                        max_mana_percent: f64::INFINITY,
                         ..Gate::default()
                     });
                 };
@@ -755,11 +966,23 @@ impl<'a> Model<'a> {
                     min_combo: k.min_combo_points.unwrap_or(0),
                     max_combo: k.max_combo_points.unwrap_or(u32::MAX),
                     min_mana_percent: k.min_mana_percent.unwrap_or(0.0),
+                    max_mana_percent: k.max_mana_percent.unwrap_or(f64::INFINITY),
                     refresh_below: k.refresh_below.unwrap_or(0.0).max(0.0),
+                    min_charges: k.min_charges.unwrap_or(0),
                     buff_up: index_of(n, "buff_up", &k.buff_up)?,
                     buff_down: index_of(n, "buff_down", &k.buff_down)?,
                     ready: index_of(n, "ready", &k.ready)?,
                     not_ready: index_of(n, "not_ready", &k.not_ready)?,
+                    status: k
+                        .status
+                        .as_deref()
+                        .map(|x| parse_status(n, x))
+                        .transpose()?,
+                    status_down: k
+                        .status_down
+                        .as_deref()
+                        .map(|x| parse_status(n, x))
+                        .transpose()?,
                 })
             })
             .collect::<Result<Vec<_>, String>>()?;
@@ -842,10 +1065,18 @@ impl<'a> Model<'a> {
                     + v("map_per_agility")? * stats.agility
                     + v("map_offset")?
                     + c.gear_attack_power;
-                let speed = v("weave_run_speed_yards")? * (1.0 + w.movement_speed_percent / 100.0);
-                let leg = v("weave_dead_zone_yards")? / speed + v("weave_reaction_seconds")? / 2.0;
+                let run_speed = v("weave_run_speed_yards")?;
+                let dead_zone = v("weave_dead_zone_yards")?;
+                let half_reaction = v("weave_reaction_seconds")? / 2.0;
+                let speed = run_speed * (1.0 + w.movement_speed_percent / 100.0);
+                let leg = dead_zone / speed + half_reaction;
                 let ws = with_melee_table(&stats, &table);
                 Some(WeaveModel {
+                    table_stats: ws.clone(),
+                    dead_zone,
+                    run_speed,
+                    movement_percent: w.movement_speed_percent,
+                    half_reaction,
                     weapon: w.weapon.clone(),
                     outcomes: ws.outcomes(true).expect("melee table set above"),
                     glance_low: table.glance_low,
@@ -858,6 +1089,11 @@ impl<'a> Model<'a> {
             }
             None => None,
         };
+        if weave.is_none()
+            && let Some((name, _)) = abilities.iter().find(|(_, a)| a.weave)
+        {
+            return Err(format!("{name} is a melee ability: set a melee weave"));
+        }
         let pet = match &c.pet {
             None => None,
             Some(p) => {
@@ -890,6 +1126,37 @@ impl<'a> Model<'a> {
                 let outcomes = ws
                     .outcomes_with_crit(true, false, talents.crit_bonus_percent("pet"))
                     .expect("melee table set above");
+                let special = ws
+                    .outcomes_with_crit(false, false, talents.crit_bonus_percent("pet"))
+                    .expect("melee table set above");
+                let mut pet_abilities: Vec<PetAbility> = Vec::new();
+                for id in &p.abilities {
+                    if pet_abilities.iter().any(|a| a.name == format!("Pet {id}")) {
+                        return Err(format!("the pet's {id} is listed twice"));
+                    }
+                    let (min, max, focus) = match id.as_str() {
+                        "claw" | "bite" => (
+                            v(&format!("pet_{id}_min"))?,
+                            v(&format!("pet_{id}_max"))?,
+                            v(&format!("pet_{id}_focus"))?,
+                        ),
+                        _ => return Err(format!("unknown pet ability: {id}")),
+                    };
+                    pet_abilities.push(PetAbility {
+                        name: format!("Pet {id}"),
+                        min,
+                        max,
+                        focus,
+                        cooldown: if id == "bite" {
+                            v("pet_bite_cooldown")?
+                        } else {
+                            0.0
+                        },
+                    });
+                }
+                let focus_max = v("pet_focus_max")?;
+                let focus_regen =
+                    v("pet_focus_regen")? * (1.0 + talents.pet_focus_regen_percent() / 100.0);
                 Some(PetModel {
                     base_dps,
                     ap_inheritance: v("pet_ap_inheritance")?,
@@ -909,9 +1176,107 @@ impl<'a> Model<'a> {
                         .iter()
                         .find(|e| e.kind == EffectKind::PetFrenzy)
                         .map(|e| (e.chance, e.amount, e.trigger.seconds)),
+                    abilities: pet_abilities,
+                    focus_max,
+                    focus_regen,
+                    special,
                 })
             }
         };
+        let crit_dot = abilities
+            .iter()
+            .map(|(n, _)| talents.crit_dot_percent(n))
+            .collect();
+        let mana_refund = abilities
+            .iter()
+            .map(|(n, _)| talents.crit_mana_refund_percent(n))
+            .collect();
+        let vuln_chance = abilities
+            .iter()
+            .map(|(n, _)| talents.debuff_chance_percent(n))
+            .collect();
+        let keeps_energy = abilities
+            .iter()
+            .map(|(n, _)| talents.keeps_energy(n))
+            .collect();
+        let periodic_mult = abilities
+            .iter()
+            .map(|(n, _)| 1.0 + talents.periodic_damage_percent(n) / 100.0)
+            .collect();
+        let charges_grant = abilities
+            .iter()
+            .map(|(n, _)| talents.charges_granted(n))
+            .collect();
+        let charged_cast = abilities
+            .iter()
+            .map(|(n, _)| talents.charged_cast_seconds(n))
+            .collect();
+        let hit_bonus = abilities
+            .iter()
+            .map(|(n, _)| talents.spell_hit_percent(n))
+            .collect();
+        let late_crit = abilities
+            .iter()
+            .map(|(n, _)| {
+                let (v, p) = talents.late_crit(n);
+                (v, f.duration_seconds * (1.0 - p / 100.0))
+            })
+            .collect();
+        let dot_bonus = abilities
+            .iter()
+            .map(|(n, _)| {
+                talents
+                    .damage_while_dot(n)
+                    .into_iter()
+                    .map(|(v, names)| {
+                        let idx = names
+                            .iter()
+                            .filter_map(|x| abilities.iter().position(|(m, _)| m == x))
+                            .collect();
+                        (v, idx)
+                    })
+                    .collect()
+            })
+            .collect();
+        let spirit_part = if data.values.contains_key("spirit_regen_per_spirit") {
+            data.value(&mut used, "spirit_regen_per_spirit")? * stats.spirit * mana_tick / 2.0
+        } else {
+            0.0
+        };
+        let tick_growth = abilities
+            .iter()
+            .map(|(n, _)| talents.tick_growth_percent(n))
+            .collect();
+        let effect_damage = abilities
+            .iter()
+            .map(|(n, _)| talents.damage_per_effect(n))
+            .collect();
+        let ignite = abilities
+            .iter()
+            .position(|(_, a)| a.passive && a.dot.is_some());
+        let chances = abilities
+            .iter()
+            .map(|(n, _)| SpellChances {
+                clearcast: talents.status_chance_percent("clearcast", n),
+                barrage: talents.status_chance_percent("missile_barrage", n),
+                frozen: talents.status_chance_percent("frozen", n),
+                fof: talents.status_chance_percent("fingers_of_frost", n),
+                winters_chill: talents.status_chance_percent("winters_chill", n),
+                winters_chill_fof: talents.status_chance_percent("winters_chill_fof", n),
+                heat_crit: talents.status_chance_percent("heating_up", n),
+                heat_hit: talents.status_chance_percent("heating_up_hit", n),
+            })
+            .collect();
+        let heat: Vec<(f64, u32)> = abilities
+            .iter()
+            .map(|(n, _)| talents.cast_time_stacks(n))
+            .collect();
+        let heat_max = heat.iter().map(|h| h.1).max().unwrap_or(0);
+        // Resistance: the Classic average, 0.75 x resistance / (5 x caster level), after the
+        // points the caster ignores (Arcane Subtlety).
+        let resist = (c.target_spell_resistance - talents.resistance_penetration).max(0.0);
+        let resist_mult = 1.0 - 0.75 * resist / (5.0 * c.level as f64);
+        let stacking = abilities.iter().position(|(_, a)| a.stacking.is_some());
         Ok(Self {
             fight: f,
             stats,
@@ -947,10 +1312,7 @@ impl<'a> Model<'a> {
                 .filter(|e| e.kind != EffectKind::PetFrenzy)
                 .cloned()
                 .collect(),
-            rap_norm_speed: {
-                let v = data.value(&mut used, "rap_normalized_speed")?;
-                stats_melee_norm.unwrap_or(v)
-            },
+            rap_norm_speed: stats_melee_norm.unwrap_or(rap_norm),
             energy_max,
             energy_per_tick,
             energy_tick,
@@ -969,7 +1331,7 @@ impl<'a> Model<'a> {
             poison_damage_bonus: talents.poison_damage_percent,
             off_hand_norm_speed,
             crit_bonus,
-            spell_power,
+            sp_adjust,
             direct_bonus,
             keep_dot,
             execute_damage,
@@ -981,6 +1343,10 @@ impl<'a> Model<'a> {
             bleeding_percent,
             spare_energy: Cell::new(0.0),
             kill_crit,
+            kill_damage,
+            enable,
+            hit_bleed,
+            mark_index,
             kills: f.kill_times(),
             combo_on_hit,
             max_energy_use,
@@ -988,6 +1354,12 @@ impl<'a> Model<'a> {
             finisher_combo_percent: talents.finisher_combo_percent,
             finisher_energy: talents.finisher_energy.clone(),
             hand_extra_attack: talents.hand_extra_attack_percent,
+            gcd_of,
+            dance,
+            rage_retained,
+            shield: c.shield,
+            damage_when_hit: talents.damage_when_hit.clone(),
+            window_chances,
             rage_max,
             rage_per_damage,
             off_hand_rage_mult: 1.0 + talents.off_hand_rage_percent / 100.0,
@@ -1003,6 +1375,44 @@ impl<'a> Model<'a> {
             rage_bonus: Cell::new(0.0),
             usable_from,
             ranged_ok,
+            auto_on: c.form.as_deref() != Some("moonkin")
+                && !(data.values.contains_key("auto_attack_enabled")
+                    && data.value(&mut used, "auto_attack_enabled")? < 0.5),
+            magic_taken: c.target_magic_damage_percent,
+            crit_dot,
+            mana_refund,
+            keeps_energy,
+            periodic_mult,
+            charges_grant,
+            charged_cast,
+            grace: talents.spell_haste_on_crit,
+            rage_on_shift: talents.rage_on_shift.clone(),
+            vuln_chance,
+            tick_growth,
+            hit_bonus,
+            late_crit,
+            dot_bonus,
+            spell_miss_floor: data
+                .values
+                .get("spell_min_miss_percent")
+                .map_or(0.0, |v| v.value),
+            spirit_part,
+            effect_damage,
+            ignite,
+            chances,
+            heat,
+            heat_max,
+            heat_seconds: talents.status_seconds("heating_up"),
+            frozen_seconds: talents.status_seconds("frozen"),
+            fof_seconds: talents.status_seconds("fingers_of_frost"),
+            fof_charges: talents.status_amount("fingers_of_frost") as u32,
+            winters_chill_max: talents.status_magnitude("winters_chill").max(1.0) as u32,
+            winters_chill_seconds: talents.status_seconds("winters_chill"),
+            shatter: talents.frozen_crit_percent,
+            resist_mult,
+            stacking,
+            base_cost,
+            cost_talent,
             gaps: {
                 let mut g = used.into_gaps();
                 if let Some(sh) = &shoot {
@@ -1018,10 +1428,11 @@ impl<'a> Model<'a> {
                     g.push(Gap {
                         name: "ability:Pet".into(),
                         status: Status::Placeholder,
-                        source: "the pet's white attack only: no Claw, Bite or family ability \
-                                 (rank damage and Focus costs not found), no pet strength or \
-                                 agility, the hunter's crit and hit as the pet's, a Classic \
-                                 melee table (Forever not checked)"
+                        source: "the pet's white attack, and Claw and Bite when set (rank 8 \
+                                 assumed; each is tried at the pet's attack times, not on its own \
+                                 clock), no family ability, no pet strength or agility, the \
+                                 hunter's crit and hit as the pet's, a Classic melee table \
+                                 (Forever not checked)"
                             .into(),
                     });
                 }
@@ -1031,8 +1442,7 @@ impl<'a> Model<'a> {
                         status: Status::Placeholder,
                         source: "one white swing per trip when the swing is ready on arrival, \
                                  melee attack table and attack power as Classic, melee crit \
-                                 as ranged crit, no melee haste, no Raptor Strike (Forever \
-                                 not checked)"
+                                 as ranged crit, no melee haste (Forever not checked)"
                             .into(),
                     });
                 }
@@ -1084,6 +1494,11 @@ impl<'a> Model<'a> {
         self.weave_row() + self.weave.is_some() as usize
     }
 
+    /// Result rows from the pet's row on: the pet, then its autocast abilities.
+    pub(super) fn pet_rows(&self) -> usize {
+        self.pet.as_ref().map_or(0, |p| 1 + p.abilities.len())
+    }
+
     pub(super) fn source_names(&self) -> Vec<String> {
         std::iter::once(self.auto.name.clone())
             .chain(self.abilities.iter().map(|(n, _)| n.clone()))
@@ -1092,6 +1507,11 @@ impl<'a> Model<'a> {
             .chain(self.bleed_on_crit.map(|_| BLEED_ON_CRIT_NAME.to_string()))
             .chain(self.weave.iter().map(|_| "Melee weave".to_string()))
             .chain(self.pet.iter().map(|_| "Pet".to_string()))
+            .chain(
+                self.pet
+                    .iter()
+                    .flat_map(|p| p.abilities.iter().map(|a| a.name.clone())),
+            )
             .collect()
     }
 
@@ -1099,7 +1519,7 @@ impl<'a> Model<'a> {
     /// Damage the target takes from ability `i` beyond the character's own bonuses, from
     /// a debuff the character put on it (Improved Shadow Bolt) running at `t`.
     pub(super) fn taken_factor(&self, i: usize, t: f64, trigger_until: &[f64]) -> f64 {
-        let kinds: [EffectKind; 2] = match self.abilities[i].1.spell_school.as_deref() {
+        let kinds: [EffectKind; 2] = match self.abilities[i].1.school.as_deref() {
             Some("shadow") => [
                 EffectKind::ShadowDamageTakenPercent,
                 EffectKind::ShadowDamagePercent,

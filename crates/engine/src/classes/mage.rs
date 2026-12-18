@@ -1,5 +1,5 @@
-//! Mage rules (phase 0): spell crit from intellect, the spell hit table and
-//! the wand. Spell casting itself is not simulated yet.
+//! Mage rules: spell crit from intellect, the spell hit table and spell power.
+//! The casts themselves run in the shared spell model (`sim/`).
 
 use super::{Apply, ClassRules};
 use crate::data::{ClassData, Usage};
@@ -15,8 +15,16 @@ impl ClassRules for Mage {
         c: &Character,
         used: &mut Usage,
     ) -> Result<Stats, String> {
-        let a = attributes(data, c, used)?;
+        let mut a = attributes(data, c, used)?;
         let t = talent_bonuses(data, c, used)?;
+        // Arcane Mind: more intellect, and with it more mana when the pool comes from the race.
+        if t.intellect_percent > 0.0 {
+            let more = a.intellect * t.intellect_percent / 100.0;
+            a.intellect += more;
+            if c.race.is_some() {
+                a.mana += more * data.value(used, "mana_per_intellect")?;
+            }
+        }
         let (weapon, ammo_dps) = weapon(data, c, used)?;
         let mut v = |name: &str| data.value(used, name);
         let diff = c.target_level_diff as f64;
@@ -43,7 +51,9 @@ impl ClassRules for Mage {
         let row = c.target_level_diff.min(3);
         let base_miss = v(&format!("spell_miss_percent_diff_{row}"))?;
         let hit = c.gear_hit_percent + a.racials.hit_percent + t.hit_percent;
-        let miss_percent = (base_miss - hit).max(0.0);
+        // A part of the miss cannot be removed by hit.
+        let floor = v("spell_miss_floor_percent")?.min(base_miss);
+        let miss_percent = (base_miss - hit).max(floor);
 
         let attack_interval = weapon.speed
             / (1.0 + a.racials.haste_percent / 100.0)
@@ -62,9 +72,10 @@ impl ClassRules for Mage {
             attack_power,
             crit_percent,
             miss_percent,
-            hit_cap_percent: base_miss,
+            hit_cap_percent: base_miss - floor,
             hit_percent: hit,
             sheet_crit_percent: 0.0, // set by derive_stats
+            spell_power: c.gear_spell_power,
             attack_interval,
             gaps: Vec::new(),
             melee: None,
@@ -75,6 +86,7 @@ impl ClassRules for Mage {
     fn weight_stats(&self) -> &'static [(&'static str, f64, Apply)] {
         &[
             ("intellect", 20.0, |c, d| c.intellect += d),
+            ("spell_power", 20.0, |c, d| c.gear_spell_power += d),
             ("crit_percent", 1.0, |c, d| c.gear_crit_percent += d),
             ("hit_percent", 1.0, |c, d| c.gear_hit_percent += d),
         ]

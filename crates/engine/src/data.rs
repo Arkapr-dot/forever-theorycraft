@@ -94,9 +94,6 @@ pub struct AutoAttack {
     /// auto attacks, reduced damage).
     #[serde(default)]
     pub dual_wield: bool,
-    /// Never fires: a caster's wand is not part of the rotation.
-    #[serde(default)]
-    pub disabled: bool,
 }
 
 /// Shoot (Bow, Gun, Crossbow) or Throw for a melee class: an automatic ranged
@@ -125,6 +122,10 @@ pub struct Ability {
     pub cooldown: f64,
     #[serde(default)]
     pub mana_cost: f64,
+    /// Mana cost as a share of the character's base mana (Shifting Power, shapeshifting);
+    /// replaces `mana_cost` when above 0.
+    #[serde(default)]
+    pub mana_cost_base_percent: f64,
     /// Energy spent when used (energy classes).
     #[serde(default)]
     pub energy_cost: f64,
@@ -156,9 +157,30 @@ pub struct Ability {
     /// Spends all combo points; needs `min_combo_points` of them (default 5).
     #[serde(default)]
     pub finisher: bool,
-    /// Rage an ability without an attack gives on use (Bloodrage).
+    /// Rage an ability without an attack gives on use (Bloodrage, Charge).
     #[serde(default)]
     pub rage_gain: f64,
+    /// Stances the ability can be used in (`battle`, `berserker`, `defensive`); none means
+    /// any. Out of the character's own stance, the simulation changes stance for the use
+    /// and back, and the rage kept at each change is capped (Tactical Mastery).
+    #[serde(default)]
+    pub stances: Vec<String>,
+    /// Usable only in a window opened by an event: `dodge` (the target dodged an attack,
+    /// Overpower) or `avoided` (the character blocked, dodged or parried, Revenge).
+    #[serde(default)]
+    pub window: Option<String>,
+    /// How long that window stays open, in seconds.
+    #[serde(default)]
+    pub window_seconds: f64,
+    /// Usable only at the start of the fight, before combat begins (Charge).
+    #[serde(default)]
+    pub opener_only: bool,
+    /// Needs a shield in the off hand (Shield Slam).
+    #[serde(default)]
+    pub requires_shield: bool,
+    /// More weapon damage against some creature types (Spearing Strike).
+    #[serde(default)]
+    pub creature_bonus: Option<CreatureBonus>,
     /// Energy a landed hit gives back; with no attack to roll, energy it gives on use.
     #[serde(default)]
     pub energy_gain: f64,
@@ -166,13 +188,6 @@ pub struct Ability {
     /// Tap). It is used only when the whole amount fits in the mana pool.
     #[serde(default)]
     pub mana_gain: f64,
-    /// A spell: the damage school (`shadow`, `fire`), which picks the gear's spell damage
-    /// it adds, and the spell attack table is rolled with the class's spell crit.
-    #[serde(default)]
-    pub spell_school: Option<String>,
-    /// Share of spell damage added to the direct damage, in percent (Shadow Bolt: 85.7).
-    #[serde(default)]
-    pub spell_coefficient_percent: f64,
     /// Usable only while this ability's damage over time is on the target (Conflagrate).
     #[serde(default)]
     pub requires_dot: Option<String>,
@@ -182,10 +197,10 @@ pub struct Ability {
     /// Extra damage while the target carries a damage over time of this ability (Incinerate).
     #[serde(default)]
     pub bonus_vs_dot: Option<DotBonus>,
-    /// A channel: the cast lasts the damage over time's duration and its ticks land when it
-    /// ends (Drain Soul, Wrack). The tick damage is the damage over time's.
+    /// A spell with a hit of its own that is not recast over its damage over time but waits
+    /// for it to end (Immolate).
     #[serde(default)]
-    pub channel: bool,
+    pub waits_for_dot: bool,
     /// While channeling, these damage over time effects on the target tick twice as fast:
     /// the extra ticks land when the channel ends (Wrack).
     #[serde(default)]
@@ -206,6 +221,9 @@ pub struct Ability {
     /// Never misses or gets dodged; it can still crit.
     #[serde(default)]
     pub cannot_miss: bool,
+    /// Rolls the melee table but cannot be dodged (Overpower).
+    #[serde(default)]
+    pub cannot_dodge: bool,
     /// Usable only while the character is stealthed: at the start of a fight
     /// that begins in stealth (`starts_stealthed`), until the first ability or swing.
     #[serde(default)]
@@ -291,6 +309,48 @@ pub struct Ability {
     pub flat_damage: f64,
     #[serde(default)]
     pub rap_coefficient: f64,
+    /// A hunter's melee ability (Raptor Strike): used on a weaving trip in place of the
+    /// white swing, with the special-attack table and the melee weapon, never from the
+    /// rotation's shot order.
+    #[serde(default)]
+    pub weave: bool,
+    /// Usable only while a talent chance has enabled it (Mongoose Bite after Expose Prey).
+    #[serde(default)]
+    pub needs_enable: bool,
+    /// Extra run speed in percent for the way back after it is used (Strider Kick).
+    #[serde(default)]
+    pub weave_speed_percent: f64,
+    /// A spell: its school (`fire`, `frost`, ...). A spell rolls the spell table (hit,
+    /// then crit), deals `min_damage` to `max_damage` plus spell power times
+    /// `sp_coefficient`, takes the target's magic damage debuffs and ignores armor.
+    #[serde(default)]
+    pub school: Option<String>,
+    #[serde(default)]
+    pub min_damage: f64,
+    #[serde(default)]
+    pub max_damage: f64,
+    /// Share of spell power added to the hit, 1.0 = all of it.
+    #[serde(default)]
+    pub sp_coefficient: f64,
+    /// Never cast: an effect the engine runs by itself (Ignite). It joins the
+    /// abilities when its talent is taken and has its own result row.
+    #[serde(default)]
+    pub passive: bool,
+    /// A landed hit may put a damage taken debuff of its school on the target (Improved Scorch).
+    #[serde(default)]
+    pub vulnerability: Option<Vulnerability>,
+    /// Using it starts a streak of crit chance for one school (Combustion).
+    #[serde(default)]
+    pub crit_streak: Option<CritStreak>,
+    /// Mana it restores when used (a mana potion).
+    #[serde(default)]
+    pub mana_restore: f64,
+    /// Arms the next Nature spell with a cast time to be instant (Nature's Swiftness).
+    #[serde(default)]
+    pub next_nature_instant: bool,
+    /// Finishing it gives mana as extra spirit regeneration (Evocation).
+    #[serde(default)]
+    pub regen_burst: Option<RegenBurst>,
     #[serde(default)]
     pub armor_applies: bool,
     #[serde(default)]
@@ -316,6 +376,95 @@ pub struct Ability {
     /// Game icon name, for display.
     #[serde(default)]
     pub icon: Option<String>,
+    /// A channel: its `dot` is the channel (a tick per `tick_interval`, ticks that crit) and the
+    /// caster is busy for its duration; the mana is paid and the hit rolled when it starts
+    /// (Arcane Missiles).
+    #[serde(default)]
+    pub channel: bool,
+    /// Each use adds a stack that raises the caster's spell power and this spell's cost (Arcane Blast).
+    #[serde(default)]
+    pub stacking: Option<SpellStacks>,
+    /// Spell power added to the hit, in percent of the maximum mana (Arcane Wrath).
+    #[serde(default)]
+    pub max_mana_sp_percent: f64,
+    /// Extra damage in percent of a hit against a Frozen target (Ice Lance: 300).
+    #[serde(default)]
+    pub frozen_damage_percent: f64,
+    /// A Chill effect: it can freeze the target and grant Fingers of Frost (Frostbolt).
+    #[serde(default)]
+    pub chill: bool,
+    /// Makes the next spell with a cast time instant (Presence of Mind).
+    #[serde(default)]
+    pub instant_next: bool,
+    /// A second school it counts as (Frostfire Bolt is Fire and Frost).
+    #[serde(default)]
+    pub also_school: Option<String>,
+    /// Uses up Winter's Chill stacks: damage in percent and spell power share per stack (Cone of Cold).
+    #[serde(default)]
+    pub winters_chill_percent: f64,
+    #[serde(default)]
+    pub winters_chill_sp: f64,
+    /// The cooldown is the weapon's attack interval, haste included (the wand).
+    #[serde(default)]
+    pub cooldown_is_weapon_speed: bool,
+    /// With `resets_cooldowns`: only the cooldowns of spells of this school (Cold Snap).
+    #[serde(default)]
+    pub reset_school: Option<String>,
+}
+
+/// Stacks of a self buff: each use adds one up to `max_stacks`, the first one starts the clock
+/// and later ones do not renew it.
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SpellStacks {
+    pub max_stacks: u32,
+    pub duration: f64,
+    /// Spell power per stack, in percent of the caster's intellect.
+    pub intellect_percent_per_stack: f64,
+    /// Mana cost of this spell per stack, in percent.
+    pub cost_percent_per_stack: f64,
+}
+
+/// A debuff that raises the damage the target takes from the caster's spells of `school`,
+/// per stack, until `duration` after the last application. The chance comes from talents.
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Vulnerability {
+    pub school: String,
+    pub percent_per_stack: f64,
+    pub max_stacks: u32,
+    pub duration: f64,
+    /// A side effect of a damage spell (Shadow Weaving): the spell is cast whatever the
+    /// stacks, and the stacks come from every spell that carries this school's debuff.
+    #[serde(default)]
+    pub incidental: bool,
+}
+
+/// Each landed hit of a `school` spell adds `percent_per_hit` crit chance for that school,
+/// until `crits` crits have landed.
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct CritStreak {
+    pub school: String,
+    pub percent_per_hit: f64,
+    pub crits: u32,
+}
+
+/// Spirit mana regeneration, always active and raised by `percent`, for `seconds` (the cast
+/// time), paid when the cast ends.
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct RegenBurst {
+    pub seconds: f64,
+    pub percent: f64,
+}
+
+/// Extra share of the weapon damage against bosses of these creature types.
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct CreatureBonus {
+    pub creatures: Vec<String>,
+    pub weapon_percent: f64,
 }
 
 /// Extra damage in percent while the target carries a damage over time.
@@ -373,12 +522,9 @@ pub struct AbilityRank {
     /// Replaces the mana the ability restores (Life Tap).
     #[serde(default)]
     pub mana_gain: Option<f64>,
-    /// Replaces the share of spell damage added to the direct damage.
+    /// Replaces the damage over time's share of spell power over its whole duration.
     #[serde(default)]
-    pub spell_coefficient_percent: Option<f64>,
-    /// Replaces the damage over time's share of spell damage.
-    #[serde(default)]
-    pub dot_spell_coefficient_percent: Option<f64>,
+    pub dot_sp_total_coefficient: Option<f64>,
     /// Replaces the damage over time's duration.
     #[serde(default)]
     pub dot_duration: Option<f64>,
@@ -399,6 +545,9 @@ pub struct AbilityRank {
     /// Replaces the damage per extra point of rage.
     #[serde(default)]
     pub rage_damage: Option<f64>,
+    /// Replaces the rage an ability gives on use.
+    #[serde(default)]
+    pub rage_gain: Option<f64>,
     /// Replaces the damage per point of spare energy.
     #[serde(default)]
     pub energy_conversion: Option<f64>,
@@ -414,6 +563,13 @@ pub struct AbilityRank {
     /// Replaces the armor debuff's reduction per combo point.
     #[serde(default)]
     pub armor_per_point: Option<f64>,
+    /// Replace a spell's damage range and spell power share.
+    #[serde(default)]
+    pub min_damage: Option<f64>,
+    #[serde(default)]
+    pub max_damage: Option<f64>,
+    #[serde(default)]
+    pub sp_coefficient: Option<f64>,
 }
 
 /// A debuff a hit puts on the target.
@@ -647,9 +803,6 @@ impl Ability {
             if let Some(c) = r.cast_time {
                 a.cast_time = c;
             }
-            if let Some(c) = r.spell_coefficient_percent {
-                a.spell_coefficient_percent = c;
-            }
             if r.combo_damage.is_some() {
                 a.combo_damage = r.combo_damage;
             }
@@ -659,15 +812,27 @@ impl Ability {
             if let Some(d) = r.rage_damage {
                 a.rage_damage = d;
             }
+            if let Some(g) = r.rage_gain {
+                a.rage_gain = g;
+            }
             if let Some(c) = r.energy_conversion {
                 a.energy_conversion = c;
+            }
+            if let Some(x) = r.min_damage {
+                a.min_damage = x;
+            }
+            if let Some(x) = r.max_damage {
+                a.max_damage = x;
+            }
+            if let Some(x) = r.sp_coefficient {
+                a.sp_coefficient = x;
             }
             if let Some(d) = a.dot.as_mut() {
                 if let Some(t) = r.dot_total_damage {
                     d.total_damage = t;
                 }
-                if let Some(c) = r.dot_spell_coefficient_percent {
-                    d.spell_coefficient_percent = c;
+                if let Some(c) = r.dot_sp_total_coefficient {
+                    d.sp_total_coefficient = c;
                 }
                 if let Some(x) = r.dot_duration {
                     d.duration = x;
@@ -718,10 +883,17 @@ pub struct Dot {
     /// Share of ranged attack power added over the whole duration.
     #[serde(default)]
     pub rap_total_coefficient: f64,
-    /// Share of spell damage added over the whole duration, in percent; the spell
-    /// damage is read when the damage over time is applied.
+    /// Share of spell power added over the whole duration.
     #[serde(default)]
-    pub spell_coefficient_percent: f64,
+    pub sp_total_coefficient: f64,
+    /// Most stacks a repeated application builds (Ignite); each adds its own damage.
+    #[serde(default)]
+    pub max_stacks: u32,
+    /// Each use adds a stack (up to `max_stacks`) to the same damage over time, which
+    /// multiplies its ticks and refreshes its duration; the use's direct hit deals its
+    /// damage once per stack already on the target (Lacerate).
+    #[serde(default)]
+    pub stacking: bool,
     #[serde(default)]
     pub can_crit: bool,
     /// Total damage, duration and attack power per tick by combo points spent
@@ -753,9 +925,29 @@ pub struct Buff {
     /// Damage the hunter's pet deals more while it lasts, in percent (Bestial Wrath: 50).
     #[serde(default)]
     pub pet_damage_percent: f64,
+    /// Spell mana cost while it lasts, in percent (Arcane Power).
+    #[serde(default)]
+    pub mana_cost_percent: f64,
+    /// Ends with the next spell the character casts (Inner Focus).
+    #[serde(default)]
+    pub next_spell: bool,
+    /// Crit chance in points the next spell gets, if it has a direct hit (Inner Focus).
+    #[serde(default)]
+    pub next_spell_crit_percent: f64,
+    /// Share of spirit regeneration that continues while casting (Mage Armor), in percent.
+    #[serde(default)]
+    pub regen_while_casting_percent: f64,
+    /// Limits `damage_percent` to spells of this school (Ice Barrier: Frost).
+    #[serde(default)]
+    pub school: Option<String>,
 }
 
 impl Ability {
+    /// Whether the ability counts as a spell of `school` (Frostfire Bolt is two).
+    pub fn in_school(&self, school: &str) -> bool {
+        self.school.as_deref() == Some(school) || self.also_school.as_deref() == Some(school)
+    }
+
     /// Rolls the attack table though it deals no damage (Expose Armor).
     pub fn rolls_attack(&self) -> bool {
         self.deals_direct_damage() || self.dot.is_some() || self.armor_debuff.is_some()
@@ -765,19 +957,12 @@ impl Ability {
         self.weapon_damage
             || self.flat_damage > 0.0
             || self.rap_coefficient > 0.0
-            || self.spell_coefficient_percent > 0.0
+            || self.max_damage > 0.0
             || self.combo_damage.is_some()
     }
 }
 
 impl ClassData {
-    /// Whether the class has spells (damage from spell power, the spell attack table).
-    pub fn casts_spells(&self) -> bool {
-        self.abilities
-            .values()
-            .any(|a| a.value.spell_school.is_some())
-    }
-
     /// The poisons on [main hand, off hand]: `weapon_poisons`, or for older files the
     /// weapon procs in the rotation: the first on the main hand, the second (else the
     /// first) on the off hand.

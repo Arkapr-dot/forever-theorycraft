@@ -3,10 +3,9 @@
  "game_build": "WoW Forever build 1.60.1.71427 (foreverchanges.pro, read December 2026)",
  "auto_attack": {
   "icon": "ability_shootwand",
-  "name": "wand",
+  "name": "shoot",
   "ranged": true,
-  "uses_ammo": false,
-  "disabled": true
+  "uses_ammo": false
  },
  "values": {
   "ap_per_strength": {
@@ -24,7 +23,7 @@
    "status": "placeholder",
    "note": "Classic level 60 warlock: 60.6 intellect = 1% spell crit. Level scaling not modelled. Classic formula, not confirmed for Forever."
   },
-  "base_crit_percent": {
+  "base_spell_crit_percent": {
    "value": 0.0,
    "status": "placeholder",
    "note": "Spell crit before intellect and gear."
@@ -168,6 +167,11 @@
    "value": 15.0,
    "status": "placeholder",
    "note": "Share of the warlock's spell damage a summoned demon's spells use (Classic: about 15%). Classic formula, not confirmed for Forever."
+  },
+  "auto_attack_enabled": {
+   "value": 0.0,
+   "status": "placeholder",
+   "note": "0 = the wand is not simulated: a raid warlock casts."
   }
  },
  "abilities": {
@@ -177,89 +181,100 @@
     "mana_cost": 380.0,
     "cast_time": 3.0,
     "can_crit": true,
-    "spell_school": "shadow",
-    "spell_coefficient_percent": 85.7,
-    "flat_damage": 268.0,
+    "school": "shadow",
+    "sp_coefficient": 0.857,
+    "min_damage": 268.0,
+    "max_damage": 268.0,
     "ranks": [
      {
       "level": 1,
       "rank": 1,
       "mana_cost": 25.0,
-      "flat_damage": 14.0,
       "cast_time": 1.7,
-      "spell_coefficient_percent": 48.6
+      "sp_coefficient": 0.486,
+      "min_damage": 12,
+      "max_damage": 16
      },
      {
       "level": 6,
       "rank": 2,
       "mana_cost": 40.0,
-      "flat_damage": 24.5,
       "cast_time": 2.2,
-      "spell_coefficient_percent": 62.9
+      "sp_coefficient": 0.629,
+      "min_damage": 22,
+      "max_damage": 27
      },
      {
       "level": 12,
       "rank": 3,
       "mana_cost": 70.0,
-      "flat_damage": 43.0,
       "cast_time": 2.8,
-      "spell_coefficient_percent": 80.0
+      "sp_coefficient": 0.8,
+      "min_damage": 40,
+      "max_damage": 46
      },
      {
       "level": 20,
       "rank": 4,
       "mana_cost": 110.0,
-      "flat_damage": 62.0,
       "cast_time": 3,
-      "spell_coefficient_percent": 85.7
+      "sp_coefficient": 0.857,
+      "min_damage": 58,
+      "max_damage": 66
      },
      {
       "level": 28,
       "rank": 5,
       "mana_cost": 160.0,
-      "flat_damage": 84.0,
       "cast_time": 3,
-      "spell_coefficient_percent": 85.7
+      "sp_coefficient": 0.857,
+      "min_damage": 79,
+      "max_damage": 89
      },
      {
       "level": 36,
       "rank": 6,
       "mana_cost": 210.0,
-      "flat_damage": 107.0,
       "cast_time": 3,
-      "spell_coefficient_percent": 85.7
+      "sp_coefficient": 0.857,
+      "min_damage": 101,
+      "max_damage": 113
      },
      {
       "level": 44,
       "rank": 7,
       "mana_cost": 265.0,
-      "flat_damage": 148.0,
       "cast_time": 3,
-      "spell_coefficient_percent": 85.7
+      "sp_coefficient": 0.857,
+      "min_damage": 140,
+      "max_damage": 156
      },
      {
       "level": 52,
       "rank": 8,
       "mana_cost": 315.0,
-      "flat_damage": 199.0,
       "cast_time": 3,
-      "spell_coefficient_percent": 85.7
+      "sp_coefficient": 0.857,
+      "min_damage": 188,
+      "max_damage": 210
      },
      {
       "level": 60,
       "rank": 9,
       "mana_cost": 370.0,
-      "flat_damage": 251.0,
       "cast_time": 3,
-      "spell_coefficient_percent": 85.7
+      "sp_coefficient": 0.857,
+      "min_damage": 237,
+      "max_damage": 265
      },
      {
       "level": 60,
       "rank": 10,
       "mana_cost": 380.0,
-      "flat_damage": 268.0,
       "cast_time": 3,
-      "spell_coefficient_percent": 85.7
+      "sp_coefficient": 0.857,
+      "min_damage": 253,
+      "max_damage": 283
      }
     ]
    },
@@ -272,14 +287,14 @@
     "icon": "spell_shadow_abominationexplosion",
     "mana_cost": 340.0,
     "cast_time": 2.0,
-    "spell_school": "shadow",
     "dot": {
      "total_damage": 438.0,
      "duration": 18.0,
      "tick_interval": 3.0,
-     "spell_coefficient_percent": 20.0,
-     "can_crit": true
+     "can_crit": true,
+     "sp_total_coefficient": 1.2
     },
+    "school": "shadow",
     "ranks": [
      {
       "level": 4,
@@ -288,7 +303,7 @@
       "dot_total_damage": 40.0,
       "cast_time": 2,
       "dot_duration": 12,
-      "dot_spell_coefficient_percent": 20.0
+      "dot_sp_total_coefficient": 0.8
      },
      {
       "level": 14,
@@ -297,7 +312,7 @@
       "dot_total_damage": 65.0,
       "cast_time": 2,
       "dot_duration": 15,
-      "dot_spell_coefficient_percent": 20.0
+      "dot_sp_total_coefficient": 1.0
      },
      {
       "level": 24,
@@ -306,7 +321,7 @@
       "dot_total_damage": 132.0,
       "cast_time": 2,
       "dot_duration": 18,
-      "dot_spell_coefficient_percent": 20.0
+      "dot_sp_total_coefficient": 1.2
      },
      {
       "level": 34,
@@ -315,7 +330,7 @@
       "dot_total_damage": 168.0,
       "cast_time": 2,
       "dot_duration": 18,
-      "dot_spell_coefficient_percent": 20.0
+      "dot_sp_total_coefficient": 1.2
      },
      {
       "level": 44,
@@ -324,7 +339,7 @@
       "dot_total_damage": 240.0,
       "cast_time": 2,
       "dot_duration": 18,
-      "dot_spell_coefficient_percent": 20.0
+      "dot_sp_total_coefficient": 1.2
      },
      {
       "level": 54,
@@ -333,7 +348,7 @@
       "dot_total_damage": 342.0,
       "cast_time": 2,
       "dot_duration": 18,
-      "dot_spell_coefficient_percent": 20.0
+      "dot_sp_total_coefficient": 1.2
      },
      {
       "level": 60,
@@ -342,75 +357,75 @@
       "dot_total_damage": 438.0,
       "cast_time": 2,
       "dot_duration": 18,
-      "dot_spell_coefficient_percent": 20.0
+      "dot_sp_total_coefficient": 1.2
      }
     ]
    },
    "status": "sourced",
    "source": "fc-site spellbook (build 1.60.1.71427, read 18 Dec 2026): spells 172, 6222, 6223, 7648, 11671, 11672, 25311",
-   "note": "Ranks 1 to 7 at levels 4 / 14 / 24 / 34 / 44 / 54 / 60: 40 to 438 shadow damage over 12 to 18 s (rank 7: 438 over 18 s, 340 mana, 2 s cast, spell power 20% from the tooltip). Tick every 3 s is the Classic value (placeholder: the tooltip gives no tick). Ticks can crit: the Forever Pandemic talent text speaks of Corruption's critical strike damage, Classic dots cannot crit (placeholder: check in game)."
+   "note": "Ranks 1 to 7 at levels 4 / 14 / 24 / 34 / 44 / 54 / 60: 40 to 438 shadow damage over 12 to 18 s (rank 7: 438 over 18 s, 340 mana, 2 s cast, spell power 20% from the tooltip, read per tick as for the priest's Shadow Word: Pain, so 6 ticks make 120%). Tick every 3 s is the Classic value (placeholder: the tooltip gives no tick). Ticks can crit: the Forever Pandemic talent text speaks of Corruption's critical strike damage, Classic dots cannot crit (placeholder: check in game)."
   },
   "bane_of_agony": {
    "value": {
     "icon": "spell_shadow_curseofsargeras",
     "mana_cost": 215.0,
     "cast_time": 0.0,
-    "spell_school": "shadow",
     "dot": {
      "total_damage": 552.0,
      "duration": 24.0,
      "tick_interval": 2.0,
-     "spell_coefficient_percent": 13.3,
-     "can_crit": true
+     "can_crit": true,
+     "sp_total_coefficient": 1.596
     },
+    "school": "shadow",
     "ranks": [
      {
       "level": 8,
       "rank": 1,
       "mana_cost": 25.0,
       "dot_total_damage": 72.0,
-      "dot_spell_coefficient_percent": 13.3
+      "dot_sp_total_coefficient": 1.596
      },
      {
       "level": 18,
       "rank": 2,
       "mana_cost": 50.0,
       "dot_total_damage": 120.0,
-      "dot_spell_coefficient_percent": 13.3
+      "dot_sp_total_coefficient": 1.596
      },
      {
       "level": 28,
       "rank": 3,
       "mana_cost": 90.0,
       "dot_total_damage": 168.0,
-      "dot_spell_coefficient_percent": 13.3
+      "dot_sp_total_coefficient": 1.596
      },
      {
       "level": 38,
       "rank": 4,
       "mana_cost": 130.0,
       "dot_total_damage": 252.0,
-      "dot_spell_coefficient_percent": 13.3
+      "dot_sp_total_coefficient": 1.596
      },
      {
       "level": 48,
       "rank": 5,
       "mana_cost": 170.0,
       "dot_total_damage": 396.0,
-      "dot_spell_coefficient_percent": 13.3
+      "dot_sp_total_coefficient": 1.596
      },
      {
       "level": 58,
       "rank": 6,
       "mana_cost": 215.0,
       "dot_total_damage": 552.0,
-      "dot_spell_coefficient_percent": 13.3
+      "dot_sp_total_coefficient": 1.596
      }
     ]
    },
    "status": "sourced",
    "source": "fc-site spellbook (build 1.60.1.71427, read 18 Dec 2026): spells 980, 1014, 6217, 11711, 11712, 11713 (Curse of Agony in Classic)",
-   "note": "Ranks 1 to 6 at levels 8 / 18 / 28 / 38 / 48 / 58: 72 to 552 shadow damage over 24 s (rank 6: 552, 215 mana, instant, spell power 13.3%). The tooltip says the damage builds up over the duration; no numbers, so the ticks are equal (placeholder: same total, the real ramp shifts damage later). Tick every 2 s is the Classic value (placeholder). Only one Bane per warlock is active on a target: a second Bane is not simulated. Ticks can crit as for Corruption (placeholder)."
+   "note": "Ranks 1 to 6 at levels 8 / 18 / 28 / 38 / 48 / 58: 72 to 552 shadow damage over 24 s (rank 6: 552, 215 mana, instant, spell power 13.3% per tick, 12 ticks make 160%). The tooltip says the damage builds up over the duration; no numbers, so the ticks are equal (placeholder: same total, the real ramp shifts damage later). Tick every 2 s is the Classic value (placeholder). Only one Bane per warlock is active on a target: a second Bane is not simulated. Ticks can crit as for Corruption (placeholder)."
   },
   "immolate": {
    "value": {
@@ -418,102 +433,112 @@
     "mana_cost": 380.0,
     "cast_time": 2.0,
     "can_crit": true,
-    "spell_school": "fire",
-    "spell_coefficient_percent": 13.0,
-    "flat_damage": 158.0,
     "dot": {
      "total_damage": 275.0,
      "duration": 15.0,
      "tick_interval": 3.0,
-     "spell_coefficient_percent": 20.0,
-     "can_crit": true
+     "can_crit": true,
+     "sp_total_coefficient": 1.0
     },
+    "school": "fire",
+    "sp_coefficient": 0.13,
+    "min_damage": 158.0,
+    "max_damage": 158.0,
+    "waits_for_dot": true,
     "ranks": [
      {
       "level": 1,
       "rank": 1,
       "mana_cost": 25.0,
-      "flat_damage": 11.0,
       "dot_total_damage": 15.0,
       "cast_time": 2,
-      "spell_coefficient_percent": 13.0,
-      "dot_spell_coefficient_percent": 20.0
+      "sp_coefficient": 0.13,
+      "dot_sp_total_coefficient": 1.0,
+      "min_damage": 11,
+      "max_damage": 11
      },
      {
       "level": 10,
       "rank": 2,
       "mana_cost": 45.0,
-      "flat_damage": 21.0,
       "dot_total_damage": 30.0,
       "cast_time": 2,
-      "spell_coefficient_percent": 13.0,
-      "dot_spell_coefficient_percent": 20.0
+      "sp_coefficient": 0.13,
+      "dot_sp_total_coefficient": 1.0,
+      "min_damage": 21,
+      "max_damage": 21
      },
      {
       "level": 20,
       "rank": 3,
       "mana_cost": 90.0,
-      "flat_damage": 38.0,
       "dot_total_damage": 60.0,
       "cast_time": 2,
-      "spell_coefficient_percent": 13.0,
-      "dot_spell_coefficient_percent": 20.0
+      "sp_coefficient": 0.13,
+      "dot_sp_total_coefficient": 1.0,
+      "min_damage": 38,
+      "max_damage": 38
      },
      {
       "level": 30,
       "rank": 4,
       "mana_cost": 155.0,
-      "flat_damage": 64.0,
       "dot_total_damage": 95.0,
       "cast_time": 2,
-      "spell_coefficient_percent": 13.0,
-      "dot_spell_coefficient_percent": 20.0
+      "sp_coefficient": 0.13,
+      "dot_sp_total_coefficient": 1.0,
+      "min_damage": 64,
+      "max_damage": 64
      },
      {
       "level": 40,
       "rank": 5,
       "mana_cost": 220.0,
-      "flat_damage": 80.0,
       "dot_total_damage": 125.0,
       "cast_time": 2,
-      "spell_coefficient_percent": 13.0,
-      "dot_spell_coefficient_percent": 20.0
+      "sp_coefficient": 0.13,
+      "dot_sp_total_coefficient": 1.0,
+      "min_damage": 80,
+      "max_damage": 80
      },
      {
       "level": 50,
       "rank": 6,
       "mana_cost": 295.0,
-      "flat_damage": 116.0,
       "dot_total_damage": 190.0,
       "cast_time": 2,
-      "spell_coefficient_percent": 13.0,
-      "dot_spell_coefficient_percent": 20.0
+      "sp_coefficient": 0.13,
+      "dot_sp_total_coefficient": 1.0,
+      "min_damage": 116,
+      "max_damage": 116
      },
      {
       "level": 60,
       "rank": 7,
       "mana_cost": 370.0,
-      "flat_damage": 146.0,
       "dot_total_damage": 260.0,
       "cast_time": 2,
-      "spell_coefficient_percent": 13.0,
-      "dot_spell_coefficient_percent": 20.0
+      "sp_coefficient": 0.13,
+      "dot_sp_total_coefficient": 1.0,
+      "min_damage": 146,
+      "max_damage": 146
      },
      {
       "level": 60,
       "rank": 8,
       "mana_cost": 380.0,
-      "flat_damage": 158.0,
       "dot_total_damage": 275.0,
       "cast_time": 2,
-      "spell_coefficient_percent": 13.0,
-      "dot_spell_coefficient_percent": 20.0
+      "sp_coefficient": 0.13,
+      "dot_sp_total_coefficient": 1.0,
+      "min_damage": 158,
+      "max_damage": 158
      }
     ]
    },
    "status": "sourced",
    "source": "fc-site spellbook (build 1.60.1.71427, read 18 Dec 2026): spells 348, 707, 1094, 2941, 11665, 11667, 11668, 25309",
-   "note": "Ranks 1 to 8 at levels 1 / 10 / 20 / 30 / 40 / 50 / 60 / 60: 158 fire damage then 275 over 15 s at rank 8 (380 mana, 2 s cast). Spell power 13% direct and 20% over time from the tooltips of ranks 1 and 2; ranks 3 to 8 are not listed and are assumed the same (placeholder: check in game). Tick every 3 s is the Classic value (placeholder). Ticks can crit as for Corruption (placeholder)."
+   "note": "Ranks 1 to 8 at levels 1 / 10 / 20 / 30 / 40 / 50 / 60 / 60: 158 fire damage then 275 over 15 s at rank 8 (380 mana, 2 s cast). Spell power 13% direct and 20% per tick over time (5 ticks make 100%) from the tooltips of ranks 1 and 2; ranks 3 to 8 are not listed and are assumed the same (placeholder: check in game). Tick every 3 s is the Classic value (placeholder). Ticks can crit as for Corruption (placeholder)."
   },
   "life_tap": {
    "value": {
@@ -564,45 +589,52 @@
     "mana_cost": 168.0,
     "cast_time": 1.5,
     "can_crit": true,
-    "spell_school": "fire",
-    "spell_coefficient_percent": 42.9,
-    "flat_damage": 116.5,
+    "school": "fire",
+    "sp_coefficient": 0.429,
+    "min_damage": 116.5,
+    "max_damage": 116.5,
     "ranks": [
      {
       "level": 18,
       "rank": 1,
       "mana_cost": 45.0,
-      "flat_damage": 26.5
+      "min_damage": 24,
+      "max_damage": 29
      },
      {
       "level": 26,
       "rank": 2,
       "mana_cost": 68.0,
-      "flat_damage": 37.0
+      "min_damage": 34,
+      "max_damage": 40
      },
      {
       "level": 34,
       "rank": 3,
       "mana_cost": 91.0,
-      "flat_damage": 49.0
+      "min_damage": 45,
+      "max_damage": 53
      },
      {
       "level": 42,
       "rank": 4,
       "mana_cost": 118.0,
-      "flat_damage": 67.5
+      "min_damage": 62,
+      "max_damage": 73
      },
      {
       "level": 50,
       "rank": 5,
       "mana_cost": 141.0,
-      "flat_damage": 91.0
+      "min_damage": 84,
+      "max_damage": 98
      },
      {
       "level": 58,
       "rank": 6,
       "mana_cost": 168.0,
-      "flat_damage": 116.5
+      "min_damage": 107,
+      "max_damage": 126
      }
     ]
    },
@@ -617,31 +649,35 @@
     "mana_cost": 325.0,
     "cast_time": 2.5,
     "can_crit": true,
-    "spell_school": "fire",
-    "spell_coefficient_percent": 71.4,
-    "flat_damage": 217.0,
     "bonus_vs_dot": {
      "ability": "immolate",
      "percent": 25.0
     },
+    "school": "fire",
+    "sp_coefficient": 0.714,
+    "min_damage": 217.0,
+    "max_damage": 217.0,
     "ranks": [
      {
       "level": 40,
       "rank": 1,
       "mana_cost": 205.0,
-      "flat_damage": 107.0
+      "min_damage": 100,
+      "max_damage": 114
      },
      {
       "level": 50,
       "rank": 2,
       "mana_cost": 265.0,
-      "flat_damage": 157.0
+      "min_damage": 146,
+      "max_damage": 168
      },
      {
       "level": 60,
       "rank": 3,
       "mana_cost": 325.0,
-      "flat_damage": 217.0
+      "min_damage": 201,
+      "max_damage": 233
      }
     ]
    },
@@ -657,47 +693,54 @@
     "cast_time": 0.0,
     "cooldown": 10.0,
     "can_crit": true,
-    "spell_school": "fire",
-    "spell_coefficient_percent": 42.9,
-    "flat_damage": 282.0,
     "requires_dot": "immolate",
     "consumes_dot": true,
+    "school": "fire",
+    "sp_coefficient": 0.429,
+    "min_damage": 282.0,
+    "max_damage": 282.0,
     "ranks": [
      {
       "level": 25,
       "rank": 1,
       "mana_cost": 100.0,
-      "flat_damage": 99.5
+      "min_damage": 88,
+      "max_damage": 111
      },
      {
       "level": 32,
       "rank": 2,
       "mana_cost": 130.0,
-      "flat_damage": 127.5
+      "min_damage": 113,
+      "max_damage": 142
      },
      {
       "level": 40,
       "rank": 3,
       "mana_cost": 165.0,
-      "flat_damage": 152.0
+      "min_damage": 134,
+      "max_damage": 170
      },
      {
       "level": 48,
       "rank": 4,
       "mana_cost": 200.0,
-      "flat_damage": 200.5
+      "min_damage": 179,
+      "max_damage": 222
      },
      {
       "level": 54,
       "rank": 5,
       "mana_cost": 230.0,
-      "flat_damage": 246.5
+      "min_damage": 220,
+      "max_damage": 273
      },
      {
       "level": 60,
       "rank": 6,
       "mana_cost": 255.0,
-      "flat_damage": 282.0
+      "min_damage": 251,
+      "max_damage": 313
      }
     ]
    },
@@ -713,45 +756,52 @@
     "cast_time": 0.0,
     "cooldown": 15.0,
     "can_crit": true,
-    "spell_school": "shadow",
-    "spell_coefficient_percent": 42.9,
-    "flat_damage": 273.5,
+    "school": "shadow",
+    "sp_coefficient": 0.429,
+    "min_damage": 273.5,
+    "max_damage": 273.5,
     "ranks": [
      {
       "level": 20,
       "rank": 1,
       "mana_cost": 105.0,
-      "flat_damage": 69.5
+      "min_damage": 65,
+      "max_damage": 74
      },
      {
       "level": 24,
       "rank": 2,
       "mana_cost": 130.0,
-      "flat_damage": 86.0
+      "min_damage": 81,
+      "max_damage": 91
      },
      {
       "level": 32,
       "rank": 3,
       "mana_cost": 190.0,
-      "flat_damage": 126.0
+      "min_damage": 119,
+      "max_damage": 133
      },
      {
       "level": 40,
       "rank": 4,
       "mana_cost": 245.0,
-      "flat_damage": 155.5
+      "min_damage": 147,
+      "max_damage": 164
      },
      {
       "level": 48,
       "rank": 5,
       "mana_cost": 305.0,
-      "flat_damage": 212.5
+      "min_damage": 201,
+      "max_damage": 224
      },
      {
       "level": 56,
       "rank": 6,
       "mana_cost": 365.0,
-      "flat_damage": 273.5
+      "min_damage": 259,
+      "max_damage": 288
      }
     ]
    },
@@ -766,21 +816,24 @@
     "cast_time": 6.0,
     "cooldown": 60.0,
     "can_crit": true,
-    "spell_school": "fire",
-    "spell_coefficient_percent": 171.4,
-    "flat_damage": 438.5,
+    "school": "fire",
+    "sp_coefficient": 1.714,
+    "min_damage": 438.5,
+    "max_damage": 438.5,
     "ranks": [
      {
       "level": 48,
       "rank": 1,
       "mana_cost": 305.0,
-      "flat_damage": 387.0
+      "min_damage": 344,
+      "max_damage": 430
      },
      {
       "level": 56,
       "rank": 2,
       "mana_cost": 335.0,
-      "flat_damage": 438.5
+      "min_damage": 390,
+      "max_damage": 487
      }
     ]
    },
@@ -792,16 +845,16 @@
    "value": {
     "icon": "spell_shadow_haunting",
     "mana_cost": 290.0,
-    "cast_time": 15.0,
-    "spell_school": "shadow",
+    "cast_time": 0.0,
     "channel": true,
     "dot": {
      "total_damage": 420.0,
      "duration": 15.0,
      "tick_interval": 3.0,
-     "spell_coefficient_percent": 10.0,
-     "can_crit": true
+     "can_crit": true,
+     "sp_total_coefficient": 0.5
     },
+    "school": "shadow",
     "ranks": [
      {
       "level": 10,
@@ -831,22 +884,22 @@
    },
    "status": "placeholder",
    "source": "spells 1120, 8288, 8289, 11675",
-   "note": "Ranks 1 to 4 at levels 10 / 24 / 38 / 52 (rank 4: 420 shadow damage over 15 s, 290 mana). Spell power 10% from the rank 1 tooltip, assumed for all ranks. A 15 s channel: its five ticks (3 s, the Classic value, placeholder) land when it ends, and the target can resist the whole channel. Ticks can crit (placeholder, as for Corruption). The Soul Shard is not simulated."
+   "note": "Ranks 1 to 4 at levels 10 / 24 / 38 / 52 (rank 4: 420 shadow damage over 15 s, 290 mana). Spell power 10% per tick from the rank 1 tooltip (5 ticks make 50%), assumed for all ranks. A 15 s channel with a tick every 3 s (the Classic value, placeholder). Ticks can crit (placeholder, as for Corruption). The Soul Shard is not simulated. A channel as in the shared model: cast at once, paid and rolled when it starts, the caster stays busy for its duration, and a tick lands every second (3 s for Drain Soul)."
   },
   "drain_life": {
    "value": {
     "icon": "spell_shadow_lifedrain02",
     "mana_cost": 300.0,
-    "cast_time": 5.0,
-    "spell_school": "shadow",
+    "cast_time": 0.0,
     "channel": true,
     "dot": {
      "total_damage": 255.0,
      "duration": 5.0,
      "tick_interval": 1.0,
-     "spell_coefficient_percent": 0.0,
-     "can_crit": true
+     "can_crit": true,
+     "sp_total_coefficient": 0.0
     },
+    "school": "shadow",
     "ranks": [
      {
       "level": 14,
@@ -888,7 +941,7 @@
    },
    "status": "placeholder",
    "source": "spells 689, 699, 709, 7651, 11699, 11700",
-   "note": "Ranks 1 to 6 at levels 14 / 22 / 30 / 38 / 46 / 54 (rank 6: transfers 51 health every 1 s for 5 s, 300 mana). The tooltip gives health, not damage: damage is taken equal to the health, five ticks that land when the channel ends (placeholder: check in game). No spell power share is listed: 0 here (placeholder), so gear adds nothing."
+   "note": "Ranks 1 to 6 at levels 14 / 22 / 30 / 38 / 46 / 54 (rank 6: transfers 51 health every 1 s for 5 s, 300 mana). The tooltip gives health, not damage: damage is taken equal to the health, five ticks that land when the channel ends (placeholder: check in game). No spell power share is listed: 0 here (placeholder), so gear adds nothing. A channel as in the shared model: cast at once, paid and rolled when it starts, the caster stays busy for its duration, and a tick lands every second (3 s for Drain Soul)."
   },
   "siphon_life": {
    "value": {
@@ -896,14 +949,14 @@
     "talent": "siphon_life",
     "mana_cost": 365.0,
     "cast_time": 0.0,
-    "spell_school": "shadow",
     "dot": {
      "total_damage": 410.0,
      "duration": 30.0,
      "tick_interval": 3.0,
-     "spell_coefficient_percent": 0.0,
-     "can_crit": true
+     "can_crit": true,
+     "sp_total_coefficient": 0.0
     },
+    "school": "shadow",
     "ranks": [
      {
       "level": 30,
@@ -940,21 +993,21 @@
     "icon": "ability_deathknight_hemorrhagicfever",
     "talent": "wrack",
     "mana_cost": 200.0,
-    "cast_time": 6.0,
-    "spell_school": "shadow",
+    "cast_time": 0.0,
     "channel": true,
     "accelerates_dots": ["corruption", "bane_of_agony", "siphon_life"],
     "dot": {
      "total_damage": 360.0,
      "duration": 6.0,
      "tick_interval": 1.0,
-     "spell_coefficient_percent": 0.0,
-     "can_crit": true
-    }
+     "can_crit": true,
+     "sp_total_coefficient": 0.0
+    },
+    "school": "shadow"
    },
    "status": "placeholder",
    "source": "spell 1316697 (new in Forever)",
-   "note": "Taught by the Wrack talent: a 6 s channel of 60 shadow damage per second, 200 mana. While it channels, Siphon Life, Corruption and Bane of Agony tick twice as fast: the extra ticks (up to the ticks they have left) land when the channel ends. No spell power share is listed: 0 here (placeholder). Tick damage can crit (placeholder)."
+   "note": "Taught by the Wrack talent: a 6 s channel of 60 shadow damage per second, 200 mana. While it channels, Siphon Life, Corruption and Bane of Agony tick twice as fast: the extra ticks (up to the ticks they have left) land when the channel ends. No spell power share is listed: 0 here (placeholder). Tick damage can crit (placeholder). A channel as in the shared model: cast at once, paid and rolled when it starts, the caster stays busy for its duration, and a tick lands every second (3 s for Drain Soul)."
   },
   "amplify_curse": {
    "value": {
@@ -982,9 +1035,10 @@
     "can_crit": true,
     "autocast": true,
     "demon": "imp",
-    "spell_school": "fire",
-    "spell_coefficient_percent": 57.1,
-    "flat_damage": 90.0
+    "school": "fire",
+    "sp_coefficient": 0.571,
+    "min_damage": 90.0,
+    "max_damage": 90.0
    },
    "status": "placeholder",
    "source": "Classic stand-in",
@@ -1000,9 +1054,10 @@
     "can_crit": true,
     "autocast": true,
     "demon": "succubus",
-    "spell_school": "shadow",
-    "spell_coefficient_percent": 42.9,
-    "flat_damage": 123.0
+    "school": "shadow",
+    "sp_coefficient": 0.429,
+    "min_damage": 123.0,
+    "max_damage": 123.0
    },
    "status": "placeholder",
    "source": "Classic stand-in",

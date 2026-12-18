@@ -86,6 +86,20 @@ function HunterOptions({ c, data, db, setC }: { c: Character; data: ClassData; d
                 return { ...o, pet: e.target.value && v > 0 ? { ...rest, swing_seconds: v } : rest };
               })} />
           </label>
+          {(["bite", "claw"] as const).map((id) => (
+            <label className="stat" key={id} title="Autocast at the pet's attack times, Bite before Claw; costs Focus">
+              <span>Pet {id === "bite" ? "Bite" : "Claw"}</span>
+              <input type="checkbox" aria-label={`Pet ${id}`} checked={(pet.abilities ?? []).includes(id)}
+                onChange={(e) => setC((o) => {
+                  if (!o.pet) return o;
+                  const on = new Set(o.pet.abilities ?? []);
+                  if (e.target.checked) on.add(id); else on.delete(id);
+                  const { abilities: _a, ...rest } = o.pet;
+                  const list = (["bite", "claw"] as const).filter((x) => on.has(x));
+                  return { ...o, pet: list.length ? { ...rest, abilities: [...list] } : rest };
+                })} />
+            </label>
+          ))}
         </>
       )}
       <label className="stat" title={main ? "Run through the dead zone after an Auto Shot and swing the Main Hand weapon" : "Wear a Main Hand weapon to weave"}>
@@ -96,7 +110,7 @@ function HunterOptions({ c, data, db, setC }: { c: Character; data: ClassData; d
             return e.target.checked && main ? { ...rest, weave: { weapon: main } } : rest;
           })} />
       </label>
-      <small>Pet: white attack only (no Claw, Bite or family abilities). Weaving uses Classic melee numbers; see the results for what is a placeholder.</small>
+      <small>Pet: white attack, plus Claw and Bite when ticked (no family abilities). Weaving uses Classic melee numbers; see the results for what is a placeholder.</small>
     </section>
   );
 }
@@ -110,8 +124,6 @@ export function CharacterCard({ c, cls, stats, manaOut, db, simulated, setC, ope
   const top = per.length ? names[per.indexOf(Math.max(...per))] : undefined;
   const total = budget(data, c.level);
   const s = stats;
-  // A caster's offense is spell crit and hit: attack power and the wand's speed mean nothing.
-  const spells = Object.values(data.abilities).some((a) => a.value.spell_school !== undefined);
 
   return (
     <aside className="profile" aria-label="Active character" style={{ ["--cls" as string]: classColor[cls.id] ?? "#8a98ca" }}>
@@ -191,10 +203,12 @@ export function CharacterCard({ c, cls, stats, manaOut, db, simulated, setC, ope
         <summary>Build details</summary>
         <section className="statblock">
           <h3>Offense</h3>
-          {!spells && <div className="stat"><span>Attack power</span><b>{s ? s.attack_power.toFixed(0) : "–"}</b></div>}
-          <div className="stat"><span>{spells ? "Spell critical strike" : "Critical strike"}</span><b>{s ? `${s.sheet_crit_percent.toFixed(2)}%` : "–"}</b></div>
+          {data.values.base_spell_crit_percent
+            ? <div className="stat" title="Spell damage from gear and buffs"><span>Spell power</span><b>{s ? s.spell_power.toFixed(0) : "–"}</b></div>
+            : <div className="stat"><span>Attack power</span><b>{s ? s.attack_power.toFixed(0) : "–"}</b></div>}
+          <div className="stat"><span>Critical strike</span><b>{s ? `${s.sheet_crit_percent.toFixed(2)}%` : "–"}</b></div>
           <div className="stat"><span>Hit</span><b>{s ? `+${s.hit_percent.toFixed(1)}%` : "–"}</b></div>
-          {!spells && <div className="stat"><span>{data.auto_attack.ranged ? "Ranged speed" : "Attack speed"}</span><b>{s ? `${s.attack_interval.toFixed(2)} s` : "–"}</b></div>}
+          <div className="stat"><span>{data.auto_attack.ranged ? "Ranged speed" : "Attack speed"}</span><b>{s ? `${s.attack_interval.toFixed(2)} s` : "–"}</b></div>
         </section>
 
         {s?.energy || (!s && data.values.energy_max) ? (

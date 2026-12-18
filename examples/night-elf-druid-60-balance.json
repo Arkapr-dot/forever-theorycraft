@@ -1,0 +1,35 @@
+{
+  "class": "druid",
+  "name": "Night Elf balance druid",
+  "race": "night_elf",
+  "level": 60,
+  "form": "moonkin",
+  "intellect": 90,
+  "spirit": 40,
+  "gear_spell_power": 300,
+  "gear_crit_percent": 4,
+  "gear_hit_percent": 3,
+  "target_level_diff": 3,
+  "talents": {
+    "starlight_wrath": 5, "genesis": 5,
+    "moonglow": 3, "moon_and_stars": 2, "nature_s_majesty": 2, "nature_s_reach": 2,
+    "nature_s_splendor": 1,
+    "insect_swarm": 1, "vengeance": 5,
+    "nature_s_grace": 1, "eclipse": 3,
+    "moonkin_form": 1,
+    "nature_s_focus": 5, "calc_druid_feral_combat_heart_of_the_wild": 5,
+    "naturalist": 5, "reflection": 3, "natural_shapeshifter": 2
+  },
+  "buffs": ["arcane_intellect", "mark_of_the_wild", "curse_of_the_elements"],
+  "rotation": ["insect_swarm", "moonfire", "starfire", "wrath"],
+  "rotation_conditions": {
+    "moonfire": {"buff_down": "moonfire"},
+    "starfire": {"min_charges": 1}
+  },
+  "fight": {
+    "duration_seconds": 180,
+    "target_armor": 3731,
+    "iterations": 1000,
+    "seed": 1
+  }
+}

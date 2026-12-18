@@ -144,10 +144,23 @@ fn certain(rotation: &[&str], seconds: f64) -> (ClassData, Character) {
     ] {
         set(&mut d, name, 0.0);
     }
+    // A spell deals the middle of its listed range: the tests below are by hand.
+    for a in d.abilities.values_mut() {
+        let a = &mut a.value;
+        let mid = (a.min_damage + a.max_damage) / 2.0;
+        a.min_damage = mid;
+        a.max_damage = mid;
+        for r in a.ranks.iter_mut() {
+            if let (Some(lo), Some(hi)) = (r.min_damage, r.max_damage) {
+                r.min_damage = Some((lo + hi) / 2.0);
+                r.max_damage = Some((lo + hi) / 2.0);
+            }
+        }
+    }
     let mut c = Character::from_json(r#"{"class": "warlock", "level": 60}"#).unwrap();
     c.target_level_diff = 0;
     c.mana = 100_000.0;
-    c.gear_spell_damage = 1000.0;
+    c.gear_spell_power = 1000.0;
     c.fight.target_armor = 0.0;
     c.fight.iterations = 2;
     c.fight.duration_seconds = seconds;
@@ -176,46 +189,36 @@ fn shadow_bolt_adds_its_share_of_spell_damage() {
     // Rank 10: (253 + 283) / 2 = 268, plus 85.7% of 1000. A 3 s cast finishes at 3, 6, ... 18 s.
     close(damage(&r, "shadow_bolt"), 6.0 * (268.0 + 857.0));
     // The wand never fires.
-    close(row(&r, "wand").casts, 0.0);
-}
-
-#[test]
-fn school_spell_damage_only_counts_for_its_school() {
-    let (d, mut c) = certain(&["immolate", "shadow_bolt"], 10.0);
-    c.gear_school_damage.insert("fire".into(), 500.0);
-    let r = simulate(&d, &c).unwrap();
-    // Immolate (fire, 1500 damage): direct 158 + 13% of 1500 = 353, ticks at 5 and 8 s of
-    // (275 + 20% of 1500) / 5 = 115. The fire damage does not reach Shadow Bolt: bolts land
-    // at 5 and 8 s for 268 + 85.7% of 1000 each.
-    close(damage(&r, "immolate"), 353.0 + 2.0 * 115.0);
-    close(damage(&r, "shadow_bolt"), 2.0 * (268.0 + 857.0));
+    close(row(&r, "shoot").casts, 0.0);
 }
 
 #[test]
 fn corruption_ticks_carry_spell_damage_read_when_applied() {
     let (d, c) = certain(&["corruption"], 19.0);
     let r = simulate(&d, &c).unwrap();
-    // Cast at 2 s, ticks every 3 s: 5, 8, 11, 14, 17. Each is (438 + 20% of 1000) / 6.
+    // Cast at 2 s, ticks every 3 s: 5, 8, 11, 14, 17. The site's 20% is per tick (the
+    // shared reading): six ticks make 120% of spell power, so each is (438 + 1200) / 6.
     close(row(&r, "corruption").ticks, 5.0);
-    close(damage(&r, "corruption"), 5.0 * (438.0 + 200.0) / 6.0);
+    close(damage(&r, "corruption"), 5.0 * (438.0 + 1200.0) / 6.0);
 }
 
 #[test]
 fn immolate_deals_its_direct_part_then_its_damage_over_time() {
     let (d, c) = certain(&["immolate"], 18.0);
     let r = simulate(&d, &c).unwrap();
-    // Hit at 2 s: 158 + 13% of 1000 = 288. Ticks at 5, 8, 11, 14, 17: (275 + 20% of 1000) / 5 = 95.
+    // Hit at 2 s: 158 + 13% of 1000 = 288. Ticks at 5, 8, 11, 14, 17: five ticks of 20% make
+    // 100% of spell power: (275 + 1000) / 5 = 255.
     close(row(&r, "immolate").ticks, 5.0);
-    close(damage(&r, "immolate"), 288.0 + 5.0 * 95.0);
+    close(damage(&r, "immolate"), 288.0 + 5.0 * 255.0);
 }
 
 #[test]
 fn bane_of_agony_is_instant_and_ticks_every_two_seconds() {
     let (d, c) = certain(&["bane_of_agony"], 25.0);
     let r = simulate(&d, &c).unwrap();
-    // Ticks at 2, 4, ... 24 s: 12 equal ticks of (552 + 13.3% of 1000) / 12.
+    // Ticks at 2, 4, ... 24 s: 12 equal ticks of (552 + 12 x 13.3% of 1000) / 12.
     close(row(&r, "bane_of_agony").ticks, 12.0);
-    close(damage(&r, "bane_of_agony"), 552.0 + 133.0);
+    close(damage(&r, "bane_of_agony"), 552.0 + 1596.0);
 }
 
 #[test]
@@ -260,7 +263,7 @@ fn bane_and_improved_corruption_shorten_casts() {
     talents(&mut c, &[("improved_corruption", 5)]);
     let r = simulate(&d, &c).unwrap();
     close(row(&r, "corruption").ticks, 6.0);
-    close(damage(&r, "corruption"), 6.0 * (438.0 + 200.0) / 6.0 * 1.1);
+    close(damage(&r, "corruption"), 6.0 * (438.0 + 1200.0) / 6.0 * 1.1);
 }
 
 #[test]
@@ -329,21 +332,20 @@ fn warlock_golden() {
     assert!((a.dps_mean - GOLDEN_DPS).abs() < 1e-6, "dps {}", a.dps_mean);
 }
 
-const GOLDEN_DPS: f64 = 273.50015549833347;
+const GOLDEN_DPS: f64 = 329.4033072267068;
 
 #[test]
-fn gear_spell_damage_is_read_for_casters_only() {
+fn gear_spell_power_is_read_for_casters_only() {
     use forever_engine::items::{ItemDb, apply_gear};
     let db = ItemDb::from_json(
         r#"{"items": [{"id": 1, "name": "Robe", "slot": "Chest", "type": "Cloth",
-             "stats": {"spell_damage": 40, "shadow_spell_damage": 15, "intellect": 10}}]}"#,
+             "stats": {"spell_damage": 40, "intellect": 10}}]}"#,
     )
     .unwrap();
     let mut c = human(60, 3);
     c.gear.insert("Chest".into(), 1);
     let (out, summary) = apply_gear(&data(), &c, &db).unwrap();
-    close(out.gear_spell_damage, 40.0);
-    close(out.gear_school_damage["shadow"], 15.0);
+    close(out.gear_spell_power, 40.0);
     close(out.intellect, 10.0);
     assert!(summary.other.is_empty(), "{:?}", summary.other);
     // A hunter has no spells: the stats stay unread, as before.
@@ -352,7 +354,7 @@ fn gear_spell_damage_is_read_for_casters_only() {
         Character::from_json(r#"{"class":"hunter","race":"night_elf","level":60}"#).unwrap();
     h.gear.insert("Chest".into(), 1);
     let (out, summary) = apply_gear(&hunter, &h, &db).unwrap();
-    close(out.gear_spell_damage, 0.0);
+    close(out.gear_spell_power, 0.0);
     assert!(summary.other.contains_key("spell_damage"));
 }
 
@@ -407,12 +409,12 @@ fn pandemic_raises_the_crit_bonus_of_damage_over_time() {
     talents(&mut c, &FILL);
     talents(&mut c, &[("pandemic", 3)]);
     let r = simulate(&d, &c).unwrap();
-    // Five ticks of 106.33, each a crit: 1.5 + 100% of the 0.5 bonus = 2.0.
-    close(damage(&r, "corruption"), 5.0 * (438.0 + 200.0) / 6.0 * 2.0);
+    // Five ticks of 273, each a crit: 1.5 + 100% of the 0.5 bonus = 2.0.
+    close(damage(&r, "corruption"), 5.0 * (438.0 + 1200.0) / 6.0 * 2.0);
     c.talents.clear();
     close(
         damage(&simulate(&d, &c).unwrap(), "corruption"),
-        5.0 * (438.0 + 200.0) / 6.0 * 1.5,
+        5.0 * (438.0 + 1200.0) / 6.0 * 1.5,
     );
 }
 
@@ -454,7 +456,7 @@ fn improved_bane_of_agony_raises_its_damage() {
     talents(&mut c, &[("improved_bane_of_agony", 2)]);
     close(
         damage(&simulate(&d, &c).unwrap(), "bane_of_agony"),
-        (552.0 + 133.0) * 1.10,
+        (552.0 + 1596.0) * 1.10,
     );
 }
 
@@ -564,9 +566,10 @@ fn nightfall_makes_the_next_shadow_bolt_instant() {
 fn drain_soul_is_a_channel_with_improved_drains_and_soul_siphon() {
     let (d, c) = certain(&["drain_soul"], 16.0);
     let r = simulate(&d, &c).unwrap();
-    // Rank 4: (420 + 10% of 1000) over 15 s in five ticks that land when the channel ends.
+    // Rank 4: 420 over 15 s in five ticks of 3 s, plus 10% of 1000 per tick (the shared
+    // reading of the site's figure): 920 in all. The caster is busy for the 15 s.
     close(row(&r, "drain_soul").ticks, 5.0);
-    close(damage(&r, "drain_soul"), 520.0);
+    close(damage(&r, "drain_soul"), 920.0);
     // Improved Drains 3 (+20%); Soul Siphon 3 adds 12% per Corruption and Bane of Agony on the target.
     let (d, mut c) = certain(&["corruption", "bane_of_agony", "drain_soul"], 19.0);
     talents(&mut c, &FILL);
@@ -581,19 +584,21 @@ fn drain_soul_is_a_channel_with_improved_drains_and_soul_siphon() {
         ],
     );
     let r = simulate(&d, &c).unwrap();
-    close(damage(&r, "drain_soul"), 520.0 * 1.2 * 1.24);
+    close(damage(&r, "drain_soul"), 920.0 * 1.2 * 1.24);
 }
 
 #[test]
 fn wrack_makes_damage_over_time_tick_faster() {
     let (mut d, c) = certain(&["corruption", "wrack"], 8.5);
     free(&mut d, "wrack");
+    d.abilities.get_mut("wrack").unwrap().value.cooldown = 60.0;
     let r = simulate(&d, &c).unwrap();
-    // Wrack: 6 ticks of 60 when the 6 s channel (from 2 s) ends at 8 s. Corruption ticked at 5 s,
-    // gets two extra ticks (6 s / 3 s) at 8 s and its own tick at 8 s: four ticks of 106.33.
+    // Wrack: 6 ticks of 60 at 3 ... 8 s of its 6 s channel (from 2 s). Corruption gets two
+    // extra ticks (6 s / 3 s) when the channel starts, then its own ticks at 5 and 8 s:
+    // four ticks of 273.
     close(damage(&r, "wrack"), 360.0);
     close(row(&r, "corruption").ticks, 4.0);
-    close(damage(&r, "corruption"), 4.0 * (438.0 + 200.0) / 6.0);
+    close(damage(&r, "corruption"), 4.0 * (438.0 + 1200.0) / 6.0);
 }
 
 #[test]
@@ -601,7 +606,7 @@ fn amplify_curse_strengthens_the_next_bane_of_agony() {
     let (mut d, c) = certain(&["amplify_curse", "bane_of_agony"], 25.0);
     free(&mut d, "amplify_curse");
     let r = simulate(&d, &c).unwrap();
-    close(damage(&r, "bane_of_agony"), (552.0 + 133.0) * 1.5);
+    close(damage(&r, "bane_of_agony"), (552.0 + 1596.0) * 1.5);
 }
 
 #[test]
@@ -851,9 +856,9 @@ fn shadow_and_flame_fire_does_not_reach_the_imp() {
 
 #[test]
 fn drain_life_is_a_channel_and_wrack_speeds_up_siphon_life_and_bane_of_agony() {
-    // Rank 6: 51 health every second for 5 s, taken as 255 damage when the channel ends at 5 s
-    // and at 10 s.
-    let (d, c) = certain(&["drain_life"], 11.0);
+    // Rank 6: 51 health every second for 5 s, taken as 255 damage in five ticks; a second
+    // channel starts at 5 s.
+    let (d, c) = certain(&["drain_life"], 10.5);
     let r = simulate(&d, &c).unwrap();
     close(row(&r, "drain_life").ticks, 10.0);
     close(damage(&r, "drain_life"), 510.0);
@@ -868,7 +873,7 @@ fn drain_life_is_a_channel_and_wrack_speeds_up_siphon_life_and_bane_of_agony() {
     close(row(&r, "siphon_life").ticks, 5.0);
     close(damage(&r, "siphon_life"), 5.0 * 41.0);
     close(row(&r, "bane_of_agony").ticks, 6.0);
-    close(damage(&r, "bane_of_agony"), 6.0 * (552.0 + 133.0) / 12.0);
+    close(damage(&r, "bane_of_agony"), 6.0 * (552.0 + 1596.0) / 12.0);
 }
 
 #[test]

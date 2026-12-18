@@ -104,7 +104,8 @@ pub fn apply_buffs(
     out.buffs.clear();
     let mut summary = BuffSummary::default();
     let ranged = data.auto_attack.ranged;
-    let casts = data.casts_spells();
+    // Only a class with spell values casts: others keep spell damage among the unused stats.
+    let casts = data.values.contains_key("base_spell_crit_percent");
     let mut groups: BTreeMap<&str, &str> = BTreeMap::new();
     // Armor reductions with the time each lands.
     let mut reductions: Vec<(f64, f64)> = Vec::new();
@@ -182,12 +183,9 @@ pub fn apply_buffs(
                     }
                 }
                 "hit_percent" => out.gear_hit_percent += v,
-                "spell_damage" if casts => out.gear_spell_damage += v,
-                s if casts && s.ends_with("_spell_damage") => {
-                    *out.gear_school_damage
-                        .entry(s[..s.len() - "_spell_damage".len()].to_string())
-                        .or_default() += v;
-                }
+                "spell_damage" if casts => out.gear_spell_power += v,
+                "spell_crit_percent" if casts => out.gear_crit_percent += v,
+                "magic_damage_taken_percent" => out.target_magic_damage_percent += v,
                 "melee_attack_power" if !ranged => {
                     out.gear_attack_power += v;
                     out.melee_only_attack_power += v;
