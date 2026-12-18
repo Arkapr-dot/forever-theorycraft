@@ -570,6 +570,179 @@ fn dark_inspiration_and_spirit_tap_raise_spirit_regeneration() {
 }
 
 #[test]
+fn inner_focus_adds_crit_to_the_direct_hit_of_holy_fire_and_any_spell_spends_it() {
+    let mut d = data();
+    {
+        let a = &mut d.abilities.get_mut("holy_fire").unwrap().value;
+        a.ranks.clear();
+        a.min_damage = 1000.0;
+        a.max_damage = 1000.0;
+        a.sp_coefficient = 0.0;
+        a.dot.as_mut().unwrap().total_damage = 0.0;
+    }
+    let t = plus(
+        &[("twin_disciplines", 5), ("mental_strength", 5)],
+        &[("inner_focus", 1)],
+    );
+    // 75% crit gear + 25%: the direct hit of a spell with a damage over time always crits.
+    let mut c = priest(&["inner_focus", "holy_fire"], 3.6);
+    c.gear_crit_percent = 75.0;
+    talents(&mut c, &t);
+    close(simulate(&d, &c).unwrap().dps_mean, 1500.0 / 3.6);
+    // A damage over time spell spends it: 350 mana pays Shadow Word: Pain (470) only for
+    // free, then one Mind Blast; a buff left over would make a second one free.
+    dot(&mut d, "shadow_word_pain", 0.0, 0.0);
+    fixed(&mut d, "mind_blast", 100.0, 0.0);
+    let mut c = priest(&["inner_focus", "shadow_word_pain", "mind_blast"], 4.9);
+    c.mana = 350.0;
+    talents(&mut c, &t);
+    let r = simulate(&d, &c).unwrap();
+    assert_eq!(r.sources[3].hits + r.sources[3].crits, 1.0);
+    assert_eq!(r.sources[2].casts, 1.0);
+}
+
+#[test]
+fn shadowform_and_mental_agility_add_their_cost_cuts() {
+    let mut d = data();
+    dot(&mut d, "shadow_word_pain", 0.0, 0.0);
+    let t = plus(
+        &shadowform_only(),
+        &[
+            ("twin_disciplines", 5),
+            ("mental_strength", 5),
+            ("mental_agility", 3),
+        ],
+    );
+    // 470 x (1 - 0.5 - 0.10) = 188 (added; multiplied it would be 211.5).
+    let mut c = priest(&["shadow_word_pain"], 5.0);
+    talents(&mut c, &t);
+    c.mana = 188.0;
+    assert_eq!(simulate(&d, &c).unwrap().sources[1].casts, 1.0);
+    c.mana = 187.0;
+    assert_eq!(simulate(&d, &c).unwrap().sources[1].casts, 0.0);
+}
+
+#[test]
+fn devouring_contagion_with_shadowform_makes_devouring_plague_free() {
+    let d = data();
+    // -50% and -50% leave nothing to pay: one mana is enough; rank 1 (-75%) still costs 246.
+    let mut c = priest(&["devouring_plague"], 5.0);
+    c.mana = 1.0;
+    talents(&mut c, &shadowform_only());
+    assert_eq!(simulate(&d, &c).unwrap().sources[1].casts, 1.0);
+    let mut one: Vec<_> = shadowform_only()
+        .into_iter()
+        .filter(|(k, _)| *k != "devouring_contagion")
+        .collect();
+    one.push(("devouring_contagion", 1));
+    talents(&mut c, &one);
+    assert_eq!(simulate(&d, &c).unwrap().sources[1].casts, 0.0);
+}
+
+#[test]
+fn shadow_weaving_chance_by_rank_and_the_debuff_ends_after_fifteen_seconds() {
+    let mut d = data();
+    fixed(&mut d, "mind_blast", 1000.0, 0.0);
+    no_crit(&mut d, "mind_blast");
+    // Rank 1 and 2: 33% and 67% chance per hit; six hits take (0 + 1 + ... + 5) x p x 3% more.
+    let mean = |rank: u32| {
+        let mut c = priest(&["mind_blast"], 10.0);
+        c.fight.iterations = 20000;
+        talents(&mut c, &opened(&[("shadow_weaving", rank)]));
+        simulate(&d, &c).unwrap().dps_mean
+    };
+    let want = |p: f64| 1000.0 * (6.0 + 0.45 * p) / 10.0;
+    assert!((mean(1) - want(0.33)).abs() < 0.5, "{}", mean(1));
+    assert!((mean(2) - want(0.67)).abs() < 0.5, "{}", mean(2));
+    // A 16.5 s wait between hits (cooldown 19 s less Improved Mind Blast's 2.5): the stack
+    // from the hit at 1.5 s ended at 16.5 s, so the hit at 18 s has none.
+    d.abilities.get_mut("mind_blast").unwrap().value.cooldown = 19.0;
+    let mut c = priest(&["mind_blast"], 19.0);
+    talents(&mut c, &opened(&[("shadow_weaving", 3)]));
+    close(simulate(&d, &c).unwrap().dps_mean, 2000.0 / 19.0);
+    // 14 s apart (cooldown 16.5 less 2.5): hits at 1.5 and 16.0 s are 14.5 s apart, still inside 15 s.
+    d.abilities.get_mut("mind_blast").unwrap().value.cooldown = 16.5;
+    c.fight.duration_seconds = 17.0;
+    close(simulate(&d, &c).unwrap().dps_mean, (1000.0 + 1030.0) / 17.0);
+}
+
+#[test]
+fn shadow_word_pain_ticks_do_not_apply_shadow_weaving() {
+    let mut d = data();
+    fixed(&mut d, "mind_blast", 1000.0, 0.0);
+    no_crit(&mut d, "mind_blast");
+    d.abilities.get_mut("mind_blast").unwrap().value.cooldown = 6.5;
+    dot(&mut d, "shadow_word_pain", 600.0, 0.0);
+    // Mind Blast lands at 1.5 s (one stack), Shadow Word: Pain is cast at 1.5 s (a second),
+    // its first tick at 4.5 s and the second Mind Blast (cooldown 6.5 - 2.5 = 4 s) lands at
+    // 5.5 s. With two stacks: the tick 100 x 1.06 and the hit 1000 x 1.06. A tick that added
+    // a stack would make the hit 1.09.
+    let mut c = priest(&["mind_blast", "shadow_word_pain"], 6.0);
+    talents(&mut c, &opened(&[("shadow_weaving", 3)]));
+    close(
+        simulate(&d, &c).unwrap().dps_mean,
+        (1000.0 + 106.0 + 1060.0) / 6.0,
+    );
+}
+
+#[test]
+fn a_resisted_channel_still_costs_mana() {
+    let mut d = data();
+    dot(&mut d, "mind_flay", 300.0, 0.0);
+    d.values.get_mut("spell_base_miss_percent").unwrap().value = 100.0;
+    let mut c = priest(&["mind_flay"], 3.2);
+    c.gear_hit_percent = 0.0;
+    c.mana = 205.0;
+    talents(&mut c, &opened(&[("mind_flay", 1)]));
+    // One press pays 205; a second would need mana the five-second rule keeps from returning.
+    assert_eq!(simulate(&d, &c).unwrap().sources[1].casts, 1.0);
+}
+
+#[test]
+fn improved_mind_flay_grows_the_whole_tick_including_spell_power() {
+    let mut d = data();
+    dot(&mut d, "mind_flay", 300.0, 0.3);
+    let mut c = priest(&["mind_flay"], 9.5);
+    c.gear_spell_power = 100.0;
+    talents(
+        &mut c,
+        &opened(&[("mind_flay", 1), ("improved_mind_flay", 2)]),
+    );
+    // A tick is 100 + 0.3 x 100 / 3 = 110; 110 x (1 + 1.35 + 1.8225) a channel, three channels.
+    close(
+        simulate(&d, &c).unwrap().dps_mean,
+        3.0 * 110.0 * 4.1725 / 9.5,
+    );
+}
+
+#[test]
+fn power_in_light_ends_with_the_holy_fire_burning() {
+    let mut d = data();
+    fixed(&mut d, "smite", 1000.0, 0.0);
+    no_crit(&mut d, "smite");
+    {
+        let a = &mut d.abilities.get_mut("holy_fire").unwrap().value;
+        a.ranks.clear();
+        a.min_damage = 1000.0;
+        a.max_damage = 1000.0;
+        a.sp_coefficient = 0.0;
+        a.can_crit = false;
+        a.cooldown = 20.0;
+        let x = a.dot.as_mut().unwrap();
+        x.total_damage = 40.0;
+        x.duration = 4.0;
+    }
+    // Holy Fire lands at 3.5 s and burns until 7.5 s (ticks of 20 at 5.5 and 7.5 s). Smite
+    // lands at 6.0 s (+10%) and 8.5 s (no bonus).
+    let mut c = priest(&["holy_fire", "smite"], 9.0);
+    talents(&mut c, &[("power_in_light", 5)]);
+    close(
+        simulate(&d, &c).unwrap().dps_mean,
+        (1000.0 + 40.0 + 1100.0 + 1000.0) / 9.0,
+    );
+}
+
+#[test]
 fn every_simulated_effect_matches_its_tooltip() {
     let tree = real_data().talents.unwrap();
     let n = |x: f64| format!("{}", (x * 1e6).round() / 1e6);
@@ -610,4 +783,4 @@ fn shadow_example_matches_its_golden() {
     );
 }
 
-const GOLDEN_SHADOW_DPS: f64 = 396.5984279581807;
+const GOLDEN_SHADOW_DPS: f64 = 484.8776755261177;

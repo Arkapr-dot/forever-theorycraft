@@ -260,7 +260,7 @@
      "total_damage": 762.0,
      "duration": 18.0,
      "tick_interval": 3.0,
-     "sp_total_coefficient": 0.2
+     "sp_total_coefficient": 1.2
     },
     "vulnerability": {
      "school": "shadow",
@@ -320,9 +320,9 @@
      }
     ]
    },
-   "status": "sourced",
+   "status": "placeholder",
    "source": "fc-site spellbook (build 1.60.1.71427, read 18 Dec 2026): spells 589, 594, 970, 992, 2767, 10892, 10893, 10894",
-   "note": "Rank 8 (level 58): 762 Shadow damage over 18 s, 470 mana, instant; the site's spell power share is 20% over the whole duration (Classic 16.7%). It cannot crit and ticks every 3 s: the tick length is Classic's (placeholder; the site gives only the duration). Applies Shadow Weaving on its cast, not on its ticks (Forever patch notes, 'Shadow Weaving')."
+   "note": "Rank 8 (level 58): 762 Shadow damage over 18 s, 470 mana, instant; the site's spell power bonus of 20% is read as a share per tick: 6 ticks make 1.2 of spell power in all, which is the duration / 15 rule (18 / 15); read as a total over the 18 s it would be 0.2. Placeholder reading (the page does not say), to check in game. It cannot crit and ticks every 3 s: the tick length is Classic's (placeholder; the site gives only the duration). Applies Shadow Weaving on its cast, not on its ticks (Forever patch notes, 'Shadow Weaving')."
   },
   "devouring_plague": {
    "value": {
@@ -337,7 +337,7 @@
      "total_damage": 848.0,
      "duration": 24.0,
      "tick_interval": 3.0,
-     "sp_total_coefficient": 0.2667,
+     "sp_total_coefficient": 1.6,
      "can_crit": true
     },
     "vulnerability": {
@@ -388,7 +388,7 @@
    },
    "status": "placeholder",
    "source": "fc-site spellbook (build 1.60.1.71427, read 18 Dec 2026): spells 2944, 19276, 19277, 19278, 19279, 19280; patch notes 1 Oct 2026 (can crit)",
-   "note": "Rank 6 (level 60): 848 Shadow damage over 24 s, 985 mana, instant, 24 s cooldown (Classic 3 min). Learnable by Dwarf, Human, Night Elf, Troll and Undead (race gating is not checked here). Its ticks can crit since 1 Oct 2026. Placeholders: the 3 s tick length (Classic) and the spell power share, which the site does not list: 0.2667 is the Shadow Word: Pain share scaled by duration (24 / 18); to check in game. The healing is not simulated."
+   "note": "Rank 6 (level 60): 848 Shadow damage over 24 s, 985 mana, instant, 24 s cooldown (Classic 3 min). Learnable by Dwarf, Human, Night Elf, Troll and Undead (race gating is not checked here). Its ticks can crit since 1 Oct 2026. Placeholders: the 3 s tick length (Classic) and the spell power share, which the site does not list: 1.6 is the duration / 15 rule read per tick as for Shadow Word: Pain (24 / 15); to check in game. The healing is not simulated."
   },
   "mind_flay": {
    "value": {
@@ -405,7 +405,7 @@
      "total_damage": 390.0,
      "duration": 3.0,
      "tick_interval": 1.0,
-     "sp_total_coefficient": 0.167
+     "sp_total_coefficient": 0.501
     },
     "vulnerability": {
      "school": "shadow",
@@ -455,7 +455,7 @@
    },
    "status": "placeholder",
    "source": "fc-site spellbook (build 1.60.1.71427, read 18 Dec 2026): spells 15407, 17311, 17312, 17313, 17314, 18807",
-   "note": "Rank 6 (level 60): a 3 s channel for 390 Shadow damage in three 1 s ticks, 205 mana; the site's spell power share is 16.7% over the channel. Paid and rolled when it starts; a resisted channel never starts. Placeholders: the 1 s tick length and no crits on ticks (Classic: periodic damage cannot crit; Forever's notes only say Devouring Plague can), and that no spell haste shortens the channel. Applies Shadow Weaving once per cast. The 50% slow is ignored."
+   "note": "Rank 6 (level 60): a 3 s channel for 390 Shadow damage in three 1 s ticks, 205 mana; the site's 16.7% spell power bonus is read as a share per tick (3 ticks: 0.5 in all; read as a total it would be 0.167; Classic's 0.57 is nearer the first) - placeholder, same reading as Shadow Word: Pain. Paid and rolled when it starts; a resisted channel never starts. Placeholders: the 1 s tick length and no crits on ticks (Classic: periodic damage cannot crit; Forever's notes only say Devouring Plague can), and that no spell haste shortens the channel. Applies Shadow Weaving once per cast. The 50% slow is ignored."
   },
   "smite": {
    "value": {

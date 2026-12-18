@@ -436,10 +436,9 @@ impl<'a> Model<'a> {
                 .filter(|s| Some(s.school.as_str()) == a.school.as_deref())
                 .map_or(0.0, |s| s.percent_per_hit * hits as f64)
         });
-        // Inner Focus: more crit on a direct hit, not on periodic damage.
+        // Inner Focus: more crit on the direct hit roll (a spell's ticks are periodic and get none).
         let focus = extra
             .focus
-            .filter(|_| a.dot.is_none())
             .and_then(|src| self.abilities[src].1.buff.as_ref())
             .map_or(0.0, |b| b.next_spell_crit_percent);
         let (late, from) = self.late_crit[i];
