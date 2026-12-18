@@ -91,6 +91,18 @@ impl Stats {
         off_hand: bool,
         crit_bonus: f64,
     ) -> Option<Outcomes> {
+        self.outcomes_dodging(auto, off_hand, crit_bonus, true)
+    }
+
+    /// `outcomes_with_crit`; with `can_dodge` false the attack cannot be dodged (Overpower)
+    /// and the dodge share stays in the table as a landed attack.
+    pub fn outcomes_dodging(
+        &self,
+        auto: bool,
+        off_hand: bool,
+        crit_bonus: f64,
+        can_dodge: bool,
+    ) -> Option<Outcomes> {
         let crit_percent = self.crit_percent + crit_bonus;
         let m = self.melee.as_ref()?.hand(off_hand, self.miss_percent);
         let mut left = 100.0_f64;
@@ -107,7 +119,7 @@ impl Stats {
                 m.miss_percent
             },
         );
-        let dodge = take(&mut left, m.dodge_percent);
+        let dodge = take(&mut left, if can_dodge { m.dodge_percent } else { 0.0 });
         let glance = take(&mut left, if auto { m.glance_percent } else { 0.0 });
         // Auto attacks roll everything once. A special attack rolls miss and dodge
         // first and crits only on an attack that landed.

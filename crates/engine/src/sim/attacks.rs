@@ -31,6 +31,12 @@ impl<'a> Model<'a> {
             Outcome::Hit => tl.hits += 1.0,
             Outcome::Crit => tl.crits += 1.0,
         }
+        if o == Outcome::Dodge {
+            out.dodged += 1;
+        }
+        if landed(o) && !off_hand {
+            out.mh_landed += 1;
+        }
         let dmg = self.swing_damage(o, off_hand, t, rap, rng, out.debuff_armor(t));
         out.tally[0].credit(dmg, out.on_add);
         out.add(t, dmg);
@@ -388,7 +394,7 @@ impl<'a> Model<'a> {
         rng: &mut Rng,
         out: &mut RunOut,
         log: &impl Fn(&mut RunOut, f64, usize, &str, f64),
-    ) {
+    ) -> bool {
         let row = self.weave_row();
         let o = &w.outcomes;
         let u = rng.unit() * 100.0;
@@ -432,6 +438,99 @@ impl<'a> Model<'a> {
         out.tally[row].credit(dmg, out.on_add);
         out.add(t, dmg);
         log(out, t, row, outcome_name(outcome), dmg);
+        landed(outcome)
+    }
+
+    /// A weaving ability (Raptor Strike, Mongoose Bite, Strider Kick) used in place of the
+    /// white swing: the special-attack table, weapon damage plus attack power at the
+    /// weapon's speed (a share of it for `weapon_percent`) plus the rank's flat damage,
+    /// after armor. A landed Mongoose Bite with Lacerating Strikes leaves a bleed of a share
+    /// of its damage. Returns whether it landed.
+    #[allow(clippy::too_many_arguments)]
+    pub(super) fn weave_ability(
+        &self,
+        i: usize,
+        w: &WeaveModel,
+        t: f64,
+        rng: &mut Rng,
+        out: &mut RunOut,
+        dots: &mut [Option<DotState>],
+        log: &impl Fn(&mut RunOut, f64, usize, &str, f64),
+    ) -> bool {
+        let a = &self.abilities[i].1;
+        let o = w
+            .table_stats
+            .outcomes_with_crit(false, false, self.crit_bonus[i])
+            .expect("melee table set for the weave");
+        let u = rng.unit() * 100.0;
+        let outcome = if u < o.miss {
+            Outcome::Miss
+        } else if u < o.miss + o.dodge {
+            Outcome::Dodge
+        } else if u < o.miss + o.dodge + o.crit {
+            Outcome::Crit
+        } else {
+            Outcome::Hit
+        };
+        let tl = &mut out.tally[i + 1];
+        tl.casts += 1.0;
+        match outcome {
+            Outcome::Miss => tl.misses += 1.0,
+            Outcome::Dodge => tl.dodges += 1.0,
+            Outcome::Crit => tl.crits += 1.0,
+            _ => tl.hits += 1.0,
+        }
+        let mut dmg = 0.0;
+        if landed(outcome) {
+            let wp = &w.weapon;
+            let weapon = wp.min_damage
+                + rng.unit() * (wp.max_damage - wp.min_damage)
+                + w.attack_power / self.rap_divisor * wp.speed;
+            let armor = if a.armor_applies {
+                self.hand_armor(false, t, out.debuff_armor(t))
+            } else {
+                1.0
+            };
+            let crit = if outcome == Outcome::Crit {
+                self.crit_mult[i + 1]
+            } else {
+                1.0
+            };
+            dmg = (weapon * a.weapon_percent / 100.0 + a.flat_damage)
+                * self.damage_mult[i + 1]
+                * armor
+                * crit
+                * self.fight.damage_factor(t);
+            // Lacerating Strikes: a share of the damage again as a bleed that ignores armor.
+            if let (percent, Some(d)) = (self.hit_bleed[i], &a.dot)
+                && percent > 0.0
+            {
+                let ticks = (d.duration / d.tick_interval).round().max(1.0);
+                dots[self.dot_slot(i, t)] = Some(DotState {
+                    next_tick: t + d.tick_interval,
+                    ticks_left: ticks as u32,
+                    tick_damage: dmg * percent
+                        / 100.0
+                        / ticks
+                        / self.fight.damage_factor(t).max(EPS),
+                    rap_per_tick: 0.0,
+                    modifier: 1.0,
+                    can_crit: false,
+                    bleed: true,
+                    on_add: out.on_add,
+                    sp_per_tick: 0.0,
+                    spell: false,
+                    stacks: 1,
+                    growth: 1.0,
+                    scale: 1.0,
+                    interval: d.tick_interval,
+                });
+            }
+        }
+        out.tally[i + 1].credit(dmg, out.on_add);
+        out.add(t, dmg);
+        log(out, t, i + 1, outcome_name(outcome), dmg);
+        landed(outcome)
     }
 
     /// One white attack of the hunter's pet: `(base DPS + pet attack power / 14) x swing time`
@@ -486,6 +585,60 @@ impl<'a> Model<'a> {
                 * (1.0 + wrath_percent / 100.0)
                 * self.hand_armor(false, t, out.debuff_armor(t))
                 * shape
+                * self.fight.damage_factor(t);
+        }
+        out.tally[row].credit(dmg, out.on_add);
+        out.add(t, dmg);
+        log(out, t, row, outcome_name(outcome), dmg);
+        outcome == Outcome::Crit
+    }
+
+    /// One use of the pet's autocast ability `k` (Claw, Bite): a damage roll in its range
+    /// times the pet's damage modifiers, on the yellow table (no glancing blow), after armor.
+    /// Returns whether it crit (Frenzy).
+    pub(super) fn pet_ability(
+        &self,
+        p: &PetModel,
+        k: usize,
+        t: f64,
+        wrath_percent: f64,
+        rng: &mut Rng,
+        out: &mut RunOut,
+        log: &impl Fn(&mut RunOut, f64, usize, &str, f64),
+    ) -> bool {
+        let row = self.pet_row() + 1 + k;
+        let a = &p.abilities[k];
+        let o = &p.special;
+        let u = rng.unit() * 100.0;
+        let outcome = if u < o.miss {
+            Outcome::Miss
+        } else if u < o.miss + o.dodge {
+            Outcome::Dodge
+        } else if u < o.miss + o.dodge + o.crit {
+            Outcome::Crit
+        } else {
+            Outcome::Hit
+        };
+        let tl = &mut out.tally[row];
+        tl.casts += 1.0;
+        match outcome {
+            Outcome::Miss => tl.misses += 1.0,
+            Outcome::Dodge => tl.dodges += 1.0,
+            Outcome::Crit => tl.crits += 1.0,
+            _ => tl.hits += 1.0,
+        }
+        let mut dmg = 0.0;
+        if landed(outcome) {
+            let crit = if outcome == Outcome::Crit {
+                p.crit_mult
+            } else {
+                1.0
+            };
+            dmg = (a.min + rng.unit() * (a.max - a.min))
+                * p.damage_mult
+                * (1.0 + wrath_percent / 100.0)
+                * self.hand_armor(false, t, out.debuff_armor(t))
+                * crit
                 * self.fight.damage_factor(t);
         }
         out.tally[row].credit(dmg, out.on_add);
@@ -563,7 +716,12 @@ impl<'a> Model<'a> {
                 }
                 None => self.weapon_hit(rng, rap, a.normalized_speed),
             };
-            hit * (percent / 100.0)
+            let bonus = a
+                .creature_bonus
+                .as_ref()
+                .filter(|b| b.creatures.iter().any(|k| self.fight.is_creature(k)))
+                .map_or(0.0, |b| b.weapon_percent);
+            hit * ((percent + bonus) / 100.0)
         } else {
             0.0
         };

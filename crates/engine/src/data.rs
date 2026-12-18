@@ -157,9 +157,30 @@ pub struct Ability {
     /// Spends all combo points; needs `min_combo_points` of them (default 5).
     #[serde(default)]
     pub finisher: bool,
-    /// Rage an ability without an attack gives on use (Bloodrage).
+    /// Rage an ability without an attack gives on use (Bloodrage, Charge).
     #[serde(default)]
     pub rage_gain: f64,
+    /// Stances the ability can be used in (`battle`, `berserker`, `defensive`); none means
+    /// any. Out of the character's own stance, the simulation changes stance for the use
+    /// and back, and the rage kept at each change is capped (Tactical Mastery).
+    #[serde(default)]
+    pub stances: Vec<String>,
+    /// Usable only in a window opened by an event: `dodge` (the target dodged an attack,
+    /// Overpower) or `avoided` (the character blocked, dodged or parried, Revenge).
+    #[serde(default)]
+    pub window: Option<String>,
+    /// How long that window stays open, in seconds.
+    #[serde(default)]
+    pub window_seconds: f64,
+    /// Usable only at the start of the fight, before combat begins (Charge).
+    #[serde(default)]
+    pub opener_only: bool,
+    /// Needs a shield in the off hand (Shield Slam).
+    #[serde(default)]
+    pub requires_shield: bool,
+    /// More weapon damage against some creature types (Spearing Strike).
+    #[serde(default)]
+    pub creature_bonus: Option<CreatureBonus>,
     /// Energy a landed hit gives back; with no attack to roll, energy it gives on use.
     #[serde(default)]
     pub energy_gain: f64,
@@ -173,6 +194,9 @@ pub struct Ability {
     /// Never misses or gets dodged; it can still crit.
     #[serde(default)]
     pub cannot_miss: bool,
+    /// Rolls the melee table but cannot be dodged (Overpower).
+    #[serde(default)]
+    pub cannot_dodge: bool,
     /// Usable only while the character is stealthed: at the start of a fight
     /// that begins in stealth (`starts_stealthed`), until the first ability or swing.
     #[serde(default)]
@@ -258,6 +282,17 @@ pub struct Ability {
     pub flat_damage: f64,
     #[serde(default)]
     pub rap_coefficient: f64,
+    /// A hunter's melee ability (Raptor Strike): used on a weaving trip in place of the
+    /// white swing, with the special-attack table and the melee weapon, never from the
+    /// rotation's shot order.
+    #[serde(default)]
+    pub weave: bool,
+    /// Usable only while a talent chance has enabled it (Mongoose Bite after Expose Prey).
+    #[serde(default)]
+    pub needs_enable: bool,
+    /// Extra run speed in percent for the way back after it is used (Strider Kick).
+    #[serde(default)]
+    pub weave_speed_percent: f64,
     /// A spell: its school (`fire`, `frost`, ...). A spell rolls the spell table (hit,
     /// then crit), deals `min_damage` to `max_damage` plus spell power times
     /// `sp_coefficient`, takes the target's magic damage debuffs and ignores armor.
@@ -314,6 +349,53 @@ pub struct Ability {
     /// Game icon name, for display.
     #[serde(default)]
     pub icon: Option<String>,
+    /// A channel: its `dot` is the channel (a tick per `tick_interval`, ticks that crit) and the
+    /// caster is busy for its duration; the mana is paid and the hit rolled when it starts
+    /// (Arcane Missiles).
+    #[serde(default)]
+    pub channel: bool,
+    /// Each use adds a stack that raises the caster's spell power and this spell's cost (Arcane Blast).
+    #[serde(default)]
+    pub stacking: Option<SpellStacks>,
+    /// Spell power added to the hit, in percent of the maximum mana (Arcane Wrath).
+    #[serde(default)]
+    pub max_mana_sp_percent: f64,
+    /// Extra damage in percent of a hit against a Frozen target (Ice Lance: 300).
+    #[serde(default)]
+    pub frozen_damage_percent: f64,
+    /// A Chill effect: it can freeze the target and grant Fingers of Frost (Frostbolt).
+    #[serde(default)]
+    pub chill: bool,
+    /// Makes the next spell with a cast time instant (Presence of Mind).
+    #[serde(default)]
+    pub instant_next: bool,
+    /// A second school it counts as (Frostfire Bolt is Fire and Frost).
+    #[serde(default)]
+    pub also_school: Option<String>,
+    /// Uses up Winter's Chill stacks: damage in percent and spell power share per stack (Cone of Cold).
+    #[serde(default)]
+    pub winters_chill_percent: f64,
+    #[serde(default)]
+    pub winters_chill_sp: f64,
+    /// The cooldown is the weapon's attack interval, haste included (the wand).
+    #[serde(default)]
+    pub cooldown_is_weapon_speed: bool,
+    /// With `resets_cooldowns`: only the cooldowns of spells of this school (Cold Snap).
+    #[serde(default)]
+    pub reset_school: Option<String>,
+}
+
+/// Stacks of a self buff: each use adds one up to `max_stacks`, the first one starts the clock
+/// and later ones do not renew it.
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SpellStacks {
+    pub max_stacks: u32,
+    pub duration: f64,
+    /// Spell power per stack, in percent of the caster's intellect.
+    pub intellect_percent_per_stack: f64,
+    /// Mana cost of this spell per stack, in percent.
+    pub cost_percent_per_stack: f64,
 }
 
 /// A debuff that raises the damage the target takes from the caster's spells of `school`,
@@ -325,6 +407,10 @@ pub struct Vulnerability {
     pub percent_per_stack: f64,
     pub max_stacks: u32,
     pub duration: f64,
+    /// A side effect of a damage spell (Shadow Weaving): the spell is cast whatever the
+    /// stacks, and the stacks come from every spell that carries this school's debuff.
+    #[serde(default)]
+    pub incidental: bool,
 }
 
 /// Each landed hit of a `school` spell adds `percent_per_hit` crit chance for that school,
@@ -344,6 +430,14 @@ pub struct CritStreak {
 pub struct RegenBurst {
     pub seconds: f64,
     pub percent: f64,
+}
+
+/// Extra share of the weapon damage against bosses of these creature types.
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct CreatureBonus {
+    pub creatures: Vec<String>,
+    pub weapon_percent: f64,
 }
 
 /// A time window in which stealth abilities can be used without stealth.
@@ -394,6 +488,9 @@ pub struct AbilityRank {
     /// Replaces the damage per extra point of rage.
     #[serde(default)]
     pub rage_damage: Option<f64>,
+    /// Replaces the rage an ability gives on use.
+    #[serde(default)]
+    pub rage_gain: Option<f64>,
     /// Replaces the damage per point of spare energy.
     #[serde(default)]
     pub energy_conversion: Option<f64>,
@@ -652,6 +749,9 @@ impl Ability {
             if let Some(d) = r.rage_damage {
                 a.rage_damage = d;
             }
+            if let Some(g) = r.rage_gain {
+                a.rage_gain = g;
+            }
             if let Some(c) = r.energy_conversion {
                 a.energy_conversion = c;
             }
@@ -759,12 +859,26 @@ pub struct Buff {
     /// Spell mana cost while it lasts, in percent (Arcane Power).
     #[serde(default)]
     pub mana_cost_percent: f64,
+    /// Ends with the next spell the character casts (Inner Focus).
+    #[serde(default)]
+    pub next_spell: bool,
+    /// Crit chance in points the next spell gets, if it has a direct hit (Inner Focus).
+    #[serde(default)]
+    pub next_spell_crit_percent: f64,
     /// Share of spirit regeneration that continues while casting (Mage Armor), in percent.
     #[serde(default)]
     pub regen_while_casting_percent: f64,
+    /// Limits `damage_percent` to spells of this school (Ice Barrier: Frost).
+    #[serde(default)]
+    pub school: Option<String>,
 }
 
 impl Ability {
+    /// Whether the ability counts as a spell of `school` (Frostfire Bolt is two).
+    pub fn in_school(&self, school: &str) -> bool {
+        self.school.as_deref() == Some(school) || self.also_school.as_deref() == Some(school)
+    }
+
     /// Rolls the attack table though it deals no damage (Expose Armor).
     pub fn rolls_attack(&self) -> bool {
         self.deals_direct_damage() || self.dot.is_some() || self.armor_debuff.is_some()

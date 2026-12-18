@@ -45,6 +45,23 @@ pub struct Fight {
     /// and latency); 0 presses at once.
     #[serde(skip_serializing_if = "is_zero")]
     pub reaction_seconds: f64,
+    /// The boss attacking the character, for what depends on damage taken (Enrage,
+    /// Revenge). None means it never does.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub boss_attacks: Option<BossAttacks>,
+}
+
+/// How the boss attacks the character: no boss data has it yet, so both numbers are the
+/// user's to set.
+#[derive(Debug, Clone, Copy, PartialEq, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct BossAttacks {
+    /// Seconds between the boss's attacks on the character.
+    pub interval_seconds: f64,
+    /// Share of them the character blocks, dodges or parries, in percent: those do no
+    /// damage (no Enrage) and open Revenge.
+    #[serde(default)]
+    pub avoided_percent: f64,
 }
 
 /// From the previous step's end (or 0) until `until_seconds`, the target has `armor`.
@@ -241,6 +258,7 @@ impl Default for Fight {
             armor_groups: Vec::new(),
             creature_type: None,
             reaction_seconds: 0.0,
+            boss_attacks: None,
         }
     }
 }

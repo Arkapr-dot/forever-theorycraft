@@ -89,13 +89,27 @@ pub struct Effect {
     /// With `cast_charges_granted`: the most charges stored.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub max_charges: Option<u32>,
-    /// With `cast_charges_granted`: seconds the charges last; with
-    /// `spell_haste_on_crit_percent`: seconds the haste lasts.
+    /// A chance in percent the effect needs besides its amount (Enrage: 30).
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub seconds: Option<f64>,
+    pub chance_percent: Option<f64>,
+    /// The damage over time (an ability id) the target must carry (Bloodthrill: Rend).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub target_dot: Option<String>,
+    /// Applies only while a shield is equipped (Bastion).
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub needs_shield: bool,
+    /// Abilities whose damage over time must be running on the target (`damage_percent_while_dot`).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub dots: Option<Vec<String>>,
     /// Makes the effect temporary: it starts when an ability hits or crits.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub trigger: Option<Trigger>,
+    /// The spell state a status effect is about (`clearcast`, `frozen`, ...).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub status: Option<String>,
+    /// How long that state lasts, in seconds.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub seconds: Option<f64>,
 }
 
 /// When a temporary effect starts and how long it lasts.
@@ -117,6 +131,9 @@ pub enum TriggerEvent {
     /// Any hit or crit, including applying a damage over time.
     Hit,
     Crit,
+    /// A kill: a window in the fight ends with an add or the boss dying. The chance scales the
+    /// effect (an expected value), not a roll.
+    Kill,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, Serialize)]
@@ -210,6 +227,17 @@ pub enum EffectKind {
     /// Crit chance in points for the next use of the listed abilities after a kill,
     /// for `magnitude` seconds (Remorseless Attacks).
     KillCritPercent,
+    /// Damage in percent of the next use of the listed abilities after a kill, for
+    /// `magnitude` seconds (Rapid Killing).
+    KillDamagePercent,
+    /// Chance in percent that a landed attack on a target with Hunter's Mark enables the
+    /// listed ability (one with `needs_enable`) for `magnitude` seconds (Expose Prey).
+    MarkedEnableChancePercent,
+    /// Pet Focus regeneration, in percent (Bestial Discipline).
+    PetFocusRegenPercent,
+    /// A landed hit of the listed abilities leaves a bleed of this share of its damage,
+    /// over the ability's own damage-over-time duration (Lacerating Strikes).
+    BleedOnHitPercent,
     /// Frenzy: with the trigger's chance, a crit of the pet gives it `amount` percent
     /// attack speed for the trigger's seconds. Only the pet model reads it.
     PetFrenzy,
@@ -232,10 +260,8 @@ pub enum EffectKind {
     RageOnShiftPercent,
     /// Damage over time in percent (Genesis); none listed means every damage over time.
     PeriodicDamagePercent,
-    /// Total intellect, in percent (Heart of the Wild).
-    IntellectPercent,
-    /// Total spirit, in percent (Living Spirit).
-    SpiritPercent,
+    /// Total spirit, in percent, for the whole fight (Living Spirit).
+    SpiritBasePercent,
     /// A crit of a direct spell gives this much spell haste in percent for `seconds`
     /// (Nature's Grace); it also shortens the global cooldown.
     SpellHasteOnCritPercent,
@@ -245,6 +271,45 @@ pub enum EffectKind {
     /// Cast time, in seconds, of the listed spells while a charge is stored; the cast
     /// uses one charge up (negative is shorter).
     ChargedCastTimeSeconds,
+    /// Global cooldown of the listed abilities, in seconds (negative is shorter).
+    GcdSeconds,
+    /// The listed cast-time abilities no longer delay or restart the melee swing (Improved Slam).
+    KeepsSwing,
+    /// Rage kept when changing stance, in points.
+    RageRetained,
+    /// With `chance_percent`, a landed attack on the character gives this much damage in
+    /// percent for `magnitude` seconds (Enrage). Needs the fight's `boss_attacks`.
+    DamageWhenHitPercent,
+    /// Chance in percent that a landed main-hand melee hit opens the window of the listed
+    /// abilities (Overpower), while the target carries the `target_dot` of the character.
+    WindowChancePercent,
+    /// Each tick of a damage over time or channel deals this much more than the one before,
+    /// in percent (Improved Mind Flay).
+    TickGrowthPercent,
+    /// Hit chance of the listed spells only, in percentage points (Shadow Focus).
+    SpellHitPercent,
+    /// Spell power per percent of spirit: the talent gives this share of total spirit (Spiritual Guidance).
+    SpellPowerPerSpirit,
+    /// Spirit in percent, for a while (Spirit Tap, Dark Inspiration); needs a trigger.
+    SpiritPercent,
+    /// Damage in percent while a damage over time of one of `dots` runs on the target (Power in Light).
+    DamagePercentWhileDot,
+    /// Crit chance in points in the last `magnitude` percent of the fight (Early Demise).
+    LateCritPercent,
+    /// Total intellect, in percent (Arcane Mind, Mental Strength).
+    IntellectPercent,
+    /// Chance in percent that a landed hit of the listed spells starts the `status`
+    /// (Clearcasting, Missile Barrage, Frozen, Fingers of Frost, Winter's Chill, Heating Up).
+    StatusChancePercent,
+    /// A number of the `status` per rank: the spells Fingers of Frost covers.
+    StatusAmount,
+    /// Cast time of the listed spells shortens by this share per Heating Up stack; `magnitude`
+    /// is the most stacks.
+    CastTimeStacksPercent,
+    /// Crit chance in percent points of all spells against a Frozen target (Shatter).
+    FrozenCritPercent,
+    /// Points of the target's spell resistance the caster's spells ignore (Arcane Subtlety).
+    ResistancePenetration,
 }
 
 impl Effect {
@@ -276,11 +341,17 @@ pub struct TalentBonuses {
     pub attack_power_per_intellect: f64,
     pub strength_percent: f64,
     pub intellect_percent: f64,
-    pub spirit_percent: f64,
+    pub spirit_base_percent: f64,
     /// Rage at the pull: chance in percent and amount.
     pub rage_on_shift: Vec<(f64, f64)>,
     /// Nature's Grace: spell haste in percent and its seconds.
     pub spell_haste_on_crit: Option<(f64, f64)>,
+    /// Spell power in percent of total spirit.
+    pub spell_power_per_spirit: f64,
+    /// Crit chance of all spells against a Frozen target, in percentage points.
+    pub frozen_crit_percent: f64,
+    /// Points of the target's spell resistance ignored.
+    pub resistance_penetration: f64,
     /// Regeneration while casting that is always on, in percent.
     pub regen_while_casting_percent: f64,
     pub off_hand_damage_percent: f64,
@@ -304,6 +375,13 @@ pub struct TalentBonuses {
     pub swing_haste_on_crit: Option<(f64, u32)>,
     /// Deep Wounds: share of the weapon's average damage in percent, duration and tick.
     pub bleed_on_crit: Option<(f64, f64, f64)>,
+    /// Rage kept when the stance changes, in points (Improved Tactical Mastery).
+    pub rage_retained: f64,
+    /// Enrage: damage in percent, seconds, and the chance per attack taken in percent.
+    pub damage_when_hit: Vec<(f64, f64, f64)>,
+    /// Chances in percent that a landed main-hand hit opens an ability's window: the
+    /// ability, the chance and the damage over time the target must carry.
+    pub window_chances: Vec<(String, f64, Option<String>)>,
     /// Weapon-kind effects (Hack and Slash) per hand, [main hand, off hand]: each
     /// hand gets the bonus of the weapon it holds. The main-hand values are also
     /// in the totals above, which abilities on the main hand use.
@@ -406,6 +484,41 @@ impl TalentBonuses {
         out
     }
 
+    /// Damage percent the next use of `source` gets after a kill, and for how many seconds.
+    pub fn kill_damage(&self, source: &str) -> (f64, f64) {
+        let mut out = (0.0, 0.0);
+        for (e, v) in &self.scoped {
+            if e.kind == EffectKind::KillDamagePercent && e.covers(source) {
+                out.0 += v;
+                out.1 = e.magnitude.unwrap_or(0.0);
+            }
+        }
+        out
+    }
+
+    /// Chance in percent that a landed attack on a marked target enables `source`, and the
+    /// seconds it stays enabled.
+    pub fn marked_enable(&self, source: &str) -> (f64, f64) {
+        let mut out = (0.0, 0.0);
+        for (e, v) in &self.scoped {
+            if e.kind == EffectKind::MarkedEnableChancePercent && e.covers(source) {
+                out.0 += v;
+                out.1 = e.magnitude.unwrap_or(0.0);
+            }
+        }
+        out
+    }
+
+    /// Pet Focus regeneration change, in percent.
+    pub fn pet_focus_regen_percent(&self) -> f64 {
+        self.sum(EffectKind::PetFocusRegenPercent, "pet")
+    }
+
+    /// Share in percent of a hit of `source` that it leaves as a bleed.
+    pub fn bleed_on_hit_percent(&self, source: &str) -> f64 {
+        self.sum(EffectKind::BleedOnHitPercent, source)
+    }
+
     pub fn crit_damage_percent(&self, source: &str) -> f64 {
         self.sum(EffectKind::CritDamagePercent, source)
     }
@@ -443,6 +556,16 @@ impl TalentBonuses {
         self.sum(EffectKind::DurationSeconds, source)
     }
 
+    /// Global cooldown change of `source`, in seconds.
+    pub fn gcd_seconds(&self, source: &str) -> f64 {
+        self.sum(EffectKind::GcdSeconds, source)
+    }
+
+    /// Whether `source` keeps the melee swing running while it is cast.
+    pub fn keeps_swing(&self, source: &str) -> bool {
+        self.sum(EffectKind::KeepsSwing, source) > 0.0
+    }
+
     /// Cast time change of `source`, in seconds.
     pub fn cast_time_seconds(&self, source: &str) -> f64 {
         self.sum(EffectKind::CastTimeSeconds, source)
@@ -451,6 +574,38 @@ impl TalentBonuses {
     /// Chance in percent that a landed hit of `source` applies its vulnerability.
     pub fn debuff_chance_percent(&self, source: &str) -> f64 {
         self.sum(EffectKind::DebuffChancePercent, source)
+    }
+
+    /// Hit chance added to `source` only, in percentage points.
+    pub fn spell_hit_percent(&self, source: &str) -> f64 {
+        self.sum(EffectKind::SpellHitPercent, source)
+    }
+
+    /// Damage of `source` in percent while a damage over time of one of the named abilities
+    /// runs on the target: pairs of the amount and the abilities.
+    pub fn damage_while_dot(&self, source: &str) -> Vec<(f64, Vec<String>)> {
+        self.scoped
+            .iter()
+            .filter(|(e, _)| e.kind == EffectKind::DamagePercentWhileDot && e.covers(source))
+            .map(|(e, v)| (*v, e.dots.clone().unwrap_or_default()))
+            .collect()
+    }
+
+    /// Crit points of `source` in the last part of the fight, and that part in percent.
+    pub fn late_crit(&self, source: &str) -> (f64, f64) {
+        let mut out = (0.0, 0.0);
+        for (e, v) in &self.scoped {
+            if e.kind == EffectKind::LateCritPercent && e.covers(source) {
+                out.0 += v;
+                out.1 = e.magnitude.unwrap_or(0.0);
+            }
+        }
+        out
+    }
+
+    /// Growth of each tick over the one before, in percent.
+    pub fn tick_growth_percent(&self, source: &str) -> f64 {
+        self.sum(EffectKind::TickGrowthPercent, source)
     }
 
     /// Share of a crit's damage that burns on, in percent (Ignite).
@@ -498,9 +653,67 @@ impl TalentBonuses {
         out
     }
 
+    /// Chance in percent that a landed hit of `source` starts spell state `status`.
+    pub fn status_chance_percent(&self, status: &str, source: &str) -> f64 {
+        self.status_effects(EffectKind::StatusChancePercent, status, source)
+            .map(|(_, v)| v)
+            .sum()
+    }
+
+    /// The amount of spell state `status` the talents give (Fingers of Frost's spells).
+    pub fn status_amount(&self, status: &str) -> f64 {
+        self.status_effects(EffectKind::StatusAmount, status, "")
+            .map(|(_, v)| v)
+            .sum()
+    }
+
+    /// How long spell state `status` lasts, in seconds (0 when no talent starts it).
+    pub fn status_seconds(&self, status: &str) -> f64 {
+        self.scoped
+            .iter()
+            .filter(|(e, _)| e.status.as_deref() == Some(status))
+            .filter_map(|(e, _)| e.seconds)
+            .fold(0.0, f64::max)
+    }
+
+    /// The `magnitude` of the effects of spell state `status` (its most stacks).
+    pub fn status_magnitude(&self, status: &str) -> f64 {
+        self.scoped
+            .iter()
+            .filter(|(e, _)| e.status.as_deref() == Some(status))
+            .filter_map(|(e, _)| e.magnitude)
+            .fold(0.0, f64::max)
+    }
+
+    /// Cast time share per stack of the Heating Up kind that `source` loses, in percent,
+    /// and the most stacks.
+    pub fn cast_time_stacks(&self, source: &str) -> (f64, u32) {
+        let mut out = (0.0, 0);
+        for (e, v) in &self.scoped {
+            if e.kind == EffectKind::CastTimeStacksPercent && e.covers(source) {
+                out.0 += v;
+                out.1 = out.1.max(e.magnitude.unwrap_or(1.0).max(0.0) as u32);
+            }
+        }
+        out
+    }
+
     /// Cast time change of `source` while a charge is stored, in seconds.
     pub fn charged_cast_seconds(&self, source: &str) -> f64 {
         self.sum(EffectKind::ChargedCastTimeSeconds, source)
+    }
+
+    fn status_effects<'a>(
+        &'a self,
+        kind: EffectKind,
+        status: &'a str,
+        source: &'a str,
+    ) -> impl Iterator<Item = &'a (Effect, f64)> + 'a {
+        self.scoped.iter().filter(move |(e, _)| {
+            e.kind == kind
+                && e.status.as_deref() == Some(status)
+                && (source.is_empty() || e.covers(source))
+        })
     }
 
     /// Duration change of `source`, in percent.
@@ -583,6 +796,9 @@ pub fn talent_bonuses(
             if e.needs_pet && c.pet.is_none() {
                 continue;
             }
+            if e.needs_shield && !c.shield {
+                continue;
+            }
             if let (Some(kinds), Some(boss)) = (&e.creatures, &c.fight.creature_type) {
                 if !kinds.iter().any(|k| k.eq_ignore_ascii_case(boss)) {
                     continue;
@@ -621,6 +837,7 @@ pub fn talent_bonuses(
                         | EffectKind::RegenWhileCastingPercent
                         | EffectKind::PoisonDamagePercent
                         | EffectKind::PoisonChancePercent
+                        | EffectKind::SpiritPercent
                 ) {
                     return Err(format!(
                         "{}: only regeneration and poison effects can have a trigger",
@@ -649,7 +866,7 @@ pub fn talent_bonuses(
                 EffectKind::AttackPowerPerLevel => out.attack_power += v * c.level as f64,
                 EffectKind::StrengthPercent => out.strength_percent += v,
                 EffectKind::IntellectPercent => out.intellect_percent += v,
-                EffectKind::SpiritPercent => out.spirit_percent += v,
+                EffectKind::SpiritBasePercent => out.spirit_base_percent += v,
                 EffectKind::RageOnShiftPercent => {
                     out.rage_on_shift.push((v, e.magnitude.unwrap_or(0.0)))
                 }
@@ -660,6 +877,9 @@ pub fn talent_bonuses(
                         .ok_or_else(|| format!("{}: the effect needs seconds", t.name))?;
                     out.spell_haste_on_crit = Some((v, secs));
                 }
+                EffectKind::SpellPowerPerSpirit => out.spell_power_per_spirit += v,
+                EffectKind::FrozenCritPercent => out.frozen_crit_percent += v,
+                EffectKind::ResistancePenetration => out.resistance_penetration += v,
                 EffectKind::OffHandDamagePercent => out.off_hand_damage_percent += v,
                 EffectKind::MaxEnergy => out.max_energy += v,
                 EffectKind::ArmorIgnorePercent => out.armor_ignore_percent += v,
@@ -671,6 +891,22 @@ pub fn talent_bonuses(
                 EffectKind::ExtraAttackPercent => out.extra_attack_percent += v,
                 EffectKind::OffHandHitPercent => out.off_hand_hit_percent += v,
                 EffectKind::OffHandRagePercent => out.off_hand_rage_percent += v,
+                EffectKind::RageRetained => out.rage_retained += v,
+                EffectKind::DamageWhenHitPercent => {
+                    let (secs, chance) = e.magnitude.zip(e.chance_percent).ok_or_else(|| {
+                        format!(
+                            "{}: the effect needs a magnitude and chance_percent",
+                            t.name
+                        )
+                    })?;
+                    out.damage_when_hit.push((v, secs, chance));
+                }
+                EffectKind::WindowChancePercent => {
+                    for a in e.abilities.iter().flatten() {
+                        out.window_chances
+                            .push((a.clone(), v, e.target_dot.clone()));
+                    }
+                }
                 EffectKind::RageOnHitChancePercent => {
                     out.rage_on_hit.push((v, e.magnitude.unwrap_or(1.0)))
                 }

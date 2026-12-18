@@ -18,6 +18,32 @@ pub(super) struct Gate {
     pub(super) buff_down: Option<usize>,
     pub(super) ready: Option<usize>,
     pub(super) not_ready: Option<usize>,
+    /// A spell state with the count it needs (`name` or `name:count`), and one that must not hold.
+    pub(super) status: Option<(String, u32)>,
+    pub(super) status_down: Option<(String, u32)>,
+}
+
+/// Reads `name` or `name:count` of a rotation condition's spell state.
+pub(super) fn parse_status(entry: &str, text: &str) -> Result<(String, u32), String> {
+    let (name, count) = text.split_once(':').unwrap_or((text, "1"));
+    let known = [
+        "clearcast",
+        "missile_barrage",
+        "presence_of_mind",
+        "frozen",
+        "winters_chill",
+        "heating_up",
+        "arcane_blast",
+    ];
+    if !known.contains(&name) {
+        return Err(format!(
+            "rotation condition of {entry}: unknown status {name}"
+        ));
+    }
+    let count = count
+        .parse::<u32>()
+        .map_err(|_| format!("rotation condition of {entry}: bad status count in {text}"))?;
+    Ok((name.to_string(), count))
 }
 
 impl<'a> Model<'a> {
@@ -49,7 +75,7 @@ impl<'a> Model<'a> {
         cd_ready: &[f64],
         buff_until: &[f64],
         dots: &[Option<DotState>],
-        charges: u32,
+        extra: &Extra,
     ) -> bool {
         let g = &self.gates[i];
         let up = |j: usize| buff_until[j] > t + EPS || dots[self.dot_slot(j, t)].is_some();
@@ -58,7 +84,11 @@ impl<'a> Model<'a> {
             && rage + EPS >= g.min_rage
             && combo >= g.min_combo
             && combo <= g.max_combo
-            && charges >= g.min_charges
+            && (if extra.charges.1 > t + EPS {
+                extra.charges.0
+            } else {
+                0
+            }) >= g.min_charges
             && (g.min_mana_percent <= 0.0
                 || mana + EPS >= self.stats.mana * g.min_mana_percent / 100.0)
             && (g.max_mana_percent.is_infinite()
@@ -67,6 +97,13 @@ impl<'a> Model<'a> {
             && !g.buff_down.is_some_and(up)
             && g.ready.is_none_or(ready)
             && !g.not_ready.is_some_and(ready)
+            && g.status
+                .as_ref()
+                .is_none_or(|(n, k)| extra.status(n, t) >= *k)
+            && !g
+                .status_down
+                .as_ref()
+                .is_some_and(|(n, k)| extra.status(n, t) >= *k)
     }
 
     /// Whether ability `i` can reach the target at `t`: nothing while it is out of

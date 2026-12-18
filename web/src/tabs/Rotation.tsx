@@ -32,6 +32,8 @@ function summary(k?: RotationCondition) {
   if (k.buff_down) out.push(`${label(k.buff_down)} down`);
   if (k.ready) out.push(`${label(k.ready)} ready`);
   if (k.not_ready) out.push(`${label(k.not_ready)} not ready`);
+  if (k.status) out.push(`while ${k.status.replace("_", " ")}`);
+  if (k.status_down) out.push(`not while ${k.status_down.replace("_", " ")}`);
   return out.join(" · ");
 }
 
@@ -163,6 +165,8 @@ export function Rotation({ c, data, update, status, progress, found, setFound, f
     const t = data.abilities[a]?.value.talent;
     return typeof t === "string" && !(c.talents?.[t] ?? 0);
   };
+  /** A melee ability a hunter uses on a weaving trip: without a weave the engine refuses the rotation. */
+  const needsWeave = (a: string) => Boolean(data.abilities[a]?.value.weave) && !c.weave;
   const move = (from: number, to: number) => update((n) => {
     if (to < 0 || to >= n.rotation.length) return;
     const [x] = n.rotation.splice(from, 1);
@@ -180,7 +184,7 @@ export function Rotation({ c, data, update, status, progress, found, setFound, f
             <GripVertical size={16} className="grip" aria-hidden />
             <span className="rank">{i + 1}</span>
             <GameIcon icon={iconOf(data, a)} name={label(a)} size={30} dim={needsTalent(a)} />
-            <span className="abname">{label(a)}{needsTalent(a) && <small> · needs talent</small>}
+            <span className="abname">{label(a)}{needsTalent(a) && <small> · needs talent</small>}{needsWeave(a) && <small> · needs melee weaving</small>}
               {(summary(c.rotation_conditions?.[a]) || c.ability_ranks?.[a] !== undefined) && <small className="condsum">
                 {[rankText(a), summary(c.rotation_conditions?.[a])].filter(Boolean).join(" · ")}</small>}</span>
             {!data.abilities[a]?.value.weapon_proc && (

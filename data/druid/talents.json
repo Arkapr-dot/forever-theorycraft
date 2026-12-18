@@ -1219,7 +1219,7 @@
    "effects": {
     "value": [
      {
-      "kind": "spirit_percent",
+      "kind": "spirit_base_percent",
       "per_rank": 5
      }
     ],

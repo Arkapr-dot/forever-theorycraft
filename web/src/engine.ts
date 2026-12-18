@@ -34,7 +34,7 @@ export interface Character {
   /** A hunter weaves melee swings between Auto Shots; off when not set. */
   weave?: { weapon: Weapon; movement_speed_percent?: number };
   /** A hunter's pet (its white attack only); none when not set. Lone Wolf needs none. */
-  pet?: { family: string; swing_seconds?: number; happiness?: "happy" | "content" | "unhappy" };
+  pet?: { family: string; swing_seconds?: number; happiness?: "happy" | "content" | "unhappy"; abilities?: string[] };
   /** Combo points a finisher waits for (5 when not listed). */
   min_combo_points?: Record<string, number>;
   rotation_conditions?: Record<string, RotationCondition>;
@@ -81,6 +81,8 @@ export interface RotationCondition {
   ready?: string; not_ready?: string;
   /** At least this many Eclipse charges are stored. */
   min_charges?: number;
+  /** A spell state that must hold / must not hold, `name` or `name:count`: clearcast, missile_barrage, presence_of_mind, frozen, winters_chill, heating_up, arcane_blast. */
+  status?: string; status_down?: string;
 }
 export interface Weapon { min_damage: number; max_damage: number; speed: number; dagger?: boolean; /** Lower case kind: sword, dagger, fist_weapon, ... */ kind?: string }
 /** Melee attack table and off hand (melee classes); percentages 0 to 100, glance shares 0 to 1. */

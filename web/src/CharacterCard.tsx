@@ -86,6 +86,20 @@ function HunterOptions({ c, data, db, setC }: { c: Character; data: ClassData; d
                 return { ...o, pet: e.target.value && v > 0 ? { ...rest, swing_seconds: v } : rest };
               })} />
           </label>
+          {(["bite", "claw"] as const).map((id) => (
+            <label className="stat" key={id} title="Autocast at the pet's attack times, Bite before Claw; costs Focus">
+              <span>Pet {id === "bite" ? "Bite" : "Claw"}</span>
+              <input type="checkbox" aria-label={`Pet ${id}`} checked={(pet.abilities ?? []).includes(id)}
+                onChange={(e) => setC((o) => {
+                  if (!o.pet) return o;
+                  const on = new Set(o.pet.abilities ?? []);
+                  if (e.target.checked) on.add(id); else on.delete(id);
+                  const { abilities: _a, ...rest } = o.pet;
+                  const list = (["bite", "claw"] as const).filter((x) => on.has(x));
+                  return { ...o, pet: list.length ? { ...rest, abilities: [...list] } : rest };
+                })} />
+            </label>
+          ))}
         </>
       )}
       <label className="stat" title={main ? "Run through the dead zone after an Auto Shot and swing the Main Hand weapon" : "Wear a Main Hand weapon to weave"}>
@@ -96,7 +110,7 @@ function HunterOptions({ c, data, db, setC }: { c: Character; data: ClassData; d
             return e.target.checked && main ? { ...rest, weave: { weapon: main } } : rest;
           })} />
       </label>
-      <small>Pet: white attack only (no Claw, Bite or family abilities). Weaving uses Classic melee numbers; see the results for what is a placeholder.</small>
+      <small>Pet: white attack, plus Claw and Bite when ticked (no family abilities). Weaving uses Classic melee numbers; see the results for what is a placeholder.</small>
     </section>
   );
 }

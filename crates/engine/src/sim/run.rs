@@ -60,6 +60,13 @@ pub(crate) struct RunOut {
     pub(super) rage_gain: f64,
     /// Swings left that Flurry speeds up.
     pub(super) flurry: u32,
+    /// Attacks the target dodged, and landed main-hand melee hits, so far.
+    pub(super) dodged: u32,
+    pub(super) mh_landed: u32,
+    /// When the windows of `dodge` and `avoided` last opened (see `Ability::window`).
+    pub(super) window_open: [f64; 2],
+    /// Enrage: when it ends and its damage in percent.
+    pub(super) enrage: (f64, f64),
     /// The bleed a crit started (Deep Wounds) on the boss and on an add, if running.
     pub(super) bleeds: [Option<ProcDot>; 2],
     /// The character's own armor debuff on the target (Expose Armor): until, armor.
@@ -205,7 +212,7 @@ impl<'a> Model<'a> {
             adds: 0.0,
             on_add: false,
             cleaving: false,
-            tally: vec![Tally::default(); self.pet_row() + self.pet.is_some() as usize],
+            tally: vec![Tally::default(); self.pet_row() + self.pet_rows()],
             log: Vec::new(),
             record,
             mana: Vec::new(),
@@ -220,6 +227,10 @@ impl<'a> Model<'a> {
             energy_gain: 0.0,
             rage_gain: 0.0,
             flurry: 0,
+            dodged: 0,
+            mh_landed: 0,
+            window_open: [f64::NEG_INFINITY; 2],
+            enrage: (f64::NEG_INFINITY, 0.0),
             bleeds: [None, None],
             armor_debuff: (f64::NEG_INFINITY, 0.0),
             kills: Vec::new(),
@@ -260,6 +271,11 @@ impl<'a> Model<'a> {
         // The pet's next white attack, and when Frenzy's attack speed runs out.
         let mut next_pet = pull;
         let mut frenzy_until = f64::NEG_INFINITY;
+        // The pet's Focus, when it was last counted, and when each of its abilities is ready.
+        let mut pet_focus = self.pet.as_ref().map_or(0.0, |p| p.focus_max);
+        let mut pet_focus_at = pull;
+        let mut pet_ready =
+            vec![f64::NEG_INFINITY; self.pet.as_ref().map_or(0, |p| p.abilities.len())];
         let mut energy = self.energy_max;
         // Rage starts empty and does not regenerate; Heroic Strike waits for the next swing.
         let mut rage = 0.0_f64;
@@ -330,6 +346,12 @@ impl<'a> Model<'a> {
                     "Melee weave".to_string()
                 } else if self.pet.is_some() && src == self.pet_row() {
                     "Pet".to_string()
+                } else if let Some(a) = self
+                    .pet
+                    .as_ref()
+                    .and_then(|p| p.abilities.get(src.wrapping_sub(self.pet_row() + 1)))
+                {
+                    a.name.clone()
                 } else {
                     String::new()
                 };
@@ -397,17 +419,46 @@ impl<'a> Model<'a> {
         // When the ability the rotation picks first became usable (reaction time).
         let mut ready_since: Option<f64> = None;
         let reaction = self.fight.reaction_seconds;
+        // The boss's attacks on the character (Enrage, Revenge), and the dodges and
+        // main-hand hits already looked at for the Overpower windows.
+        let mut next_attack = match self.fight.boss_attacks {
+            Some(b) if b.interval_seconds > 0.0 => pull + b.interval_seconds,
+            _ => f64::INFINITY,
+        };
+        let (mut seen_dodged, mut seen_mh) = (0, 0);
         loop {
             self.aim(t, &mut out);
             if record {
                 sample(&mut out, &mut next_sample, t - EPS, mana);
             }
+            // The boss attacks: an avoided attack opens Revenge, a landed one may start Enrage.
+            if let Some(b) = self.fight.boss_attacks {
+                while next_attack <= t + EPS {
+                    if rng.unit() * 100.0 < b.avoided_percent {
+                        out.window_open[1] = next_attack;
+                    } else {
+                        for &(percent, seconds, chance) in &self.damage_when_hit {
+                            if rng.unit() * 100.0 < chance {
+                                out.enrage = (next_attack + seconds, percent);
+                            }
+                        }
+                    }
+                    next_attack += b.interval_seconds;
+                }
+            }
+            let enrage = if out.enrage.0 > t + EPS {
+                1.0 + out.enrage.1 / 100.0
+            } else {
+                1.0
+            };
             self.buff_damage.set(
                 (0..n)
                     .filter(|&i| buff_until[i] > t + EPS)
                     .filter_map(|i| self.abilities[i].1.buff.as_ref())
+                    .filter(|b| b.school.is_none())
                     .map(|b| 1.0 + b.damage_percent / 100.0)
-                    .product(),
+                    .product::<f64>()
+                    * enrage,
             );
             let rap = self.stats.attack_power
                 + (0..n)
@@ -453,7 +504,12 @@ impl<'a> Model<'a> {
 
             // Finish a cast.
             if let Some((cast_end, i)) = casting {
-                if cast_end <= t + EPS && !self.reachable(i, t) {
+                if self.abilities[i].1.channel {
+                    // A channel did its work when it started; the caster is free at its end.
+                    if cast_end <= t + EPS {
+                        casting = None;
+                    }
+                } else if cast_end <= t + EPS && !self.reachable(i, t) {
                     // The target left reach (took off, feared, despawned): the cast
                     // fails, costs nothing and leaves the cooldown ready.
                     casting = None;
@@ -472,7 +528,8 @@ impl<'a> Model<'a> {
                     casting = None;
                     // Mana is taken when the cast finishes (checked when it starts),
                     // which is also when the five-second rule starts.
-                    let cost = self.mana_cost(i, t, &buff_until);
+                    let cost = self.mana_cost(i, t, &buff_until, &extra);
+                    self.spend_free(i, &mut extra);
                     mana -= cost;
                     if cost > 0.0 {
                         last_mana_use = t;
@@ -525,7 +582,22 @@ impl<'a> Model<'a> {
                         .filter_map(|i| self.abilities[i].1.buff.as_ref())
                         .map(|b| b.pet_damage_percent)
                         .sum();
-                    let crit = self.pet_swing(p, t, rap, wrath, &mut rng, &mut out, &log);
+                    // Autocast: the first ability in order that is ready and affordable, at the
+                    // pet's attack time, besides its white attack.
+                    let mut crit = false;
+                    if !p.abilities.is_empty() {
+                        pet_focus =
+                            (pet_focus + p.focus_regen * (t - pet_focus_at)).min(p.focus_max);
+                        pet_focus_at = t;
+                        if let Some(k) = (0..p.abilities.len()).find(|&k| {
+                            pet_ready[k] <= t + EPS && pet_focus + EPS >= p.abilities[k].focus
+                        }) {
+                            pet_focus -= p.abilities[k].focus;
+                            pet_ready[k] = t + p.abilities[k].cooldown;
+                            crit |= self.pet_ability(p, k, t, wrath, &mut rng, &mut out, &log);
+                        }
+                    }
+                    crit |= self.pet_swing(p, t, rap, wrath, &mut rng, &mut out, &log);
                     if let (true, Some((chance, _, seconds))) = (crit, p.frenzy)
                         && rng.unit() < chance
                     {
@@ -547,7 +619,45 @@ impl<'a> Model<'a> {
                 && at <= t + EPS
             {
                 weave_swing = None;
-                self.weave_swing(w, t, &mut rng, &mut out, &log);
+                // A melee ability replaces the white swing: the first in the rotation that
+                // is ready, affordable and (Mongoose Bite) enabled.
+                let ability = (0..n).find(|&i| {
+                    let a = &self.abilities[i].1;
+                    a.weave
+                        && cd_ready[i] <= t + EPS
+                        && mana + EPS >= self.mana_cost(i, t, &buff_until, &extra)
+                        && !(a.needs_enable
+                            && extra
+                                .enabled_until
+                                .get(i)
+                                .is_none_or(|&until| until <= t + EPS))
+                });
+                let landed = match ability {
+                    Some(i) => {
+                        let a = &self.abilities[i].1;
+                        mana -= self.mana_cost(i, t, &buff_until, &extra);
+                        last_mana_use = t;
+                        cd_ready[i] = t + a.cooldown;
+                        if let Some(g) = &a.cooldown_group {
+                            for j in 0..n {
+                                if self.abilities[j].1.cooldown_group.as_ref() == Some(g) {
+                                    cd_ready[j] = t + a.cooldown;
+                                }
+                            }
+                        }
+                        if a.needs_enable {
+                            extra.enabled_until[i] = f64::NEG_INFINITY;
+                        }
+                        if a.weave_speed_percent > 0.0 {
+                            weave_back = t + w.back_with(a.weave_speed_percent);
+                        }
+                        self.weave_ability(i, w, t, &mut rng, &mut out, &mut dots, &log)
+                    }
+                    None => self.weave_swing(w, t, &mut rng, &mut out, &log),
+                };
+                if landed {
+                    self.expose_prey(t, &mut rng, &mut extra, &buff_until);
+                }
                 next_melee = t + w.weapon.speed;
                 // A melee swing resets the ranged swing timer (fh-wiki: Melee Weaving).
                 next_auto = (t + interval).max(weave_back);
@@ -569,7 +679,9 @@ impl<'a> Model<'a> {
                 next_shot = t + sh.weapon.speed;
             }
             if self.stats.melee.is_some() {
-                if next_auto <= t + EPS && !defer_swings {
+                // A cast that holds the swing back (Slam) delays it until the cast ends.
+                let swing_held = casting.is_some_and(|(_, i)| self.abilities[i].1.blocks_auto_shot);
+                if next_auto <= t + EPS && !defer_swings && !swing_held {
                     // A queued Heroic Strike takes the swing if there is rage for it.
                     let strike = queued
                         .take()
@@ -657,6 +769,7 @@ impl<'a> Model<'a> {
                 out.add(t, dmg);
                 log(&mut out, t, 0, outcome_name(o), dmg);
                 if dmg > 0.0 {
+                    self.expose_prey(t, &mut rng, &mut extra, &buff_until);
                     self.auto_shot_procs(t, &mut rng, &mut out, &log);
                     // Auto Shot triggers the ranged weapon's procs.
                     self.hit_procs(
@@ -693,8 +806,11 @@ impl<'a> Model<'a> {
                 out.proc_dots[p..].iter_mut().for_each(|d| *d = None);
                 out.poison_dots[1] = None;
                 out.bleeds[1] = None;
+                // The mark on an add ends unpaid (the owner's rule: a wasted cast, so the
+                // rotation search counts it as one); the log shows what was lost.
                 if out.mark.as_ref().is_some_and(|m| m.on_add) {
-                    out.mark = None;
+                    let m = out.mark.take().expect("checked above");
+                    log(&mut out, t, m.source + 1, "marked target died", m.stored);
                 }
             }
 
@@ -705,7 +821,7 @@ impl<'a> Model<'a> {
                     .as_ref()
                     .is_some_and(|d| d.spell && d.next_tick <= t + EPS)
                 {
-                    self.spell_multiplier(i, t, &extra, &dots)
+                    self.spell_multiplier(i, t, &extra, &dots, &buff_until)
                 } else {
                     1.0
                 };
@@ -713,6 +829,7 @@ impl<'a> Model<'a> {
                     if d.next_tick <= t + EPS {
                         let mut dmg = (d.tick_damage + d.sp_per_tick + d.rap_per_tick * rap)
                             * d.stacks as f64
+                            * d.scale
                             * d.modifier
                             * spell_mult
                             * self.damage_factor(t);
@@ -721,18 +838,17 @@ impl<'a> Model<'a> {
                         }
                         if d.can_crit
                             && rng.unit() * 100.0
-                                < (self.st_for(d.on_add, t).crit_percent + self.use_crit_now.get())
+                                < (self.st_for(d.on_add, t).crit_percent
+                                    + self.use_crit_now.get()
+                                    + if d.spell { self.crit_bonus[i] } else { 0.0 })
                         {
                             dmg *= self.crit_mult[i + 1];
                             out.tally[i + 1].crits += 1.0;
                         }
                         let on_add = d.on_add;
+                        d.scale *= d.growth;
                         d.ticks_left -= 1;
-                        d.next_tick += self.abilities[i]
-                            .1
-                            .dot
-                            .as_ref()
-                            .map_or(0.0, |x| x.tick_interval);
+                        d.next_tick += d.interval;
                         if d.ticks_left == 0 {
                             dots[k] = None;
                         }
@@ -847,15 +963,36 @@ impl<'a> Model<'a> {
 
             // Mana regeneration.
             if next_mana_tick <= t + EPS {
+                // A running temporary effect counts fully; one a kill starts counts by its
+                // chance (an expected value, not a roll).
+                let weight = |e: &crate::talents::TriggeredEffect, until: f64| {
+                    if e.trigger.on == crate::talents::TriggerEvent::Kill {
+                        let on = self
+                            .kills
+                            .iter()
+                            .chain(out.kills.iter())
+                            .any(|&k| k <= t + EPS && t < k + e.trigger.seconds - EPS);
+                        if on { e.chance } else { 0.0 }
+                    } else if until > t + EPS {
+                        1.0
+                    } else {
+                        0.0
+                    }
+                };
+                let spirit_more: f64 = self
+                    .triggered
+                    .iter()
+                    .zip(&trigger_until)
+                    .filter(|(e, _)| e.kind == EffectKind::SpiritPercent)
+                    .map(|(e, u)| e.amount * weight(e, *u))
+                    .sum();
                 let share = if t < last_mana_use + self.five_second_rule - EPS {
                     let active: f64 = self
                         .triggered
                         .iter()
                         .zip(&trigger_until)
-                        .filter(|(e, until)| {
-                            e.kind == EffectKind::RegenWhileCastingPercent && **until > t + EPS
-                        })
-                        .map(|(e, _)| e.amount)
+                        .filter(|(e, _)| e.kind == EffectKind::RegenWhileCastingPercent)
+                        .map(|(e, u)| e.amount * weight(e, *u))
                         .sum();
                     let buffed: f64 = (0..n)
                         .filter(|&i| buff_until[i] > t + EPS)
@@ -868,9 +1005,9 @@ impl<'a> Model<'a> {
                     1.0
                 };
                 // A regeneration window multiplies spirit regeneration only, as Innervate (cmangos).
-                mana =
-                    (mana + self.mp5_tick + self.spirit_tick * share * self.fight.mana_regen_at(t))
-                        .min(self.stats.mana);
+                let spirit_tick = self.spirit_tick + self.spirit_part * spirit_more / 100.0;
+                mana = (mana + self.mp5_tick + spirit_tick * share * self.fight.mana_regen_at(t))
+                    .min(self.stats.mana);
                 next_mana_tick += self.mana_tick;
             }
 
@@ -895,6 +1032,23 @@ impl<'a> Model<'a> {
                 next_energy_tick += self.energy_tick;
             }
 
+            // A dodge opens the Overpower window; Bloodthrill opens it on main-hand hits
+            // against a target that carries its damage over time (Rend).
+            if out.dodged > seen_dodged {
+                out.window_open[0] = t;
+            }
+            seen_dodged = out.dodged;
+            for _ in seen_mh..out.mh_landed {
+                for &(at, chance, dot) in &self.window_chances {
+                    let carries = dot.is_none_or(|d| dots[self.dot_slot(d, t)].is_some());
+                    if carries && rng.unit() * 100.0 < chance {
+                        let avoided = self.abilities[at].1.window.as_deref() == Some("avoided");
+                        out.window_open[usize::from(avoided)] = t;
+                    }
+                }
+            }
+            seen_mh = out.mh_landed;
+
             // Rotation: first usable ability in priority order.
             while casting.is_none() && t >= weave_back - EPS {
                 // A landed Ghostly Strike lets its named abilities skip the stealth requirement.
@@ -911,12 +1065,25 @@ impl<'a> Model<'a> {
                 let pick = (0..n).find(|&i| {
                     let a = &self.abilities[i].1;
                     cd_ready[i] <= t + EPS
-                        && mana + EPS >= self.mana_cost(i, t, &buff_until)
-                        && rage + EPS >= a.rage_cost
+                        && mana + EPS >= self.mana_cost(i, t, &buff_until, &extra)
+                        && (if self.dance[i] {
+                            rage.min(self.rage_retained)
+                        } else {
+                            rage
+                        }) + EPS
+                            >= a.rage_cost
+                        && !(a.opener_only && t > pull + EPS)
+                        && !(a.requires_shield && !self.shield)
+                        && a.window.as_deref().is_none_or(|w| {
+                            out.window_open[usize::from(w == "avoided")] + a.window_seconds + EPS
+                                >= t
+                        })
                         && t + EPS >= self.usable_from[i]
                         && !(a.next_swing && queued.is_some())
                         && !a.passive
+                        && !a.weave
                         && !(a.crit_streak.is_some() && extra.streak.is_some())
+                        && !(a.instant_next && extra.pom)
                         && energy + EPS
                             >= self.energy_cost(
                                 i,
@@ -939,7 +1106,17 @@ impl<'a> Model<'a> {
                         // Preparation waits until another ability has at least a minute
                         // of its cooldown left (assumed; rotation conditions can narrow it).
                         && !(a.resets_cooldowns
-                            && !(0..n).any(|j| j != i && cd_ready[j] > t + PREPARATION_WAIT))
+                            && !(0..n).any(|j| {
+                                j != i
+                                    && match &a.reset_school {
+                                        // A school's spells are worth a reset with a few seconds left.
+                                        Some(s) => {
+                                            self.abilities[j].1.in_school(s)
+                                                && cd_ready[j] > t + COLD_SNAP_WAIT
+                                        }
+                                        None => cd_ready[j] > t + PREPARATION_WAIT,
+                                    }
+                            }))
                         && !((a.finisher || a.needs_combo_points) && combo < self.min_combo[i])
                         && energy <= self.max_energy_use[i] + EPS
                         && !(!a.next_crit_abilities.is_empty() && extra.sure_crit.is_some())
@@ -947,18 +1124,7 @@ impl<'a> Model<'a> {
                         // A builder at the combo point cap would waste points: wait for the finisher.
                         && !(a.combo_points > 0 && self.has_finisher && combo >= self.combo_max)
                         && !(a.on_gcd && gcd_ready > t + EPS)
-                        && self.gate_allows(
-                            i,
-                            t,
-                            energy,
-                            rage,
-                            mana,
-                            combo,
-                            &cd_ready,
-                            &buff_until,
-                            &dots,
-                            if extra.charges.1 > t + EPS { extra.charges.0 } else { 0 },
-                        )
+                        && self.gate_allows(i, t, energy, rage, mana, combo, &cd_ready, &buff_until, &dots, &extra)
                         && !((a.buff.is_some() || a.armor_debuff.is_some())
                             && buff_until[i] - self.gates[i].refresh_below > t + EPS)
                         // A spell with a hit of its own (Fireball) is recast over its damage over time.
@@ -972,7 +1138,8 @@ impl<'a> Model<'a> {
                             }))
                         // A vulnerability at its full stacks is not renewed until it runs low.
                         && !(a.vulnerability.as_ref().is_some_and(|v| {
-                            extra.vulnerability.is_some_and(|(src, stacks, until)| {
+                            !v.incidental
+                                && extra.vulnerability.is_some_and(|(src, stacks, until)| {
                                 src == i
                                     && stacks >= v.max_stacks
                                     && until - self.gates[i].refresh_below > t + EPS
@@ -1001,6 +1168,13 @@ impl<'a> Model<'a> {
                 if a.requires_stealth && !stealthed {
                     extra.stealth_free = None; // the window is used up by this cast
                 }
+                if let Some(w) = &a.window {
+                    out.window_open[usize::from(w == "avoided")] = f64::NEG_INFINITY;
+                }
+                if self.dance[i] {
+                    // Changing stance keeps only so much rage.
+                    rage = rage.min(self.rage_retained);
+                }
                 if a.rage_damage > 0.0 {
                     // Execute turns the rage above its cost into damage and spends it all.
                     self.rage_bonus
@@ -1009,14 +1183,11 @@ impl<'a> Model<'a> {
                 } else {
                     rage -= a.rage_cost;
                 }
-                // Nature's Swiftness: the next Nature spell with a cast time is instant.
-                let swift =
-                    a.cast_time > 0.0 && extra.swift && a.school.as_deref() == Some("nature");
-                if swift {
-                    extra.swift = false;
-                }
-                if a.cast_time <= 0.0 || swift {
-                    mana -= self.mana_cost(i, t, &buff_until);
+                let cast_time = self.cast_time(i, t, &extra);
+                self.start_cast(i, t, &mut extra);
+                if cast_time <= 0.0 {
+                    mana -= self.mana_cost(i, t, &buff_until, &extra);
+                    self.spend_free(i, &mut extra);
                     energy -= self.energy_cost(
                         i,
                         ooc && energy + EPS >= self.energy_max,
@@ -1045,19 +1216,10 @@ impl<'a> Model<'a> {
                     _ => (1.0, 1.0),
                 };
                 if a.on_gcd {
-                    gcd_ready = t + self.gcd * gcd_cut;
+                    gcd_ready = t + self.gcd_of[i] * gcd_cut;
                 }
                 out.tally[i + 1].casts += 1.0;
-                if a.cast_time > 0.0 && !swift {
-                    // Eclipse: a stored charge shortens this cast and is used up.
-                    let mut cast_time = a.cast_time;
-                    if self.charged_cast[i] != 0.0
-                        && extra.charges.0 > 0
-                        && extra.charges.1 > t + EPS
-                    {
-                        extra.charges.0 -= 1;
-                        cast_time = (cast_time + self.charged_cast[i]).max(0.0);
-                    }
+                if cast_time > 0.0 {
                     // A boss buff on the raid (the fight window's haste) speeds casts too.
                     casting = Some((t + cast_time / (self.fight.haste_at(t) * grace), i));
                     cast_adds = self.fight.extra_targets(t);
@@ -1079,6 +1241,14 @@ impl<'a> Model<'a> {
                         &log,
                     );
                     out.add(t, dealt);
+                    if a.channel {
+                        // The caster is busy until the last tick (half as long after Missile Barrage).
+                        let seconds = a.dot.as_ref().map_or(0.0, |d| d.duration)
+                            * if extra.fast_channel { 0.5 } else { 1.0 };
+                        extra.fast_channel = false;
+                        casting = Some((t + seconds, i));
+                        cast_adds = self.fight.extra_targets(t);
+                    }
                     if extra.energy_spent {
                         energy = 0.0;
                         extra.energy_spent = false;
@@ -1090,6 +1260,9 @@ impl<'a> Model<'a> {
                     extra.mana_gain = 0.0;
                     rage = (rage + out.rage_gain).min(self.rage_max);
                     out.rage_gain = 0.0;
+                    if self.dance[i] {
+                        rage = rage.min(self.rage_retained);
+                    }
                 }
                 if !a.keeps_stealth {
                     ooc = false;
@@ -1097,7 +1270,11 @@ impl<'a> Model<'a> {
                 }
                 if a.resets_cooldowns {
                     for (j, ready) in cd_ready.iter_mut().enumerate() {
-                        if j != i {
+                        if j != i
+                            && a.reset_school
+                                .as_ref()
+                                .is_none_or(|s| self.abilities[j].1.in_school(s))
+                        {
                             *ready = ready.min(t);
                         }
                     }
@@ -1177,6 +1354,7 @@ impl<'a> Model<'a> {
             for &x in &next_rage {
                 next = next.min(x);
             }
+            next = next.min(next_attack);
             let later = |x: f64| if x > t + EPS { x } else { f64::INFINITY };
             next = next
                 .min(later(gcd_ready))
