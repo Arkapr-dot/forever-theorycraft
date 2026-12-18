@@ -352,7 +352,7 @@ pub struct Attributes {
 }
 
 /// 1 point each for the first 20, then `per_point` each (Classic health and mana).
-fn pool(points: f64, per_point: f64) -> f64 {
+pub(crate) fn pool(points: f64, per_point: f64) -> f64 {
     points.min(20.0).max(0.0) + (points - 20.0).max(0.0) * per_point
 }
 

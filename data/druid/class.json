@@ -65,7 +65,7 @@
    "value": 60.0,
    "status": "placeholder",
    "source": "classic",
-   "note": "Spell crit per intellect at level 60 (Classic druid: 60 intellect = 1%). Not read yet: Stats has no spell crit field."
+   "note": "Spell crit per intellect at level 60 (Classic druid: 60 intellect = 1%). Read by Moonkin Form. Classic formula, not confirmed for Forever."
   },
   "crit_damage_multiplier": {
    "value": 2.0,
@@ -361,6 +361,84 @@
    "status": "sourced",
    "source": "Forever patch 1.60.1.70291 (Bear and Dire Bear Form crits generate 100% more rage), as given by the project lead from the Forever patch notes",
    "note": "A crit's damage gives twice the rage: a 246.43 swing gives 8.015 rage, a 492.86 crit 32.06."
+  },
+  "base_spell_crit_percent": {
+   "value": 1.85,
+   "status": "placeholder",
+   "source": "classic",
+   "note": "Spell crit before intellect and gear for a druid (Classic value from memory of the class table, not looked up in cmangos). Classic formula, not confirmed for Forever."
+  },
+  "spell_miss_percent_diff_0": {
+   "value": 4.0,
+   "status": "placeholder",
+   "source": "classic",
+   "note": "Spell miss chance against a target 0 level(s) above you (Classic: 4, 5, 6, 17), the mage rows reused. Not checked in Forever. Classic formula, not confirmed for Forever."
+  },
+  "spell_miss_percent_diff_1": {
+   "value": 5.0,
+   "status": "placeholder",
+   "source": "classic",
+   "note": "Spell miss chance against a target 1 level(s) above you. Classic formula, not confirmed for Forever."
+  },
+  "spell_miss_percent_diff_2": {
+   "value": 6.0,
+   "status": "placeholder",
+   "source": "classic",
+   "note": "Spell miss chance against a target 2 level(s) above you. Classic formula, not confirmed for Forever."
+  },
+  "spell_miss_percent_diff_3": {
+   "value": 17.0,
+   "status": "placeholder",
+   "source": "classic",
+   "note": "Spell miss chance against a target 3 level(s) above you; larger gaps use this value. Classic formula, not confirmed for Forever."
+  },
+  "spell_miss_floor_percent": {
+   "value": 1.0,
+   "status": "placeholder",
+   "source": "classic",
+   "note": "Spell miss that no hit removes (Classic: 1%). Classic formula, not confirmed for Forever."
+  },
+  "spell_crit_damage_multiplier": {
+   "value": 1.5,
+   "status": "placeholder",
+   "source": "classic",
+   "note": "Spell crits deal 1.5x (Classic); the druid's melee crits deal 2x (crit_damage_multiplier). Vengeance raises the spell bonus. Classic formula, not confirmed for Forever."
+  },
+  "moonkin_gcd_seconds": {
+   "value": 1.5,
+   "status": "placeholder",
+   "source": "classic",
+   "note": "Spells have a 1.5 s global cooldown in Moonkin Form (Classic); not checked in Forever. Classic formula, not confirmed for Forever."
+  },
+  "mana_tick_seconds": {
+   "value": 2.0,
+   "status": "placeholder",
+   "source": "classic",
+   "note": "Mana regenerates every 2 s (Classic server rule, cmangos). Classic formula, not confirmed for Forever."
+  },
+  "spirit_regen_base": {
+   "value": 15.0,
+   "status": "placeholder",
+   "source": "classic",
+   "note": "Mana per 2 s tick from spirit = base + per_spirit x spirit: the mage's stand-in (hunter Classic formula) reused; the druid's own constants are not checked. Classic formula, not confirmed for Forever."
+  },
+  "spirit_regen_per_spirit": {
+   "value": 0.2,
+   "status": "placeholder",
+   "source": "classic",
+   "note": "See spirit_regen_base. Classic formula, not confirmed for Forever."
+  },
+  "regen_while_casting_cap_percent": {
+   "value": 100.0,
+   "status": "placeholder",
+   "source": "classic",
+   "note": "Effects that let spirit regeneration continue while casting add up, capped at 100% (Classic server rule). Classic formula, not confirmed for Forever."
+  },
+  "five_second_rule_seconds": {
+   "value": 5.0,
+   "status": "sourced",
+   "source": "fh-wiki: Stat Mechanics",
+   "note": "Spirit regeneration pauses for 5 s after spending mana."
   }
  },
  "abilities": {
@@ -920,6 +998,105 @@
    "status": "sourced",
    "source": "fc-site spellbook: foreverchanges.pro/spellbook/druid, build 1.60.1.71427, read 17 Dec 2026 (spell 5229: 10 rage now and another 20 over 10 s, 1 min cooldown, Bear or Dire Bear Form)",
    "note": "Both parts count at once (30 rage on use). The armor reduction (27% Bear, 16% Dire Bear) is not simulated. Off the global cooldown: assumed as for Bloodrage, not in the tooltip."
+  },
+  "primal_bite": {
+   "value": {
+    "icon": "ability_racial_cannibalize",
+    "talent": "primal_bite",
+    "cooldown": 6.0,
+    "on_gcd": true,
+    "can_crit": true,
+    "armor_applies": true,
+    "rage_cost": 20.0,
+    "weapon_damage": true,
+    "weapon_percent": 100.0,
+    "flat_damage": 77.0,
+    "procs_enchants": true,
+    "ranks": [
+     {
+      "level": 40,
+      "rank": 1,
+      "flat_damage": 42.0
+     },
+     {
+      "level": 50,
+      "rank": 2,
+      "flat_damage": 62.0
+     },
+     {
+      "level": 60,
+      "rank": 3,
+      "flat_damage": 77.0
+     }
+    ]
+   },
+   "status": "placeholder",
+   "source": "fc-site spellbook: foreverchanges.pro/spellbook/druid, build 1.60.1.71427, read 18 Dec 2026 (spells 407995, 1238069, 1238070; ranks at levels 40, 50, 60)",
+   "note": "Rank 3: 20 rage, 6 s cooldown, \"100% normal damage plus 77\" (ranks 1 to 3: 42, 62, 77), Bear Form or Dire Bear Form, a talent spell. Modelled as 100% of the form's weapon damage plus the flat part, special-attack table, armor applies, can crit. \"Normal damage\" read as weapon damage, and Primal Bite being on the 1.5 s bear global cooldown, are assumptions the tooltip does not settle (Classic Maul/Swipe rules). Ferocity lowers its rage cost by 1 per rank."
+  },
+  "lacerate": {
+   "value": {
+    "icon": "ability_druid_lacerate",
+    "talent": "lacerate",
+    "on_gcd": true,
+    "can_crit": true,
+    "rage_cost": 15.0,
+    "weapon_damage": true,
+    "weapon_percent": 20.0,
+    "bleed": true,
+    "procs_enchants": true,
+    "dot": {
+     "total_damage": 75.0,
+     "duration": 15.0,
+     "tick_interval": 3.0,
+     "can_crit": true,
+     "stacking": true,
+     "max_stacks": 5
+    },
+    "ranks": [
+     {
+      "level": 25,
+      "rank": 1,
+      "dot_total_damage": 20.0
+     },
+     {
+      "level": 34,
+      "rank": 2,
+      "dot_total_damage": 30.0
+     },
+     {
+      "level": 42,
+      "rank": 3,
+      "dot_total_damage": 50.0
+     },
+     {
+      "level": 50,
+      "rank": 4,
+      "dot_total_damage": 60.0
+     },
+     {
+      "level": 58,
+      "rank": 5,
+      "dot_total_damage": 75.0
+     }
+    ]
+   },
+   "status": "placeholder",
+   "source": "fc-site spellbook: foreverchanges.pro/spellbook/druid, build 1.60.1.71427, read 18 Dec 2026 (spells 1328617, 1328616, 414644, 1235826, 1235827; ranks at levels 25, 34, 42, 50, 58)",
+   "note": "Rank 5: 15 rage, a bleed of 75 damage over 15 s, stacking up to 5 times (ranks 1 to 5: 20, 30, 50, 60, 75), \"plus 20% weapon damage per existing application\". Modelled: each use adds a stack to one bleed that refreshes to 15 s and ticks stack count times its base damage (assumption: the tooltip does not say whether stacks add damage or only the weapon part grows); the use also hits for 20% weapon damage once per stack already on the target (none on the first). Tick interval 3 s, bleed can crit, on the 1.5 s bear global cooldown, and the weapon part ignoring armor are assumptions (Classic-style, not confirmed for Forever). Shredding Attacks lowers its rage cost by 1 per rank."
+  },
+  "shifting_power": {
+   "value": {
+    "icon": "spell_druid_displacement",
+    "talent": "shifting_power",
+    "cooldown": 8.0,
+    "on_gcd": true,
+    "mana_cost_base_percent": 55.0,
+    "energy_gain": 40.0
+   },
+   "status": "placeholder",
+   "source": "fc-site spellbook: foreverchanges.pro/spellbook/druid, build 1.60.1.71427, read 18 Dec 2026 (spell 1322605, talent spell, Cat Form)",
+   "note": "Instantly converts 55% of base mana into 40 energy, 8 s cooldown, Cat Form only. Base mana is the race and level mana before intellect (class table). On the global cooldown is an assumption (the tooltip does not say). Natural Shapeshifter lowers its cost."
   }
  },
  "races": {

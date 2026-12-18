@@ -18,6 +18,8 @@ pub(super) struct DotState {
     /// modifiers apply to it (a spell's damage over time, not Ignite).
     pub(super) sp_per_tick: f64,
     pub(super) spell: bool,
+    /// Stacks of a stacking damage over time (Lacerate); 1 for the others.
+    pub(super) stacks: u32,
 }
 
 /// A target marked by a stored-damage finisher (Death Mark).
@@ -52,6 +54,10 @@ pub(super) struct Extra {
     pub(super) finisher_discount: f64,
     /// A landed finisher turned all the energy left into damage: the pool is empty.
     pub(super) energy_spent: bool,
+    /// Nature's Grace: spell haste lasts until this time.
+    pub(super) grace_until: f64,
+    /// Eclipse: charges stored and when they run out.
+    pub(super) charges: (u32, f64),
     /// The latest kill a use of a Remorseless Attacks ability has taken its crit from.
     pub(super) kill_used: Option<f64>,
     /// The target's vulnerability to the caster's spells (Improved Scorch): the
@@ -476,6 +482,11 @@ impl<'a> Model<'a> {
             }
         }
         let crit = o == Outcome::Crit;
+        if crit {
+            if let Some((_, secs)) = self.grace {
+                extra.grace_until = t + secs;
+            }
+        }
         if let Some((src, hits, left)) = extra.streak {
             let school = self.abilities[src]
                 .1
@@ -522,6 +533,7 @@ impl<'a> Model<'a> {
                     bleed: false,
                     sp_per_tick: 0.0,
                     spell: false,
+                    stacks: 1,
                     on_add: out.on_add,
                 });
                 extra.ignite_stacks = 1;
@@ -724,14 +736,21 @@ impl<'a> Model<'a> {
                 } else {
                     1.0
                 };
+                // A stacking bleed (Lacerate) hits once per stack already on the target.
+                let stacked = if a.dot.as_ref().is_some_and(|d| d.stacking) {
+                    dots[self.dot_slot(i, t)].as_ref().map_or(0, |d| d.stacks) as f64
+                } else {
+                    1.0
+                };
                 dmg = if a.school.is_some() {
                     self.spell_damage(i, o, rng, spell_mult)
                 } else {
                     self.direct_damage(i, o, rng, rap, points, t, a.off_hand, debuff)
                 } * self.damage_factor(t)
                     * poisoned
-                    * bleeding;
-                extra.energy_spent = a.energy_conversion > 0.0;
+                    * bleeding
+                    * stacked;
+                extra.energy_spent = a.energy_conversion > 0.0 && !self.keeps_energy[i];
             }
             if let Some(d) = &a.dot {
                 // A table by combo points gives total damage, duration and attack power per
@@ -753,12 +772,19 @@ impl<'a> Model<'a> {
                 let ticks = ((duration + self.duration_bonus[i]) / d.tick_interval)
                     .round()
                     .max(1.0) as u32;
+                let stacks = if d.stacking {
+                    let held = dots[self.dot_slot(i, t)].as_ref().map_or(0, |x| x.stacks);
+                    (held + 1).min(d.max_stacks.max(1))
+                } else {
+                    1
+                };
                 dots[self.dot_slot(i, t)] = Some(DotState {
                     next_tick: t + d.tick_interval,
                     ticks_left: ticks,
                     tick_damage: total / base_ticks,
                     rap_per_tick,
-                    modifier: self.damage_mult[i + 1] * armor,
+                    stacks,
+                    modifier: self.damage_mult[i + 1] * armor * self.periodic_mult[i],
                     can_crit: d.can_crit,
                     bleed: a.bleed,
                     on_add: out.on_add,

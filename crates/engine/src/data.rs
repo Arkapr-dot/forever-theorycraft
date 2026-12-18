@@ -122,6 +122,10 @@ pub struct Ability {
     pub cooldown: f64,
     #[serde(default)]
     pub mana_cost: f64,
+    /// Mana cost as a share of the character's base mana (Shifting Power, shapeshifting);
+    /// replaces `mana_cost` when above 0.
+    #[serde(default)]
+    pub mana_cost_base_percent: f64,
     /// Energy spent when used (energy classes).
     #[serde(default)]
     pub energy_cost: f64,
@@ -713,6 +717,11 @@ pub struct Dot {
     /// Most stacks a repeated application builds (Ignite); each adds its own damage.
     #[serde(default)]
     pub max_stacks: u32,
+    /// Each use adds a stack (up to `max_stacks`) to the same damage over time, which
+    /// multiplies its ticks and refreshes its duration; the use's direct hit deals its
+    /// damage once per stack already on the target (Lacerate).
+    #[serde(default)]
+    pub stacking: bool,
     #[serde(default)]
     pub can_crit: bool,
     /// Total damage, duration and attack power per tick by combo points spent

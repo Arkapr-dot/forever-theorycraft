@@ -153,6 +153,18 @@ pub(crate) struct Model<'a> {
     /// Talent change of each ability's mana cost, in percent.
     pub(super) cost_talent: Vec<f64>,
     pub(super) mana_refund: Vec<f64>,
+    /// Per ability: keeps the energy a finisher would turn into damage (Predatory Discipline).
+    pub(super) keeps_energy: Vec<bool>,
+    /// Per ability: multiplier on its damage over time (Genesis).
+    pub(super) periodic_mult: Vec<f64>,
+    /// Per ability: charges a cast stores (count, most, seconds) and the cast time change
+    /// while a charge is stored (Eclipse).
+    pub(super) charges_grant: Vec<(u32, u32, f64)>,
+    pub(super) charged_cast: Vec<f64>,
+    /// Nature's Grace: spell haste in percent and its seconds.
+    pub(super) grace: Option<(f64, f64)>,
+    /// Chance and rage at the pull (Furor).
+    pub(super) rage_on_shift: Vec<(f64, f64)>,
     pub(super) vuln_chance: Vec<f64>,
     pub(super) effect_damage: Vec<(f64, u32)>,
     /// Index of the passive damage over time that crits start (Ignite).
@@ -334,6 +346,16 @@ impl<'a> Model<'a> {
             let mut a = used
                 .read(&format!("ability:{name}"), tagged)
                 .at_rank(c.level, chosen);
+            if a.mana_cost_base_percent > 0.0 {
+                // A share of the base mana (race and level, before intellect).
+                let base = c
+                    .race
+                    .as_ref()
+                    .and_then(|r| data.races.get(r))
+                    .and_then(|r| r.levels.get((c.level as usize).wrapping_sub(1)))
+                    .map_or(stats.mana, |row| row[6]);
+                a.mana_cost = a.mana_cost_base_percent / 100.0 * base;
+            }
             base_cost.push(a.mana_cost);
             cost_talent.push(talents.mana_cost_percent(name));
             a.mana_cost = (a.mana_cost * (1.0 + talents.mana_cost_percent(name) / 100.0)).max(0.0);
@@ -417,9 +439,23 @@ impl<'a> Model<'a> {
             .iter()
             .map(|s| talents.damage_multiplier(s) * (1.0 + c.gear_damage_percent / 100.0))
             .collect();
+        // A druid's spells crit for less than its melee attacks.
+        let spell_crit = if data.values.contains_key("spell_crit_damage_multiplier") {
+            data.value(&mut used, "spell_crit_damage_multiplier")?
+        } else {
+            base_crit
+        };
         let crit_mult = sources
             .iter()
-            .map(|s| base_crit + talents.crit_damage_percent(s) / 100.0 * (base_crit - 1.0))
+            .enumerate()
+            .map(|(k, s)| {
+                let base = if k > 0 && abilities[k - 1].1.school.is_some() {
+                    spell_crit
+                } else {
+                    base_crit
+                };
+                base + talents.crit_damage_percent(s) / 100.0 * (base - 1.0)
+            })
             .collect();
         // Casters have no attack power values: nothing reads them.
         let rap_divisor = if data.values.contains_key("rap_damage_divisor") {
@@ -865,6 +901,22 @@ impl<'a> Model<'a> {
             .iter()
             .map(|(n, _)| talents.debuff_chance_percent(n))
             .collect();
+        let keeps_energy = abilities
+            .iter()
+            .map(|(n, _)| talents.keeps_energy(n))
+            .collect();
+        let periodic_mult = abilities
+            .iter()
+            .map(|(n, _)| 1.0 + talents.periodic_damage_percent(n) / 100.0)
+            .collect();
+        let charges_grant = abilities
+            .iter()
+            .map(|(n, _)| talents.charges_granted(n))
+            .collect();
+        let charged_cast = abilities
+            .iter()
+            .map(|(n, _)| talents.charged_cast_seconds(n))
+            .collect();
         let effect_damage = abilities
             .iter()
             .map(|(n, _)| talents.damage_per_effect(n))
@@ -953,11 +1005,18 @@ impl<'a> Model<'a> {
             rage_bonus: Cell::new(0.0),
             usable_from,
             ranged_ok,
-            auto_on: !(data.values.contains_key("auto_attack_enabled")
-                && data.value(&mut used, "auto_attack_enabled")? < 0.5),
+            auto_on: c.form.as_deref() != Some("moonkin")
+                && !(data.values.contains_key("auto_attack_enabled")
+                    && data.value(&mut used, "auto_attack_enabled")? < 0.5),
             magic_taken: c.target_magic_damage_percent,
             crit_dot,
             mana_refund,
+            keeps_energy,
+            periodic_mult,
+            charges_grant,
+            charged_cast,
+            grace: talents.spell_haste_on_crit,
+            rage_on_shift: talents.rage_on_shift.clone(),
             vuln_chance,
             effect_damage,
             ignite,

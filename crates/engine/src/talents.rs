@@ -83,6 +83,16 @@ pub struct Effect {
     /// Applies only while the hunter has a pet (Focused Fire).
     #[serde(default, skip_serializing_if = "is_false")]
     pub needs_pet: bool,
+    /// Applies only while the druid is in this form (`moonkin`, `cat`, `bear`).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub form: Option<String>,
+    /// With `cast_charges_granted`: the most charges stored.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub max_charges: Option<u32>,
+    /// With `cast_charges_granted`: seconds the charges last; with
+    /// `spell_haste_on_crit_percent`: seconds the haste lasts.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub seconds: Option<f64>,
     /// Makes the effect temporary: it starts when an ability hits or crits.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub trigger: Option<Trigger>,
@@ -215,6 +225,24 @@ pub enum EffectKind {
     /// Damage in percent per effect of the caster on the target, up to `magnitude`
     /// effects (Fire Power).
     DamagePercentPerEffect,
+    /// The listed finisher keeps the spare energy it turns into damage (Predatory
+    /// Discipline); any amount above 0 switches it on.
+    KeepsEnergy,
+    /// Chance in percent that entering a form at the pull gives `magnitude` rage (Furor).
+    RageOnShiftPercent,
+    /// Damage over time in percent (Genesis); none listed means every damage over time.
+    PeriodicDamagePercent,
+    /// Total intellect, in percent (Heart of the Wild).
+    IntellectPercent,
+    /// A crit of a direct spell gives this much spell haste in percent for `seconds`
+    /// (Nature's Grace); it also shortens the global cooldown.
+    SpellHasteOnCritPercent,
+    /// Casting the listed spells stores this many charges (up to `max_charges`, for
+    /// `seconds`) that the spells of `charged_cast_time_seconds` use up (Eclipse).
+    CastChargesGranted,
+    /// Cast time, in seconds, of the listed spells while a charge is stored; the cast
+    /// uses one charge up (negative is shorter).
+    ChargedCastTimeSeconds,
 }
 
 impl Effect {
@@ -245,6 +273,11 @@ pub struct TalentBonuses {
     pub attack_power: f64,
     pub attack_power_per_intellect: f64,
     pub strength_percent: f64,
+    pub intellect_percent: f64,
+    /// Rage at the pull: chance in percent and amount.
+    pub rage_on_shift: Vec<(f64, f64)>,
+    /// Nature's Grace: spell haste in percent and its seconds.
+    pub spell_haste_on_crit: Option<(f64, f64)>,
     /// Regeneration while casting that is always on, in percent.
     pub regen_while_casting_percent: f64,
     pub off_hand_damage_percent: f64,
@@ -439,6 +472,34 @@ impl TalentBonuses {
         out
     }
 
+    /// Whether the finisher `source` keeps the energy it would turn into damage.
+    pub fn keeps_energy(&self, source: &str) -> bool {
+        self.sum(EffectKind::KeepsEnergy, source) > 0.0
+    }
+
+    /// Change of the damage over time of `source`, in percent.
+    pub fn periodic_damage_percent(&self, source: &str) -> f64 {
+        self.sum(EffectKind::PeriodicDamagePercent, source)
+    }
+
+    /// Charges a cast of `source` stores, the most stored and their seconds.
+    pub fn charges_granted(&self, source: &str) -> (u32, u32, f64) {
+        let mut out = (0, 0, 0.0);
+        for (e, v) in &self.scoped {
+            if e.kind == EffectKind::CastChargesGranted && e.covers(source) {
+                out.0 += v.max(0.0) as u32;
+                out.1 = out.1.max(e.max_charges.unwrap_or(1));
+                out.2 = e.seconds.unwrap_or(0.0);
+            }
+        }
+        out
+    }
+
+    /// Cast time change of `source` while a charge is stored, in seconds.
+    pub fn charged_cast_seconds(&self, source: &str) -> f64 {
+        self.sum(EffectKind::ChargedCastTimeSeconds, source)
+    }
+
     /// Duration change of `source`, in percent.
     pub fn duration_percent(&self, source: &str) -> f64 {
         self.sum(EffectKind::DurationPercent, source)
@@ -544,6 +605,11 @@ pub fn talent_bonuses(
                     continue;
                 }
             }
+            if let Some(form) = &e.form {
+                if c.form.as_deref().unwrap_or("cat") != form {
+                    continue;
+                }
+            }
             let v = e.amount(*rank)?;
             if let Some(trigger) = &e.trigger {
                 if !matches!(
@@ -579,6 +645,17 @@ pub fn talent_bonuses(
                 EffectKind::AttackPowerPerIntellect => out.attack_power_per_intellect += v,
                 EffectKind::AttackPowerPerLevel => out.attack_power += v * c.level as f64,
                 EffectKind::StrengthPercent => out.strength_percent += v,
+                EffectKind::IntellectPercent => out.intellect_percent += v,
+                EffectKind::RageOnShiftPercent => {
+                    out.rage_on_shift.push((v, e.magnitude.unwrap_or(0.0)))
+                }
+                EffectKind::SpellHasteOnCritPercent => {
+                    let secs = e
+                        .seconds
+                        .filter(|s| *s > 0.0)
+                        .ok_or_else(|| format!("{}: the effect needs seconds", t.name))?;
+                    out.spell_haste_on_crit = Some((v, secs));
+                }
                 EffectKind::OffHandDamagePercent => out.off_hand_damage_percent += v,
                 EffectKind::MaxEnergy => out.max_energy += v,
                 EffectKind::ArmorIgnorePercent => out.armor_ignore_percent += v,

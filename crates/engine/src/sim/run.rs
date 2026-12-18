@@ -263,6 +263,15 @@ impl<'a> Model<'a> {
         let mut energy = self.energy_max;
         // Rage starts empty and does not regenerate; Heroic Strike waits for the next swing.
         let mut rage = 0.0_f64;
+        // Furor: the shift into the form before the pull may give rage.
+        {
+            let mut shift = Rng(seed ^ SHIFT_SEED);
+            for &(chance, amount) in &self.rage_on_shift {
+                if chance >= 100.0 || shift.unit() * 100.0 < chance {
+                    rage = (rage + amount).min(self.rage_max);
+                }
+            }
+        }
         let mut queued: Option<usize> = None;
         let mut next_rage: Vec<f64> = self
             .rage_per_interval
@@ -489,6 +498,16 @@ impl<'a> Model<'a> {
                     out.energy_gain = 0.0;
                     mana = (mana + extra.mana_gain).min(self.stats.mana);
                     extra.mana_gain = 0.0;
+                    // Eclipse: a finished cast stores charges for the next casts.
+                    let (grant, most, secs) = self.charges_grant[i];
+                    if grant > 0 {
+                        let held = if extra.charges.1 > t + EPS {
+                            extra.charges.0
+                        } else {
+                            0
+                        };
+                        extra.charges = ((held + grant).min(most), t + secs);
+                    }
                     if self.abilities[i].1.resets_auto_shot {
                         next_auto = t + interval;
                     }
@@ -693,6 +712,7 @@ impl<'a> Model<'a> {
                 if let Some(d) = &mut dots[k] {
                     if d.next_tick <= t + EPS {
                         let mut dmg = (d.tick_damage + d.sp_per_tick + d.rap_per_tick * rap)
+                            * d.stacks as f64
                             * d.modifier
                             * spell_mult
                             * self.damage_factor(t);
@@ -933,6 +953,8 @@ impl<'a> Model<'a> {
                         // A spell with a hit of its own (Fireball) is recast over its damage over time.
                         && !(a.dot.is_some()
                             && !(a.school.is_some() && a.deals_direct_damage())
+                            // A stacking bleed (Lacerate) is used again to add a stack.
+                            && !a.dot.as_ref().is_some_and(|d| d.stacking)
                             && dots[self.dot_slot(i, t)].as_ref().is_some_and(|d| {
                                 self.gates[i].refresh_below <= 0.0
                                     || self.dot_end(i, d) - self.gates[i].refresh_below > t + EPS
@@ -998,13 +1020,27 @@ impl<'a> Model<'a> {
                         }
                     }
                 }
+                // Nature's Grace speeds casts and shortens the global cooldown.
+                let grace = match self.grace {
+                    Some((p, _)) if extra.grace_until > t + EPS => 1.0 + p / 100.0,
+                    _ => 1.0,
+                };
                 if a.on_gcd {
-                    gcd_ready = t + self.gcd;
+                    gcd_ready = t + self.gcd / grace;
                 }
                 out.tally[i + 1].casts += 1.0;
                 if a.cast_time > 0.0 {
+                    // Eclipse: a stored charge shortens this cast and is used up.
+                    let mut cast_time = a.cast_time;
+                    if self.charged_cast[i] != 0.0
+                        && extra.charges.0 > 0
+                        && extra.charges.1 > t + EPS
+                    {
+                        extra.charges.0 -= 1;
+                        cast_time = (cast_time + self.charged_cast[i]).max(0.0);
+                    }
                     // A boss buff on the raid (the fight window's haste) speeds casts too.
-                    casting = Some((t + a.cast_time / self.fight.haste_at(t), i));
+                    casting = Some((t + cast_time / (self.fight.haste_at(t) * grace), i));
                     cast_adds = self.fight.extra_targets(t);
                     log(&mut out, t, i + 1, "cast start", 0.0);
                 } else {

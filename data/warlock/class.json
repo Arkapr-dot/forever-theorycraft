@@ -21,7 +21,7 @@
   "intellect_per_spell_crit_percent": {
    "value": 60.6,
    "status": "placeholder",
-   "note": "Classic level 60 warlock: 60.6 intellect = 1% spell crit. Level scaling not modelled; no Forever source found."
+   "note": "Spell crit per intellect at level 60 (Classic druid: 60 intellect = 1%). Read by Moonkin Form. Classic formula, not confirmed for Forever."
   },
   "base_crit_percent": {
    "value": 0.0,

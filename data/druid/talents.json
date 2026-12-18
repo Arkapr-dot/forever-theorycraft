@@ -88,7 +88,18 @@
     "2": "Increases your critical strike chance with spells and melee attacks by 4%."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "effects": {
+    "value": [
+     {
+      "kind": "crit_percent",
+      "per_rank": 2
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/druid (build 1.60.1.71427, read 18 Dec 2026)",
+    "note": "2% spell and melee crit per rank (tooltip), added to the crit from gear and suppressed like it for a higher-level target."
+   }
   },
   {
    "id": "nature_s_reach",
@@ -298,12 +309,12 @@
      {
       "kind": "rage_cost",
       "per_rank": -1,
-      "abilities": ["maul", "swipe"]
+      "abilities": ["maul", "swipe", "primal_bite"]
      }
     ],
     "status": "sourced",
-    "source": "fc-site: /talents/druid (build 1.60.1.71427)",
-    "note": "1 energy cheaper per rank on Claw and Rake, 1 rage cheaper per rank on Maul and Swipe (Primal Bite is not simulated)."
+    "source": "fc-site: /talents/druid (build 1.60.1.71427, read 18 Dec 2026)",
+    "note": "1 energy cheaper per rank on Claw and Rake, 1 rage cheaper per rank on Maul, Swipe and Primal Bite (tooltip)."
    }
   },
   {
@@ -324,7 +335,20 @@
    },
    "status": "sourced",
    "evidence": "client_data",
-   "sim_note": "Furor restores energy when shifting into Cat Form; the fight starts in Cat Form, so it changes nothing without powershifting (a gap)."
+   "sim_note": "Furor restores energy when shifting into Cat Form; the fight starts in Cat Form, so it changes nothing without powershifting (a gap).",
+   "effects": {
+    "value": [
+     {
+      "kind": "rage_on_shift_percent",
+      "per_rank": 20,
+      "form": "bear",
+      "magnitude": 10
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/druid (build 1.60.1.71427, read 18 Dec 2026)",
+    "note": "Furor in Forever: 20% per rank chance to gain 10 rage when shapeshifting into Bear Form (tooltip). The druid keeps one form for the whole fight, so the shift into Bear Form happens before the pull and each fight rolls the chance once for 10 starting rage. The Cat Form part restores energy you had when last in Cat Form, which is full at the pull and does nothing here; shifting during the fight (powershifting) is not modelled."
+   }
   },
   {
    "id": "feral_swiftness",
@@ -429,11 +453,16 @@
       "kind": "energy_cost",
       "per_rank": -6,
       "abilities": ["shred"]
+     },
+     {
+      "kind": "rage_cost",
+      "per_rank": -1,
+      "abilities": ["lacerate"]
      }
     ],
     "status": "sourced",
-    "source": "fc-site: /talents/druid (build 1.60.1.71427)",
-    "note": "6 energy per rank off Shred. The site says it replaces Improved Shred (3 ranks); its Lacerate part is bear only."
+    "source": "fc-site: /talents/druid (build 1.60.1.71427, read 18 Dec 2026)",
+    "note": "Tooltip: Shred costs 6 energy less per rank and Lacerate 1 rage less per rank."
    }
   },
   {
@@ -565,7 +594,19 @@
    },
    "status": "sourced",
    "evidence": "client_data",
-   "sim_note": "Not simulated: the tooltip is ambiguous (no conversion, yet extra damage from excess energy); Ferocious Bite keeps its conversion."
+   "sim_note": "Not simulated: the tooltip is ambiguous (no conversion, yet extra damage from excess energy); Ferocious Bite keeps its conversion.",
+   "effects": {
+    "value": [
+     {
+      "kind": "keeps_energy",
+      "per_rank": 1,
+      "abilities": ["ferocious_bite"]
+     }
+    ],
+    "status": "placeholder",
+    "source": "fc-site: /talents/druid (build 1.60.1.71427, read 18 Dec 2026)",
+    "note": "Tooltip: Ferocious Bite no longer converts extra energy into damage but still deals the extra damage for the excess energy. Read as: the bite keeps its spare energy (the pool is not emptied) and its damage is unchanged. Placeholder: the tooltip does not say whether the extra damage is the same 3.3 per point."
+   }
   },
   {
    "id": "blood_frenzy",
@@ -779,11 +820,15 @@
      {
       "kind": "strength_percent",
       "per_rank": 2
+     },
+     {
+      "kind": "intellect_percent",
+      "per_rank": 2
      }
     ],
     "status": "sourced",
-    "source": "fc-site: /talents/druid (build 1.60.1.71427)",
-    "note": "Strength in Cat Form, 2% per rank. Its intellect and bear stamina parts are not simulated."
+    "source": "fc-site: /talents/druid (build 1.60.1.71427, read 18 Dec 2026)",
+    "note": "Tooltip: +2% intellect per rank in every form; +2% strength per rank in Cat Form (read in Cat Form only; the Bear Form stamina part does not change damage). Intellect raises the mana pool and, in Moonkin Form, spell crit."
    }
   },
   {
@@ -803,7 +848,18 @@
     "5": "Reduces the cast time of your Healing Touch and Wild Growth spells by 0.5 sec and increases all damage you deal by 10%."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "effects": {
+    "value": [
+     {
+      "kind": "damage_percent",
+      "per_rank": 2
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/druid (build 1.60.1.71427, read 18 Dec 2026)",
+    "note": "Increases all damage dealt by 2% per rank (tooltip, Forever build 1.60.1.71427); multiplies with other damage talents on every source: autos, abilities and bleeds. The Healing Touch and Wild Growth cast time part is not simulated (healing)."
+   }
   },
   {
    "id": "reflection",
@@ -837,7 +893,19 @@
     "3": "Reduces the mana cost of all shapeshifting by 30%."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "effects": {
+    "value": [
+     {
+      "kind": "mana_cost_percent",
+      "per_rank": -10,
+      "abilities": ["shifting_power"]
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/druid (build 1.60.1.71427, read 18 Dec 2026)",
+    "note": "Tooltip: 10% per rank less mana for all shapeshifting; applied to Shifting Power (the only mana spell of a druid that stays in one form), as its tooltip says shapeshift cost reductions apply."
+   }
   },
   {
    "id": "subtlety",

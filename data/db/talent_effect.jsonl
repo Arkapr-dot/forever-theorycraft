@@ -70,9 +70,6 @@
 {"class":"warrior","talent":"weaponmaster","position":0,"kind":"crit_percent","per_rank":1,"extra":{"main_hand":["axe","two_handed_axe","polearm"]}}
 {"class":"warrior","talent":"weaponmaster","position":1,"kind":"armor_ignore_percent","per_rank":3,"extra":{"main_hand":["mace","two_handed_mace","staff"]}}
 {"class":"warrior","talent":"weaponmaster","position":2,"kind":"extra_attack_percent","per_rank":1,"extra":{"main_hand":["sword","two_handed_sword"]}}
-{"class":"druid","talent":"ferocity","position":0,"kind":"energy_cost","per_rank":-1,"extra":{"abilities":["claw","rake"]}}
-{"class":"druid","talent":"ferocity","position":1,"kind":"rage_cost","per_rank":-1,"extra":{"abilities":["maul","swipe"]}}
-{"class":"druid","talent":"shredding_attacks","position":0,"kind":"energy_cost","per_rank":-6,"extra":{"abilities":["shred"]}}
 {"class":"druid","talent":"savage_fury","position":0,"kind":"damage_percent","per_rank":5,"extra":{"abilities":["claw","rake","shred","maul","swipe"]}}
 {"class":"druid","talent":"feral_instinct","position":0,"kind":"damage_percent","per_rank":10,"extra":{"abilities":["swipe"]}}
 {"class":"druid","talent":"sharpened_claws","position":0,"kind":"crit_percent","per_rank":3}
@@ -82,7 +79,6 @@
 {"class":"druid","talent":"leader_of_the_pack","position":0,"kind":"crit_percent","per_rank":3}
 {"class":"druid","talent":"natural_instinct","position":0,"kind":"crit_damage_percent","per_rank":10,"extra":{"abilities":["claw","shred","rake","ferocious_bite","rip","maul","swipe"]}}
 {"class":"druid","talent":"rend_and_tear","position":0,"kind":"bleeding_damage_percent","per_rank":3,"extra":{"abilities":["claw","shred","rake","ferocious_bite"]}}
-{"class":"druid","talent":"calc_druid_feral_combat_heart_of_the_wild","position":0,"kind":"strength_percent","per_rank":2}
 {"class":"warrior","talent":"improved_berserker_rage","position":0,"kind":"rage_gain","per_rank":5,"extra":{"abilities":["berserker_rage"]}}
 {"class":"rogue","talent":"remorseless_attacks","position":0,"kind":"kill_crit_percent","extra":{"by_rank":[20,40],"magnitude":20,"abilities":["sinister_strike","backstab","ambush","mutilate","ghostly_strike"]}}
 {"class":"hunter","talent":"focused_fire","position":0,"kind":"damage_percent","per_rank":1,"extra":{"needs_pet":true}}
@@ -104,3 +100,14 @@
 {"class":"mage","talent":"precision","position":0,"kind":"hit_percent","per_rank":2}
 {"class":"mage","talent":"ice_shards","position":0,"kind":"crit_damage_percent","per_rank":20,"extra":{"abilities":["frostbolt"]}}
 {"class":"mage","talent":"frost_channeling","position":0,"kind":"mana_cost_percent","per_rank":-5,"extra":{"abilities":["frostbolt"]}}
+{"class":"druid","talent":"naturalist","position":0,"kind":"damage_percent","per_rank":2}
+{"class":"druid","talent":"nature_s_majesty","position":0,"kind":"crit_percent","per_rank":2}
+{"class":"druid","talent":"predatory_discipline","position":0,"kind":"keeps_energy","per_rank":1,"extra":{"abilities":["ferocious_bite"]}}
+{"class":"druid","talent":"calc_druid_restoration_furor","position":0,"kind":"rage_on_shift_percent","per_rank":20,"extra":{"form":"bear","magnitude":10}}
+{"class":"druid","talent":"ferocity","position":0,"kind":"energy_cost","per_rank":-1,"extra":{"abilities":["claw","rake"]}}
+{"class":"druid","talent":"ferocity","position":1,"kind":"rage_cost","per_rank":-1,"extra":{"abilities":["maul","swipe","primal_bite"]}}
+{"class":"druid","talent":"natural_shapeshifter","position":0,"kind":"mana_cost_percent","per_rank":-10,"extra":{"abilities":["shifting_power"]}}
+{"class":"druid","talent":"shredding_attacks","position":0,"kind":"energy_cost","per_rank":-6,"extra":{"abilities":["shred"]}}
+{"class":"druid","talent":"shredding_attacks","position":1,"kind":"rage_cost","per_rank":-1,"extra":{"abilities":["lacerate"]}}
+{"class":"druid","talent":"calc_druid_feral_combat_heart_of_the_wild","position":0,"kind":"strength_percent","per_rank":2}
+{"class":"druid","talent":"calc_druid_feral_combat_heart_of_the_wild","position":1,"kind":"intellect_percent","per_rank":2}

@@ -69,6 +69,8 @@ const BLEED_ON_CRIT_NAME: &str = "Deep Wounds";
 
 /// Mixed into a fight's seed for the energy tick phase.
 const ENERGY_PHASE_SEED: u64 = 0xd1b5_4a32_d192_ed03;
+/// Mixed into a fight's seed for the rage a shapeshift gives before the pull.
+const SHIFT_SEED: u64 = 0x5f1c_7a39_e2b4_6d85;
 
 /// Averaged results of all simulated fights.
 #[derive(Debug, Clone, Serialize)]

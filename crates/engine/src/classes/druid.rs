@@ -10,7 +10,7 @@
 use super::{Apply, ClassRules};
 use crate::data::{ClassData, Usage};
 use crate::melee::{MeleeStats, melee_table};
-use crate::stats::{Character, EnergyStats, Stats, Weapon, attributes};
+use crate::stats::{Character, EnergyStats, Stats, Weapon, attributes, pool};
 use crate::talents::talent_bonuses;
 
 pub struct Druid;
@@ -22,12 +22,29 @@ impl ClassRules for Druid {
         c: &Character,
         used: &mut Usage,
     ) -> Result<Stats, String> {
-        let a = attributes(data, c, used)?;
+        let mut a = attributes(data, c, used)?;
         let t = talent_bonuses(data, c, used)?;
+        // Heart of the Wild: more intellect, which also raises the mana pool.
+        if t.intellect_percent != 0.0 {
+            let per_point = data.value(used, "mana_per_intellect")?;
+            let more = a.intellect * (1.0 + t.intellect_percent / 100.0);
+            a.mana += pool(more, per_point) - pool(a.intellect, per_point);
+            a.intellect = more;
+        }
         let bear = match c.form.as_deref() {
             None | Some("cat") => false,
             Some("bear") => true,
-            Some(f) => return Err(format!("unknown druid form `{f}`; use cat or bear")),
+            Some("moonkin") => {
+                if c.talents.get("moonkin_form").copied().unwrap_or(0) == 0 {
+                    return Err("Moonkin Form needs the Moonkin Form talent".into());
+                }
+                return moonkin(data, c, a, &t, used);
+            }
+            Some(f) => {
+                return Err(format!(
+                    "unknown druid form `{f}`; use cat, bear or moonkin"
+                ));
+            }
         };
         let form = if bear { "bear" } else { "cat" };
         let mut v = |name: &str| data.value(used, name);
@@ -132,4 +149,62 @@ impl ClassRules for Druid {
             }),
         ]
     }
+}
+
+/// The Balance druid: the mage's spell sheet with the druid's own constants.
+fn moonkin(
+    data: &ClassData,
+    c: &Character,
+    a: crate::stats::Attributes,
+    t: &crate::talents::TalentBonuses,
+    used: &mut Usage,
+) -> Result<Stats, String> {
+    let mut v = |name: &str| data.value(used, name);
+    let diff = c.target_level_diff as f64;
+    // Spell crit: intellect and base crit lose 1% per level of the target; crit from
+    // gear, talents and racials loses extra.
+    let bonus_crit = (c.gear_crit_percent + a.racials.crit_percent + t.crit_percent
+        - v("crit_gear_suppression_per_level")? * diff)
+        .max(0.0);
+    let crit_percent = (v("base_spell_crit_percent")?
+        + a.intellect / v("intellect_per_spell_crit_percent")?
+        + bonus_crit
+        - v("crit_suppression_per_level")? * diff)
+        .max(0.0);
+    // Spell hit table: miss chance by level difference, 3 and above share a row.
+    let row = c.target_level_diff.min(3);
+    let base_miss = v(&format!("spell_miss_percent_diff_{row}"))?;
+    let hit = c.gear_hit_percent + a.racials.hit_percent + t.hit_percent;
+    let floor = v("spell_miss_floor_percent")?.min(base_miss);
+    let miss_percent = (base_miss - hit).max(floor);
+    let haste = (1.0 + a.racials.haste_percent / 100.0) * (1.0 + c.gear_haste_percent / 100.0);
+    Ok(Stats {
+        strength: a.strength,
+        agility: a.agility,
+        stamina: a.stamina,
+        intellect: a.intellect,
+        spirit: a.spirit,
+        health: a.health,
+        mana: a.mana,
+        // No weapon: a moonkin only casts.
+        weapon: Weapon {
+            min_damage: 0.0,
+            max_damage: 0.0,
+            speed: 2.0,
+            dagger: false,
+            kind: String::new(),
+        },
+        ammo_dps: 0.0,
+        attack_power: 0.0,
+        crit_percent,
+        miss_percent,
+        hit_cap_percent: base_miss - floor,
+        hit_percent: hit,
+        sheet_crit_percent: 0.0, // set by derive_stats
+        spell_power: c.gear_spell_power,
+        attack_interval: 2.0 / haste,
+        gaps: Vec::new(),
+        melee: None,
+        energy: None,
+    })
 }

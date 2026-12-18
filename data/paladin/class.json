@@ -36,7 +36,7 @@
   "intellect_per_spell_crit_percent": {
    "value": 54.0,
    "status": "placeholder",
-   "note": "Intellect per 1% spell crit at level 60 (Classic Paladin). Not read until spell damage is simulated."
+   "note": "Spell crit per intellect at level 60 (Classic druid: 60 intellect = 1%). Read by Moonkin Form. Classic formula, not confirmed for Forever."
   },
   "base_spell_crit_percent": {
    "value": 0.0,

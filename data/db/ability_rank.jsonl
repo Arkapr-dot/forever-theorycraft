@@ -174,3 +174,11 @@
 {"class":"mage","ability":"frostbolt","position":4,"level":50,"rank":9,"mana_cost":225.0,"extra":{"min_damage":306.0,"max_damage":331.0,"sp_coefficient":0.8143}}
 {"class":"mage","ability":"frostbolt","position":5,"level":56,"rank":10,"mana_cost":260.0,"extra":{"min_damage":383.0,"max_damage":412.0,"sp_coefficient":0.8143}}
 {"class":"mage","ability":"frostbolt","position":6,"level":60,"rank":11,"mana_cost":290.0,"extra":{"min_damage":457.0,"max_damage":493.0,"sp_coefficient":0.8143}}
+{"class":"druid","ability":"primal_bite","position":0,"level":40,"rank":1,"flat_damage":42.0}
+{"class":"druid","ability":"primal_bite","position":1,"level":50,"rank":2,"flat_damage":62.0}
+{"class":"druid","ability":"primal_bite","position":2,"level":60,"rank":3,"flat_damage":77.0}
+{"class":"druid","ability":"lacerate","position":0,"level":25,"rank":1,"dot_total_damage":20.0}
+{"class":"druid","ability":"lacerate","position":1,"level":34,"rank":2,"dot_total_damage":30.0}
+{"class":"druid","ability":"lacerate","position":2,"level":42,"rank":3,"dot_total_damage":50.0}
+{"class":"druid","ability":"lacerate","position":3,"level":50,"rank":4,"dot_total_damage":60.0}
+{"class":"druid","ability":"lacerate","position":4,"level":58,"rank":5,"dot_total_damage":75.0}
