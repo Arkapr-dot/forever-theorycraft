@@ -79,6 +79,8 @@ export interface RotationCondition {
   buff_up?: string; buff_down?: string;
   /** A rotation ability whose cooldown is ready / not ready. */
   ready?: string; not_ready?: string;
+  /** At least this many Eclipse charges are stored. */
+  min_charges?: number;
 }
 export interface Weapon { min_damage: number; max_damage: number; speed: number; dagger?: boolean; /** Lower case kind: sword, dagger, fist_weapon, ... */ kind?: string }
 /** Melee attack table and off hand (melee classes); percentages 0 to 100, glance shares 0 to 1. */

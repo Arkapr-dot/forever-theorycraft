@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Druid: every damage talent is simulated. Feral gets Naturalist, Nature's Majesty, Predatory Discipline, Furor (rage at the pull), Primal Bite, a stacking Lacerate and Shifting Power; `form: "moonkin"` plays Balance with Wrath, Starfire, Moonfire, Insect Swarm, Nature's Swiftness and all Balance talents (Eclipse, Nature's Grace, Vengeance, Genesis). Druid goldens rise 10% (Naturalist, Heart of the Wild intellect); the web form switch for Moonkin is not added yet.
 - Web: the hunter's character card has a Hunter options block with a pet (family, happiness, swing time) and a Melee weaving switch that swings the worn Main Hand weapon; both are saved with the character and kept across level and race changes. Both stay off by default, so no result moves.
 - Fix: the druid's Cat | Dire Bear choice is a switch on its own row under the name, so a long form name no longer wraps the class line to a second row.
 - Fix: the boss menu lists only the bosses of the raid chosen beside it, and it opens above the tabs instead of under them.
