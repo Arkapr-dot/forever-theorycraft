@@ -107,7 +107,7 @@
 {"class":"mage","talent":"arcane_mind","position":0,"kind":"intellect_percent","per_rank":2}
 {"class":"mage","talent":"arcane_mind","position":1,"kind":"crit_damage_percent","per_rank":20,"extra":{"abilities":["arcane_blast","arcane_wrath","arcane_missiles"]}}
 {"class":"mage","talent":"arcane_impact","position":0,"kind":"crit_percent","per_rank":2,"extra":{"abilities":["arcane_blast","arcane_wrath","arcane_missiles"]}}
-{"class":"mage","talent":"wand_specialization","position":0,"kind":"damage_percent","extra":{"by_rank":[13,25],"abilities":["wand"]}}
+{"class":"mage","talent":"wand_specialization","position":0,"kind":"damage_percent","extra":{"by_rank":[13,25],"abilities":["wand","shoot"]}}
 {"class":"mage","talent":"arcane_subtlety","position":0,"kind":"resistance_penetration","extra":{"by_rank":[8,15]}}
 {"class":"mage","talent":"arcane_concentration","position":0,"kind":"status_chance_percent","per_rank":2,"extra":{"status":"clearcast"}}
 {"class":"mage","talent":"missile_barrage","position":0,"kind":"status_chance_percent","per_rank":20,"extra":{"status":"missile_barrage","abilities":["arcane_blast"]}}

@@ -23,7 +23,7 @@
      {
       "kind": "damage_percent",
       "by_rank": [13, 25],
-      "abilities": ["wand"]
+      "abilities": ["wand", "shoot"]
      }
     ],
     "status": "sourced",

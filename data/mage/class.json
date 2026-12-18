@@ -1240,7 +1240,7 @@
    "source": "fc-site spellbook (build 1.60.1.71427, patch notes read 18 Dec 2026, build 1.60.1.71542 changes no mage spell): spells 2120, 2121, 8422, 8423, 10215, 10216",
    "note": "Ranks 1 to 6 at levels 16 to 56 (spells 2120, 2121, 8422, 8423, 10215, 10216), 3 s cast, rank 6 382 to 466 Fire damage and 332 over 8 s for 990 mana. Area damage, only the boss counts; only one at a time per mage (a recast replaces it). The damage over time ticks every 2 s (Classic). Spell power share 0.2357 on the hit and 0.12 over the damage over time are Classic values (placeholder). Spell power share: Classic formula, not confirmed for Forever."
   },
-  "wand": {
+  "shoot": {
    "value": {
     "icon": "inv_wand_01",
     "mana_cost": 0.0,
@@ -1252,7 +1252,7 @@
    },
    "status": "placeholder",
    "source": "fc-site spellbook (build 1.60.1.71427, patch notes read 18 Dec 2026, build 1.60.1.71542 changes no mage spell): Classic wand rules; no Forever number",
-   "note": "The mage's wand as a rotation entry (put it last: it fires when nothing above can be cast). Weapon damage of the equipped wand on the spell hit and crit table, no attack power (`rap_damage_divisor`), no ammo. Shot every 1.5 s, off the global cooldown: a placeholder for the wand's own speed (1.5 to 2.0 s by wand). The wand's damage school is not modelled (no resists)."
+   "note": "Shoot, the mage's wand as a rotation entry (put it last: it fires when nothing above can be cast). Weapon damage of the equipped wand on the spell hit and crit table, no attack power (`rap_damage_divisor`), no ammo. Shot every 1.5 s, off the global cooldown: a placeholder for the wand's own speed (1.5 to 2.0 s by wand). The wand's damage school is not modelled (no resists)."
   }
  },
  "races": {

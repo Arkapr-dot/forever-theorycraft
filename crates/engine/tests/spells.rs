@@ -358,6 +358,30 @@ fn fire_example_matches_its_golden() {
 const GOLDEN_FIRE_DPS: f64 = 205.62187231020877;
 
 #[test]
+fn arcane_example_matches_its_golden() {
+    let mut c =
+        Character::from_json(include_str!("../../../examples/gnome-mage-60-arcane.json")).unwrap();
+    c.fight.iterations = 200;
+    let (c, _) = apply_buffs(
+        &real_data(),
+        &c,
+        &BuffDb::from_json(include_str!("../../../data/buffs.json")).unwrap(),
+    )
+    .unwrap();
+    let a = simulate(&real_data(), &c).unwrap();
+    let b = simulate(&real_data(), &c).unwrap();
+    assert_eq!(a.dps_mean, b.dps_mean);
+    // Golden value: update deliberately when the model or data changes.
+    assert!(
+        (a.dps_mean - GOLDEN_ARCANE_DPS).abs() < 1e-6,
+        "dps {}",
+        a.dps_mean
+    );
+}
+
+const GOLDEN_ARCANE_DPS: f64 = 304.25121599770216;
+
+#[test]
 fn cost_changes_add_and_damage_changes_multiply() {
     let mut d = data();
     fixed(&mut d, "frostbolt", 1000.0, 0.0);

@@ -423,7 +423,7 @@ fn cold_snap_resets_the_frost_cooldowns() {
 #[test]
 fn the_wand_shoots_weapon_damage_and_wand_specialization_adds_to_it() {
     let d = data();
-    let mut c = mage(&["wand"], 10.0);
+    let mut c = mage(&["shoot"], 10.0);
     c.weapon =
         Some(serde_json::from_str(r#"{"min_damage":100,"max_damage":100,"speed":2.0}"#).unwrap());
     c.strength = 500.0; // attack power does nothing for a wand
