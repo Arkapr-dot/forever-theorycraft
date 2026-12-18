@@ -112,6 +112,17 @@ impl<'a> Model<'a> {
         self.roll_with_miss(rng, self.st().miss_percent, crit)
     }
 
+    /// A spell (Judgement): the ranged table's miss, then spell crit, plus `crit_bonus`
+    /// points; no dodge. Forever: Judgement "uses your ranged hit chance".
+    pub(super) fn roll_spell(&self, rng: &mut Rng, can_crit: bool, crit_bonus: f64) -> Outcome {
+        let crit = if can_crit {
+            self.st().spell_crit_percent + crit_bonus
+        } else {
+            0.0
+        };
+        self.roll_with_miss(rng, self.st().miss_percent, crit)
+    }
+
     /// `roll` with another miss and crit chance (Shoot: its ranged weapon skill,
     /// and no crit from a melee weapon stone).
     pub(super) fn roll_with_miss(&self, rng: &mut Rng, miss: f64, crit: f64) -> Outcome {

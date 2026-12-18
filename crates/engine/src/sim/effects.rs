@@ -117,6 +117,9 @@ impl<'a> Model<'a> {
         white: bool,
         ranged: bool,
     ) {
+        if !ranged {
+            self.seal_hit(off_hand, t, rap, rng, out, log);
+        }
         let row0 = self.abilities.len() + 1;
         // A melee class shoots with its own ranged weapon; a ranged class's weapon is its main one.
         let speed = match &self.shoot {
@@ -225,6 +228,60 @@ impl<'a> Model<'a> {
             out.add(t, dmg);
             log(out, t, row0 + k, if crit { "crit" } else { "hit" }, dmg);
         }
+    }
+
+    /// A landed melee hit may fire the Holy damage of the Seal that is up (its `seal_hit`):
+    /// a chance per hit (or per minute, times the weapon's speed), then a range, an
+    /// interpolation by weapon speed or a share of weapon damage, plus spell damage; it
+    /// crits with spell crit, ignores armor and counts as the Seal's own damage.
+    fn seal_hit(
+        &self,
+        off_hand: bool,
+        t: f64,
+        rap: f64,
+        rng: &mut Rng,
+        out: &mut RunOut,
+        log: &impl Fn(&mut RunOut, f64, usize, &str, f64),
+    ) {
+        let Some((i, until)) = out.seal else { return };
+        let Some(h) = &self.abilities[i].1.seal_hit else {
+            return;
+        };
+        if until <= t + EPS {
+            return;
+        }
+        let speed = self.hand_speed(off_hand);
+        let chance = match h.procs_per_minute {
+            Some(ppm) => ppm * speed / 60.0 * 100.0,
+            None => h.chance_percent,
+        };
+        if rng.unit() * 100.0 >= chance {
+            return;
+        }
+        let mut dmg = match h.speed_range {
+            Some([lo, hi]) => {
+                h.min_damage + (h.max_damage - h.min_damage) * (speed - lo) / (hi - lo)
+            }
+            None => h.min_damage + rng.unit() * (h.max_damage - h.min_damage),
+        };
+        if h.weapon_percent > 0.0 {
+            dmg += self.weapon_hit(rng, rap, false) * h.weapon_percent / 100.0;
+        }
+        dmg += h.spell_power_coefficient * self.stats.spell_damage;
+        let crit = rng.unit() * 100.0 < self.st().spell_crit_percent;
+        if crit {
+            dmg *= self.crit_mult[i + 1];
+        }
+        dmg *= self.damage_mult[i + 1] * self.fight.damage_factor(t);
+        let tl = &mut out.tally[i + 1];
+        if crit {
+            tl.crits += 1.0;
+        } else {
+            tl.hits += 1.0;
+        }
+        tl.credit(dmg, out.on_add);
+        out.add(t, dmg);
+        log(out, t, i + 1, if crit { "crit" } else { "hit" }, dmg);
     }
 
     /// A landed Auto Shot may start a buff of the hunter's (Deadly Aspects' haste): each
@@ -382,6 +439,17 @@ impl<'a> Model<'a> {
             let mut covered = out.buff_time[i];
             out.refresh(self.fight, &mut covered, &mut buff_until[i], t, until);
             out.buff_time[i] = covered;
+            if a.seal {
+                // Only one Seal is up: a new one ends the one before.
+                for j in 0..self.abilities.len() {
+                    if j != i && self.abilities[j].1.seal && buff_until[j] > t + EPS {
+                        let mut covered = out.buff_time[j];
+                        out.refresh(self.fight, &mut covered, &mut buff_until[j], t, t);
+                        out.buff_time[j] = covered;
+                    }
+                }
+                out.seal = Some((i, until));
+            }
             if out.record && out.log.len() < LOG_LIMIT {
                 out.log.push(LogEntry {
                     time: t,
@@ -483,6 +551,8 @@ impl<'a> Model<'a> {
             } else {
                 self.roll_sure(rng, a.can_crit)
             }
+        } else if a.spell {
+            self.roll_spell(rng, a.can_crit, bonus)
         } else if self.stats.melee.is_some() {
             self.roll_table(rng, false, a.off_hand, a.can_crit, bonus)
         } else {
@@ -554,7 +624,9 @@ impl<'a> Model<'a> {
                 dots[self.dot_slot(i, t)] = Some(DotState {
                     next_tick: t + d.tick_interval,
                     ticks_left: ticks,
-                    tick_damage: total / base_ticks,
+                    tick_damage: (total
+                        + d.spell_power_total_coefficient * self.stats.spell_damage)
+                        / base_ticks,
                     rap_per_tick,
                     modifier: self.damage_mult[i + 1] * armor,
                     can_crit: d.can_crit,

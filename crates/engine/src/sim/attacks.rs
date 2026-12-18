@@ -465,9 +465,16 @@ impl<'a> Model<'a> {
             0.0
         };
         let energy = a.energy_conversion * self.spare_energy.get();
-        (weapon + a.flat_damage + a.rap_coefficient * rap + combo_damage + rage_bonus + energy)
-            * self.damage_mult[i + 1]
-            * armor
-            * crit
+        let physical =
+            weapon + a.flat_damage + a.rap_coefficient * rap + combo_damage + rage_bonus + energy;
+        // Holy damage ignores armor: a range and a share of spell damage.
+        if a.holy_damage.is_none() && a.spell_power_coefficient == 0.0 {
+            return physical * self.damage_mult[i + 1] * armor * crit;
+        }
+        let holy = a
+            .holy_damage
+            .map_or(0.0, |[lo, hi]| lo + rng.unit() * (hi - lo))
+            + a.spell_power_coefficient * self.stats.spell_damage;
+        (physical * armor + holy) * self.damage_mult[i + 1] * crit
     }
 }

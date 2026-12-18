@@ -254,6 +254,29 @@ pub struct Ability {
     pub flat_damage: f64,
     #[serde(default)]
     pub rap_coefficient: f64,
+    /// A spell, not a weapon attack (Judgement, Consecration): it rolls the ranged table
+    /// (miss and crit, no dodge), crits with spell crit chance and the spell crit
+    /// multiplier, and its damage is Holy.
+    #[serde(default)]
+    pub spell: bool,
+    /// Holy damage added to a hit as a range; it ignores armor. Holy Strike adds it to
+    /// its weapon damage, a Judgement is only this.
+    #[serde(default)]
+    pub holy_damage: Option<[f64; 2]>,
+    /// Share of the character's spell damage added to the Holy damage.
+    #[serde(default)]
+    pub spell_power_coefficient: f64,
+    /// A Seal: only one is up at a time (casting one ends the other), and while it
+    /// lasts `seal_hit` can fire on melee hits.
+    #[serde(default)]
+    pub seal: bool,
+    /// The Holy damage a Seal adds to melee hits while it lasts; it counts as the Seal's
+    /// own damage.
+    #[serde(default)]
+    pub seal_hit: Option<SealHit>,
+    /// Usable only while this Seal (a rotation ability) is up: a Judgement of it.
+    #[serde(default)]
+    pub requires_seal: Option<String>,
     #[serde(default)]
     pub armor_applies: bool,
     #[serde(default)]
@@ -320,9 +343,18 @@ pub struct AbilityRank {
     /// Replaces the ability's buff haste.
     #[serde(default)]
     pub haste_percent: Option<f64>,
-    /// Replaces the weapon proc's damage range.
+    /// Replaces the weapon proc's (or the Seal's hit) damage range.
     #[serde(default)]
     pub proc_damage: Option<[f64; 2]>,
+    /// Replaces the ability's Holy damage range.
+    #[serde(default)]
+    pub holy_damage: Option<[f64; 2]>,
+    /// Replaces the share of weapon damage the ability deals, in percent (Holy Strike).
+    #[serde(default)]
+    pub weapon_percent: Option<f64>,
+    /// Replaces the buff's attack power (Seal of the Crusader).
+    #[serde(default)]
+    pub rap_bonus: Option<f64>,
     /// Replaces the energy a hit gives back.
     #[serde(default)]
     pub energy_gain: Option<f64>,
@@ -405,6 +437,34 @@ impl ComboDamage {
         let extra = self.per_extra_point * points.saturating_sub(1) as f64;
         (self.min_one_point + extra, self.max_one_point + extra)
     }
+}
+
+/// Holy damage a Seal adds to a landed melee hit (a white swing, or an ability that can
+/// trigger weapon procs), while the Seal lasts.
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SealHit {
+    /// Chance per hit in percent, or `procs_per_minute` times the weapon's speed / 60.
+    #[serde(default)]
+    pub chance_percent: f64,
+    #[serde(default)]
+    pub procs_per_minute: Option<f64>,
+    #[serde(default)]
+    pub min_damage: f64,
+    #[serde(default)]
+    pub max_damage: f64,
+    /// The damage is `min_damage` at the first weapon speed and `max_damage` at the
+    /// second, linear between ("slower weapons cause more Holy damage": Seal of
+    /// Righteousness), instead of a random roll in the range.
+    #[serde(default)]
+    pub speed_range: Option<[f64; 2]>,
+    /// Adds this share of the weapon's normal damage (with attack power), in percent
+    /// (Seal of Command).
+    #[serde(default)]
+    pub weapon_percent: f64,
+    /// Adds this share of the character's spell damage.
+    #[serde(default)]
+    pub spell_power_coefficient: f64,
 }
 
 /// A poison or enchant that fires on weapon hits, dealing a nature damage range
@@ -611,6 +671,19 @@ impl Ability {
                 p.min_damage = lo;
                 p.max_damage = hi;
             }
+            if let (Some([lo, hi]), Some(p)) = (r.proc_damage, a.seal_hit.as_mut()) {
+                p.min_damage = lo;
+                p.max_damage = hi;
+            }
+            if r.holy_damage.is_some() {
+                a.holy_damage = r.holy_damage;
+            }
+            if let Some(w) = r.weapon_percent {
+                a.weapon_percent = w;
+            }
+            if let (Some(x), Some(b)) = (r.rap_bonus, a.buff.as_mut()) {
+                b.rap_bonus = x;
+            }
         }
         a
     }
@@ -633,6 +706,9 @@ pub struct Dot {
     /// Share of ranged attack power added over the whole duration.
     #[serde(default)]
     pub rap_total_coefficient: f64,
+    /// Share of the character's spell damage added over the whole duration (Consecration).
+    #[serde(default)]
+    pub spell_power_total_coefficient: f64,
     #[serde(default)]
     pub can_crit: bool,
     /// Total damage, duration and attack power per tick by combo points spent
@@ -673,11 +749,21 @@ impl Ability {
         self.weapon_damage
             || self.flat_damage > 0.0
             || self.rap_coefficient > 0.0
+            || self.holy_damage.is_some()
             || self.combo_damage.is_some()
     }
 }
 
 impl ClassData {
+    /// Whether the class has spell abilities that scale with spell damage and spell crit
+    /// (a paladin's Judgement): gear and buffs then fill `gear_spell_damage` and
+    /// `gear_spell_crit_percent`.
+    pub fn reads_spell_damage(&self) -> bool {
+        self.abilities
+            .values()
+            .any(|a| a.value.spell || a.value.seal)
+    }
+
     /// The poisons on [main hand, off hand]: `weapon_poisons`, or for older files the
     /// weapon procs in the rotation: the first on the main hand, the second (else the
     /// first) on the off hand.

@@ -21,7 +21,7 @@
   {
    "id": "paladin",
    "name": "Paladin",
-   "ready": false,
+   "ready": true,
    "proficiency": {
     "status": "placeholder",
     "note": "Classic trainer proficiencies; check the Forever trainers",

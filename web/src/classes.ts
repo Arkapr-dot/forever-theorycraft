@@ -35,6 +35,8 @@ export interface ClassInfo {
   rotation: string[];
   /** A class that can play a second form for the whole fight: its id and the rotation (with conditions) it starts with. */
   altForm?: { id: string; name: string; rotation: string[]; conditions?: Character["rotation_conditions"] };
+  /** Rotation conditions a new character starts with (a Seal is renewed before it ends). */
+  conditions?: Character["rotation_conditions"];
   /** Poisons a new character puts on [main hand, off hand]. */
   poisons?: [string, string];
   defaultRace?: string;
@@ -59,7 +61,7 @@ export const fightFields: Field[] = [
   f("Random seed", (c) => c.fight.seed, (c, v) => (c.fight.seed = Math.round(v))),
 ];
 
-const ui: Record<string, Pick<ClassInfo, "subtitle" | "rotation" | "defaultRace" | "family" | "talents" | "poisons" | "notice" | "altForm">> = {
+const ui: Record<string, Pick<ClassInfo, "subtitle" | "rotation" | "defaultRace" | "family" | "talents" | "poisons" | "notice" | "altForm" | "conditions">> = {
   hunter: {
     family: "shots",
     // 38 Marksmanship / 13 Survival Lone Wolf build, as in examples/night-elf-hunter-60.json.
@@ -103,6 +105,25 @@ const ui: Record<string, Pick<ClassInfo, "subtitle" | "rotation" | "defaultRace"
     subtitle: "Fury warrior DPS simulator for WoW Forever",
     // Execute only works in the last 20% of the fight; Heroic Strike is the rage sink.
     rotation: ["bloodrage", "death_wish", "bloodthirst", "mortal_strike", "whirlwind", "execute", "heroic_strike"],
+  },
+  paladin: {
+    family: "melee",
+    // 34 Retribution / 12 Holy / 5 Protection two-hander build, as in examples/human-paladin-60.json.
+    talents: {
+      benediction: 5, deflection: 3, improved_judgement: 2, conviction: 3, sanctified_judgement: 3, seal_of_command: 1,
+      vindication: 3, two_handed_weapon_specialization: 3, sacred_arbiter: 1, repentance: 1, vengeance: 3,
+      champion_of_the_light: 5, unsealed_wrath: 1, divine_strength: 5, improved_seals: 5,
+      calc_paladin_retribution_holy_conduit: 2, calc_paladin_holy_divine_intellect: 5,
+    },
+    defaultRace: "human",
+    subtitle: "Retribution paladin DPS simulator for WoW Forever",
+    notice:
+      "Retribution with a two-hander. Seal of Command and Judgement of Command, Seal of Righteousness, Seal of the Crusader, Holy Strike, Hammer of Wrath and Consecration are simulated; " +
+      "a Judgement is its own rotation entry per Seal and waits for that Seal. Judgement of the Crusader, Sanctified Judgement's mana, Vengeance and Unsealed Wrath are not. " +
+      "Seal of Command's proc rate, Seal of Righteousness's weapon speed scaling, spell power shares and the spell hit table are Classic stand-ins or guesses until checked in game.",
+    // The Seal first, renewed before it ends; its Judgement, then Holy Strike; Hammer of Wrath only in the last 20%.
+    rotation: ["seal_of_command", "judgement_of_command", "holy_strike", "hammer_of_wrath"],
+    conditions: { seal_of_command: { refresh_below: 2 } },
   },
   druid: {
     family: "melee",
@@ -227,6 +248,7 @@ export function newCharacter(cls: ClassInfo, race?: string, level = 60, keep?: P
     return kept.length ? Object.fromEntries(kept) : undefined;
   };
   if (sameClass && keep?.form && cls.altForm?.id === keep.form) c.form = keep.form;
+  if (!(sameClass && keep?.rotation_conditions) && cls.conditions) c.rotation_conditions = { ...cls.conditions };
   if (sameClass) {
     const conditions = known(keep?.rotation_conditions), ranks = known(keep?.ability_ranks), combo = known(keep?.min_combo_points);
     if (conditions) c.rotation_conditions = conditions;

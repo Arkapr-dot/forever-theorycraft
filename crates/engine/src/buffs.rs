@@ -174,6 +174,12 @@ pub fn apply_buffs(
                 "intellect" => out.intellect += v,
                 "spirit" => out.spirit += v,
                 "mp5" => out.mp5 += v,
+                "spell_damage" | "holy_spell_damage" if data.reads_spell_damage() => {
+                    out.gear_spell_damage += v
+                }
+                "spell_crit_percent" if data.reads_spell_damage() => {
+                    out.gear_spell_crit_percent += v
+                }
                 "crit_percent" => {
                     out.gear_crit_percent += v;
                     if weapon_bound {

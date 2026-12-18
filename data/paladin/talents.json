@@ -1,7 +1,7 @@
 {
  "source": "foreverchanges.pro/talents/paladin",
  "build": "1.60.1.71427",
- "note": "client_data = read from the game client by the site; not yet checked in game. Effects are not written yet (phase 0).",
+ "note": "client_data = read from the game client by the site; not yet checked in game. Effects written for the Retribution simulation (phase 1).",
  "talents": [
   {
    "id": "spiritual_focus",
@@ -39,7 +39,18 @@
     "5": "Increases your Strength by 10%."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "effects": {
+    "value": [
+     {
+      "kind": "strength_percent",
+      "per_rank": 2
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/paladin rank texts (build 1.60.1.71427, read 15 Dec 2026), patch history /buffs-and-nerfs read 18 Dec 2026",
+    "note": "Total Strength +2% per rank."
+   }
   },
   {
    "id": "healing_light",
@@ -91,7 +102,19 @@
     "5": "Increases the damage done by your Seals and Judgements by 15%."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "effects": {
+    "value": [
+     {
+      "kind": "damage_percent",
+      "per_rank": 3,
+      "abilities": ["seal_of_command", "seal_of_righteousness", "judgement_of_command", "judgement_of_righteousness"]
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/paladin rank texts (build 1.60.1.71427, read 15 Dec 2026), patch history /buffs-and-nerfs read 18 Dec 2026",
+    "note": "Damage of Seals and Judgements +3% per rank (a Seal's hit counts as the Seal's damage)."
+   }
   },
   {
    "id": "purifying_power",
@@ -157,7 +180,19 @@
     "2": "Reduces the mana cost of your Consecration, Holy Wrath, Exorcism, and Hammer of Wrath spells by 40%."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "effects": {
+    "value": [
+     {
+      "kind": "mana_cost_percent",
+      "per_rank": -20,
+      "abilities": ["consecration", "hammer_of_wrath"]
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/paladin rank texts (build 1.60.1.71427, read 15 Dec 2026), patch history /buffs-and-nerfs read 18 Dec 2026",
+    "note": "Mana cost of Consecration and Hammer of Wrath -20% per rank (Holy Wrath and Exorcism are not simulated)."
+   }
   },
   {
    "id": "divine_precision",
@@ -173,7 +208,8 @@
     "2": "Improves your chance to hit with Holy spells by 8%, and reduces the duration of Silence effects on you by 20%."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "sim_note": "Holy spell hit: Judgement uses the ranged hit chance in Forever, so this needs a spell-hit decision (see the open issues)."
   },
   {
    "id": "infusion_of_light",
@@ -220,7 +256,8 @@
     "2": "Gives your Holy spells 10% increased damage against the first 4 enemies that enter your Consecration."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "sim_note": "Needs Consecration with more than one target: not simulated."
   },
   {
    "id": "holy_shock",
@@ -340,7 +377,18 @@
     "3": "Improves your chance to hit by 3%."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "effects": {
+    "value": [
+     {
+      "kind": "hit_percent",
+      "per_rank": 1
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/paladin rank texts (build 1.60.1.71427, read 15 Dec 2026), patch history /buffs-and-nerfs read 18 Dec 2026",
+    "note": "+1% hit per rank (Protection tree in Forever)."
+   }
   },
   {
    "id": "guardian_s_favor",
@@ -591,7 +639,8 @@
     "5": "Increases your Parry chance by 5%."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "sim_note": "Parry chance: no effect on damage dealt."
   },
   {
    "id": "benediction",
@@ -610,7 +659,19 @@
     "5": "Reduces the Mana cost of all instant cast spells and abilities by 10%."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "effects": {
+    "value": [
+     {
+      "kind": "mana_cost_percent",
+      "per_rank": -2,
+      "abilities": ["seal_of_command", "seal_of_righteousness", "judgement_of_command", "judgement_of_righteousness", "holy_strike", "consecration", "seal_of_the_crusader"]
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/paladin rank texts (build 1.60.1.71427, read 15 Dec 2026), patch history /buffs-and-nerfs read 18 Dec 2026",
+    "note": "Mana cost of instant spells and abilities -2% per rank (Hammer of Wrath has a cast time, so it is left out)."
+   }
   },
   {
    "id": "improved_judgement",
@@ -626,7 +687,19 @@
     "2": "Decreases the cooldown of your Judgement ability by 2 sec."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "effects": {
+    "value": [
+     {
+      "kind": "cooldown_seconds",
+      "per_rank": -1,
+      "abilities": ["judgement_of_command", "judgement_of_righteousness"]
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/paladin rank texts (build 1.60.1.71427, read 15 Dec 2026), patch history /buffs-and-nerfs read 18 Dec 2026",
+    "note": "Judgement cooldown -1 s per rank."
+   }
   },
   {
    "id": "conviction",
@@ -643,7 +716,18 @@
     "3": "Improves your chance to get a critical strike with all spells and attacks by 6%."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "effects": {
+    "value": [
+     {
+      "kind": "crit_percent",
+      "per_rank": 2
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/paladin rank texts (build 1.60.1.71427, read 15 Dec 2026), patch history /buffs-and-nerfs read 18 Dec 2026",
+    "note": "+2% crit per rank with all spells and attacks (melee and spell crit both)."
+   }
   },
   {
    "id": "sanctified_judgement",
@@ -660,7 +744,8 @@
     "3": "Gives your Judgement ability a 100% chance to return 60% of the Mana cost of the judged seal."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "sim_note": "Mana returned by Judgement is not simulated yet."
   },
   {
    "id": "vindication",
@@ -677,7 +762,8 @@
     "3": "Gives your damaging melee attacks a chance to reduce the target's Attack Power by 200 for 30 sec."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "sim_note": "Lowers the target's attack power: no effect on damage dealt."
   },
   {
    "id": "calc_paladin_holy_unyielding_faith",
@@ -708,7 +794,13 @@
     "1": "Gives the Paladin a chance to deal additional Holy damage equal to 70% of normal weapon damage. Only one Seal can be active on the Paladin at any one time. Lasts 30 sec.\n\nUnleashing this Seal's energy will judge an enemy, instantly causing 69 to 73 Holy damage, 138 to 146 if the target is stunned or incapacitated."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "effects": {
+    "value": [],
+    "status": "sourced",
+    "source": "data/paladin/class.json: the ability of the same name",
+    "note": "Teaches Seal of Command (data/paladin/class.json) and its Judgement: the abilities of the same name."
+   }
   },
   {
    "id": "pursuit_of_justice",
@@ -724,7 +816,8 @@
     "2": "Increases movement speed and mounted movement speed by 15%. This does not stack with other movement speed increasing effects."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "sim_note": "Movement speed: no effect on damage dealt."
   },
   {
    "id": "eye_for_an_eye",
@@ -740,7 +833,8 @@
     "2": "All critical strikes against you cause 10% of the damage taken to the attacker as well. The damage caused by Eye for an Eye will not exceed 50% of the Paladin's total health."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "sim_note": "Reflects damage taken: no effect on damage dealt."
   },
   {
    "id": "sacred_arbiter",
@@ -755,7 +849,19 @@
     "1": "Increases the damage of your Holy Strike ability by 20% and causes it to refresh all Judgement effects on the target."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "effects": {
+    "value": [
+     {
+      "kind": "damage_percent",
+      "per_rank": 20,
+      "abilities": ["holy_strike"]
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/paladin rank texts (build 1.60.1.71427, read 15 Dec 2026), patch history /buffs-and-nerfs read 18 Dec 2026",
+    "note": "Holy Strike +20% damage. The Judgement refresh part is not simulated (Judgements have no duration here)."
+   }
   },
   {
    "id": "two_handed_weapon_specialization",
@@ -772,7 +878,19 @@
     "3": "Increases the Physical and Holy damage you deal by 6%, and reduces all threat you generate by 20% while a two-handed melee weapon is equipped."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "effects": {
+    "value": [
+     {
+      "kind": "damage_percent",
+      "per_rank": 2,
+      "requires_two_handed": true
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/paladin rank texts (build 1.60.1.71427, read 15 Dec 2026), patch history /buffs-and-nerfs read 18 Dec 2026",
+    "note": "Physical and Holy damage +2% per rank while a two-handed weapon is equipped (the stand-in weapon counts as one). Assumed to multiply every damage source of the character, not item procs."
+   }
   },
   {
    "id": "turn_evil",
@@ -788,7 +906,8 @@
     "2": "Reduces the cast time of your Turn Undead spell by 1.0 sec, its cooldown by 10 sec, and allows it to affect Demons."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "sim_note": "Crowd control: no effect on damage dealt."
   },
   {
    "id": "repentance",
@@ -803,7 +922,8 @@
     "1": "Puts the enemy target in a state of meditation, incapacitating them for up to 6 sec. Any damage caused will awaken the target. Only works against Humanoids."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "sim_note": "Crowd control: no effect on damage dealt."
   },
   {
    "id": "vengeance",
@@ -820,7 +940,8 @@
     "3": "Increases your Physical and Holy damage dealt by 3% for 30 sec after landing a non-periodic critical strike. Stacks up to 5 times."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "sim_note": "Stacking damage buff after a crit (up to 5 stacks, 30 s): the buff is not simulated yet."
   },
   {
    "id": "champion_of_the_light",
@@ -839,7 +960,18 @@
     "5": "Increases your spell damage by up to 60% of your Intellect, and reduces the cast time of your Hammer of Wrath by 1.0 sec."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "effects": {
+    "value": [
+     {
+      "kind": "spell_damage_per_intellect",
+      "per_rank": 0.12
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/paladin rank texts (build 1.60.1.71427, read 15 Dec 2026), patch history /buffs-and-nerfs read 18 Dec 2026",
+    "note": "Spell damage +12% of Intellect per rank (Holy damage here). The shorter Hammer of Wrath cast is not simulated."
+   }
   },
   {
    "id": "unsealed_wrath",
@@ -854,7 +986,8 @@
     "1": "Your melee attacks store a copy of your active Seal for 15 sec, stacking up to 3 times. Landing an attack with a different Seal consumes all stacks, giving the stored Seal its normal chance to activate once per stack."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "sim_note": "Stored Seal copies are not simulated yet."
   }
  ]
 }

@@ -57,6 +57,12 @@ pub struct Character {
     /// "Reduces chance to be Dodged or Parried".
     #[serde(default)]
     pub gear_dodge_reduction_percent: f64,
+    /// Spell damage from gear and buffs (Holy for a paladin) and spell crit from gear;
+    /// only classes whose abilities are spells read them.
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub gear_spell_damage: f64,
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub gear_spell_crit_percent: f64,
     /// Damage bonus from gear against the boss's creature type (an Undead Slayer set), in percent.
     #[serde(default, skip_serializing_if = "is_zero")]
     pub gear_damage_percent: f64,
@@ -76,6 +82,9 @@ pub struct Character {
     /// The equipped weapon; without one the class's default weapon is used.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub weapon: Option<Weapon>,
+    /// The main-hand weapon is two-handed (set by `apply_gear` from the item's slot).
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub two_handed: bool,
     /// The off-hand weapon of a dual-wielding class; without one the class's default is used.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub off_hand: Option<Weapon>,
@@ -238,6 +247,12 @@ fn no_coatings(c: &[Option<String>; 2]) -> bool {
 }
 
 impl Character {
+    /// Whether the main hand holds a two-handed weapon; the class's stand-in weapon
+    /// (no weapon chosen) counts as one.
+    pub fn holds_two_hander(&self) -> bool {
+        self.two_handed || self.weapon.is_none()
+    }
+
     pub fn from_json(text: &str) -> Result<Self, String> {
         serde_json::from_str(text).map_err(|e| format!("invalid character: {e}"))
     }
@@ -268,6 +283,10 @@ pub struct Stats {
     pub hit_percent: f64,
     /// Crit chance before level suppression, as the character sheet shows it.
     pub sheet_crit_percent: f64,
+    /// Spell damage and spell crit chance (after level suppression) for classes with spell
+    /// abilities; 0 for the others.
+    pub spell_damage: f64,
+    pub spell_crit_percent: f64,
     /// Seconds between auto attacks after haste from gear.
     pub attack_interval: f64,
     /// Melee attack table and off hand, for melee classes.

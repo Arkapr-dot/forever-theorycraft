@@ -101,6 +101,8 @@ impl ClassRules for Druid {
             hit_cap_percent: table.hit_cap_percent,
             hit_percent: hit,
             sheet_crit_percent: 0.0, // set by derive_stats
+            spell_damage: 0.0,
+            spell_crit_percent: 0.0,
             melee: Some(MeleeStats {
                 off_hand: None,
                 off_hand_table: None,

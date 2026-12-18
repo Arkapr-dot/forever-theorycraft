@@ -70,6 +70,9 @@ pub struct Effect {
     /// matter); none means any type. A boss with no creature type set counts as a match.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub creatures: Option<Vec<String>>,
+    /// Applies only while the main hand holds a two-handed weapon.
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub requires_two_handed: bool,
     /// A second number the effect needs, such as the energy a chance restores.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub magnitude: Option<f64>,
@@ -123,6 +126,8 @@ pub enum EffectKind {
     AttackPowerPerIntellect,
     /// Attack power per character level (Predatory Strikes).
     AttackPowerPerLevel,
+    /// Spell damage per point of intellect (Champion of the Light: 0.12 per rank).
+    SpellDamagePerIntellect,
     /// Total strength, in percent (Heart of the Wild in Cat Form).
     StrengthPercent,
     /// Damage of direct hits against a target that bleeds from the character's own
@@ -199,6 +204,10 @@ pub enum EffectKind {
     KillCritPercent,
 }
 
+fn is_false(b: &bool) -> bool {
+    !*b
+}
+
 impl Effect {
     pub fn amount(&self, rank: u32) -> Result<f64, String> {
         match (&self.per_rank, &self.by_rank) {
@@ -226,6 +235,7 @@ pub struct TalentBonuses {
     pub agility_percent: f64,
     pub attack_power: f64,
     pub attack_power_per_intellect: f64,
+    pub spell_damage_per_intellect: f64,
     pub strength_percent: f64,
     /// Regeneration while casting that is always on, in percent.
     pub regen_while_casting_percent: f64,
@@ -471,6 +481,9 @@ pub fn talent_bonuses(
                     continue;
                 }
             }
+            if e.requires_two_handed && !c.holds_two_hander() {
+                continue;
+            }
             if let Some(kinds) = &e.main_hand {
                 let holds = |w: &Option<crate::stats::Weapon>| {
                     w.as_ref()
@@ -523,6 +536,7 @@ pub fn talent_bonuses(
                 EffectKind::AgilityPercent => out.agility_percent += v,
                 EffectKind::AttackPower => out.attack_power += v,
                 EffectKind::AttackPowerPerIntellect => out.attack_power_per_intellect += v,
+                EffectKind::SpellDamagePerIntellect => out.spell_damage_per_intellect += v,
                 EffectKind::AttackPowerPerLevel => out.attack_power += v * c.level as f64,
                 EffectKind::StrengthPercent => out.strength_percent += v,
                 EffectKind::OffHandDamagePercent => out.off_hand_damage_percent += v,

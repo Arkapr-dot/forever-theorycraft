@@ -18,7 +18,7 @@
 {"file":"mage/talents.json","key":"note","position":2,"value":"client_data = read from the game client by the site; not yet checked in game"}
 {"file":"paladin/talents.json","key":"source","position":0,"value":"foreverchanges.pro/talents/paladin"}
 {"file":"paladin/talents.json","key":"build","position":1,"value":"1.60.1.71427"}
-{"file":"paladin/talents.json","key":"note","position":2,"value":"client_data = read from the game client by the site; not yet checked in game. Effects are not written yet (phase 0)."}
+{"file":"paladin/talents.json","key":"note","position":2,"value":"client_data = read from the game client by the site; not yet checked in game. Effects written for the Retribution simulation (phase 1)."}
 {"file":"priest/talents.json","key":"source","position":0,"value":"foreverchanges.pro/talents/priest"}
 {"file":"priest/talents.json","key":"build","position":1,"value":"1.60.1.71427"}
 {"file":"priest/talents.json","key":"note","position":2,"value":"client_data = read from the game client by the site; not yet checked in game"}

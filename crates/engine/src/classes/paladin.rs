@@ -1,10 +1,10 @@
-//! Paladin rules: melee attack power and the melee attack table.
-//!
-//! Phase 0: derived stats only. Seals, judgements, Holy damage and mana
-//! costs come with the simulation; spell crit needs a field in `Stats`.
+//! Paladin rules: melee attack power and the melee table with one two-handed
+//! weapon, spell crit from intellect and spell damage for the Holy abilities.
+//! Mana, seals, Judgement and Holy Strike are data read by the simulation.
 
 use super::{Apply, ClassRules};
 use crate::data::{ClassData, Usage};
+use crate::melee::{MeleeStats, melee_table};
 use crate::stats::{Character, Stats, attributes, weapon};
 use crate::talents::talent_bonuses;
 
@@ -19,8 +19,13 @@ impl ClassRules for Paladin {
     ) -> Result<Stats, String> {
         let mut a = attributes(data, c, used)?;
         let t = talent_bonuses(data, c, used)?;
-        a.agility *= 1.0 + t.agility_percent / 100.0;
-        let (weapon, ammo_dps) = weapon(data, c, used)?;
+        // Divine Strength raises the total (talents apply after gear and buffs).
+        a.strength *= 1.0 + t.strength_percent / 100.0;
+        let (weapon, _) = weapon(data, c, used)?;
+        let hit = c.gear_hit_percent + a.racials.hit_percent + t.hit_percent;
+        let table = melee_table(data, c, c.weapon_skill, hit, false, used)?;
+        let dodge =
+            (table.dodge_percent + t.dodge_percent - c.gear_dodge_reduction_percent).max(0.0);
         let mut v = |name: &str| data.value(used, name);
         let diff = c.target_level_diff as f64;
 
@@ -31,8 +36,8 @@ impl ClassRules for Paladin {
             + t.attack_power
             + t.attack_power_per_intellect * a.intellect;
 
-        // Level suppression: all crit loses 1% per level; crit from gear,
-        // talents and racials loses extra.
+        // Level suppression: all crit loses 1% per level, crit from gear, talents
+        // and racials loses extra.
         let bonus_crit = (c.gear_crit_percent + a.racials.crit_percent + t.crit_percent
             - v("crit_gear_suppression_per_level")? * diff)
             .max(0.0);
@@ -41,24 +46,29 @@ impl ClassRules for Paladin {
                 - v("crit_suppression_per_level")? * diff)
                 .max(0.0);
 
-        // Attack table: defense is 5 per target level; skill closes the gap.
-        let defense = (c.level as f64 + diff) * 5.0;
-        let gap = defense - c.weapon_skill;
-        let suppression_gap = v("hit_suppression_gap")?;
-        let per_point = if gap <= suppression_gap {
-            v("miss_per_skill_gap_near")?
-        } else {
-            v("miss_per_skill_gap_far")?
-        };
-        let base_miss = (v("base_miss_percent")? + gap * per_point).max(0.0);
-        let suppression = ((gap - suppression_gap) * v("hit_suppression_per_skill")?).max(0.0);
-        let hit_cap_percent = base_miss + suppression;
-        let hit = c.gear_hit_percent + a.racials.hit_percent + t.hit_percent;
-        let miss_percent = (base_miss - (hit - suppression).max(0.0)).max(0.0);
+        // Spell crit the same way, from intellect; gear crit counts for both.
+        let spell_bonus = (c.gear_crit_percent
+            + c.gear_spell_crit_percent
+            + a.racials.crit_percent
+            + t.crit_percent
+            - v("crit_gear_suppression_per_level")? * diff)
+            .max(0.0);
+        let spell_crit_percent = (v("base_spell_crit_percent")?
+            + a.intellect / v("intellect_per_spell_crit_percent")?
+            + spell_bonus
+            - v("crit_suppression_per_level")? * diff)
+            .max(0.0);
+        let spell_damage = c.gear_spell_damage + t.spell_damage_per_intellect * a.intellect;
 
         let attack_interval = weapon.speed
             / (1.0 + a.racials.haste_percent / 100.0)
             / (1.0 + c.gear_haste_percent / 100.0);
+        // Two-handed weapons scale attack power with a longer normalized speed.
+        let normalized_speed = if c.holds_two_hander() {
+            v("rap_normalized_speed_two_hand")?
+        } else {
+            v("rap_normalized_speed")?
+        };
 
         Ok(Stats {
             strength: a.strength,
@@ -69,16 +79,29 @@ impl ClassRules for Paladin {
             health: a.health,
             mana: a.mana,
             weapon,
-            ammo_dps,
+            ammo_dps: 0.0,
             attack_power,
             crit_percent,
-            miss_percent,
-            hit_cap_percent,
+            miss_percent: table.miss_percent,
+            hit_cap_percent: table.hit_cap_percent,
             hit_percent: hit,
             sheet_crit_percent: 0.0, // set by derive_stats
+            spell_damage,
+            spell_crit_percent,
             attack_interval,
             gaps: Vec::new(),
-            melee: None,
+            melee: Some(MeleeStats {
+                off_hand: None,
+                off_hand_table: None,
+                off_hand_interval: 0.0,
+                off_hand_damage_multiplier: 0.0,
+                dodge_percent: dodge,
+                glance_percent: table.glance_percent,
+                glance_low: table.glance_low,
+                glance_high: table.glance_high,
+                auto_miss_percent: table.auto_miss_percent,
+                normalized_speed,
+            }),
             energy: None,
         })
     }
@@ -89,6 +112,8 @@ impl ClassRules for Paladin {
             ("attack_power", 40.0, |c, d| c.gear_attack_power += d),
             ("crit_percent", 1.0, |c, d| c.gear_crit_percent += d),
             ("hit_percent", 1.0, |c, d| c.gear_hit_percent += d),
+            ("intellect", 20.0, |c, d| c.intellect += d),
+            ("spell_damage", 20.0, |c, d| c.gear_spell_damage += d),
         ]
     }
 }

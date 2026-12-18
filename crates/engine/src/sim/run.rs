@@ -66,6 +66,8 @@ pub(crate) struct RunOut {
     pub(super) armor_debuff: (f64, f64),
     /// Adds the character killed with damage (their health is known), by time.
     pub(super) kills: Vec<f64>,
+    /// The Seal that is up: its ability and when it ends.
+    pub(super) seal: Option<(usize, f64)>,
     /// The add being attacked: the end of its run, health left, adds left after it.
     pub(super) add_hp: Option<AddHp>,
 }
@@ -229,6 +231,7 @@ impl<'a> Model<'a> {
             bleeds: [None, None],
             armor_debuff: (f64::NEG_INFINITY, 0.0),
             kills: Vec::new(),
+            seal: None,
             add_hp: None,
         };
         // The model is shared between fights: start each on the boss.

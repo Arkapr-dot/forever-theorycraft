@@ -95,6 +95,8 @@ export interface Stats {
   attack_power: number; crit_percent: number; miss_percent: number; hit_cap_percent: number; attack_interval: number;
   /** Character sheet values: hit from gear, race and talents, and crit before level suppression. */
   hit_percent: number; sheet_crit_percent: number;
+  /** Spell damage and spell crit chance against the target; 0 for classes without spell abilities. */
+  spell_damage: number; spell_crit_percent: number;
   melee: MeleeStats | null; energy: EnergyStats | null;
   /** What the gear adds beyond the numbers above (only with gear). */
   gear?: GearSummary;

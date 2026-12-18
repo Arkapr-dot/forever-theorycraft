@@ -345,9 +345,23 @@ impl<'a> Model<'a> {
             .iter()
             .map(|s| talents.damage_multiplier(s) * (1.0 + c.gear_damage_percent / 100.0))
             .collect();
+        // Spells crit for the spell multiplier (Holy abilities of a paladin).
+        let spell_crit = if abilities.iter().any(|(_, a)| a.spell) {
+            data.value(&mut used, "spell_crit_damage_multiplier")?
+        } else {
+            base_crit
+        };
         let crit_mult = sources
             .iter()
-            .map(|s| base_crit + talents.crit_damage_percent(s) / 100.0 * (base_crit - 1.0))
+            .enumerate()
+            .map(|(k, s)| {
+                let base = if k > 0 && abilities[k - 1].1.spell {
+                    spell_crit
+                } else {
+                    base_crit
+                };
+                base + talents.crit_damage_percent(s) / 100.0 * (base - 1.0)
+            })
             .collect();
         let rap_divisor = data.value(&mut used, "rap_damage_divisor")?;
         let gcd = if abilities.iter().any(|(_, a)| a.on_gcd) {
@@ -597,7 +611,7 @@ impl<'a> Model<'a> {
                         }),
                 }
             };
-        let gates = abilities
+        let mut gates = abilities
             .iter()
             .map(|(n, _)| {
                 let Some(k) = c.rotation_conditions.get(n) else {
@@ -620,6 +634,18 @@ impl<'a> Model<'a> {
                 })
             })
             .collect::<Result<Vec<_>, String>>()?;
+        // A Judgement waits for its Seal, which must be in the rotation too.
+        for (i, (n, a)) in abilities.iter().enumerate() {
+            if let Some(seal) = &a.requires_seal {
+                let j = abilities
+                    .iter()
+                    .position(|(m, _)| m == seal)
+                    .ok_or_else(|| format!("{n} needs {seal} in the rotation"))?;
+                if gates[i].buff_up.is_none() {
+                    gates[i].buff_up = Some(j);
+                }
+            }
+        }
         // An energy user (a druid in Cat Form) has no rage.
         let rage_max = if data.values.contains_key("rage_max") && energy_max <= 0.0 {
             data.value(&mut used, "rage_max")?

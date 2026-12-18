@@ -39,6 +39,7 @@ export function CharacterCard({ c, cls, stats, manaOut, simulated, setC, openTal
   const top = per.length ? names[per.indexOf(Math.max(...per))] : undefined;
   const total = budget(data, c.level);
   const s = stats;
+  const spells = Object.values(data.abilities).some((a) => a.value.spell === true);
 
   return (
     <aside className="profile" aria-label="Active character" style={{ ["--cls" as string]: classColor[cls.id] ?? "#8a98ca" }}>
@@ -119,6 +120,8 @@ export function CharacterCard({ c, cls, stats, manaOut, simulated, setC, openTal
           <div className="stat"><span>Attack power</span><b>{s ? s.attack_power.toFixed(0) : "–"}</b></div>
           <div className="stat"><span>Critical strike</span><b>{s ? `${s.sheet_crit_percent.toFixed(2)}%` : "–"}</b></div>
           <div className="stat"><span>Hit</span><b>{s ? `+${s.hit_percent.toFixed(1)}%` : "–"}</b></div>
+          {spells && <div className="stat" title="Holy damage from gear and talents, before the share each spell uses"><span>Spell damage</span><b>{s ? s.spell_damage.toFixed(0) : "–"}</b></div>}
+          {spells && <div className="stat" title="Spell crit against the chosen target, from intellect, gear and talents"><span>Spell crit</span><b>{s ? `${s.spell_crit_percent.toFixed(2)}%` : "–"}</b></div>}
           <div className="stat"><span>{data.auto_attack.ranged ? "Ranged speed" : "Attack speed"}</span><b>{s ? `${s.attack_interval.toFixed(2)} s` : "–"}</b></div>
         </section>
 
