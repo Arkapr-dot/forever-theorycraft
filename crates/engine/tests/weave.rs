@@ -108,6 +108,27 @@ fn a_swing_deals_weapon_damage_plus_melee_attack_power_hand_calculated() {
 }
 
 #[test]
+fn a_swing_counts_the_gear_damage_percent() {
+    let mut c = plain();
+    with_weave(&mut c, 3.8, 0.0);
+    c.gear_damage_percent = 10.0;
+    let s = derive_stats(&data(), &c).unwrap();
+    let map = 2.0 * 60.0 + s.strength + s.agility - 20.0;
+    let base = (300.0 + map / 14.0 * 3.8) * 1.10;
+    let a = simulate(&data(), &c).unwrap();
+    let w = &a.sources[1];
+    let (lo, hi) = (
+        w.hits * base + w.glances * base * 0.91,
+        w.hits * base + w.glances * base * 0.99,
+    );
+    assert!(
+        w.damage >= lo - 1e-6 && w.damage <= hi + 1e-6,
+        "{} not in {lo}..{hi}",
+        w.damage
+    );
+}
+
+#[test]
 fn weaving_lists_its_placeholders() {
     let mut c = plain();
     with_weave(&mut c, 3.8, 0.0);
@@ -125,7 +146,7 @@ fn weaving_golden() {
     let a = simulate(&data(), &c).unwrap();
     assert_eq!(a.dps_mean, simulate(&data(), &c).unwrap().dps_mean);
     assert!(
-        (a.dps_mean - 137.70561663787564).abs() < 1e-6,
+        (a.dps_mean - 147.66894403262543).abs() < 1e-6,
         "dps {}",
         a.dps_mean
     );

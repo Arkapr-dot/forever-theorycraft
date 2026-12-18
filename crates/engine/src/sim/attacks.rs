@@ -354,6 +354,7 @@ impl<'a> Model<'a> {
                 1.0
             };
             dmg = base
+                * self.damage_mult[0]
                 * self.hand_armor(false, t, out.debuff_armor(t))
                 * shape
                 * self.damage_factor(t);
@@ -423,6 +424,7 @@ impl<'a> Model<'a> {
                 _ => 1.0,
             };
             dmg = base
+                * self.damage_mult[0]
                 * self.hand_armor(false, t, out.debuff_armor(t))
                 * shape
                 * self.fight.damage_factor(t);
