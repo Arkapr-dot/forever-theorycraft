@@ -3,6 +3,7 @@ import { ChevronDown, Clock, Info, Play } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { Progress, Status } from "./App";
 import { findBoss, phaseTimes, raids, withBoss, type Raid } from "./bosses";
+import type { Runs } from "./characters";
 import { CUSTOM, type ClassInfo } from "./classes";
 import type { Character, Goal, SimResult } from "./engine";
 import { clock, useWidth } from "./ui";
@@ -17,6 +18,8 @@ interface Props {
   c: Character; /** The character the result was simulated with. */ ran: Character; cls: ClassInfo; sim?: SimResult; stale: boolean; status: Status; progress?: Progress;
   setC: (f: (old: Character) => Character) => void; rerun: () => void; openAssumptions: () => void;
   basis: Basis; setBasis: (b: Basis) => void;
+  /** The last two runs of this character, and a way to put an earlier setup back. */
+  runs: Runs; restore: (b: Character) => void;
 }
 
 /** What the big DPS divides by: the whole fight, or the time something the role counts can be hit. */
@@ -45,7 +48,7 @@ const roleOf = (c: Character): Role => (c.fight.adds === "focus" ? "adds" : c.fi
 /** Whether the fight has adds the character could attack or hit. */
 const fightHasAdds = (c: Character) => (c.fight.targets ?? []).some((t) => t.extra_targets > 0) || (c.fight.uptime ?? []).some((w) => w.add);
 
-export function Encounter({ c, ran, cls, sim, stale, status, progress, setC, rerun, openAssumptions, basis, setBasis }: Props) {
+export function Encounter({ c, ran, cls, sim, stale, status, progress, setC, rerun, openAssumptions, basis, setBasis, runs, restore }: Props) {
   const [metric, setMetric] = useState<"dps" | "mana">("dps");
   const found = findBoss(c.boss);
   const boss = found?.boss.ready ? found.boss : undefined;
@@ -56,6 +59,12 @@ export function Encounter({ c, ran, cls, sim, stale, status, progress, setC, rer
   const showBar = simulating && progress && performance.now() - progress.started > 250;
   const role = roleOf(c);
   const setRole = (r: Role) => setC((old) => ({ ...old, fight: { ...old.fight, adds: r === "adds" ? "focus" : "boss", goal: r === "ignore" ? "boss" : "all_targets" } }));
+  // The change against the run before, only for the same character, boss, role, length and DPS basis.
+  const { prev, last } = runs;
+  const same = !!sim && !!prev && !!last && prev.key === last.key;
+  const now = last ? last[basis] : 0, before = prev ? prev[basis] : 0;
+  const change = now - before;
+  const worse = same && change < -1e-9;
   const bossOnly = c.fight.goal === "boss";
 
   return (
@@ -102,6 +111,16 @@ export function Encounter({ c, ran, cls, sim, stale, status, progress, setC, rer
       <div className={`plot${stale ? " stale" : ""}`}>
         <div className="summary">
           <div className="value">{sim ? (roleDps(sim, c.fight.goal) * sim.duration_seconds / seconds(sim, basis)).toFixed(1) : "–"}<span>{sim && hasAdds(sim) ? (bossOnly ? "boss DPS" : "total DPS") : "avg. DPS"}{sim && hasDowntime(sim) && basis === "active" ? ", active" : ""}</span></div>
+          {same && Math.abs(change) >= 0.05 && (
+            <small className={`delta ${change > 0 ? "up" : "down"}`} title="vs previous run">
+              {change > 0 ? "+" : "-"}{Math.abs(change).toFixed(1)} ({change > 0 ? "+" : "-"}{Math.abs(change / before * 100).toFixed(1)}%)
+            </small>
+          )}
+          {worse && !stale && (
+            <button type="button" className="btn restore" onClick={() => restore(prev!.build)} title="Put the setup of the previous run back: rotation, gear, talents and the rest">
+              Restore better setup (previous, {before.toFixed(1)})
+            </button>
+          )}
           {sim && hasDowntime(sim) && (
             <div className="seg" role="group" aria-label="DPS over">
               <button type="button" className={basis === "fight" ? "chosen" : ""} aria-pressed={basis === "fight"} onClick={() => setBasis("fight")}

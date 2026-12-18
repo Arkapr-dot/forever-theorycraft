@@ -10,6 +10,29 @@ const LEGACY_FOUND_KEY = "forever-theorycraft:rotation-search";
 /** The rotation search result of one character. */
 export const foundKey = (id: string) => `${LEGACY_FOUND_KEY}:${id}`;
 
+/** The last two simulations of one character: nothing older is kept. */
+export interface Run {
+  /** What a fair comparison needs to match: character, boss, role and fight length. */
+  key: string;
+  /** Headline DPS over the whole fight, and over the active time. */
+  fight: number; active: number;
+  /** The character as it was simulated. */
+  build: Character;
+}
+export interface Runs { prev?: Run; last?: Run }
+const runsKey = (id: string) => `forever-theorycraft:runs:${id}`;
+export function loadRuns(id: string): Runs {
+  try { return (JSON.parse(localStorage.getItem(runsKey(id)) ?? "null") as Runs | null) ?? {}; } catch { return {}; }
+}
+/** Adds a run; a rerun of the same build only replaces the last one. */
+export function pushRun(id: string, run: Run): Runs {
+  const old = loadRuns(id);
+  const runs: Runs = old.last && JSON.stringify(old.last.build) === JSON.stringify(run.build) ? { prev: old.prev, last: run } : { prev: old.last, last: run };
+  localStorage.setItem(runsKey(id), JSON.stringify(runs));
+  return runs;
+}
+export const runKey = (id: string, c: Character) => JSON.stringify([id, c.boss, c.fight.adds ?? "", c.fight.goal ?? "", c.fight.duration_seconds]);
+
 export interface Entry {
   id: string;
   build: Character;
@@ -72,6 +95,7 @@ export function duplicate(s: Store, id: string): Store {
 export function remove(s: Store, id: string): Store {
   if (s.list.length < 2) return s;
   localStorage.removeItem(foundKey(id));
+  localStorage.removeItem(runsKey(id));
   const list = s.list.filter((e) => e.id !== id);
   return { ...s, list, open: s.open === id ? list[0].id : s.open };
 }

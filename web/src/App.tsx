@@ -3,10 +3,10 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { CharacterCard } from "./CharacterCard";
 import { Characters } from "./Characters";
-import { foundKey, loadStore, openEntry, saveStore, withEntry, type Store } from "./characters";
+import { foundKey, loadRuns, loadStore, pushRun, runKey, type Runs, openEntry, saveStore, withEntry, type Store } from "./characters";
 import { addTalentAbilities, classById, type ClassInfo } from "./classes";
 import { Assumptions, CharacterSheet } from "./Dialogs";
-import { Encounter, roleDps, seconds, type Basis } from "./Encounter";
+import { Encounter, hasDowntime, roleDps, seconds, type Basis } from "./Encounter";
 import { call, runLatest, type Character, type ClassData, type BuffValues, type SimResult, type Stats, type WeightsResult, type RotationResult } from "./engine";
 import { Header } from "./Header";
 import { Equipment } from "./tabs/Equipment";
@@ -63,6 +63,8 @@ export function App() {
   const openId = useRef(store.open);
   const [page, setPage] = useState<Page>("simulator");
   const [sim, setSim] = useState<SimResult>();
+  /** The last two runs of the open character, for the DPS change. */
+  const [runs2, setRuns2] = useState<Runs>(() => loadRuns(store.open));
   const [weights, setWeights] = useState<WeightsResult>();
   const [buffs, setBuffs] = useState<BuffValues>();
   const [error, setError] = useState<string>();
@@ -100,6 +102,7 @@ export function App() {
     if (openId.current === store.open) return;
     openId.current = store.open;
     setFound(loadFound(store.open));
+    setRuns2(loadRuns(store.open));
     setSim(undefined); setWeights(undefined); setBuffs(undefined); setSimulated(undefined); setWeighed(undefined);
     setError(undefined); setProgress(undefined); setStats(undefined);
   }, [store.open]);
@@ -142,7 +145,9 @@ export function App() {
       onProgress: (fraction) => setProgress({ fraction, started }),
       onSim: (s) => {
         setStore((st) => withEntry(st, id, (e) => ({ ...e, dps: roleDps(s, c.fight.goal) })));
-        if (mine()) { setSim(s); setError(undefined); setSimulated(key); setBuffs(undefined); }
+        const fight = roleDps(s, c.fight.goal);
+        const pair = pushRun(id, { key: runKey(id, c), fight, active: hasDowntime(s) ? fight * s.duration_seconds / s.active_seconds : fight, build: c });
+        if (mine()) { setRuns2(pair); setSim(s); setError(undefined); setSimulated(key); setBuffs(undefined); }
       },
       onBuffs: (b) => { if (mine()) setBuffs(b); },
       onWeights: (w) => { if (mine()) { setWeights(w); setError(undefined); setWeighed(key); } },
@@ -180,7 +185,7 @@ export function App() {
             openTalents={() => setTab("talents")} openSheet={() => setDialog("sheet")} manage={() => setPage("characters")} />
           <div className="desk">
             {error && <p className="alert" role="alert">{error}</p>}
-            <Encounter c={c} ran={ran} cls={cls} sim={sim} stale={stale} status={status} progress={progress} setC={setC} basis={basis} setBasis={setBasis}
+            <Encounter c={c} ran={ran} cls={cls} sim={sim} stale={stale} status={status} progress={progress} setC={setC} basis={basis} setBasis={setBasis} runs={runs2} restore={(b) => setC(() => structuredClone(b))}
               rerun={() => setRuns((x) => x + 1)} openAssumptions={() => setDialog("assumptions")} />
             <div className="tabs" role="tablist" aria-label="Simulation views">
               {TABS.map(([id, name]) => (
