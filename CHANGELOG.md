@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Fix: a Death Mark on an add now pays out what it stored when the add dies, instead of vanishing without a payout (the rule for a dying target is a placeholder, issue 68).
+- The log shows a Death Mark put on an add ("mark on add") and the loss when that add dies ("marked target died"); the mark still pays nothing then, so the rotation search counts it as a wasted cast.
 - Web: the hunter's character card has a Hunter options block with a pet (family, happiness, swing time) and a Melee weaving switch that swings the worn Main Hand weapon; both are saved with the character and kept across level and race changes. Both stay off by default, so no result moves.
 - Fix: the druid's Cat | Dire Bear choice is a switch on its own row under the name, so a long form name no longer wraps the class line to a second row.
 - Fix: the boss menu lists only the bosses of the raid chosen beside it, and it opens above the tabs instead of under them.

@@ -674,10 +674,11 @@ impl<'a> Model<'a> {
                 out.proc_dots[p..].iter_mut().for_each(|d| *d = None);
                 out.poison_dots[1] = None;
                 out.bleeds[1] = None;
-                // The mark on an add pays out what it stored when the add dies, instead of
-                // vanishing (placeholder: Forever's rule is unchecked, issue 68).
-                if let Some(m) = out.mark.as_mut().filter(|m| m.on_add) {
-                    m.until = t;
+                // The mark on an add ends unpaid (the owner's rule: a wasted cast, so the
+                // rotation search counts it as one); the log shows what was lost.
+                if out.mark.as_ref().is_some_and(|m| m.on_add) {
+                    let m = out.mark.take().expect("checked above");
+                    log(&mut out, t, m.source + 1, "marked target died", m.stored);
                 }
             }
 

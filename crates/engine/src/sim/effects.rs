@@ -593,7 +593,13 @@ impl<'a> Model<'a> {
                 stored: 0.0,
                 on_add: out.on_add,
             });
-            log(out, t, i + 1, "mark", 0.0);
+            log(
+                out,
+                t,
+                i + 1,
+                if out.on_add { "mark on add" } else { "mark" },
+                0.0,
+            );
             return 0.0;
         }
         if !a.rolls_attack() {

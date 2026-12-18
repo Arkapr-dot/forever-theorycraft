@@ -705,7 +705,7 @@ fn death_mark_stores_only_damage_to_its_own_target_hand_calculated() {
 }
 
 #[test]
-fn death_mark_on_an_add_pays_out_when_the_add_dies() {
+fn death_mark_on_an_add_is_lost_when_the_add_dies() {
     use forever_engine::{Access, AddTarget, UptimeWindow};
     let (d, mut c) = certain();
     c.weapon = Some(weapon(100.0, 2.0));
@@ -714,7 +714,7 @@ fn death_mark_on_an_add_pays_out_when_the_add_dies() {
     c.min_combo_points.insert("death_mark".into(), 1);
     c.fight.duration_seconds = 8.0;
     // The boss is away until 3 s: Death Mark goes on the add at 1 s, which is gone at 3 s,
-    // before the mark would pay out at 7 s: it pays out at 3 s, not nothing (placeholder rule).
+    // before the mark would pay out at 7 s: no payout, and the log says why.
     let mut away = UptimeWindow::new(3.0, Access::None);
     away.add = Some(AddTarget {
         level_diff: c.target_level_diff,
@@ -726,14 +726,18 @@ fn death_mark_on_an_add_pays_out_when_the_add_dies() {
     c.fight.uptime = vec![away];
     picks(&mut c, MARK);
     let r = simulate(&d, &c).unwrap();
-    let payouts: Vec<f64> = r
+    assert!(!r.log.iter().any(|e| e.event == "payout"));
+    assert!(
+        r.log
+            .iter()
+            .any(|e| e.event == "mark on add" && e.time < 3.0)
+    );
+    let lost = r
         .log
         .iter()
-        .filter(|e| e.event == "payout")
-        .map(|e| e.time)
-        .collect();
-    assert_eq!(payouts.len(), 1);
-    close(payouts[0], 3.0);
+        .find(|e| e.event == "marked target died")
+        .unwrap();
+    close(lost.time, 3.0);
 }
 
 #[test]
