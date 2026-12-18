@@ -364,6 +364,9 @@ impl<'a> Model<'a> {
             .max(0.0);
             a.rage_cost = (a.rage_cost + talents.rage_cost(name)).max(0.0);
             a.cooldown = (a.cooldown + talents.cooldown_seconds(name)).max(0.0);
+            if a.cooldown_is_weapon_speed {
+                a.cooldown = stats.attack_interval;
+            }
             if a.weapon_proc.is_none()
                 && !a.passive
                 && a.cooldown <= 0.0

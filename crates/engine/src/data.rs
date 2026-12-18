@@ -335,6 +335,9 @@ pub struct Ability {
     pub winters_chill_percent: f64,
     #[serde(default)]
     pub winters_chill_sp: f64,
+    /// The cooldown is the weapon's attack interval, haste included (the wand).
+    #[serde(default)]
+    pub cooldown_is_weapon_speed: bool,
     /// With `resets_cooldowns`: only the cooldowns of spells of this school (Cold Snap).
     #[serde(default)]
     pub reset_school: Option<String>,

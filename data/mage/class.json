@@ -1248,11 +1248,12 @@
     "cooldown": 1.5,
     "on_gcd": false,
     "can_crit": true,
-    "weapon_damage": true
+    "weapon_damage": true,
+    "cooldown_is_weapon_speed": true
    },
    "status": "placeholder",
    "source": "fc-site spellbook (build 1.60.1.71427, patch notes read 18 Dec 2026, build 1.60.1.71542 changes no mage spell): Classic wand rules; no Forever number",
-   "note": "Shoot, the mage's wand as a rotation entry (put it last: it fires when nothing above can be cast). Weapon damage of the equipped wand on the spell hit and crit table, no attack power (`rap_damage_divisor`), no ammo. Shot every 1.5 s, off the global cooldown: a placeholder for the wand's own speed (1.5 to 2.0 s by wand). The wand's damage school is not modelled (no resists)."
+   "note": "Shoot, the mage's wand as a rotation entry (put it last: it fires when nothing above can be cast). Weapon damage of the equipped wand on the spell hit and crit table, no attack power (`rap_damage_divisor`), no ammo. Shot every weapon speed (the equipped wand's, haste included; 1.5 s listed is the fallback when no wand is worn), off the global cooldown. The wand's damage school is not modelled (no resists)."
   }
  },
  "races": {

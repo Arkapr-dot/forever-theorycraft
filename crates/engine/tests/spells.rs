@@ -315,7 +315,12 @@ fn every_simulated_effect_matches_its_tooltip() {
             for rank in 1..=t.max_rank {
                 let v = effect.amount(rank).unwrap().abs();
                 // A sure start of a state (Heating Up's stacks) is not a number in the text.
-                if effect.status.is_some() && v == 100.0 {
+                if effect
+                    .status
+                    .as_deref()
+                    .is_some_and(|s| s.starts_with("heating_up"))
+                    && v == 100.0
+                {
                     continue;
                 }
                 let text = &t.rank_texts[&rank.to_string()];
