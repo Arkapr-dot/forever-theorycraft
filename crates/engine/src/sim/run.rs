@@ -590,8 +590,7 @@ impl<'a> Model<'a> {
             }
             if self.stats.melee.is_some() {
                 // A cast that holds the swing back (Slam) delays it until the cast ends.
-                let swing_held =
-                    casting.is_some_and(|(_, i)| self.abilities[i].1.blocks_auto_shot);
+                let swing_held = casting.is_some_and(|(_, i)| self.abilities[i].1.blocks_auto_shot);
                 if next_auto <= t + EPS && !defer_swings && !swing_held {
                     // A queued Heroic Strike takes the swing if there is rage for it.
                     let strike = queued

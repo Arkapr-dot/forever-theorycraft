@@ -18,7 +18,8 @@ mod table;
 
 use effects::*;
 pub use fight::{
-    Access, AddPlan, AddTarget, ArmorStep, Fight, Goal, GroupArmor, TargetWindow, UptimeWindow,
+    Access, AddPlan, AddTarget, ArmorStep, BossAttacks, Fight, Goal, GroupArmor, TargetWindow,
+    UptimeWindow,
 };
 pub(crate) use model::Model;
 use model::*;

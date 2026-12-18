@@ -634,7 +634,10 @@ pub fn talent_bonuses(
                 EffectKind::RageRetained => out.rage_retained += v,
                 EffectKind::DamageWhenHitPercent => {
                     let (secs, chance) = e.magnitude.zip(e.chance_percent).ok_or_else(|| {
-                        format!("{}: the effect needs a magnitude and chance_percent", t.name)
+                        format!(
+                            "{}: the effect needs a magnitude and chance_percent",
+                            t.name
+                        )
                     })?;
                     out.damage_when_hit.push((v, secs, chance));
                 }

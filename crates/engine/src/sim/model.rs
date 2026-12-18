@@ -473,9 +473,11 @@ impl<'a> Model<'a> {
             .iter()
             .filter_map(|(name, chance, dot)| {
                 let at = abilities.iter().position(|(n, _)| n == name)?;
-                let dot = dot
-                    .as_ref()
-                    .and_then(|d| abilities.iter().position(|(n, _)| n == d));
+                // A damage over time the rotation does not cast is never on the target.
+                let dot = match dot {
+                    Some(d) => Some(abilities.iter().position(|(n, _)| n == d)?),
+                    None => None,
+                };
                 Some((at, *chance, dot))
             })
             .collect();

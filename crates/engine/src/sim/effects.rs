@@ -677,11 +677,7 @@ impl<'a> Model<'a> {
         } else if a.school.is_some() {
             self.roll_spell(rng, i, extra)
         } else if self.stats.melee.is_some() {
-            match self.roll_table(rng, false, a.off_hand, a.can_crit, bonus) {
-                // The dodge slice of the table falls to a plain hit (Overpower).
-                Outcome::Dodge if a.cannot_dodge => Outcome::Hit,
-                o => o,
-            }
+            self.roll_table_dodging(rng, false, a.off_hand, a.can_crit, bonus, !a.cannot_dodge)
         } else {
             self.roll(rng, a.can_crit)
         };
@@ -708,7 +704,12 @@ impl<'a> Model<'a> {
         if o == Outcome::Dodge {
             out.dodged += 1;
         }
-        if landed(o) && self.stats.melee.is_some() && a.deals_direct_damage() && !a.off_hand {
+        if landed(o)
+            && self.stats.melee.is_some()
+            && a.deals_direct_damage()
+            && !a.off_hand
+            && a.window.is_none()
+        {
             out.mh_landed += 1;
         }
         if landed(o) {
