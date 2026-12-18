@@ -606,7 +606,7 @@
      }
     ]
    },
-   "status": "sourced",
+   "status": "placeholder",
    "source": "spells 5676, 17919 to 17923",
    "note": "Ranks 1 to 6 at levels 18 / 26 / 34 / 42 / 50 / 58: damage is the middle of the range (rank 6: 107 to 126), 168 mana, 1.5 s cast. Spell power 42.9% from the rank 1 tooltip, assumed for the others (placeholder). Destruction spell for Ruin, Cataclysm and Agonizing Flames."
   },
@@ -645,7 +645,7 @@
      }
     ]
    },
-   "status": "sourced",
+   "status": "placeholder",
    "source": "spells 412758, 1293812, 1293813",
    "note": "Taught by the Incinerate talent. Ranks 1 to 3 at levels 40 / 50 / 60 (rank 3: 201 to 233, 325 mana, 2.5 s cast) and 25% more damage against a target with Immolate. Spell power coefficient not listed by the site: cast time / 3.5 (the pattern of the listed Shadow Bolt and Searing Pain ranks), placeholder: check in game."
   },
@@ -701,7 +701,7 @@
      }
     ]
    },
-   "status": "sourced",
+   "status": "placeholder",
    "source": "spells 1293817, 1293818, 17962, 18930 to 18932",
    "note": "Taught by the Conflagrate talent. Ranks 1 to 6 at levels 25 / 32 / 40 / 48 / 54 / 60 (rank 6: 251 to 313, 255 mana, instant, 10 s cooldown). Needs Immolate on the target and ends it; Classic's damage over time share is not in the Forever tooltip, so only the direct damage is simulated. Spell power coefficient not listed by the site: cast time / 3.5 (the pattern of the listed Shadow Bolt and Searing Pain ranks), placeholder: check in game."
   },
@@ -755,7 +755,7 @@
      }
     ]
    },
-   "status": "sourced",
+   "status": "placeholder",
    "source": "spells 17877, 18867 to 18871",
    "note": "Taught by the Shadowburn talent. Ranks 1 to 6 at levels 20 / 24 / 32 / 40 / 48 / 56 (rank 6: 259 to 288, 365 mana, instant, 15 s cooldown). The Soul Shard is not simulated. Spell power coefficient not listed by the site: cast time / 3.5 (the pattern of the listed Shadow Bolt and Searing Pain ranks), placeholder: check in game."
   },
@@ -784,7 +784,7 @@
      }
     ]
    },
-   "status": "sourced",
+   "status": "placeholder",
    "source": "spells 6353, 17924",
    "note": "Ranks 1 and 2 at levels 48 and 56 (rank 2: 390 to 487, 335 mana, 6 s cast, 60 s cooldown in Forever). The Soul Shard is not simulated. Spell power 6 / 3.5 = 171.4%, placeholder (Classic caps it): check in game."
   },
@@ -829,7 +829,7 @@
      }
     ]
    },
-   "status": "sourced",
+   "status": "placeholder",
    "source": "spells 1120, 8288, 8289, 11675",
    "note": "Ranks 1 to 4 at levels 10 / 24 / 38 / 52 (rank 4: 420 shadow damage over 15 s, 290 mana). Spell power 10% from the rank 1 tooltip, assumed for all ranks. A 15 s channel: its five ticks (3 s, the Classic value, placeholder) land when it ends, and the target can resist the whole channel. Ticks can crit (placeholder, as for Corruption). The Soul Shard is not simulated."
   },

@@ -725,3 +725,217 @@ fn searing_pain_soul_fire_and_the_crit_talents() {
     let share = s.crits / (s.hits + s.crits);
     assert!((share - 0.25).abs() < 0.04, "{share}");
 }
+
+#[test]
+fn wrack_extra_ticks_can_give_a_shadow_trance() {
+    let (mut d, mut c) = certain(&["corruption", "wrack", "shadow_bolt"], 9.0);
+    free(&mut d, "wrack");
+    d.abilities.get_mut("wrack").unwrap().value.cooldown = 60.0;
+    // Corruption has one tick, at 6 s after it lands; Wrack's extra tick is that tick, so
+    // no ordinary tick can give the Trance.
+    let corruption = &mut d.abilities.get_mut("corruption").unwrap().value;
+    corruption.cooldown = 60.0;
+    corruption.dot.as_mut().unwrap().tick_interval = 6.0;
+    for r in corruption.ranks.iter_mut() {
+        r.dot_duration = Some(6.0);
+    }
+    talents(&mut c, &FILL);
+    talents(&mut c, &[("fel_concentration", 3), ("nightfall", 2)]);
+    let t = d
+        .talents
+        .as_mut()
+        .unwrap()
+        .talents
+        .iter_mut()
+        .find(|t| t.id == "nightfall")
+        .unwrap();
+    t.effects.as_mut().unwrap().value[0].per_rank = Some(50.0);
+    // Only Corruption ticks count, not Wrack's own.
+    t.effects.as_mut().unwrap().value[0].abilities = Some(vec!["corruption".into()]);
+    // Corruption lands at 2 s, Wrack channels 2 to 8 s and its extra Corruption tick gives a
+    // Trance for a Shadow Bolt that lands at once at 8 s (a normal bolt would land at 11 s).
+    let r = simulate(&d, &c).unwrap();
+    close(row(&r, "corruption").ticks, 1.0);
+    close(row(&r, "shadow_bolt").hits, 1.0);
+}
+
+#[test]
+fn lash_of_pain_gets_the_demon_talents_and_soul_link() {
+    // Succubus spell damage is 15% of 1000 = 150: Lash of Pain 123 + 42.9% of 150 = 187.35.
+    let (d, mut c) = certain(&["shadow_bolt"], 20.0);
+    c.demon = Some("succubus".into());
+    let plain = simulate(&d, &c).unwrap();
+    let hits = row(&plain, "lash_of_pain").hits;
+    assert!(hits >= 2.0);
+    close(damage(&plain, "lash_of_pain"), hits * 187.35);
+    // Improved Sayaad 3 (+30%), Unholy Power 5 (+10%), Master Demonologist 5 (+10% Shadow for
+    // both) and Soul Link 1 (+3%).
+    talents(&mut c, &DEM_FILL);
+    talents(
+        &mut c,
+        &[
+            ("fel_vitality", 3),
+            ("improved_sayaad", 3),
+            ("master_summoner", 2),
+            ("master_demonologist", 5),
+            ("demonic_sacrifice", 1),
+            ("soul_link", 1),
+        ],
+    );
+    let r = simulate(&d, &c).unwrap();
+    close(row(&r, "lash_of_pain").hits, hits);
+    close(
+        damage(&r, "lash_of_pain"),
+        hits * 187.35 * 1.3 * 1.1 * 1.1 * 1.03,
+    );
+}
+
+#[test]
+fn master_demonologist_raises_imp_fire_and_the_sacrificed_succubus_fire() {
+    // Imp: Firebolt 175.65 (see the Imp test) x 1.1 (Unholy Power 5) x 1.1 (Master Demonologist 5).
+    let (d, mut c) = certain(&["searing_pain"], 11.0);
+    c.demon = Some("imp".into());
+    talents(&mut c, &DEM_FILL);
+    talents(
+        &mut c,
+        &[
+            ("fel_vitality", 3),
+            ("improved_sayaad", 3),
+            ("master_summoner", 2),
+            ("master_demonologist", 5),
+        ],
+    );
+    let r = simulate(&d, &c).unwrap();
+    close(
+        damage(&r, "imp_firebolt"),
+        row(&r, "imp_firebolt").hits * 175.65 * 1.1 * 1.1,
+    );
+    // The warlock's own Searing Pain gets the Imp's +10% Fire too: 116.5 + 42.9% of 1000.
+    close(
+        damage(&r, "searing_pain"),
+        row(&r, "searing_pain").hits * 545.5 * 1.1,
+    );
+    // A sacrificed Succubus: +15% Fire for the warlock (no demon, no Unholy Power).
+    let (d, mut c) = certain(&["searing_pain"], 10.0);
+    talents(&mut c, &DEM_FILL);
+    talents(&mut c, &[("demonic_sacrifice", 1)]);
+    c.demon_sacrificed = Some("succubus".into());
+    let r = simulate(&d, &c).unwrap();
+    close(damage(&r, "searing_pain"), 6.0 * 545.5 * 1.15);
+}
+
+#[test]
+fn shadow_and_flame_fire_does_not_reach_the_imp() {
+    let (mut d, mut c) = certain(&["shadowburn", "immolate"], 10.0);
+    free(&mut d, "shadowburn");
+    c.demon = Some("imp".into());
+    talents(
+        &mut c,
+        &[
+            ("destructive_reach", 2),
+            ("improved_shadow_bolt", 5),
+            ("bane", 5),
+            ("molten_skin", 5),
+            ("cataclysm", 3),
+            ("aftermath", 5),
+            ("shadow_and_flame", 5),
+        ],
+    );
+    let r = simulate(&d, &c).unwrap();
+    // Immolate gets +20% Fire (the test above), Firebolt stays 175.65 per hit.
+    close(
+        damage(&r, "imp_firebolt"),
+        row(&r, "imp_firebolt").hits * 175.65,
+    );
+}
+
+#[test]
+fn drain_life_is_a_channel_and_wrack_speeds_up_siphon_life_and_bane_of_agony() {
+    // Rank 6: 51 health every second for 5 s, taken as 255 damage when the channel ends at 5 s
+    // and at 10 s.
+    let (d, c) = certain(&["drain_life"], 11.0);
+    let r = simulate(&d, &c).unwrap();
+    close(row(&r, "drain_life").ticks, 10.0);
+    close(damage(&r, "drain_life"), 510.0);
+    // Siphon Life (41 per 3 s tick, no spell power) at 0 s, Bane of Agony at 1.5 s, Wrack from
+    // 3 to 9 s: Siphon ticks at 3, 6 and 9 s plus 2 extra, Bane ticks at 3.5, 5.5 and 7.5 s
+    // plus 3 extra (6 s / 2 s).
+    let (mut d, c) = certain(&["siphon_life", "bane_of_agony", "wrack"], 9.2);
+    free(&mut d, "siphon_life");
+    free(&mut d, "wrack");
+    d.abilities.get_mut("wrack").unwrap().value.cooldown = 60.0;
+    let r = simulate(&d, &c).unwrap();
+    close(row(&r, "siphon_life").ticks, 5.0);
+    close(damage(&r, "siphon_life"), 5.0 * 41.0);
+    close(row(&r, "bane_of_agony").ticks, 6.0);
+    close(damage(&r, "bane_of_agony"), 6.0 * (552.0 + 133.0) / 12.0);
+}
+
+#[test]
+fn conflagrate_needs_an_immolate_that_landed() {
+    // Without Immolate in the rotation there is nothing to burn.
+    let (mut d, c) = certain(&["conflagrate"], 10.0);
+    free(&mut d, "conflagrate");
+    close(row(&simulate(&d, &c).unwrap(), "conflagrate").casts, 0.0);
+    // Every spell misses: the Immolate never lands, so Conflagrate never goes off.
+    let (mut d, c) = certain(&["immolate", "conflagrate"], 10.0);
+    free(&mut d, "conflagrate");
+    set(&mut d, "spell_miss_base_percent", 100.0);
+    set(&mut d, "spell_miss_floor_percent", 100.0);
+    let r = simulate(&d, &c).unwrap();
+    assert!(row(&r, "immolate").misses > 0.0);
+    close(row(&r, "conflagrate").casts, 0.0);
+}
+
+#[test]
+fn decimation_shortens_soul_fire_cooldown_and_cast_time() {
+    // Soul Fire (6 s cast, 60 s cooldown) and Decimation 2: cooldown 60 - 54 = 6 s.
+    let (d, mut c) = certain(&["soul_fire"], 20.0);
+    close(row(&simulate(&d, &c).unwrap(), "soul_fire").hits, 1.0);
+    talents(&mut c, &DEM_FILL);
+    talents(&mut c, &[("decimation", 2)]);
+    let with = row(&simulate(&d, &c).unwrap(), "soul_fire").hits;
+    close(with, 3.0);
+    // The cast time: Shadow Bolt every 30 s, Soul Fire otherwise (cooldown effect removed).
+    let (mut d, mut c) = certain(&["shadow_bolt", "soul_fire"], 67.0);
+    d.abilities.get_mut("shadow_bolt").unwrap().value.cooldown = 30.0;
+    talents(&mut c, &DEM_FILL);
+    talents(&mut c, &[("decimation", 2)]);
+    let t = d
+        .talents
+        .as_mut()
+        .unwrap()
+        .talents
+        .iter_mut()
+        .find(|t| t.id == "decimation")
+        .unwrap();
+    t.effects.as_mut().unwrap().value[1].by_rank = Some(vec![0.0, 0.0]);
+    // Soul Fire at 3 s lands at 9 s; the bolt at 60 s lands at 63 s, in the last 35%
+    // (from 43.55 s): the Soul Fire after it casts in 3.6 s and lands at 66.6 s. Without the
+    // talent the second lands at 69 s, after the fight.
+    close(row(&simulate(&d, &c).unwrap(), "soul_fire").hits, 2.0);
+    c.talents.remove("decimation");
+    close(row(&simulate(&d, &c).unwrap(), "soul_fire").hits, 1.0);
+}
+
+#[test]
+fn spirit_regeneration_uses_the_warlock_base() {
+    let d = data();
+    close(d.values["spirit_regen_base"].value, 8.0);
+    close(d.values["spirit_regen_per_spirit"].value, 0.2);
+    // Mana comes back in 2 s steps of 8 + spirit / 5, but not for 5 s after a cast: one Shadow
+    // Bolt (380 mana, paid when it lands at 3 s) of a human (spirit 132) in a 2743 pool.
+    let (mut d, mut c) = certain(&["shadow_bolt"], 16.0);
+    d.abilities.get_mut("shadow_bolt").unwrap().value.cooldown = 60.0;
+    set(&mut d, "spirit_regen_base", 8.0);
+    set(&mut d, "spirit_regen_per_spirit", 0.2);
+    c.race = Some("human".into());
+    let spirit = derive_stats(&d, &c).unwrap().spirit;
+    close(spirit, 132.0);
+    let r = simulate(&d, &c).unwrap();
+    let at = |t: f64| r.mana.iter().find(|p| p.time == t).unwrap().mana;
+    // 8 + 132 / 5 = 34.4 per tick; the first two ticks come by 10 s, four by 15 s.
+    close(at(5.0), 2743.0 - 380.0);
+    close(at(10.0), 2363.0 + 2.0 * 34.4);
+    close(at(15.0), 2363.0 + 4.0 * 34.4);
+}

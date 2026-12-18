@@ -656,6 +656,7 @@ impl<'a> Model<'a> {
                                 tick *= self.crit_mult[j + 1];
                                 out.tally[j + 1].crits += 1.0;
                             }
+                            self.maybe_trance(j, rng, extra);
                             out.tally[j + 1].credit(tick, ds.on_add);
                             out.tally[j + 1].ticks += 1.0;
                             out.add_dot(t, tick, ds.on_add);

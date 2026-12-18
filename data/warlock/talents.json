@@ -716,9 +716,9 @@
       }
      }
     ],
-    "status": "sourced",
+    "status": "placeholder",
     "source": "fc-site: /talents/warlock (build 1.60.1.71427, read 18 Dec 2026)",
-    "note": "Soul Fire cooldown -45 / -90% (60 s); against a target under 35% health (the last 35% of the fight) Shadow Bolt and Searing Pain deal +3 / 6% and, for 10 s after such a cast, Soul Fire casts 20 / 40% faster."
+    "note": "Health is not modelled: the last 35% of the fight stands in for under 35% health (placeholder). Soul Fire cooldown -45 / -90% (60 s); against a target under 35% health (the last 35% of the fight) Shadow Bolt and Searing Pain deal +3 / 6% and, for 10 s after such a cast, Soul Fire casts 20 / 40% faster."
    }
   },
   {

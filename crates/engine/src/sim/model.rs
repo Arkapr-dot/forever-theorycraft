@@ -1110,7 +1110,13 @@ impl<'a> Model<'a> {
         self.triggered
             .iter()
             .zip(trigger_until)
-            .filter(|(e, until)| kinds.contains(&e.kind) && **until > t + EPS)
+            .filter(|(e, until)| {
+                // "You deal": a demon's spells only get the debuff on the target.
+                let own = e.kind != EffectKind::ShadowDamageTakenPercent;
+                kinds.contains(&e.kind)
+                    && **until > t + EPS
+                    && !(own && self.abilities[i].1.autocast)
+            })
             .map(|(e, _)| 1.0 + e.amount / 100.0)
             .product()
     }
