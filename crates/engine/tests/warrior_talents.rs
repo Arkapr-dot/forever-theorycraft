@@ -394,3 +394,70 @@ fn shield_slam_needs_a_shield() {
     assert_eq!(casts_of(&r, "shield_slam"), 2.0);
     close(damage_of(&r, "shield_slam"), 1310.0);
 }
+
+/// Fixed-seed golden: an Arms warrior in Battle Stance with a two-hander, Rend, Overpower
+/// (Bloodthrill, Improved Overpower), Slam, Spearing Strike and Enrage, with the normal
+/// miss, dodge and crit tables. A changed number means the model changed.
+#[test]
+fn arms_rotation_golden() {
+    let mut d = data();
+    let mut c = Character::from_json(r#"{"class": "warrior", "level": 60}"#).unwrap();
+    c.weapon = Some(weapon(300.0, 3.4, "two_handed_sword"));
+    c.gear_crit_percent = 10.0;
+    c.gear_hit_percent = 6.0;
+    c.gear_attack_power = 900.0;
+    c.target_level_diff = 3;
+    c.stance = Some("battle".into());
+    c.fight.target_armor = 3731.0;
+    c.fight.iterations = 200;
+    c.fight.duration_seconds = 120.0;
+    c.fight.boss_attacks = Some(forever_engine::BossAttacks {
+        interval_seconds: 2.0,
+        avoided_percent: 0.0,
+    });
+    free_talents(
+        &mut d,
+        &[
+            "bloodthrill",
+            "improved_overpower",
+            "improved_rend",
+            "improved_slam",
+            "improved_tactical_mastery",
+            "two_handed_weapon_specialization",
+            "enrage",
+            "spearing_strike",
+            "mortal_strike",
+            "focused_rage",
+        ],
+    );
+    for (t, r) in [
+        ("bloodthrill", 2),
+        ("improved_overpower", 2),
+        ("improved_rend", 3),
+        ("improved_slam", 2),
+        ("two_handed_weapon_specialization", 3),
+        ("enrage", 5),
+        ("spearing_strike", 1),
+        ("mortal_strike", 1),
+        ("focused_rage", 3),
+    ] {
+        c.talents.insert(t.into(), r);
+    }
+    c.rotation = [
+        "rend",
+        "mortal_strike",
+        "overpower",
+        "spearing_strike",
+        "slam",
+        "heroic_strike",
+    ]
+    .iter()
+    .map(|s| s.to_string())
+    .collect();
+    let a = simulate(&d, &c).unwrap();
+    let b = simulate(&d, &c).unwrap();
+    assert_eq!(a.dps_mean, b.dps_mean);
+    assert!((a.dps_mean - ARMS_DPS).abs() < 1e-6, "dps {}", a.dps_mean);
+}
+
+const ARMS_DPS: f64 = 205.12848854278087;
