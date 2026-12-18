@@ -222,7 +222,7 @@
 {"class":"warlock","key":"spell_miss_floor_percent","value":1.0,"position":9,"status":"placeholder","note":"Classic: spell miss never goes below 1%."}
 {"class":"warlock","key":"gcd_seconds","value":1.5,"position":10,"status":"placeholder","note":"Global cooldown, 1.5 s as for the Forever hunter (fh-wiki); not measured for spells."}
 {"class":"warlock","key":"mana_tick_seconds","value":2.0,"position":11,"status":"sourced","source":"cmangos core (see data/SOURCES.md)","note":"Regeneration tick.","source_id":"cmangos"}
-{"class":"warlock","key":"spirit_regen_base","value":15.0,"position":12,"status":"placeholder","note":"Mana per 2 s tick from spirit = 15 + spirit / 5 is the hunter formula (Classic); the Classic warlock formula uses intellect and a class factor, not read here. Classic formula, not confirmed for Forever: check the in-game spirit regeneration."}
+{"class":"warlock","key":"spirit_regen_base","value":8.0,"position":12,"status":"placeholder","note":"Mana per 2 s tick from spirit = 8 + spirit / 5 (the verifier's reading of the Classic warlock regeneration at level 60; the hunter's 15 is not the warlock's). Classic formula, not confirmed for Forever: check the in-game spirit regeneration."}
 {"class":"warlock","key":"spirit_regen_per_spirit","value":0.2,"position":13,"status":"placeholder","note":"See spirit_regen_base."}
 {"class":"warlock","key":"five_second_rule_seconds","value":5.0,"position":14,"status":"sourced","source":"cmangos core (see data/SOURCES.md)","note":"Spirit regeneration pauses 5 s after spending mana.","source_id":"cmangos"}
 {"class":"warlock","key":"default_weapon_dps_base","value":3.5,"position":15,"status":"placeholder","note":"Wand damage per second at level 0 (hunter bow stand-in)."}

@@ -71,9 +71,9 @@
    "note": "Regeneration tick."
   },
   "spirit_regen_base": {
-   "value": 15.0,
+   "value": 8.0,
    "status": "placeholder",
-   "note": "Mana per 2 s tick from spirit = 15 + spirit / 5 is the hunter formula (Classic); the Classic warlock formula uses intellect and a class factor, not read here. Classic formula, not confirmed for Forever: check the in-game spirit regeneration."
+   "note": "Mana per 2 s tick from spirit = 8 + spirit / 5 (the verifier's reading of the Classic warlock regeneration at level 60; the hunter's 15 is not the warlock's). Classic formula, not confirmed for Forever: check the in-game spirit regeneration."
   },
   "spirit_regen_per_spirit": {
    "value": 0.2,

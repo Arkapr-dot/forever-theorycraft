@@ -329,7 +329,7 @@ fn warlock_golden() {
     assert!((a.dps_mean - GOLDEN_DPS).abs() < 1e-6, "dps {}", a.dps_mean);
 }
 
-const GOLDEN_DPS: f64 = 221.17599918722232;
+const GOLDEN_DPS: f64 = 221.13929449611118;
 
 #[test]
 fn gear_spell_damage_is_read_for_casters_only() {
@@ -354,4 +354,106 @@ fn gear_spell_damage_is_read_for_casters_only() {
     let (out, summary) = apply_gear(&hunter, &h, &db).unwrap();
     close(out.gear_spell_damage, 0.0);
     assert!(summary.other.contains_key("spell_damage"));
+}
+
+// ---- Talents that change one number each ----
+
+/// Points that open the Affliction tiers and change no number in these cases.
+const FILL: [(&str, u32); 5] = [
+    ("improved_life_tap", 2),
+    ("suppression", 5),
+    ("grim_reach", 2),
+    ("soul_harvest", 2),
+    ("improved_drains", 3),
+];
+
+#[test]
+fn shadow_mastery_raises_shadow_damage() {
+    let (d, mut c) = certain(&["shadow_bolt"], 20.0);
+    // 14 points to tier 2, Fel Concentration 3, Amplify Curse 1, Pandemic 3, Improved Bane
+    // of Agony 2 and Nightfall 2 reach the 25 points tier 5 needs; none changes a bolt.
+    talents(&mut c, &FILL);
+    talents(
+        &mut c,
+        &[
+            ("fel_concentration", 3),
+            ("amplify_curse", 1),
+            ("pandemic", 3),
+            ("improved_bane_of_agony", 2),
+            ("nightfall", 2),
+            ("shadow_mastery", 5),
+        ],
+    );
+    let r = simulate(&d, &c).unwrap();
+    close(damage(&r, "shadow_bolt"), 6.0 * (268.0 + 857.0) * 1.10);
+}
+
+#[test]
+fn malevolence_adds_crit_to_shadow_spells() {
+    let (d, mut c) = certain(&["shadow_bolt"], 3000.0);
+    talents(&mut c, &FILL);
+    talents(&mut c, &[("fel_concentration", 3), ("malevolence", 5)]);
+    c.fight.iterations = 5;
+    let r = simulate(&d, &c).unwrap();
+    let s = row(&r, "shadow_bolt");
+    let share = s.crits / (s.hits + s.crits);
+    assert!((share - 0.05).abs() < 0.01, "{share}");
+}
+
+#[test]
+fn pandemic_raises_the_crit_bonus_of_damage_over_time() {
+    let (d, mut c) = certain(&["corruption"], 19.0);
+    c.gear_crit_percent = 100.0;
+    talents(&mut c, &FILL);
+    talents(&mut c, &[("pandemic", 3)]);
+    let r = simulate(&d, &c).unwrap();
+    // Five ticks of 106.33, each a crit: 1.5 + 100% of the 0.5 bonus = 2.0.
+    close(damage(&r, "corruption"), 5.0 * (438.0 + 200.0) / 6.0 * 2.0);
+    c.talents.clear();
+    close(
+        damage(&simulate(&d, &c).unwrap(), "corruption"),
+        5.0 * (438.0 + 200.0) / 6.0 * 1.5,
+    );
+}
+
+#[test]
+fn agonizing_flames_raises_destruction_damage() {
+    let (d, mut c) = certain(&["shadow_bolt"], 20.0);
+    // 15 Destruction points first: Destructive Reach 2, Improved Shadow Bolt 5 (no crit, no
+    // effect), Molten Skin 5, Cataclysm 3 (mana is not short).
+    talents(
+        &mut c,
+        &[
+            ("destructive_reach", 2),
+            ("improved_shadow_bolt", 5),
+            ("molten_skin", 5),
+            ("cataclysm", 3),
+            ("agonizing_flames", 3),
+        ],
+    );
+    let r = simulate(&d, &c).unwrap();
+    close(damage(&r, "shadow_bolt"), 6.0 * (268.0 + 857.0) * 1.10);
+}
+
+#[test]
+fn cataclysm_cheapens_destruction_spells() {
+    // 700 mana, no regeneration. Bane 5 makes bolts 2.5 s. At 380 mana: one bolt (320 left is
+    // too little). At 380 x 0.9 = 342: 700 -> 358 -> 16, two bolts.
+    let (d, mut c) = certain(&["shadow_bolt"], 12.0);
+    c.mana = 700.0;
+    talents(&mut c, &[("bane", 5)]);
+    close(row(&simulate(&d, &c).unwrap(), "shadow_bolt").hits, 1.0);
+    talents(&mut c, &[("cataclysm", 3)]);
+    close(row(&simulate(&d, &c).unwrap(), "shadow_bolt").hits, 2.0);
+}
+
+#[test]
+fn improved_bane_of_agony_raises_its_damage() {
+    let (d, mut c) = certain(&["bane_of_agony"], 25.0);
+    talents(&mut c, &FILL);
+    talents(&mut c, &[("improved_bane_of_agony", 2)]);
+    close(
+        damage(&simulate(&d, &c).unwrap(), "bane_of_agony"),
+        (552.0 + 133.0) * 1.10,
+    );
 }
