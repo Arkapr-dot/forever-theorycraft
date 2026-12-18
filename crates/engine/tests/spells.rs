@@ -403,6 +403,30 @@ fn fireball_damage_over_time_ticks_with_spell_power_and_curse() {
 }
 
 #[test]
+fn ignite_ticks_count_arcane_power_once() {
+    let mut d = data();
+    fixed(&mut d, "fireball", 1000.0, 0.0);
+    d.abilities.get_mut("arcane_power").unwrap().value.talent = None;
+    let mut plain = mage(&["fireball"], 10.0);
+    plain.gear_crit_percent = 100.0;
+    talents(&mut plain, &[("incineration", 5), ("ignite", 5)]);
+    let mut boosted = mage(&["arcane_power", "fireball"], 10.0);
+    boosted.gear_crit_percent = 100.0;
+    talents(&mut boosted, &[("incineration", 5), ("ignite", 5)]);
+    let burn = |r: &forever_engine::SimResult| {
+        let i = r.sources.iter().find(|s| s.name == "ignite").unwrap();
+        let f = r.sources.iter().find(|s| s.name == "fireball").unwrap();
+        (i.damage / f.damage, f.damage / f.casts)
+    };
+    let (share0, hit0) = burn(&simulate(&d, &plain).unwrap());
+    let (share1, hit1) = burn(&simulate(&d, &boosted).unwrap());
+    // Arcane Power raises each crit by 30%; Ignite follows once, so its share of the direct
+    // damage per cast keeps the same ratio.
+    close(hit1 / hit0, 1.3);
+    assert!((share1 / share0 - 1.0).abs() < 0.05, "{share0} {share1}");
+}
+
+#[test]
 fn ignite_takes_forty_percent_of_the_crit_with_curse_of_the_elements_included() {
     let mut d = data();
     fixed(&mut d, "fireball", 1000.0, 0.0);

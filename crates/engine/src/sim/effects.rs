@@ -497,7 +497,7 @@ impl<'a> Model<'a> {
         // Ignite: a share of the crit's damage burns on, a stack per crit up to the maximum.
         let d = self.abilities[g].1.dot.as_ref().expect("a passive burning");
         let ticks = (d.duration / d.tick_interval).round().max(1.0);
-        let factor = self.fight.damage_factor(t);
+        let factor = self.damage_factor(t);
         let per_tick = if factor > 0.0 {
             dmg / factor * self.crit_dot[i] / 100.0 / ticks
         } else {
