@@ -162,12 +162,12 @@
      {
       "kind": "damage_percent",
       "per_rank": 3,
-      "abilities": ["pet"]
+      "abilities": ["pet", "summon_hawk"]
      }
     ],
     "status": "sourced",
     "source": "fc-site: /talents/hunter (build 1.60.1.71427): pet and hawk damage +3% per rank",
-    "note": "Pet damage only; hawks are not simulated."
+    "note": "Pet and Summon Hawk damage +3% per rank."
    }
   },
   {
@@ -215,7 +215,7 @@
     ],
     "status": "sourced",
     "source": "fc-site: /talents/hunter (build 1.60.1.71427): pet and hawk crit chance +2% per rank",
-    "note": "Added to the pet's crit chance; hawks are not simulated."
+    "note": "Added to the pet's crit chance. Summon Hawk's damage over time cannot crit in the simulation (placeholder), so the hawk part has no effect."
    }
   },
   {

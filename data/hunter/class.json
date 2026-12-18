@@ -978,9 +978,9 @@
      }
     ]
    },
-   "status": "placeholder",
+   "status": "conflict",
    "source": "fc-site spellbook (build 1.60.1.71542, read 18 Dec 2026): spells 13795, 14302 to 14305 (ranks 1 to 5)",
-   "note": "Rank 5 (level 56): 690 Fire damage over 15 s, 245 mana, instant, 30 s cooldown (15 s in Classic), all from the spellbook; Forever traps may be placed in combat. Placeholders (check in game): the trap triggers at once on the boss, never misses or crits, takes no armor and no fire resistance, no attack power scales it, a tick every 3 s, and all traps share one cooldown (Classic rule)."
+   "note": "Rank 5 (level 56): 690 Fire damage over 15 s, 245 mana, instant, 30 s cooldown (15 s in Classic), all from the spellbook; Forever traps may be placed in combat. Placeholders (check in game): the trap triggers at once on the boss, never misses or crits, takes no armor and no fire resistance, no attack power scales it, a tick every 3 s, and all traps share one cooldown (Classic rule). Tick interval (conflict): the Forever spellbook gives none and keeps 3 s here; Classic's fire trap tick is reported as 2 s, which changes only how many ticks fit in the fight and its end, not the total."
   },
   "explosive_trap": {
    "value": {
@@ -1022,9 +1022,9 @@
      }
     ]
    },
-   "status": "placeholder",
+   "status": "conflict",
    "source": "fc-site spellbook (build 1.60.1.71542, read 18 Dec 2026): spells 13813, 14316, 14317 (ranks 1 to 3)",
-   "note": "Rank 3 (level 54): 208 to 264 Fire damage (236 average) and 330 more over 20 s to all within 10 yards, 520 mana, instant, 30 s cooldown (15 s in Classic). Same placeholders as Immolation Trap (check in game); only the main target is hit."
+   "note": "Rank 3 (level 54): 208 to 264 Fire damage (236 average) and 330 more over 20 s to all within 10 yards, 520 mana, instant, 30 s cooldown (15 s in Classic). Same placeholders as Immolation Trap (check in game); only the main target is hit. Tick interval (conflict): the Forever spellbook gives none and keeps 3 s here; Classic's fire trap tick is reported as 2 s, which changes only how many ticks fit in the fight and its end, not the total."
   }
  },
  "races": {

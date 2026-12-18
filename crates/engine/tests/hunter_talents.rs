@@ -511,3 +511,13 @@ fn survival_weave_golden() {
         a.dps_mean
     );
 }
+
+#[test]
+fn unleashed_fury_raises_summon_hawk_damage_hand_calculated() {
+    let (mut d, mut c) = certain();
+    take(&mut d, &mut c, &[("summon_hawk", 1), ("unleashed_fury", 5)]);
+    c.rotation = vec!["summon_hawk".into()];
+    // 9 ticks of 82 / 6, +15%.
+    let r = simulate(&d, &c).unwrap();
+    close(row(&r, "summon_hawk").damage, 9.0 * 82.0 / 6.0 * 1.15);
+}
