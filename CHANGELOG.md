@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Desktop app skeleton: a Tauri 2 shell (`src-tauri`, its own Cargo workspace) runs the native engine through one `simulate` command, and the web app picks native or WebAssembly at runtime in `web/src/backend.ts`. The JSON request handler moved from the WASM crate into the engine (`request.rs`) so both share it; no numbers change. Installers are not built yet.
 - Fix: the druid's Cat | Dire Bear choice is a switch on its own row under the name, so a long form name no longer wraps the class line to a second row.
 - Fix: the boss menu lists only the bosses of the raid chosen beside it, and it opens above the tabs instead of under them.
 - The druid is simulated as a level 60 Feral cat: Cat Form attack power and the form's own attack, Shred, Claw, Rake, Rip, Ferocious Bite (with its energy conversion) and the Feral talents with a damage effect, including Rend and Tear against the druid's own bleeds. The druid stays in Cat Form (no powershifting), and Omen of Clarity is left out; a notice on the character card says so. `form: "bear"` plays Dire Bear Form for fun: Maul and Swipe on the warrior's rage model, rage from damage dealt only, doubled on crits, with Enrage, Blood Frenzy, Ferocity, Savage Fury and Feral Instinct. Cat attack power now uses 3 x level (the TBC 2 x level was wrong) plus Cat Form's +12.

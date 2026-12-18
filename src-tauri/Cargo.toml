@@ -1,0 +1,21 @@
+# The desktop app: a Tauri 2 shell around the web build and the native engine.
+# Its own workspace, so the root `cargo test` and CI never need the system webview libraries.
+[workspace]
+
+[package]
+name = "forever-desktop"
+version = "0.3.0"
+edition = "2024"
+publish = false
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+forever-engine = { path = "../crates/engine" }
+tauri = { version = "2", features = [] }
+serde_json = "1"
+
+[profile.release]
+opt-level = 3
+lto = true
