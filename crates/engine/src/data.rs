@@ -732,6 +732,12 @@ impl Ability {
         self.deals_direct_damage() || self.dot.is_some() || self.armor_debuff.is_some()
     }
 
+    /// Elemental Focus starts and uses on damage spells with a direct hit: the dot-only
+    /// Searing and Magma Totems neither start nor use it.
+    pub fn uses_clearcast(&self) -> bool {
+        self.spell && self.deals_direct_damage()
+    }
+
     pub fn deals_direct_damage(&self) -> bool {
         self.weapon_damage
             || self.flat_damage > 0.0

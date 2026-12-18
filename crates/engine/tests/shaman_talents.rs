@@ -173,8 +173,8 @@ fn elemental_alacrity_shortens_bolts_and_call_of_thunder_adds_crit() {
 
 #[test]
 fn convection_and_call_of_thunder_cut_the_bolt_cost_together() {
-    // Lightning Bolt costs 220. With 100 mana it needs the cost below 100: Convection 5
-    // (-10%) alone gives 198, Call of Thunder alone (-50%) 110, both together 220 x 0.4 = 88.
+    // Lightning Bolt costs 220. The cuts add up: 220 x (1 - 0.10 - 0.50) = 88 fits 90 mana;
+    // multiplied (220 x 0.9 x 0.5 = 99) it would not. Either talent alone (198, 110) does not.
     let (mut d, mut c) = costed(1.0, &["lightning_bolt"]);
     c.mana = 100.0;
     let casts =
@@ -336,4 +336,308 @@ fn lightning_overload_adds_a_half_damage_bolt() {
     let s = source(&r, "lightning_bolt");
     let per_cast = s.damage; // one bolt lands per 3 s fight
     assert!((per_cast - 361.5 * 1.15).abs() < 361.5 * 0.05, "{per_cast}");
+}
+
+/// Hits with a 6 s weapon proc Maelstrom Weapon at rank 5: 10 x 6 / 60 = 100%.
+#[test]
+fn maelstrom_weapon_one_stack_speeds_and_strengthens_one_bolt_then_resets() {
+    // Auto attack at 0 s gives one stack: the bolt takes 2.5 x 0.8 = 2.0 s and hits for
+    // 361.5 x (1 + 0.15) = 415.725. The stacks are gone after it: the next bolt is plain.
+    // Bolts start at 0, 2, 4.5, 7, 9, 11.5, 14, 16 and 18.5 s; the one at 20 s counts as a start.
+    let (mut d, mut c) = certain(20.0, &["lightning_bolt"]);
+    c.weapon = Some(weapon(100.0, 6.0));
+    let base = simulate(&d, &c).unwrap();
+    assert_eq!(source(&base, "lightning_bolt").casts, 9.0);
+    take(&mut d, &mut c, "maelstrom_weapon", 5);
+    let r = simulate(&d, &c).unwrap();
+    let lb = source(&r, "lightning_bolt");
+    assert_eq!(lb.casts, 9.0);
+    // Landed bolts at 2, 4.5, 7, 9, 11.5, 14, 16 and 18.5 s; the three after a swing
+    // (2, 9 and 16 s) carry the stack.
+    close(lb.damage, 3.0 * 361.5 * 1.15 + 5.0 * 361.5);
+}
+
+#[test]
+fn maelstrom_weapon_five_stacks_make_the_bolt_instant_and_free() {
+    // Both hands with Windfury Weapon always procs: main hit, off hit and four extra attacks
+    // are six landed hits at 0 s, capped at five stacks: -100% cast time (instant), -100% mana,
+    // +5 x 15% = +75% damage.
+    let (mut d, mut c) = costed(1.0, &["lightning_bolt"]);
+    d.abilities
+        .get_mut("windfury_weapon")
+        .unwrap()
+        .value
+        .weapon_proc
+        .as_mut()
+        .unwrap()
+        .chance_percent = 100.0;
+    c.weapon = Some(weapon(100.0, 6.0));
+    c.off_hand = Some(weapon(100.0, 6.0));
+    c.weapon_poisons = [
+        Some("windfury_weapon".into()),
+        Some("windfury_weapon".into()),
+    ];
+    c.mana = 10.0; // 220 would be far too much
+    assert_eq!(damage(&d, &c, "lightning_bolt"), 0.0);
+    take(&mut d, &mut c, "maelstrom_weapon", 5);
+    close(damage(&d, &c, "lightning_bolt"), 361.5 * 1.75);
+}
+
+#[test]
+fn maelstrom_weapon_stack_cuts_the_mana_cost_by_a_fifth() {
+    // A 6 s weapon gives one stack at 0 s: the bolt costs 220 x 0.8 = 176. 180 mana pays
+    // for it, and does not pay for 220 without the talent.
+    let (mut d, mut c) = costed(2.2, &["lightning_bolt"]);
+    c.weapon = Some(weapon(100.0, 6.0));
+    c.mana = 180.0;
+    assert_eq!(damage(&d, &c, "lightning_bolt"), 0.0);
+    take(&mut d, &mut c, "maelstrom_weapon", 5);
+    close(damage(&d, &c, "lightning_bolt"), 361.5 * 1.15);
+}
+
+#[test]
+fn maelstrom_weapon_adds_spell_hit_by_rank() {
+    // Rank 5 gives 9% spell hit: a +3 boss's 17% spell miss becomes 8%.
+    let (mut d, mut c) = certain(1.0, &["earth_shock"]);
+    c.target_level_diff = 3;
+    c.fight.iterations = 6000;
+    c.fight.seed = 3;
+    set(&mut d, "spell_miss_percent_diff_3", 17.0);
+    take(&mut d, &mut c, "maelstrom_weapon", 5);
+    let r = simulate(&d, &c).unwrap();
+    let s = source(&r, "earth_shock");
+    assert!(
+        (s.misses / s.casts - 0.08).abs() < 0.02,
+        "{}",
+        s.misses / s.casts
+    );
+}
+
+#[test]
+fn fire_nova_hits_for_245_5_plus_spell_power_coefficient() {
+    // Rank 5, 10 s cooldown: casts at 0 and 10 s in 11 s. 100 spell power x 0.214 = 21.4.
+    let (d, mut c) = certain(11.0, &["fire_nova"]);
+    let r = simulate(&d, &c).unwrap();
+    assert_eq!(source(&r, "fire_nova").casts, 2.0);
+    close(source(&r, "fire_nova").damage, 2.0 * 245.5);
+    c.gear_spell_power = 100.0;
+    close(damage(&d, &c, "fire_nova"), 2.0 * (245.5 + 21.4));
+}
+
+#[test]
+fn chain_lightning_adds_spell_power_times_its_coefficient() {
+    let (d, mut c) = certain(3.0, &["chain_lightning"]);
+    c.gear_spell_power = 100.0;
+    close(damage(&d, &c, "chain_lightning"), 523.5 + 71.4);
+}
+
+#[test]
+fn searing_totem_ticks_25_times_for_47() {
+    // 1175 over 55 s every 2.2 s: 25 ticks of 47.
+    let (d, c) = certain(56.0, &["searing_totem"]);
+    let r = simulate(&d, &c).unwrap();
+    let s = source(&r, "searing_totem");
+    assert_eq!(s.casts, 2.0); // recast when it runs out at 55 s; its first tick is at 57.2 s
+    assert_eq!(s.ticks, 25.0);
+    close(s.damage, 1175.0);
+}
+
+#[test]
+fn magma_totem_ticks_10_times_for_73() {
+    // 730 over 20 s every 2 s: 10 ticks of 73.
+    let (d, c) = certain(21.0, &["magma_totem"]);
+    let r = simulate(&d, &c).unwrap();
+    let s = source(&r, "magma_totem");
+    assert_eq!(s.ticks, 10.0);
+    close(s.damage, 730.0);
+}
+
+#[test]
+fn elemental_fury_also_raises_totem_crits() {
+    // Every tick crits: 47 x 1.5 without the talent, 47 x 2.0 with five points.
+    let (mut d, mut c) = certain(56.0, &["searing_totem"]);
+    c.gear_spell_crit_percent = 200.0;
+    close(damage(&d, &c, "searing_totem"), 1175.0 * 1.5);
+    take(&mut d, &mut c, "elemental_fury", 5);
+    close(damage(&d, &c, "searing_totem"), 1175.0 * 2.0);
+}
+
+#[test]
+fn mana_tide_totem_restores_1160_mana() {
+    // The totem waits until 1160 fits in the pool. Pool 1700: Magma Totem 650, Earth Shock 450
+    // and Fire Nova 375 leave 225; the totem costs 60 and restores 1160: 225 - 60 + 1160 = 1325.
+    let (mut d, mut c) = costed(
+        6.0,
+        &["magma_totem", "earth_shock", "fire_nova", "mana_tide_totem"],
+    );
+    take(&mut d, &mut c, "mana_tide_totem", 1);
+    c.mana = 1700.0;
+    let r = simulate(&d, &c).unwrap();
+    close(r.mana.last().unwrap().mana, 1325.0);
+}
+
+#[test]
+fn natures_swiftness_makes_the_next_bolt_instant() {
+    // 2 s: only an instant bolt lands (361.5); a plain one would land at 2.5 s.
+    let (d, mut c) = certain(2.0, &["nature_s_swiftness", "lightning_bolt"]);
+    close(damage(&d, &c, "lightning_bolt"), 361.5);
+    c.rotation = vec!["lightning_bolt".into()];
+    close(damage(&d, &c, "lightning_bolt"), 0.0);
+}
+
+#[test]
+fn lightning_mastery_takes_half_a_second_off_the_bolt() {
+    // The buff takes 0.5 s off the cast: 2.0 s lands inside 2.2 s, a 2.5 s bolt does not.
+    let (d, mut c) = certain(2.2, &["lightning_bolt"]);
+    close(damage(&d, &c, "lightning_bolt"), 0.0);
+    c.rotation = vec!["lightning_mastery".into(), "lightning_bolt".into()];
+    close(damage(&d, &c, "lightning_bolt"), 361.5);
+}
+
+#[test]
+fn water_shield_returns_mana_on_a_spell_crit() {
+    // Every bolt crits; each of the first three crits gives 2% of the mana pool.
+    let (mut d, mut c) = costed(1.0, &["water_shield", "lightning_bolt"]);
+    take(&mut d, &mut c, "water_shield", 1);
+    c.gear_spell_crit_percent = 200.0;
+    c.mana = 400.0;
+    c.intellect = 100.0;
+    let r = simulate(&d, &c).unwrap();
+    let pool = derive_stats(&d, &c).unwrap().mana;
+    let last = r.mana.last().unwrap().mana;
+    assert!(last > 400.0 - 220.0 + 0.019 * pool, "{last} {pool}");
+}
+
+#[test]
+fn improved_stormstrike_raises_regeneration_while_casting() {
+    // Stormstrike at 0 s gives +50% spirit regeneration while casting (100% chance at rank 2).
+    let run = |rank: u32| {
+        let (mut d, mut c) = costed(5.0, &["stormstrike", "earth_shock"]);
+        c.spirit = 300.0;
+        c.mana = 2000.0;
+        if rank > 0 {
+            take(&mut d, &mut c, "improved_stormstrike", rank);
+        }
+        simulate(&d, &c).unwrap().mana.last().unwrap().mana
+    };
+    assert!(run(2) > run(0));
+}
+
+#[test]
+fn elemental_devastation_adds_melee_crit_after_a_spell_crit() {
+    let (mut d, mut c) = certain(5.5, &["earth_shock"]);
+    c.weapon = Some(weapon(100.0, 1.0));
+    c.gear_spell_crit_percent = 200.0;
+    c.fight.iterations = 4000;
+    let r = simulate(&d, &c).unwrap();
+    assert_eq!(source(&r, "auto_attack").crits, 0.0);
+    take(&mut d, &mut c, "elemental_devastation", 3);
+    let r = simulate(&d, &c).unwrap();
+    let a = source(&r, "auto_attack");
+    // 9% for the five swings after the shock's crit, of six.
+    assert!(
+        (a.crits / a.hits - 0.09 * 5.0 / 6.0).abs() < 0.015,
+        "{}",
+        a.crits / a.hits
+    );
+}
+
+fn certain_focus(d: &mut ClassData) {
+    for t in d.talents.as_mut().unwrap().talents.iter_mut() {
+        if t.id == "elemental_focus" {
+            t.effects.as_mut().unwrap().value[0].per_rank = Some(100.0);
+        }
+    }
+}
+
+#[test]
+fn elemental_focus_makes_the_next_damage_spell_free() {
+    // 220 mana pays one bolt; with a 10% chance per bolt the casts follow 1 / (1 - 0.1) = 1.111.
+    let (mut d, mut c) = costed(30.0, &["lightning_bolt"]);
+    c.mana = 220.0;
+    c.fight.iterations = 6000;
+    let casts =
+        |d: &ClassData, c: &Character| source(&simulate(d, c).unwrap(), "lightning_bolt").casts;
+    close(casts(&d, &c), 1.0);
+    take(&mut d, &mut c, "elemental_focus", 1);
+    let n = casts(&d, &c);
+    assert!((n - 1.0 / 0.9).abs() < 0.03, "{n}");
+}
+
+#[test]
+fn elemental_focus_is_neither_started_nor_used_by_a_dot_totem() {
+    // Chance 100%. Chain Lightning (495) starts it; Searing Totem (170, no direct hit) must
+    // still pay: with 495 mana there is nothing left for it.
+    let (mut d, mut c) = costed(5.0, &["chain_lightning", "searing_totem"]);
+    certain_focus(&mut d);
+    take(&mut d, &mut c, "elemental_focus", 1);
+    c.mana = 495.0;
+    let r = simulate(&d, &c).unwrap();
+    assert_eq!(source(&r, "chain_lightning").casts, 1.0);
+    assert_eq!(source(&r, "searing_totem").casts, 0.0);
+    // The totem does not start it: after Searing Totem (170 of 170) Chain Lightning pays 495.
+    let (mut d, mut c) = costed(5.0, &["searing_totem", "chain_lightning"]);
+    certain_focus(&mut d);
+    take(&mut d, &mut c, "elemental_focus", 1);
+    c.mana = 170.0;
+    let r = simulate(&d, &c).unwrap();
+    assert_eq!(source(&r, "searing_totem").casts, 1.0);
+    assert_eq!(source(&r, "chain_lightning").casts, 0.0);
+}
+
+#[test]
+fn elemental_weapons_raises_flametongue_and_frostbrand_by_five_percent_per_rank() {
+    let (mut d, mut c) = certain(1.0, &[]);
+    c.weapon = Some(weapon(100.0, 3.7));
+    c.weapon_poisons = [Some("flametongue_weapon".into()), None];
+    close(damage(&d, &c, "flametongue_weapon"), 112.0);
+    take(&mut d, &mut c, "elemental_weapons", 3);
+    close(damage(&d, &c, "flametongue_weapon"), 112.0 * 1.15);
+    // Frostbrand on 20 s of 2 s swings, 1000 fights: every proc hits for 169 x 1.15.
+    c.weapon = Some(weapon(100.0, 2.0));
+    c.weapon_poisons = [Some("frostbrand_weapon".into()), None];
+    c.fight.duration_seconds = 20.0;
+    c.fight.iterations = 200;
+    let r = simulate(&d, &c).unwrap();
+    let fb = source(&r, "frostbrand_weapon");
+    assert!(fb.hits > 0.0);
+    close(fb.damage / fb.hits, 169.0 * 1.15);
+}
+
+#[test]
+fn frostbrand_on_the_off_hand_procs_from_off_hand_swings() {
+    // Off hand 2 s: 9 x 2 / 60 = 30% per off-hand hit; the main hand has no imbue.
+    let (d, mut c) = certain(20.0, &[]);
+    c.off_hand = Some(weapon(100.0, 2.0));
+    c.weapon_poisons = [None, Some("frostbrand_weapon".into())];
+    c.fight.iterations = 1000;
+    let r = simulate(&d, &c).unwrap();
+    let fb = source(&r, "frostbrand_weapon");
+    let swings = r.sources.iter().map(|s| s.name.clone()).collect::<Vec<_>>();
+    assert!(swings.iter().any(|n| n == "auto_attack"));
+    // About 11 off-hand swings per fight (0, 2, ... 20 s) at 30%, with the 169 hit.
+    assert!((fb.hits - 11.0 * 0.30).abs() < 0.4, "{}", fb.hits);
+    close(fb.damage / fb.hits, 169.0);
+}
+
+#[test]
+fn gear_spell_crit_is_suppressed_by_the_boss_level_difference() {
+    // Suppression per level is a class value; 10 spell crit against a +3 boss with 3 per
+    // level leaves 1%, with 4 per level none.
+    let (mut d, mut c) = certain(1.0, &["earth_shock"]);
+    c.gear_spell_crit_percent = 10.0;
+    c.target_level_diff = 3;
+    c.fight.iterations = 8000;
+    set(&mut d, "spell_miss_percent_diff_3", 0.0);
+    set(&mut d, "crit_gear_suppression_per_level", 3.0);
+    let r = simulate(&d, &c).unwrap();
+    let s = source(&r, "earth_shock");
+    assert!(
+        (s.crits / s.hits - 0.01).abs() < 0.008,
+        "{}",
+        s.crits / s.hits
+    );
+    set(&mut d, "crit_gear_suppression_per_level", 4.0);
+    let r = simulate(&d, &c).unwrap();
+    assert_eq!(source(&r, "earth_shock").crits, 0.0);
 }

@@ -247,7 +247,7 @@ impl<'a> Model<'a> {
     /// less per Maelstrom Weapon stack on Lightning Bolt.
     pub(super) fn mana_now(&self, i: usize, out: &RunOut, t: f64) -> f64 {
         let a = &self.abilities[i].1;
-        if a.spell && out.clearcast {
+        if a.uses_clearcast() && out.clearcast {
             return 0.0;
         }
         match &self.maelstrom {
@@ -552,7 +552,7 @@ impl<'a> Model<'a> {
                     // Mana is taken when the cast finishes (checked when it starts),
                     // which is also when the five-second rule starts.
                     let cost = self.mana_now(i, &out, t);
-                    out.clearcast = out.clearcast && !self.abilities[i].1.spell;
+                    out.clearcast = out.clearcast && !self.abilities[i].1.uses_clearcast();
                     mana -= cost;
                     if cost > 0.0 {
                         last_mana_use = t;
@@ -783,7 +783,13 @@ impl<'a> Model<'a> {
                         }
                         if d.can_crit
                             && rng.unit() * 100.0
-                                < (self.st_for(d.on_add, t).crit_percent + self.use_crit_now.get())
+                                < (self.st_for(d.on_add, t).crit_percent
+                                    + self.use_crit_now.get()
+                                    + if self.abilities[i].1.spell {
+                                        self.spell_crit_bonus
+                                    } else {
+                                        0.0
+                                    })
                         {
                             dmg *= self.crit_mult[i + 1];
                             out.tally[i + 1].crits += 1.0;
@@ -1055,7 +1061,7 @@ impl<'a> Model<'a> {
                 if ct <= 0.0 {
                     let cost = self.mana_now(i, &out, t);
                     mana -= cost;
-                    out.clearcast = out.clearcast && !a.spell;
+                    out.clearcast = out.clearcast && !a.uses_clearcast();
                     energy -= self.energy_cost(
                         i,
                         ooc && energy + EPS >= self.energy_max,

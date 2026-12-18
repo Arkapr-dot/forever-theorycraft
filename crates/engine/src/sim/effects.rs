@@ -831,7 +831,10 @@ impl<'a> Model<'a> {
         // A damage spell may make the next one free (Elemental Focus), and Lightning
         // Overload may add a second hit of half damage that rolls on its own.
         if a.spell {
-            if self.clearcast_percent > 0.0 && rng.unit() * 100.0 < self.clearcast_percent {
+            if a.uses_clearcast()
+                && self.clearcast_percent > 0.0
+                && rng.unit() * 100.0 < self.clearcast_percent
+            {
                 out.clearcast = true;
             }
             let chance = self.overload[i];

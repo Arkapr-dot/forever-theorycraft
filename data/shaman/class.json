@@ -731,7 +731,7 @@
    },
    "status": "placeholder",
    "source": "fc-site spellbook: foreverchanges.pro/spellbook/shaman, build 1.60.1.71427, read 15 Dec 2026 (spell ids 8024 to 16342)",
-   "note": "Imbue (weapon_poisons slots). Rank 6 (level 56): each hit causes 35 to 112 fire damage depending on weapon speed (ranks 1 to 6 in the spellbook). Assumed: the range runs linearly over weapon speeds 1.2 to 3.7 (Classic's range ratio 0.324 = 1.2 / 3.7 fits), it hits with every landed weapon hit of its hand, is not resisted, crits like a melee hit for 1.5x, spell power adds nothing. Elemental Weapons raises it by 5/10/15%. Check in game."
+   "note": "Imbue (weapon_poisons slots). Rank 6 (level 56): each hit causes 35 to 112 fire damage depending on weapon speed (ranks 1 to 6 in the spellbook). Assumed: the range runs linearly over weapon speeds 1.2 to 3.7 (the minimum to maximum ratio 35 / 112 = 0.3125 is close to Classic 1.2 / 3.7 = 0.324), it hits with every landed weapon hit of its hand, is not resisted, crits like a melee hit for 1.5x, spell power adds nothing. Elemental Weapons raises it by 5/10/15%. Check in game."
   },
   "frostbrand_weapon": {
    "value": {
