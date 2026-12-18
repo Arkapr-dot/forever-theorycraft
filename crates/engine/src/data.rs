@@ -254,6 +254,17 @@ pub struct Ability {
     pub flat_damage: f64,
     #[serde(default)]
     pub rap_coefficient: f64,
+    /// A hunter's melee ability (Raptor Strike): used on a weaving trip in place of the
+    /// white swing, with the special-attack table and the melee weapon, never from the
+    /// rotation's shot order.
+    #[serde(default)]
+    pub weave: bool,
+    /// Usable only while a talent chance has enabled it (Mongoose Bite after Expose Prey).
+    #[serde(default)]
+    pub needs_enable: bool,
+    /// Extra run speed in percent for the way back after it is used (Strider Kick).
+    #[serde(default)]
+    pub weave_speed_percent: f64,
     /// A spell: its school (`fire`, `frost`, ...). A spell rolls the spell table (hit,
     /// then crit), deals `min_damage` to `max_damage` plus spell power times
     /// `sp_coefficient`, takes the target's magic damage debuffs and ignores armor.

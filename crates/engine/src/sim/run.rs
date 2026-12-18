@@ -528,7 +528,45 @@ impl<'a> Model<'a> {
                 && at <= t + EPS
             {
                 weave_swing = None;
-                self.weave_swing(w, t, &mut rng, &mut out, &log);
+                // A melee ability replaces the white swing: the first in the rotation that
+                // is ready, affordable and (Mongoose Bite) enabled.
+                let ability = (0..n).find(|&i| {
+                    let a = &self.abilities[i].1;
+                    a.weave
+                        && cd_ready[i] <= t + EPS
+                        && mana + EPS >= self.mana_cost(i, t, &buff_until)
+                        && !(a.needs_enable
+                            && extra
+                                .enabled_until
+                                .get(i)
+                                .is_none_or(|&until| until <= t + EPS))
+                });
+                let landed = match ability {
+                    Some(i) => {
+                        let a = &self.abilities[i].1;
+                        mana -= self.mana_cost(i, t, &buff_until);
+                        last_mana_use = t;
+                        cd_ready[i] = t + a.cooldown;
+                        if let Some(g) = &a.cooldown_group {
+                            for j in 0..n {
+                                if self.abilities[j].1.cooldown_group.as_ref() == Some(g) {
+                                    cd_ready[j] = t + a.cooldown;
+                                }
+                            }
+                        }
+                        if a.needs_enable {
+                            extra.enabled_until[i] = f64::NEG_INFINITY;
+                        }
+                        if a.weave_speed_percent > 0.0 {
+                            weave_back = t + w.back_with(a.weave_speed_percent);
+                        }
+                        self.weave_ability(i, w, t, &mut rng, &mut out, &mut dots, &log)
+                    }
+                    None => self.weave_swing(w, t, &mut rng, &mut out, &log),
+                };
+                if landed {
+                    self.expose_prey(t, &mut rng, &mut extra, &buff_until);
+                }
                 next_melee = t + w.weapon.speed;
                 // A melee swing resets the ranged swing timer (fh-wiki: Melee Weaving).
                 next_auto = (t + interval).max(weave_back);
@@ -638,6 +676,7 @@ impl<'a> Model<'a> {
                 out.add(t, dmg);
                 log(&mut out, t, 0, outcome_name(o), dmg);
                 if dmg > 0.0 {
+                    self.expose_prey(t, &mut rng, &mut extra, &buff_until);
                     self.auto_shot_procs(t, &mut rng, &mut out, &log);
                     // Auto Shot triggers the ranged weapon's procs.
                     self.hit_procs(
@@ -896,6 +935,7 @@ impl<'a> Model<'a> {
                         && t + EPS >= self.usable_from[i]
                         && !(a.next_swing && queued.is_some())
                         && !a.passive
+                        && !a.weave
                         && !(a.crit_streak.is_some() && extra.streak.is_some())
                         && energy + EPS
                             >= self.energy_cost(

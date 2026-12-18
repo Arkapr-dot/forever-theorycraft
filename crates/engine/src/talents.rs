@@ -200,6 +200,15 @@ pub enum EffectKind {
     /// Crit chance in points for the next use of the listed abilities after a kill,
     /// for `magnitude` seconds (Remorseless Attacks).
     KillCritPercent,
+    /// Damage in percent of the next use of the listed abilities after a kill, for
+    /// `magnitude` seconds (Rapid Killing).
+    KillDamagePercent,
+    /// Chance in percent that a landed attack on a target with Hunter's Mark enables the
+    /// listed ability (one with `needs_enable`) for `magnitude` seconds (Expose Prey).
+    MarkedEnableChancePercent,
+    /// A landed hit of the listed abilities leaves a bleed of this share of its damage,
+    /// over the ability's own damage-over-time duration (Lacerating Strikes).
+    BleedOnHitPercent,
     /// Frenzy: with the trigger's chance, a crit of the pet gives it `amount` percent
     /// attack speed for the trigger's seconds. Only the pet model reads it.
     PetFrenzy,
@@ -368,6 +377,36 @@ impl TalentBonuses {
             }
         }
         out
+    }
+
+    /// Damage percent the next use of `source` gets after a kill, and for how many seconds.
+    pub fn kill_damage(&self, source: &str) -> (f64, f64) {
+        let mut out = (0.0, 0.0);
+        for (e, v) in &self.scoped {
+            if e.kind == EffectKind::KillDamagePercent && e.covers(source) {
+                out.0 += v;
+                out.1 = e.magnitude.unwrap_or(0.0);
+            }
+        }
+        out
+    }
+
+    /// Chance in percent that a landed attack on a marked target enables `source`, and the
+    /// seconds it stays enabled.
+    pub fn marked_enable(&self, source: &str) -> (f64, f64) {
+        let mut out = (0.0, 0.0);
+        for (e, v) in &self.scoped {
+            if e.kind == EffectKind::MarkedEnableChancePercent && e.covers(source) {
+                out.0 += v;
+                out.1 = e.magnitude.unwrap_or(0.0);
+            }
+        }
+        out
+    }
+
+    /// Share in percent of a hit of `source` that it leaves as a bleed.
+    pub fn bleed_on_hit_percent(&self, source: &str) -> f64 {
+        self.sum(EffectKind::BleedOnHitPercent, source)
     }
 
     pub fn crit_damage_percent(&self, source: &str) -> f64 {

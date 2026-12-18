@@ -104,3 +104,9 @@
 {"class":"mage","talent":"precision","position":0,"kind":"hit_percent","per_rank":2}
 {"class":"mage","talent":"ice_shards","position":0,"kind":"crit_damage_percent","per_rank":20,"extra":{"abilities":["frostbolt"]}}
 {"class":"mage","talent":"frost_channeling","position":0,"kind":"mana_cost_percent","per_rank":-5,"extra":{"abilities":["frostbolt"]}}
+{"class":"hunter","talent":"savage_strikes","position":0,"kind":"crit_percent","per_rank":2,"extra":{"abilities":["raptor_strike","mongoose_bite","strider_kick"]}}
+{"class":"hunter","talent":"predator_s_edge","position":0,"kind":"crit_damage_percent","per_rank":6,"extra":{"abilities":["raptor_strike","mongoose_bite","strider_kick"]}}
+{"class":"hunter","talent":"clever_traps","position":0,"kind":"damage_percent","per_rank":15,"extra":{"abilities":["immolation_trap","explosive_trap"]}}
+{"class":"hunter","talent":"expose_prey","position":0,"kind":"marked_enable_chance_percent","per_rank":5,"extra":{"abilities":["mongoose_bite"],"magnitude":10}}
+{"class":"hunter","talent":"lacerating_strikes","position":0,"kind":"bleed_on_hit_percent","per_rank":40,"extra":{"abilities":["mongoose_bite"]}}
+{"class":"hunter","talent":"rapid_killing","position":1,"kind":"kill_damage_percent","per_rank":10,"extra":{"abilities":["aimed_shot","multi_shot","arcane_shot","sniper_shot"],"magnitude":20}}

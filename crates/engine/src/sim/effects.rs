@@ -54,6 +54,9 @@ pub(super) struct Extra {
     pub(super) energy_spent: bool,
     /// The latest kill a use of a Remorseless Attacks ability has taken its crit from.
     pub(super) kill_used: Option<f64>,
+    /// Per rotation entry: until when an ability that needs a chance to be enabled
+    /// (Mongoose Bite after Expose Prey) may be used.
+    pub(super) enabled_until: Vec<f64>,
     /// The target's vulnerability to the caster's spells (Improved Scorch): the
     /// ability that applied it, its stacks and when it ends.
     pub(super) vulnerability: Option<(usize, u32, f64)>,
@@ -530,6 +533,22 @@ impl<'a> Model<'a> {
         log(out, t, g + 1, "apply", 0.0);
     }
 
+    /// Expose Prey: a landed attack on a target with Hunter's Mark may enable an ability
+    /// (Mongoose Bite) for a while. Rolls nothing without the talent or without the mark.
+    pub(super) fn expose_prey(&self, t: f64, rng: &mut Rng, extra: &mut Extra, buff_until: &[f64]) {
+        if !self.mark_index.is_some_and(|m| buff_until[m] > t + EPS) {
+            return;
+        }
+        extra
+            .enabled_until
+            .resize(self.enable.len(), f64::NEG_INFINITY);
+        for (i, &(chance, seconds)) in self.enable.iter().enumerate() {
+            if chance > 0.0 && rng.unit() * 100.0 < chance {
+                extra.enabled_until[i] = t + seconds;
+            }
+        }
+    }
+
     /// Applies ability `i` at time `t`; returns its direct damage.
     #[allow(clippy::too_many_arguments)]
     pub(super) fn resolve(
@@ -646,23 +665,35 @@ impl<'a> Model<'a> {
         if sure {
             extra.sure_crit = None;
         }
-        // The newest kill still inside its window gives its crit to this one use.
+        // The newest kill still inside its window gives its crit and damage to this one use.
         let (kill_points, kill_seconds) = self.kill_crit[i];
+        let (kill_percent, kill_damage_seconds) = self.kill_damage[i];
+        let window = kill_seconds.max(kill_damage_seconds);
         let kill = self
             .kills
             .iter()
             .chain(out.kills.iter())
             .copied()
             .filter(|&k| {
-                k <= t + EPS && t < k + kill_seconds - EPS && extra.kill_used.is_none_or(|u| k > u)
+                k <= t + EPS && t < k + window - EPS && extra.kill_used.is_none_or(|u| k > u)
             })
             .fold(f64::NEG_INFINITY, f64::max);
-        let kill_bonus = if kill_points > 0.0 && kill > f64::NEG_INFINITY {
-            extra.kill_used = Some(kill);
+        let after_kill = |points: f64, seconds: f64| {
+            points > 0.0 && kill > f64::NEG_INFINITY && t < kill + seconds - EPS
+        };
+        let kill_bonus = if after_kill(kill_points, kill_seconds) {
             kill_points
         } else {
             0.0
         };
+        let kill_mult = if after_kill(kill_percent, kill_damage_seconds) {
+            1.0 + kill_percent / 100.0
+        } else {
+            1.0
+        };
+        if kill_bonus > 0.0 || kill_mult > 1.0 {
+            extra.kill_used = Some(kill);
+        }
         let bonus = self.crit_bonus[i] + kill_bonus + if sure { 100.0 } else { 0.0 };
         let o = if a.cannot_miss {
             if sure {
@@ -730,7 +761,8 @@ impl<'a> Model<'a> {
                     self.direct_damage(i, o, rng, rap, points, t, a.off_hand, debuff)
                 } * self.damage_factor(t)
                     * poisoned
-                    * bleeding;
+                    * bleeding
+                    * kill_mult;
                 extra.energy_spent = a.energy_conversion > 0.0;
             }
             if let Some(d) = &a.dot {
@@ -861,6 +893,9 @@ impl<'a> Model<'a> {
             );
         }
         let any_crit = o == Outcome::Crit || off_crit;
+        if landed(o) {
+            self.expose_prey(t, rng, extra, buff_until);
+        }
         // Forever: melee abilities use up Flurry's swings. They do not trigger Unbridled Wrath
         // (combat log: about 10% of Bloodthirst and Execute hits, against 60% of white hits).
         if self.stats.melee.is_some() && a.deals_direct_damage() && !a.next_swing && landed(o) {

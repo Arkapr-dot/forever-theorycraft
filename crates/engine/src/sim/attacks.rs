@@ -388,7 +388,7 @@ impl<'a> Model<'a> {
         rng: &mut Rng,
         out: &mut RunOut,
         log: &impl Fn(&mut RunOut, f64, usize, &str, f64),
-    ) {
+    ) -> bool {
         let row = self.weave_row();
         let o = &w.outcomes;
         let u = rng.unit() * 100.0;
@@ -432,6 +432,95 @@ impl<'a> Model<'a> {
         out.tally[row].credit(dmg, out.on_add);
         out.add(t, dmg);
         log(out, t, row, outcome_name(outcome), dmg);
+        landed(outcome)
+    }
+
+    /// A weaving ability (Raptor Strike, Mongoose Bite, Strider Kick) used in place of the
+    /// white swing: the special-attack table, weapon damage plus attack power at the
+    /// weapon's speed (a share of it for `weapon_percent`) plus the rank's flat damage,
+    /// after armor. A landed Mongoose Bite with Lacerating Strikes leaves a bleed of a share
+    /// of its damage. Returns whether it landed.
+    #[allow(clippy::too_many_arguments)]
+    pub(super) fn weave_ability(
+        &self,
+        i: usize,
+        w: &WeaveModel,
+        t: f64,
+        rng: &mut Rng,
+        out: &mut RunOut,
+        dots: &mut [Option<DotState>],
+        log: &impl Fn(&mut RunOut, f64, usize, &str, f64),
+    ) -> bool {
+        let a = &self.abilities[i].1;
+        let o = w
+            .table_stats
+            .outcomes_with_crit(false, false, self.crit_bonus[i])
+            .expect("melee table set for the weave");
+        let u = rng.unit() * 100.0;
+        let outcome = if u < o.miss {
+            Outcome::Miss
+        } else if u < o.miss + o.dodge {
+            Outcome::Dodge
+        } else if u < o.miss + o.dodge + o.crit {
+            Outcome::Crit
+        } else {
+            Outcome::Hit
+        };
+        let tl = &mut out.tally[i + 1];
+        tl.casts += 1.0;
+        match outcome {
+            Outcome::Miss => tl.misses += 1.0,
+            Outcome::Dodge => tl.dodges += 1.0,
+            Outcome::Crit => tl.crits += 1.0,
+            _ => tl.hits += 1.0,
+        }
+        let mut dmg = 0.0;
+        if landed(outcome) {
+            let wp = &w.weapon;
+            let weapon = wp.min_damage
+                + rng.unit() * (wp.max_damage - wp.min_damage)
+                + w.attack_power / self.rap_divisor * wp.speed;
+            let armor = if a.armor_applies {
+                self.hand_armor(false, t, out.debuff_armor(t))
+            } else {
+                1.0
+            };
+            let crit = if outcome == Outcome::Crit {
+                self.crit_mult[i + 1]
+            } else {
+                1.0
+            };
+            dmg = (weapon * a.weapon_percent / 100.0 + a.flat_damage)
+                * self.damage_mult[i + 1]
+                * armor
+                * crit
+                * self.fight.damage_factor(t);
+            // Lacerating Strikes: a share of the damage again as a bleed that ignores armor.
+            if let (percent, Some(d)) = (self.hit_bleed[i], &a.dot)
+                && percent > 0.0
+            {
+                let ticks = (d.duration / d.tick_interval).round().max(1.0);
+                dots[self.dot_slot(i, t)] = Some(DotState {
+                    next_tick: t + d.tick_interval,
+                    ticks_left: ticks as u32,
+                    tick_damage: dmg * percent
+                        / 100.0
+                        / ticks
+                        / self.fight.damage_factor(t).max(EPS),
+                    rap_per_tick: 0.0,
+                    modifier: 1.0,
+                    can_crit: false,
+                    bleed: true,
+                    on_add: out.on_add,
+                    sp_per_tick: 0.0,
+                    spell: false,
+                });
+            }
+        }
+        out.tally[i + 1].credit(dmg, out.on_add);
+        out.add(t, dmg);
+        log(out, t, i + 1, outcome_name(outcome), dmg);
+        landed(outcome)
     }
 
     /// One white attack of the hunter's pet: `(base DPS + pet attack power / 14) x swing time`

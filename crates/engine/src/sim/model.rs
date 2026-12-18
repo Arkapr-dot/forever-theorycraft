@@ -98,6 +98,15 @@ pub(crate) struct Model<'a> {
     pub(super) spare_energy: Cell<f64>,
     /// Per rotation entry: crit points after a kill and for how long (Remorseless Attacks).
     pub(super) kill_crit: Vec<(f64, f64)>,
+    /// Per rotation entry: damage percent after a kill and for how long (Rapid Killing).
+    pub(super) kill_damage: Vec<(f64, f64)>,
+    /// Per rotation entry: chance in percent that an attack on a marked target enables it,
+    /// and for how many seconds (Expose Prey).
+    pub(super) enable: Vec<(f64, f64)>,
+    /// Per rotation entry: share of a hit's damage that bleeds on (Lacerating Strikes).
+    pub(super) hit_bleed: Vec<f64>,
+    /// Rotation index of Hunter's Mark, the mark Expose Prey asks for.
+    pub(super) mark_index: Option<usize>,
     /// When the fight kills an add the character attacks.
     pub(super) kills: Vec<f64>,
     pub(super) combo_on_hit: Vec<Vec<ComboChance>>,
@@ -189,6 +198,23 @@ pub(super) struct WeaveModel {
     /// at range (each: half the reaction time plus one way through the dead zone).
     pub(super) out_seconds: f64,
     pub(super) back_seconds: f64,
+    /// The character's stats with the melee table, for the special-attack table of a
+    /// weaving ability.
+    pub(super) table_stats: Stats,
+    /// Way back through the dead zone: yards, base run speed in yards a second, extra run
+    /// speed in percent and half the reaction time.
+    pub(super) dead_zone: f64,
+    pub(super) run_speed: f64,
+    pub(super) movement_percent: f64,
+    pub(super) half_reaction: f64,
+}
+
+impl WeaveModel {
+    /// Seconds to run back with `extra` percent more run speed.
+    pub(super) fn back_with(&self, extra: f64) -> f64 {
+        self.dead_zone / (self.run_speed * (1.0 + (self.movement_percent + extra) / 100.0))
+            + self.half_reaction
+    }
 }
 
 /// Shoot for a melee class: the ranged weapon on its own timer.
@@ -647,6 +673,19 @@ impl<'a> Model<'a> {
             .iter()
             .map(|(n, _)| talents.kill_crit(n))
             .collect();
+        let kill_damage = abilities
+            .iter()
+            .map(|(n, _)| talents.kill_damage(n))
+            .collect();
+        let enable = abilities
+            .iter()
+            .map(|(n, _)| talents.marked_enable(n))
+            .collect();
+        let hit_bleed = abilities
+            .iter()
+            .map(|(n, _)| talents.bleed_on_hit_percent(n))
+            .collect();
+        let mark_index = abilities.iter().position(|(n, _)| n == "hunters_mark");
         let combo_on_hit = abilities
             .iter()
             .map(|(n, _)| talents.combo_on_hit(n))
@@ -783,10 +822,18 @@ impl<'a> Model<'a> {
                     + v("map_per_agility")? * stats.agility
                     + v("map_offset")?
                     + c.gear_attack_power;
-                let speed = v("weave_run_speed_yards")? * (1.0 + w.movement_speed_percent / 100.0);
-                let leg = v("weave_dead_zone_yards")? / speed + v("weave_reaction_seconds")? / 2.0;
+                let run_speed = v("weave_run_speed_yards")?;
+                let dead_zone = v("weave_dead_zone_yards")?;
+                let half_reaction = v("weave_reaction_seconds")? / 2.0;
+                let speed = run_speed * (1.0 + w.movement_speed_percent / 100.0);
+                let leg = dead_zone / speed + half_reaction;
                 let ws = with_melee_table(&stats, &table);
                 Some(WeaveModel {
+                    table_stats: ws.clone(),
+                    dead_zone,
+                    run_speed,
+                    movement_percent: w.movement_speed_percent,
+                    half_reaction,
                     weapon: w.weapon.clone(),
                     outcomes: ws.outcomes(true).expect("melee table set above"),
                     glance_low: table.glance_low,
@@ -799,6 +846,11 @@ impl<'a> Model<'a> {
             }
             None => None,
         };
+        if weave.is_none()
+            && let Some((name, _)) = abilities.iter().find(|(_, a)| a.weave)
+        {
+            return Err(format!("{name} is a melee ability: set a melee weave"));
+        }
         let pet = match &c.pet {
             None => None,
             Some(p) => {
@@ -931,6 +983,10 @@ impl<'a> Model<'a> {
             bleeding_percent,
             spare_energy: Cell::new(0.0),
             kill_crit,
+            kill_damage,
+            enable,
+            hit_bleed,
+            mark_index,
             kills: f.kill_times(),
             combo_on_hit,
             max_energy_use,
