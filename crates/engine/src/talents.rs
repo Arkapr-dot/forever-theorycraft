@@ -577,7 +577,11 @@ pub fn talent_bonuses(
                 }
             }
             if let Some(kinds) = &e.sacrificed_demon {
-                if !c.demon_sacrificed.as_ref().is_some_and(|d| kinds.contains(d)) {
+                if !c
+                    .demon_sacrificed
+                    .as_ref()
+                    .is_some_and(|d| kinds.contains(d))
+                {
                     continue;
                 }
             }

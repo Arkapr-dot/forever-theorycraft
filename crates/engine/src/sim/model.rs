@@ -278,10 +278,19 @@ impl<'a> Model<'a> {
             }
             // The demon's spells cast themselves: they join the abilities, not the rotation.
             for (id, t) in &data.abilities {
-                if t.value.autocast && t.value.demon.as_deref() == Some(d.as_str()) && !names.contains(id) {
+                if t.value.autocast
+                    && t.value.demon.as_deref() == Some(d.as_str())
+                    && !names.contains(id)
+                {
                     names.push(id.clone());
                 }
             }
+        }
+        if c.demon.is_some()
+            && c.demon_sacrificed.is_some()
+            && c.talents.get("demonic_pact").copied().unwrap_or(0) == 0
+        {
+            return Err("summoning a demon cancels Demonic Sacrifice without Demonic Pact".into());
         }
         if let Some(d) = &c.demon_sacrificed {
             if !["imp", "succubus"].contains(&d.as_str()) {
@@ -1090,15 +1099,18 @@ impl<'a> Model<'a> {
     /// Damage the target takes from ability `i` beyond the character's own bonuses, from
     /// a debuff the character put on it (Improved Shadow Bolt) running at `t`.
     pub(super) fn taken_factor(&self, i: usize, t: f64, trigger_until: &[f64]) -> f64 {
-        if self.abilities[i].1.spell_school.as_deref() != Some("shadow") {
-            return 1.0;
-        }
+        let kinds: [EffectKind; 2] = match self.abilities[i].1.spell_school.as_deref() {
+            Some("shadow") => [
+                EffectKind::ShadowDamageTakenPercent,
+                EffectKind::ShadowDamagePercent,
+            ],
+            Some("fire") => [EffectKind::FireDamagePercent; 2],
+            _ => return 1.0,
+        };
         self.triggered
             .iter()
             .zip(trigger_until)
-            .filter(|(e, until)| {
-                e.kind == EffectKind::ShadowDamageTakenPercent && **until > t + EPS
-            })
+            .filter(|(e, until)| kinds.contains(&e.kind) && **until > t + EPS)
             .map(|(e, _)| 1.0 + e.amount / 100.0)
             .product()
     }

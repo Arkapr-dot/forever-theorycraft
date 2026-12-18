@@ -42,6 +42,8 @@ export interface Character {
   ability_ranks?: Record<string, number>;
   weapon_skill: number; off_hand_weapon_skill?: number; ammo_dps: number; quiver_haste_percent: number; target_level_diff: number;
   mana: number; mp5: number; rotation: string[];
+  /** A warlock's summoned demon and the demon it sacrificed. */
+  demon?: string; demon_sacrificed?: string;
   /** Poisons put on [main hand, off hand] before the fight; older saves list them in the rotation. */
   weapon_poisons?: [string | null, string | null];
   /** Talent id to rank. */

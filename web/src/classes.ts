@@ -38,6 +38,8 @@ export interface ClassInfo {
   /** Poisons a new character puts on [main hand, off hand]. */
   poisons?: [string, string];
   defaultRace?: string;
+  /** The demon a new warlock summons (the demon spells cast themselves). */
+  demon?: string;
   /** Spec family for boss uptime (shots, melee, casters, mobile_casters). */
   family: string;
   /** Armor and weapon types the class may use, for the item picker. */
@@ -59,7 +61,7 @@ export const fightFields: Field[] = [
   f("Random seed", (c) => c.fight.seed, (c, v) => (c.fight.seed = Math.round(v))),
 ];
 
-const ui: Record<string, Pick<ClassInfo, "subtitle" | "rotation" | "defaultRace" | "family" | "talents" | "poisons" | "notice" | "altForm">> = {
+const ui: Record<string, Pick<ClassInfo, "demon" | "subtitle" | "rotation" | "defaultRace" | "family" | "talents" | "poisons" | "notice" | "altForm">> = {
   hunter: {
     family: "shots",
     // 38 Marksmanship / 13 Survival Lone Wolf build, as in examples/night-elf-hunter-60.json.
@@ -101,11 +103,12 @@ const ui: Record<string, Pick<ClassInfo, "subtitle" | "rotation" | "defaultRace"
     defaultRace: "human",
     subtitle: "Affliction and Destruction warlock DPS simulator for WoW Forever",
     notice:
-      "Shadow Bolt, Corruption, Bane of Agony, Immolate and Life Tap are simulated; demon pets, Siphon Life, drains, Incinerate and Conflagrate are not. " +
+      "Shadow Bolt, Corruption, Bane of Agony, Immolate, Life Tap and the talent spells are simulated; the Imp and Succubus spells use placeholder numbers, and the Voidwalker and Felhunter deal no damage here. " +
       "Health is not modelled: Life Tap is used when mana runs out and is always affordable. Spell damage comes from gear only (the Equipment tab). " +
       "Spell coefficients above rank 3, tick lengths, Bane of Agony's ramp, damage over time crits and spirit regeneration are Classic stand-ins or guesses until checked in game.",
     // Damage over time first, then the filler; Life Tap only when the spells no longer fit the mana.
-    rotation: ["corruption", "bane_of_agony", "immolate", "shadow_bolt", "life_tap"],
+    rotation: ["amplify_curse", "corruption", "bane_of_agony", "siphon_life", "immolate", "conflagrate", "incinerate", "shadowburn", "shadow_bolt", "life_tap"],
+    demon: "imp",
   },
   warrior: {
     family: "melee",
@@ -220,6 +223,7 @@ export function newCharacter(cls: ClassInfo, race?: string, level = 60, keep?: P
     target_level_diff: keep?.target_level_diff ?? 3,
     rotation: keep?.rotation && (keep.class ?? "hunter") === cls.id ? [...keep.rotation] : [...cls.rotation],
     talents: {},
+    ...(cls.demon ? { demon: keep?.demon ?? cls.demon } : {}),
     boss: keep?.boss ?? defaultBoss,
     fight: { ...(keep?.fight ?? { duration_seconds: 180, target_armor: 3731, iterations: 1000, seed: 1 }), precast_percent: keep?.fight?.precast_percent ?? DEFAULT_PRECAST },
   };

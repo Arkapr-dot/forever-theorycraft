@@ -329,7 +329,7 @@ fn warlock_golden() {
     assert!((a.dps_mean - GOLDEN_DPS).abs() < 1e-6, "dps {}", a.dps_mean);
 }
 
-const GOLDEN_DPS: f64 = 221.13929449611118;
+const GOLDEN_DPS: f64 = 273.50015549833347;
 
 #[test]
 fn gear_spell_damage_is_read_for_casters_only() {
@@ -456,4 +456,272 @@ fn improved_bane_of_agony_raises_its_damage() {
         damage(&simulate(&d, &c).unwrap(), "bane_of_agony"),
         (552.0 + 133.0) * 1.10,
     );
+}
+
+// ---- Spells and talents added with the full talent audit ----
+
+fn free(d: &mut ClassData, ability: &str) {
+    d.abilities.get_mut(ability).unwrap().value.talent = None;
+}
+
+/// Inert Demonology points: 12 in the first tier, 10 in the second.
+const DEM_FILL: [(&str, u32); 6] = [
+    ("improved_health_funnel", 2),
+    ("demonic_embrace", 5),
+    ("unholy_power", 5),
+    ("demonic_aegis", 2),
+    ("improved_voidwalker", 3),
+    ("demonic_energies", 2),
+];
+
+#[test]
+fn incinerate_deals_more_against_immolate() {
+    let (mut d, c) = certain(&["immolate", "incinerate"], 11.0);
+    free(&mut d, "incinerate");
+    let r = simulate(&d, &c).unwrap();
+    // Rank 3: 217 + 71.4% of 1000 = 931. Bolts land at 4.5, 7 and 9.5 s with Immolate up: +25%.
+    close(row(&r, "incinerate").hits, 3.0);
+    close(damage(&r, "incinerate"), 3.0 * 931.0 * 1.25);
+}
+
+#[test]
+fn conflagrate_burns_immolate_unless_shadow_and_flame_spares_it() {
+    let (mut d, mut c) = certain(&["immolate", "conflagrate"], 8.0);
+    free(&mut d, "conflagrate");
+    let r = simulate(&d, &c).unwrap();
+    // Immolate lands at 2 s, Conflagrate follows at once for 282 + 42.9% of 1000 = 711 and
+    // ends it: no tick before the second Immolate lands at 5.5 s.
+    close(damage(&r, "conflagrate"), 711.0);
+    close(row(&r, "immolate").ticks, 0.0);
+    close(row(&r, "immolate").hits, 2.0);
+    // Shadow and Flame 5 (and Bane 5: Immolate lands at 1.5 s) spares it: ticks at 4.5 and 7.5 s.
+    talents(
+        &mut c,
+        &[
+            ("destructive_reach", 2),
+            ("improved_shadow_bolt", 5),
+            ("bane", 5),
+            ("molten_skin", 5),
+            ("cataclysm", 3),
+            ("aftermath", 5),
+            ("shadow_and_flame", 5),
+        ],
+    );
+    let r = simulate(&d, &c).unwrap();
+    close(row(&r, "immolate").ticks, 2.0);
+    close(row(&r, "immolate").hits, 1.0);
+}
+
+#[test]
+fn shadowburn_gives_fire_damage_and_aftermath_raises_the_immolate_hit() {
+    let (mut d, mut c) = certain(&["shadowburn", "immolate"], 5.5);
+    free(&mut d, "shadowburn");
+    talents(
+        &mut c,
+        &[
+            ("destructive_reach", 2),
+            ("improved_shadow_bolt", 5),
+            ("bane", 5),
+            ("molten_skin", 5),
+            ("cataclysm", 3),
+            ("aftermath", 5),
+            ("shadow_and_flame", 5),
+        ],
+    );
+    let r = simulate(&d, &c).unwrap();
+    close(damage(&r, "shadowburn"), 273.5 + 0.429 * 1000.0);
+    // Immolate lands at 3 s (1.5 s after the 1.5 s global cooldown): (158 + 13% of 1000) x 1.5
+    // (Aftermath 5) x 1.2 (Shadow and Flame: +20% Fire for 20 s after Shadowburn).
+    close(damage(&r, "immolate"), 288.0 * 1.5 * 1.2);
+}
+
+#[test]
+fn nightfall_makes_the_next_shadow_bolt_instant() {
+    let (mut d, mut c) = certain(&["corruption", "shadow_bolt"], 12.0);
+    let r = simulate(&d, &c).unwrap();
+    // Corruption lands at 2 s; bolts land at 5, 8 and 11 s.
+    close(row(&r, "shadow_bolt").hits, 3.0);
+    talents(&mut c, &FILL);
+    talents(&mut c, &[("fel_concentration", 3), ("nightfall", 2)]);
+    // Make the chance 100% (50% per rank) to follow the timeline by hand.
+    let t = d
+        .talents
+        .as_mut()
+        .unwrap()
+        .talents
+        .iter_mut()
+        .find(|t| t.id == "nightfall")
+        .unwrap();
+    t.effects.as_mut().unwrap().value[0].per_rank = Some(50.0);
+    let r = simulate(&d, &c).unwrap();
+    // Ticks at 5, 8 and 11 s each give a Trance: the bolt that lands at 5 s is followed by an
+    // instant one at 5, the next bolt (6.5 to 9.5 s) by an instant one at 9.5, and the tick at
+    // 11 s by an instant one at 11 s.
+    close(row(&r, "shadow_bolt").hits, 5.0);
+}
+
+#[test]
+fn drain_soul_is_a_channel_with_improved_drains_and_soul_siphon() {
+    let (d, c) = certain(&["drain_soul"], 16.0);
+    let r = simulate(&d, &c).unwrap();
+    // Rank 4: (420 + 10% of 1000) over 15 s in five ticks that land when the channel ends.
+    close(row(&r, "drain_soul").ticks, 5.0);
+    close(damage(&r, "drain_soul"), 520.0);
+    // Improved Drains 3 (+20%); Soul Siphon 3 adds 12% per Corruption and Bane of Agony on the target.
+    let (d, mut c) = certain(&["corruption", "bane_of_agony", "drain_soul"], 19.0);
+    talents(&mut c, &FILL);
+    talents(
+        &mut c,
+        &[
+            ("fel_concentration", 3),
+            ("amplify_curse", 1),
+            ("pandemic", 3),
+            ("improved_bane_of_agony", 2),
+            ("soul_siphon", 3),
+        ],
+    );
+    let r = simulate(&d, &c).unwrap();
+    close(damage(&r, "drain_soul"), 520.0 * 1.2 * 1.24);
+}
+
+#[test]
+fn wrack_makes_damage_over_time_tick_faster() {
+    let (mut d, c) = certain(&["corruption", "wrack"], 8.5);
+    free(&mut d, "wrack");
+    let r = simulate(&d, &c).unwrap();
+    // Wrack: 6 ticks of 60 when the 6 s channel (from 2 s) ends at 8 s. Corruption ticked at 5 s,
+    // gets two extra ticks (6 s / 3 s) at 8 s and its own tick at 8 s: four ticks of 106.33.
+    close(damage(&r, "wrack"), 360.0);
+    close(row(&r, "corruption").ticks, 4.0);
+    close(damage(&r, "corruption"), 4.0 * (438.0 + 200.0) / 6.0);
+}
+
+#[test]
+fn amplify_curse_strengthens_the_next_bane_of_agony() {
+    let (mut d, c) = certain(&["amplify_curse", "bane_of_agony"], 25.0);
+    free(&mut d, "amplify_curse");
+    let r = simulate(&d, &c).unwrap();
+    close(damage(&r, "bane_of_agony"), (552.0 + 133.0) * 1.5);
+}
+
+#[test]
+fn decimation_helps_in_the_last_35_percent_of_the_fight() {
+    let (d, mut c) = certain(&["shadow_bolt"], 20.0);
+    talents(&mut c, &DEM_FILL);
+    talents(&mut c, &[("decimation", 2)]);
+    let r = simulate(&d, &c).unwrap();
+    // Bolts land at 3 ... 18 s; the last 35% starts at 13 s: the bolts at 15 and 18 s deal +6%.
+    close(damage(&r, "shadow_bolt"), (4.0 + 2.0 * 1.06) * 1125.0);
+}
+
+#[test]
+fn imp_firebolt_casts_itself_and_demon_talents_raise_it() {
+    let (d, mut c) = certain(&["shadow_bolt"], 11.0);
+    c.demon = Some("imp".into());
+    let r = simulate(&d, &c).unwrap();
+    // The Imp's spell damage is 15% of 1000: Firebolt 90 + 57.1% of 150 = 175.65, landing
+    // at 2, 4, 6, 8 and 10 s.
+    close(row(&r, "imp_firebolt").hits, 5.0);
+    close(damage(&r, "imp_firebolt"), 5.0 * 175.65);
+    // Improved Imp 3 (+30%) and Unholy Power 5 (+10%).
+    talents(&mut c, &[("improved_imp", 3), ("unholy_power", 5)]);
+    let r = simulate(&d, &c).unwrap();
+    close(damage(&r, "imp_firebolt"), 5.0 * 175.65 * 1.3 * 1.1);
+}
+
+#[test]
+fn demonic_knowledge_master_demonologist_sacrifice_and_soul_link() {
+    let base = 6.0 * 1125.0;
+    // Demonic Knowledge 3: +100% of the level (60) spell damage with a demon: 268 + 85.7% of 1060.
+    let (d, mut c) = certain(&["shadow_bolt"], 20.0);
+    c.demon = Some("voidwalker".into());
+    talents(&mut c, &DEM_FILL);
+    talents(&mut c, &[("fel_vitality", 3), ("demonic_knowledge", 3)]);
+    let r = simulate(&d, &c).unwrap();
+    close(damage(&r, "shadow_bolt"), 6.0 * (268.0 + 0.857 * 1060.0));
+    // Without a demon it does nothing.
+    c.demon = None;
+    close(damage(&simulate(&d, &c).unwrap(), "shadow_bolt"), base);
+    // A sacrificed Imp: +15% Shadow damage (and the talent that allows it, 12 inert points first).
+    let (d, mut c) = certain(&["shadow_bolt"], 20.0);
+    talents(&mut c, &DEM_FILL);
+    talents(&mut c, &[("demonic_sacrifice", 1)]);
+    c.demon_sacrificed = Some("imp".into());
+    close(
+        damage(&simulate(&d, &c).unwrap(), "shadow_bolt"),
+        base * 1.15,
+    );
+    // A summoned demon cancels the sacrifice without Demonic Pact.
+    c.demon = Some("voidwalker".into());
+    assert!(simulate(&d, &c).is_err());
+    // Master Demonologist 5 with a Succubus: +10% Shadow damage (27 points in the first tiers).
+    let (d, mut c) = certain(&["shadow_bolt"], 20.0);
+    talents(&mut c, &DEM_FILL);
+    talents(
+        &mut c,
+        &[
+            ("fel_vitality", 3),
+            ("improved_sayaad", 3),
+            ("master_summoner", 2),
+            ("master_demonologist", 5),
+        ],
+    );
+    c.demon = Some("succubus".into());
+    close(
+        damage(&simulate(&d, &c).unwrap(), "shadow_bolt"),
+        base * 1.10,
+    );
+    // Soul Link 1: +3% for the master with a demon (needs Demonic Sacrifice 1 first).
+    let (d, mut c) = certain(&["shadow_bolt"], 20.0);
+    talents(&mut c, &DEM_FILL);
+    talents(
+        &mut c,
+        &[
+            ("fel_vitality", 3),
+            ("demonic_sacrifice", 1),
+            ("soul_link", 1),
+        ],
+    );
+    c.demon = Some("voidwalker".into());
+    close(
+        damage(&simulate(&d, &c).unwrap(), "shadow_bolt"),
+        base * 1.03,
+    );
+}
+
+#[test]
+fn fel_vitality_raises_the_mana_pool() {
+    let mut c = human(60, 3);
+    let plain = derive_stats(&data(), &c).unwrap().mana;
+    talents(&mut c, &DEM_FILL);
+    talents(&mut c, &[("fel_vitality", 3)]);
+    close(derive_stats(&data(), &c).unwrap().mana, plain * 1.15);
+}
+
+#[test]
+fn searing_pain_soul_fire_and_the_crit_talents() {
+    // Searing Pain rank 6 (116.5 + 42.9% of 1000, 1.5 s): lands at 1.5 ... 9 s: six in 10 s.
+    let (d, c) = certain(&["searing_pain"], 10.0);
+    let r = simulate(&d, &c).unwrap();
+    close(damage(&r, "searing_pain"), 6.0 * (116.5 + 429.0));
+    // Soul Fire rank 2: 438.5 + 171.4% of 1000, a 6 s cast: one in 10 s.
+    let (d, c) = certain(&["soul_fire"], 10.0);
+    let r = simulate(&d, &c).unwrap();
+    close(damage(&r, "soul_fire"), 438.5 + 1714.0);
+    // Fire and Brimstone 3 (+25% crit on Conflagrate), moved to the first tier for the test:
+    // about a quarter of the Conflagrates crit. Immolate runs for 10 s, then burns.
+    let (mut d, mut c) = certain(&["immolate", "conflagrate"], 3000.0);
+    free(&mut d, "conflagrate");
+    for t in d.talents.as_mut().unwrap().talents.iter_mut() {
+        if t.id == "fire_and_brimstone" {
+            t.tier = 0;
+            t.requires = None;
+        }
+    }
+    talents(&mut c, &[("fire_and_brimstone", 3)]);
+    c.fight.iterations = 3;
+    let r = simulate(&d, &c).unwrap();
+    let s = row(&r, "conflagrate");
+    let share = s.crits / (s.hits + s.crits);
+    assert!((share - 0.25).abs() < 0.04, "{share}");
 }

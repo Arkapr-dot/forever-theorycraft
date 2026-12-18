@@ -111,7 +111,8 @@
     "2": "Increases the range of your Affliction spells by 20%."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "sim_note": "Range of Affliction spells: the simulation has no distance."
   },
   {
    "id": "soul_harvest",
@@ -127,7 +128,8 @@
     "2": "Killing a non-trivial target afflicted by your Drain Soul increases your Mana regeneration by 100% for 10 sec and allows 100% of normal Mana regeneration to continue while casting."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "sim_note": "Mana regeneration after killing a target afflicted by Drain Soul: the boss's death ends the fight, so it changes nothing."
   },
   {
    "id": "improved_drains",
@@ -144,7 +146,19 @@
     "3": "Increases Health drained, damage done, or Mana drained by your Drain Life, Drain Soul, and Drain Mana spells by 20%."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "effects": {
+    "value": [
+     {
+      "kind": "damage_percent",
+      "abilities": ["drain_life", "drain_soul"],
+      "by_rank": [7, 13, 20]
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/warlock (build 1.60.1.71427, read 18 Dec 2026)",
+    "note": "Drain Life and Drain Soul damage +7 / 13 / 20% (Drain Mana is not simulated)."
+   }
   },
   {
    "id": "improved_bane_of_agony",
@@ -189,7 +203,8 @@
     "3": "Gives your Drain Life, Drain Mana, Drain Soul, and Wrack spells a 70% chance to not lose casting time when you take damage."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "sim_note": "Keeps channels going when the warlock is hit: no damage is taken in the simulation, so it changes nothing."
   },
   {
    "id": "amplify_curse",
@@ -204,7 +219,8 @@
     "1": "Increases the effect of your next Curse of Weakness or Bane of Agony by 50%, or your next Curse of Exhaustion by 20%. Lasts 30 sec."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "sim_note": "Teaches Amplify Curse (data/warlock/class.json): the next Bane of Agony is 50% stronger."
   },
   {
    "id": "pandemic",
@@ -226,13 +242,13 @@
     "value": [
      {
       "kind": "crit_damage_percent",
-      "abilities": ["corruption", "bane_of_agony"],
+      "abilities": ["corruption", "bane_of_agony", "drain_soul", "drain_life", "siphon_life", "wrack"],
       "by_rank": [33, 67, 100]
      }
     ],
     "status": "placeholder",
     "source": "fc-site: /talents/warlock (build 1.60.1.71427, read 18 Dec 2026)",
-    "note": "Crit damage bonus of Corruption and Bane of Agony +33 / 67 / 100%. Needs damage over time to crit (placeholder)."
+    "note": "Crit damage bonus of the Affliction damage over time and drains +33 / 67 / 100%. Needs damage over time to crit (placeholder)."
    }
   },
   {
@@ -258,7 +274,7 @@
      {
       "kind": "crit_percent",
       "per_rank": 1,
-      "abilities": ["shadow_bolt", "corruption", "bane_of_agony"]
+      "abilities": ["shadow_bolt", "corruption", "bane_of_agony", "shadowburn", "drain_soul", "drain_life", "siphon_life", "wrack"]
      }
     ],
     "status": "placeholder",
@@ -280,7 +296,19 @@
     "2": "Gives your Corruption, Drain Soul, Drain Life, and Wrack spells a 4% chance to cause you to enter a Shadow Trance after damaging the opponent. The Shadow Trance reduces the casting time of your next Shadow Bolt spell by 100%."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "effects": {
+    "value": [
+     {
+      "kind": "shadow_trance_chance_percent",
+      "per_rank": 2,
+      "abilities": ["corruption", "drain_soul", "drain_life", "wrack"]
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/warlock (build 1.60.1.71427, read 18 Dec 2026)",
+    "note": "Each Corruption, Drain Soul, Drain Life or Wrack tick has a 2% chance per rank of a Shadow Trance: the next Shadow Bolt is instant. Read as a chance per tick (Classic rolled per tick); the tooltip says after damaging the opponent."
+   }
   },
   {
    "id": "curse_of_exhaustion",
@@ -295,7 +323,8 @@
     "1": "Reduces the target's movement speed by 30% for 12 sec. Only one Curse per Warlock can be active on any one target."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "sim_note": "Teaches Curse of Exhaustion, a slow: no damage."
   },
   {
    "id": "siphon_life",
@@ -310,7 +339,8 @@
     "1": "Transfers 11 health from the target to the caster every 3 sec. Lasts 30 sec."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "sim_note": "Teaches Siphon Life (data/warlock/class.json)."
   },
   {
    "id": "soul_siphon",
@@ -327,7 +357,20 @@
     "3": "Increases the damage done or health drained by your Drain Life, Drain Soul, and Wrack spells by 12% per each of your Corruption, Siphon Life, and Bane of Agony effects active on the target, up to a maximum increase of 36%."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "effects": {
+    "value": [
+     {
+      "kind": "damage_per_dot_percent",
+      "per_rank": 4,
+      "abilities": ["drain_life", "drain_soul", "wrack"],
+      "dots": ["corruption", "siphon_life", "bane_of_agony"]
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/warlock (build 1.60.1.71427, read 18 Dec 2026)",
+    "note": "Drain Life, Drain Soul and Wrack +4% per rank for each of Corruption, Siphon Life and Bane of Agony on the target (up to 12% per rank)."
+   }
   },
   {
    "id": "shadow_mastery",
@@ -352,12 +395,12 @@
      {
       "kind": "damage_percent",
       "per_rank": 2,
-      "abilities": ["shadow_bolt", "corruption", "bane_of_agony"]
+      "abilities": ["shadow_bolt", "corruption", "bane_of_agony", "shadowburn", "drain_soul", "drain_life", "siphon_life", "wrack"]
      }
     ],
     "status": "sourced",
     "source": "fc-site: /talents/warlock (build 1.60.1.71427, read 18 Dec 2026)",
-    "note": "Shadow damage +2% per rank, on the three shadow spells simulated."
+    "note": "Shadow damage +2% per rank on the warlock's shadow spells (Drain Life's drained health and Siphon Life too)."
    }
   },
   {
@@ -373,7 +416,8 @@
     "1": "Tears the target apart from within for 6 sec, inflicting 60 Shadow damage every 1 sec. While channeling, your Siphon Life, Corruption, and Bane of Agony effects on the target deal their periodic damage 100% faster."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "sim_note": "Teaches Wrack (data/warlock/class.json)."
   },
   {
    "id": "improved_health_funnel",
@@ -389,7 +433,8 @@
     "2": "Increases the amount of health transferred by your Health Funnel spell by 40%, reduces its health cost by 30%, and reduces all threat your Health Funnel generates by 100%. Allows Health Funnel to be used regardless of your demon's health."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "sim_note": "Health Funnel heals the demon: not simulated, no damage."
   },
   {
    "id": "improved_imp",
@@ -406,7 +451,19 @@
     "3": "Increases the damage of your Imp's Firebolt spell by 30% and the effect of its Fire Shield spell by 30%."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "effects": {
+    "value": [
+     {
+      "kind": "damage_percent",
+      "per_rank": 10,
+      "abilities": ["imp_firebolt"]
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/warlock (build 1.60.1.71427, read 18 Dec 2026)",
+    "note": "Firebolt damage +10% per rank (Fire Shield is not simulated)."
+   }
   },
   {
    "id": "demonic_embrace",
@@ -425,7 +482,8 @@
     "5": "Increases your total Stamina by 15%."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "sim_note": "Stamina: health is not simulated (Life Tap is free of health), so it changes nothing."
   },
   {
    "id": "unholy_power",
@@ -444,7 +502,19 @@
     "5": "Increases all damage done by your Imp, Voidwalker, Succubus, Incubus, and Felhunter pets by 10%."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "effects": {
+    "value": [
+     {
+      "kind": "damage_percent",
+      "per_rank": 2,
+      "abilities": ["imp_firebolt", "lash_of_pain"]
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/warlock (build 1.60.1.71427, read 18 Dec 2026)",
+    "note": "Imp and Succubus spells +2% damage per rank (Voidwalker and Felhunter spells are not simulated)."
+   }
   },
   {
    "id": "demonic_aegis",
@@ -460,7 +530,8 @@
     "2": "Increases the effectiveness of your Demon Skin and Demon Armor spells by 30%."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "sim_note": "Demon Skin and Demon Armor: survival only."
   },
   {
    "id": "improved_voidwalker",
@@ -477,7 +548,8 @@
     "3": "Increases the effectiveness of your Voidwalker's Torment, Consume Shadows, Sacrifice, and Suffering spells by 30%."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "sim_note": "Voidwalker threat and survival spells: no damage."
   },
   {
    "id": "fel_vitality",
@@ -494,7 +566,18 @@
     "3": "Increases the maximum health and Mana of your Imp, Voidwalker, Succubus, Incubus, and Felhunter by 15%, and increases your maximum Mana by 15%."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "effects": {
+    "value": [
+     {
+      "kind": "max_mana_percent",
+      "per_rank": 5
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/warlock (build 1.60.1.71427, read 18 Dec 2026)",
+    "note": "Maximum mana +5% per rank."
+   }
   },
   {
    "id": "demonic_energies",
@@ -510,7 +593,8 @@
     "2": "You heal your pet for 15% of all spell damage you deal. When you gain Mana from Life Tap, your summoned demon gains 100% of the Mana you gain."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "sim_note": "Heals the demon and gives it mana: the demon is assumed never to run out of mana or health (placeholder), so it changes nothing."
   },
   {
    "id": "improved_sayaad",
@@ -527,7 +611,19 @@
     "3": "Increases the effect of your Succubus' and Incubus' Lash of Pain and Soothing Kiss spells by 30%, and increases the duration of your Succubus' and Incubus' Seduction and Lesser Invisibility spells by 30%."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "effects": {
+    "value": [
+     {
+      "kind": "damage_percent",
+      "per_rank": 10,
+      "abilities": ["lash_of_pain"]
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/warlock (build 1.60.1.71427, read 18 Dec 2026)",
+    "note": "Lash of Pain +10% per rank."
+   }
   },
   {
    "id": "demonic_sacrifice",
@@ -542,7 +638,26 @@
     "1": "When activated, sacrifices your summoned Demon to enhance the opposing aspect of your power, granting you an effect that lasts 2 hr. The effect is canceled if any Demon is summoned.\n\nImp: Increases your Shadow damage by 15%.\n\nVoidwalker: Restores 2% of your total Mana every 4 sec.\n\nSuccubus/Incubus: Increases your Fire damage by 15%.\n\nFelhunter: Restores 3% of your total Health every 4 sec."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "effects": {
+    "value": [
+     {
+      "kind": "damage_percent",
+      "per_rank": 15,
+      "abilities": ["shadow_bolt", "corruption", "bane_of_agony", "shadowburn", "drain_soul", "drain_life", "siphon_life", "wrack", "lash_of_pain"],
+      "sacrificed_demon": ["imp"]
+     },
+     {
+      "kind": "damage_percent",
+      "per_rank": 15,
+      "abilities": ["immolate", "searing_pain", "soul_fire", "incinerate", "conflagrate", "imp_firebolt"],
+      "sacrificed_demon": ["succubus"]
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/warlock (build 1.60.1.71427, read 18 Dec 2026)",
+    "note": "A sacrificed Imp gives +15% Shadow damage, a sacrificed Succubus +15% Fire damage (set `demon_sacrificed`; the sacrifice needs Demonic Pact to keep another demon)."
+   }
   },
   {
    "id": "master_summoner",
@@ -558,7 +673,8 @@
     "2": "Reduces the casting time of your Imp, Voidwalker, Succubus, Incubus, and Felhunter Summoning spells by 4 sec and the Mana cost by 40%."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "sim_note": "Shortens summoning before the fight: the demon is out at the pull."
   },
   {
    "id": "decimation",
@@ -574,7 +690,36 @@
     "2": "Reduces the cooldown of your Soul Fire spell by 90%. When you cast Shadow Bolt or Searing Pain on an enemy below 35% health, they deal 6% increased damage, and for the next 10 sec your Soul Fire spell has its cast time reduced by 40% and costs no Soul Shards."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "effects": {
+    "value": [
+     {
+      "kind": "execute_damage_percent",
+      "per_rank": 3,
+      "abilities": ["shadow_bolt", "searing_pain"],
+      "magnitude": 35
+     },
+     {
+      "kind": "cooldown_seconds",
+      "abilities": ["soul_fire"],
+      "by_rank": [-27, -54]
+     },
+     {
+      "kind": "cast_time_percent",
+      "per_rank": -20,
+      "abilities": ["soul_fire"],
+      "trigger": {
+       "on": "hit",
+       "abilities": ["shadow_bolt", "searing_pain"],
+       "seconds": 10,
+       "below_health_percent": 35
+      }
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/warlock (build 1.60.1.71427, read 18 Dec 2026)",
+    "note": "Soul Fire cooldown -45 / -90% (60 s); against a target under 35% health (the last 35% of the fight) Shadow Bolt and Searing Pain deal +3 / 6% and, for 10 s after such a cast, Soul Fire casts 20 / 40% faster."
+   }
   },
   {
    "id": "fel_domination",
@@ -589,7 +734,8 @@
     "1": "Your next Imp, Voidwalker, Succubus, Incubus, or Felhunter Summon spell has its casting time reduced by 5.5 sec and its Mana cost reduced by 50%."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "sim_note": "Faster resummon: the demon is out at the pull and never dies."
   },
   {
    "id": "demonic_brand",
@@ -606,7 +752,8 @@
     "3": "Your Searing Pain generates 50% less threat and brands the target for 10 sec. Your pet's next 6 attacks against the target deal 1 to 1 Fire or Shadow damage based on the pet. If Shadow damage is dealt, it has high threat."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "sim_note": "Searing Pain brands the target for the pet's next six attacks, 1 damage each: negligible."
   },
   {
    "id": "improved_felhunter",
@@ -623,7 +770,8 @@
     "3": "Increases the Attack Power reduction of your Felhunter's Tainted Blood, the healing of its Devour Magic, and the detection level of its Paranoia by 30%, and reduces the cooldown of its Spell Lock by 6 sec."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "sim_note": "Felhunter utility: no damage."
   },
   {
    "id": "soul_link",
@@ -638,7 +786,19 @@
     "1": "When active, 30% of all damage taken by the caster is taken by your Imp, Voidwalker, Succubus, Incubus, or Felhunter Demon instead. In addition, both the Demon and the master will inflict 3% more damage. Lasts as long as the Demon is active."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "effects": {
+    "value": [
+     {
+      "kind": "damage_percent",
+      "per_rank": 3,
+      "needs_demon": ["imp", "succubus", "voidwalker", "felhunter"]
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/warlock (build 1.60.1.71427, read 18 Dec 2026)",
+    "note": "The demon and its master deal 3% more damage while the demon lives. Taken as always active with a summoned demon (the 30% damage sharing is not simulated)."
+   }
   },
   {
    "id": "demonic_knowledge",
@@ -655,7 +815,19 @@
     "3": "Increases your spell damage and your Demon pet's spell damage by up to 100% of your level while you have a summoned Demon pet active."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "effects": {
+    "value": [
+     {
+      "kind": "spell_damage_per_level_percent",
+      "needs_demon": ["imp", "succubus", "voidwalker", "felhunter"],
+      "by_rank": [33, 67, 100]
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/warlock (build 1.60.1.71427, read 18 Dec 2026)",
+    "note": "Spell damage +33 / 67 / 100% of the level with a summoned demon, also for the demon's spells."
+   }
   },
   {
    "id": "master_demonologist",
@@ -674,7 +846,26 @@
     "5": "Grants both the Warlock and the summoned demon an effect as long as that demon is active.\n\nImp - Increases Fire damage done by 10%.\n\nVoidwalker - Reduces Physical damage taken by 10%.\n\nSuccubus/Incubus - Increases Shadow damage done by 10%.\n\nFelhunter - Reduces Magic damage taken by 10%."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "effects": {
+    "value": [
+     {
+      "kind": "damage_percent",
+      "per_rank": 2,
+      "abilities": ["immolate", "searing_pain", "soul_fire", "incinerate", "conflagrate", "imp_firebolt"],
+      "needs_demon": ["imp"]
+     },
+     {
+      "kind": "damage_percent",
+      "per_rank": 2,
+      "abilities": ["shadow_bolt", "corruption", "bane_of_agony", "shadowburn", "drain_soul", "drain_life", "siphon_life", "wrack", "lash_of_pain"],
+      "needs_demon": ["succubus"]
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/warlock (build 1.60.1.71427, read 18 Dec 2026)",
+    "note": "Imp: Fire damage +2% per rank for the warlock and the Imp. Succubus: Shadow damage +2% per rank for both. Voidwalker and Felhunter: damage taken, no effect."
+   }
   },
   {
    "id": "demonic_pact",
@@ -689,7 +880,8 @@
     "1": "Your Demonic Sacrifice effect is no longer cancelled by summoning a different Demon pet. Resummoning the sacrificed pet will still cancel the effect."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "sim_note": "Lets a sacrificed demon's effect stand with another demon summoned (set both `demon` and `demon_sacrificed`; without it the engine refuses the pair)."
   },
   {
    "id": "destructive_reach",
@@ -705,7 +897,8 @@
     "2": "Increases the range of your Destruction spells by 20%."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "sim_note": "Range of Destruction spells: the simulation has no distance."
   },
   {
    "id": "improved_shadow_bolt",
@@ -765,12 +958,17 @@
      {
       "kind": "cast_time_seconds",
       "per_rank": -0.1,
-      "abilities": ["shadow_bolt", "immolate"]
+      "abilities": ["shadow_bolt", "immolate", "incinerate"]
+     },
+     {
+      "kind": "cast_time_seconds",
+      "per_rank": -0.4,
+      "abilities": ["soul_fire"]
      }
     ],
     "status": "sourced",
     "source": "fc-site: /talents/warlock (build 1.60.1.71427, read 18 Dec 2026)",
-    "note": "Shadow Bolt and Immolate cast 0.1 s faster per rank (Incinerate is not simulated)."
+    "note": "Shadow Bolt, Immolate and Incinerate cast 0.1 s faster per rank, Soul Fire 0.4 s."
    }
   },
   {
@@ -790,7 +988,8 @@
     "5": "Reduces all damage taken by 10%."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "sim_note": "Reduces damage taken: no damage is taken in the simulation."
   },
   {
    "id": "cataclysm",
@@ -812,13 +1011,13 @@
     "value": [
      {
       "kind": "mana_cost_percent",
-      "abilities": ["shadow_bolt", "immolate"],
+      "abilities": ["shadow_bolt", "immolate", "searing_pain", "soul_fire", "incinerate", "conflagrate", "shadowburn"],
       "by_rank": [-3, -6, -10]
      }
     ],
     "status": "sourced",
     "source": "fc-site: /talents/warlock (build 1.60.1.71427, read 18 Dec 2026)",
-    "note": "Mana cost of the Destruction spells simulated (Shadow Bolt, Immolate) -3 / -6 / -10%."
+    "note": "Mana cost of the Destruction spells -3 / -6 / -10%."
    }
   },
   {
@@ -838,7 +1037,19 @@
     "5": "Increases the initial damage of your Immolate spell by 50% and your Conflagrate spell has a 100% chance to Daze the target, reducing the target's movement speed by 50% for 5 sec."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "effects": {
+    "value": [
+     {
+      "kind": "direct_damage_percent",
+      "per_rank": 10,
+      "abilities": ["immolate"]
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/warlock (build 1.60.1.71427, read 18 Dec 2026)",
+    "note": "Immolate's direct damage +10% per rank. The Conflagrate daze is not simulated."
+   }
   },
   {
    "id": "ruin",
@@ -863,12 +1074,12 @@
      {
       "kind": "crit_damage_percent",
       "per_rank": 20,
-      "abilities": ["shadow_bolt", "immolate"]
+      "abilities": ["shadow_bolt", "immolate", "searing_pain", "soul_fire", "incinerate", "conflagrate", "shadowburn"]
      }
     ],
     "status": "sourced",
     "source": "fc-site: /talents/warlock (build 1.60.1.71427, read 18 Dec 2026)",
-    "note": "Crit damage bonus of Shadow Bolt and Immolate +20% per rank (150% crit becomes 200% at rank 5)."
+    "note": "Crit damage bonus of the Destruction spells +20% per rank (150% crit becomes 200% at rank 5)."
    }
   },
   {
@@ -884,7 +1095,8 @@
     "1": "Instantly blasts the target for 65 to 74 Shadow damage. If a non-trivial target dies within 8 sec of being hit with Shadowburn, the caster gains a Soul Shard."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "sim_note": "Teaches Shadowburn (data/warlock/class.json)."
   },
   {
    "id": "intensity",
@@ -901,7 +1113,8 @@
     "3": "Gives your Destruction spells a 70% chance to not lose casting time when you take damage."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "sim_note": "Keeps Destruction casts going when the warlock is hit: no damage is taken in the simulation, so it changes nothing."
   },
   {
    "id": "agonizing_flames",
@@ -923,13 +1136,18 @@
     "value": [
      {
       "kind": "damage_percent",
-      "abilities": ["shadow_bolt", "immolate"],
+      "abilities": ["shadow_bolt", "immolate", "searing_pain", "soul_fire", "incinerate", "conflagrate", "shadowburn"],
+      "by_rank": [3, 7, 10]
+     },
+     {
+      "kind": "crit_percent",
+      "abilities": ["searing_pain"],
       "by_rank": [3, 7, 10]
      }
     ],
     "status": "sourced",
     "source": "fc-site: /talents/warlock (build 1.60.1.71427, read 18 Dec 2026)",
-    "note": "Destruction spells +3 / 7 / 10% damage (Shadow Bolt and Immolate here; the Searing Pain crit part is not simulated)."
+    "note": "Destruction spells +3 / 7 / 10% damage; Searing Pain +3 / 7 / 10% crit."
    }
   },
   {
@@ -945,7 +1163,8 @@
     "1": "Ignites a target that is already afflicted by your Immolate spell, dealing 88 to 111 Fire damage and consuming your Immolate effect."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "sim_note": "Teaches Conflagrate (data/warlock/class.json)."
   },
   {
    "id": "pyroclasm",
@@ -961,7 +1180,8 @@
     "2": "Gives your Soul Fire spell a 26% chance to Stun the target for 3 sec, and your Rain of Fire and Hellfire spells a 26% chance over their duration to Stun targets they damage for 3 sec."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "sim_note": "A stun chance on Soul Fire, Rain of Fire and Hellfire: no damage."
   },
   {
    "id": "bane_of_havoc",
@@ -976,7 +1196,8 @@
     "1": "Afflicts the target for 5 min, causing 15% of all damage done by the Warlock to other targets to also be dealt to the cursed target. Bane of Havoc is limited to 1 target, and only one Bane per Warlock can be active on any one target."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "sim_note": "Teaches Bane of Havoc: it copies the warlock's damage to a second target, and the fight has one target, so it changes nothing."
   },
   {
    "id": "fire_and_brimstone",
@@ -993,7 +1214,19 @@
     "3": "Increases the critical strike chance of your Conflagrate spell by 25%."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "effects": {
+    "value": [
+     {
+      "kind": "crit_percent",
+      "abilities": ["conflagrate"],
+      "by_rank": [8, 17, 25]
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/warlock (build 1.60.1.71427, read 18 Dec 2026)",
+    "note": "Conflagrate crit +8 / 17 / 25%."
+   }
   },
   {
    "id": "shadow_and_flame",
@@ -1012,7 +1245,37 @@
     "5": "Hitting an enemy with Conflagrate increases all Shadow damage you deal by 20% for 20 sec, and hitting an enemy with Shadowburn increases all Fire damage you deal by 20% for 20 sec. In addition, Conflagrate has a 100% chance not to consume Immolate, and Shadowburn has a 100% chance to instantly refund a Soul Shard."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "effects": {
+    "value": [
+     {
+      "kind": "shadow_damage_percent",
+      "per_rank": 4,
+      "trigger": {
+       "on": "hit",
+       "abilities": ["conflagrate"],
+       "seconds": 20
+      }
+     },
+     {
+      "kind": "fire_damage_percent",
+      "per_rank": 4,
+      "trigger": {
+       "on": "hit",
+       "abilities": ["shadowburn"],
+       "seconds": 20
+      }
+     },
+     {
+      "kind": "keep_dot_chance_percent",
+      "per_rank": 20,
+      "abilities": ["conflagrate"]
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/warlock (build 1.60.1.71427, read 18 Dec 2026)",
+    "note": "A Conflagrate hit gives +4% Shadow damage per rank for 20 s and a 20% per rank chance not to end Immolate; a Shadowburn hit gives +4% Fire damage per rank for 20 s. The Soul Shard refund is not simulated."
+   }
   },
   {
    "id": "incinerate",
@@ -1027,7 +1290,8 @@
     "1": "Deals 100 to 114 Fire damage to your target and an additional 25% damage if the target is afflicted by Immolate."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "sim_note": "Teaches Incinerate (data/warlock/class.json)."
   }
  ]
 }

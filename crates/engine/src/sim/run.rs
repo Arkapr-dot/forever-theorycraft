@@ -996,7 +996,8 @@ impl<'a> Model<'a> {
                     rage -= a.rage_cost;
                 }
                 // A Shadow Trance makes the next Shadow Bolt instant; Decimation shortens casts.
-                let trance_used = extra.trance && self.trance_ability == Some(i) && a.cast_time > 0.0;
+                let trance_used =
+                    extra.trance && self.trance_ability == Some(i) && a.cast_time > 0.0;
                 if trance_used {
                     extra.trance = false;
                 }

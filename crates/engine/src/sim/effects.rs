@@ -582,18 +582,24 @@ impl<'a> Model<'a> {
                 // Spell damage is read when the damage over time is applied.
                 let spell = d.spell_coefficient_percent / 100.0 * self.spell_power[i];
                 // Amplify Curse: the next use of the listed abilities within its time is stronger.
-                let amplified = match extra.amplify {
-                    Some((src, until))
-                        if until > t + EPS
-                            && self.abilities[src].1.amplify.as_ref().is_some_and(|m| {
-                                m.abilities.contains(&self.abilities[i].0)
-                            }) =>
-                    {
-                        extra.amplify = None;
-                        1.0 + self.abilities[src].1.amplify.as_ref().map_or(0.0, |m| m.percent) / 100.0
-                    }
-                    _ => 1.0,
-                };
+                let amplified =
+                    match extra.amplify {
+                        Some((src, until))
+                            if until > t + EPS
+                                && self.abilities[src].1.amplify.as_ref().is_some_and(|m| {
+                                    m.abilities.contains(&self.abilities[i].0)
+                                }) =>
+                        {
+                            extra.amplify = None;
+                            1.0 + self.abilities[src]
+                                .1
+                                .amplify
+                                .as_ref()
+                                .map_or(0.0, |m| m.percent)
+                                / 100.0
+                        }
+                        _ => 1.0,
+                    };
                 let crit_bonus = if a.spell_school.is_some() {
                     self.crit_bonus[i]
                 } else {
@@ -628,12 +634,20 @@ impl<'a> Model<'a> {
                             continue;
                         };
                         let slot = self.dot_slot(j, t);
-                        let interval = self.abilities[j].1.dot.as_ref().map_or(f64::INFINITY, |x| x.tick_interval);
+                        let interval = self.abilities[j]
+                            .1
+                            .dot
+                            .as_ref()
+                            .map_or(f64::INFINITY, |x| x.tick_interval);
                         let extra_ticks = (duration / interval).floor() as u32;
-                        let Some(ds) = dots[slot].as_mut() else { continue };
+                        let Some(ds) = dots[slot].as_mut() else {
+                            continue;
+                        };
                         let n = extra_ticks.min(ds.ticks_left);
                         for _ in 0..n {
-                            let mut tick = ds.tick_damage * ds.modifier * self.damage_factor(t)
+                            let mut tick = ds.tick_damage
+                                * ds.modifier
+                                * self.damage_factor(t)
                                 * self.taken_factor(j, t, trigger_until);
                             if ds.can_crit
                                 && rng.unit() * 100.0
@@ -827,9 +841,9 @@ impl<'a> Model<'a> {
                 TriggerEvent::Crit => any_crit,
             };
             if fires
-                && e.trigger.below_health_percent.is_none_or(|p| {
-                    t + EPS >= self.fight.duration_seconds * (1.0 - p / 100.0)
-                })
+                && e.trigger
+                    .below_health_percent
+                    .is_none_or(|p| t + EPS >= self.fight.duration_seconds * (1.0 - p / 100.0))
                 && e.trigger.abilities.iter().any(|a| a == name)
                 && (e.chance >= 1.0 || rng.unit() < e.chance)
             {
