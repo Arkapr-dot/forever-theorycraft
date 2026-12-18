@@ -120,7 +120,11 @@ impl<'a> Model<'a> {
         } else {
             0.0
         };
-        self.roll_with_miss(rng, self.st().miss_percent, crit)
+        self.roll_with_miss(
+            rng,
+            (self.st().miss_percent - self.spell_hit).max(0.0),
+            crit,
+        )
     }
 
     /// `roll` with another miss and crit chance (Shoot: its ranged weapon skill,

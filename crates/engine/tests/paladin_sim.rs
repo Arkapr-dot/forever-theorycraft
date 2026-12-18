@@ -427,6 +427,358 @@ fn judgement_cooldown_talent_and_the_group() {
     close(r.sources[2].casts, 3.0);
 }
 
+/// Lets every talent be taken without its tree points (the tests give one talent at a time).
+fn free_talents(d: &mut ClassData) {
+    for t in d.talents.as_mut().unwrap().talents.iter_mut() {
+        t.tier = 0;
+        t.requires = None;
+    }
+}
+
+#[test]
+fn judgement_of_the_crusader_adds_spell_damage_and_melee_hits_keep_it_up() {
+    // Rank 6: 161 more Holy damage taken for 40 s, counted as spell damage. The Seal is cast
+    // at 0 s, the Judgement at 1.5 s (only once: its cooldown is longer than the fight) and
+    // Consecration at 3 s and again at 63 s, long after the 40 s ran out unless the swings
+    // (every 2.14 s with the Seal's haste) refreshed it. Each Consecration is 8 ticks of
+    // 312 plus 0.336 of (100 + 161).
+    let (mut d, mut c) = certain(
+        100.0,
+        3.0,
+        72.0,
+        &[
+            "seal_of_the_crusader",
+            "judgement_of_the_crusader",
+            "consecration",
+        ],
+    );
+    d.abilities.get_mut("consecration").unwrap().value.cooldown = 60.0;
+    d.abilities
+        .get_mut("judgement_of_the_crusader")
+        .unwrap()
+        .value
+        .cooldown = 1000.0;
+    c.gear_spell_damage = 100.0;
+    c.mana = 5000.0;
+    let r = simulate(&d, &c).unwrap();
+    close(
+        damage_of(&r, "consecration"),
+        0.71 * 2.0 * (312.0 + 0.336 * 261.0),
+    );
+}
+
+#[test]
+fn judgement_of_the_crusader_ends_without_melee_hits() {
+    // No weapon swings (the Seal is the only thing that ever hits): without a refresh the
+    // debuff of 40 s is over at the second Consecration at 63 s. A Judgement that never
+    // lands does nothing either, so only the first Consecration gets the 161.
+    let (mut d, mut c) = certain(
+        100.0,
+        100.0, // one swing every 100 s: none after the Seal
+        72.0,
+        &[
+            "seal_of_the_crusader",
+            "judgement_of_the_crusader",
+            "consecration",
+        ],
+    );
+    d.abilities.get_mut("consecration").unwrap().value.cooldown = 60.0;
+    d.abilities
+        .get_mut("judgement_of_the_crusader")
+        .unwrap()
+        .value
+        .cooldown = 1000.0;
+    c.gear_spell_damage = 100.0;
+    c.mana = 5000.0;
+    let r = simulate(&d, &c).unwrap();
+    close(
+        damage_of(&r, "consecration"),
+        0.71 * ((312.0 + 0.336 * 261.0) + (312.0 + 0.336 * 100.0)),
+    );
+}
+
+#[test]
+fn sanctified_judgement_returns_part_of_the_seals_cost() {
+    // Rank 3: always, 60% of Seal of Command's 210. The Seal costs 210, the Judgement 6% of
+    // 1512, nothing regenerates.
+    let (mut d, mut c) = certain(
+        100.0,
+        3.0,
+        6.0,
+        &["seal_of_command", "judgement_of_command"],
+    );
+    free_talents(&mut d);
+    c.talents.insert("sanctified_judgement".into(), 3);
+    let r = simulate(&d, &c).unwrap();
+    close(r.mana[1].mana, 3000.0 - 210.0 - 0.06 * 1512.0 + 0.6 * 210.0);
+}
+
+#[test]
+fn sanctified_judgement_uses_the_seal_cost_after_benediction() {
+    // Benediction rank 5: the Seal and the Judgement cost 10% less, and so does the return.
+    let (mut d, mut c) = certain(
+        100.0,
+        3.0,
+        6.0,
+        &["seal_of_command", "judgement_of_command"],
+    );
+    free_talents(&mut d);
+    c.talents.insert("sanctified_judgement".into(), 3);
+    c.talents.insert("benediction".into(), 5);
+    let r = simulate(&d, &c).unwrap();
+    close(
+        r.mana[1].mana,
+        3000.0 - 0.9 * (210.0 + 0.06 * 1512.0) + 0.6 * 0.9 * 210.0,
+    );
+}
+
+#[test]
+fn vengeance_adds_a_stack_per_crit() {
+    // Every swing crits. Plain damage is the same without the talent; with rank 3 the swings
+    // at 3, 6 and 9 s carry 1, 2 and 3 stacks of 3%, the one at 0 s none.
+    let crit = |d: &mut ClassData| set(d, "base_crit_percent", 100.0);
+    let (mut d, c) = certain(100.0, 3.0, 10.0, &[]);
+    crit(&mut d);
+    let plain = damage_of(&simulate(&d, &c).unwrap(), "auto_attack");
+    let (mut d, mut c) = certain(100.0, 3.0, 10.0, &[]);
+    crit(&mut d);
+    free_talents(&mut d);
+    c.talents.insert("vengeance".into(), 3);
+    let r = simulate(&d, &c).unwrap();
+    close(
+        damage_of(&r, "auto_attack"),
+        plain / 4.0 * (1.0 + 1.03 + 1.06 + 1.09),
+    );
+}
+
+#[test]
+fn vengeance_stops_at_five_stacks_and_runs_out() {
+    // Rank 1 (1% a stack), a swing every 1 s that always crits: the seventh swing carries
+    // five stacks, not six. Swings at 0 to 9 s: 1, 1.01, ... 1.05, 1.05, 1.05, 1.05, 1.05.
+    let (mut d, mut c) = certain(100.0, 1.0, 9.5, &[]);
+    set(&mut d, "base_crit_percent", 100.0);
+    free_talents(&mut d);
+    let plain = damage_of(&simulate(&d, &c).unwrap(), "auto_attack") / 10.0;
+    c.talents.insert("vengeance".into(), 1);
+    let r = simulate(&d, &c).unwrap();
+    let sum: f64 = [0, 1, 2, 3, 4, 5, 5, 5, 5, 5]
+        .iter()
+        .map(|&n| 1.0 + 0.01 * n as f64)
+        .sum();
+    close(damage_of(&r, "auto_attack"), plain * sum);
+}
+
+#[test]
+fn unsealed_wrath_fires_the_stored_seal_under_another_seal() {
+    // A 4 s weapon (Righteousness hits 76), Seal of Righteousness at 0 s, Command at 1.5 s,
+    // Righteousness again at 3 s, Command at 4.5 s... The swing at 4 s is under
+    // Righteousness (stores a copy), the swing at 8 s under Command (7.5 s): the stored copy
+    // fires once more at 8 s (100% chance), so Righteousness deals 2 x 76 instead of 76.
+    let run = |rank: u32| {
+        let (mut d, mut c) = certain(
+            100.0,
+            4.0,
+            10.0,
+            &["seal_of_righteousness", "seal_of_command"],
+        );
+        free_talents(&mut d);
+        d.abilities
+            .get_mut("seal_of_command")
+            .unwrap()
+            .value
+            .seal_hit
+            .as_mut()
+            .unwrap()
+            .procs_per_minute = Some(60.0);
+        if rank > 0 {
+            c.talents.insert("unsealed_wrath".into(), rank);
+        }
+        simulate(&d, &c).unwrap()
+    };
+    close(damage_of(&run(0), "seal_of_righteousness"), 76.0);
+    let r = run(1);
+    close(damage_of(&r, "seal_of_righteousness"), 2.0 * 76.0);
+    // Command's own hit at 8 s is the same with and without it.
+    close(
+        damage_of(&r, "seal_of_command"),
+        damage_of(&run(0), "seal_of_command"),
+    );
+}
+
+#[test]
+fn divine_precision_lowers_the_spell_miss_chance() {
+    // 9% miss; rank 2 takes 8 points off. 20000 Judgements: standard error 0.002 at 9%.
+    let rate = |rank: u32| {
+        let (mut d, mut c) = certain(
+            100.0,
+            3.0,
+            3.0,
+            &["seal_of_righteousness", "judgement_of_righteousness"],
+        );
+        set(&mut d, "base_miss_percent", 9.0);
+        free_talents(&mut d);
+        if rank > 0 {
+            c.talents.insert("divine_precision".into(), rank);
+        }
+        c.fight.iterations = 20000;
+        let r = simulate(&d, &c).unwrap();
+        let j = r
+            .sources
+            .iter()
+            .find(|s| s.name == "judgement_of_righteousness")
+            .unwrap();
+        j.misses / j.casts
+    };
+    let plain = rate(0);
+    assert!((plain - 0.09).abs() < 0.008, "{plain}");
+    let with = rate(2);
+    assert!((with - 0.01).abs() < 0.005, "{with}");
+}
+
+#[test]
+fn consecrated_ground_raises_holy_spells_while_consecration_runs() {
+    // Rank 2: +10% from the Consecration at 0 s (8 s long) on the Holy Shock at 1.5 s and on
+    // Consecration's own ticks; the Holy Shock at 11.5 s is outside it. Holy Shock hits
+    // 340 plus 1.5 / 3.5 of 100.
+    let (mut d, mut c) = certain(100.0, 3.0, 13.0, &["consecration", "holy_shock"]);
+    free_talents(&mut d);
+    fix_range(&mut d, "holy_shock", 340.0);
+    d.abilities.get_mut("consecration").unwrap().value.cooldown = 1000.0;
+    c.talents.insert("consecrated_ground".into(), 2);
+    c.gear_spell_damage = 100.0;
+    let r = simulate(&d, &c).unwrap();
+    let shock = 340.0 + 1.5 / 3.5 * 100.0;
+    close(damage_of(&r, "holy_shock"), shock * 1.1 + shock);
+    close(damage_of(&r, "consecration"), (312.0 + 33.6) * 1.1);
+}
+
+#[test]
+fn consecrated_ground_does_not_touch_holy_strike_or_the_seals_of_a_weapon_strike() {
+    // Holy Strike is a weapon strike: its Holy part is not a spell, so it keeps its damage.
+    let run = |rank: u32| {
+        let (mut d, mut c) = certain(100.0, 3.0, 3.0, &["consecration", "holy_strike"]);
+        free_talents(&mut d);
+        if rank > 0 {
+            c.talents.insert("consecrated_ground".into(), rank);
+        }
+        damage_of(&simulate(&d, &c).unwrap(), "holy_strike")
+    };
+    close(run(2), run(0));
+}
+
+#[test]
+fn champion_of_the_light_shortens_the_hammer_of_wrath_cast() {
+    // Rank 5: -1.0 s, so the 1 s cast is instant: the hit lands at 8 s, not 9 s.
+    let land = |rank: u32| {
+        let (mut d, mut c) = certain(100.0, 3.0, 10.0, &["hammer_of_wrath"]);
+        free_talents(&mut d);
+        if rank > 0 {
+            c.talents.insert("champion_of_the_light".into(), rank);
+        }
+        let r = simulate(&d, &c).unwrap();
+        r.log
+            .iter()
+            .find(|e| e.source == "hammer_of_wrath" && (e.event == "hit" || e.event == "crit"))
+            .unwrap()
+            .time
+    };
+    close(land(0), 9.0);
+    close(land(5), 8.0);
+    close(land(3), 8.4 + 0.0); // 1.0 - 0.6 = 0.4 s cast, started at 8 s
+}
+
+#[test]
+fn reverence_keeps_part_of_the_regeneration_while_casting() {
+    // 10 mana a tick from spirit. The Seal at 0 s spends mana, so the ticks within five
+    // seconds give nothing; rank 2 lets 30% through.
+    let run = |rank: u32| {
+        let (mut d, mut c) = certain(100.0, 3.0, 6.0, &["seal_of_righteousness"]);
+        free_talents(&mut d);
+        set(&mut d, "spirit_regen_base", 10.0);
+        if rank > 0 {
+            c.talents.insert("reverence".into(), rank);
+        }
+        simulate(&d, &c).unwrap().mana[1].mana
+    };
+    // Ticks every 2 s: at 2 and 4 s the Seal's cost is still within five seconds of the
+    // sample at 5 s, so rank 2 gives 2 x 10 x 30%.
+    close(run(0), 3000.0 - 200.0);
+    close(run(2) - run(0), 2.0 * 10.0 * 0.3);
+}
+
+#[test]
+fn divine_intellect_adds_intellect_spell_crit_and_mana() {
+    let (mut d, mut c) = certain(100.0, 3.0, 5.0, &[]);
+    free_talents(&mut d);
+    c.intellect = 100.0;
+    let base = derive_stats(&d, &c).unwrap();
+    c.talents
+        .insert("calc_paladin_holy_divine_intellect".into(), 5);
+    let more = derive_stats(&d, &c).unwrap();
+    close(more.intellect, 110.0);
+    close(more.mana - base.mana, 10.0 * 15.0);
+    assert!(more.spell_crit_percent > base.spell_crit_percent);
+}
+
+#[test]
+fn exorcism_needs_an_undead_or_demon_boss_and_purifying_power_shortens_its_cooldown() {
+    let (d, c) = certain(100.0, 3.0, 29.9, &["exorcism"]);
+    let e = simulate(&d, &c).unwrap_err();
+    assert!(e.contains("only hits undead or demon"), "{e}");
+    // Rank 2: 15 s less 34% is 9.9 s, so casts at 0, 9.9, 19.8 and 29.7 s; plain 0 and 15.
+    let run = |rank: u32| {
+        let (mut d, mut c) = certain(100.0, 3.0, 29.9, &["exorcism"]);
+        free_talents(&mut d);
+        fix_range(&mut d, "exorcism", 500.0);
+        c.fight.creature_type = Some("Undead".into());
+        c.gear_spell_damage = 70.0;
+        if rank > 0 {
+            c.talents.insert("purifying_power".into(), rank);
+        }
+        damage_of(&simulate(&d, &c).unwrap(), "exorcism")
+    };
+    let hit = 500.0 + 1.5 / 3.5 * 70.0;
+    close(run(0), 2.0 * hit);
+    close(run(2), 4.0 * hit);
+}
+
+#[test]
+fn holy_wrath_hits_the_boss_with_a_two_second_cast() {
+    let (mut d, mut c) = certain(100.0, 3.0, 10.0, &["holy_wrath"]);
+    fix_range(&mut d, "holy_wrath", 500.0);
+    c.fight.creature_type = Some("Demon".into());
+    c.gear_spell_damage = 70.0;
+    let r = simulate(&d, &c).unwrap();
+    close(damage_of(&r, "holy_wrath"), 500.0 + 2.0 / 3.5 / 2.0 * 70.0);
+}
+
+#[test]
+fn swift_judgement_is_a_second_judgement_on_its_own_cooldown() {
+    // Judgement at 1.5 s and 11.5 s, Swift Judgement at 3 s (60 s cooldown): three hits of
+    // 170 in 12 s, and the Seal stays.
+    let (mut d, mut c) = certain(
+        100.0,
+        3.0,
+        12.0,
+        &[
+            "seal_of_righteousness",
+            "judgement_of_righteousness",
+            "swift_judgement_of_righteousness",
+        ],
+    );
+    free_talents(&mut d);
+    for n in [
+        "judgement_of_righteousness",
+        "swift_judgement_of_righteousness",
+    ] {
+        fix_range(&mut d, n, 170.0);
+    }
+    c.talents.insert("swift_judgement".into(), 1);
+    let r = simulate(&d, &c).unwrap();
+    close(damage_of(&r, "judgement_of_righteousness"), 2.0 * 170.0);
+    close(damage_of(&r, "swift_judgement_of_righteousness"), 170.0);
+}
+
 #[test]
 fn derived_stats_of_a_two_hander_use_the_longer_normalized_speed() {
     let (d, mut c) = certain(100.0, 3.0, 5.0, &[]);
@@ -462,4 +814,4 @@ fn human_paladin_example_is_legal_and_matches_its_golden() {
     assert!((a.dps_mean - GOLDEN_DPS).abs() < 1e-6, "dps {}", a.dps_mean);
 }
 
-const GOLDEN_DPS: f64 = 191.63162373194726;
+const GOLDEN_DPS: f64 = 235.11184208327018;

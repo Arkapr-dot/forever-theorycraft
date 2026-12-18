@@ -86,6 +86,12 @@ pub struct Effect {
     /// Applies only while the hunter has a pet (Focused Fire).
     #[serde(default, skip_serializing_if = "is_false")]
     pub needs_pet: bool,
+    /// How many stacks an effect holds (Vengeance, Unsealed Wrath).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub max_stacks: Option<u32>,
+    /// How many seconds a stacking effect lasts.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub seconds: Option<f64>,
     /// Makes the effect temporary: it starts when an ability hits or crits.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub trigger: Option<Trigger>,
@@ -131,6 +137,23 @@ pub enum EffectKind {
     AttackPowerPerLevel,
     /// Spell damage per point of intellect (Champion of the Light: 0.12 per rank).
     SpellDamagePerIntellect,
+    /// Total intellect, in percent (Divine Intellect).
+    IntellectPercent,
+    /// Chance to hit with spells, in percentage points (Divine Precision).
+    SpellHitPercent,
+    /// Damage in percent per stack of a buff a non-periodic crit adds (`max_stacks`, `seconds`):
+    /// Vengeance.
+    DamagePerStackOnCritPercent,
+    /// A melee hit stores a copy of the active Seal (`max_stacks`, `seconds`): Unsealed Wrath.
+    StoredSealStacks,
+    /// Chance in percent that a Judgement returns mana (Sanctified Judgement).
+    JudgementManaChancePercent,
+    /// Share in percent of the judged Seal's mana cost a Judgement returns.
+    JudgementManaReturnPercent,
+    /// Holy spell damage in percent while the target stands in Consecration.
+    GroundSpellDamagePercent,
+    /// Cast time, in seconds (negative is shorter).
+    CastTimeSeconds,
     /// Total strength, in percent (Heart of the Wild in Cat Form).
     StrengthPercent,
     /// Damage of direct hits against a target that bleeds from the character's own
@@ -142,6 +165,8 @@ pub enum EffectKind {
     ManaCostPercent,
     /// Cooldown, in seconds (negative is shorter).
     CooldownSeconds,
+    /// Cooldown, in percent (negative is shorter): Purifying Power.
+    CooldownPercent,
     /// Share of spirit mana regeneration that continues within five
     /// seconds of spending mana, in percent; shares add up to a cap.
     RegenWhileCastingPercent,
@@ -239,6 +264,12 @@ pub struct TalentBonuses {
     pub attack_power_per_intellect: f64,
     pub spell_damage_per_intellect: f64,
     pub strength_percent: f64,
+    pub intellect_percent: f64,
+    pub spell_hit_percent: f64,
+    /// Vengeance: percent per stack, the stacks it holds and how long.
+    pub stacking_damage: Option<(f64, u32, f64)>,
+    /// Unsealed Wrath: the stacks it holds and how long.
+    pub stored_seals: Option<(u32, f64)>,
     /// Regeneration while casting that is always on, in percent.
     pub regen_while_casting_percent: f64,
     pub off_hand_damage_percent: f64,
@@ -370,6 +401,28 @@ impl TalentBonuses {
 
     pub fn mana_cost_percent(&self, source: &str) -> f64 {
         self.sum(EffectKind::ManaCostPercent, source)
+    }
+
+    /// Chance in percent and share in percent of the judged Seal's cost a Judgement
+    /// `source` returns as mana.
+    pub fn judgement_mana(&self, source: &str) -> (f64, f64) {
+        (
+            self.sum(EffectKind::JudgementManaChancePercent, source),
+            self.sum(EffectKind::JudgementManaReturnPercent, source),
+        )
+    }
+
+    /// Holy spell damage in percent against a target in Consecration.
+    pub fn ground_spell_damage_percent(&self) -> f64 {
+        self.sum(EffectKind::GroundSpellDamagePercent, "")
+    }
+
+    pub fn cooldown_percent(&self, source: &str) -> f64 {
+        self.sum(EffectKind::CooldownPercent, source)
+    }
+
+    pub fn cast_time_seconds(&self, source: &str) -> f64 {
+        self.sum(EffectKind::CastTimeSeconds, source)
     }
 
     pub fn cooldown_seconds(&self, source: &str) -> f64 {
@@ -545,6 +598,20 @@ pub fn talent_bonuses(
                 EffectKind::SpellDamagePerIntellect => out.spell_damage_per_intellect += v,
                 EffectKind::AttackPowerPerLevel => out.attack_power += v * c.level as f64,
                 EffectKind::StrengthPercent => out.strength_percent += v,
+                EffectKind::IntellectPercent => out.intellect_percent += v,
+                EffectKind::SpellHitPercent => out.spell_hit_percent += v,
+                EffectKind::DamagePerStackOnCritPercent => {
+                    let (n, secs) = e.max_stacks.zip(e.seconds).ok_or_else(|| {
+                        format!("{}: the effect needs max_stacks and seconds", t.name)
+                    })?;
+                    out.stacking_damage = Some((v, n, secs));
+                }
+                EffectKind::StoredSealStacks => {
+                    let (n, secs) = e.max_stacks.zip(e.seconds).ok_or_else(|| {
+                        format!("{}: the effect needs max_stacks and seconds", t.name)
+                    })?;
+                    out.stored_seals = Some((n, secs));
+                }
                 EffectKind::OffHandDamagePercent => out.off_hand_damage_percent += v,
                 EffectKind::MaxEnergy => out.max_energy += v,
                 EffectKind::ArmorIgnorePercent => out.armor_ignore_percent += v,

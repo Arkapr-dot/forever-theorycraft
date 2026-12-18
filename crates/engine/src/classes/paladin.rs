@@ -21,6 +21,10 @@ impl ClassRules for Paladin {
         let t = talent_bonuses(data, c, used)?;
         // Divine Strength raises the total (talents apply after gear and buffs).
         a.strength *= 1.0 + t.strength_percent / 100.0;
+        // Divine Intellect: more intellect, and its mana.
+        let more = a.intellect * t.intellect_percent / 100.0;
+        a.intellect += more;
+        a.mana += more * data.value(used, "mana_per_intellect")?;
         let (weapon, _) = weapon(data, c, used)?;
         let hit = c.gear_hit_percent + a.racials.hit_percent + t.hit_percent;
         let table = melee_table(data, c, c.weapon_skill, hit, false, used)?;

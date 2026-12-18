@@ -687,6 +687,7 @@
      "tick_interval": 1.0,
      "spell_power_total_coefficient": 0.336
     },
+    "ground_effect": true,
     "ranks": [
      {
       "level": 20,
@@ -723,6 +724,341 @@
    "status": "placeholder",
    "source": "fc-site spellbook: foreverchanges.pro/spellbook/paladin, build 1.60.1.71427, read 15 Dec 2026",
    "note": "Baseline spell in Forever (ids 26573, 20116, 20922, 20923, 20924; rank 5 at level 60: 565 mana, 8 s cooldown, 96 Holy damage over 8 s plus 216 more on the first 4 enemies that enter). Assumed: the boss is one of those 4, so 312 over 8 s in 1 s ticks, no armor, no miss, no crit; spell power share 4.2% per tick (fc-site /buffs-and-nerfs, 15 Oct 2026) as 0.336 over the 8 ticks."
+  },
+  "judgement_of_the_crusader": {
+   "value": {
+    "icon": "spell_holy_holysmite",
+    "cooldown": 10.0,
+    "cooldown_group": "judgement",
+    "on_gcd": true,
+    "can_crit": false,
+    "spell": true,
+    "mana_percent": 6.0,
+    "holy_damage_taken": 23.0,
+    "holy_damage_taken_seconds": 40.0,
+    "requires_seal": "seal_of_the_crusader",
+    "ranks": [
+     {
+      "level": 6,
+      "rank": 1,
+      "holy_damage_taken": 23.0
+     },
+     {
+      "level": 12,
+      "rank": 2,
+      "holy_damage_taken": 35.0
+     },
+     {
+      "level": 22,
+      "rank": 3,
+      "holy_damage_taken": 58.0
+     },
+     {
+      "level": 32,
+      "rank": 4,
+      "holy_damage_taken": 92.0
+     },
+     {
+      "level": 42,
+      "rank": 5,
+      "holy_damage_taken": 127.0
+     },
+     {
+      "level": 52,
+      "rank": 6,
+      "holy_damage_taken": 161.0
+     }
+    ]
+   },
+   "status": "placeholder",
+   "source": "fc-site spellbook: foreverchanges.pro/spellbook/paladin, build 1.60.1.71427, read 15 Dec 2026",
+   "note": "Judgement (spell 20271: 6% of base mana, 10 s cooldown, does not consume the Seal in Forever; a ranged attack since 11 Nov 2026) with the effect of Seal of the Crusader, listed as its own ability so it can wait for that Seal: the target takes more Holy damage for 40 s (rank 6: 161; tooltip says 'up to'), refreshed by the paladin's melee hits (fc-site spellbook, Seal of the Crusader). Assumed: the amount counts as extra spell damage in every spell power share (Seal of Righteousness and Command hits, Judgements, Hammer of Wrath, Holy Shock, Exorcism, Consecration at its cast), not as extra damage on every Holy hit (Classic formula, not confirmed for Forever). A Judgement of the Crusader replaces the target's other Judgement debuffs only in Classic; no other debuff is simulated."
+  },
+  "holy_shock": {
+   "value": {
+    "icon": "spell_holy_searinglight",
+    "talent": "holy_shock",
+    "mana_cost": 160.0,
+    "cooldown": 10.0,
+    "on_gcd": true,
+    "can_crit": true,
+    "spell": true,
+    "holy_damage": [129.0, 139.0],
+    "spell_power_coefficient": 0.42857142857142855,
+    "ranks": [
+     {
+      "level": 30,
+      "rank": 1,
+      "mana_cost": 160.0,
+      "holy_damage": [129.0, 139.0]
+     },
+     {
+      "level": 40,
+      "rank": 2,
+      "mana_cost": 225.0,
+      "holy_damage": [175.0, 189.0]
+     },
+     {
+      "level": 48,
+      "rank": 3,
+      "mana_cost": 275.0,
+      "holy_damage": [248.0, 268.0]
+     },
+     {
+      "level": 56,
+      "rank": 4,
+      "mana_cost": 325.0,
+      "holy_damage": [334.0, 362.0]
+     }
+    ]
+   },
+   "status": "placeholder",
+   "source": "fc-site spellbook: foreverchanges.pro/spellbook/paladin, build 1.60.1.71427, read 15 Dec 2026",
+   "note": "Talent ability (spell ids 1311606, 20473, 20929, 20930; rank 4 at level 56: 325 mana, 10 s cooldown, instant, 334 to 362 Holy damage to an enemy; fc-site spellbook). Assumed: the ranged table, spell crit, spell damage share 1.5 / 3.5 (the instant-spell coefficient; Classic formula, not confirmed for Forever), no crit bonus (Boundless Light only affects allies)."
+  },
+  "exorcism": {
+   "value": {
+    "icon": "spell_holy_excorcism_02",
+    "mana_cost": 85.0,
+    "cooldown": 15.0,
+    "on_gcd": true,
+    "can_crit": true,
+    "spell": true,
+    "holy_damage": [80.0, 90.0],
+    "spell_power_coefficient": 0.42857142857142855,
+    "requires_creature": ["undead", "demon"],
+    "ranks": [
+     {
+      "level": 20,
+      "rank": 1,
+      "mana_cost": 85.0,
+      "holy_damage": [80.0, 90.0]
+     },
+     {
+      "level": 28,
+      "rank": 2,
+      "mana_cost": 135.0,
+      "holy_damage": [140.0, 158.0]
+     },
+     {
+      "level": 36,
+      "rank": 3,
+      "mana_cost": 180.0,
+      "holy_damage": [200.0, 224.0]
+     },
+     {
+      "level": 44,
+      "rank": 4,
+      "mana_cost": 235.0,
+      "holy_damage": [286.0, 320.0]
+     },
+     {
+      "level": 52,
+      "rank": 5,
+      "mana_cost": 285.0,
+      "holy_damage": [377.0, 419.0]
+     },
+     {
+      "level": 60,
+      "rank": 6,
+      "mana_cost": 345.0,
+      "holy_damage": [475.0, 529.0]
+     }
+    ]
+   },
+   "status": "placeholder",
+   "source": "fc-site spellbook: foreverchanges.pro/spellbook/paladin, build 1.60.1.71427, read 15 Dec 2026",
+   "note": "Spell ids 879, 5614, 5615, 10312, 10313, 10314 (rank 6 at level 60: 345 mana, 15 s cooldown, instant, 475 to 529 Holy damage; fc-site spellbook). Hits only Undead or Demon bosses: a rotation with it needs the fight's creature type set. Assumed: the ranged table, spell crit, spell damage share 1.5 / 3.5 (Classic formula, not confirmed for Forever)."
+  },
+  "holy_wrath": {
+   "value": {
+    "icon": "spell_holy_excorcism",
+    "mana_cost": 645.0,
+    "cast_time": 2.0,
+    "cooldown": 60.0,
+    "on_gcd": true,
+    "can_crit": true,
+    "spell": true,
+    "holy_damage": [368.0, 434.0],
+    "spell_power_coefficient": 0.2857142857142857,
+    "requires_creature": ["undead", "demon"],
+    "ranks": [
+     {
+      "level": 50,
+      "rank": 1,
+      "mana_cost": 645.0,
+      "holy_damage": [368.0, 434.0]
+     },
+     {
+      "level": 60,
+      "rank": 2,
+      "mana_cost": 805.0,
+      "holy_damage": [490.0, 576.0]
+     }
+    ]
+   },
+   "status": "placeholder",
+   "source": "fc-site spellbook: foreverchanges.pro/spellbook/paladin, build 1.60.1.71427, read 15 Dec 2026",
+   "note": "Spell ids 2812, 10318 (rank 2 at level 60: 805 mana, 2 s cast, 60 s cooldown, 490 to 576 Holy damage to all Undead and Demon targets within 20 yd, stuns 2 s; fc-site spellbook). Simulated on the boss only (adds are not hit), the stun is not simulated. Assumed: the ranged table, spell crit, spell damage share 2.0 / 3.5 / 2 (cast time over 3.5, halved for an area spell; Classic formula, not confirmed for Forever)."
+  },
+  "swift_judgement_of_command": {
+   "value": {
+    "icon": "ability_paladin_judgementred",
+    "talent": "swift_judgement",
+    "cooldown": 60.0,
+    "on_gcd": true,
+    "can_crit": true,
+    "spell": true,
+    "holy_damage": [69.0, 73.0],
+    "spell_power_coefficient": 0.42857142857142855,
+    "requires_seal": "seal_of_command",
+    "mana_percent": 6.0,
+    "ranks": [
+     {
+      "level": 20,
+      "rank": 1,
+      "holy_damage": [69.0, 73.0],
+      "mana_percent": 6.0
+     },
+     {
+      "level": 30,
+      "rank": 2,
+      "holy_damage": [97.5, 104.5],
+      "mana_percent": 6.0
+     },
+     {
+      "level": 40,
+      "rank": 3,
+      "holy_damage": [124.5, 134.5],
+      "mana_percent": 6.0
+     },
+     {
+      "level": 50,
+      "rank": 4,
+      "holy_damage": [155.0, 168.0],
+      "mana_percent": 6.0
+     },
+     {
+      "level": 60,
+      "rank": 5,
+      "holy_damage": [169.5, 186.5],
+      "mana_percent": 6.0
+     }
+    ]
+   },
+   "status": "placeholder",
+   "source": "fc-site spellbook: foreverchanges.pro/spellbook/paladin, build 1.60.1.71427, read 15 Dec 2026",
+   "note": "Swift Judgement (talent, spell 1310994, 60 s cooldown, does not share the Judgement cooldown; fc-site spellbook): a second Judgement of the active Seal, with the same effect as judgement_of_command. The tooltip lists no mana cost: assumed the same 6% of base mana as Judgement."
+  },
+  "swift_judgement_of_righteousness": {
+   "value": {
+    "icon": "ability_paladin_judgementblue",
+    "talent": "swift_judgement",
+    "cooldown": 60.0,
+    "on_gcd": true,
+    "can_crit": true,
+    "spell": true,
+    "holy_damage": [36.0, 38.0],
+    "spell_power_coefficient": 0.42857142857142855,
+    "requires_seal": "seal_of_righteousness",
+    "mana_percent": 6.0,
+    "ranks": [
+     {
+      "level": 10,
+      "rank": 2,
+      "holy_damage": [36.0, 38.0],
+      "mana_percent": 6.0
+     },
+     {
+      "level": 18,
+      "rank": 3,
+      "holy_damage": [53.0, 57.0],
+      "mana_percent": 6.0
+     },
+     {
+      "level": 26,
+      "rank": 4,
+      "holy_damage": [74.0, 80.0],
+      "mana_percent": 6.0
+     },
+     {
+      "level": 34,
+      "rank": 5,
+      "holy_damage": [97.0, 105.0],
+      "mana_percent": 6.0
+     },
+     {
+      "level": 42,
+      "rank": 6,
+      "holy_damage": [125.0, 135.0],
+      "mana_percent": 6.0
+     },
+     {
+      "level": 50,
+      "rank": 7,
+      "holy_damage": [156.0, 168.0],
+      "mana_percent": 6.0
+     },
+     {
+      "level": 58,
+      "rank": 8,
+      "holy_damage": [170.0, 186.0],
+      "mana_percent": 6.0
+     }
+    ]
+   },
+   "status": "placeholder",
+   "source": "fc-site spellbook: foreverchanges.pro/spellbook/paladin, build 1.60.1.71427, read 15 Dec 2026",
+   "note": "Swift Judgement (talent, spell 1310994, 60 s cooldown, does not share the Judgement cooldown; fc-site spellbook): a second Judgement of the active Seal, with the same effect as judgement_of_righteousness. The tooltip lists no mana cost: assumed the same 6% of base mana as Judgement."
+  },
+  "swift_judgement_of_the_crusader": {
+   "value": {
+    "icon": "spell_holy_holysmite",
+    "talent": "swift_judgement",
+    "cooldown": 60.0,
+    "on_gcd": true,
+    "can_crit": false,
+    "spell": true,
+    "mana_percent": 6.0,
+    "holy_damage_taken": 23.0,
+    "holy_damage_taken_seconds": 40.0,
+    "requires_seal": "seal_of_the_crusader",
+    "ranks": [
+     {
+      "level": 6,
+      "rank": 1,
+      "holy_damage_taken": 23.0
+     },
+     {
+      "level": 12,
+      "rank": 2,
+      "holy_damage_taken": 35.0
+     },
+     {
+      "level": 22,
+      "rank": 3,
+      "holy_damage_taken": 58.0
+     },
+     {
+      "level": 32,
+      "rank": 4,
+      "holy_damage_taken": 92.0
+     },
+     {
+      "level": 42,
+      "rank": 5,
+      "holy_damage_taken": 127.0
+     },
+     {
+      "level": 52,
+      "rank": 6,
+      "holy_damage_taken": 161.0
+     }
+    ]
+   },
+   "status": "placeholder",
+   "source": "fc-site spellbook: foreverchanges.pro/spellbook/paladin, build 1.60.1.71427, read 15 Dec 2026",
+   "note": "Swift Judgement (talent, spell 1310994, 60 s cooldown, does not share the Judgement cooldown; fc-site spellbook): a second Judgement of the active Seal, with the same effect as judgement_of_the_crusader. The tooltip lists no mana cost: assumed the same 6% of base mana as Judgement."
   }
  },
  "races": {

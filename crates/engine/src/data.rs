@@ -281,6 +281,21 @@ pub struct Ability {
     /// Usable only while this Seal (a rotation ability) is up: a Judgement of it.
     #[serde(default)]
     pub requires_seal: Option<String>,
+    /// A landed hit makes the target take this much more Holy damage for
+    /// `holy_damage_taken_seconds`, counted as spell damage of the caster (Judgement of the
+    /// Crusader); melee hits refresh it.
+    #[serde(default)]
+    pub holy_damage_taken: f64,
+    #[serde(default)]
+    pub holy_damage_taken_seconds: f64,
+    /// Hits only a boss of one of these creature types (Exorcism: Undead, Demon); a rotation
+    /// with it needs the fight's `creature_type` to be one of them.
+    #[serde(default)]
+    pub requires_creature: Vec<String>,
+    /// A ground effect (Consecration): while its damage over time runs the target stands
+    /// in it, which Consecrated Ground reads.
+    #[serde(default)]
+    pub ground_effect: bool,
     #[serde(default)]
     pub armor_applies: bool,
     #[serde(default)]
@@ -359,6 +374,9 @@ pub struct AbilityRank {
     /// Replaces the share of weapon damage the ability deals, in percent (Holy Strike).
     #[serde(default)]
     pub weapon_percent: Option<f64>,
+    /// Replaces the Holy damage the target takes (Judgement of the Crusader).
+    #[serde(default)]
+    pub holy_damage_taken: Option<f64>,
     /// Replaces the buff's attack power (Seal of the Crusader).
     #[serde(default)]
     pub rap_bonus: Option<f64>,
@@ -691,6 +709,9 @@ impl Ability {
             if let Some(w) = r.weapon_percent {
                 a.weapon_percent = w;
             }
+            if let Some(h) = r.holy_damage_taken {
+                a.holy_damage_taken = h;
+            }
             if let (Some(x), Some(b)) = (r.rap_bonus, a.buff.as_mut()) {
                 b.rap_bonus = x;
             }
@@ -755,7 +776,10 @@ pub struct Buff {
 impl Ability {
     /// Rolls the attack table though it deals no damage (Expose Armor).
     pub fn rolls_attack(&self) -> bool {
-        self.deals_direct_damage() || self.dot.is_some() || self.armor_debuff.is_some()
+        self.deals_direct_damage()
+            || self.dot.is_some()
+            || self.armor_debuff.is_some()
+            || self.holy_damage_taken > 0.0
     }
 
     pub fn deals_direct_damage(&self) -> bool {

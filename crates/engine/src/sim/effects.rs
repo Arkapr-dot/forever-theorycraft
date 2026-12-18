@@ -243,13 +243,58 @@ impl<'a> Model<'a> {
         out: &mut RunOut,
         log: &impl Fn(&mut RunOut, f64, usize, &str, f64),
     ) {
+        // A melee hit keeps the target's Judgement of the Crusader running.
+        if out.holy_taken.0 > t + EPS {
+            if let Some(i) = self
+                .abilities
+                .iter()
+                .position(|(_, a)| a.holy_damage_taken > 0.0)
+            {
+                out.holy_taken.0 = t + self.abilities[i].1.holy_damage_taken_seconds;
+            }
+        }
         let Some((i, until)) = out.seal else { return };
-        let Some(h) = &self.abilities[i].1.seal_hit else {
-            return;
-        };
         if until <= t + EPS {
             return;
         }
+        // Unsealed Wrath: copies of another Seal stored earlier fire now, one roll each,
+        // and this Seal's copy is stored in their place.
+        if let Some((max, secs)) = self.unsealed {
+            match out.stored_seal {
+                Some((j, n, end)) if j == i && end > t + EPS => {
+                    out.stored_seal = Some((j, (n + 1).min(max), t + secs));
+                }
+                Some((j, n, end)) => {
+                    if end > t + EPS {
+                        for _ in 0..n {
+                            self.seal_proc(j, off_hand, t, rap, rng, out, log);
+                        }
+                    }
+                    out.stored_seal = Some((i, 1, t + secs));
+                }
+                None => out.stored_seal = Some((i, 1, t + secs)),
+            }
+        }
+        self.seal_proc(i, off_hand, t, rap, rng, out, log);
+    }
+
+    /// One roll of Seal `i`'s hit: a chance per hit (or per minute, times the weapon's
+    /// speed), then a range, an interpolation by weapon speed or a share of weapon damage,
+    /// plus spell damage; it crits with spell crit and Consecrated Ground and Vengeance count.
+    #[allow(clippy::too_many_arguments)]
+    fn seal_proc(
+        &self,
+        i: usize,
+        off_hand: bool,
+        t: f64,
+        rap: f64,
+        rng: &mut Rng,
+        out: &mut RunOut,
+        log: &impl Fn(&mut RunOut, f64, usize, &str, f64),
+    ) {
+        let Some(h) = &self.abilities[i].1.seal_hit else {
+            return;
+        };
         let speed = self.hand_speed(off_hand);
         let chance = match h.procs_per_minute {
             Some(ppm) => ppm * speed / 60.0 * 100.0,
@@ -268,12 +313,12 @@ impl<'a> Model<'a> {
         if h.weapon_percent > 0.0 {
             dmg += self.weapon_hit(rng, rap, false) * h.weapon_percent / 100.0;
         }
-        dmg += h.spell_power_coefficient * self.stats.spell_damage;
+        dmg += h.spell_power_coefficient * self.spell_damage_now();
         let crit = rng.unit() * 100.0 < self.st().spell_crit_percent;
         if crit {
             dmg *= self.crit_mult[i + 1];
         }
-        dmg *= self.damage_mult[i + 1] * self.fight.damage_factor(t);
+        dmg *= self.damage_mult[i + 1] * self.damage_factor(t) * self.ground_factor.get();
         let tl = &mut out.tally[i + 1];
         if crit {
             tl.crits += 1.0;
@@ -283,6 +328,14 @@ impl<'a> Model<'a> {
         tl.credit(dmg, out.on_add);
         out.add(t, dmg);
         log(out, t, i + 1, if crit { "crit" } else { "hit" }, dmg);
+        if crit {
+            self.on_melee_crit(t, rap, out);
+        }
+    }
+
+    /// Spell damage now: the character's plus the target's Holy vulnerability.
+    pub(super) fn spell_damage_now(&self) -> f64 {
+        self.stats.spell_damage + self.spell_bonus.get()
     }
 
     /// A landed Auto Shot may start a buff of the hunter's (Deadly Aspects' haste): each
@@ -626,8 +679,13 @@ impl<'a> Model<'a> {
                     next_tick: t + d.tick_interval,
                     ticks_left: ticks,
                     tick_damage: (total
-                        + d.spell_power_total_coefficient * self.stats.spell_damage)
-                        / base_ticks,
+                        + d.spell_power_total_coefficient * self.spell_damage_now())
+                        / base_ticks
+                        * if a.ground_effect {
+                            1.0 + self.ground_percent / 100.0
+                        } else {
+                            1.0
+                        },
                     rap_per_tick,
                     modifier: self.damage_mult[i + 1] * armor,
                     can_crit: d.can_crit,
@@ -650,6 +708,19 @@ impl<'a> Model<'a> {
             if let Some(db) = &a.target_debuff {
                 extra.bleed_until = t + db.duration;
                 extra.bleed_percent = db.bleed_damage_percent;
+            }
+            if a.holy_damage_taken > 0.0 {
+                out.holy_taken = (t + a.holy_damage_taken_seconds, a.holy_damage_taken);
+            }
+            if a.ground_effect {
+                if let Some(d) = &a.dot {
+                    out.ground_until = t + d.duration;
+                }
+            }
+            // Sanctified Judgement: mana back by chance.
+            let (chance, mana) = self.judgement_mana[i];
+            if chance > 0.0 && rng.unit() * 100.0 < chance {
+                extra.mana_gain += mana;
             }
             if self.energy_gain[i] > 0.0 {
                 extra.energy_gain += self.energy_gain[i];

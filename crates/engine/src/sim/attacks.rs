@@ -116,6 +116,15 @@ impl<'a> Model<'a> {
     /// What a melee crit starts: Flurry's swings and the bleed (Deep Wounds), which
     /// deals a share of the main-hand weapon's average damage with attack power.
     pub(super) fn on_melee_crit(&self, t: f64, rap: f64, out: &mut RunOut) {
+        // Vengeance: a stack, all of them lasting from this crit.
+        if let Some((_, max, secs)) = self.vengeance {
+            let n = if out.vengeance.1 > t + EPS {
+                out.vengeance.0
+            } else {
+                0
+            };
+            out.vengeance = ((n + 1).min(max), t + secs);
+        }
         if let Some((_, swings)) = self.flurry {
             out.flurry = swings;
         }
@@ -591,7 +600,13 @@ impl<'a> Model<'a> {
         let holy = a
             .holy_damage
             .map_or(0.0, |[lo, hi]| lo + rng.unit() * (hi - lo))
-            + a.spell_power_coefficient * self.stats.spell_damage;
+            + a.spell_power_coefficient * self.spell_damage_now();
+        // Consecrated Ground raises Holy spells, not a weapon strike's Holy part.
+        let holy = if a.spell {
+            holy * self.ground_factor.get()
+        } else {
+            holy
+        };
         (physical * armor + holy) * self.damage_mult[i + 1] * crit
     }
 }

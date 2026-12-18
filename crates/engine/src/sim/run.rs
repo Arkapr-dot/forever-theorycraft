@@ -68,6 +68,14 @@ pub(crate) struct RunOut {
     pub(super) kills: Vec<f64>,
     /// The Seal that is up: its ability and when it ends.
     pub(super) seal: Option<(usize, f64)>,
+    /// Stored copies of a Seal (Unsealed Wrath): the Seal's ability, stacks, when they end.
+    pub(super) stored_seal: Option<(usize, u32, f64)>,
+    /// The Holy damage the target takes more (Judgement of the Crusader): until, amount.
+    pub(super) holy_taken: (f64, f64),
+    /// Vengeance stacks and when they end.
+    pub(super) vengeance: (u32, f64),
+    /// The target stands in Consecration until then.
+    pub(super) ground_until: f64,
     /// The add being attacked: the end of its run, health left, adds left after it.
     pub(super) add_hp: Option<AddHp>,
 }
@@ -226,6 +234,10 @@ impl<'a> Model<'a> {
             armor_debuff: (f64::NEG_INFINITY, 0.0),
             kills: Vec::new(),
             seal: None,
+            stored_seal: None,
+            holy_taken: (f64::NEG_INFINITY, 0.0),
+            vengeance: (0, f64::NEG_INFINITY),
+            ground_until: f64::NEG_INFINITY,
             add_hp: None,
         };
         // The model is shared between fights: start each on the boss.
@@ -395,13 +407,29 @@ impl<'a> Model<'a> {
             if record {
                 sample(&mut out, &mut next_sample, t - EPS, mana);
             }
+            let stacks = if out.vengeance.1 > t + EPS {
+                out.vengeance.0
+            } else {
+                0
+            };
             self.buff_damage.set(
                 (0..n)
                     .filter(|&i| buff_until[i] > t + EPS)
                     .filter_map(|i| self.abilities[i].1.buff.as_ref())
                     .map(|b| 1.0 + b.damage_percent / 100.0)
-                    .product(),
+                    .product::<f64>()
+                    * (1.0 + self.vengeance.map_or(0.0, |(p, _, _)| p) * stacks as f64 / 100.0),
             );
+            self.spell_bonus.set(if out.holy_taken.0 > t + EPS {
+                out.holy_taken.1
+            } else {
+                0.0
+            });
+            self.ground_factor.set(if out.ground_until > t + EPS {
+                1.0 + self.ground_percent / 100.0
+            } else {
+                1.0
+            });
             let rap = self.stats.attack_power
                 + (0..n)
                     .filter(|&i| buff_until[i] > t + EPS)

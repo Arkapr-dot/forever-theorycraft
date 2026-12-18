@@ -122,8 +122,22 @@ pub(crate) struct Model<'a> {
     pub(super) flurry: Option<(f64, u32)>,
     /// Deep Wounds: share of the weapon's average damage in percent, duration and tick.
     pub(super) bleed_on_crit: Option<(f64, f64, f64)>,
-    /// All-damage multiplier of the buffs running now (Death Wish), set each step.
+    /// All-damage multiplier of the buffs running now (Death Wish, Vengeance), set each step.
     pub(super) buff_damage: Cell<f64>,
+    /// Vengeance: damage percent per stack, most stacks and seconds they last.
+    pub(super) vengeance: Option<(f64, u32, f64)>,
+    /// Unsealed Wrath: most stored Seal copies and seconds they last.
+    pub(super) unsealed: Option<(u32, f64)>,
+    /// Spell hit from talents (Divine Precision), in points off the miss chance.
+    pub(super) spell_hit: f64,
+    /// Per ability: chance in percent and mana a landed Judgement returns (Sanctified Judgement).
+    pub(super) judgement_mana: Vec<(f64, f64)>,
+    /// Holy spell damage in percent while the target stands in Consecration.
+    pub(super) ground_percent: f64,
+    /// Spell damage the target's debuff adds now (Judgement of the Crusader), set each step.
+    pub(super) spell_bonus: Cell<f64>,
+    /// Multiplier on Holy spells from Consecrated Ground now, set each step.
+    pub(super) ground_factor: Cell<f64>,
     /// Rage above the cost that an ability with `rage_damage` turns into damage now.
     pub(super) rage_bonus: Cell<f64>,
     /// Per rotation entry: when it becomes usable (`below_health_percent`), as time in the fight.
@@ -274,6 +288,13 @@ impl<'a> Model<'a> {
                     continue; // talent not taken: the rotation skips the ability
                 }
             }
+            let kinds = &tagged.value.requires_creature;
+            if !kinds.is_empty() && !kinds.iter().any(|k| c.fight.is_creature(k)) {
+                return Err(format!(
+                    "{name} only hits {}: set the boss's creature type",
+                    kinds.join(" or ")
+                ));
+            }
             let chosen = c.ability_ranks.get(name).copied();
             if let Some(r) = chosen {
                 if !tagged.value.has_rank(r) || r > c.level {
@@ -313,7 +334,10 @@ impl<'a> Model<'a> {
                 + c.gear_energy_cost.get(name).copied().unwrap_or(0.0))
             .max(0.0);
             a.rage_cost = (a.rage_cost + talents.rage_cost(name)).max(0.0);
-            a.cooldown = (a.cooldown + talents.cooldown_seconds(name)).max(0.0);
+            a.cooldown = ((a.cooldown + talents.cooldown_seconds(name))
+                * (1.0 + talents.cooldown_percent(name) / 100.0))
+                .max(0.0);
+            a.cast_time = (a.cast_time + talents.cast_time_seconds(name)).max(0.0);
             if a.weapon_proc.is_none()
                 && a.cooldown <= 0.0
                 && !a.on_gcd
@@ -686,6 +710,19 @@ impl<'a> Model<'a> {
                 }
             }
         }
+        // Sanctified Judgement: a share of the judged Seal's cost, by chance.
+        let judgement_mana: Vec<(f64, f64)> = abilities
+            .iter()
+            .map(|(n, a)| {
+                let seal_cost = a
+                    .requires_seal
+                    .as_ref()
+                    .and_then(|s| abilities.iter().find(|(m, _)| m == s))
+                    .map_or(0.0, |(_, s)| s.mana_cost);
+                let (chance, share) = talents.judgement_mana(n);
+                (chance, share / 100.0 * seal_cost)
+            })
+            .collect();
         // An energy user (a druid in Cat Form) has no rage.
         let rage_max = if data.values.contains_key("rage_max") && energy_max <= 0.0 {
             data.value(&mut used, "rage_max")?
@@ -916,6 +953,13 @@ impl<'a> Model<'a> {
                 .map(|(p, swings)| (1.0 + p / 100.0, swings)),
             bleed_on_crit: talents.bleed_on_crit,
             buff_damage: Cell::new(1.0),
+            vengeance: talents.stacking_damage,
+            unsealed: talents.stored_seals,
+            spell_hit: talents.spell_hit_percent,
+            judgement_mana,
+            ground_percent: talents.ground_spell_damage_percent(),
+            spell_bonus: Cell::new(0.0),
+            ground_factor: Cell::new(1.0),
             rage_bonus: Cell::new(0.0),
             usable_from,
             ranged_ok,
