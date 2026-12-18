@@ -104,3 +104,17 @@
 {"class":"mage","talent":"precision","position":0,"kind":"hit_percent","per_rank":2}
 {"class":"mage","talent":"ice_shards","position":0,"kind":"crit_damage_percent","per_rank":20,"extra":{"abilities":["frostbolt"]}}
 {"class":"mage","talent":"frost_channeling","position":0,"kind":"mana_cost_percent","per_rank":-5,"extra":{"abilities":["frostbolt"]}}
+{"class":"priest","talent":"shadowform","position":0,"kind":"damage_percent","per_rank":10,"extra":{"abilities":["mind_blast","shadow_word_pain","mind_flay","devouring_plague"]}}
+{"class":"priest","talent":"shadowform","position":1,"kind":"mana_cost_percent","per_rank":-50,"extra":{"abilities":["mind_blast","shadow_word_pain","mind_flay","devouring_plague"]}}
+{"class":"priest","talent":"shadowform","position":2,"kind":"crit_damage_percent","per_rank":100,"extra":{"abilities":["mind_blast","shadow_word_pain","mind_flay","devouring_plague"]}}
+{"class":"priest","talent":"darkness","position":0,"kind":"damage_percent","per_rank":2,"extra":{"abilities":["mind_blast","shadow_word_pain","mind_flay","devouring_plague"]}}
+{"class":"priest","talent":"shadow_weaving","position":0,"kind":"debuff_chance_percent","extra":{"by_rank":[33,67,100],"abilities":["mind_blast","shadow_word_pain","mind_flay","devouring_plague"]}}
+{"class":"priest","talent":"shadow_focus","position":0,"kind":"hit_percent","per_rank":1}
+{"class":"priest","talent":"improved_mind_blast","position":0,"kind":"cooldown_seconds","per_rank":-0.5,"extra":{"abilities":["mind_blast"]}}
+{"class":"priest","talent":"improved_shadow_word_pain","position":0,"kind":"duration_seconds","per_rank":3,"extra":{"abilities":["shadow_word_pain"]}}
+{"class":"priest","talent":"improved_mind_flay","position":0,"kind":"tick_growth_percent","extra":{"by_rank":[18,35],"abilities":["mind_flay"]}}
+{"class":"priest","talent":"meditation","position":0,"kind":"regen_while_casting_percent","extra":{"by_rank":[17,33,50]}}
+{"class":"priest","talent":"mental_agility","position":0,"kind":"mana_cost_percent","extra":{"by_rank":[-3,-7,-10],"abilities":["smite","shadow_word_pain","devouring_plague"]}}
+{"class":"priest","talent":"mental_strength","position":0,"kind":"intellect_percent","per_rank":2}
+{"class":"priest","talent":"devouring_contagion","position":0,"kind":"mana_cost_percent","extra":{"by_rank":[-25,-50],"abilities":["devouring_plague"]}}
+{"class":"priest","talent":"twin_disciplines","position":0,"kind":"damage_percent","per_rank":1,"extra":{"abilities":["shadow_word_pain","devouring_plague","mind_flay"]}}

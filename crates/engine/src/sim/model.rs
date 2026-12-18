@@ -154,6 +154,8 @@ pub(crate) struct Model<'a> {
     pub(super) cost_talent: Vec<f64>,
     pub(super) mana_refund: Vec<f64>,
     pub(super) vuln_chance: Vec<f64>,
+    /// Per ability: growth of each tick over the one before, in percent.
+    pub(super) tick_growth: Vec<f64>,
     pub(super) effect_damage: Vec<(f64, u32)>,
     /// Index of the passive damage over time that crits start (Ignite).
     pub(super) ignite: Option<usize>,
@@ -865,6 +867,10 @@ impl<'a> Model<'a> {
             .iter()
             .map(|(n, _)| talents.debuff_chance_percent(n))
             .collect();
+        let tick_growth = abilities
+            .iter()
+            .map(|(n, _)| talents.tick_growth_percent(n))
+            .collect();
         let effect_damage = abilities
             .iter()
             .map(|(n, _)| talents.damage_per_effect(n))
@@ -959,6 +965,7 @@ impl<'a> Model<'a> {
             crit_dot,
             mana_refund,
             vuln_chance,
+            tick_growth,
             effect_damage,
             ignite,
             base_cost,

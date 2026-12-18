@@ -18,6 +18,10 @@ pub(super) struct DotState {
     /// modifiers apply to it (a spell's damage over time, not Ignite).
     pub(super) sp_per_tick: f64,
     pub(super) spell: bool,
+    /// Each tick deals `growth` times the one before (1 for none); `scale` is the next tick's
+    /// share (Improved Mind Flay).
+    pub(super) growth: f64,
+    pub(super) scale: f64,
 }
 
 /// A target marked by a stored-damage finisher (Death Mark).
@@ -466,7 +470,14 @@ impl<'a> Model<'a> {
             let chance = self.vuln_chance[i];
             if chance > 0.0 && (chance >= 100.0 || rng.unit() * 100.0 < chance) {
                 let stacks = match extra.vulnerability {
-                    Some((src, s, until)) if src == i && until > t + EPS => {
+                    Some((src, s, until))
+                        if until > t + EPS
+                            && self.abilities[src]
+                                .1
+                                .vulnerability
+                                .as_ref()
+                                .is_some_and(|w| w.school == v.school) =>
+                    {
                         (s + 1).min(v.max_stacks)
                     }
                     _ => 1,
@@ -522,6 +533,8 @@ impl<'a> Model<'a> {
                     bleed: false,
                     sp_per_tick: 0.0,
                     spell: false,
+                    growth: 1.0,
+                    scale: 1.0,
                     on_add: out.on_add,
                 });
                 extra.ignite_stacks = 1;
@@ -764,6 +777,8 @@ impl<'a> Model<'a> {
                     on_add: out.on_add,
                     sp_per_tick: d.sp_total_coefficient * self.stats.spell_power / ticks_total,
                     spell: a.school.is_some(),
+                    growth: 1.0 + self.tick_growth[i] / 100.0,
+                    scale: 1.0,
                 });
             }
             if let Some(d) = &a.armor_debuff {

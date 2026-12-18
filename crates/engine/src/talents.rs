@@ -215,6 +215,11 @@ pub enum EffectKind {
     /// Damage in percent per effect of the caster on the target, up to `magnitude`
     /// effects (Fire Power).
     DamagePercentPerEffect,
+    /// Total intellect, in percent (Mental Strength).
+    IntellectPercent,
+    /// Each tick of a damage over time or channel deals this much more than the one before,
+    /// in percent (Improved Mind Flay).
+    TickGrowthPercent,
 }
 
 impl Effect {
@@ -245,6 +250,7 @@ pub struct TalentBonuses {
     pub attack_power: f64,
     pub attack_power_per_intellect: f64,
     pub strength_percent: f64,
+    pub intellect_percent: f64,
     /// Regeneration while casting that is always on, in percent.
     pub regen_while_casting_percent: f64,
     pub off_hand_damage_percent: f64,
@@ -417,6 +423,11 @@ impl TalentBonuses {
         self.sum(EffectKind::DebuffChancePercent, source)
     }
 
+    /// Growth of each tick over the one before, in percent.
+    pub fn tick_growth_percent(&self, source: &str) -> f64 {
+        self.sum(EffectKind::TickGrowthPercent, source)
+    }
+
     /// Share of a crit's damage that burns on, in percent (Ignite).
     pub fn crit_dot_percent(&self, source: &str) -> f64 {
         self.sum(EffectKind::CritDotPercent, source)
@@ -579,6 +590,7 @@ pub fn talent_bonuses(
                 EffectKind::AttackPowerPerIntellect => out.attack_power_per_intellect += v,
                 EffectKind::AttackPowerPerLevel => out.attack_power += v * c.level as f64,
                 EffectKind::StrengthPercent => out.strength_percent += v,
+                EffectKind::IntellectPercent => out.intellect_percent += v,
                 EffectKind::OffHandDamagePercent => out.off_hand_damage_percent += v,
                 EffectKind::MaxEnergy => out.max_energy += v,
                 EffectKind::ArmorIgnorePercent => out.armor_ignore_percent += v,

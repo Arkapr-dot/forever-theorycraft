@@ -20,7 +20,8 @@
     "5": "Your Smite and Penance spells deal 10% increased damage to targets afflicted with your Holy Fire or Shadow Word: Pain."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "sim_note": "Smite and Penance against a Shadow Word: Pain target: Penance is not simulated and the Smite share is left out."
   },
   {
    "id": "wand_specialization",
@@ -36,7 +37,8 @@
     "2": "Increases your damage with Wands by 25%."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "sim_note": "The wand is not simulated: a shadow priest casts."
   },
   {
    "id": "twin_disciplines",
@@ -55,7 +57,19 @@
     "5": "Increases the damage and healing of your instant cast spells by 5%."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "effects": {
+    "value": [
+     {
+      "kind": "damage_percent",
+      "per_rank": 1,
+      "abilities": ["shadow_word_pain", "devouring_plague", "mind_flay"]
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/priest rank texts (build 1.60.1.71427, read 15 Dec 2026), patch notes foreverchanges.pro/buffs-and-nerfs (read 18 Dec 2026)",
+    "note": "+1% damage per rank on instant spells: Shadow Word: Pain, Devouring Plague and, since the patch note, Mind Flay."
+   }
   },
   {
    "id": "silent_resolve",
@@ -108,7 +122,18 @@
     "5": "Increases your total Intellect by 10%."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "effects": {
+    "value": [
+     {
+      "kind": "intellect_percent",
+      "per_rank": 2
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/priest rank texts (build 1.60.1.71427, read 15 Dec 2026), patch notes foreverchanges.pro/buffs-and-nerfs (read 18 Dec 2026)",
+    "note": "+2% total Intellect per rank, applied after gear and buffs (the mana pool follows)."
+   }
   },
   {
    "id": "martyrdom",
@@ -141,7 +166,19 @@
     "3": "Reduces the mana cost of your Smite, Holy Fire, and instant cast spells by 10%."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "effects": {
+    "value": [
+     {
+      "kind": "mana_cost_percent",
+      "by_rank": [-3, -7, -10],
+      "abilities": ["smite", "shadow_word_pain", "devouring_plague"]
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/priest rank texts (build 1.60.1.71427, read 15 Dec 2026), patch notes foreverchanges.pro/buffs-and-nerfs (read 18 Dec 2026)",
+    "note": "3/7/10% cheaper Smite and instant spells (Shadow Word: Pain, Devouring Plague); additive with Shadowform's 50%."
+   }
   },
   {
    "id": "inner_focus",
@@ -156,7 +193,8 @@
     "1": "When activated, reduces the Mana cost of your next spell by 100% and increases its critical effect chance by 25% if it is a non-periodic spell and capable of a critical effect."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "sim_note": "A free, extra-crit next spell: not a rotation entry yet."
   },
   {
    "id": "improved_power_word_shield",
@@ -190,7 +228,18 @@
     "3": "Allows 50% of your Mana regeneration to continue while casting."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "effects": {
+    "value": [
+     {
+      "kind": "regen_while_casting_percent",
+      "by_rank": [17, 33, 50]
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/priest rank texts (build 1.60.1.71427, read 15 Dec 2026), patch notes foreverchanges.pro/buffs-and-nerfs (read 18 Dec 2026)",
+    "note": "17/33/50% of mana regeneration continues while casting."
+   }
   },
   {
    "id": "improved_inner_fire",
@@ -304,7 +353,8 @@
     "1": "Infuses the target with power, increasing their spell damage and healing done by 20% for 15 sec."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "sim_note": "A buff on another player: not simulated."
   },
   {
    "id": "twilight_focus",
@@ -558,7 +608,8 @@
     "5": "Increases your spell healing by up to 25% of your total Spirit and your spell damage by up to 8% of your total Spirit."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "sim_note": "Spell damage from Spirit is not simulated yet."
   },
   {
    "id": "spiritual_healing",
@@ -609,7 +660,18 @@
     "5": "Improves your chance to hit with Shadow spells by 5%."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "effects": {
+    "value": [
+     {
+      "kind": "hit_percent",
+      "per_rank": 1
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/priest rank texts (build 1.60.1.71427, read 15 Dec 2026), patch notes foreverchanges.pro/buffs-and-nerfs (read 18 Dec 2026)",
+    "note": "+1% spell hit per rank. The engine adds talent hit to every spell, so Smite gets it too (Forever: Shadow spells only)."
+   }
   },
   {
    "id": "blackout",
@@ -628,7 +690,8 @@
     "5": "Gives your Shadow damage spells a 10% chance to stun the target for 3 sec."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "sim_note": "A stun chance has no damage effect."
   },
   {
    "id": "spirit_tap",
@@ -647,7 +710,8 @@
     "5": "Gives you a 100% chance to increase your Spirit by 100% for 15 sec after killing a non-trivial target or when an enemy afflicted by your Vampiric Embrace dies. For the duration, 50% of your Mana regeneration will continue while casting."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "sim_note": "Needs a kill in the fight (no boss health model); the Spirit bonus is not simulated."
   },
   {
    "id": "improved_mind_blast",
@@ -666,7 +730,19 @@
     "5": "Reduces the cooldown of your Mind Blast spell by 2.5 sec."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "effects": {
+    "value": [
+     {
+      "kind": "cooldown_seconds",
+      "per_rank": -0.5,
+      "abilities": ["mind_blast"]
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/priest rank texts (build 1.60.1.71427, read 15 Dec 2026), patch notes foreverchanges.pro/buffs-and-nerfs (read 18 Dec 2026)",
+    "note": "-0.5 s Mind Blast cooldown per rank."
+   }
   },
   {
    "id": "improved_shadow_word_pain",
@@ -682,7 +758,19 @@
     "2": "Increases the duration of your Shadow Word: Pain spell by 6 sec."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "effects": {
+    "value": [
+     {
+      "kind": "duration_seconds",
+      "per_rank": 3,
+      "abilities": ["shadow_word_pain"]
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/priest rank texts (build 1.60.1.71427, read 15 Dec 2026), patch notes foreverchanges.pro/buffs-and-nerfs (read 18 Dec 2026)",
+    "note": "+3 s per rank on Shadow Word: Pain's duration at the same damage per tick (assumed from TBC; the tooltip says duration only)."
+   }
   },
   {
    "id": "shadow_reach",
@@ -729,7 +817,13 @@
     "1": "Assault the target's mind with Shadow energy, causing 63 Shadow damage over 3 sec and slowing their movement speed by 50%."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "effects": {
+    "value": [],
+    "status": "sourced",
+    "source": "fc-site: /talents/priest rank texts (build 1.60.1.71427, read 15 Dec 2026), patch notes foreverchanges.pro/buffs-and-nerfs (read 18 Dec 2026)",
+    "note": "Teaches Mind Flay (class.json)."
+   }
   },
   {
    "id": "improved_mind_flay",
@@ -745,7 +839,19 @@
     "2": "Each instance of damage of Mind Flay deals 35% more damage than its previous instance of damage."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "effects": {
+    "value": [
+     {
+      "kind": "tick_growth_percent",
+      "by_rank": [18, 35],
+      "abilities": ["mind_flay"]
+     }
+    ],
+    "status": "conflict",
+    "source": "fc-site: /talents/priest rank texts (build 1.60.1.71427, read 15 Dec 2026), patch notes foreverchanges.pro/buffs-and-nerfs (read 18 Dec 2026)",
+    "note": "Each tick deals 18% (rank 1) or 35% (rank 2) more than the one before: the tooltip says 18/35; the 4 Dec 2026 patch note says 18/25 and 'the game's data gives 35% at rank 2'. Rank 2 uses 35: owner to check in game."
+   }
   },
   {
    "id": "dark_inspiration",
@@ -764,7 +870,8 @@
     "5": "Your Mind Blast and fully channeled Mind Flay causes Dark Inspiration, increasing yours and your party's Spirit by 15% for 10 sec."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "sim_note": "Raises Spirit of the party after Mind Blast or a full Mind Flay: Spirit regeneration is not modelled mid-fight."
   },
   {
    "id": "vampiric_embrace",
@@ -779,7 +886,8 @@
     "1": "Afflicts your target with Shadow energy that causes all party members to be healed for 10% of any Shadow spell damage you deal for 30 sec. You receive 100% increased healing on yourself from this effect."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "sim_note": "Heals the group: healing is out of scope."
   },
   {
    "id": "shadow_weaving",
@@ -796,7 +904,19 @@
     "3": "Your Shadow damage spells have a 100% chance to increase the Shadow damage the target takes from you by 3% for 15 sec, stacking up to 5 times."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "effects": {
+    "value": [
+     {
+      "kind": "debuff_chance_percent",
+      "by_rank": [33, 67, 100],
+      "abilities": ["mind_blast", "shadow_word_pain", "mind_flay", "devouring_plague"]
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/priest rank texts (build 1.60.1.71427, read 15 Dec 2026), patch notes foreverchanges.pro/buffs-and-nerfs (read 18 Dec 2026)",
+    "note": "Applied by the Shadow spells that carry `vulnerability` in class.json: 33/67/100% chance per hit, 3% Shadow damage taken per stack (hotfix 4 Dec 2026: was 2%), 5 stacks, 15 s. Triggers on Shadow Word: Pain's cast and not its ticks (patch notes); Mind Flay and Devouring Plague are assumed to apply it on their cast: to check in game."
+   }
   },
   {
    "id": "silence",
@@ -811,7 +931,8 @@
     "1": "Silences the target, preventing them from casting spells for 5 sec and interrupting their spellcasts for 3 sec."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "sim_note": "Utility, no damage."
   },
   {
    "id": "devouring_contagion",
@@ -827,7 +948,19 @@
     "2": "Reduces the mana cost of your Devouring Plague by 50%.\n\nTargets that die while Devouring Plague is active spreads it, jumping to 2 nearby enemies within 10 yds for the remaining duration."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "effects": {
+    "value": [
+     {
+      "kind": "mana_cost_percent",
+      "by_rank": [-25, -50],
+      "abilities": ["devouring_plague"]
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/priest rank texts (build 1.60.1.71427, read 15 Dec 2026), patch notes foreverchanges.pro/buffs-and-nerfs (read 18 Dec 2026)",
+    "note": "Mana cost of Devouring Plague -25/-50%. The spreading on death is not simulated (one target)."
+   }
   },
   {
    "id": "early_demise",
@@ -843,7 +976,8 @@
     "2": "Increases Shadow Word: Death's critical strike chance on targets at or below 20% health by 30%."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "sim_note": "Shadow Word: Death is not simulated yet (it hurts the caster for 30% of health when the target lives)."
   },
   {
    "id": "darkness",
@@ -862,7 +996,19 @@
     "5": "Increases your Shadow damage done by 10%."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "effects": {
+    "value": [
+     {
+      "kind": "damage_percent",
+      "per_rank": 2,
+      "abilities": ["mind_blast", "shadow_word_pain", "mind_flay", "devouring_plague"]
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/priest rank texts (build 1.60.1.71427, read 15 Dec 2026), patch notes foreverchanges.pro/buffs-and-nerfs (read 18 Dec 2026)",
+    "note": "+2% Shadow damage per rank, multiplied with Shadowform (assumed, placeholder order)."
+   }
   },
   {
    "id": "shadowform",
@@ -877,7 +1023,29 @@
     "1": "Assume Shadowform, increasing your Shadow damage by 10%, reducing the Mana cost of all Shadow spells by 50%, increasing the critical strike damage bonus of your Shadow spells by 100%, and reducing Physical damage taken by you by 15%. However, you may not cast healing spells while in this form."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "effects": {
+    "value": [
+     {
+      "kind": "damage_percent",
+      "per_rank": 10,
+      "abilities": ["mind_blast", "shadow_word_pain", "mind_flay", "devouring_plague"]
+     },
+     {
+      "kind": "mana_cost_percent",
+      "per_rank": -50,
+      "abilities": ["mind_blast", "shadow_word_pain", "mind_flay", "devouring_plague"]
+     },
+     {
+      "kind": "crit_damage_percent",
+      "per_rank": 100,
+      "abilities": ["mind_blast", "shadow_word_pain", "mind_flay", "devouring_plague"]
+     }
+    ],
+    "status": "placeholder",
+    "source": "fc-site: /talents/priest rank texts (build 1.60.1.71427, read 15 Dec 2026), patch notes foreverchanges.pro/buffs-and-nerfs (read 18 Dec 2026)",
+    "note": "Assumed active from the pull (the cast is not simulated). +10% Shadow damage, Shadow spells cost 50% less, crit damage bonus +100% (a 1.5x crit becomes 2.0x), on Mind Blast, Shadow Word: Pain, Mind Flay and Devouring Plague; Shadow Word: Death is not simulated. Whether the 50% adds to or multiplies other cost talents (additive here) and whether the damage bonus multiplies Darkness is not in the tooltips: placeholder. The 15% less Physical damage taken does not matter here."
+   }
   }
  ]
 }

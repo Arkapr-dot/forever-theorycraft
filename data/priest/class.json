@@ -136,9 +136,411 @@
    "value": 1.0,
    "status": "placeholder",
    "note": "1 = a talent's prerequisite must be at full rank (Classic rule); ForeverChanges only reports which talent it is."
+  },
+  "crit_damage_multiplier": {
+   "value": 1.5,
+   "status": "placeholder",
+   "note": "Spell crits deal 1.5x (Classic). Not measured for priest spells in Forever; Shadowform's +100% crit bonus is a talent effect on top. Classic formula, not confirmed for Forever."
+  },
+  "auto_attack_enabled": {
+   "value": 0.0,
+   "status": "placeholder",
+   "note": "0 = the wand is not simulated: a shadow priest casts. Wand Specialization has no effect for the same reason."
   }
  },
- "abilities": {},
+ "abilities": {
+  "mind_blast": {
+   "value": {
+    "icon": "spell_shadow_unholyfrenzy",
+    "mana_cost": 350.0,
+    "cast_time": 1.5,
+    "cooldown": 8.0,
+    "on_gcd": true,
+    "can_crit": true,
+    "school": "shadow",
+    "min_damage": 477.0,
+    "max_damage": 503.0,
+    "sp_coefficient": 0.4286,
+    "vulnerability": {
+     "school": "shadow",
+     "percent_per_stack": 3.0,
+     "max_stacks": 5,
+     "duration": 15.0,
+     "incidental": true
+    },
+    "ranks": [
+     {
+      "level": 10,
+      "rank": 1,
+      "mana_cost": 50.0,
+      "min_damage": 40.0,
+      "max_damage": 44.0,
+      "sp_coefficient": 0.4286
+     },
+     {
+      "level": 16,
+      "rank": 2,
+      "mana_cost": 80.0,
+      "min_damage": 70.0,
+      "max_damage": 75.0,
+      "sp_coefficient": 0.4286
+     },
+     {
+      "level": 22,
+      "rank": 3,
+      "mana_cost": 110.0,
+      "min_damage": 103.0,
+      "max_damage": 110.0,
+      "sp_coefficient": 0.4286
+     },
+     {
+      "level": 28,
+      "rank": 4,
+      "mana_cost": 150.0,
+      "min_damage": 154.0,
+      "max_damage": 162.0,
+      "sp_coefficient": 0.4286
+     },
+     {
+      "level": 34,
+      "rank": 5,
+      "mana_cost": 185.0,
+      "min_damage": 198.0,
+      "max_damage": 210.0,
+      "sp_coefficient": 0.4286
+     },
+     {
+      "level": 40,
+      "rank": 6,
+      "mana_cost": 225.0,
+      "min_damage": 259.0,
+      "max_damage": 276.0,
+      "sp_coefficient": 0.4286
+     },
+     {
+      "level": 46,
+      "rank": 7,
+      "mana_cost": 265.0,
+      "min_damage": 325.0,
+      "max_damage": 344.0,
+      "sp_coefficient": 0.4286
+     },
+     {
+      "level": 52,
+      "rank": 8,
+      "mana_cost": 310.0,
+      "min_damage": 406.0,
+      "max_damage": 428.0,
+      "sp_coefficient": 0.4286
+     },
+     {
+      "level": 58,
+      "rank": 9,
+      "mana_cost": 350.0,
+      "min_damage": 477.0,
+      "max_damage": 503.0,
+      "sp_coefficient": 0.4286
+     }
+    ]
+   },
+   "status": "sourced",
+   "source": "fc-site spellbook (build 1.60.1.71427, read 18 Dec 2026): spells 8092, 8102, 8103, 8104, 8105, 8106, 10945, 10946, 10947",
+   "note": "Rank 9 (level 58) is the top rank at 60: 477 to 503 Shadow damage, 350 mana, 1.5 s cast, 8 s cooldown. Spell power share 1.5 / 3.5 = 0.4286 (the site lists 42.9% for ranks 1 and 2 only; the cast time over 3.5 s for the rest, Classic rule, not confirmed for Forever). Carries Shadow Weaving (3% Shadow damage taken per stack, 5 stacks, 15 s, Forever hotfix 4 Dec 2026); the talent gives the chance."
+  },
+  "shadow_word_pain": {
+   "value": {
+    "icon": "spell_shadow_shadowwordpain",
+    "mana_cost": 470.0,
+    "cast_time": 0.0,
+    "cooldown": 0.0,
+    "on_gcd": true,
+    "can_crit": false,
+    "school": "shadow",
+    "dot": {
+     "total_damage": 762.0,
+     "duration": 18.0,
+     "tick_interval": 3.0,
+     "sp_total_coefficient": 0.2
+    },
+    "vulnerability": {
+     "school": "shadow",
+     "percent_per_stack": 3.0,
+     "max_stacks": 5,
+     "duration": 15.0,
+     "incidental": true
+    },
+    "ranks": [
+     {
+      "level": 4,
+      "rank": 1,
+      "mana_cost": 25.0,
+      "dot_total_damage": 30.0
+     },
+     {
+      "level": 10,
+      "rank": 2,
+      "mana_cost": 50.0,
+      "dot_total_damage": 60.0
+     },
+     {
+      "level": 18,
+      "rank": 3,
+      "mana_cost": 95.0,
+      "dot_total_damage": 108.0
+     },
+     {
+      "level": 26,
+      "rank": 4,
+      "mana_cost": 155.0,
+      "dot_total_damage": 180.0
+     },
+     {
+      "level": 34,
+      "rank": 5,
+      "mana_cost": 230.0,
+      "dot_total_damage": 288.0
+     },
+     {
+      "level": 42,
+      "rank": 6,
+      "mana_cost": 305.0,
+      "dot_total_damage": 426.0
+     },
+     {
+      "level": 50,
+      "rank": 7,
+      "mana_cost": 385.0,
+      "dot_total_damage": 582.0
+     },
+     {
+      "level": 58,
+      "rank": 8,
+      "mana_cost": 470.0,
+      "dot_total_damage": 762.0
+     }
+    ]
+   },
+   "status": "sourced",
+   "source": "fc-site spellbook (build 1.60.1.71427, read 18 Dec 2026): spells 589, 594, 970, 992, 2767, 10892, 10893, 10894",
+   "note": "Rank 8 (level 58): 762 Shadow damage over 18 s, 470 mana, instant; the site's spell power share is 20% over the whole duration (Classic 16.7%). It cannot crit and ticks every 3 s: the tick length is Classic's (placeholder; the site gives only the duration). Applies Shadow Weaving on its cast, not on its ticks (Forever patch notes, 'Shadow Weaving')."
+  },
+  "devouring_plague": {
+   "value": {
+    "icon": "spell_shadow_devouringplague",
+    "mana_cost": 985.0,
+    "cast_time": 0.0,
+    "cooldown": 24.0,
+    "on_gcd": true,
+    "can_crit": false,
+    "school": "shadow",
+    "dot": {
+     "total_damage": 848.0,
+     "duration": 24.0,
+     "tick_interval": 3.0,
+     "sp_total_coefficient": 0.2667,
+     "can_crit": true
+    },
+    "vulnerability": {
+     "school": "shadow",
+     "percent_per_stack": 3.0,
+     "max_stacks": 5,
+     "duration": 15.0,
+     "incidental": true
+    },
+    "ranks": [
+     {
+      "level": 20,
+      "rank": 1,
+      "mana_cost": 215.0,
+      "dot_total_damage": 128.0
+     },
+     {
+      "level": 28,
+      "rank": 2,
+      "mana_cost": 350.0,
+      "dot_total_damage": 232.0
+     },
+     {
+      "level": 36,
+      "rank": 3,
+      "mana_cost": 495.0,
+      "dot_total_damage": 344.0
+     },
+     {
+      "level": 44,
+      "rank": 4,
+      "mana_cost": 645.0,
+      "dot_total_damage": 488.0
+     },
+     {
+      "level": 52,
+      "rank": 5,
+      "mana_cost": 810.0,
+      "dot_total_damage": 656.0
+     },
+     {
+      "level": 60,
+      "rank": 6,
+      "mana_cost": 985.0,
+      "dot_total_damage": 848.0
+     }
+    ]
+   },
+   "status": "placeholder",
+   "source": "fc-site spellbook (build 1.60.1.71427, read 18 Dec 2026): spells 2944, 19276, 19277, 19278, 19279, 19280; patch notes 1 Oct 2026 (can crit)",
+   "note": "Rank 6 (level 60): 848 Shadow damage over 24 s, 985 mana, instant, 24 s cooldown (Classic 3 min). Learnable by Dwarf, Human, Night Elf, Troll and Undead (race gating is not checked here). Its ticks can crit since 1 Oct 2026. Placeholders: the 3 s tick length (Classic) and the spell power share, which the site does not list: 0.2667 is the Shadow Word: Pain share scaled by duration (24 / 18); to check in game. The healing is not simulated."
+  },
+  "mind_flay": {
+   "value": {
+    "icon": "spell_shadow_siphonmana",
+    "talent": "mind_flay",
+    "mana_cost": 205.0,
+    "cast_time": 3.0,
+    "cooldown": 0.0,
+    "on_gcd": true,
+    "can_crit": false,
+    "school": "shadow",
+    "channel": true,
+    "dot": {
+     "total_damage": 390.0,
+     "duration": 3.0,
+     "tick_interval": 1.0,
+     "sp_total_coefficient": 0.167
+    },
+    "vulnerability": {
+     "school": "shadow",
+     "percent_per_stack": 3.0,
+     "max_stacks": 5,
+     "duration": 15.0,
+     "incidental": true
+    },
+    "ranks": [
+     {
+      "level": 20,
+      "rank": 1,
+      "mana_cost": 45.0,
+      "dot_total_damage": 63.0
+     },
+     {
+      "level": 28,
+      "rank": 2,
+      "mana_cost": 70.0,
+      "dot_total_damage": 102.0
+     },
+     {
+      "level": 36,
+      "rank": 3,
+      "mana_cost": 100.0,
+      "dot_total_damage": 153.0
+     },
+     {
+      "level": 44,
+      "rank": 4,
+      "mana_cost": 135.0,
+      "dot_total_damage": 225.0
+     },
+     {
+      "level": 52,
+      "rank": 5,
+      "mana_cost": 165.0,
+      "dot_total_damage": 294.0
+     },
+     {
+      "level": 60,
+      "rank": 6,
+      "mana_cost": 205.0,
+      "dot_total_damage": 390.0
+     }
+    ]
+   },
+   "status": "placeholder",
+   "source": "fc-site spellbook (build 1.60.1.71427, read 18 Dec 2026): spells 15407, 17311, 17312, 17313, 17314, 18807",
+   "note": "Rank 6 (level 60): a 3 s channel for 390 Shadow damage in three 1 s ticks, 205 mana; the site's spell power share is 16.7% over the channel. Paid and rolled when it starts; a resisted channel never starts. Placeholders: the 1 s tick length and no crits on ticks (Classic: periodic damage cannot crit; Forever's notes only say Devouring Plague can), and that no spell haste shortens the channel. Applies Shadow Weaving once per cast. The 50% slow is ignored."
+  },
+  "smite": {
+   "value": {
+    "icon": "spell_holy_holysmite",
+    "mana_cost": 280.0,
+    "cast_time": 2.5,
+    "cooldown": 0.0,
+    "on_gcd": true,
+    "can_crit": true,
+    "school": "holy",
+    "min_damage": 167.0,
+    "max_damage": 186.0,
+    "sp_coefficient": 0.7143,
+    "ranks": [
+     {
+      "level": 1,
+      "rank": 1,
+      "mana_cost": 20.0,
+      "min_damage": 13.0,
+      "max_damage": 18.0,
+      "sp_coefficient": 0.7143
+     },
+     {
+      "level": 6,
+      "rank": 2,
+      "mana_cost": 30.0,
+      "min_damage": 26.0,
+      "max_damage": 31.0,
+      "sp_coefficient": 0.7143
+     },
+     {
+      "level": 14,
+      "rank": 3,
+      "mana_cost": 60.0,
+      "min_damage": 44.0,
+      "max_damage": 51.0,
+      "sp_coefficient": 0.7143
+     },
+     {
+      "level": 22,
+      "rank": 4,
+      "mana_cost": 95.0,
+      "min_damage": 59.0,
+      "max_damage": 68.0,
+      "sp_coefficient": 0.7143
+     },
+     {
+      "level": 30,
+      "rank": 5,
+      "mana_cost": 140.0,
+      "min_damage": 81.0,
+      "max_damage": 91.0,
+      "sp_coefficient": 0.7143
+     },
+     {
+      "level": 38,
+      "rank": 6,
+      "mana_cost": 185.0,
+      "min_damage": 94.0,
+      "max_damage": 105.0,
+      "sp_coefficient": 0.7143
+     },
+     {
+      "level": 46,
+      "rank": 7,
+      "mana_cost": 230.0,
+      "min_damage": 124.0,
+      "max_damage": 139.0,
+      "sp_coefficient": 0.7143
+     },
+     {
+      "level": 54,
+      "rank": 8,
+      "mana_cost": 280.0,
+      "min_damage": 167.0,
+      "max_damage": 186.0,
+      "sp_coefficient": 0.7143
+     }
+    ]
+   },
+   "status": "sourced",
+   "source": "fc-site spellbook (build 1.60.1.71427, read 18 Dec 2026): spells 585, 591, 598, 984, 1004, 6060, 10933, 10934",
+   "note": "Rank 8 (level 54) is the top rank on the page: 167 to 186 Holy damage, 280 mana, 2.5 s cast; usable in Shadowform and not changed by it (Shadowform's bonuses are for Shadow spells). Spell power share 2.5 / 3.5 = 0.7143 (the site lists 71.4% for rank 3; the cast time over 3.5 s for the rest). Filler for a build without Mind Flay."
+  }
+ },
  "races": {
   "human": {
    "racials": {

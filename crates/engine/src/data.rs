@@ -276,6 +276,10 @@ pub struct Ability {
     /// Using it starts a streak of crit chance for one school (Combustion).
     #[serde(default)]
     pub crit_streak: Option<CritStreak>,
+    /// A channel: the cast time is its length. The cost is paid and the hit rolled when it
+    /// starts; its damage over time ticks while it lasts and nothing happens when it ends.
+    #[serde(default)]
+    pub channel: bool,
     /// Mana it restores when used (a mana potion).
     #[serde(default)]
     pub mana_restore: f64,
@@ -318,6 +322,10 @@ pub struct Vulnerability {
     pub percent_per_stack: f64,
     pub max_stacks: u32,
     pub duration: f64,
+    /// A side effect of a damage spell (Shadow Weaving): the spell is cast whatever the
+    /// stacks, and the stacks come from every spell that carries this school's debuff.
+    #[serde(default)]
+    pub incidental: bool,
 }
 
 /// Each landed hit of a `school` spell adds `percent_per_hit` crit chance for that school,

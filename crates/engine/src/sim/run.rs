@@ -444,7 +444,10 @@ impl<'a> Model<'a> {
 
             // Finish a cast.
             if let Some((cast_end, i)) = casting {
-                if cast_end <= t + EPS && !self.reachable(i, t) {
+                if cast_end <= t + EPS && self.abilities[i].1.channel {
+                    // A channel was paid and rolled when it started; its ticks run by themselves.
+                    casting = None;
+                } else if cast_end <= t + EPS && !self.reachable(i, t) {
                     // The target left reach (took off, feared, despawned): the cast
                     // fails, costs nothing and leaves the cooldown ready.
                     casting = None;
@@ -693,6 +696,7 @@ impl<'a> Model<'a> {
                 if let Some(d) = &mut dots[k] {
                     if d.next_tick <= t + EPS {
                         let mut dmg = (d.tick_damage + d.sp_per_tick + d.rap_per_tick * rap)
+                            * d.scale
                             * d.modifier
                             * spell_mult
                             * self.damage_factor(t);
@@ -707,6 +711,7 @@ impl<'a> Model<'a> {
                             out.tally[i + 1].crits += 1.0;
                         }
                         let on_add = d.on_add;
+                        d.scale *= d.growth;
                         d.ticks_left -= 1;
                         d.next_tick += self.abilities[i]
                             .1
@@ -939,7 +944,8 @@ impl<'a> Model<'a> {
                             }))
                         // A vulnerability at its full stacks is not renewed until it runs low.
                         && !(a.vulnerability.as_ref().is_some_and(|v| {
-                            extra.vulnerability.is_some_and(|(src, stacks, until)| {
+                            !v.incidental
+                                && extra.vulnerability.is_some_and(|(src, stacks, until)| {
                                 src == i
                                     && stacks >= v.max_stacks
                                     && until - self.gates[i].refresh_below > t + EPS
@@ -1002,7 +1008,36 @@ impl<'a> Model<'a> {
                     gcd_ready = t + self.gcd;
                 }
                 out.tally[i + 1].casts += 1.0;
-                if a.cast_time > 0.0 {
+                if a.cast_time > 0.0 && a.channel {
+                    let cost = self.mana_cost(i, t, &buff_until);
+                    mana -= cost;
+                    if cost > 0.0 {
+                        last_mana_use = t;
+                    }
+                    cast_adds = self.fight.extra_targets(t);
+                    log(&mut out, t, i + 1, "cast start", 0.0);
+                    let dealt = self.resolve(
+                        i,
+                        t,
+                        rap,
+                        &mut rng,
+                        &mut out,
+                        &mut dots,
+                        &mut buff_until,
+                        &mut trigger_until,
+                        &mut combo,
+                        &mut extra,
+                        cast_adds,
+                        &log,
+                    );
+                    out.add(t, dealt);
+                    mana = (mana + extra.mana_gain).min(self.stats.mana);
+                    extra.mana_gain = 0.0;
+                    // A resisted channel never starts: only a landed one holds the caster.
+                    if dots[self.dot_slot(i, t)].is_some() {
+                        casting = Some((t + a.cast_time, i));
+                    }
+                } else if a.cast_time > 0.0 {
                     // A boss buff on the raid (the fight window's haste) speeds casts too.
                     casting = Some((t + a.cast_time / self.fight.haste_at(t), i));
                     cast_adds = self.fight.extra_targets(t);

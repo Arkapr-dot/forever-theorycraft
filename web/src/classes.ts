@@ -85,6 +85,22 @@ const ui: Record<string, Pick<ClassInfo, "subtitle" | "rotation" | "defaultRace"
     // Frost mages: replace Scorch, Fire Blast and Fireball with Frostbolt. Set "Mana at most %" on the potion (25) and Evocation (20).
     rotation: ["mage_armor", "major_mana_potion", "evocation", "combustion", "scorch", "fire_blast", "fireball"],
   },
+  priest: {
+    family: "mobile_casters",
+    // 32 Shadow / 19 Discipline points, as in examples/night-elf-priest-60.json.
+    talents: {
+      shadow_focus: 5, spirit_tap: 5, improved_mind_blast: 5, improved_shadow_word_pain: 2, mind_flay: 1, improved_mind_flay: 2,
+      vampiric_embrace: 1, shadow_weaving: 3, devouring_contagion: 2, darkness: 5, shadowform: 1,
+      twin_disciplines: 5, mental_strength: 5, mental_agility: 3, meditation: 3, silent_resolve: 3,
+    },
+    defaultRace: "night_elf",
+    subtitle: "Shadow priest DPS simulator for WoW Forever",
+    notice:
+      "Shadow only, damage only: healing and Vampiric Embrace are left out, and Shadowform is assumed on from the pull. " +
+      "Spell crit, the spell miss table, Mind Flay's tick length and the Devouring Plague spell power share are Classic stand-ins until checked in game.",
+    // Smite fills in for a build without Mind Flay; Mind Flay is a 3 s channel.
+    rotation: ["shadow_word_pain", "devouring_plague", "mind_blast", "mind_flay", "smite"],
+  },
   rogue: {
     family: "melee",
     // 21 Subtlety / 23 Combat / 7 Assassination Hemorrhage build, as in examples/human-rogue-60.json.
