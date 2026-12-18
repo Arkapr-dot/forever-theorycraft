@@ -86,6 +86,12 @@ pub struct Effect {
     /// Makes the effect temporary: it starts when an ability hits or crits.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub trigger: Option<Trigger>,
+    /// The spell state a status effect is about (`clearcast`, `frozen`, ...).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub status: Option<String>,
+    /// How long that state lasts, in seconds.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub seconds: Option<f64>,
 }
 
 /// When a temporary effect starts and how long it lasts.
@@ -215,6 +221,20 @@ pub enum EffectKind {
     /// Damage in percent per effect of the caster on the target, up to `magnitude`
     /// effects (Fire Power).
     DamagePercentPerEffect,
+    /// Total intellect, in percent (Arcane Mind).
+    IntellectPercent,
+    /// Chance in percent that a landed hit of the listed spells starts the `status`
+    /// (Clearcasting, Missile Barrage, Frozen, Fingers of Frost, Winter's Chill, Heating Up).
+    StatusChancePercent,
+    /// A number of the `status` per rank: the spells Fingers of Frost covers.
+    StatusAmount,
+    /// Cast time of the listed spells shortens by this share per Heating Up stack; `magnitude`
+    /// is the most stacks.
+    CastTimeStacksPercent,
+    /// Crit chance in percent points of all spells against a Frozen target (Shatter).
+    FrozenCritPercent,
+    /// Points of the target's spell resistance the caster's spells ignore (Arcane Subtlety).
+    ResistancePenetration,
 }
 
 impl Effect {
@@ -245,6 +265,11 @@ pub struct TalentBonuses {
     pub attack_power: f64,
     pub attack_power_per_intellect: f64,
     pub strength_percent: f64,
+    pub intellect_percent: f64,
+    /// Crit chance of all spells against a Frozen target, in percentage points.
+    pub frozen_crit_percent: f64,
+    /// Points of the target's spell resistance ignored.
+    pub resistance_penetration: f64,
     /// Regeneration while casting that is always on, in percent.
     pub regen_while_casting_percent: f64,
     pub off_hand_damage_percent: f64,
@@ -439,6 +464,64 @@ impl TalentBonuses {
         out
     }
 
+    /// Chance in percent that a landed hit of `source` starts spell state `status`.
+    pub fn status_chance_percent(&self, status: &str, source: &str) -> f64 {
+        self.status_effects(EffectKind::StatusChancePercent, status, source)
+            .map(|(_, v)| v)
+            .sum()
+    }
+
+    /// The amount of spell state `status` the talents give (Fingers of Frost's spells).
+    pub fn status_amount(&self, status: &str) -> f64 {
+        self.status_effects(EffectKind::StatusAmount, status, "")
+            .map(|(_, v)| v)
+            .sum()
+    }
+
+    /// How long spell state `status` lasts, in seconds (0 when no talent starts it).
+    pub fn status_seconds(&self, status: &str) -> f64 {
+        self.scoped
+            .iter()
+            .filter(|(e, _)| e.status.as_deref() == Some(status))
+            .filter_map(|(e, _)| e.seconds)
+            .fold(0.0, f64::max)
+    }
+
+    /// The `magnitude` of the effects of spell state `status` (its most stacks).
+    pub fn status_magnitude(&self, status: &str) -> f64 {
+        self.scoped
+            .iter()
+            .filter(|(e, _)| e.status.as_deref() == Some(status))
+            .filter_map(|(e, _)| e.magnitude)
+            .fold(0.0, f64::max)
+    }
+
+    /// Cast time share per stack of the Heating Up kind that `source` loses, in percent,
+    /// and the most stacks.
+    pub fn cast_time_stacks(&self, source: &str) -> (f64, u32) {
+        let mut out = (0.0, 0);
+        for (e, v) in &self.scoped {
+            if e.kind == EffectKind::CastTimeStacksPercent && e.covers(source) {
+                out.0 += v;
+                out.1 = out.1.max(e.magnitude.unwrap_or(1.0).max(0.0) as u32);
+            }
+        }
+        out
+    }
+
+    fn status_effects<'a>(
+        &'a self,
+        kind: EffectKind,
+        status: &'a str,
+        source: &'a str,
+    ) -> impl Iterator<Item = &'a (Effect, f64)> + 'a {
+        self.scoped.iter().filter(move |(e, _)| {
+            e.kind == kind
+                && e.status.as_deref() == Some(status)
+                && (source.is_empty() || e.covers(source))
+        })
+    }
+
     /// Duration change of `source`, in percent.
     pub fn duration_percent(&self, source: &str) -> f64 {
         self.sum(EffectKind::DurationPercent, source)
@@ -579,6 +662,9 @@ pub fn talent_bonuses(
                 EffectKind::AttackPowerPerIntellect => out.attack_power_per_intellect += v,
                 EffectKind::AttackPowerPerLevel => out.attack_power += v * c.level as f64,
                 EffectKind::StrengthPercent => out.strength_percent += v,
+                EffectKind::IntellectPercent => out.intellect_percent += v,
+                EffectKind::FrozenCritPercent => out.frozen_crit_percent += v,
+                EffectKind::ResistancePenetration => out.resistance_penetration += v,
                 EffectKind::OffHandDamagePercent => out.off_hand_damage_percent += v,
                 EffectKind::MaxEnergy => out.max_energy += v,
                 EffectKind::ArmorIgnorePercent => out.armor_ignore_percent += v,

@@ -307,6 +307,50 @@ pub struct Ability {
     /// Game icon name, for display.
     #[serde(default)]
     pub icon: Option<String>,
+    /// A channel: its `dot` is the channel (a tick per `tick_interval`, ticks that crit) and the
+    /// caster is busy for its duration; the mana is paid and the hit rolled when it starts
+    /// (Arcane Missiles).
+    #[serde(default)]
+    pub channel: bool,
+    /// Each use adds a stack that raises the caster's spell power and this spell's cost (Arcane Blast).
+    #[serde(default)]
+    pub stacking: Option<SpellStacks>,
+    /// Spell power added to the hit, in percent of the maximum mana (Arcane Wrath).
+    #[serde(default)]
+    pub max_mana_sp_percent: f64,
+    /// Extra damage in percent of a hit against a Frozen target (Ice Lance: 300).
+    #[serde(default)]
+    pub frozen_damage_percent: f64,
+    /// A Chill effect: it can freeze the target and grant Fingers of Frost (Frostbolt).
+    #[serde(default)]
+    pub chill: bool,
+    /// Makes the next spell with a cast time instant (Presence of Mind).
+    #[serde(default)]
+    pub instant_next: bool,
+    /// A second school it counts as (Frostfire Bolt is Fire and Frost).
+    #[serde(default)]
+    pub also_school: Option<String>,
+    /// Uses up Winter's Chill stacks: damage in percent and spell power share per stack (Cone of Cold).
+    #[serde(default)]
+    pub winters_chill_percent: f64,
+    #[serde(default)]
+    pub winters_chill_sp: f64,
+    /// With `resets_cooldowns`: only the cooldowns of spells of this school (Cold Snap).
+    #[serde(default)]
+    pub reset_school: Option<String>,
+}
+
+/// Stacks of a self buff: each use adds one up to `max_stacks`, the first one starts the clock
+/// and later ones do not renew it.
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SpellStacks {
+    pub max_stacks: u32,
+    pub duration: f64,
+    /// Spell power per stack, in percent of the caster's intellect.
+    pub intellect_percent_per_stack: f64,
+    /// Mana cost of this spell per stack, in percent.
+    pub cost_percent_per_stack: f64,
 }
 
 /// A debuff that raises the damage the target takes from the caster's spells of `school`,
@@ -750,9 +794,17 @@ pub struct Buff {
     /// Share of spirit regeneration that continues while casting (Mage Armor), in percent.
     #[serde(default)]
     pub regen_while_casting_percent: f64,
+    /// Limits `damage_percent` to spells of this school (Ice Barrier: Frost).
+    #[serde(default)]
+    pub school: Option<String>,
 }
 
 impl Ability {
+    /// Whether the ability counts as a spell of `school` (Frostfire Bolt is two).
+    pub fn in_school(&self, school: &str) -> bool {
+        self.school.as_deref() == Some(school) || self.also_school.as_deref() == Some(school)
+    }
+
     /// Rolls the attack table though it deals no damage (Expose Armor).
     pub fn rolls_attack(&self) -> bool {
         self.deals_direct_damage() || self.dot.is_some() || self.armor_debuff.is_some()

@@ -444,7 +444,12 @@ impl<'a> Model<'a> {
 
             // Finish a cast.
             if let Some((cast_end, i)) = casting {
-                if cast_end <= t + EPS && !self.reachable(i, t) {
+                if self.abilities[i].1.channel {
+                    // A channel did its work when it started; the caster is free at its end.
+                    if cast_end <= t + EPS {
+                        casting = None;
+                    }
+                } else if cast_end <= t + EPS && !self.reachable(i, t) {
                     // The target left reach (took off, feared, despawned): the cast
                     // fails, costs nothing and leaves the cooldown ready.
                     casting = None;
@@ -463,7 +468,8 @@ impl<'a> Model<'a> {
                     casting = None;
                     // Mana is taken when the cast finishes (checked when it starts),
                     // which is also when the five-second rule starts.
-                    let cost = self.mana_cost(i, t, &buff_until);
+                    let cost = self.mana_cost(i, t, &buff_until, &extra);
+                    self.spend_free(i, &mut extra);
                     mana -= cost;
                     if cost > 0.0 {
                         last_mana_use = t;
@@ -686,7 +692,7 @@ impl<'a> Model<'a> {
                     .as_ref()
                     .is_some_and(|d| d.spell && d.next_tick <= t + EPS)
                 {
-                    self.spell_multiplier(i, t, &extra, &dots)
+                    self.spell_multiplier(i, t, &extra, &dots, &buff_until)
                 } else {
                     1.0
                 };
@@ -701,18 +707,16 @@ impl<'a> Model<'a> {
                         }
                         if d.can_crit
                             && rng.unit() * 100.0
-                                < (self.st_for(d.on_add, t).crit_percent + self.use_crit_now.get())
+                                < (self.st_for(d.on_add, t).crit_percent
+                                    + self.use_crit_now.get()
+                                    + if d.spell { self.crit_bonus[i] } else { 0.0 })
                         {
                             dmg *= self.crit_mult[i + 1];
                             out.tally[i + 1].crits += 1.0;
                         }
                         let on_add = d.on_add;
                         d.ticks_left -= 1;
-                        d.next_tick += self.abilities[i]
-                            .1
-                            .dot
-                            .as_ref()
-                            .map_or(0.0, |x| x.tick_interval);
+                        d.next_tick += d.interval;
                         if d.ticks_left == 0 {
                             dots[k] = None;
                         }
@@ -891,7 +895,7 @@ impl<'a> Model<'a> {
                 let pick = (0..n).find(|&i| {
                     let a = &self.abilities[i].1;
                     cd_ready[i] <= t + EPS
-                        && mana + EPS >= self.mana_cost(i, t, &buff_until)
+                        && mana + EPS >= self.mana_cost(i, t, &buff_until, &extra)
                         && rage + EPS >= a.rage_cost
                         && t + EPS >= self.usable_from[i]
                         && !(a.next_swing && queued.is_some())
@@ -927,7 +931,7 @@ impl<'a> Model<'a> {
                         // A builder at the combo point cap would waste points: wait for the finisher.
                         && !(a.combo_points > 0 && self.has_finisher && combo >= self.combo_max)
                         && !(a.on_gcd && gcd_ready > t + EPS)
-                        && self.gate_allows(i, t, energy, rage, mana, combo, &cd_ready, &buff_until, &dots)
+                        && self.gate_allows(i, t, energy, rage, mana, combo, &cd_ready, &buff_until, &dots, &extra)
                         && !((a.buff.is_some() || a.armor_debuff.is_some())
                             && buff_until[i] - self.gates[i].refresh_below > t + EPS)
                         // A spell with a hit of its own (Fireball) is recast over its damage over time.
@@ -976,8 +980,11 @@ impl<'a> Model<'a> {
                 } else {
                     rage -= a.rage_cost;
                 }
-                if a.cast_time <= 0.0 {
-                    mana -= self.mana_cost(i, t, &buff_until);
+                let cast_time = self.cast_time(i, t, &extra);
+                self.start_cast(i, &mut extra);
+                if cast_time <= 0.0 {
+                    mana -= self.mana_cost(i, t, &buff_until, &extra);
+                    self.spend_free(i, &mut extra);
                     energy -= self.energy_cost(
                         i,
                         ooc && energy + EPS >= self.energy_max,
@@ -1002,9 +1009,9 @@ impl<'a> Model<'a> {
                     gcd_ready = t + self.gcd;
                 }
                 out.tally[i + 1].casts += 1.0;
-                if a.cast_time > 0.0 {
+                if cast_time > 0.0 {
                     // A boss buff on the raid (the fight window's haste) speeds casts too.
-                    casting = Some((t + a.cast_time / self.fight.haste_at(t), i));
+                    casting = Some((t + cast_time / self.fight.haste_at(t), i));
                     cast_adds = self.fight.extra_targets(t);
                     log(&mut out, t, i + 1, "cast start", 0.0);
                 } else {
@@ -1024,6 +1031,14 @@ impl<'a> Model<'a> {
                         &log,
                     );
                     out.add(t, dealt);
+                    if a.channel {
+                        // The caster is busy until the last tick (half as long after Missile Barrage).
+                        let seconds = a.dot.as_ref().map_or(0.0, |d| d.duration)
+                            * if extra.fast_channel { 0.5 } else { 1.0 };
+                        extra.fast_channel = false;
+                        casting = Some((t + seconds, i));
+                        cast_adds = self.fight.extra_targets(t);
+                    }
                     if extra.energy_spent {
                         energy = 0.0;
                         extra.energy_spent = false;
