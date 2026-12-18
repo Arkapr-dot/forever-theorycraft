@@ -947,7 +947,18 @@ impl<'a> Model<'a> {
                         // A builder at the combo point cap would waste points: wait for the finisher.
                         && !(a.combo_points > 0 && self.has_finisher && combo >= self.combo_max)
                         && !(a.on_gcd && gcd_ready > t + EPS)
-                        && self.gate_allows(i, t, energy, rage, mana, combo, &cd_ready, &buff_until, &dots)
+                        && self.gate_allows(
+                            i,
+                            t,
+                            energy,
+                            rage,
+                            mana,
+                            combo,
+                            &cd_ready,
+                            &buff_until,
+                            &dots,
+                            if extra.charges.1 > t + EPS { extra.charges.0 } else { 0 },
+                        )
                         && !((a.buff.is_some() || a.armor_debuff.is_some())
                             && buff_until[i] - self.gates[i].refresh_below > t + EPS)
                         // A spell with a hit of its own (Fireball) is recast over its damage over time.
@@ -998,7 +1009,13 @@ impl<'a> Model<'a> {
                 } else {
                     rage -= a.rage_cost;
                 }
-                if a.cast_time <= 0.0 {
+                // Nature's Swiftness: the next Nature spell with a cast time is instant.
+                let swift =
+                    a.cast_time > 0.0 && extra.swift && a.school.as_deref() == Some("nature");
+                if swift {
+                    extra.swift = false;
+                }
+                if a.cast_time <= 0.0 || swift {
                     mana -= self.mana_cost(i, t, &buff_until);
                     energy -= self.energy_cost(
                         i,
@@ -1029,7 +1046,7 @@ impl<'a> Model<'a> {
                     gcd_ready = t + self.gcd / grace;
                 }
                 out.tally[i + 1].casts += 1.0;
-                if a.cast_time > 0.0 {
+                if a.cast_time > 0.0 && !swift {
                     // Eclipse: a stored charge shortens this cast and is used up.
                     let mut cast_time = a.cast_time;
                     if self.charged_cast[i] != 0.0

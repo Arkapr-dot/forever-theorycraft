@@ -13,6 +13,7 @@ pub(super) struct Gate {
     pub(super) min_mana_percent: f64,
     pub(super) max_mana_percent: f64,
     pub(super) refresh_below: f64,
+    pub(super) min_charges: u32,
     pub(super) buff_up: Option<usize>,
     pub(super) buff_down: Option<usize>,
     pub(super) ready: Option<usize>,
@@ -48,6 +49,7 @@ impl<'a> Model<'a> {
         cd_ready: &[f64],
         buff_until: &[f64],
         dots: &[Option<DotState>],
+        charges: u32,
     ) -> bool {
         let g = &self.gates[i];
         let up = |j: usize| buff_until[j] > t + EPS || dots[self.dot_slot(j, t)].is_some();
@@ -56,6 +58,7 @@ impl<'a> Model<'a> {
             && rage + EPS >= g.min_rage
             && combo >= g.min_combo
             && combo <= g.max_combo
+            && charges >= g.min_charges
             && (g.min_mana_percent <= 0.0
                 || mana + EPS >= self.stats.mana * g.min_mana_percent / 100.0)
             && (g.max_mana_percent.is_infinite()

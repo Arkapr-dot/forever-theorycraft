@@ -733,6 +733,7 @@ impl<'a> Model<'a> {
                     min_mana_percent: k.min_mana_percent.unwrap_or(0.0),
                     max_mana_percent: k.max_mana_percent.unwrap_or(f64::INFINITY),
                     refresh_below: k.refresh_below.unwrap_or(0.0).max(0.0),
+                    min_charges: k.min_charges.unwrap_or(0),
                     buff_up: index_of(n, "buff_up", &k.buff_up)?,
                     buff_down: index_of(n, "buff_down", &k.buff_down)?,
                     ready: index_of(n, "ready", &k.ready)?,

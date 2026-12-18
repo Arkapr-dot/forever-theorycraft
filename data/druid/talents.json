@@ -20,7 +20,24 @@
     "5": "Reduces the cast time of your Wrath and Starfire spells by 0.5 sec and the Mana cost of your Wrath spell by 50%."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "effects": {
+    "value": [
+     {
+      "kind": "cast_time_seconds",
+      "per_rank": -0.1,
+      "abilities": ["wrath", "starfire"]
+     },
+     {
+      "kind": "mana_cost_percent",
+      "per_rank": -10,
+      "abilities": ["wrath"]
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/druid (build 1.60.1.71427, read 18 Dec 2026)",
+    "note": "Tooltip: 0.1 s less cast time per rank on Wrath and Starfire, 10% less mana on Wrath per rank. Mana cost percentages from several talents add up (Classic rule, placeholder)."
+   }
   },
   {
    "id": "genesis",
@@ -39,7 +56,18 @@
     "5": "Increases the periodic damage and healing done by your spells and abilities by 10%."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "effects": {
+    "value": [
+     {
+      "kind": "periodic_damage_percent",
+      "per_rank": 2
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/druid (build 1.60.1.71427, read 18 Dec 2026)",
+    "note": "Tooltip: 2% more periodic damage per rank (healing part ignored). Applies to every damage over time of the druid: Moonfire, Insect Swarm, Rake, Rip, Lacerate; multiplies with the other damage talents (assumption)."
+   }
   },
   {
    "id": "moonglow",
@@ -56,7 +84,19 @@
     "3": "Reduces the Mana cost of your damaging spells by 25%."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "effects": {
+    "value": [
+     {
+      "kind": "mana_cost_percent",
+      "by_rank": [-8, -17, -25],
+      "abilities": ["wrath", "starfire", "moonfire", "insect_swarm"]
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/druid (build 1.60.1.71427, read 18 Dec 2026)",
+    "note": "Tooltip: 8%, 17%, 25% less mana on damaging spells (Wrath, Starfire, Moonfire, Insect Swarm). Adds to other mana cost talents (Classic rule, placeholder)."
+   }
   },
   {
    "id": "moon_and_stars",
@@ -72,7 +112,24 @@
     "2": "Increases the damage and critical strike chance of your Moonfire spell by 10% and gives your Starfire spell a 100% chance not to lose casting time from taking damage."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "effects": {
+    "value": [
+     {
+      "kind": "damage_percent",
+      "per_rank": 5,
+      "abilities": ["moonfire"]
+     },
+     {
+      "kind": "crit_percent",
+      "per_rank": 5,
+      "abilities": ["moonfire"]
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/druid (build 1.60.1.71427, read 18 Dec 2026)",
+    "note": "Tooltip: Moonfire damage and crit +5% per rank (the damage part applies to the hit and to the damage over time). The Starfire part (a chance not to lose casting time from damage taken) is not simulated: the boss does not interrupt casts."
+   }
   },
   {
    "id": "nature_s_majesty",
@@ -115,7 +172,18 @@
     "2": "Increases the range of your offensive Balance spells by 20% and improves your chance to hit by 4%."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "effects": {
+    "value": [
+     {
+      "kind": "hit_percent",
+      "per_rank": 2
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/druid (build 1.60.1.71427, read 18 Dec 2026)",
+    "note": "Tooltip: 2% more chance to hit per rank on offensive Balance spells (range ignored); added to the sheet hit, which every spell of the Balance model uses."
+   }
   },
   {
    "id": "improved_entangling_roots",
@@ -132,7 +200,8 @@
     "3": "Increases the damage done by your Entangling Roots spell by 75%, and its victims can take up to 75% more damage without interrupting the effect."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "sim_note": "Crowd control: not simulated."
   },
   {
    "id": "nature_s_splendor",
@@ -147,7 +216,24 @@
     "1": "Increases the duration of your Moonfire and Rejuvenation spells by 3 sec, your Regrowth spell by 6 sec, and your Insect Swarm spell by 2 sec."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "effects": {
+    "value": [
+     {
+      "kind": "duration_seconds",
+      "per_rank": 3,
+      "abilities": ["moonfire"]
+     },
+     {
+      "kind": "duration_seconds",
+      "per_rank": 2,
+      "abilities": ["insect_swarm"]
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/druid (build 1.60.1.71427, read 18 Dec 2026)",
+    "note": "Tooltip: Moonfire lasts 3 s longer and Insect Swarm 2 s longer (healing durations ignored). The extra seconds are extra ticks at the same damage per tick (assumed, as Improved Rend works in this engine)."
+   }
   },
   {
    "id": "insect_swarm",
@@ -162,7 +248,8 @@
     "1": "The enemy target is swarmed by insects, decreasing their chance to hit with attacks by 2% and causing 48 Nature damage over 12 sec."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "sim_note": "Simulated as the ability insect_swarm (Moonkin Form)."
   },
   {
    "id": "vengeance",
@@ -181,7 +268,19 @@
     "5": "Increases the critical strike damage bonus of your Arcane and Nature spells by 100%."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "effects": {
+    "value": [
+     {
+      "kind": "crit_damage_percent",
+      "per_rank": 20,
+      "abilities": ["wrath", "starfire", "moonfire", "insect_swarm"]
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/druid (build 1.60.1.71427, read 18 Dec 2026)",
+    "note": "Tooltip: +20% per rank of the crit damage bonus of Arcane and Nature spells; rank 5 turns the 1.5x spell crit into 2.0x."
+   }
   },
   {
    "id": "improved_starfire",
@@ -197,7 +296,8 @@
     "2": "Your Starfire spell has a 15% chance to stun its target for 3 sec."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "sim_note": "A stun of 3 s: the boss cannot be stunned for damage here."
   },
   {
    "id": "overgrowth",
@@ -213,7 +313,8 @@
     "2": "Increases the maximum number of targets you may have affected by Entangling Roots by 2."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "sim_note": "Crowd control: not simulated."
   },
   {
    "id": "nature_s_grace",
@@ -228,7 +329,19 @@
     "1": "All non-periodic spell criticals grace you with a blessing of nature, increasing your spellcasting speed and reducing your global cooldown by 10% for 3 sec."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "effects": {
+    "value": [
+     {
+      "kind": "spell_haste_on_crit_percent",
+      "per_rank": 10,
+      "seconds": 3.0
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/druid (build 1.60.1.71427, read 18 Dec 2026)",
+    "note": "Tooltip: a non-periodic spell crit gives 10% spell casting speed and a 10% shorter global cooldown for 3 s. Applied to cast times and the global cooldown from the next cast on; the haste is refreshed, not stacked. Moonfire and Insect Swarm ticks do not trigger it."
+   }
   },
   {
    "id": "eclipse",
@@ -245,7 +358,31 @@
     "3": "Increases the critical strike chance of your Wrath spell by 20%, and your Wrath spell reduces the cast time of your next 2 Starfire spells by 0.50 sec. Stores up to 4 charges. Lasts 15 sec."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "effects": {
+    "value": [
+     {
+      "kind": "crit_percent",
+      "by_rank": [7, 13, 20],
+      "abilities": ["wrath"]
+     },
+     {
+      "kind": "cast_charges_granted",
+      "by_rank": [2, 2, 2],
+      "abilities": ["wrath"],
+      "max_charges": 4,
+      "seconds": 15.0
+     },
+     {
+      "kind": "charged_cast_time_seconds",
+      "by_rank": [-0.17, -0.33, -0.5],
+      "abilities": ["starfire"]
+     }
+    ],
+    "status": "placeholder",
+    "source": "fc-site: /talents/druid (build 1.60.1.71427, read 18 Dec 2026)",
+    "note": "Tooltip: Wrath crit +7%, +13%, +20%; a Wrath stores 2 charges (up to 4, 15 s) and each Starfire cast uses one up for 0.17, 0.33, 0.50 s less cast time. A charge is stored when the Wrath cast finishes, hit or not (the tooltip does not say; placeholder), and the Starfire reduction applies before haste."
+   }
   },
   {
    "id": "dreamstate",
@@ -264,7 +401,8 @@
     "5": "When you cast Innervate on a target other than yourself, you gain 100% of the effect as well."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "sim_note": "Innervate on another player: not simulated."
   },
   {
    "id": "moonkin_form",
@@ -279,7 +417,25 @@
     "1": "Shapeshift into Moonkin Form, increasing Arcane and Nature damage done by 10%, Omen of Clarity's chance to trigger by 100%, Armor contribution from items by 360%, and all party or raid members within 45 yards have their Critical Strike chance increased by 3%. Also protects the caster from Polymorph effects and prevents the use of healing spells.\n\nThe act of shapeshifting frees the caster of Polymorph and Movement Impairing effects."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "effects": {
+    "value": [
+     {
+      "kind": "damage_percent",
+      "per_rank": 10,
+      "form": "moonkin",
+      "abilities": ["wrath", "starfire", "moonfire", "insect_swarm"]
+     },
+     {
+      "kind": "crit_percent",
+      "per_rank": 3,
+      "form": "moonkin"
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/druid (build 1.60.1.71427, read 18 Dec 2026)",
+    "note": "Tooltip: in Moonkin Form Arcane and Nature damage +10%, and party members in 45 yards +3% crit; the druid counts for his own aura (assumed). Needs form \"moonkin\" on the character. The armor and Omen of Clarity parts are not simulated."
+   }
   },
   {
    "id": "ferocity",
@@ -578,7 +734,7 @@
    },
    "status": "sourced",
    "evidence": "client_data",
-   "sim_note": "Bear Form ability."
+   "sim_note": "Simulated as the ability lacerate (Bear Form)."
   },
   {
    "id": "predatory_discipline",
@@ -760,7 +916,7 @@
    },
    "status": "sourced",
    "evidence": "client_data",
-   "sim_note": "Bear Form ability."
+   "sim_note": "Simulated as the ability primal_bite (Bear Form)."
   },
   {
    "id": "shifting_power",
@@ -776,7 +932,7 @@
    },
    "status": "sourced",
    "evidence": "client_data",
-   "sim_note": "Powershifting (mana to energy) is left out of the rotation: the engine has no shapeshift or mana-to-energy action for a cat yet."
+   "sim_note": "Simulated as the ability shifting_power (Cat Form)."
   },
   {
    "id": "nature_s_focus",
@@ -795,7 +951,8 @@
     "5": "Gives your Arcane and Nature spells a 70% chance to not lose casting time when you take damage."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "sim_note": "Needs damage taken, which the simulation does not model (casts are never interrupted)."
   },
   {
    "id": "calc_druid_feral_combat_heart_of_the_wild",
@@ -876,7 +1033,18 @@
     "3": "Allows 50% of your Mana regeneration to continue while casting."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "effects": {
+    "value": [
+     {
+      "kind": "regen_while_casting_percent",
+      "by_rank": [17, 33, 50]
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/druid (build 1.60.1.71427, read 18 Dec 2026)",
+    "note": "Tooltip: 17%, 33%, 50% of mana regeneration continues while casting."
+   }
   },
   {
    "id": "natural_shapeshifter",
@@ -922,7 +1090,8 @@
     "3": "Reduces the threat generated by your Nature and Arcane spells by 30%."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "sim_note": "Threat: not simulated."
   },
   {
    "id": "gift_of_nature",
@@ -941,7 +1110,8 @@
     "5": "Increases the effect of all your healing spells by 10%."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "sim_note": "Healing: not simulated."
   },
   {
    "id": "bloom",
@@ -956,7 +1126,8 @@
     "1": "When your Rejuvenation or Regrowth spell expires due to its duration, the target is instantly healed for an amount equal to 100% of your Spirit. If either spell expires due to being dispelled, the target is healed for 50% of your Spirit instead."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "sim_note": "Healing: not simulated."
   },
   {
    "id": "tranquil_spirit",
@@ -975,7 +1146,8 @@
     "5": "Reduces the mana cost of your Healing Touch and Tranquility spells by 10%."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "sim_note": "Healing: not simulated."
   },
   {
    "id": "improved_rejuvenation",
@@ -992,7 +1164,8 @@
     "3": "Increases the effect of your Rejuvenation spell by 15%."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "sim_note": "Healing: not simulated."
   },
   {
    "id": "swiftmend",
@@ -1007,7 +1180,8 @@
     "1": "Instantly heals a target with your active Rejuvenation or Regrowth effect for an amount equal to the full duration of the periodic effect."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "sim_note": "Healing: not simulated."
   },
   {
    "id": "nature_s_swiftness",
@@ -1022,7 +1196,8 @@
     "1": "When activated, your next Nature spell becomes an instant cast spell."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "sim_note": "Simulated as the ability natures_swiftness."
   },
   {
    "id": "living_spirit",
@@ -1039,7 +1214,18 @@
     "3": "Increases your Spirit by 15%."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "effects": {
+    "value": [
+     {
+      "kind": "spirit_percent",
+      "per_rank": 5
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/druid (build 1.60.1.71427, read 18 Dec 2026)",
+    "note": "Tooltip: +5% spirit per rank; raises spirit mana regeneration."
+   }
   },
   {
    "id": "improved_tranquility",
@@ -1055,7 +1241,8 @@
     "2": "Reduces threat caused by Tranquility by 100% and its cooldown by 60%."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "sim_note": "Healing: not simulated."
   },
   {
    "id": "improved_regrowth",
@@ -1074,7 +1261,8 @@
     "5": "Increases the critical effect chance of your Regrowth spell by 50%."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "sim_note": "Healing: not simulated."
   },
   {
    "id": "wild_growth",
@@ -1089,7 +1277,8 @@
     "1": "Heals the target and their party for 336 over 7 sec. Party members must be within 43.5 yards of target. The amount healed is applied quickly at first, and slows down as Wild Growth reaches its full duration."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "sim_note": "Healing: not simulated."
   }
  ]
 }

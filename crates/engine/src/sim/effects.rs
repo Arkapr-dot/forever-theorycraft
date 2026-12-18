@@ -54,6 +54,8 @@ pub(super) struct Extra {
     pub(super) finisher_discount: f64,
     /// A landed finisher turned all the energy left into damage: the pool is empty.
     pub(super) energy_spent: bool,
+    /// Nature's Swiftness is armed.
+    pub(super) swift: bool,
     /// Nature's Grace: spell haste lasts until this time.
     pub(super) grace_until: f64,
     /// Eclipse: charges stored and when they run out.
@@ -621,6 +623,9 @@ impl<'a> Model<'a> {
                 extra.streak = Some((i, 0, cs.crits));
             }
             extra.mana_gain += a.mana_restore;
+            if a.next_nature_instant {
+                extra.swift = true;
+            }
             if let Some(r) = &a.regen_burst {
                 // Spirit regeneration per second, active and raised by `percent` for `seconds`.
                 extra.mana_gain +=

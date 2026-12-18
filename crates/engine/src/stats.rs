@@ -196,6 +196,9 @@ pub struct RotationCondition {
     /// this many seconds are left (re-applying overwrites it).
     #[serde(skip_serializing_if = "Option::is_none")]
     pub refresh_below: Option<f64>,
+    /// At least this many Eclipse charges are stored (a cast-time charge from Wrath).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub min_charges: Option<u32>,
     /// A rotation ability whose buff or damage over time must be up / down.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub buff_up: Option<String>,

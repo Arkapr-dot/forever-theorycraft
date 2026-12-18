@@ -31,6 +31,7 @@ impl ClassRules for Druid {
             a.mana += pool(more, per_point) - pool(a.intellect, per_point);
             a.intellect = more;
         }
+        a.spirit *= 1.0 + t.spirit_percent / 100.0;
         let bear = match c.form.as_deref() {
             None | Some("cat") => false,
             Some("bear") => true,

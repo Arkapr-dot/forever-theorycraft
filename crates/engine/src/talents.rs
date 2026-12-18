@@ -234,6 +234,8 @@ pub enum EffectKind {
     PeriodicDamagePercent,
     /// Total intellect, in percent (Heart of the Wild).
     IntellectPercent,
+    /// Total spirit, in percent (Living Spirit).
+    SpiritPercent,
     /// A crit of a direct spell gives this much spell haste in percent for `seconds`
     /// (Nature's Grace); it also shortens the global cooldown.
     SpellHasteOnCritPercent,
@@ -274,6 +276,7 @@ pub struct TalentBonuses {
     pub attack_power_per_intellect: f64,
     pub strength_percent: f64,
     pub intellect_percent: f64,
+    pub spirit_percent: f64,
     /// Rage at the pull: chance in percent and amount.
     pub rage_on_shift: Vec<(f64, f64)>,
     /// Nature's Grace: spell haste in percent and its seconds.
@@ -646,6 +649,7 @@ pub fn talent_bonuses(
                 EffectKind::AttackPowerPerLevel => out.attack_power += v * c.level as f64,
                 EffectKind::StrengthPercent => out.strength_percent += v,
                 EffectKind::IntellectPercent => out.intellect_percent += v,
+                EffectKind::SpiritPercent => out.spirit_percent += v,
                 EffectKind::RageOnShiftPercent => {
                     out.rage_on_shift.push((v, e.magnitude.unwrap_or(0.0)))
                 }
@@ -716,6 +720,13 @@ pub fn not_simulated(data: &crate::data::ClassData, c: &crate::stats::Character)
     tree.talents
         .iter()
         .filter(|t| t.effects.is_none() && c.talents.get(&t.id).copied().unwrap_or(0) > 0)
+        // A talent that is an ability (Lacerate, Insect Swarm) is simulated as one.
+        .filter(|t| {
+            !data
+                .abilities
+                .values()
+                .any(|a| a.value.talent.as_deref() == Some(t.id.as_str()))
+        })
         .map(|t| {
             let why = t
                 .sim_note

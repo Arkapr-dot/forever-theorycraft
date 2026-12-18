@@ -283,6 +283,9 @@ pub struct Ability {
     /// Mana it restores when used (a mana potion).
     #[serde(default)]
     pub mana_restore: f64,
+    /// Arms the next Nature spell with a cast time to be instant (Nature's Swiftness).
+    #[serde(default)]
+    pub next_nature_instant: bool,
     /// Finishing it gives mana as extra spirit regeneration (Evocation).
     #[serde(default)]
     pub regen_burst: Option<RegenBurst>,
