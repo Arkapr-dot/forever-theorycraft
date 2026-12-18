@@ -15,8 +15,16 @@ impl ClassRules for Mage {
         c: &Character,
         used: &mut Usage,
     ) -> Result<Stats, String> {
-        let a = attributes(data, c, used)?;
+        let mut a = attributes(data, c, used)?;
         let t = talent_bonuses(data, c, used)?;
+        // Arcane Mind: more intellect, and with it more mana when the pool comes from the race.
+        if t.intellect_percent > 0.0 {
+            let more = a.intellect * t.intellect_percent / 100.0;
+            a.intellect += more;
+            if c.race.is_some() {
+                a.mana += more * data.value(used, "mana_per_intellect")?;
+            }
+        }
         let (weapon, ammo_dps) = weapon(data, c, used)?;
         let mut v = |name: &str| data.value(used, name);
         let diff = c.target_level_diff as f64;

@@ -18,7 +18,18 @@
    },
    "status": "sourced",
    "evidence": "client_data",
-   "sim_note": "the wand is not simulated"
+   "effects": {
+    "value": [
+     {
+      "kind": "damage_percent",
+      "by_rank": [13, 25],
+      "abilities": ["wand", "shoot"]
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/mage rank texts (build 1.60.1.71427; build 1.60.1.71542 of 18 Dec 2026 changes no talent)",
+    "note": "+13% / +25% wand damage: the `wand` rotation entry (the automatic wand stays off)."
+   }
   },
   {
    "id": "improved_channeling",
@@ -73,7 +84,17 @@
    },
    "status": "sourced",
    "evidence": "client_data",
-   "sim_note": "no spell resistance: Forever spells meet none on level 60 to 63 targets"
+   "effects": {
+    "value": [
+     {
+      "kind": "resistance_penetration",
+      "by_rank": [8, 15]
+     }
+    ],
+    "status": "placeholder",
+    "source": "fc-site: /talents/mage rank texts (build 1.60.1.71427; build 1.60.1.71542 of 18 Dec 2026 changes no talent)",
+    "note": "Ignores 8 / 15 points of the target's spell resistance (`target_spell_resistance`, default 0: the Hyjal log shows no partial resists on level 63 targets, so it changes nothing there). The average resist formula is Classic (0.75 x resistance / 5 x level), not confirmed for Forever. The threat part is not simulated."
+   }
   },
   {
    "id": "magic_absorption",
@@ -110,7 +131,18 @@
    },
    "status": "sourced",
    "evidence": "client_data",
-   "sim_note": "Clearcasting (free casts) is not simulated yet"
+   "effects": {
+    "value": [
+     {
+      "kind": "status_chance_percent",
+      "per_rank": 2,
+      "status": "clearcast"
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/mage rank texts (build 1.60.1.71427; build 1.60.1.71542 of 18 Dec 2026 changes no talent)",
+    "note": "2% per rank that a landed damage spell starts Clearcasting: the next damage spell costs no mana (one roll per landed spell; a channel rolls once at its start)."
+   }
   },
   {
    "id": "missile_barrage",
@@ -127,7 +159,25 @@
    },
    "status": "sourced",
    "evidence": "client_data",
-   "sim_note": "Arcane Missiles is not simulated"
+   "effects": {
+    "value": [
+     {
+      "kind": "status_chance_percent",
+      "per_rank": 20,
+      "status": "missile_barrage",
+      "abilities": ["arcane_blast"]
+     },
+     {
+      "kind": "status_chance_percent",
+      "per_rank": 10,
+      "status": "missile_barrage",
+      "abilities": ["arcane_wrath", "fireball", "frostbolt", "frostfire_bolt"]
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/mage rank texts (build 1.60.1.71427; build 1.60.1.71542 of 18 Dec 2026 changes no talent)",
+    "note": "Arcane Blast 20% per rank, Arcane Wrath, Fireball, Frostbolt and Frostfire Bolt 10% per rank to make the next Arcane Missiles half as long (2.5 s), free and ticking every 0.5 s."
+   }
   },
   {
    "id": "arcane_geometry",
@@ -162,7 +212,18 @@
    },
    "status": "sourced",
    "evidence": "client_data",
-   "sim_note": "Arcane spells are not simulated"
+   "effects": {
+    "value": [
+     {
+      "kind": "crit_percent",
+      "per_rank": 2,
+      "abilities": ["arcane_blast", "arcane_wrath", "arcane_missiles"]
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/mage rank texts (build 1.60.1.71427; build 1.60.1.71542 of 18 Dec 2026 changes no talent)",
+    "note": "+2% crit per rank on Arcane Blast, Arcane Wrath and Arcane Missiles (the ticks too)."
+   }
   },
   {
    "id": "arcane_blast",
@@ -178,7 +239,12 @@
    },
    "status": "sourced",
    "evidence": "client_data",
-   "sim_note": "Arcane Blast is not simulated (stacking cost and spell power rules)"
+   "effects": {
+    "value": [],
+    "status": "sourced",
+    "source": "fc-site: /talents/mage rank texts (build 1.60.1.71427; build 1.60.1.71542 of 18 Dec 2026 changes no talent)",
+    "note": "Teaches Arcane Blast (class.json)."
+   }
   },
   {
    "id": "arcane_shielding",
@@ -256,7 +322,12 @@
    },
    "status": "sourced",
    "evidence": "client_data",
-   "sim_note": "Arcane Wrath is not simulated"
+   "effects": {
+    "value": [],
+    "status": "sourced",
+    "source": "fc-site: /talents/mage rank texts (build 1.60.1.71427; build 1.60.1.71542 of 18 Dec 2026 changes no talent)",
+    "note": "Teaches Arcane Wrath (class.json)."
+   }
   },
   {
    "id": "presence_of_mind",
@@ -272,7 +343,12 @@
    },
    "status": "sourced",
    "evidence": "client_data",
-   "sim_note": "not simulated yet"
+   "effects": {
+    "value": [],
+    "status": "sourced",
+    "source": "fc-site: /talents/mage rank texts (build 1.60.1.71427; build 1.60.1.71542 of 18 Dec 2026 changes no talent)",
+    "note": "Teaches Presence of Mind (class.json)."
+   }
   },
   {
    "id": "arcane_mind",
@@ -292,7 +368,22 @@
    },
    "status": "sourced",
    "evidence": "client_data",
-   "sim_note": "Intellect percent is not simulated; the crit damage part (+100% at rank 5, Arcane crits measured 2.0x in the Hyjal log) is for Arcane spells, which are not simulated"
+   "effects": {
+    "value": [
+     {
+      "kind": "intellect_percent",
+      "per_rank": 2
+     },
+     {
+      "kind": "crit_damage_percent",
+      "per_rank": 20,
+      "abilities": ["arcane_blast", "arcane_wrath", "arcane_missiles"]
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/mage rank texts (build 1.60.1.71427; build 1.60.1.71542 of 18 Dec 2026 changes no talent)",
+    "note": "+2% Intellect per rank (also raises the mana pool when the race gives it) and +20% of the crit bonus per rank on the Arcane spells; Arcane crits measured 2.0x in the Hyjal log."
+   }
   },
   {
    "id": "arcane_instability",
@@ -370,7 +461,7 @@
      {
       "kind": "crit_percent",
       "per_rank": 2,
-      "abilities": ["fire_blast", "scorch"]
+      "abilities": ["fire_blast", "scorch", "ice_lance", "arcane_blast"]
      }
     ],
     "status": "sourced",
@@ -401,7 +492,7 @@
      {
       "kind": "cast_time_seconds",
       "per_rank": -0.1,
-      "abilities": ["fireball"]
+      "abilities": ["fireball", "frostfire_bolt", "arcane_wrath"]
      }
     ],
     "status": "sourced",
@@ -432,7 +523,7 @@
      {
       "kind": "crit_dot_percent",
       "per_rank": 8,
-      "abilities": ["fireball", "fire_blast", "scorch"]
+      "abilities": ["fireball", "fire_blast", "scorch", "pyroblast", "frostfire_bolt", "flamestrike", "blast_wave"]
      }
     ],
     "status": "placeholder",
@@ -509,7 +600,18 @@
    },
    "status": "sourced",
    "evidence": "client_data",
-   "sim_note": "Flamestrike is not simulated"
+   "effects": {
+    "value": [
+     {
+      "kind": "crit_percent",
+      "per_rank": 5,
+      "abilities": ["flamestrike"]
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/mage rank texts (build 1.60.1.71427; build 1.60.1.71542 of 18 Dec 2026 changes no talent)",
+    "note": "+5% Flamestrike crit per rank."
+   }
   },
   {
    "id": "pyroblast",
@@ -525,7 +627,12 @@
    },
    "status": "sourced",
    "evidence": "client_data",
-   "sim_note": "Pyroblast is not simulated"
+   "effects": {
+    "value": [],
+    "status": "sourced",
+    "source": "fc-site: /talents/mage rank texts (build 1.60.1.71427; build 1.60.1.71542 of 18 Dec 2026 changes no talent)",
+    "note": "Teaches Pyroblast (class.json)."
+   }
   },
   {
    "id": "improved_fire_blast",
@@ -615,7 +722,32 @@
    },
    "status": "sourced",
    "evidence": "client_data",
-   "sim_note": "Pyroblast is not simulated"
+   "effects": {
+    "value": [
+     {
+      "kind": "status_chance_percent",
+      "per_rank": 100,
+      "status": "heating_up",
+      "seconds": 20.0,
+      "abilities": ["fireball", "frostfire_bolt", "fire_blast", "scorch"]
+     },
+     {
+      "kind": "status_chance_percent",
+      "per_rank": 100,
+      "status": "heating_up_hit",
+      "abilities": ["fire_blast"]
+     },
+     {
+      "kind": "cast_time_stacks_percent",
+      "per_rank": 25,
+      "magnitude": 3,
+      "abilities": ["pyroblast"]
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/mage rank texts (build 1.60.1.71427; build 1.60.1.71542 of 18 Dec 2026 changes no talent)",
+    "note": "A crit of Fireball, Frostfire Bolt, Fire Blast or Scorch adds a stack (3 at most, 20 s from the latest): the next Pyroblast cast is 25% shorter per stack and uses them up; Fire Blast adds a stack on every damaging hit too. Presence of Mind uses the stacks up as well."
+   }
   },
   {
    "id": "master_of_elements",
@@ -638,7 +770,7 @@
      {
       "kind": "crit_mana_refund_percent",
       "per_rank": 10,
-      "abilities": ["fireball", "fire_blast", "scorch", "frostbolt"]
+      "abilities": ["fireball", "fire_blast", "scorch", "frostbolt", "pyroblast", "frostfire_bolt", "flamestrike", "blast_wave", "ice_lance", "cone_of_cold"]
      }
     ],
     "status": "sourced",
@@ -667,7 +799,7 @@
      {
       "kind": "crit_percent",
       "per_rank": 2,
-      "abilities": ["fireball", "fire_blast", "scorch"]
+      "abilities": ["fireball", "fire_blast", "scorch", "pyroblast", "frostfire_bolt", "flamestrike", "blast_wave"]
      }
     ],
     "status": "sourced",
@@ -689,7 +821,12 @@
    },
    "status": "sourced",
    "evidence": "client_data",
-   "sim_note": "area damage is not simulated"
+   "effects": {
+    "value": [],
+    "status": "sourced",
+    "source": "fc-site: /talents/mage rank texts (build 1.60.1.71427; build 1.60.1.71542 of 18 Dec 2026 changes no talent)",
+    "note": "Teaches Blast Wave (class.json)."
+   }
   },
   {
    "id": "fire_power",
@@ -712,7 +849,7 @@
      {
       "kind": "damage_percent_per_effect",
       "per_rank": 1,
-      "abilities": ["fireball", "fire_blast", "scorch"],
+      "abilities": ["fireball", "fire_blast", "scorch", "pyroblast", "frostfire_bolt", "flamestrike", "blast_wave"],
       "magnitude": 4
      }
     ],
@@ -841,7 +978,7 @@
      {
       "kind": "crit_damage_percent",
       "per_rank": 20,
-      "abilities": ["frostbolt"]
+      "abilities": ["frostbolt", "frostfire_bolt", "ice_lance", "cone_of_cold"]
      }
     ],
     "status": "sourced",
@@ -865,7 +1002,20 @@
    },
    "status": "sourced",
    "evidence": "client_data",
-   "sim_note": "no effect in the simulation yet"
+   "effects": {
+    "value": [
+     {
+      "kind": "status_chance_percent",
+      "per_rank": 5,
+      "status": "frozen",
+      "seconds": 5.0,
+      "abilities": ["frostbolt", "frostfire_bolt", "cone_of_cold"]
+     }
+    ],
+    "status": "placeholder",
+    "source": "fc-site: /talents/mage rank texts (build 1.60.1.71427; build 1.60.1.71542 of 18 Dec 2026 changes no talent)",
+    "note": "5% per rank per landed Chill spell (Frostbolt, Frostfire Bolt, Cone of Cold) to Freeze the target for 5 s; spells against a Frozen target get Shatter and Ice Lance's bonus. Assumes the target can be frozen: many bosses are immune to freezing, check in game. A new freeze renews the 5 s."
+   }
   },
   {
    "id": "improved_frost_nova",
@@ -923,7 +1073,7 @@
      {
       "kind": "mana_cost_percent",
       "per_rank": -5,
-      "abilities": ["frostbolt"]
+      "abilities": ["frostbolt", "frostfire_bolt", "ice_lance", "cone_of_cold"]
      }
     ],
     "status": "sourced",
@@ -963,7 +1113,12 @@
    },
    "status": "sourced",
    "evidence": "client_data",
-   "sim_note": "Ice Lance needs a Frozen target; not simulated"
+   "effects": {
+    "value": [],
+    "status": "sourced",
+    "source": "fc-site: /talents/mage rank texts (build 1.60.1.71427; build 1.60.1.71542 of 18 Dec 2026 changes no talent)",
+    "note": "Teaches Ice Lance (class.json)."
+   }
   },
   {
    "id": "arctic_reach",
@@ -1014,7 +1169,17 @@
    },
    "status": "sourced",
    "evidence": "client_data",
-   "sim_note": "needs a Frozen target; Frost Nova, Frostbite and Fingers of Frost are not simulated"
+   "effects": {
+    "value": [
+     {
+      "kind": "frozen_crit_percent",
+      "by_rank": [17, 33, 50]
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/mage rank texts (build 1.60.1.71427; build 1.60.1.71542 of 18 Dec 2026 changes no talent)",
+    "note": "+17 / +33 / +50% crit on all spells against a Frozen target (Frostbite or a Fingers of Frost charge)."
+   }
   },
   {
    "id": "improved_cone_of_cold",
@@ -1032,7 +1197,18 @@
    },
    "status": "sourced",
    "evidence": "client_data",
-   "sim_note": "Cone of Cold is not simulated"
+   "effects": {
+    "value": [
+     {
+      "kind": "damage_percent",
+      "by_rank": [12, 23, 35],
+      "abilities": ["cone_of_cold"]
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/mage rank texts (build 1.60.1.71427; build 1.60.1.71542 of 18 Dec 2026 changes no talent)",
+    "note": "+12 / +23 / +35% Cone of Cold damage."
+   }
   },
   {
    "id": "cold_snap",
@@ -1048,7 +1224,12 @@
    },
    "status": "sourced",
    "evidence": "client_data",
-   "sim_note": "no Frost cooldowns are simulated"
+   "effects": {
+    "value": [],
+    "status": "sourced",
+    "source": "fc-site: /talents/mage rank texts (build 1.60.1.71427; build 1.60.1.71542 of 18 Dec 2026 changes no talent)",
+    "note": "Teaches Cold Snap (class.json)."
+   }
   },
   {
    "id": "fingers_of_frost",
@@ -1065,7 +1246,25 @@
    },
    "status": "sourced",
    "evidence": "client_data",
-   "sim_note": "not simulated"
+   "effects": {
+    "value": [
+     {
+      "kind": "status_chance_percent",
+      "by_rank": [15, 15],
+      "status": "fingers_of_frost",
+      "seconds": 15.0,
+      "abilities": ["frostbolt", "frostfire_bolt", "cone_of_cold"]
+     },
+     {
+      "kind": "status_amount",
+      "by_rank": [1, 2],
+      "status": "fingers_of_frost"
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/mage rank texts (build 1.60.1.71427; build 1.60.1.71542 of 18 Dec 2026 changes no talent)",
+    "note": "15% per landed Chill spell: the next 1 / 2 spells cast count the target as Frozen for 15 s (a new proc renews the charges, not adds)."
+   }
   },
   {
    "id": "winter_s_chill",
@@ -1085,7 +1284,27 @@
    },
    "status": "sourced",
    "evidence": "client_data",
-   "sim_note": "Cone of Cold is not simulated"
+   "effects": {
+    "value": [
+     {
+      "kind": "status_chance_percent",
+      "per_rank": 20,
+      "status": "winters_chill",
+      "seconds": 15.0,
+      "magnitude": 5,
+      "abilities": ["frostbolt"]
+     },
+     {
+      "kind": "status_chance_percent",
+      "per_rank": 20,
+      "status": "winters_chill_fof",
+      "abilities": ["ice_lance"]
+     }
+    ],
+    "status": "placeholder",
+    "source": "fc-site: /talents/mage rank texts (build 1.60.1.71427; build 1.60.1.71542 of 18 Dec 2026 changes no talent)",
+    "note": "A landed Frostbolt (20% per rank; the Dec 2026 hotfix scales it by cast time over the longest cast, 1 at the highest rank, which is all that is simulated) or a Fingers of Frost Ice Lance adds a Winter's Chill stack (5 at most): the next Cone of Cold takes 20% more damage and 7% of spell power more per stack and uses them up. Reading the tooltip as 'per stack' and the 15 s duration are placeholders (the tooltip gives none)."
+   }
   },
   {
    "id": "ice_barrier",
@@ -1101,7 +1320,12 @@
    },
    "status": "sourced",
    "evidence": "client_data",
-   "sim_note": "not simulated: the Frost damage bonus needs the shield"
+   "effects": {
+    "value": [],
+    "status": "sourced",
+    "source": "fc-site: /talents/mage rank texts (build 1.60.1.71427; build 1.60.1.71542 of 18 Dec 2026 changes no talent)",
+    "note": "Teaches Ice Barrier (class.json)."
+   }
   }
  ]
 }

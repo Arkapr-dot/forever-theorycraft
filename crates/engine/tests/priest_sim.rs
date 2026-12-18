@@ -193,17 +193,18 @@ fn mind_flay_is_a_three_second_channel_of_three_ticks_and_improved_mind_flay_gro
 }
 
 #[test]
-fn a_resisted_channel_never_starts() {
+fn a_resisted_channel_still_holds_the_caster_for_its_length() {
     let mut d = data();
     dot(&mut d, "mind_flay", 300.0, 0.0);
     let mut c = priest(&["mind_flay"], 9.5);
     talents(&mut c, &opened(&[("mind_flay", 1)]));
     c.gear_hit_percent = 0.0;
     d.values.get_mut("spell_base_miss_percent").unwrap().value = 100.0;
-    // Every cast misses (no hit from talents): a press every global cooldown (1.5 s), no ticks.
+    // Every cast misses (no hit from talents): no ticks, but the caster is busy 3 s a press
+    // (the engine rule for channels): presses at 0, 3, 6 and 9 s.
     let r = simulate(&d, &c).unwrap();
     assert_eq!(r.sources[1].ticks, 0.0);
-    assert_eq!(r.sources[1].casts, 7.0);
+    assert_eq!(r.sources[1].casts, 4.0);
     close(r.dps_mean, 0.0);
 }
 
@@ -783,4 +784,4 @@ fn shadow_example_matches_its_golden() {
     );
 }
 
-const GOLDEN_SHADOW_DPS: f64 = 484.8776755261177;
+const GOLDEN_SHADOW_DPS: f64 = 481.6618153881524;

@@ -23,8 +23,8 @@ pub use optimize::{
     optimize_rotation_with_progress,
 };
 pub use sim::{
-    Access, AddPlan, AddTarget, ArmorStep, Fight, Goal, Progress, SimResult, TargetWindow,
-    UptimeWindow, simulate, simulate_with_progress,
+    Access, AddPlan, AddTarget, ArmorStep, Fight, Goal, Progress, SimResult, SourceResult,
+    TargetWindow, UptimeWindow, simulate, simulate_with_progress,
 };
 pub use stats::{Character, Stats, derive_stats};
 pub use talents::{TalentTree, talent_points};

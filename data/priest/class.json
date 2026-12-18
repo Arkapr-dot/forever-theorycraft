@@ -395,7 +395,7 @@
     "icon": "spell_shadow_siphonmana",
     "talent": "mind_flay",
     "mana_cost": 205.0,
-    "cast_time": 3.0,
+    "cast_time": 0.0,
     "cooldown": 0.0,
     "on_gcd": true,
     "can_crit": false,
@@ -455,7 +455,7 @@
    },
    "status": "placeholder",
    "source": "fc-site spellbook (build 1.60.1.71427, read 18 Dec 2026): spells 15407, 17311, 17312, 17313, 17314, 18807",
-   "note": "Rank 6 (level 60): a 3 s channel for 390 Shadow damage in three 1 s ticks, 205 mana; the site's 16.7% spell power bonus is read as a share per tick (3 ticks: 0.5 in all; read as a total it would be 0.167; Classic's 0.57 is nearer the first) - placeholder, same reading as Shadow Word: Pain. Paid and rolled when it starts; a resisted channel never starts. Placeholders: the 1 s tick length and no crits on ticks (Classic: periodic damage cannot crit; Forever's notes only say Devouring Plague can), and that no spell haste shortens the channel. Applies Shadow Weaving once per cast. The 50% slow is ignored."
+   "note": "Rank 6 (level 60): a 3 s channel for 390 Shadow damage in three 1 s ticks, 205 mana; the site's 16.7% spell power bonus is read as a share per tick (3 ticks: 0.5 in all; read as a total it would be 0.167; Classic's 0.57 is nearer the first) - placeholder, same reading as Shadow Word: Pain. Instant cast that holds the caster for the channel (the `channel` flag: the damage over time's duration), paid and rolled when it starts; a resisted channel still holds the caster (engine rule). Placeholders: the 1 s tick length and no crits on ticks (Classic: periodic damage cannot crit; Forever's notes only say Devouring Plague can), and that no spell haste shortens the channel. Applies Shadow Weaving once per cast. The 50% slow is ignored."
   },
   "smite": {
    "value": {
@@ -700,7 +700,7 @@
     "icon": "spell_holy_penance",
     "talent": "penance",
     "mana_cost": 385.0,
-    "cast_time": 2.0,
+    "cast_time": 0.0,
     "cooldown": 12.0,
     "on_gcd": true,
     "can_crit": true,
