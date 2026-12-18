@@ -136,6 +136,43 @@ pub(crate) struct Model<'a> {
     /// A melee class's Shoot, when it has a ranged weapon and the fight has
     /// ranged-only windows; its result row comes after the procs.
     pub(super) shoot: Option<ShootModel>,
+    /// A hunter's melee weaving, when the character sets it; its result row
+    /// comes after Shoot.
+    pub(super) weave: Option<WeaveModel>,
+    /// A hunter's pet; its result row comes after the weave's.
+    pub(super) pet: Option<PetModel>,
+}
+
+/// The pet's white attack: `(base DPS + pet attack power / 14) x swing x modifiers`.
+pub(super) struct PetModel {
+    pub(super) base_dps: f64,
+    /// Share of the higher of the hunter's ranged and melee attack power the pet gets.
+    pub(super) ap_inheritance: f64,
+    /// The hunter's melee attack power before buffs (the pet takes the higher of it and ranged).
+    pub(super) melee_attack_power: f64,
+    pub(super) swing_seconds: f64,
+    pub(super) outcomes: crate::melee::Outcomes,
+    pub(super) glance_low: f64,
+    pub(super) glance_high: f64,
+    pub(super) crit_mult: f64,
+    /// Happiness, family and talent damage modifiers, multiplied.
+    pub(super) damage_mult: f64,
+    /// Frenzy: chance (0 to 1) on a crit, attack speed in percent, seconds.
+    pub(super) frenzy: Option<(f64, f64, f64)>,
+}
+
+/// Melee weaving: the trip through the dead zone and the melee swing.
+pub(super) struct WeaveModel {
+    pub(super) weapon: Weapon,
+    pub(super) outcomes: crate::melee::Outcomes,
+    pub(super) glance_low: f64,
+    pub(super) glance_high: f64,
+    pub(super) attack_power: f64,
+    pub(super) crit_mult: f64,
+    /// Seconds from an Auto Shot to the swing and from the swing to being back
+    /// at range (each: half the reaction time plus one way through the dead zone).
+    pub(super) out_seconds: f64,
+    pub(super) back_seconds: f64,
 }
 
 /// Shoot for a melee class: the ranged weapon on its own timer.
@@ -686,6 +723,89 @@ impl<'a> Model<'a> {
             }
             _ => None,
         };
+        let weave = match &c.weave {
+            Some(_) if !data.auto_attack.ranged => {
+                return Err("melee weaving is for ranged classes".into());
+            }
+            Some(w) => {
+                let skill = c.weapon_skill;
+                let table = melee_table(data, c, skill, stats.hit_percent, false, &mut used)?;
+                let mut v = |name: &str| data.value(&mut used, name);
+                let attack_power = v("map_per_level")? * c.level as f64
+                    + v("map_per_strength")? * stats.strength
+                    + v("map_per_agility")? * stats.agility
+                    + v("map_offset")?
+                    + c.gear_attack_power;
+                let speed = v("weave_run_speed_yards")? * (1.0 + w.movement_speed_percent / 100.0);
+                let leg = v("weave_dead_zone_yards")? / speed + v("weave_reaction_seconds")? / 2.0;
+                let ws = with_melee_table(&stats, &table);
+                Some(WeaveModel {
+                    weapon: w.weapon.clone(),
+                    outcomes: ws.outcomes(true).expect("melee table set above"),
+                    glance_low: table.glance_low,
+                    glance_high: table.glance_high,
+                    attack_power: attack_power.max(0.0),
+                    crit_mult: base_crit,
+                    out_seconds: leg,
+                    back_seconds: leg,
+                })
+            }
+            None => None,
+        };
+        let pet = match &c.pet {
+            None => None,
+            Some(p) => {
+                if c.talents.get("lone_wolf").is_some_and(|&r| r > 0) {
+                    return Err("Lone Wolf needs a hunter without a pet".into());
+                }
+                if !data.auto_attack.ranged {
+                    return Err("pets are for hunters".into());
+                }
+                let table =
+                    melee_table(data, c, c.weapon_skill, stats.hit_percent, false, &mut used)?;
+                let mut v = |name: &str| data.value(&mut used, name);
+                let family = format!("pet_family_damage_{}", p.family);
+                let happiness = format!("pet_happiness_{}", p.happiness);
+                if !data.values.contains_key(&family) {
+                    return Err(format!("unknown pet family: {}", p.family));
+                }
+                if !data.values.contains_key(&happiness) {
+                    return Err(format!("unknown pet happiness: {}", p.happiness));
+                }
+                let base_dps = pet_base_dps(c.level, &mut v)?;
+                let melee_attack_power = (v("map_per_level")? * c.level as f64
+                    + v("map_per_strength")? * stats.strength
+                    + v("map_per_agility")? * stats.agility
+                    + v("map_offset")?
+                    + c.gear_attack_power)
+                    .max(0.0);
+                let ws = with_melee_table(&stats, &table);
+                // Ferocity and the other pet crit effects add to the hunter's crit.
+                let outcomes = ws
+                    .outcomes_with_crit(true, false, talents.crit_bonus_percent("pet"))
+                    .expect("melee table set above");
+                Some(PetModel {
+                    base_dps,
+                    ap_inheritance: v("pet_ap_inheritance")?,
+                    melee_attack_power,
+                    swing_seconds: match p.swing_seconds {
+                        Some(x) if x > 0.0 => x,
+                        Some(_) => return Err("the pet's swing time must be above 0".into()),
+                        None => v("pet_swing_seconds")?,
+                    },
+                    outcomes,
+                    glance_low: table.glance_low,
+                    glance_high: table.glance_high,
+                    crit_mult: v("pet_crit_damage_multiplier")?,
+                    damage_mult: v(&happiness)? * v(&family)? * talents.damage_multiplier("pet"),
+                    frenzy: talents
+                        .triggered
+                        .iter()
+                        .find(|e| e.kind == EffectKind::PetFrenzy)
+                        .map(|e| (e.chance, e.amount, e.trigger.seconds)),
+                })
+            }
+        };
         Ok(Self {
             fight: f,
             stats,
@@ -715,7 +835,12 @@ impl<'a> Model<'a> {
             five_second_rule,
             regen_cap_percent,
             regen_while_casting_percent: talents.regen_while_casting_percent,
-            triggered: talents.triggered.clone(),
+            triggered: talents
+                .triggered
+                .iter()
+                .filter(|e| e.kind != EffectKind::PetFrenzy)
+                .cloned()
+                .collect(),
             rap_norm_speed: {
                 let v = data.value(&mut used, "rap_normalized_speed")?;
                 stats_melee_norm.unwrap_or(v)
@@ -776,6 +901,28 @@ impl<'a> Model<'a> {
                             .into(),
                     });
                 }
+                if pet.is_some() {
+                    g.push(Gap {
+                        name: "ability:Pet".into(),
+                        status: Status::Placeholder,
+                        source: "the pet's white attack only: no Claw, Bite or family ability \
+                                 (rank damage and Focus costs not found), no pet strength or \
+                                 agility, the hunter's crit and hit as the pet's, a Classic \
+                                 melee table (Forever not checked)"
+                            .into(),
+                    });
+                }
+                if weave.is_some() {
+                    g.push(Gap {
+                        name: "ability:Melee weave".into(),
+                        status: Status::Placeholder,
+                        source: "one white swing per trip when the swing is ready on arrival, \
+                                 melee attack table and attack power as Classic, melee crit \
+                                 as ranged crit, no melee haste, no Raptor Strike (Forever \
+                                 not checked)"
+                            .into(),
+                    });
+                }
                 for u in &c.uses {
                     if u.status != Status::Verified {
                         g.push(Gap {
@@ -802,11 +949,26 @@ impl<'a> Model<'a> {
             use_attack_power,
             use_crit,
             shoot,
+            weave,
+            pet,
         })
     }
 
     pub(crate) fn gaps(&self) -> &[Gap] {
         &self.gaps
+    }
+
+    /// Result row of the melee weave and of the pet (after the abilities, procs and Shoot).
+    pub(super) fn weave_row(&self) -> usize {
+        self.abilities.len()
+            + 1
+            + self.procs.len()
+            + self.shoot.is_some() as usize
+            + self.bleed_on_crit.is_some() as usize
+    }
+
+    pub(super) fn pet_row(&self) -> usize {
+        self.weave_row() + self.weave.is_some() as usize
     }
 
     pub(super) fn source_names(&self) -> Vec<String> {
@@ -815,6 +977,8 @@ impl<'a> Model<'a> {
             .chain(self.procs.iter().map(|p| p.name.clone()))
             .chain(self.shoot.iter().map(|sh| sh.name.clone()))
             .chain(self.bleed_on_crit.map(|_| BLEED_ON_CRIT_NAME.to_string()))
+            .chain(self.weave.iter().map(|_| "Melee weave".to_string()))
+            .chain(self.pet.iter().map(|_| "Pet".to_string()))
             .collect()
     }
 
@@ -822,4 +986,41 @@ impl<'a> Model<'a> {
     pub(super) fn damage_factor(&self, t: f64) -> f64 {
         self.fight.damage_factor(t) * self.buff_damage.get()
     }
+}
+
+/// `stats` with a melee table, to roll a white attack the hunter itself does not make.
+fn with_melee_table(stats: &Stats, table: &crate::melee::MeleeTable) -> Stats {
+    let mut ws = stats.clone();
+    ws.melee = Some(crate::melee::MeleeStats {
+        off_hand: None,
+        off_hand_table: None,
+        off_hand_interval: 0.0,
+        off_hand_damage_multiplier: 0.0,
+        dodge_percent: table.dodge_percent,
+        glance_percent: table.glance_percent,
+        glance_low: table.glance_low,
+        glance_high: table.glance_high,
+        auto_miss_percent: table.auto_miss_percent,
+        normalized_speed: 0.0,
+    });
+    ws.miss_percent = table.miss_percent;
+    ws
+}
+
+/// Pet base auto attack DPS at `level`: the wiki's table at levels 20 to 60, in
+/// between a straight line (the table is not linear, so those levels are placeholders).
+fn pet_base_dps(
+    level: u32,
+    v: &mut impl FnMut(&str) -> Result<f64, String>,
+) -> Result<f64, String> {
+    if !(20..=60).contains(&level) {
+        return Err("pets are simulated from level 20 to 60".into());
+    }
+    let low = level / 10 * 10;
+    let a = v(&format!("pet_base_dps_{low}"))?;
+    if level == low {
+        return Ok(a);
+    }
+    let b = v(&format!("pet_base_dps_{}", low + 10))?;
+    Ok(a + (b - a) * (level - low) as f64 / 10.0)
 }

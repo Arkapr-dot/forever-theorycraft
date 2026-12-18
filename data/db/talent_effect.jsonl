@@ -85,3 +85,7 @@
 {"class":"druid","talent":"calc_druid_feral_combat_heart_of_the_wild","position":0,"kind":"strength_percent","per_rank":2}
 {"class":"warrior","talent":"improved_berserker_rage","position":0,"kind":"rage_gain","per_rank":5,"extra":{"abilities":["berserker_rage"]}}
 {"class":"rogue","talent":"remorseless_attacks","position":0,"kind":"kill_crit_percent","extra":{"by_rank":[20,40],"magnitude":20,"abilities":["sinister_strike","backstab","ambush","mutilate","ghostly_strike"]}}
+{"class":"hunter","talent":"focused_fire","position":0,"kind":"damage_percent","per_rank":1,"extra":{"needs_pet":true}}
+{"class":"hunter","talent":"unleashed_fury","position":0,"kind":"damage_percent","per_rank":3,"extra":{"abilities":["pet"]}}
+{"class":"hunter","talent":"ferocity","position":0,"kind":"crit_percent","per_rank":2,"extra":{"abilities":["pet"]}}
+{"class":"hunter","talent":"frenzy","position":0,"kind":"pet_frenzy","extra":{"by_rank":[30,30,30,30,30],"trigger":{"on":"crit","abilities":["pet"],"seconds":8,"chance_percent_per_rank":20}}}
