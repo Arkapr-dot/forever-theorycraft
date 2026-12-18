@@ -93,3 +93,7 @@
 {"class":"shaman","talent":"flurry","position":0,"kind":"swing_haste_on_crit_percent","per_rank":6,"extra":{"magnitude":3.0}}
 {"class":"shaman","talent":"concussion","position":0,"kind":"damage_percent","per_rank":1,"extra":{"abilities":["earth_shock"]}}
 {"class":"shaman","talent":"reverberation","position":0,"kind":"cooldown_seconds","per_rank":-0.2,"extra":{"abilities":["earth_shock","flame_shock","frost_shock"]}}
+{"class":"hunter","talent":"focused_fire","position":0,"kind":"damage_percent","per_rank":1,"extra":{"needs_pet":true}}
+{"class":"hunter","talent":"unleashed_fury","position":0,"kind":"damage_percent","per_rank":3,"extra":{"abilities":["pet"]}}
+{"class":"hunter","talent":"ferocity","position":0,"kind":"crit_percent","per_rank":2,"extra":{"abilities":["pet"]}}
+{"class":"hunter","talent":"frenzy","position":0,"kind":"pet_frenzy","extra":{"by_rank":[30,30,30,30,30],"trigger":{"on":"crit","abilities":["pet"],"seconds":8,"chance_percent_per_rank":20}}}

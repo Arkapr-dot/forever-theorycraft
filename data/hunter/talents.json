@@ -58,7 +58,18 @@
    },
    "status": "sourced",
    "evidence": "client_data",
-   "sim_note": "needs an active pet; pets are not simulated (Lone Wolf build)"
+   "effects": {
+    "value": [
+     {
+      "kind": "damage_percent",
+      "per_rank": 1,
+      "needs_pet": true
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/hunter (build 1.60.1.71427): all damage you and your pet deal +1% per rank while your pet is active",
+    "note": "Applies to every damage source of the hunter and to the pet while a pet is set."
+   }
   },
   {
    "id": "improved_aspect_of_the_monkey",
@@ -146,7 +157,18 @@
    },
    "status": "sourced",
    "evidence": "client_data",
-   "sim_note": "pet and hawk damage are not simulated"
+   "effects": {
+    "value": [
+     {
+      "kind": "damage_percent",
+      "per_rank": 3,
+      "abilities": ["pet"]
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/hunter (build 1.60.1.71427): pet and hawk damage +3% per rank",
+    "note": "Pet damage only; hawks are not simulated."
+   }
   },
   {
    "id": "improved_mend_pet",
@@ -183,7 +205,18 @@
    },
    "status": "sourced",
    "evidence": "client_data",
-   "sim_note": "pet and hawk damage are not simulated"
+   "effects": {
+    "value": [
+     {
+      "kind": "crit_percent",
+      "per_rank": 2,
+      "abilities": ["pet"]
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/hunter (build 1.60.1.71427): pet and hawk crit chance +2% per rank",
+    "note": "Added to the pet's crit chance; hawks are not simulated."
+   }
   },
   {
    "id": "summon_hawk",
@@ -279,7 +312,23 @@
    },
    "status": "sourced",
    "evidence": "client_data",
-   "sim_note": "pets are not simulated"
+   "effects": {
+    "value": [
+     {
+      "kind": "pet_frenzy",
+      "by_rank": [30, 30, 30, 30, 30],
+      "trigger": {
+       "on": "crit",
+       "abilities": ["pet"],
+       "seconds": 8,
+       "chance_percent_per_rank": 20
+      }
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/hunter (build 1.60.1.71427): 20% per rank chance on a pet crit for +30% attack speed for 8 s",
+    "note": "Raises the pet's swing rate for 8 s after a crit."
+   }
   },
   {
    "id": "bestial_wrath",
@@ -295,7 +344,12 @@
    },
    "status": "sourced",
    "evidence": "client_data",
-   "sim_note": "pets are not simulated"
+   "effects": {
+    "value": [],
+    "status": "sourced",
+    "source": "fc-site: /talents/hunter (build 1.60.1.71427)",
+    "note": "Grants the Bestial Wrath ability (class.json): 50% more pet damage for 18 s."
+   }
   },
   {
    "id": "hawk_eye",

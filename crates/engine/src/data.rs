@@ -680,6 +680,9 @@ pub struct Buff {
     /// Melee swings and weapon attacks strike one more target in reach (Blade Flurry).
     #[serde(default)]
     pub cleave: bool,
+    /// Damage the hunter's pet deals more while it lasts, in percent (Bestial Wrath: 50).
+    #[serde(default)]
+    pub pet_damage_percent: f64,
 }
 
 impl Ability {

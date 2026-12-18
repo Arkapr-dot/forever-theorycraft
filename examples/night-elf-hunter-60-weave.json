@@ -1,0 +1,46 @@
+{
+  "class": "hunter",
+  "name": "Night Elf hunter weaving",
+  "race": "night_elf",
+  "level": 60,
+  "target_level_diff": 3,
+  "talents": {
+    "lethal_attacks": 5,
+    "careful_aim": 5,
+    "efficiency": 5,
+    "lone_wolf": 1,
+    "improved_arcane_shot": 5,
+    "rapid_killing": 2,
+    "trueshot_aura": 1,
+    "mortal_shots": 5,
+    "barrage": 3,
+    "ranged_weapon_specialization": 5,
+    "sniper_shot": 1,
+    "improved_tracking": 5,
+    "survivalist": 5,
+    "surefooted": 3
+  },
+  "rotation": [
+    "hunters_mark",
+    "rapid_fire",
+    "serpent_sting",
+    "aimed_shot",
+    "multi_shot",
+    "arcane_shot",
+    "sniper_shot"
+  ],
+  "fight": {
+    "duration_seconds": 180,
+    "target_armor": 3731,
+    "iterations": 1000,
+    "seed": 1
+  },
+  "weave": {
+    "weapon": {
+      "min_damage": 235,
+      "max_damage": 353,
+      "speed": 3.8,
+      "kind": "polearm"
+    }
+  }
+}

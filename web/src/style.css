@@ -469,3 +469,5 @@ button.equiprow:hover { background: var(--soft); }
 .chardps { color: var(--mint); }
 .charactions { display: flex; align-items: center; gap: 4px; border-top: 1px solid var(--line); padding-top: 12px; }
 .charactions .btn { margin-right: auto; padding: 6px 12px; }
+.hunteropts select, .hunteropts input[type="number"] { max-width: 150px; font-size: 13px; }
+.hunteropts small { display: block; color: var(--sub); font-size: 11px; line-height: 1.4; }
