@@ -206,14 +206,8 @@ impl<'a> Model<'a> {
             total: 0.0,
             adds: 0.0,
             on_add: false,
-            tally: vec![
-                Tally::default();
-                n + 1
-                    + self.procs.len()
-                    + self.shoot.is_some() as usize
-                    + self.bleed_on_crit.is_some() as usize
-            ],
             cleaving: false,
+            tally: vec![Tally::default(); self.pet_row() + self.pet.is_some() as usize],
             log: Vec::new(),
             record,
             mana: Vec::new(),
@@ -261,6 +255,14 @@ impl<'a> Model<'a> {
             .is_some_and(|m| m.off_hand.is_some());
         let mut next_off = pull;
         let mut next_shot = pull;
+        // Melee weaving: when the melee swing is ready, the pending trip's swing
+        // time, and when the hunter is back at range.
+        let mut next_melee = pull;
+        let mut weave_swing: Option<f64> = None;
+        let mut weave_back = f64::NEG_INFINITY;
+        // The pet's next white attack, and when Frenzy's attack speed runs out.
+        let mut next_pet = pull;
+        let mut frenzy_until = f64::NEG_INFINITY;
         let mut energy = self.energy_max;
         // Rage starts empty and does not regenerate; Heroic Strike waits for the next swing.
         let mut rage = 0.0_f64;
@@ -310,12 +312,20 @@ impl<'a> Model<'a> {
                     self.abilities[src - 1].0.clone()
                 } else if src <= n + self.procs.len() {
                     self.procs[src - 1 - n].name.clone()
-                } else if self.shoot.is_none() || src > n + 1 + self.procs.len() {
-                    BLEED_ON_CRIT_NAME.to_string()
-                } else {
+                } else if self.shoot.is_some() && src == n + 1 + self.procs.len() {
                     self.shoot
                         .as_ref()
                         .map_or_else(String::new, |sh| sh.name.clone())
+                } else if self.bleed_on_crit.is_some()
+                    && src == n + 1 + self.procs.len() + self.shoot.is_some() as usize
+                {
+                    BLEED_ON_CRIT_NAME.to_string()
+                } else if self.weave.is_some() && src == self.weave_row() {
+                    "Melee weave".to_string()
+                } else if self.pet.is_some() && src == self.pet_row() {
+                    "Pet".to_string()
+                } else {
+                    String::new()
                 };
                 out.log.push(LogEntry {
                     time: t,
@@ -487,8 +497,44 @@ impl<'a> Model<'a> {
                 }
             }
 
+            // The pet attacks while everything can be hit, on its own clock.
+            if let Some(p) = &self.pet {
+                if self.fight.access(t) != Access::All {
+                    next_pet = next_pet.max(self.fight.first_time_with(t, |a| a == Access::All));
+                }
+                if next_pet <= t + EPS && self.fight.access(t) == Access::All {
+                    let wrath: f64 = (0..n)
+                        .filter(|&i| buff_until[i] > t + EPS)
+                        .filter_map(|i| self.abilities[i].1.buff.as_ref())
+                        .map(|b| b.pet_damage_percent)
+                        .sum();
+                    let crit = self.pet_swing(p, t, rap, wrath, &mut rng, &mut out, &log);
+                    if let (true, Some((chance, _, seconds))) = (crit, p.frenzy)
+                        && rng.unit() < chance
+                    {
+                        frenzy_until = t + seconds;
+                    }
+                    let speed = match p.frenzy {
+                        Some((_, haste, _)) if frenzy_until > t + EPS => 1.0 + haste / 100.0,
+                        _ => 1.0,
+                    };
+                    next_pet = t + p.swing_seconds / speed;
+                }
+            }
+
             // The auto attack fires during casts unless the cast blocks it.
-            let blocked = casting.is_some_and(|(_, i)| self.abilities[i].1.blocks_auto_shot);
+            let blocked = casting.is_some_and(|(_, i)| self.abilities[i].1.blocks_auto_shot)
+                || t < weave_back - EPS;
+            // The melee swing of a weaving trip, when the hunter is in melee range.
+            if let (Some(w), Some(at)) = (&self.weave, weave_swing)
+                && at <= t + EPS
+            {
+                weave_swing = None;
+                self.weave_swing(w, t, &mut rng, &mut out, &log);
+                next_melee = t + w.weapon.speed;
+                // A melee swing resets the ranged swing timer (fh-wiki: Melee Weaving).
+                next_auto = (t + interval).max(weave_back);
+            }
             let access = self.fight.access(t);
             // Out of reach, the attack timers wait for the next time they may attack.
             let ranged_auto = self.stats.melee.is_none();
@@ -610,6 +656,17 @@ impl<'a> Model<'a> {
                     );
                 }
                 next_auto = t + interval;
+                // Weave when the swing will be ready on arrival: not during a cast,
+                // and only when everything can be hit.
+                if let Some(w) = &self.weave
+                    && casting.is_none()
+                    && access == Access::All
+                    && weave_swing.is_none()
+                    && next_melee <= t + w.out_seconds + EPS
+                {
+                    weave_swing = Some(t + w.out_seconds);
+                    weave_back = t + w.out_seconds + w.back_seconds;
+                }
             }
 
             // Damage over time and a mark on an add end with the add.
@@ -806,7 +863,7 @@ impl<'a> Model<'a> {
             }
 
             // Rotation: first usable ability in priority order.
-            while casting.is_none() {
+            while casting.is_none() && t >= weave_back - EPS {
                 // A landed Ghostly Strike lets its named abilities skip the stealth requirement.
                 let stealth_free = |i: usize, t: f64| {
                     extra.stealth_free.is_some_and(|(src, until)| {
@@ -1013,6 +1070,15 @@ impl<'a> Model<'a> {
             next = next.min(next_energy_tick).min(self.fight.next_edge(t));
             if self.shoot.is_some() && access == Access::Ranged {
                 next = next.min(next_shot.max(t + EPS));
+            }
+            if self.pet.is_some() {
+                next = next.min(next_pet.max(t + EPS));
+            }
+            if let Some(at) = weave_swing.filter(|&at| at > t + EPS) {
+                next = next.min(at);
+            }
+            if weave_back > t + EPS {
+                next = next.min(weave_back);
             }
             if let Some(m) = &out.mark {
                 next = next.min(m.until);

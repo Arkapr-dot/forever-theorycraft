@@ -247,6 +247,8 @@ export function newCharacter(cls: ClassInfo, race?: string, level = 60, keep?: P
     const kept = Object.entries(m ?? {}).filter(([id]) => cls.data?.abilities[id] !== undefined);
     return kept.length ? Object.fromEntries(kept) : undefined;
   };
+  if (sameClass && keep?.pet) c.pet = structuredClone(keep.pet);
+  if (sameClass && keep?.weave) c.weave = structuredClone(keep.weave);
   if (sameClass && keep?.form && cls.altForm?.id === keep.form) c.form = keep.form;
   if (!(sameClass && keep?.rotation_conditions) && cls.conditions) c.rotation_conditions = { ...cls.conditions };
   if (sameClass) {

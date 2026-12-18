@@ -1,8 +1,9 @@
 // The active character: class art, name, level/race/class, talent summary and key stats.
 import { ArrowRight, ChevronDown, ChevronRight, BookOpen, Pencil, Network } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { classById, classes, newCharacter, type ClassInfo } from "./classes";
-import type { Character, ClassData, Stats } from "./engine";
+import type { Character, ClassData, Stats, Weapon } from "./engine";
+import type { Item, ItemDb } from "./items";
 import { budget, inTree, spent, treeNames } from "./talents";
 import { classColor, clock } from "./ui";
 import hunterArt from "./art/hunter.webp";
@@ -12,7 +13,7 @@ import hunterArt from "./art/hunter.webp";
 export const ART: Record<string, string> = { hunter: hunterArt };
 
 interface Props {
-  c: Character; cls: ClassInfo; stats?: Stats; manaOut?: number;
+  c: Character; cls: ClassInfo; stats?: Stats; manaOut?: number; db?: ItemDb;
   /** True when the shown simulation matches the current character. */
   simulated: boolean;
   setC: (f: (old: Character) => Character) => void;
@@ -30,7 +31,77 @@ function manaPer5(d: ClassData, spirit: number, mp5: number) {
   return ((num(d, "spirit_regen_base") + num(d, "spirit_regen_per_spirit") * spirit) * 5) / tick + mp5;
 }
 
-export function CharacterCard({ c, cls, stats, manaOut, simulated, setC, openTalents, openSheet, manage }: Props) {
+/** The melee weapon a hunter weaves with: the worn Main Hand item, when it has damage and a speed. */
+function weaveWeapon(i: Item | undefined): Weapon | undefined {
+  const w = i?.weapon;
+  if (!i || !w || !(w.max_damage! > 0) || !(w.speed > 0)) return undefined;
+  const type = i.type ?? "";
+  return { min_damage: w.min_damage ?? w.max_damage!, max_damage: w.max_damage!, speed: w.speed, dagger: type === "Dagger", kind: type.toLowerCase().replace(/ /g, "_") };
+}
+
+const pretty = (id: string) => id.replace(/_/g, " ").replace(/^./, (x) => x.toUpperCase());
+
+/** Hunter options the engine takes as character settings: a pet and melee weaving. */
+function HunterOptions({ c, data, db, setC }: { c: Character; data: ClassData; db?: ItemDb; setC: Props["setC"] }) {
+  const families = Object.keys(data.values).filter((k) => k.startsWith("pet_family_damage_")).map((k) => k.slice("pet_family_damage_".length));
+  const mainId = c.gear?.["Main Hand"];
+  const main = weaveWeapon(db?.items.find((i) => i.id === mainId));
+  const weaving = !!c.weave;
+  // Keep the weave weapon equal to the worn Main Hand item.
+  useEffect(() => {
+    if (!weaving || !main) return;
+    setC((o) => (o.weave && JSON.stringify(o.weave.weapon) !== JSON.stringify(main) ? { ...o, weave: { ...o.weave, weapon: main } } : o));
+  }, [weaving, main && JSON.stringify(main)]);
+  const pet = c.pet;
+  return (
+    <section className="statblock hunteropts">
+      <h3>Hunter options</h3>
+      <label className="stat">
+        <span>Pet</span>
+        <select aria-label="Pet family" value={pet?.family ?? ""}
+          onChange={(e) => setC((o) => {
+            const { pet: _p, ...rest } = o;
+            return e.target.value ? { ...rest, pet: { ...(o.pet ?? {}), family: e.target.value } } : rest;
+          })}>
+          <option value="">None (Lone Wolf)</option>
+          {families.map((f) => <option key={f} value={f}>{pretty(f)}</option>)}
+        </select>
+      </label>
+      {pet && (
+        <>
+          <label className="stat">
+            <span>Happiness</span>
+            <select aria-label="Pet happiness" value={pet.happiness ?? "happy"}
+              onChange={(e) => setC((o) => (o.pet ? { ...o, pet: { ...o.pet, happiness: e.target.value as "happy" } } : o))}>
+              <option value="happy">Happy</option><option value="content">Content</option><option value="unhappy">Unhappy</option>
+            </select>
+          </label>
+          <label className="stat" title="Seconds between the pet's white attacks; empty uses the class data's default">
+            <span>Pet swing (s)</span>
+            <input type="number" min={0.5} max={5} step={0.1} aria-label="Pet swing time" value={pet.swing_seconds ?? ""} placeholder="default"
+              onChange={(e) => setC((o) => {
+                if (!o.pet) return o;
+                const { swing_seconds: _s, ...rest } = o.pet;
+                const v = Number(e.target.value);
+                return { ...o, pet: e.target.value && v > 0 ? { ...rest, swing_seconds: v } : rest };
+              })} />
+          </label>
+        </>
+      )}
+      <label className="stat" title={main ? "Run through the dead zone after an Auto Shot and swing the Main Hand weapon" : "Wear a Main Hand weapon to weave"}>
+        <span>Melee weaving</span>
+        <input type="checkbox" aria-label="Melee weaving" checked={weaving} disabled={!weaving && !main}
+          onChange={(e) => setC((o) => {
+            const { weave: _w, ...rest } = o;
+            return e.target.checked && main ? { ...rest, weave: { weapon: main } } : rest;
+          })} />
+      </label>
+      <small>Pet: white attack only (no Claw, Bite or family abilities). Weaving uses Classic melee numbers; see the results for what is a placeholder.</small>
+    </section>
+  );
+}
+
+export function CharacterCard({ c, cls, stats, manaOut, db, simulated, setC, openTalents, openSheet, manage }: Props) {
   const [editing, setEditing] = useState(false);
   const data = cls.data as ClassData;
   const tree = data.talents;
@@ -112,6 +183,8 @@ export function CharacterCard({ c, cls, stats, manaOut, simulated, setC, openTal
             <small>{c.level < 10 ? "Talent points start at level 10" : `${spent(c.talents ?? {})} of ${total} points spent`}</small>
           </button>
         )}
+
+        {data.values.pet_swing_seconds && <HunterOptions c={c} data={data} db={db} setC={setC} />}
 
         <details className="builddetails" open={!window.matchMedia("(max-width: 660px)").matches}>
         <summary>Build details</summary>
