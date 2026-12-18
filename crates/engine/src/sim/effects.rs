@@ -65,6 +65,8 @@ pub(super) struct Extra {
     pub(super) streak: Option<(usize, u32, u32)>,
     /// Stacks of the passive burning (Ignite) on the target.
     pub(super) ignite_stacks: u32,
+    /// Inner Focus is waiting: the ability that set it, spent by the next spell.
+    pub(super) focus: Option<usize>,
 }
 
 /// Damage over time from a proc (Bloodrazor's bleed): a new proc replaces it.
@@ -394,7 +396,16 @@ impl<'a> Model<'a> {
         } else {
             0.0
         };
-        (1.0 + self.magic_taken / 100.0) * (1.0 + vuln / 100.0) * (1.0 + effects / 100.0)
+        // Power in Light: more damage while one of the named damage over time runs.
+        let with_dot: f64 = self.dot_bonus[i]
+            .iter()
+            .filter(|(_, names)| names.iter().any(|&j| dots[self.dot_slot(j, t)].is_some()))
+            .map(|(v, _)| v)
+            .sum();
+        (1.0 + self.magic_taken / 100.0)
+            * (1.0 + vuln / 100.0)
+            * (1.0 + effects / 100.0)
+            * (1.0 + with_dot / 100.0)
     }
 
     /// Mana ability `i` costs at `t`: spells cost more under Arcane Power.
@@ -415,7 +426,7 @@ impl<'a> Model<'a> {
 
     /// The spell table: a hit roll, then a crit roll on a spell that landed. Crit chance
     /// adds the talents of this spell and a running crit streak of its school.
-    pub(super) fn roll_spell(&self, rng: &mut Rng, i: usize, extra: &Extra) -> Outcome {
+    pub(super) fn roll_spell(&self, rng: &mut Rng, i: usize, t: f64, extra: &Extra) -> Outcome {
         let a = &self.abilities[i].1;
         let streak = extra.streak.map_or(0.0, |(src, hits, _)| {
             self.abilities[src]
@@ -425,12 +436,28 @@ impl<'a> Model<'a> {
                 .filter(|s| Some(s.school.as_str()) == a.school.as_deref())
                 .map_or(0.0, |s| s.percent_per_hit * hits as f64)
         });
+        // Inner Focus: more crit on a direct hit, not on periodic damage.
+        let focus = extra
+            .focus
+            .filter(|_| a.dot.is_none())
+            .and_then(|src| self.abilities[src].1.buff.as_ref())
+            .map_or(0.0, |b| b.next_spell_crit_percent);
+        let (late, from) = self.late_crit[i];
+        let late = if t + EPS >= from { late } else { 0.0 };
         let crit = if a.can_crit {
-            self.st().crit_percent + self.crit_bonus[i] + streak
+            self.st().crit_percent + self.crit_bonus[i] + streak + focus + late
         } else {
             0.0
         };
-        self.roll_with_miss(rng, self.st().miss_percent, crit)
+        // Hit that belongs to this spell only (Shadow Focus): the miss floor still holds.
+        let miss = if self.hit_bonus[i] > 0.0 {
+            let s = self.st();
+            (s.hit_cap_percent + self.spell_miss_floor - s.hit_percent - self.hit_bonus[i])
+                .max(self.spell_miss_floor)
+        } else {
+            self.st().miss_percent
+        };
+        self.roll_with_miss(rng, miss, crit)
     }
 
     /// One landed spell hit: damage roll plus spell power times the ability's share, then
@@ -575,6 +602,9 @@ impl<'a> Model<'a> {
             let mut covered = out.buff_time[i];
             out.refresh(self.fight, &mut covered, &mut buff_until[i], t, until);
             out.buff_time[i] = covered;
+            if b.next_spell {
+                extra.focus = Some(i);
+            }
             if out.record && out.log.len() < LOG_LIMIT {
                 out.log.push(LogEntry {
                     time: t,
@@ -688,12 +718,18 @@ impl<'a> Model<'a> {
                 self.roll_sure(rng, a.can_crit)
             }
         } else if a.school.is_some() {
-            self.roll_spell(rng, i, extra)
+            self.roll_spell(rng, i, t, extra)
         } else if self.stats.melee.is_some() {
             self.roll_table(rng, false, a.off_hand, a.can_crit, bonus)
         } else {
             self.roll(rng, a.can_crit)
         };
+        // The next spell spends Inner Focus.
+        if a.school.is_some() {
+            if let Some(src) = extra.focus.take() {
+                buff_until[src] = t;
+            }
+        }
         let debuff = out.debuff_armor(t);
         // Extra damage against a poisoned target (Mutilate): a Deadly Poison stack is on it.
         let poisoned = if a.poisoned_damage_percent > 0.0
@@ -943,6 +979,7 @@ impl<'a> Model<'a> {
             let fires = match e.trigger.on {
                 TriggerEvent::Hit => landed(o),
                 TriggerEvent::Crit => any_crit,
+                TriggerEvent::Kill => false,
             };
             if fires
                 && e.trigger.abilities.iter().any(|a| a == name)

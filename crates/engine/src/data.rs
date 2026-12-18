@@ -755,6 +755,12 @@ pub struct Buff {
     /// Spell mana cost while it lasts, in percent (Arcane Power).
     #[serde(default)]
     pub mana_cost_percent: f64,
+    /// Ends with the next spell the character casts (Inner Focus).
+    #[serde(default)]
+    pub next_spell: bool,
+    /// Crit chance in points the next spell gets, if it has a direct hit (Inner Focus).
+    #[serde(default)]
+    pub next_spell_crit_percent: f64,
     /// Share of spirit regeneration that continues while casting (Mage Armor), in percent.
     #[serde(default)]
     pub regen_while_casting_percent: f64,

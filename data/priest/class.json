@@ -539,6 +539,263 @@
    "status": "sourced",
    "source": "fc-site spellbook (build 1.60.1.71427, read 18 Dec 2026): spells 585, 591, 598, 984, 1004, 6060, 10933, 10934",
    "note": "Rank 8 (level 54) is the top rank on the page: 167 to 186 Holy damage, 280 mana, 2.5 s cast; usable in Shadowform and not changed by it (Shadowform's bonuses are for Shadow spells). Spell power share 2.5 / 3.5 = 0.7143 (the site lists 71.4% for rank 3; the cast time over 3.5 s for the rest). Filler for a build without Mind Flay."
+  },
+  "shadow_word_death": {
+   "value": {
+    "icon": "spell_shadow_demonbreath",
+    "mana_cost": 340.0,
+    "cast_time": 0.0,
+    "cooldown": 18.0,
+    "on_gcd": true,
+    "can_crit": true,
+    "school": "shadow",
+    "min_damage": 444.0,
+    "max_damage": 472.0,
+    "sp_coefficient": 0.4286,
+    "vulnerability": {
+     "school": "shadow",
+     "percent_per_stack": 3.0,
+     "max_stacks": 5,
+     "duration": 15.0,
+     "incidental": true
+    },
+    "ranks": [
+     {
+      "level": 32,
+      "rank": 1,
+      "mana_cost": 175.0,
+      "min_damage": 294.0,
+      "max_damage": 311.0,
+      "sp_coefficient": 0.4286
+     },
+     {
+      "level": 40,
+      "rank": 2,
+      "mana_cost": 205.0,
+      "min_damage": 368.0,
+      "max_damage": 391.0,
+      "sp_coefficient": 0.4286
+     },
+     {
+      "level": 48,
+      "rank": 3,
+      "mana_cost": 250.0,
+      "min_damage": 402.0,
+      "max_damage": 426.0,
+      "sp_coefficient": 0.4286
+     },
+     {
+      "level": 56,
+      "rank": 4,
+      "mana_cost": 340.0,
+      "min_damage": 444.0,
+      "max_damage": 472.0,
+      "sp_coefficient": 0.4286
+     }
+    ]
+   },
+   "status": "placeholder",
+   "source": "fc-site spellbook (build 1.60.1.71427, read 18 Dec 2026): spells 1309595, 1309633, 1309635, 1309636",
+   "note": "Rank 4 (level 56): 444 to 472 Shadow damage, 340 mana, instant, 18 s cooldown (new in Forever, not in Classic). The backlash (30% of your maximum health when the target survives) does not change damage and is not simulated. Benefits from Shadowform's crit bonus (patch notes). Placeholder: the spell power share, which the site does not list: 0.4286 (the global cooldown over 3.5 s, as for other instants)."
+  },
+  "holy_fire": {
+   "value": {
+    "icon": "spell_holy_searinglight",
+    "mana_cost": 255.0,
+    "cast_time": 3.5,
+    "cooldown": 0.0,
+    "on_gcd": true,
+    "can_crit": true,
+    "school": "holy",
+    "min_damage": 184.0,
+    "max_damage": 232.0,
+    "sp_coefficient": 1.0,
+    "dot": {
+     "total_damage": 75.0,
+     "duration": 10.0,
+     "tick_interval": 2.0,
+     "sp_total_coefficient": 0.0
+    },
+    "ranks": [
+     {
+      "level": 20,
+      "rank": 1,
+      "mana_cost": 85.0,
+      "dot_total_damage": 20.0,
+      "min_damage": 53.0,
+      "max_damage": 65.0,
+      "sp_coefficient": 1.0
+     },
+     {
+      "level": 24,
+      "rank": 2,
+      "mana_cost": 95.0,
+      "dot_total_damage": 25.0,
+      "min_damage": 64.0,
+      "max_damage": 78.0,
+      "sp_coefficient": 1.0
+     },
+     {
+      "level": 30,
+      "rank": 3,
+      "mana_cost": 125.0,
+      "dot_total_damage": 30.0,
+      "min_damage": 80.0,
+      "max_damage": 98.0,
+      "sp_coefficient": 1.0
+     },
+     {
+      "level": 36,
+      "rank": 4,
+      "mana_cost": 145.0,
+      "dot_total_damage": 35.0,
+      "min_damage": 90.0,
+      "max_damage": 112.0,
+      "sp_coefficient": 1.0
+     },
+     {
+      "level": 42,
+      "rank": 5,
+      "mana_cost": 170.0,
+      "dot_total_damage": 45.0,
+      "min_damage": 103.0,
+      "max_damage": 127.0,
+      "sp_coefficient": 1.0
+     },
+     {
+      "level": 48,
+      "rank": 6,
+      "mana_cost": 200.0,
+      "dot_total_damage": 50.0,
+      "min_damage": 133.0,
+      "max_damage": 166.0,
+      "sp_coefficient": 1.0
+     },
+     {
+      "level": 54,
+      "rank": 7,
+      "mana_cost": 230.0,
+      "dot_total_damage": 65.0,
+      "min_damage": 164.0,
+      "max_damage": 205.0,
+      "sp_coefficient": 1.0
+     },
+     {
+      "level": 60,
+      "rank": 8,
+      "mana_cost": 255.0,
+      "dot_total_damage": 75.0,
+      "min_damage": 184.0,
+      "max_damage": 232.0,
+      "sp_coefficient": 1.0
+     }
+    ]
+   },
+   "status": "placeholder",
+   "source": "fc-site spellbook (build 1.60.1.71427, read 18 Dec 2026): spells 14914, 15262, 15263, 15264, 15265, 15266, 15267, 15261",
+   "note": "Rank 8 (level 60): 184 to 232 Holy damage and 75 over 10 s, 255 mana, 3.5 s cast; usable in Shadowform. It is recast over its damage over time. Placeholders: the spell power shares (the site lists none: 1.0 on the hit and none on the damage over time, as Fireball) and the 2 s tick."
+  },
+  "penance": {
+   "value": {
+    "icon": "spell_holy_penance",
+    "talent": "penance",
+    "mana_cost": 385.0,
+    "cast_time": 2.0,
+    "cooldown": 12.0,
+    "on_gcd": true,
+    "can_crit": true,
+    "school": "holy",
+    "channel": true,
+    "min_damage": 92.0,
+    "max_damage": 92.0,
+    "sp_coefficient": 0.19,
+    "dot": {
+     "total_damage": 184.0,
+     "duration": 2.0,
+     "tick_interval": 1.0,
+     "sp_total_coefficient": 0.38,
+     "can_crit": true
+    },
+    "ranks": [
+     {
+      "level": 30,
+      "rank": 1,
+      "mana_cost": 150.0,
+      "dot_total_damage": 90.0,
+      "min_damage": 45.0,
+      "max_damage": 45.0,
+      "sp_coefficient": 0.19
+     },
+     {
+      "level": 40,
+      "rank": 2,
+      "mana_cost": 220.0,
+      "dot_total_damage": 106.0,
+      "min_damage": 53.0,
+      "max_damage": 53.0,
+      "sp_coefficient": 0.19
+     },
+     {
+      "level": 50,
+      "rank": 3,
+      "mana_cost": 270.0,
+      "dot_total_damage": 144.0,
+      "min_damage": 72.0,
+      "max_damage": 72.0,
+      "sp_coefficient": 0.19
+     },
+     {
+      "level": 60,
+      "rank": 4,
+      "mana_cost": 385.0,
+      "dot_total_damage": 184.0,
+      "min_damage": 92.0,
+      "max_damage": 92.0,
+      "sp_coefficient": 0.19
+     }
+    ]
+   },
+   "status": "placeholder",
+   "source": "fc-site spellbook (build 1.60.1.71427, read 18 Dec 2026): spells 402174, 1240720, 1240721, 1316995; patch notes 8 Oct 2026 (19% of spell power per volley)",
+   "note": "Rank 4 (level 60): a 2 s channel of three volleys (now and every 1 s) of 92 Holy damage each, 385 mana, 12 s cooldown. The first volley is the direct hit and the other two the channel's ticks. Spell power 19% per volley (rank 1 in the patch notes, assumed for every rank). Placeholders: that ticks crit like the first volley and the 19% for ranks 2 to 4. The healing is not simulated."
+  },
+  "inner_focus": {
+   "value": {
+    "icon": "spell_frost_windwalkon",
+    "talent": "inner_focus",
+    "mana_cost": 0.0,
+    "cast_time": 0.0,
+    "cooldown": 180.0,
+    "on_gcd": false,
+    "can_crit": false,
+    "buff": {
+     "duration": 3600.0,
+     "mana_cost_percent": -100.0,
+     "next_spell": true,
+     "next_spell_crit_percent": 25.0
+    }
+   },
+   "status": "sourced",
+   "source": "fc-site spellbook (build 1.60.1.71427, read 18 Dec 2026): spell 14751 (talent)",
+   "note": "180 s cooldown, off the global cooldown (Classic; the page does not say: placeholder for that part). The next spell costs nothing and has +25% crit if it has a direct hit that can crit (periodic damage gets none: patch notes 1 Oct 2026). The buff lasts until that spell."
+  },
+  "power_infusion": {
+   "value": {
+    "icon": "spell_holy_powerinfusion",
+    "talent": "power_infusion",
+    "mana_cost": 287.0,
+    "cast_time": 0.0,
+    "cooldown": 180.0,
+    "on_gcd": true,
+    "can_crit": false,
+    "buff": {
+     "duration": 15.0,
+     "damage_percent": 20.0
+    }
+   },
+   "status": "placeholder",
+   "source": "fc-site spellbook (build 1.60.1.71427, read 18 Dec 2026): spell 10060 (talent); patch notes (also applies to the priest)",
+   "note": "+20% spell damage for 15 s, 3 min cooldown, 20% of base mana (287 at level 60 for a Night Elf: Forever lists the percent; the base mana of other races differs) on the global cooldown (placeholder). Cast on the priest itself: the patch notes say it always applies to the priest as well as the target."
   }
  },
  "races": {

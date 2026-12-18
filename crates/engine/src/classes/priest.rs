@@ -71,7 +71,8 @@ impl ClassRules for Priest {
             hit_cap_percent,
             hit_percent: hit,
             sheet_crit_percent: 0.0, // set by derive_stats
-            spell_power: c.gear_spell_power,
+            // Spiritual Guidance: a share of total spirit becomes spell power.
+            spell_power: c.gear_spell_power + a.spirit * t.spell_power_per_spirit / 100.0,
             attack_interval,
             gaps: Vec::new(),
             melee: None,

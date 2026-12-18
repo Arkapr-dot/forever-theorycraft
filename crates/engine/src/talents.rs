@@ -83,6 +83,9 @@ pub struct Effect {
     /// Applies only while the hunter has a pet (Focused Fire).
     #[serde(default, skip_serializing_if = "is_false")]
     pub needs_pet: bool,
+    /// Abilities whose damage over time must be running on the target (`damage_percent_while_dot`).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub dots: Option<Vec<String>>,
     /// Makes the effect temporary: it starts when an ability hits or crits.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub trigger: Option<Trigger>,
@@ -107,6 +110,9 @@ pub enum TriggerEvent {
     /// Any hit or crit, including applying a damage over time.
     Hit,
     Crit,
+    /// A kill: a window in the fight ends with an add or the boss dying. The chance scales the
+    /// effect (an expected value), not a roll.
+    Kill,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, Serialize)]
@@ -220,6 +226,16 @@ pub enum EffectKind {
     /// Each tick of a damage over time or channel deals this much more than the one before,
     /// in percent (Improved Mind Flay).
     TickGrowthPercent,
+    /// Hit chance of the listed spells only, in percentage points (Shadow Focus).
+    SpellHitPercent,
+    /// Spell power per percent of spirit: the talent gives this share of total spirit (Spiritual Guidance).
+    SpellPowerPerSpirit,
+    /// Spirit in percent, for a while (Spirit Tap, Dark Inspiration); needs a trigger.
+    SpiritPercent,
+    /// Damage in percent while a damage over time of one of `dots` runs on the target (Power in Light).
+    DamagePercentWhileDot,
+    /// Crit chance in points in the last `magnitude` percent of the fight (Early Demise).
+    LateCritPercent,
 }
 
 impl Effect {
@@ -251,6 +267,8 @@ pub struct TalentBonuses {
     pub attack_power_per_intellect: f64,
     pub strength_percent: f64,
     pub intellect_percent: f64,
+    /// Spell power in percent of total spirit.
+    pub spell_power_per_spirit: f64,
     /// Regeneration while casting that is always on, in percent.
     pub regen_while_casting_percent: f64,
     pub off_hand_damage_percent: f64,
@@ -423,6 +441,33 @@ impl TalentBonuses {
         self.sum(EffectKind::DebuffChancePercent, source)
     }
 
+    /// Hit chance added to `source` only, in percentage points.
+    pub fn spell_hit_percent(&self, source: &str) -> f64 {
+        self.sum(EffectKind::SpellHitPercent, source)
+    }
+
+    /// Damage of `source` in percent while a damage over time of one of the named abilities
+    /// runs on the target: pairs of the amount and the abilities.
+    pub fn damage_while_dot(&self, source: &str) -> Vec<(f64, Vec<String>)> {
+        self.scoped
+            .iter()
+            .filter(|(e, _)| e.kind == EffectKind::DamagePercentWhileDot && e.covers(source))
+            .map(|(e, v)| (*v, e.dots.clone().unwrap_or_default()))
+            .collect()
+    }
+
+    /// Crit points of `source` in the last part of the fight, and that part in percent.
+    pub fn late_crit(&self, source: &str) -> (f64, f64) {
+        let mut out = (0.0, 0.0);
+        for (e, v) in &self.scoped {
+            if e.kind == EffectKind::LateCritPercent && e.covers(source) {
+                out.0 += v;
+                out.1 = e.magnitude.unwrap_or(0.0);
+            }
+        }
+        out
+    }
+
     /// Growth of each tick over the one before, in percent.
     pub fn tick_growth_percent(&self, source: &str) -> f64 {
         self.sum(EffectKind::TickGrowthPercent, source)
@@ -563,6 +608,7 @@ pub fn talent_bonuses(
                         | EffectKind::RegenWhileCastingPercent
                         | EffectKind::PoisonDamagePercent
                         | EffectKind::PoisonChancePercent
+                        | EffectKind::SpiritPercent
                 ) {
                     return Err(format!(
                         "{}: only regeneration and poison effects can have a trigger",
@@ -591,6 +637,7 @@ pub fn talent_bonuses(
                 EffectKind::AttackPowerPerLevel => out.attack_power += v * c.level as f64,
                 EffectKind::StrengthPercent => out.strength_percent += v,
                 EffectKind::IntellectPercent => out.intellect_percent += v,
+                EffectKind::SpellPowerPerSpirit => out.spell_power_per_spirit += v,
                 EffectKind::OffHandDamagePercent => out.off_hand_damage_percent += v,
                 EffectKind::MaxEnergy => out.max_energy += v,
                 EffectKind::ArmorIgnorePercent => out.armor_ignore_percent += v,

@@ -832,15 +832,36 @@ impl<'a> Model<'a> {
 
             // Mana regeneration.
             if next_mana_tick <= t + EPS {
+                // A running temporary effect counts fully; one a kill starts counts by its
+                // chance (an expected value, not a roll).
+                let weight = |e: &crate::talents::TriggeredEffect, until: f64| {
+                    if e.trigger.on == crate::talents::TriggerEvent::Kill {
+                        let on = self
+                            .kills
+                            .iter()
+                            .chain(out.kills.iter())
+                            .any(|&k| k <= t + EPS && t < k + e.trigger.seconds - EPS);
+                        if on { e.chance } else { 0.0 }
+                    } else if until > t + EPS {
+                        1.0
+                    } else {
+                        0.0
+                    }
+                };
+                let spirit_more: f64 = self
+                    .triggered
+                    .iter()
+                    .zip(&trigger_until)
+                    .filter(|(e, _)| e.kind == EffectKind::SpiritPercent)
+                    .map(|(e, u)| e.amount * weight(e, *u))
+                    .sum();
                 let share = if t < last_mana_use + self.five_second_rule - EPS {
                     let active: f64 = self
                         .triggered
                         .iter()
                         .zip(&trigger_until)
-                        .filter(|(e, until)| {
-                            e.kind == EffectKind::RegenWhileCastingPercent && **until > t + EPS
-                        })
-                        .map(|(e, _)| e.amount)
+                        .filter(|(e, _)| e.kind == EffectKind::RegenWhileCastingPercent)
+                        .map(|(e, u)| e.amount * weight(e, *u))
                         .sum();
                     let buffed: f64 = (0..n)
                         .filter(|&i| buff_until[i] > t + EPS)
@@ -853,9 +874,9 @@ impl<'a> Model<'a> {
                     1.0
                 };
                 // A regeneration window multiplies spirit regeneration only, as Innervate (cmangos).
-                mana =
-                    (mana + self.mp5_tick + self.spirit_tick * share * self.fight.mana_regen_at(t))
-                        .min(self.stats.mana);
+                let spirit_tick = self.spirit_tick + self.spirit_part * spirit_more / 100.0;
+                mana = (mana + self.mp5_tick + spirit_tick * share * self.fight.mana_regen_at(t))
+                    .min(self.stats.mana);
                 next_mana_tick += self.mana_tick;
             }
 

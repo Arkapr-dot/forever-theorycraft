@@ -156,6 +156,15 @@ pub(crate) struct Model<'a> {
     pub(super) vuln_chance: Vec<f64>,
     /// Per ability: growth of each tick over the one before, in percent.
     pub(super) tick_growth: Vec<f64>,
+    /// Per ability: hit that belongs to it alone, the crit it gains late in the fight (from
+    /// when, in seconds) and the damage it gains while some ability's damage over time runs.
+    pub(super) hit_bonus: Vec<f64>,
+    pub(super) late_crit: Vec<(f64, f64)>,
+    pub(super) dot_bonus: Vec<Vec<(f64, Vec<usize>)>>,
+    /// Miss that no hit removes, for spells with a hit of their own.
+    pub(super) spell_miss_floor: f64,
+    /// Mana per regeneration tick that one more full spirit adds (Spirit Tap, Dark Inspiration).
+    pub(super) spirit_part: f64,
     pub(super) effect_damage: Vec<(f64, u32)>,
     /// Index of the passive damage over time that crits start (Ignite).
     pub(super) ignite: Option<usize>,
@@ -867,6 +876,38 @@ impl<'a> Model<'a> {
             .iter()
             .map(|(n, _)| talents.debuff_chance_percent(n))
             .collect();
+        let hit_bonus = abilities
+            .iter()
+            .map(|(n, _)| talents.spell_hit_percent(n))
+            .collect();
+        let late_crit = abilities
+            .iter()
+            .map(|(n, _)| {
+                let (v, p) = talents.late_crit(n);
+                (v, f.duration_seconds * (1.0 - p / 100.0))
+            })
+            .collect();
+        let dot_bonus = abilities
+            .iter()
+            .map(|(n, _)| {
+                talents
+                    .damage_while_dot(n)
+                    .into_iter()
+                    .map(|(v, names)| {
+                        let idx = names
+                            .iter()
+                            .filter_map(|x| abilities.iter().position(|(m, _)| m == x))
+                            .collect();
+                        (v, idx)
+                    })
+                    .collect()
+            })
+            .collect();
+        let spirit_part = if data.values.contains_key("spirit_regen_per_spirit") {
+            data.value(&mut used, "spirit_regen_per_spirit")? * stats.spirit * mana_tick / 2.0
+        } else {
+            0.0
+        };
         let tick_growth = abilities
             .iter()
             .map(|(n, _)| talents.tick_growth_percent(n))
@@ -966,6 +1007,14 @@ impl<'a> Model<'a> {
             mana_refund,
             vuln_chance,
             tick_growth,
+            hit_bonus,
+            late_crit,
+            dot_bonus,
+            spell_miss_floor: data
+                .values
+                .get("spell_min_miss_percent")
+                .map_or(0.0, |v| v.value),
+            spirit_part,
             effect_damage,
             ignite,
             base_cost,
