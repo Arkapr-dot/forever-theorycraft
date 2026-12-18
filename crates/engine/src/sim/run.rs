@@ -397,6 +397,7 @@ impl<'a> Model<'a> {
                 (0..n)
                     .filter(|&i| buff_until[i] > t + EPS)
                     .filter_map(|i| self.abilities[i].1.buff.as_ref())
+                    .filter(|b| b.school.is_none())
                     .map(|b| 1.0 + b.damage_percent / 100.0)
                     .product(),
             );
@@ -901,6 +902,7 @@ impl<'a> Model<'a> {
                         && !(a.next_swing && queued.is_some())
                         && !a.passive
                         && !(a.crit_streak.is_some() && extra.streak.is_some())
+                        && !(a.instant_next && extra.pom)
                         && energy + EPS
                             >= self.energy_cost(
                                 i,
@@ -923,7 +925,17 @@ impl<'a> Model<'a> {
                         // Preparation waits until another ability has at least a minute
                         // of its cooldown left (assumed; rotation conditions can narrow it).
                         && !(a.resets_cooldowns
-                            && !(0..n).any(|j| j != i && cd_ready[j] > t + PREPARATION_WAIT))
+                            && !(0..n).any(|j| {
+                                j != i
+                                    && match &a.reset_school {
+                                        // A school's spells are worth a reset with a few seconds left.
+                                        Some(s) => {
+                                            self.abilities[j].1.in_school(s)
+                                                && cd_ready[j] > t + COLD_SNAP_WAIT
+                                        }
+                                        None => cd_ready[j] > t + PREPARATION_WAIT,
+                                    }
+                            }))
                         && !((a.finisher || a.needs_combo_points) && combo < self.min_combo[i])
                         && energy <= self.max_energy_use[i] + EPS
                         && !(!a.next_crit_abilities.is_empty() && extra.sure_crit.is_some())
@@ -1057,7 +1069,11 @@ impl<'a> Model<'a> {
                 }
                 if a.resets_cooldowns {
                     for (j, ready) in cd_ready.iter_mut().enumerate() {
-                        if j != i {
+                        if j != i
+                            && a.reset_school
+                                .as_ref()
+                                .is_none_or(|s| self.abilities[j].1.in_school(s))
+                        {
                             *ready = ready.min(t);
                         }
                     }

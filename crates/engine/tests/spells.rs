@@ -314,6 +314,10 @@ fn every_simulated_effect_matches_its_tooltip() {
         for effect in &e.value {
             for rank in 1..=t.max_rank {
                 let v = effect.amount(rank).unwrap().abs();
+                // A sure start of a state (Heating Up's stacks) is not a number in the text.
+                if effect.status.is_some() && v == 100.0 {
+                    continue;
+                }
                 let text = &t.rank_texts[&rank.to_string()];
                 let shown = match v {
                     // Fire Power's "per effect" amount shows as `N%`; cast time as `N sec`.

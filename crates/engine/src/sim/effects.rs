@@ -819,6 +819,9 @@ impl<'a> Model<'a> {
             if let Some(cs) = &a.crit_streak {
                 extra.streak = Some((i, 0, cs.crits));
             }
+            if a.instant_next {
+                extra.pom = true;
+            }
             extra.mana_gain += a.mana_restore;
             if let Some(r) = &a.regen_burst {
                 // Spirit regeneration per second, active and raised by `percent` for `seconds`.
