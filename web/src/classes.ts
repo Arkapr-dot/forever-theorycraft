@@ -96,10 +96,11 @@ const ui: Record<string, Pick<ClassInfo, "subtitle" | "rotation" | "defaultRace"
     defaultRace: "night_elf",
     subtitle: "Shadow priest DPS simulator for WoW Forever",
     notice:
-      "Shadow only, damage only: healing and Vampiric Embrace are left out, and Shadowform is assumed on from the pull. " +
+      "Damage only: healing, Vampiric Embrace and the wand are left out, and Shadowform is assumed on from the pull. " +
       "Spell crit, the spell miss table, Mind Flay's tick length and the Devouring Plague spell power share are Classic stand-ins until checked in game.",
     // Smite fills in for a build without Mind Flay; Mind Flay is a 3 s channel.
     rotation: ["shadow_word_pain", "devouring_plague", "mind_blast", "mind_flay", "smite"],
+    // Also available: inner_focus, power_infusion, shadow_word_death, holy_fire, penance (talent abilities are added when learned).
   },
   rogue: {
     family: "melee",

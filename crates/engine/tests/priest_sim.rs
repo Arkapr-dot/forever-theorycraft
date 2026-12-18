@@ -301,6 +301,274 @@ fn mental_strength_raises_intellect_and_the_mana_it_brings() {
     close(s.crit_percent - base.crit_percent, 10.0 / 59.5);
 }
 
+/// Sixteen Holy points that open Divine Fury, Searing Light and the tier below Spiritual Guidance.
+const HOLY_16: &[(&str, u32)] = &[
+    ("twilight_focus", 3),
+    ("improved_renew", 3),
+    ("spell_warding", 5),
+    ("divine_fury", 5),
+];
+
+/// 33 Discipline points that open Power Infusion (tier 6) through Penance (tier 4).
+const DISC_33: &[(&str, u32)] = &[
+    ("twin_disciplines", 5),
+    ("mental_strength", 5),
+    ("silent_resolve", 3),
+    ("holy_precision", 3),
+    ("mental_agility", 3),
+    ("meditation", 3),
+    ("improved_power_word_shield", 3),
+    ("inner_focus", 1),
+    ("improved_inner_fire", 3),
+    ("improved_mana_burn", 2),
+    ("penance", 1),
+    ("power_infusion", 1),
+];
+
+fn plus(base: &[(&'static str, u32)], more: &[(&'static str, u32)]) -> Vec<(&'static str, u32)> {
+    base.iter().chain(more).copied().collect()
+}
+
+/// A spell that cannot crit, so the number has no luck in it.
+fn no_crit(d: &mut ClassData, id: &str) {
+    let a = &mut d.abilities.get_mut(id).unwrap().value;
+    a.can_crit = false;
+    if let Some(x) = a.dot.as_mut() {
+        x.can_crit = false;
+    }
+}
+
+#[test]
+fn shadow_focus_and_holy_precision_hit_only_their_school() {
+    let mut d = data();
+    fixed(&mut d, "mind_blast", 100.0, 0.0);
+    fixed(&mut d, "smite", 100.0, 0.0);
+    d.values.get_mut("spell_base_miss_percent").unwrap().value = 20.0;
+    let rate = |id: &str, t: &[(&str, u32)]| {
+        let mut c = priest(&[id], 40.0);
+        c.gear_hit_percent = 0.0;
+        c.fight.iterations = 400;
+        talents(&mut c, t);
+        let r = simulate(&d, &c).unwrap();
+        let s = &r.sources[1];
+        s.misses / (s.misses + s.hits + s.crits)
+    };
+    // Shadow Focus 5: 20% miss becomes 15% on Mind Blast, stays 20% on Smite.
+    let sf = [("shadow_focus", 5)];
+    assert!((rate("mind_blast", &sf) - 0.15).abs() < 0.03);
+    assert!((rate("smite", &sf) - 0.20).abs() < 0.03);
+    // Holy Precision 3: 18% on Smite, nothing on Mind Blast.
+    let hp = plus(&[("twin_disciplines", 5)], &[("holy_precision", 3)]);
+    assert!((rate("smite", &hp) - 0.02).abs() < 0.03);
+    assert!((rate("mind_blast", &hp) - 0.20).abs() < 0.03);
+}
+
+#[test]
+fn holy_specialization_adds_crit_and_searing_light_damage_and_divine_fury_speed() {
+    let mut d = data();
+    fixed(&mut d, "smite", 1000.0, 0.0);
+    let mut c = priest(&["smite"], 2.1);
+    c.gear_crit_percent = 95.0;
+    c.fight.iterations = 2000;
+    // Smite 2.5 s: no hit lands in 2.1 s. Divine Fury 5 (-0.5 s) makes it 2.0 s.
+    close(simulate(&d, &c).unwrap().dps_mean, 0.0);
+    let base = HOLY_16.to_vec();
+    talents(&mut c, &base);
+    let r = simulate(&d, &c).unwrap();
+    let s = &r.sources[1];
+    close(s.hits + s.crits, 1.0);
+    // Holy Specialization 5 on top: 95 + 5 = 100% crit, 1.5x; Searing Light 2 (+5%).
+    let all = plus(&base, &[("holy_specialization", 5), ("searing_light", 2)]);
+    talents(&mut c, &all);
+    close(
+        simulate(&d, &c).unwrap().dps_mean,
+        1000.0 * 1.5 * 1.05 / 2.1,
+    );
+    // Without Holy Specialization the 95% chance is a little lower on average.
+    let part = plus(&base, &[("searing_light", 2)]);
+    talents(&mut c, &part);
+    let lower = simulate(&d, &c).unwrap().dps_mean;
+    assert!(lower < 1000.0 * 1.5 * 1.05 / 2.1 - 3.0, "{lower}");
+}
+
+#[test]
+fn power_in_light_adds_damage_to_smite_while_shadow_word_pain_runs() {
+    let mut d = data();
+    fixed(&mut d, "smite", 1000.0, 0.0);
+    no_crit(&mut d, "smite");
+    dot(&mut d, "shadow_word_pain", 0.0, 0.0);
+    // SWP at 0 s, Smite cast at 1.5 s lands at 4.0 s: +10% at rank 5.
+    let mut c = priest(&["shadow_word_pain", "smite"], 4.1);
+    close(simulate(&d, &c).unwrap().dps_mean, 1000.0 / 4.1);
+    talents(&mut c, &[("power_in_light", 5)]);
+    close(simulate(&d, &c).unwrap().dps_mean, 1100.0 / 4.1);
+    // Without the damage over time on the target there is no bonus.
+    c.rotation = vec!["smite".into()];
+    c.fight.duration_seconds = 2.6;
+    close(simulate(&d, &c).unwrap().dps_mean, 1000.0 / 2.6);
+}
+
+#[test]
+fn spiritual_guidance_turns_spirit_into_spell_power() {
+    let mut c = Character::from_json(
+        r#"{"class":"priest","level":60,"spirit":100,"mana":10000,"fight":{"target_armor":0,"iterations":1}}"#,
+    )
+    .unwrap();
+    close(derive_stats(&real_data(), &c).unwrap().spell_power, 0.0);
+    talents(
+        &mut c,
+        &plus(
+            HOLY_16,
+            &[("holy_specialization", 5), ("spiritual_guidance", 5)],
+        ),
+    );
+    // 8% of 100 spirit.
+    close(derive_stats(&real_data(), &c).unwrap().spell_power, 8.0);
+}
+
+#[test]
+fn inner_focus_makes_the_next_spell_free_and_adds_crit_to_a_direct_hit() {
+    let mut d = data();
+    fixed(&mut d, "mind_blast", 1000.0, 0.0);
+    let t = plus(
+        &[("twin_disciplines", 5), ("mental_strength", 5)],
+        &[("inner_focus", 1)],
+    );
+    // 350 mana pays one Mind Blast; the free one makes two.
+    let mut c = priest(&["inner_focus", "mind_blast"], 4.9);
+    c.mana = 350.0;
+    talents(&mut c, &t);
+    assert_eq!(simulate(&d, &c).unwrap().sources[2].hits, 2.0);
+    // +25% crit: 75 + 25 = 100% on its spell only; the second Mind Blast uses 75%.
+    let mut c = priest(&["inner_focus", "mind_blast"], 1.6);
+    c.gear_crit_percent = 75.0;
+    talents(&mut c, &t);
+    close(simulate(&d, &c).unwrap().dps_mean, 1500.0 / 1.6);
+}
+
+#[test]
+fn power_infusion_adds_twenty_percent_for_fifteen_seconds() {
+    let mut d = data();
+    fixed(&mut d, "mind_blast", 1000.0, 0.0);
+    no_crit(&mut d, "mind_blast");
+    // Power Infusion at 0 s (global cooldown), Mind Blast lands at 3.0 s inside its 15 s.
+    let mut c = priest(&["power_infusion", "mind_blast"], 3.1);
+    talents(&mut c, DISC_33);
+    close(simulate(&d, &c).unwrap().dps_mean, 1200.0 / 3.1);
+}
+
+#[test]
+fn penance_is_three_volleys_over_two_seconds_with_a_share_of_spell_power_each() {
+    let mut d = data();
+    {
+        let a = &mut d.abilities.get_mut("penance").unwrap().value;
+        a.ranks.clear();
+        a.min_damage = 100.0;
+        a.max_damage = 100.0;
+        a.can_crit = false;
+        let x = a.dot.as_mut().unwrap();
+        x.total_damage = 200.0;
+        x.can_crit = false;
+    }
+    let mut c = priest(&["penance"], 4.0);
+    c.gear_spell_power = 100.0;
+    talents(&mut c, DISC_33);
+    // Volley now, at 1 s and at 2 s: each 100 + 0.19 x 100; one cast in 4 s (12 s cooldown).
+    let r = simulate(&d, &c).unwrap();
+    assert_eq!(r.sources[1].casts, 1.0);
+    assert_eq!(r.sources[1].ticks, 2.0);
+    // Twin Disciplines 5 (in the build) adds 5%.
+    close(r.dps_mean, 3.0 * 119.0 * 1.05 / 4.0);
+}
+
+#[test]
+fn holy_fire_hits_then_burns_and_is_recast_over_its_burning() {
+    let mut d = data();
+    {
+        let a = &mut d.abilities.get_mut("holy_fire").unwrap().value;
+        a.ranks.clear();
+        a.min_damage = 1000.0;
+        a.max_damage = 1000.0;
+        a.sp_coefficient = 0.0;
+        a.can_crit = false;
+        a.dot.as_mut().unwrap().total_damage = 100.0;
+    }
+    let c = priest(&["holy_fire"], 8.0);
+    // Hits at 3.5 s and 7.0 s; the first burning ticks 20 at 5.5 s and is replaced at 7.0 s.
+    close(simulate(&d, &c).unwrap().dps_mean, 2020.0 / 8.0);
+}
+
+#[test]
+fn shadow_word_death_with_early_demise_crits_more_in_the_last_fifth() {
+    let mut d = data();
+    fixed(&mut d, "shadow_word_death", 1000.0, 0.0);
+    d.abilities
+        .get_mut("shadow_word_death")
+        .unwrap()
+        .value
+        .below_health_percent = Some(20.0);
+    // Usable from 8.0 s: hits at 8.0 and 9.5 s. 70% crit gear, +30% at rank 2 in that window.
+    let early = [
+        ("blackout", 5),
+        ("spirit_tap", 5),
+        ("improved_mind_blast", 5),
+        ("improved_shadow_word_pain", 2),
+        ("mind_flay", 1),
+        ("improved_mind_flay", 2),
+        ("dark_inspiration", 5),
+    ];
+    let mut c = priest(&["shadow_word_death"], 10.0);
+    c.gear_crit_percent = 70.0;
+    c.fight.iterations = 2000;
+    talents(&mut c, &plus(&early, &[("early_demise", 2)]));
+    close(simulate(&d, &c).unwrap().dps_mean, 2.0 * 1500.0 / 10.0);
+    talents(&mut c, &early);
+    let without = simulate(&d, &c).unwrap().dps_mean;
+    assert!(without < 3000.0 / 10.0 - 10.0, "{without}");
+}
+
+#[test]
+fn dark_inspiration_and_spirit_tap_raise_spirit_regeneration() {
+    let mut d = data();
+    fixed(&mut d, "mind_blast", 100.0, 0.0);
+    d.abilities.get_mut("mind_blast").unwrap().value.cooldown = 100.0;
+    no_crit(&mut d, "mind_blast");
+    // 100 spirit: 12.5 + 0.25 x 100 = 37.5 mana a tick, of which 25 follow spirit. One Mind
+    // Blast (350) lands at 1.5 s; ticks at 2, 4 and 6 s are inside the five-second rule (no
+    // regeneration), the ticks at 8 and 10 s give 37.5 each.
+    let mut c = priest(&["mind_blast"], 10.5);
+    c.spirit = 100.0;
+    let last = |c: &Character| simulate(&d, c).unwrap().mana.last().unwrap().mana;
+    close(last(&c), 10000.0 - 350.0 + 75.0);
+    // Dark Inspiration 5: +15% spirit for 10 s from the hit: 25 x 0.15 more.
+    talents(
+        &mut c,
+        &[
+            ("blackout", 5),
+            ("spirit_tap", 5),
+            ("improved_mind_blast", 5),
+            ("dark_inspiration", 5),
+        ],
+    );
+    close(last(&c), 10000.0 - 350.0 + 2.0 * 41.25);
+    // Spirit Tap 5 after an add dies at 3 s: ticks at 4 and 6 s give half of 62.5 (50% while
+    // casting, spirit doubled), the ticks at 8 and 10 s give 62.5.
+    let mut c = priest(&["mind_blast"], 10.5);
+    c.spirit = 100.0;
+    let mut w = forever_engine::UptimeWindow::new(3.0, forever_engine::Access::None);
+    w.add = Some(forever_engine::AddTarget {
+        level_diff: 3,
+        armor: 0.0,
+        others: 0,
+        boss_in_reach: false,
+        health: None,
+    });
+    c.fight.uptime = vec![w];
+    c.fight.adds = forever_engine::AddPlan::Focus;
+    talents(&mut c, &[("blackout", 5), ("spirit_tap", 5)]);
+    close(last(&c), 10000.0 - 350.0 + 2.0 * 31.25 + 2.0 * 62.5);
+}
+
 #[test]
 fn every_simulated_effect_matches_its_tooltip() {
     let tree = real_data().talents.unwrap();
