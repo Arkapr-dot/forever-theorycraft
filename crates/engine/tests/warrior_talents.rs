@@ -461,3 +461,252 @@ fn arms_rotation_golden() {
 }
 
 const ARMS_DPS: f64 = 205.12848854278087;
+
+/// The real rage costs back after `certain` zeroed them.
+fn real_costs(d: &mut ClassData, names: &[&str]) {
+    let real = data();
+    for n in names {
+        d.abilities.get_mut(*n).unwrap().value.rage_cost = real.abilities[*n].value.rage_cost;
+    }
+}
+
+/// A warrior with no rage from damage whose only rage is Bloodrage's 20 at the pull.
+fn rage_only_bloodrage(rotation: &[&str], names: &[&str]) -> (ClassData, Character) {
+    let (mut d, c) = certain(900.0, 100.0, 4.0, rotation);
+    set(&mut d, "rage_from_damage_dealt", 0.0);
+    real_costs(&mut d, names);
+    (d, c)
+}
+
+#[test]
+fn a_stance_change_caps_rage_for_rend_overpower_spearing_strike_and_revenge() {
+    // Real costs: Rend 10, Overpower 5, Spearing Strike 15, Revenge 5. Bloodrage gives 20
+    // rage at the pull. A Berserker warrior keeps 10 on the way into Battle or Defensive
+    // Stance; Improved Tactical Mastery rank 1 keeps 15; a Battle Stance warrior keeps all.
+    // Rend (10): 20 rage capped at 10 is exactly enough; without Bloodrage there is none.
+    let (d, c) = rage_only_bloodrage(&["bloodrage", "rend"], &["rend"]);
+    assert_eq!(casts_of(&simulate(&d, &c).unwrap(), "rend"), 1.0);
+    let (d, c) = rage_only_bloodrage(&["rend"], &["rend"]);
+    assert_eq!(casts_of(&simulate(&d, &c).unwrap(), "rend"), 0.0);
+    // Overpower (5) then Spearing Strike (15), the boss dodging the first swing. In Battle
+    // Stance 20 - 5 = 15 pays both; a Berserker warrior is left with 10 - 5 = 5 after the
+    // first change and cannot pay Spearing Strike; Tactical Mastery rank 1 (15 kept) cannot
+    // either (15 - 5 = 10), rank 3 (25 kept) can (20 - 5 = 15).
+    let run = |tm: u32, stance: Option<&str>| {
+        let (mut d, mut c) = rage_only_bloodrage(
+            &["bloodrage", "overpower", "spearing_strike"],
+            &["overpower", "spearing_strike"],
+        );
+        set(&mut d, "dodge_base_percent", 100.0);
+        if tm > 0 {
+            take(&mut d, &mut c, "improved_tactical_mastery", tm);
+        }
+        c.stance = stance.map(String::from);
+        let r = simulate(&d, &c).unwrap();
+        (casts_of(&r, "overpower"), casts_of(&r, "spearing_strike"))
+    };
+    assert_eq!(run(0, None), (1.0, 0.0));
+    assert_eq!(run(1, None), (1.0, 0.0));
+    assert_eq!(run(3, None), (1.0, 1.0));
+    assert_eq!(run(0, Some("battle")), (1.0, 1.0));
+    // Spearing Strike alone (15): capped at 10 it cannot be paid; with rank 1 it can.
+    let alone = |tm: u32| {
+        let (mut d, mut c) =
+            rage_only_bloodrage(&["bloodrage", "spearing_strike"], &["spearing_strike"]);
+        if tm > 0 {
+            take(&mut d, &mut c, "improved_tactical_mastery", tm);
+        }
+        casts_of(&simulate(&d, &c).unwrap(), "spearing_strike")
+    };
+    assert_eq!((alone(0), alone(1)), (0.0, 1.0));
+    // Revenge (5) after an avoided attack: needs Bloodrage's rage; a Defensive Stance change
+    // keeps 10, enough.
+    let revenge = |bloodrage: bool| {
+        let rot: &[&str] = if bloodrage {
+            &["bloodrage", "revenge"]
+        } else {
+            &["revenge"]
+        };
+        let (d, mut c) = rage_only_bloodrage(rot, &["revenge"]);
+        c.fight.boss_attacks = Some(forever_engine::BossAttacks {
+            interval_seconds: 1.0,
+            avoided_percent: 100.0,
+        });
+        casts_of(&simulate(&d, &c).unwrap(), "revenge")
+    };
+    assert_eq!((revenge(false), revenge(true)), (0.0, 1.0));
+}
+
+fn kinds_character(kind: &str) -> (ClassData, Character) {
+    let (mut d, mut c) = certain(900.0, 3.0, 10.0, &["rend"]);
+    c.weapon = Some(weapon(900.0, 3.0, kind));
+    take(&mut d, &mut c, "two_handed_weapon_specialization", 3);
+    take(&mut d, &mut c, "bastion", 5);
+    c.shield = true;
+    (d, c)
+}
+
+#[test]
+fn rend_ticks_carry_two_handed_specialization_bastion_and_improved_rend() {
+    // 3 ticks of 21 in 10 s; 2H specialization rank 3 x1.06, Bastion rank 5 x1.10, Improved
+    // Rend rank 3 x1.35 multiply.
+    let (d, c) = kinds_character("two_handed_axe");
+    close(
+        damage_of(&simulate(&d, &c).unwrap(), "rend"),
+        63.0 * 1.06 * 1.10,
+    );
+    let (mut d, mut c) = kinds_character("two_handed_axe");
+    take(&mut d, &mut c, "improved_rend", 3);
+    close(
+        damage_of(&simulate(&d, &c).unwrap(), "rend"),
+        63.0 * 1.06 * 1.10 * 1.35,
+    );
+    // A one-handed axe gets Bastion only.
+    let (d, c) = kinds_character("axe");
+    close(damage_of(&simulate(&d, &c).unwrap(), "rend"), 63.0 * 1.10);
+}
+
+fn enraged(interval: f64, rotation: &[&str]) -> (ClassData, Character) {
+    let (mut d, mut c) = certain(900.0, 3.0, 10.0, rotation);
+    take(&mut d, &mut c, "enrage", 5);
+    d.talents
+        .as_mut()
+        .unwrap()
+        .talents
+        .iter_mut()
+        .find(|t| t.id == "enrage")
+        .unwrap()
+        .effects
+        .as_mut()
+        .unwrap()
+        .value[0]
+        .chance_percent = Some(100.0);
+    c.fight.boss_attacks = Some(forever_engine::BossAttacks {
+        interval_seconds: interval,
+        avoided_percent: 0.0,
+    });
+    (d, c)
+}
+
+#[test]
+fn enrage_raises_rend_ticks_that_land_while_it_runs() {
+    // Rend at 0 s, ticks of 21 at 3, 6 and 9 s. The boss first hits at 2 s: all three ticks
+    // get +10%. Hitting first at 4 s (then 8 s) leaves the tick at 3 s plain.
+    let (d, c) = enraged(2.0, &["rend"]);
+    close(damage_of(&simulate(&d, &c).unwrap(), "rend"), 63.0 * 1.1);
+    let (d, c) = enraged(4.0, &["rend"]);
+    close(
+        damage_of(&simulate(&d, &c).unwrap(), "rend"),
+        21.0 + 42.0 * 1.1,
+    );
+}
+
+#[test]
+fn a_boss_attack_and_a_swing_at_the_same_instant_count_the_attack_first() {
+    // The boss attacks at 3, 6 and 9 s, the 3 s weapon swings at 0, 3, 6 and 9 s: the swing
+    // at 3 s already has Enrage (the attack is handled first), the one at 0 s does not.
+    let (d, c) = enraged(3.0, &[]);
+    let swing = 900.0 + 160.0 / 14.0 * 3.0;
+    close(
+        damage_of(&simulate(&d, &c).unwrap(), "auto_attack"),
+        swing * (1.0 + 3.0 * 1.1),
+    );
+}
+
+#[test]
+fn slam_cooldown_runs_from_the_cast_start() {
+    // Slam starts at 0 s: the next one may start at 15 s (not at 16.5 s, when the first lands).
+    let cast_count = |seconds: f64, rank: u32| {
+        let (mut d, mut c) = certain(900.0, 3.0, seconds, &["slam"]);
+        if rank > 0 {
+            take(&mut d, &mut c, "improved_slam", rank);
+        }
+        casts_of(&simulate(&d, &c).unwrap(), "slam")
+    };
+    assert_eq!(cast_count(14.9, 0), 1.0);
+    assert_eq!(cast_count(15.1, 0), 2.0);
+    // Improved Slam rank 2: cooldown 10 s from the start, the cast itself 1.0 s.
+    assert_eq!(cast_count(9.9, 2), 1.0);
+    assert_eq!(cast_count(10.1, 2), 2.0);
+}
+
+#[test]
+fn sweeping_strikes_cleaves_swings_onto_a_second_target() {
+    // A second target in reach for the whole fight. Sweeping Strikes (Battle Stance kept)
+    // is cast after the swing at 0 s and lasts 10 s: the swings at 3, 6 and 9 s each strike
+    // the second target at full damage (934.2857).
+    let swing = 900.0 + 160.0 / 14.0 * 3.0;
+    let (mut d, mut c) = certain(900.0, 3.0, 11.5, &["sweeping_strikes"]);
+    take(&mut d, &mut c, "sweeping_strikes", 1);
+    c.stance = Some("battle".into());
+    c.fight.targets = vec![forever_engine::TargetWindow {
+        until_seconds: 11.5,
+        extra_targets: 1,
+    }];
+    let r = simulate(&d, &c).unwrap();
+    assert_eq!(casts_of(&r, "sweeping_strikes"), 1.0);
+    close(r.sources[0].add_damage, 3.0 * swing);
+    // Alone with the boss it does nothing.
+    c.fight.targets.clear();
+    close(simulate(&d, &c).unwrap().sources[0].add_damage, 0.0);
+}
+
+#[test]
+fn bloodthrill_ignores_rend_ticks() {
+    // One swing at 0 s before Rend goes on (a 100 s weapon); the ticks at 3, 6 and 9 s are
+    // not main-hand attacks, so a certain Bloodthrill never opens Overpower.
+    let (mut d, mut c) = certain(900.0, 100.0, 10.0, &["rend", "overpower"]);
+    take(&mut d, &mut c, "bloodthrill", 2);
+    set_per_rank(&mut d, "bloodthrill", 50.0);
+    let r = simulate(&d, &c).unwrap();
+    assert_eq!(casts_of(&r, "rend"), 1.0);
+    assert_eq!(casts_of(&r, "overpower"), 0.0);
+}
+
+#[test]
+fn gear_two_handers_get_their_own_weapon_kinds() {
+    use forever_engine::items::{ItemDb, apply_gear};
+    let db = ItemDb::from_json(
+        r#"{"items": [
+          {"id": 5, "name": "Greatsword", "slot": "Two-Hand", "type": "Sword", "required_level": 50,
+           "weapon": {"min_damage": 150, "max_damage": 230, "speed": 3.6}},
+          {"id": 6, "name": "Greataxe", "slot": "Two-Hand", "type": "Axe", "required_level": 50,
+           "weapon": {"min_damage": 150, "max_damage": 230, "speed": 3.6}},
+          {"id": 7, "name": "Cutlass", "slot": "One-Hand", "type": "Sword", "required_level": 50,
+           "weapon": {"min_damage": 60, "max_damage": 80, "speed": 2.6}}
+        ]}"#,
+    )
+    .unwrap();
+    let kind_and_damage = |item: u32, talent: &str, rank: u32| {
+        let mut d = data();
+        free_talents(&mut d, &[talent]);
+        let mut c = Character::from_json(r#"{"class": "warrior", "level": 60}"#).unwrap();
+        c.gear.insert("Main Hand".into(), item);
+        if rank > 0 {
+            c.talents.insert(talent.into(), rank);
+        }
+        c.fight.iterations = 20;
+        let (g, _) = apply_gear(&d, &c, &db).unwrap();
+        let kind = g.weapon.as_ref().unwrap().kind.clone();
+        let crit = forever_engine::derive_stats(&d, &g).unwrap().crit_percent;
+        let r = simulate(&d, &g).unwrap();
+        (kind, damage_of(&r, "auto_attack"), crit)
+    };
+    let (kind, plain, _) = kind_and_damage(5, "two_handed_weapon_specialization", 0);
+    assert_eq!(kind, "two_handed_sword");
+    let (_, spec, _) = kind_and_damage(5, "two_handed_weapon_specialization", 3);
+    assert!((spec / plain - 1.06).abs() < 1e-9, "{}", spec / plain);
+    // A one-handed sword does not get it.
+    let (kind, plain, _) = kind_and_damage(7, "two_handed_weapon_specialization", 0);
+    assert_eq!(kind, "sword");
+    let (_, spec, _) = kind_and_damage(7, "two_handed_weapon_specialization", 3);
+    assert!((spec / plain - 1.0).abs() < 1e-9);
+    // Weaponmaster still finds a two-handed axe (+1% crit per rank) and a two-handed sword
+    // gets no crit from it (its sword effect is extra attacks).
+    let (_, _, none) = kind_and_damage(6, "weaponmaster", 0);
+    let (_, _, five) = kind_and_damage(6, "weaponmaster", 5);
+    assert!((five - none - 5.0).abs() < 1e-9, "{none} {five}");
+    let (_, _, none) = kind_and_damage(5, "weaponmaster", 0);
+    let (_, _, five) = kind_and_damage(5, "weaponmaster", 5);
+    assert!((five - none).abs() < 1e-9);
+}

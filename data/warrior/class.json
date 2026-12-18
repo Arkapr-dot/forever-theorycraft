@@ -174,7 +174,7 @@
    "value": 2.4,
    "status": "placeholder",
    "source": "Classic",
-   "note": "Attack power scales with 2.4 s for abilities with normalized speed (non-dagger weapons). Classic or Hunter-wiki stand-in for the warrior: no Forever source for melee warriors, check in game."
+   "note": "Attack power scales with 2.4 s for abilities with normalized speed (non-dagger weapons). Classic or Hunter-wiki stand-in for the warrior: no Forever source for melee warriors, check in game. Placeholder that understates two-handers: Classic normalizes a two-handed weapon at 3.3 s (not 2.4), so Mortal Strike, Overpower, Spearing Strike and Whirlwind lose attack power damage with a two-hander; check the normalized speed in game."
   },
   "rap_normalized_speed_dagger": {
    "value": 1.7,
@@ -418,7 +418,7 @@
    },
    "status": "placeholder",
    "source": "fc-site spellbook: foreverchanges.pro/spellbook/warrior, build 1.60.1.71427, read 17 Dec 2026 (spell ids 1680)",
-   "note": "Spellbook: 25 rage, 10 s cooldown, weapon damage from both melee weapons to up to 4 enemies within 8 yards (Berserker Stance, level 36). Assumptions: each hand rolls its own attack table, and normalized weapon speed (2.4 for one-handers, Classic's rule; not in the tooltip)."
+   "note": "Spellbook: 25 rage, 10 s cooldown, weapon damage from both melee weapons to up to 4 enemies within 8 yards (Berserker Stance, level 36). Assumptions: each hand rolls its own attack table, and normalized weapon speed (2.4 for one-handers, Classic's rule; not in the tooltip). Normalized weapon speed is 2.4 s for every weapon (placeholder): Classic uses 3.3 s for two-handers, so a two-hander's attack power damage is understated here."
   },
   "execute": {
    "value": {
@@ -570,7 +570,7 @@
    },
    "status": "placeholder",
    "source": "fc-site spellbook: foreverchanges.pro/spellbook/warrior, build 1.60.1.71427, read 17 Dec 2026 (spell ids 12294, 21551, 21552, 21553); fc-site /buffs-and-nerfs (hotfix-2026-10-30)",
-   "note": "Spellbook rank 4 (level 60): 30 rage, 6 s cooldown, weapon damage plus 160 (ranks 1 to 4: 85, 110, 135, 160); the healing reduction is not simulated. The Forever patch notes (fc-site /buffs-and-nerfs, hotfix 30 Oct 2026) say it deals 150% weapon damage (was 100%); the tooltip does not, so check it in game. Normalized weapon speed and the special-attack rolls are Classic's rules, not confirmed for Forever."
+   "note": "Spellbook rank 4 (level 60): 30 rage, 6 s cooldown, weapon damage plus 160 (ranks 1 to 4: 85, 110, 135, 160); the healing reduction is not simulated. The Forever patch notes (fc-site /buffs-and-nerfs, hotfix 30 Oct 2026) say it deals 150% weapon damage (was 100%); the tooltip does not, so check it in game. Normalized weapon speed and the special-attack rolls are Classic's rules, not confirmed for Forever. Normalized weapon speed is 2.4 s for every weapon (placeholder): Classic uses 3.3 s for two-handers, so a two-hander's attack power damage is understated here."
   },
   "bloodrage": {
    "value": {
@@ -684,7 +684,7 @@
    },
    "status": "placeholder",
    "source": "fc-site spellbook: foreverchanges.pro/spellbook/warrior, build 1.60.1.71427, read 17 Dec 2026 (spell ids 7384, 7887, 11584, 11585)",
-   "note": "Rank 4 (level 60): 5 rage, 5 s cooldown, weapon damage plus 35, only usable after the target dodges, cannot be dodged (Forever tooltip). Assumptions, not in the tooltip: the window stays open 5 s after a dodge (Classic), the roll still has a miss chance, armor applies, normalized weapon speed. A dodge of any swing or ability opens it. Needs Battle Stance: a Berserker warrior changes stance for each use."
+   "note": "Rank 4 (level 60): 5 rage, 5 s cooldown, weapon damage plus 35, only usable after the target dodges, cannot be dodged (Forever tooltip). Assumptions, not in the tooltip: the window stays open 5 s after a dodge (Classic), the roll still has a miss chance, armor applies, normalized weapon speed. A dodge of any swing or ability opens it. Needs Battle Stance: a Berserker warrior changes stance for each use. Normalized weapon speed is 2.4 s for every weapon (placeholder): Classic uses 3.3 s for two-handers, so a two-hander's attack power damage is understated here."
   },
   "charge": {
    "value": {
@@ -783,7 +783,7 @@
    },
    "status": "placeholder",
    "source": "fc-site spellbook: foreverchanges.pro/spellbook/warrior, build 1.60.1.71427, read 17 Dec 2026 (spell ids 1310222)",
-   "note": "Forever talent attack: 15 rage, 20 s cooldown, 75% weapon damage plus 75% more against Giants, Dragonkin and mounted targets (mounted targets are not simulated); needs Battle Stance, so a Berserker warrior changes stance for each use. Assumptions: normalized weapon speed and the special-attack table with armor."
+   "note": "Forever talent attack: 15 rage, 20 s cooldown, 75% weapon damage plus 75% more against Giants, Dragonkin and mounted targets (mounted targets are not simulated); needs Battle Stance, so a Berserker warrior changes stance for each use. Assumptions: normalized weapon speed and the special-attack table with armor. Normalized weapon speed is 2.4 s for every weapon (placeholder): Classic uses 3.3 s for two-handers, so a two-hander's attack power damage is understated here."
   },
   "revenge": {
    "value": {
@@ -872,6 +872,23 @@
    "status": "placeholder",
    "source": "fc-site spellbook: foreverchanges.pro/spellbook/warrior, build 1.60.1.71427, read 17 Dec 2026 (spell ids 23922 to 23925, rank 4 at level 60)",
    "note": "Rank 4 (level 60): 20 rage, 6 s cooldown, 640 to 670 damage (average 655; ranks 1 to 4: 430, 505, 580, 655) plus Block Value, needs a shield (Forever tooltip). Block Value is not simulated (the character has none), so the damage is low by that amount; the dispel and the threat are not simulated. Assumed a special-attack roll with armor."
+  },
+  "sweeping_strikes": {
+   "value": {
+    "icon": "ability_rogue_slicedice",
+    "talent": "sweeping_strikes",
+    "cooldown": 30.0,
+    "on_gcd": true,
+    "rage_cost": 30.0,
+    "stances": ["battle"],
+    "buff": {
+     "duration": 10.0,
+     "cleave": true
+    }
+   },
+   "status": "placeholder",
+   "source": "fc-site spellbook: foreverchanges.pro/spellbook/warrior, build 1.60.1.71427, read 17 Dec 2026 (spell id 12292)",
+   "note": "30 rage, 30 s cooldown, your next 5 melee attacks strike an additional nearby opponent (Forever tooltip). The simulation has no attack charges: it is a 10 s buff (assumed) in which swings and weapon abilities also hit a second target, only when the fight has extra targets in reach. Needs Battle Stance (a Berserker warrior changes stance for it)."
   }
  },
  "races": {

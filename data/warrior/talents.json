@@ -326,7 +326,7 @@
     ],
     "status": "sourced",
     "source": "fc-site: /talents/warrior (build 1.60.1.71427, read 17 Dec 2026)",
-    "note": "A landed main-hand melee hit (swing or ability) against a target that carries the character's Rend has a 10% per rank chance to open the Overpower window (as a dodge does)."
+    "note": "A landed main-hand melee hit (swing or ability) against a target that carries the character's Rend has a 10% per rank chance to open the Overpower window (as a dodge does). Only landed main-hand white swings and weapon-damage abilities that have no window of their own count: Overpower's own hit, damage-over-time ticks (Rend, Deep Wounds) and the off hand do not roll it (assumed, not confirmed for Forever)."
    }
   },
   {
@@ -343,7 +343,12 @@
    },
    "status": "sourced",
    "evidence": "client_data",
-   "sim_note": "Needs a second target; not simulated."
+   "effects": {
+    "value": [],
+    "status": "placeholder",
+    "source": "fc-site: /talents/warrior (build 1.60.1.71427, read 17 Dec 2026)",
+    "note": "\"Your next 5 melee attacks strike an additional nearby opponent\" (30 rage, 30 s cooldown, Battle Stance). Charges are not modelled: the effect lasts 10 s (a placeholder for 5 attacks) and each white swing and weapon-damage ability also strikes one more target in reach, as Blade Flurry does, so it counts only while the fight has adds."
+   }
   },
   {
    "id": "weaponmaster",
