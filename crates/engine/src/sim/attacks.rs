@@ -31,6 +31,12 @@ impl<'a> Model<'a> {
             Outcome::Hit => tl.hits += 1.0,
             Outcome::Crit => tl.crits += 1.0,
         }
+        if o == Outcome::Dodge {
+            out.dodged += 1;
+        }
+        if landed(o) && !off_hand {
+            out.mh_landed += 1;
+        }
         let dmg = self.swing_damage(o, off_hand, t, rap, rng, out.debuff_armor(t));
         out.tally[0].credit(dmg, out.on_add);
         out.add(t, dmg);
@@ -514,6 +520,9 @@ impl<'a> Model<'a> {
                     on_add: out.on_add,
                     sp_per_tick: 0.0,
                     spell: false,
+                    growth: 1.0,
+                    scale: 1.0,
+                    interval: d.tick_interval,
                 });
             }
         }
@@ -706,7 +715,12 @@ impl<'a> Model<'a> {
                 }
                 None => self.weapon_hit(rng, rap, a.normalized_speed),
             };
-            hit * (percent / 100.0)
+            let bonus = a
+                .creature_bonus
+                .as_ref()
+                .filter(|b| b.creatures.iter().any(|k| self.fight.is_creature(k)))
+                .map_or(0.0, |b| b.weapon_percent);
+            hit * ((percent + bonus) / 100.0)
         } else {
             0.0
         };

@@ -314,6 +314,15 @@ fn every_simulated_effect_matches_its_tooltip() {
         for effect in &e.value {
             for rank in 1..=t.max_rank {
                 let v = effect.amount(rank).unwrap().abs();
+                // A sure start of a state (Heating Up's stacks) is not a number in the text.
+                if effect
+                    .status
+                    .as_deref()
+                    .is_some_and(|s| s.starts_with("heating_up"))
+                    && v == 100.0
+                {
+                    continue;
+                }
                 let text = &t.rank_texts[&rank.to_string()];
                 let shown = match v {
                     // Fire Power's "per effect" amount shows as `N%`; cast time as `N sec`.
@@ -352,6 +361,30 @@ fn fire_example_matches_its_golden() {
 }
 
 const GOLDEN_FIRE_DPS: f64 = 205.62187231020877;
+
+#[test]
+fn arcane_example_matches_its_golden() {
+    let mut c =
+        Character::from_json(include_str!("../../../examples/gnome-mage-60-arcane.json")).unwrap();
+    c.fight.iterations = 200;
+    let (c, _) = apply_buffs(
+        &real_data(),
+        &c,
+        &BuffDb::from_json(include_str!("../../../data/buffs.json")).unwrap(),
+    )
+    .unwrap();
+    let a = simulate(&real_data(), &c).unwrap();
+    let b = simulate(&real_data(), &c).unwrap();
+    assert_eq!(a.dps_mean, b.dps_mean);
+    // Golden value: update deliberately when the model or data changes.
+    assert!(
+        (a.dps_mean - GOLDEN_ARCANE_DPS).abs() < 1e-6,
+        "dps {}",
+        a.dps_mean
+    );
+}
+
+const GOLDEN_ARCANE_DPS: f64 = 304.25121599770216;
 
 #[test]
 fn cost_changes_add_and_damage_changes_multiply() {

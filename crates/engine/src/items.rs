@@ -231,10 +231,9 @@ fn weapon_of(item: &Item, bonus: f64) -> Option<Weapon> {
         max_damage: w.max_damage + bonus,
         speed: w.speed,
         dagger: item.kind.as_deref() == Some("Dagger"),
-        kind: item
-            .kind
-            .as_deref()
-            .map_or_else(String::new, |k| k.to_lowercase().replace(' ', "_")),
+        // Two-handed swords, axes and maces are their own kinds (Two-Handed Weapon
+        // Specialization, Weaponmaster).
+        kind: skill_name(item).unwrap_or_default(),
     })
 }
 
@@ -455,6 +454,9 @@ pub fn apply_gear(
     {
         out.off_hand = Some(w);
     }
+    out.shield = worn
+        .get("Off Hand")
+        .is_some_and(|i| i.kind.as_deref() == Some("Shield"));
     // A melee class keeps its ranged weapon for Shoot.
     if !ranged
         && let Some(w) = worn

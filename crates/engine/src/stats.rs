@@ -60,6 +60,10 @@ pub struct Character {
     /// `apply_buffs` fills it.
     #[serde(default, skip_serializing_if = "is_zero")]
     pub target_magic_damage_percent: f64,
+    /// The target's resistance to the caster's spells, in points (Classic scale: 5 per level of
+    /// the target above the caster); 0 where the log shows no resists.
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub target_spell_resistance: f64,
     /// Lowers the target's dodge (and parry) chance, from gear: Forever's
     /// "Reduces chance to be Dodged or Parried".
     #[serde(default)]
@@ -86,6 +90,13 @@ pub struct Character {
     /// The off-hand weapon of a dual-wielding class; without one the class's default is used.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub off_hand: Option<Weapon>,
+    /// The warrior's own stance (`battle`, `berserker`, `defensive`); none means Berserker.
+    /// Abilities that need another stance change it and back, and lose rage.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub stance: Option<String>,
+    /// A shield in the off hand (gear sets it): Bastion and the shield abilities need it.
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub shield: bool,
     /// A melee class's ranged weapon, for Shoot while only ranged attacks are possible.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub ranged_weapon: Option<Weapon>,
@@ -206,6 +217,13 @@ pub struct RotationCondition {
     pub ready: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub not_ready: Option<String>,
+    /// A spell state that must hold / must not hold, optionally with a count: `clearcast`,
+    /// `missile_barrage`, `presence_of_mind`, `frozen`, `heating_up` (stacks), `winters_chill`
+    /// (stacks), `arcane_blast` (stacks) as `name` or `name:count` (at least `count`).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub status: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub status_down: Option<String>,
 }
 
 fn default_class() -> String {
