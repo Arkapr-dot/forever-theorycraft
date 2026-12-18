@@ -236,7 +236,11 @@ impl<'a> Model<'a> {
         let mut t = 0.0;
         // Auto attacks start at the pull: nothing can be hit before it.
         let pull = self.fight.pull_seconds();
-        let mut next_auto = pull;
+        let mut next_auto = if self.auto.disabled {
+            f64::INFINITY
+        } else {
+            pull
+        };
         let mut casting: Option<(f64, usize)> = None;
         // Adds in reach when the current cast started.
         let mut cast_adds = 0;
@@ -628,13 +632,16 @@ impl<'a> Model<'a> {
                     if d.next_tick <= t + EPS {
                         let mut dmg = (d.tick_damage + d.rap_per_tick * rap)
                             * d.modifier
-                            * self.damage_factor(t);
+                            * self.damage_factor(t)
+                            * self.taken_factor(i, t, &trigger_until);
                         if d.bleed && extra.bleed_until > t + EPS {
                             dmg *= 1.0 + extra.bleed_percent / 100.0;
                         }
                         if d.can_crit
                             && rng.unit() * 100.0
-                                < (self.st_for(d.on_add, t).crit_percent + self.use_crit_now.get())
+                                < (self.st_for(d.on_add, t).crit_percent
+                                    + self.use_crit_now.get()
+                                    + d.crit_bonus)
                         {
                             dmg *= self.crit_mult[i + 1];
                             out.tally[i + 1].crits += 1.0;

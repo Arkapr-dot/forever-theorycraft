@@ -89,6 +89,8 @@ pub(crate) struct Model<'a> {
     /// percent that a crit or a landed hit adds a combo point, and the most
     /// energy it may be used at.
     pub(super) crit_bonus: Vec<f64>,
+    /// Per ability: the spell damage of its school from gear, enchants and buffs.
+    pub(super) spell_power: Vec<f64>,
     pub(super) combo_on_crit: Vec<f64>,
     /// Per ability: the combo points a finisher must spend, and the points it gives back.
     pub(super) combo_refund: Vec<(u32, u32)>,
@@ -273,6 +275,8 @@ impl<'a> Model<'a> {
                 + c.gear_energy_cost.get(name).copied().unwrap_or(0.0))
             .max(0.0);
             a.rage_cost = (a.rage_cost + talents.rage_cost(name)).max(0.0);
+            a.cast_time = (a.cast_time + talents.cast_time_seconds(name)).max(0.0);
+            a.mana_gain *= 1.0 + talents.mana_gain_percent(name) / 100.0;
             a.cooldown = (a.cooldown + talents.cooldown_seconds(name)).max(0.0);
             if a.weapon_proc.is_none()
                 && a.cooldown <= 0.0
@@ -541,6 +545,14 @@ impl<'a> Model<'a> {
                 talents.crit_bonus_percent(n) + if a.off_hand { off_crit_delta } else { 0.0 }
             })
             .collect();
+        let spell_power = abilities
+            .iter()
+            .map(|(_, a)| {
+                a.spell_school.as_ref().map_or(0.0, |school| {
+                    c.gear_spell_damage + c.gear_school_damage.get(school).copied().unwrap_or(0.0)
+                })
+            })
+            .collect();
         let combo_on_crit = abilities
             .iter()
             .map(|(n, a)| {
@@ -738,6 +750,7 @@ impl<'a> Model<'a> {
             poison_damage_bonus: talents.poison_damage_percent,
             off_hand_norm_speed,
             crit_bonus,
+            spell_power,
             combo_on_crit,
             combo_refund,
             bleeding_percent,
@@ -819,6 +832,22 @@ impl<'a> Model<'a> {
     }
 
     /// Damage multiplier at `t`: the fight's uptime windows and the buffs running now.
+    /// Damage the target takes from ability `i` beyond the character's own bonuses, from
+    /// a debuff the character put on it (Improved Shadow Bolt) running at `t`.
+    pub(super) fn taken_factor(&self, i: usize, t: f64, trigger_until: &[f64]) -> f64 {
+        if self.abilities[i].1.spell_school.as_deref() != Some("shadow") {
+            return 1.0;
+        }
+        self.triggered
+            .iter()
+            .zip(trigger_until)
+            .filter(|(e, until)| {
+                e.kind == EffectKind::ShadowDamageTakenPercent && **until > t + EPS
+            })
+            .map(|(e, _)| 1.0 + e.amount / 100.0)
+            .product()
+    }
+
     pub(super) fn damage_factor(&self, t: f64) -> f64 {
         self.fight.damage_factor(t) * self.buff_damage.get()
     }

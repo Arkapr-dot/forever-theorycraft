@@ -90,6 +90,23 @@ const ui: Record<string, Pick<ClassInfo, "subtitle" | "rotation" | "defaultRace"
       "shank", "hemorrhage", "backstab", "sinister_strike"],
     poisons: ["instant_poison", "deadly_poison"],
   },
+  warlock: {
+    family: "mobile_casters",
+    // 31 Affliction / 20 Destruction shadow build, as in examples/human-warlock-60.json.
+    talents: {
+      improved_life_tap: 2, suppression: 5, improved_corruption: 5, grim_reach: 2, soul_harvest: 2,
+      improved_bane_of_agony: 2, pandemic: 3, malevolence: 5, shadow_mastery: 5,
+      improved_shadow_bolt: 5, bane: 5, cataclysm: 3, ruin: 5, destructive_reach: 2,
+    },
+    defaultRace: "human",
+    subtitle: "Affliction and Destruction warlock DPS simulator for WoW Forever",
+    notice:
+      "Shadow Bolt, Corruption, Bane of Agony, Immolate and Life Tap are simulated; demon pets, Siphon Life, drains, Incinerate and Conflagrate are not. " +
+      "Health is not modelled: Life Tap is used when mana runs out and is always affordable. Spell damage comes from gear only (the Equipment tab). " +
+      "Spell coefficients above rank 3, tick lengths, Bane of Agony's ramp, damage over time crits and spirit regeneration are Classic stand-ins or guesses until checked in game.",
+    // Damage over time first, then the filler; Life Tap only when the spells no longer fit the mana.
+    rotation: ["corruption", "bane_of_agony", "immolate", "shadow_bolt", "life_tap"],
+  },
   warrior: {
     family: "melee",
     // 32 Fury / 18 Arms Bloodthirst build, as in examples/orc-warrior-60.json.

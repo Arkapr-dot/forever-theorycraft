@@ -122,3 +122,236 @@ fn talent_build_is_checked() {
     c.talents.remove("ruin");
     assert!(derive_stats(&data(), &c).is_ok());
 }
+
+// ---- Spells: hand-calculated cases ----
+
+use forever_engine::{SimResult, simulate};
+
+fn set(d: &mut ClassData, name: &str, value: f64) {
+    d.values.get_mut(name).unwrap().value = value;
+}
+
+/// A raceless level 60 warlock against a level 60 target: no miss, no crit, no
+/// regeneration, a mana pool that never runs dry, and 1000 spell damage. Every number
+/// below is the rank 10 / rank 7 value of the spell times its coefficient.
+fn certain(rotation: &[&str], seconds: f64) -> (ClassData, Character) {
+    let mut d = data();
+    for name in [
+        "spell_miss_base_percent",
+        "spell_miss_floor_percent",
+        "spirit_regen_base",
+        "spirit_regen_per_spirit",
+    ] {
+        set(&mut d, name, 0.0);
+    }
+    let mut c = Character::from_json(r#"{"class": "warlock", "level": 60}"#).unwrap();
+    c.target_level_diff = 0;
+    c.mana = 100_000.0;
+    c.gear_spell_damage = 1000.0;
+    c.fight.target_armor = 0.0;
+    c.fight.iterations = 2;
+    c.fight.duration_seconds = seconds;
+    c.rotation = rotation.iter().map(|s| s.to_string()).collect();
+    (d, c)
+}
+
+fn damage(r: &SimResult, source: &str) -> f64 {
+    r.sources.iter().find(|s| s.name == source).unwrap().damage
+}
+
+fn row<'a>(r: &'a SimResult, source: &str) -> &'a forever_engine::sim::SourceResult {
+    r.sources.iter().find(|s| s.name == source).unwrap()
+}
+
+fn talents(c: &mut Character, list: &[(&str, u32)]) {
+    for (k, v) in list {
+        c.talents.insert(k.to_string(), *v);
+    }
+}
+
+#[test]
+fn shadow_bolt_adds_its_share_of_spell_damage() {
+    let (d, c) = certain(&["shadow_bolt"], 20.0);
+    let r = simulate(&d, &c).unwrap();
+    // Rank 10: (253 + 283) / 2 = 268, plus 85.7% of 1000. A 3 s cast finishes at 3, 6, ... 18 s.
+    close(damage(&r, "shadow_bolt"), 6.0 * (268.0 + 857.0));
+    // The wand never fires.
+    close(row(&r, "wand").casts, 0.0);
+}
+
+#[test]
+fn school_spell_damage_only_counts_for_its_school() {
+    let (d, mut c) = certain(&["immolate", "shadow_bolt"], 10.0);
+    c.gear_school_damage.insert("fire".into(), 500.0);
+    let r = simulate(&d, &c).unwrap();
+    // Immolate (fire, 1500 damage): direct 158 + 13% of 1500 = 353, ticks at 5 and 8 s of
+    // (275 + 20% of 1500) / 5 = 115. The fire damage does not reach Shadow Bolt: bolts land
+    // at 5 and 8 s for 268 + 85.7% of 1000 each.
+    close(damage(&r, "immolate"), 353.0 + 2.0 * 115.0);
+    close(damage(&r, "shadow_bolt"), 2.0 * (268.0 + 857.0));
+}
+
+#[test]
+fn corruption_ticks_carry_spell_damage_read_when_applied() {
+    let (d, c) = certain(&["corruption"], 19.0);
+    let r = simulate(&d, &c).unwrap();
+    // Cast at 2 s, ticks every 3 s: 5, 8, 11, 14, 17. Each is (438 + 20% of 1000) / 6.
+    close(row(&r, "corruption").ticks, 5.0);
+    close(damage(&r, "corruption"), 5.0 * (438.0 + 200.0) / 6.0);
+}
+
+#[test]
+fn immolate_deals_its_direct_part_then_its_damage_over_time() {
+    let (d, c) = certain(&["immolate"], 18.0);
+    let r = simulate(&d, &c).unwrap();
+    // Hit at 2 s: 158 + 13% of 1000 = 288. Ticks at 5, 8, 11, 14, 17: (275 + 20% of 1000) / 5 = 95.
+    close(row(&r, "immolate").ticks, 5.0);
+    close(damage(&r, "immolate"), 288.0 + 5.0 * 95.0);
+}
+
+#[test]
+fn bane_of_agony_is_instant_and_ticks_every_two_seconds() {
+    let (d, c) = certain(&["bane_of_agony"], 25.0);
+    let r = simulate(&d, &c).unwrap();
+    // Ticks at 2, 4, ... 24 s: 12 equal ticks of (552 + 13.3% of 1000) / 12.
+    close(row(&r, "bane_of_agony").ticks, 12.0);
+    close(damage(&r, "bane_of_agony"), 552.0 + 133.0);
+}
+
+#[test]
+fn ruin_raises_the_spell_crit_bonus() {
+    let (d, mut c) = certain(&["shadow_bolt"], 19.0);
+    c.gear_crit_percent = 100.0;
+    // Bane 5 (bolts land every 2.5 s: 7 in 19 s), Molten Skin 5 to open tier 2, then Ruin 5:
+    // crit 1.5 + 5 x 20% of the 0.5 bonus = 2.0.
+    talents(&mut c, &[("bane", 5), ("molten_skin", 5), ("ruin", 5)]);
+    let r = simulate(&d, &c).unwrap();
+    close(row(&r, "shadow_bolt").crits, 7.0);
+    close(damage(&r, "shadow_bolt"), 7.0 * (268.0 + 857.0) * 2.0);
+    // Without talents a crit is 150%, and bolts land every 3 s: 6 in 19 s.
+    c.talents.clear();
+    let r = simulate(&d, &c).unwrap();
+    close(damage(&r, "shadow_bolt"), 6.0 * (268.0 + 857.0) * 1.5);
+}
+
+#[test]
+fn improved_shadow_bolt_boosts_shadow_damage_after_a_crit() {
+    let (d, mut c) = certain(&["shadow_bolt"], 20.0);
+    c.gear_crit_percent = 100.0;
+    talents(&mut c, &[("improved_shadow_bolt", 5)]);
+    let r = simulate(&d, &c).unwrap();
+    // Every bolt crits (x1.5). The first lands before the debuff; each crit renews it for
+    // 12 s, so the five bolts at 6 ... 18 s all take +20%.
+    close(
+        damage(&r, "shadow_bolt"),
+        (268.0 + 857.0) * 1.5 * (1.0 + 5.0 * 1.2),
+    );
+}
+
+#[test]
+fn bane_and_improved_corruption_shorten_casts() {
+    let (d, mut c) = certain(&["shadow_bolt"], 19.0);
+    talents(&mut c, &[("bane", 5)]);
+    let r = simulate(&d, &c).unwrap();
+    // 3 s - 0.5 s: bolts land at 2.5, 5, ... 17.5 s.
+    close(row(&r, "shadow_bolt").hits, 7.0);
+    // Improved Corruption 5: instant, +10% damage. Cast at 0 s, ticks at 3, 6, ... 18 s.
+    let (d, mut c) = certain(&["corruption"], 19.0);
+    talents(&mut c, &[("improved_corruption", 5)]);
+    let r = simulate(&d, &c).unwrap();
+    close(row(&r, "corruption").ticks, 6.0);
+    close(damage(&r, "corruption"), 6.0 * (438.0 + 200.0) / 6.0 * 1.1);
+}
+
+#[test]
+fn life_tap_is_used_when_mana_runs_out_and_its_whole_amount_fits() {
+    // 1500 mana, no regeneration: bolts at 3, 6, 9 s leave 360 (380 each, paid on landing).
+    let (d, mut c) = certain(&["shadow_bolt", "life_tap"], 12.0);
+    c.mana = 1500.0;
+    let mana_at_10 = |r: &SimResult| r.mana.iter().find(|p| p.time == 10.0).unwrap().mana;
+    let r = simulate(&d, &c).unwrap();
+    close(row(&r, "shadow_bolt").hits, 3.0);
+    // 160 + 848 would fit the pool at 9 s: one tap, then 360 + 848 = 1208 mana at 10 s.
+    close(row(&r, "life_tap").casts, 1.0);
+    close(mana_at_10(&r), 360.0 + 848.0);
+    // A pool of 1000 cannot take 848 on top of 360, so the warlock stands still.
+    c.mana = 1000.0;
+    close(row(&simulate(&d, &c).unwrap(), "life_tap").casts, 0.0);
+    // Improved Life Tap 2: 848 x 1.2 = 1017.6 mana.
+    c.mana = 1500.0;
+    talents(&mut c, &[("improved_life_tap", 2)]);
+    close(mana_at_10(&simulate(&d, &c).unwrap()), 360.0 + 848.0 * 1.2);
+}
+
+#[test]
+fn suppression_lowers_spell_miss() {
+    let mut c = human(60, 3);
+    c.talents.insert("suppression".into(), 5);
+    // 4 + 2 * 1 + 1 * 11 = 17, minus 5.
+    close(derive_stats(&data(), &c).unwrap().miss_percent, 12.0);
+}
+
+#[test]
+fn spell_hit_rolls_the_spell_table() {
+    // 17% miss against a +3 target: about 17% of 20 000 casts miss.
+    let (mut d, mut c) = certain(&["shadow_bolt"], 3000.0);
+    set(&mut d, "spell_miss_base_percent", 4.0);
+    set(&mut d, "spell_miss_floor_percent", 1.0);
+    c.target_level_diff = 3;
+    c.fight.iterations = 10;
+    let r = simulate(&d, &c).unwrap();
+    let s = row(&r, "shadow_bolt");
+    let casts = s.hits + s.crits + s.misses;
+    assert!(
+        (s.misses / casts - 0.17).abs() < 0.015,
+        "{}",
+        s.misses / casts
+    );
+}
+
+fn example() -> Character {
+    Character::from_json(include_str!("../../../examples/human-warlock-60.json")).unwrap()
+}
+
+#[test]
+fn example_build_is_a_legal_51_point_build() {
+    let c = example();
+    assert_eq!(c.talents.values().sum::<u32>(), 51);
+    derive_stats(&data(), &c).unwrap();
+}
+
+#[test]
+fn warlock_golden() {
+    let a = simulate(&data(), &example()).unwrap();
+    let b = simulate(&data(), &example()).unwrap();
+    assert_eq!(a.dps_mean, b.dps_mean);
+    // Golden value: update deliberately when the model or data changes.
+    assert!((a.dps_mean - GOLDEN_DPS).abs() < 1e-6, "dps {}", a.dps_mean);
+}
+
+const GOLDEN_DPS: f64 = 221.17599918722232;
+
+#[test]
+fn gear_spell_damage_is_read_for_casters_only() {
+    use forever_engine::items::{ItemDb, apply_gear};
+    let db = ItemDb::from_json(
+        r#"{"items": [{"id": 1, "name": "Robe", "slot": "Chest", "type": "Cloth",
+             "stats": {"spell_damage": 40, "shadow_spell_damage": 15, "intellect": 10}}]}"#,
+    )
+    .unwrap();
+    let mut c = human(60, 3);
+    c.gear.insert("Chest".into(), 1);
+    let (out, summary) = apply_gear(&data(), &c, &db).unwrap();
+    close(out.gear_spell_damage, 40.0);
+    close(out.gear_school_damage["shadow"], 15.0);
+    close(out.intellect, 10.0);
+    assert!(summary.other.is_empty(), "{:?}", summary.other);
+    // A hunter has no spells: the stats stay unread, as before.
+    let hunter = ClassData::from_json(include_str!("../../../data/hunter/class.json")).unwrap();
+    let mut h =
+        Character::from_json(r#"{"class":"hunter","race":"night_elf","level":60}"#).unwrap();
+    h.gear.insert("Chest".into(), 1);
+    let (out, summary) = apply_gear(&hunter, &h, &db).unwrap();
+    close(out.gear_spell_damage, 0.0);
+    assert!(summary.other.contains_key("spell_damage"));
+}

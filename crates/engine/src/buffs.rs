@@ -104,6 +104,7 @@ pub fn apply_buffs(
     out.buffs.clear();
     let mut summary = BuffSummary::default();
     let ranged = data.auto_attack.ranged;
+    let casts = data.casts_spells();
     let mut groups: BTreeMap<&str, &str> = BTreeMap::new();
     // Armor reductions with the time each lands.
     let mut reductions: Vec<(f64, f64)> = Vec::new();
@@ -181,6 +182,12 @@ pub fn apply_buffs(
                     }
                 }
                 "hit_percent" => out.gear_hit_percent += v,
+                "spell_damage" if casts => out.gear_spell_damage += v,
+                s if casts && s.ends_with("_spell_damage") => {
+                    *out.gear_school_damage
+                        .entry(s[..s.len() - "_spell_damage".len()].to_string())
+                        .or_default() += v;
+                }
                 "melee_attack_power" if !ranged => {
                     out.gear_attack_power += v;
                     out.melee_only_attack_power += v;

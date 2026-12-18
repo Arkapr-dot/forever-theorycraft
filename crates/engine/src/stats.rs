@@ -60,6 +60,12 @@ pub struct Character {
     /// Damage bonus from gear against the boss's creature type (an Undead Slayer set), in percent.
     #[serde(default, skip_serializing_if = "is_zero")]
     pub gear_damage_percent: f64,
+    /// Spell damage from gear, added to every school (the items' "spell damage").
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub gear_spell_damage: f64,
+    /// Spell damage of one school only, from enchants and buffs (`shadow`, `fire`).
+    #[serde(default, skip_serializing_if = "std::collections::BTreeMap::is_empty")]
+    pub gear_school_damage: std::collections::BTreeMap<String, f64>,
     /// Energy cost change per ability id from gear (a set bonus: -5 on Eviscerate).
     #[serde(default, skip_serializing_if = "std::collections::BTreeMap::is_empty")]
     pub gear_energy_cost: std::collections::BTreeMap<String, f64>,

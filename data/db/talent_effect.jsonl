@@ -85,3 +85,16 @@
 {"class":"druid","talent":"calc_druid_feral_combat_heart_of_the_wild","position":0,"kind":"strength_percent","per_rank":2}
 {"class":"warrior","talent":"improved_berserker_rage","position":0,"kind":"rage_gain","per_rank":5,"extra":{"abilities":["berserker_rage"]}}
 {"class":"rogue","talent":"remorseless_attacks","position":0,"kind":"kill_crit_percent","extra":{"by_rank":[20,40],"magnitude":20,"abilities":["sinister_strike","backstab","ambush","mutilate","ghostly_strike"]}}
+{"class":"warlock","talent":"suppression","position":0,"kind":"hit_percent","per_rank":1}
+{"class":"warlock","talent":"improved_life_tap","position":0,"kind":"mana_gain_percent","per_rank":10,"extra":{"abilities":["life_tap"]}}
+{"class":"warlock","talent":"improved_corruption","position":0,"kind":"cast_time_seconds","per_rank":-0.4,"extra":{"abilities":["corruption"]}}
+{"class":"warlock","talent":"improved_corruption","position":1,"kind":"damage_percent","per_rank":2,"extra":{"abilities":["corruption"]}}
+{"class":"warlock","talent":"improved_bane_of_agony","position":0,"kind":"damage_percent","per_rank":5,"extra":{"abilities":["bane_of_agony"]}}
+{"class":"warlock","talent":"shadow_mastery","position":0,"kind":"damage_percent","per_rank":2,"extra":{"abilities":["shadow_bolt","corruption","bane_of_agony"]}}
+{"class":"warlock","talent":"malevolence","position":0,"kind":"crit_percent","per_rank":1,"extra":{"abilities":["shadow_bolt","corruption","bane_of_agony"]}}
+{"class":"warlock","talent":"improved_shadow_bolt","position":0,"kind":"shadow_damage_taken_percent","per_rank":4,"extra":{"trigger":{"on":"crit","abilities":["shadow_bolt"],"seconds":12}}}
+{"class":"warlock","talent":"bane","position":0,"kind":"cast_time_seconds","per_rank":-0.1,"extra":{"abilities":["shadow_bolt","immolate"]}}
+{"class":"warlock","talent":"cataclysm","position":0,"kind":"mana_cost_percent","extra":{"abilities":["shadow_bolt","immolate"],"by_rank":[-3,-6,-10]}}
+{"class":"warlock","talent":"ruin","position":0,"kind":"crit_damage_percent","per_rank":20,"extra":{"abilities":["shadow_bolt","immolate"]}}
+{"class":"warlock","talent":"pandemic","position":0,"kind":"crit_damage_percent","extra":{"abilities":["corruption","bane_of_agony"],"by_rank":[33,67,100]}}
+{"class":"warlock","talent":"agonizing_flames","position":0,"kind":"damage_percent","extra":{"abilities":["shadow_bolt","immolate"],"by_rank":[3,7,10]}}

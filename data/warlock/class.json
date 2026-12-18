@@ -3,9 +3,10 @@
  "game_build": "WoW Forever build 1.60.1.71427 (foreverchanges.pro, read December 2026)",
  "auto_attack": {
   "icon": "ability_shootwand",
-  "name": "shoot",
+  "name": "wand",
   "ranged": true,
-  "uses_ammo": false
+  "uses_ammo": false,
+  "disabled": true
  },
  "values": {
   "ap_per_strength": {
@@ -21,7 +22,7 @@
   "intellect_per_spell_crit_percent": {
    "value": 60.6,
    "status": "placeholder",
-   "note": "Classic level 60 warlock: 60.6 intellect = 1% spell crit. Level scaling not modelled; no Forever source found."
+   "note": "Classic level 60 warlock: 60.6 intellect = 1% spell crit. Level scaling not modelled. Classic formula, not confirmed for Forever."
   },
   "base_crit_percent": {
    "value": 0.0,
@@ -31,7 +32,7 @@
   "crit_damage_multiplier": {
    "value": 1.5,
    "status": "placeholder",
-   "note": "Classic spell crit is 150% damage. Ruin changes it later (talent)."
+   "note": "Classic spell crit is 150% damage. Ruin and Pandemic add to the bonus (talents). Classic formula, not confirmed for Forever; the Forever warlock crit has not been measured."
   },
   "spell_miss_base_percent": {
    "value": 4.0,
@@ -61,7 +62,7 @@
   "gcd_seconds": {
    "value": 1.5,
    "status": "placeholder",
-   "note": "Global cooldown."
+   "note": "Global cooldown, 1.5 s as for the Forever hunter (fh-wiki); not measured for spells."
   },
   "mana_tick_seconds": {
    "value": 2.0,
@@ -72,7 +73,7 @@
   "spirit_regen_base": {
    "value": 15.0,
    "status": "placeholder",
-   "note": "Classic mana regeneration per tick = 15 + spirit / 5 is the hunter formula; warlock coefficients are not checked."
+   "note": "Mana per 2 s tick from spirit = 15 + spirit / 5 is the hunter formula (Classic); the Classic warlock formula uses intellect and a class factor, not read here. Classic formula, not confirmed for Forever: check the in-game spirit regeneration."
   },
   "spirit_regen_per_spirit": {
    "value": 0.2,
@@ -136,9 +137,423 @@
    "value": 1.0,
    "status": "placeholder",
    "note": "Classic rule."
+  },
+  "rap_damage_divisor": {
+   "value": 14.0,
+   "status": "placeholder",
+   "note": "Melee attack power per damage per second of weapon speed (Classic). Only the wand uses it, and the wand is not in the rotation."
+  },
+  "rap_normalized_speed": {
+   "value": 2.8,
+   "status": "placeholder",
+   "note": "Normalized weapon speed (hunter value). Unused: no warlock ability uses weapon damage."
+  },
+  "armor_constant_base": {
+   "value": 400.0,
+   "status": "placeholder",
+   "note": "Armor reduction = armor / (armor + base + per_level * level) (Classic). Only the wand meets armor, and it is not in the rotation."
+  },
+  "armor_constant_per_level": {
+   "value": 85.0,
+   "status": "placeholder",
+   "note": "See armor_constant_base."
+  },
+  "regen_while_casting_cap_percent": {
+   "value": 100.0,
+   "status": "sourced",
+   "source": "cmangos: mangos-classic e3e1c68, Unit::OCTRegenMPPerSpirit, Player::RegenerateAll",
+   "note": "Effects that let spirit regeneration continue while casting add up, capped at 100% (cmangos Classic server code, as for the hunter)."
   }
  },
- "abilities": {},
+ "abilities": {
+  "shadow_bolt": {
+   "value": {
+    "icon": "spell_shadow_shadowbolt",
+    "mana_cost": 380.0,
+    "cast_time": 3.0,
+    "can_crit": true,
+    "spell_school": "shadow",
+    "spell_coefficient_percent": 85.7,
+    "flat_damage": 268.0,
+    "ranks": [
+     {
+      "level": 1,
+      "rank": 1,
+      "mana_cost": 25.0,
+      "flat_damage": 14.0,
+      "cast_time": 1.7,
+      "spell_coefficient_percent": 48.6
+     },
+     {
+      "level": 6,
+      "rank": 2,
+      "mana_cost": 40.0,
+      "flat_damage": 24.5,
+      "cast_time": 2.2,
+      "spell_coefficient_percent": 62.9
+     },
+     {
+      "level": 12,
+      "rank": 3,
+      "mana_cost": 70.0,
+      "flat_damage": 43.0,
+      "cast_time": 2.8,
+      "spell_coefficient_percent": 80.0
+     },
+     {
+      "level": 20,
+      "rank": 4,
+      "mana_cost": 110.0,
+      "flat_damage": 62.0,
+      "cast_time": 3,
+      "spell_coefficient_percent": 85.7
+     },
+     {
+      "level": 28,
+      "rank": 5,
+      "mana_cost": 160.0,
+      "flat_damage": 84.0,
+      "cast_time": 3,
+      "spell_coefficient_percent": 85.7
+     },
+     {
+      "level": 36,
+      "rank": 6,
+      "mana_cost": 210.0,
+      "flat_damage": 107.0,
+      "cast_time": 3,
+      "spell_coefficient_percent": 85.7
+     },
+     {
+      "level": 44,
+      "rank": 7,
+      "mana_cost": 265.0,
+      "flat_damage": 148.0,
+      "cast_time": 3,
+      "spell_coefficient_percent": 85.7
+     },
+     {
+      "level": 52,
+      "rank": 8,
+      "mana_cost": 315.0,
+      "flat_damage": 199.0,
+      "cast_time": 3,
+      "spell_coefficient_percent": 85.7
+     },
+     {
+      "level": 60,
+      "rank": 9,
+      "mana_cost": 370.0,
+      "flat_damage": 251.0,
+      "cast_time": 3,
+      "spell_coefficient_percent": 85.7
+     },
+     {
+      "level": 60,
+      "rank": 10,
+      "mana_cost": 380.0,
+      "flat_damage": 268.0,
+      "cast_time": 3,
+      "spell_coefficient_percent": 85.7
+     }
+    ]
+   },
+   "status": "sourced",
+   "source": "fc-site spellbook (build 1.60.1.71427, read 18 Dec 2026): spells 686, 695, 705, 1088, 1106, 7641, 11659, 11660, 11661, 25307",
+   "note": "Ranks 1 to 10 at levels 1 / 6 / 12 / 20 / 28 / 36 / 44 / 52 / 60 / 60: damage is the middle of the listed range (rank 10: 253 to 283), 380 mana, 3 s cast at rank 4 and above. Spell power coefficient from the Forever tooltips for ranks 1 to 3 (48.6 / 62.9 / 80%, cast time / 3.5); ranks 4 to 10 are not listed, 3.0 / 3.5 = 85.7% follows that pattern (placeholder: check in game)."
+  },
+  "corruption": {
+   "value": {
+    "icon": "spell_shadow_abominationexplosion",
+    "mana_cost": 340.0,
+    "cast_time": 2.0,
+    "spell_school": "shadow",
+    "dot": {
+     "total_damage": 438.0,
+     "duration": 18.0,
+     "tick_interval": 3.0,
+     "spell_coefficient_percent": 20.0,
+     "can_crit": true
+    },
+    "ranks": [
+     {
+      "level": 4,
+      "rank": 1,
+      "mana_cost": 35.0,
+      "dot_total_damage": 40.0,
+      "cast_time": 2,
+      "dot_duration": 12,
+      "dot_spell_coefficient_percent": 20.0
+     },
+     {
+      "level": 14,
+      "rank": 2,
+      "mana_cost": 55.0,
+      "dot_total_damage": 65.0,
+      "cast_time": 2,
+      "dot_duration": 15,
+      "dot_spell_coefficient_percent": 20.0
+     },
+     {
+      "level": 24,
+      "rank": 3,
+      "mana_cost": 100.0,
+      "dot_total_damage": 132.0,
+      "cast_time": 2,
+      "dot_duration": 18,
+      "dot_spell_coefficient_percent": 20.0
+     },
+     {
+      "level": 34,
+      "rank": 4,
+      "mana_cost": 160.0,
+      "dot_total_damage": 168.0,
+      "cast_time": 2,
+      "dot_duration": 18,
+      "dot_spell_coefficient_percent": 20.0
+     },
+     {
+      "level": 44,
+      "rank": 5,
+      "mana_cost": 225.0,
+      "dot_total_damage": 240.0,
+      "cast_time": 2,
+      "dot_duration": 18,
+      "dot_spell_coefficient_percent": 20.0
+     },
+     {
+      "level": 54,
+      "rank": 6,
+      "mana_cost": 290.0,
+      "dot_total_damage": 342.0,
+      "cast_time": 2,
+      "dot_duration": 18,
+      "dot_spell_coefficient_percent": 20.0
+     },
+     {
+      "level": 60,
+      "rank": 7,
+      "mana_cost": 340.0,
+      "dot_total_damage": 438.0,
+      "cast_time": 2,
+      "dot_duration": 18,
+      "dot_spell_coefficient_percent": 20.0
+     }
+    ]
+   },
+   "status": "sourced",
+   "source": "fc-site spellbook (build 1.60.1.71427, read 18 Dec 2026): spells 172, 6222, 6223, 7648, 11671, 11672, 25311",
+   "note": "Ranks 1 to 7 at levels 4 / 14 / 24 / 34 / 44 / 54 / 60: 40 to 438 shadow damage over 12 to 18 s (rank 7: 438 over 18 s, 340 mana, 2 s cast, spell power 20% from the tooltip). Tick every 3 s is the Classic value (placeholder: the tooltip gives no tick). Ticks can crit: the Forever Pandemic talent text speaks of Corruption's critical strike damage, Classic dots cannot crit (placeholder: check in game)."
+  },
+  "bane_of_agony": {
+   "value": {
+    "icon": "spell_shadow_curseofsargeras",
+    "mana_cost": 215.0,
+    "cast_time": 0.0,
+    "spell_school": "shadow",
+    "dot": {
+     "total_damage": 552.0,
+     "duration": 24.0,
+     "tick_interval": 2.0,
+     "spell_coefficient_percent": 13.3,
+     "can_crit": true
+    },
+    "ranks": [
+     {
+      "level": 8,
+      "rank": 1,
+      "mana_cost": 25.0,
+      "dot_total_damage": 72.0,
+      "dot_spell_coefficient_percent": 13.3
+     },
+     {
+      "level": 18,
+      "rank": 2,
+      "mana_cost": 50.0,
+      "dot_total_damage": 120.0,
+      "dot_spell_coefficient_percent": 13.3
+     },
+     {
+      "level": 28,
+      "rank": 3,
+      "mana_cost": 90.0,
+      "dot_total_damage": 168.0,
+      "dot_spell_coefficient_percent": 13.3
+     },
+     {
+      "level": 38,
+      "rank": 4,
+      "mana_cost": 130.0,
+      "dot_total_damage": 252.0,
+      "dot_spell_coefficient_percent": 13.3
+     },
+     {
+      "level": 48,
+      "rank": 5,
+      "mana_cost": 170.0,
+      "dot_total_damage": 396.0,
+      "dot_spell_coefficient_percent": 13.3
+     },
+     {
+      "level": 58,
+      "rank": 6,
+      "mana_cost": 215.0,
+      "dot_total_damage": 552.0,
+      "dot_spell_coefficient_percent": 13.3
+     }
+    ]
+   },
+   "status": "sourced",
+   "source": "fc-site spellbook (build 1.60.1.71427, read 18 Dec 2026): spells 980, 1014, 6217, 11711, 11712, 11713 (Curse of Agony in Classic)",
+   "note": "Ranks 1 to 6 at levels 8 / 18 / 28 / 38 / 48 / 58: 72 to 552 shadow damage over 24 s (rank 6: 552, 215 mana, instant, spell power 13.3%). The tooltip says the damage builds up over the duration; no numbers, so the ticks are equal (placeholder: same total, the real ramp shifts damage later). Tick every 2 s is the Classic value (placeholder). Only one Bane per warlock is active on a target: a second Bane is not simulated. Ticks can crit as for Corruption (placeholder)."
+  },
+  "immolate": {
+   "value": {
+    "icon": "spell_fire_immolation",
+    "mana_cost": 380.0,
+    "cast_time": 2.0,
+    "can_crit": true,
+    "spell_school": "fire",
+    "spell_coefficient_percent": 13.0,
+    "flat_damage": 158.0,
+    "dot": {
+     "total_damage": 275.0,
+     "duration": 15.0,
+     "tick_interval": 3.0,
+     "spell_coefficient_percent": 20.0,
+     "can_crit": true
+    },
+    "ranks": [
+     {
+      "level": 1,
+      "rank": 1,
+      "mana_cost": 25.0,
+      "flat_damage": 11.0,
+      "dot_total_damage": 15.0,
+      "cast_time": 2,
+      "spell_coefficient_percent": 13.0,
+      "dot_spell_coefficient_percent": 20.0
+     },
+     {
+      "level": 10,
+      "rank": 2,
+      "mana_cost": 45.0,
+      "flat_damage": 21.0,
+      "dot_total_damage": 30.0,
+      "cast_time": 2,
+      "spell_coefficient_percent": 13.0,
+      "dot_spell_coefficient_percent": 20.0
+     },
+     {
+      "level": 20,
+      "rank": 3,
+      "mana_cost": 90.0,
+      "flat_damage": 38.0,
+      "dot_total_damage": 60.0,
+      "cast_time": 2,
+      "spell_coefficient_percent": 13.0,
+      "dot_spell_coefficient_percent": 20.0
+     },
+     {
+      "level": 30,
+      "rank": 4,
+      "mana_cost": 155.0,
+      "flat_damage": 64.0,
+      "dot_total_damage": 95.0,
+      "cast_time": 2,
+      "spell_coefficient_percent": 13.0,
+      "dot_spell_coefficient_percent": 20.0
+     },
+     {
+      "level": 40,
+      "rank": 5,
+      "mana_cost": 220.0,
+      "flat_damage": 80.0,
+      "dot_total_damage": 125.0,
+      "cast_time": 2,
+      "spell_coefficient_percent": 13.0,
+      "dot_spell_coefficient_percent": 20.0
+     },
+     {
+      "level": 50,
+      "rank": 6,
+      "mana_cost": 295.0,
+      "flat_damage": 116.0,
+      "dot_total_damage": 190.0,
+      "cast_time": 2,
+      "spell_coefficient_percent": 13.0,
+      "dot_spell_coefficient_percent": 20.0
+     },
+     {
+      "level": 60,
+      "rank": 7,
+      "mana_cost": 370.0,
+      "flat_damage": 146.0,
+      "dot_total_damage": 260.0,
+      "cast_time": 2,
+      "spell_coefficient_percent": 13.0,
+      "dot_spell_coefficient_percent": 20.0
+     },
+     {
+      "level": 60,
+      "rank": 8,
+      "mana_cost": 380.0,
+      "flat_damage": 158.0,
+      "dot_total_damage": 275.0,
+      "cast_time": 2,
+      "spell_coefficient_percent": 13.0,
+      "dot_spell_coefficient_percent": 20.0
+     }
+    ]
+   },
+   "status": "sourced",
+   "source": "fc-site spellbook (build 1.60.1.71427, read 18 Dec 2026): spells 348, 707, 1094, 2941, 11665, 11667, 11668, 25309",
+   "note": "Ranks 1 to 8 at levels 1 / 10 / 20 / 30 / 40 / 50 / 60 / 60: 158 fire damage then 275 over 15 s at rank 8 (380 mana, 2 s cast). Spell power 13% direct and 20% over time from the tooltips of ranks 1 and 2; ranks 3 to 8 are not listed and are assumed the same (placeholder: check in game). Tick every 3 s is the Classic value (placeholder). Ticks can crit as for Corruption (placeholder)."
+  },
+  "life_tap": {
+   "value": {
+    "icon": "spell_shadow_burningspirit",
+    "mana_cost": 0.0,
+    "cast_time": 0.0,
+    "mana_gain": 848.0,
+    "ranks": [
+     {
+      "level": 6,
+      "rank": 1,
+      "mana_gain": 60.0
+     },
+     {
+      "level": 16,
+      "rank": 2,
+      "mana_gain": 150.0
+     },
+     {
+      "level": 26,
+      "rank": 3,
+      "mana_gain": 280.0
+     },
+     {
+      "level": 36,
+      "rank": 4,
+      "mana_gain": 440.0
+     },
+     {
+      "level": 46,
+      "rank": 5,
+      "mana_gain": 620.0
+     },
+     {
+      "level": 56,
+      "rank": 6,
+      "mana_gain": 848.0
+     }
+    ]
+   },
+   "status": "sourced",
+   "source": "fc-site spellbook (build 1.60.1.71427, read 18 Dec 2026): spells 1454, 1455, 1456, 11687, 11688, 11689",
+   "note": "Ranks 1 to 6 at levels 6 / 16 / 26 / 36 / 46 / 56: converts 60 / 150 / 280 / 440 / 620 / 848 health into the same mana, instant, on the global cooldown. Health is not simulated: the character is assumed healed, so Life Tap is free of health and used when mana runs out (rotation: last). The tooltip says spirit increases the amount, with no number: not simulated (placeholder, owner decision)."
+  }
+ },
  "races": {
   "human": {
    "racials": {

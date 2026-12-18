@@ -212,17 +212,17 @@
 {"class":"shaman","key":"talent_prerequisite_full_rank","value":1.0,"position":33,"status":"placeholder","note":"1 = a talent's prerequisite must be at full rank (Classic rule); ForeverChanges only reports which talent it is."}
 {"class":"warlock","key":"ap_per_strength","value":1.0,"position":0,"status":"placeholder","note":"Melee attack power per strength (Classic warlock); no Forever source found."}
 {"class":"warlock","key":"ap_offset","value":-10.0,"position":1,"status":"placeholder","note":"Melee attack power = strength - 10 (Classic); Forever hunters use -20, so this may differ."}
-{"class":"warlock","key":"intellect_per_spell_crit_percent","value":60.6,"position":2,"status":"placeholder","note":"Classic level 60 warlock: 60.6 intellect = 1% spell crit. Level scaling not modelled; no Forever source found."}
+{"class":"warlock","key":"intellect_per_spell_crit_percent","value":60.6,"position":2,"status":"placeholder","note":"Classic level 60 warlock: 60.6 intellect = 1% spell crit. Level scaling not modelled. Classic formula, not confirmed for Forever."}
 {"class":"warlock","key":"base_crit_percent","value":0.0,"position":3,"status":"placeholder","note":"Spell crit before intellect and gear."}
-{"class":"warlock","key":"crit_damage_multiplier","value":1.5,"position":4,"status":"placeholder","note":"Classic spell crit is 150% damage. Ruin changes it later (talent)."}
+{"class":"warlock","key":"crit_damage_multiplier","value":1.5,"position":4,"status":"placeholder","note":"Classic spell crit is 150% damage. Ruin and Pandemic add to the bonus (talents). Classic formula, not confirmed for Forever; the Forever warlock crit has not been measured."}
 {"class":"warlock","key":"spell_miss_base_percent","value":4.0,"position":5,"status":"placeholder","note":"Classic spell miss against a target of the same level."}
 {"class":"warlock","key":"spell_miss_near_levels","value":2.0,"position":6,"status":"placeholder","note":"Classic: levels of difference up to which miss grows 1% per level."}
 {"class":"warlock","key":"spell_miss_per_level_near","value":1.0,"position":7,"status":"placeholder","note":"Classic: +1% miss per level of difference up to +2."}
 {"class":"warlock","key":"spell_miss_per_level_far","value":11.0,"position":8,"status":"placeholder","note":"Classic: +11% miss per level of difference beyond +2 (+3 = 17%)."}
 {"class":"warlock","key":"spell_miss_floor_percent","value":1.0,"position":9,"status":"placeholder","note":"Classic: spell miss never goes below 1%."}
-{"class":"warlock","key":"gcd_seconds","value":1.5,"position":10,"status":"placeholder","note":"Global cooldown."}
+{"class":"warlock","key":"gcd_seconds","value":1.5,"position":10,"status":"placeholder","note":"Global cooldown, 1.5 s as for the Forever hunter (fh-wiki); not measured for spells."}
 {"class":"warlock","key":"mana_tick_seconds","value":2.0,"position":11,"status":"sourced","source":"cmangos core (see data/SOURCES.md)","note":"Regeneration tick.","source_id":"cmangos"}
-{"class":"warlock","key":"spirit_regen_base","value":15.0,"position":12,"status":"placeholder","note":"Classic mana regeneration per tick = 15 + spirit / 5 is the hunter formula; warlock coefficients are not checked."}
+{"class":"warlock","key":"spirit_regen_base","value":15.0,"position":12,"status":"placeholder","note":"Mana per 2 s tick from spirit = 15 + spirit / 5 is the hunter formula (Classic); the Classic warlock formula uses intellect and a class factor, not read here. Classic formula, not confirmed for Forever: check the in-game spirit regeneration."}
 {"class":"warlock","key":"spirit_regen_per_spirit","value":0.2,"position":13,"status":"placeholder","note":"See spirit_regen_base."}
 {"class":"warlock","key":"five_second_rule_seconds","value":5.0,"position":14,"status":"sourced","source":"cmangos core (see data/SOURCES.md)","note":"Spirit regeneration pauses 5 s after spending mana.","source_id":"cmangos"}
 {"class":"warlock","key":"default_weapon_dps_base","value":3.5,"position":15,"status":"placeholder","note":"Wand damage per second at level 0 (hunter bow stand-in)."}
@@ -353,3 +353,8 @@
 {"class":"druid","key":"rage_conversion_per_level_squared","value":0.0091107836,"position":54,"status":"placeholder","source":"cmangos","source_id":"cmangos","note":"See rage_from_damage_dealt. Classic formula, not confirmed for Forever."}
 {"class":"druid","key":"rage_conversion_per_level","value":3.225598133,"position":55,"status":"placeholder","source":"cmangos","source_id":"cmangos","note":"See rage_from_damage_dealt. Classic formula, not confirmed for Forever."}
 {"class":"druid","key":"rage_conversion_base","value":4.2652911,"position":56,"status":"placeholder","source":"cmangos","source_id":"cmangos","note":"See rage_from_damage_dealt. Classic formula, not confirmed for Forever."}
+{"class":"warlock","key":"rap_damage_divisor","value":14.0,"position":25,"status":"placeholder","note":"Melee attack power per damage per second of weapon speed (Classic). Only the wand uses it, and the wand is not in the rotation."}
+{"class":"warlock","key":"rap_normalized_speed","value":2.8,"position":26,"status":"placeholder","note":"Normalized weapon speed (hunter value). Unused: no warlock ability uses weapon damage."}
+{"class":"warlock","key":"armor_constant_base","value":400.0,"position":27,"status":"placeholder","note":"Armor reduction = armor / (armor + base + per_level * level) (Classic). Only the wand meets armor, and it is not in the rotation."}
+{"class":"warlock","key":"armor_constant_per_level","value":85.0,"position":28,"status":"placeholder","note":"See armor_constant_base."}
+{"class":"warlock","key":"regen_while_casting_cap_percent","value":100.0,"position":29,"status":"sourced","source":"cmangos: mangos-classic e3e1c68, Unit::OCTRegenMPPerSpirit, Player::RegenerateAll","source_id":"cmangos","note":"Effects that let spirit regeneration continue while casting add up, capped at 100% (cmangos Classic server code, as for the hunter)."}

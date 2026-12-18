@@ -435,6 +435,7 @@ pub fn apply_gear(
 
     // The weapon the auto attack swings, the off hand and the ammo.
     let ranged = data.auto_attack.ranged;
+    let casts = data.casts_spells();
     let main_slot = if ranged { "Ranged" } else { "Main Hand" };
     let main = worn.get(main_slot).copied();
     if let Some(w) =
@@ -517,6 +518,12 @@ pub fn apply_gear(
                     .or_default() += v;
             }
             "hit_percent" => out.gear_hit_percent += v,
+            "spell_damage" if casts => out.gear_spell_damage += v,
+            s if casts && s.ends_with("_spell_damage") => {
+                *out.gear_school_damage
+                    .entry(s[..s.len() - "_spell_damage".len()].to_string())
+                    .or_default() += v;
+            }
             "dodge_reduction_percent" => out.gear_dodge_reduction_percent += v,
             s if [&skill, &off_skill, &shoot_skill]
                 .iter()

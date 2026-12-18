@@ -10,6 +10,8 @@ pub(super) struct DotState {
     /// Talent damage multiplier and armor, fixed when the damage over time is applied.
     pub(super) modifier: f64,
     pub(super) can_crit: bool,
+    /// Crit chance added by talents to this damage over time (spells), in points.
+    pub(super) crit_bonus: f64,
     /// A bleed takes extra damage while the target carries the caster's bleed debuff.
     pub(super) bleed: bool,
     /// Put on an add, not the boss: its ticks count as add damage wherever the character is.
@@ -485,6 +487,10 @@ impl<'a> Model<'a> {
             }
         } else if self.stats.melee.is_some() {
             self.roll_table(rng, false, a.off_hand, a.can_crit, bonus)
+        } else if a.spell_school.is_some() {
+            // A spell: the spell hit table, then spell crit with the talents' crit for it.
+            let crit = if a.can_crit { self.crit() + bonus } else { 0.0 };
+            self.roll_with_miss(rng, self.st().miss_percent, crit)
         } else {
             self.roll(rng, a.can_crit)
         };
@@ -528,6 +534,7 @@ impl<'a> Model<'a> {
                 };
                 dmg = self.direct_damage(i, o, rng, rap, points, t, a.off_hand, debuff)
                     * self.damage_factor(t)
+                    * self.taken_factor(i, t, trigger_until)
                     * poisoned
                     * bleeding;
                 extra.energy_spent = a.energy_conversion > 0.0;
@@ -551,13 +558,20 @@ impl<'a> Model<'a> {
                 let ticks = ((duration + self.duration_bonus[i]) / d.tick_interval)
                     .round()
                     .max(1.0) as u32;
+                // Spell damage is read when the damage over time is applied.
+                let spell = d.spell_coefficient_percent / 100.0 * self.spell_power[i];
                 dots[self.dot_slot(i, t)] = Some(DotState {
                     next_tick: t + d.tick_interval,
                     ticks_left: ticks,
-                    tick_damage: total / base_ticks,
+                    tick_damage: (total + spell) / base_ticks,
                     rap_per_tick,
                     modifier: self.damage_mult[i + 1] * armor,
                     can_crit: d.can_crit,
+                    crit_bonus: if a.spell_school.is_some() {
+                        self.crit_bonus[i]
+                    } else {
+                        0.0
+                    },
                     bleed: a.bleed,
                     on_add: out.on_add,
                 });

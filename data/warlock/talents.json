@@ -17,7 +17,19 @@
     "2": "Increases the amount of Mana awarded by your Life Tap spell by 20%."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "effects": {
+    "value": [
+     {
+      "kind": "mana_gain_percent",
+      "per_rank": 10,
+      "abilities": ["life_tap"]
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/warlock (build 1.60.1.71427, read 18 Dec 2026)",
+    "note": "Life Tap restores 10% more mana per rank."
+   }
   },
   {
    "id": "suppression",
@@ -36,7 +48,18 @@
     "5": "Improves your chance to hit by 5% and reduces all threat you generate by 20%."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "effects": {
+    "value": [
+     {
+      "kind": "hit_percent",
+      "per_rank": 1
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/warlock (build 1.60.1.71427, read 18 Dec 2026)",
+    "note": "Hit +1% per rank, added to spell hit."
+   }
   },
   {
    "id": "improved_corruption",
@@ -55,7 +78,24 @@
     "5": "Reduces the casting time of your Corruption spell by 2 sec and increases the damage it deals by 10%."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "effects": {
+    "value": [
+     {
+      "kind": "cast_time_seconds",
+      "per_rank": -0.4,
+      "abilities": ["corruption"]
+     },
+     {
+      "kind": "damage_percent",
+      "per_rank": 2,
+      "abilities": ["corruption"]
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/warlock (build 1.60.1.71427, read 18 Dec 2026)",
+    "note": "Corruption cast time -0.4 s and damage +2% per rank (instant at rank 5)."
+   }
   },
   {
    "id": "grim_reach",
@@ -120,7 +160,19 @@
     "2": "Increases the damage done by your Bane of Agony by 10%."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "effects": {
+    "value": [
+     {
+      "kind": "damage_percent",
+      "per_rank": 5,
+      "abilities": ["bane_of_agony"]
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/warlock (build 1.60.1.71427, read 18 Dec 2026)",
+    "note": "Bane of Agony damage +5% per rank."
+   }
   },
   {
    "id": "fel_concentration",
@@ -169,7 +221,19 @@
     "3": "Increases the critical strike damage bonus of your Corruption, Bane of Agony, Bane of Doom, Drain Soul, Drain Life, Siphon Life, and Wrack spells by 100%."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "effects": {
+    "value": [
+     {
+      "kind": "crit_damage_percent",
+      "abilities": ["corruption", "bane_of_agony"],
+      "by_rank": [33, 67, 100]
+     }
+    ],
+    "status": "placeholder",
+    "source": "fc-site: /talents/warlock (build 1.60.1.71427, read 18 Dec 2026)",
+    "note": "Crit damage bonus of Corruption and Bane of Agony +33 / 67 / 100%. Needs damage over time to crit (placeholder)."
+   }
   },
   {
    "id": "malevolence",
@@ -188,7 +252,19 @@
     "5": "Increases the critical effect chance of your Shadow spells by 5%."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "effects": {
+    "value": [
+     {
+      "kind": "crit_percent",
+      "per_rank": 1,
+      "abilities": ["shadow_bolt", "corruption", "bane_of_agony"]
+     }
+    ],
+    "status": "placeholder",
+    "source": "fc-site: /talents/warlock (build 1.60.1.71427, read 18 Dec 2026)",
+    "note": "+1% crit per rank on the shadow spells; read as crit chance, the tooltip says critical effect chance."
+   }
   },
   {
    "id": "nightfall",
@@ -270,7 +346,19 @@
     "5": "Increases the damage dealt or life drained by your Shadow spells by 10%."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "effects": {
+    "value": [
+     {
+      "kind": "damage_percent",
+      "per_rank": 2,
+      "abilities": ["shadow_bolt", "corruption", "bane_of_agony"]
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/warlock (build 1.60.1.71427, read 18 Dec 2026)",
+    "note": "Shadow damage +2% per rank, on the three shadow spells simulated."
+   }
   },
   {
    "id": "wrack",
@@ -636,7 +724,23 @@
     "5": "Your Shadow Bolt critical strikes increase Shadow damage taken by the target from your attacks by 20% for 12 sec."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "effects": {
+    "value": [
+     {
+      "kind": "shadow_damage_taken_percent",
+      "per_rank": 4,
+      "trigger": {
+       "on": "crit",
+       "abilities": ["shadow_bolt"],
+       "seconds": 12
+      }
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/warlock (build 1.60.1.71427, read 18 Dec 2026)",
+    "note": "A Shadow Bolt crit makes the target take 4% more shadow damage per rank for 12 s (Forever; not Classic's 5 stacks). Applies after the crit, to later shadow damage including ticks."
+   }
   },
   {
    "id": "bane",
@@ -655,7 +759,19 @@
     "5": "Reduces the casting time of your Shadow Bolt, Immolate, and Incinerate spells by 0.5 sec and your Soul Fire spell by 2 sec."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "effects": {
+    "value": [
+     {
+      "kind": "cast_time_seconds",
+      "per_rank": -0.1,
+      "abilities": ["shadow_bolt", "immolate"]
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/warlock (build 1.60.1.71427, read 18 Dec 2026)",
+    "note": "Shadow Bolt and Immolate cast 0.1 s faster per rank (Incinerate is not simulated)."
+   }
   },
   {
    "id": "molten_skin",
@@ -691,7 +807,19 @@
     "3": "Reduces the Mana cost of your Destruction spells by 10%."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "effects": {
+    "value": [
+     {
+      "kind": "mana_cost_percent",
+      "abilities": ["shadow_bolt", "immolate"],
+      "by_rank": [-3, -6, -10]
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/warlock (build 1.60.1.71427, read 18 Dec 2026)",
+    "note": "Mana cost of the Destruction spells simulated (Shadow Bolt, Immolate) -3 / -6 / -10%."
+   }
   },
   {
    "id": "aftermath",
@@ -729,7 +857,19 @@
     "5": "Increases the critical strike damage bonus of your Destruction spells by 100%."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "effects": {
+    "value": [
+     {
+      "kind": "crit_damage_percent",
+      "per_rank": 20,
+      "abilities": ["shadow_bolt", "immolate"]
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/warlock (build 1.60.1.71427, read 18 Dec 2026)",
+    "note": "Crit damage bonus of Shadow Bolt and Immolate +20% per rank (150% crit becomes 200% at rank 5)."
+   }
   },
   {
    "id": "shadowburn",
@@ -778,7 +918,19 @@
     "3": "Increases the critical strike chance of your Searing Pain spell by 10% and the damage done by all your Destruction spells by 10%."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "effects": {
+    "value": [
+     {
+      "kind": "damage_percent",
+      "abilities": ["shadow_bolt", "immolate"],
+      "by_rank": [3, 7, 10]
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/warlock (build 1.60.1.71427, read 18 Dec 2026)",
+    "note": "Destruction spells +3 / 7 / 10% damage (Shadow Bolt and Immolate here; the Searing Pain crit part is not simulated)."
+   }
   },
   {
    "id": "conflagrate",

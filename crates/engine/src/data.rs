@@ -94,6 +94,9 @@ pub struct AutoAttack {
     /// auto attacks, reduced damage).
     #[serde(default)]
     pub dual_wield: bool,
+    /// Never fires: a caster's wand is not part of the rotation.
+    #[serde(default)]
+    pub disabled: bool,
 }
 
 /// Shoot (Bow, Gun, Crossbow) or Throw for a melee class: an automatic ranged
@@ -159,10 +162,17 @@ pub struct Ability {
     /// Energy a landed hit gives back; with no attack to roll, energy it gives on use.
     #[serde(default)]
     pub energy_gain: f64,
-    /// Mana it restores when used, with no attack to roll (a mana potion or rune). It is
-    /// used only when the whole amount fits in the mana pool.
+    /// Mana it restores when used, with no attack to roll (a mana potion or rune, Life
+    /// Tap). It is used only when the whole amount fits in the mana pool.
     #[serde(default)]
     pub mana_gain: f64,
+    /// A spell: the damage school (`shadow`, `fire`), which picks the gear's spell damage
+    /// it adds, and the spell attack table is rolled with the class's spell crit.
+    #[serde(default)]
+    pub spell_school: Option<String>,
+    /// Share of spell damage added to the direct damage, in percent (Shadow Bolt: 85.7).
+    #[serde(default)]
+    pub spell_coefficient_percent: f64,
     /// Strikes with the off-hand weapon, for the off hand's share of damage.
     #[serde(default)]
     pub off_hand: bool,
@@ -312,6 +322,21 @@ pub struct AbilityRank {
     /// Replaces the ability's mana cost.
     #[serde(default)]
     pub mana_cost: Option<f64>,
+    /// Replaces the ability's cast time.
+    #[serde(default)]
+    pub cast_time: Option<f64>,
+    /// Replaces the mana the ability restores (Life Tap).
+    #[serde(default)]
+    pub mana_gain: Option<f64>,
+    /// Replaces the share of spell damage added to the direct damage.
+    #[serde(default)]
+    pub spell_coefficient_percent: Option<f64>,
+    /// Replaces the damage over time's share of spell damage.
+    #[serde(default)]
+    pub dot_spell_coefficient_percent: Option<f64>,
+    /// Replaces the damage over time's duration.
+    #[serde(default)]
+    pub dot_duration: Option<f64>,
     #[serde(default)]
     pub flat_damage: f64,
     /// Replaces the ability's combo damage.
@@ -571,6 +596,15 @@ impl Ability {
             if let Some(m) = r.mana_cost {
                 a.mana_cost = m;
             }
+            if let Some(g) = r.mana_gain {
+                a.mana_gain = g;
+            }
+            if let Some(c) = r.cast_time {
+                a.cast_time = c;
+            }
+            if let Some(c) = r.spell_coefficient_percent {
+                a.spell_coefficient_percent = c;
+            }
             if r.combo_damage.is_some() {
                 a.combo_damage = r.combo_damage;
             }
@@ -586,6 +620,12 @@ impl Ability {
             if let Some(d) = a.dot.as_mut() {
                 if let Some(t) = r.dot_total_damage {
                     d.total_damage = t;
+                }
+                if let Some(c) = r.dot_spell_coefficient_percent {
+                    d.spell_coefficient_percent = c;
+                }
+                if let Some(x) = r.dot_duration {
+                    d.duration = x;
                 }
                 if let Some(v) = &r.dot_by_points {
                     d.by_points = v.clone();
@@ -633,6 +673,10 @@ pub struct Dot {
     /// Share of ranged attack power added over the whole duration.
     #[serde(default)]
     pub rap_total_coefficient: f64,
+    /// Share of spell damage added over the whole duration, in percent; the spell
+    /// damage is read when the damage over time is applied.
+    #[serde(default)]
+    pub spell_coefficient_percent: f64,
     #[serde(default)]
     pub can_crit: bool,
     /// Total damage, duration and attack power per tick by combo points spent
@@ -673,11 +717,19 @@ impl Ability {
         self.weapon_damage
             || self.flat_damage > 0.0
             || self.rap_coefficient > 0.0
+            || self.spell_coefficient_percent > 0.0
             || self.combo_damage.is_some()
     }
 }
 
 impl ClassData {
+    /// Whether the class has spells (damage from spell power, the spell attack table).
+    pub fn casts_spells(&self) -> bool {
+        self.abilities
+            .values()
+            .any(|a| a.value.spell_school.is_some())
+    }
+
     /// The poisons on [main hand, off hand]: `weapon_poisons`, or for older files the
     /// weapon procs in the rotation: the first on the main hand, the second (else the
     /// first) on the off hand.

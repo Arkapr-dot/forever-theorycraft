@@ -113,7 +113,7 @@
   {
    "id": "warlock",
    "name": "Warlock",
-   "ready": false,
+   "ready": true,
    "proficiency": {
     "status": "placeholder",
     "note": "Classic trainer proficiencies; check the Forever trainers",

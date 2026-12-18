@@ -465,7 +465,14 @@ impl<'a> Model<'a> {
             0.0
         };
         let energy = a.energy_conversion * self.spare_energy.get();
-        (weapon + a.flat_damage + a.rap_coefficient * rap + combo_damage + rage_bonus + energy)
+        let spell = a.spell_coefficient_percent / 100.0 * self.spell_power[i];
+        (weapon
+            + a.flat_damage
+            + a.rap_coefficient * rap
+            + spell
+            + combo_damage
+            + rage_bonus
+            + energy)
             * self.damage_mult[i + 1]
             * armor
             * crit

@@ -197,6 +197,13 @@ pub enum EffectKind {
     /// Crit chance in points for the next use of the listed abilities after a kill,
     /// for `magnitude` seconds (Remorseless Attacks).
     KillCritPercent,
+    /// Cast time of an ability, in seconds (negative is shorter).
+    CastTimeSeconds,
+    /// Mana an ability that restores mana gives, in percent (Improved Life Tap).
+    ManaGainPercent,
+    /// Shadow damage the target takes from the character, in percent, for a while
+    /// after the trigger (Improved Shadow Bolt).
+    ShadowDamageTakenPercent,
 }
 
 impl Effect {
@@ -356,6 +363,16 @@ impl TalentBonuses {
         self.sum(EffectKind::CritDamagePercent, source)
     }
 
+    /// Cast time change of `source`, in seconds.
+    pub fn cast_time_seconds(&self, source: &str) -> f64 {
+        self.sum(EffectKind::CastTimeSeconds, source)
+    }
+
+    /// Change in percent of the mana `source` restores.
+    pub fn mana_gain_percent(&self, source: &str) -> f64 {
+        self.sum(EffectKind::ManaGainPercent, source)
+    }
+
     pub fn mana_cost_percent(&self, source: &str) -> f64 {
         self.sum(EffectKind::ManaCostPercent, source)
     }
@@ -498,9 +515,10 @@ pub fn talent_bonuses(
                     EffectKind::RegenWhileCastingPercent
                         | EffectKind::PoisonDamagePercent
                         | EffectKind::PoisonChancePercent
+                        | EffectKind::ShadowDamageTakenPercent
                 ) {
                     return Err(format!(
-                        "{}: only regeneration and poison effects can have a trigger",
+                        "{}: only regeneration, poison and damage-taken effects can have a trigger",
                         t.name
                     ));
                 }
