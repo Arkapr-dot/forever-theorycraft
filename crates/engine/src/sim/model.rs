@@ -157,6 +157,26 @@ pub(crate) struct Model<'a> {
     pub(super) effect_damage: Vec<(f64, u32)>,
     /// Index of the passive damage over time that crits start (Ignite).
     pub(super) ignite: Option<usize>,
+    /// Per ability: the chances a landed hit starts a spell state (Clearcasting, Fingers of Frost).
+    pub(super) chances: Vec<SpellChances>,
+    /// Per ability: cast time lost per Heating Up stack in percent and the most stacks; how long
+    /// the stacks last.
+    pub(super) heat: Vec<(f64, u32)>,
+    pub(super) heat_max: u32,
+    pub(super) heat_seconds: f64,
+    /// Seconds Frozen (Frostbite) and Fingers of Frost last, and the spells it covers.
+    pub(super) frozen_seconds: f64,
+    pub(super) fof_seconds: f64,
+    pub(super) fof_charges: u32,
+    /// Winter's Chill: most stacks and seconds.
+    pub(super) winters_chill_max: u32,
+    pub(super) winters_chill_seconds: f64,
+    /// Crit chance of all spells against a Frozen target (Shatter).
+    pub(super) shatter: f64,
+    /// Share of spell damage the target's resistance leaves.
+    pub(super) resist_mult: f64,
+    /// The ability whose stacks raise spell power (Arcane Blast).
+    pub(super) stacking: Option<usize>,
 }
 
 /// The pet's white attack: `(base DPS + pet attack power / 14) x swing x modifiers`.
@@ -344,6 +364,9 @@ impl<'a> Model<'a> {
             .max(0.0);
             a.rage_cost = (a.rage_cost + talents.rage_cost(name)).max(0.0);
             a.cooldown = (a.cooldown + talents.cooldown_seconds(name)).max(0.0);
+            if a.cooldown_is_weapon_speed {
+                a.cooldown = stats.attack_interval;
+            }
             if a.weapon_proc.is_none()
                 && !a.passive
                 && a.cooldown <= 0.0
@@ -701,6 +724,16 @@ impl<'a> Model<'a> {
                     buff_down: index_of(n, "buff_down", &k.buff_down)?,
                     ready: index_of(n, "ready", &k.ready)?,
                     not_ready: index_of(n, "not_ready", &k.not_ready)?,
+                    status: k
+                        .status
+                        .as_deref()
+                        .map(|x| parse_status(n, x))
+                        .transpose()?,
+                    status_down: k
+                        .status_down
+                        .as_deref()
+                        .map(|x| parse_status(n, x))
+                        .transpose()?,
                 })
             })
             .collect::<Result<Vec<_>, String>>()?;
@@ -872,6 +905,29 @@ impl<'a> Model<'a> {
         let ignite = abilities
             .iter()
             .position(|(_, a)| a.passive && a.dot.is_some());
+        let chances = abilities
+            .iter()
+            .map(|(n, _)| SpellChances {
+                clearcast: talents.status_chance_percent("clearcast", n),
+                barrage: talents.status_chance_percent("missile_barrage", n),
+                frozen: talents.status_chance_percent("frozen", n),
+                fof: talents.status_chance_percent("fingers_of_frost", n),
+                winters_chill: talents.status_chance_percent("winters_chill", n),
+                winters_chill_fof: talents.status_chance_percent("winters_chill_fof", n),
+                heat_crit: talents.status_chance_percent("heating_up", n),
+                heat_hit: talents.status_chance_percent("heating_up_hit", n),
+            })
+            .collect();
+        let heat: Vec<(f64, u32)> = abilities
+            .iter()
+            .map(|(n, _)| talents.cast_time_stacks(n))
+            .collect();
+        let heat_max = heat.iter().map(|h| h.1).max().unwrap_or(0);
+        // Resistance: the Classic average, 0.75 x resistance / (5 x caster level), after the
+        // points the caster ignores (Arcane Subtlety).
+        let resist = (c.target_spell_resistance - talents.resistance_penetration).max(0.0);
+        let resist_mult = 1.0 - 0.75 * resist / (5.0 * c.level as f64);
+        let stacking = abilities.iter().position(|(_, a)| a.stacking.is_some());
         Ok(Self {
             fight: f,
             stats,
@@ -961,6 +1017,18 @@ impl<'a> Model<'a> {
             vuln_chance,
             effect_damage,
             ignite,
+            chances,
+            heat,
+            heat_max,
+            heat_seconds: talents.status_seconds("heating_up"),
+            frozen_seconds: talents.status_seconds("frozen"),
+            fof_seconds: talents.status_seconds("fingers_of_frost"),
+            fof_charges: talents.status_amount("fingers_of_frost") as u32,
+            winters_chill_max: talents.status_magnitude("winters_chill").max(1.0) as u32,
+            winters_chill_seconds: talents.status_seconds("winters_chill"),
+            shatter: talents.frozen_crit_percent,
+            resist_mult,
+            stacking,
             base_cost,
             cost_talent,
             gaps: {
