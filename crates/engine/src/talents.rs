@@ -203,6 +203,18 @@ pub enum EffectKind {
     /// Frenzy: with the trigger's chance, a crit of the pet gives it `amount` percent
     /// attack speed for the trigger's seconds. Only the pet model reads it.
     PetFrenzy,
+    /// Cast time, in seconds (negative is shorter).
+    CastTimeSeconds,
+    /// Chance in percent that a landed hit applies its ability's vulnerability debuff.
+    DebuffChancePercent,
+    /// A crit of the listed spells burns the target for this share of the crit's damage
+    /// (Ignite); the burning is the passive ability of the talent.
+    CritDotPercent,
+    /// A crit gives back this share of the spell's base mana cost, in percent.
+    CritManaRefundPercent,
+    /// Damage in percent per effect of the caster on the target, up to `magnitude`
+    /// effects (Fire Power).
+    DamagePercentPerEffect,
 }
 
 impl Effect {
@@ -393,6 +405,38 @@ impl TalentBonuses {
     /// Duration change of `source`, in seconds.
     pub fn duration_seconds(&self, source: &str) -> f64 {
         self.sum(EffectKind::DurationSeconds, source)
+    }
+
+    /// Cast time change of `source`, in seconds.
+    pub fn cast_time_seconds(&self, source: &str) -> f64 {
+        self.sum(EffectKind::CastTimeSeconds, source)
+    }
+
+    /// Chance in percent that a landed hit of `source` applies its vulnerability.
+    pub fn debuff_chance_percent(&self, source: &str) -> f64 {
+        self.sum(EffectKind::DebuffChancePercent, source)
+    }
+
+    /// Share of a crit's damage that burns on, in percent (Ignite).
+    pub fn crit_dot_percent(&self, source: &str) -> f64 {
+        self.sum(EffectKind::CritDotPercent, source)
+    }
+
+    /// Share of the base mana cost a crit of `source` gives back, in percent.
+    pub fn crit_mana_refund_percent(&self, source: &str) -> f64 {
+        self.sum(EffectKind::CritManaRefundPercent, source)
+    }
+
+    /// Damage of `source` per effect on the target in percent, and the most effects counted.
+    pub fn damage_per_effect(&self, source: &str) -> (f64, u32) {
+        let mut out = (0.0, 0);
+        for (e, v) in &self.scoped {
+            if e.kind == EffectKind::DamagePercentPerEffect && e.covers(source) {
+                out.0 += v;
+                out.1 = out.1.max(e.magnitude.unwrap_or(1.0).max(0.0) as u32);
+            }
+        }
+        out
     }
 
     /// Duration change of `source`, in percent.

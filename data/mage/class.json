@@ -21,12 +21,12 @@
   "spell_crit_per_intellect": {
    "value": 59.5,
    "status": "placeholder",
-   "note": "Intellect per 1% spell crit at level 60 (Classic mage). The engine uses it flat at every level; Forever value not found."
+   "note": "Intellect per 1% spell crit at level 60 (Classic mage). The engine uses it flat at every level; Forever value not found. Classic formula, not confirmed for Forever."
   },
   "base_spell_crit_percent": {
    "value": 0.91,
    "status": "placeholder",
-   "note": "Spell crit before intellect and gear (Classic mage). Not found for Forever."
+   "note": "Spell crit before intellect and gear (Classic mage). Not found for Forever. Classic formula, not confirmed for Forever."
   },
   "ap_per_strength": {
    "value": 1.0,
@@ -41,37 +41,42 @@
   "crit_suppression_per_level": {
    "value": 1.0,
    "status": "placeholder",
-   "note": "Spell crit lost per level the target is above you; copied from the hunter ranged table, not checked for spells."
+   "note": "Spell crit lost per level the target is above you; copied from the hunter ranged table, not checked for spells. Classic formula, not confirmed for Forever."
   },
   "crit_gear_suppression_per_level": {
    "value": 0.6,
    "status": "placeholder",
-   "note": "Extra crit lost per level on gear, talent and racial crit; copied from the hunter value, not checked for spells."
+   "note": "Extra crit lost per level on gear, talent and racial crit; copied from the hunter value, not checked for spells. Classic formula, not confirmed for Forever."
   },
   "spell_miss_percent_diff_0": {
    "value": 4.0,
    "status": "placeholder",
-   "note": "Spell miss chance against a target 0 level(s) above you (Classic: 4, 5, 6, 17). Larger gaps use the +3 value. Not checked in Forever."
+   "note": "Spell miss chance against a target 0 level(s) above you (Classic: 4, 5, 6, 17). Larger gaps use the +3 value. Not checked in Forever. Classic formula, not confirmed for Forever."
   },
   "spell_miss_percent_diff_1": {
    "value": 5.0,
    "status": "placeholder",
-   "note": "Spell miss chance against a target 1 level(s) above you (Classic: 4, 5, 6, 17). Larger gaps use the +3 value. Not checked in Forever."
+   "note": "Spell miss chance against a target 1 level(s) above you (Classic: 4, 5, 6, 17). Larger gaps use the +3 value. Not checked in Forever. Classic formula, not confirmed for Forever."
   },
   "spell_miss_percent_diff_2": {
    "value": 6.0,
    "status": "placeholder",
-   "note": "Spell miss chance against a target 2 level(s) above you (Classic: 4, 5, 6, 17). Larger gaps use the +3 value. Not checked in Forever."
+   "note": "Spell miss chance against a target 2 level(s) above you (Classic: 4, 5, 6, 17). Larger gaps use the +3 value. Not checked in Forever. Classic formula, not confirmed for Forever."
   },
   "spell_miss_percent_diff_3": {
    "value": 17.0,
    "status": "placeholder",
-   "note": "Spell miss chance against a target 3 level(s) above you (Classic: 4, 5, 6, 17). Larger gaps use the +3 value. Not checked in Forever."
+   "note": "Spell miss chance against a target 3 level(s) above you (Classic: 4, 5, 6, 17). Larger gaps use the +3 value. Not checked in Forever. Classic formula, not confirmed for Forever."
   },
   "spell_hit_cap_percent_diff_3": {
    "value": 16.0,
    "status": "placeholder",
-   "note": "Spell hit that removes miss against a +3 target (Classic: 16%, the last point of the 17% is unavoidable). Display only."
+   "note": "Spell hit that removes miss against a +3 target (Classic: 16%, the last point of the 17% is unavoidable). Display only. The floor below is the same 1%. Classic formula, not confirmed for Forever."
+  },
+  "spell_miss_floor_percent": {
+   "value": 1.0,
+   "status": "placeholder",
+   "note": "Spell miss that no hit removes (Classic: 1%). Not checked in Forever. Classic formula, not confirmed for Forever."
   },
   "default_weapon_speed": {
    "value": 1.5,
@@ -96,29 +101,29 @@
   "gcd_seconds": {
    "value": 1.5,
    "status": "placeholder",
-   "note": "Global cooldown (Classic)."
+   "note": "Global cooldown (Classic). Classic formula, not confirmed for Forever."
   },
   "mana_tick_seconds": {
    "value": 2.0,
-   "status": "sourced",
+   "status": "placeholder",
    "source": "cmangos: mangos-classic e3e1c68, Unit::OCTRegenMPPerSpirit, Player::RegenerateAll",
-   "note": "Mana regenerates every 2 s (Classic server)."
+   "note": "Mana regenerates every 2 s (Classic server). Classic server rule (cmangos); not checked in Forever. Classic formula, not confirmed for Forever."
   },
   "spirit_regen_base": {
    "value": 15.0,
    "status": "placeholder",
-   "note": "Mana per 2 s tick from spirit = base + per_spirit x spirit. Hunter Classic formula (15 + spirit / 5) used as a stand-in; the mage's own class constants are not checked."
+   "note": "Mana per 2 s tick from spirit = base + per_spirit x spirit. Hunter Classic formula (15 + spirit / 5) used as a stand-in; the mage's own class constants are not checked. Classic formula, not confirmed for Forever."
   },
   "spirit_regen_per_spirit": {
    "value": 0.2,
    "status": "placeholder",
-   "note": "See spirit_regen_base."
+   "note": "See spirit_regen_base. Classic formula, not confirmed for Forever."
   },
   "regen_while_casting_cap_percent": {
    "value": 100.0,
-   "status": "sourced",
+   "status": "placeholder",
    "source": "cmangos: mangos-classic e3e1c68, Unit::OCTRegenMPPerSpirit, Player::RegenerateAll",
-   "note": "Effects that let spirit regeneration continue while casting add up, capped at 100%."
+   "note": "Effects that let spirit regeneration continue while casting add up, capped at 100%. Classic server rule (cmangos); not checked in Forever. Classic formula, not confirmed for Forever."
   },
   "five_second_rule_seconds": {
    "value": 5.0,
@@ -141,9 +146,441 @@
    "value": 1.0,
    "status": "placeholder",
    "note": "1 = a talent's prerequisite must be at full rank (Classic rule)."
+  },
+  "crit_damage_multiplier": {
+   "value": 1.5,
+   "status": "verified",
+   "source": "combat-log-hyjal: Fire spell crits vs level-63 bosses, medians Fireball 1.50 (n 20), Fire Blast 1.50 (n 66), Pyroblast 1.50 (n 17), Pyroblast ticks 1.50",
+   "note": "Fire spell crits deal 1.5x: Fireball, Fire Blast and Pyroblast medians 1.50 against level-63 bosses. Frost not measured; Arcane crits measured 2.00 (Arcane Mind's +100% crit bonus is the likely cause, Arcane spells are not simulated)."
+  },
+  "auto_attack_enabled": {
+   "value": 0.0,
+   "status": "placeholder",
+   "note": "0 = the wand is not simulated: a raid mage casts. Wanding when out of mana is not a rotation entry yet."
   }
  },
- "abilities": {},
+ "abilities": {
+  "mage_armor": {
+   "value": {
+    "icon": "spell_magearmor",
+    "mana_cost": 490.0,
+    "cast_time": 0.0,
+    "cooldown": 0.0,
+    "buff": {
+     "duration": 1800.0,
+     "regen_while_casting_percent": 50.0
+    }
+   },
+   "status": "sourced",
+   "source": "fc-site spellbook (build 1.60.1.71427, read 17 Dec 2026): spells 6117, 22782, 22783",
+   "note": "Rank 3 (level 58): 490 mana, 30 min, 15 magic resistance and 50% of mana regeneration continues while casting (Forever: 50, Classic 30). It is cast at the start of the fight and costs a global cooldown (the pre-fight buff is not modelled); resistances do nothing here."
+  },
+  "arcane_power": {
+   "value": {
+    "icon": "spell_nature_lightning",
+    "talent": "arcane_power",
+    "mana_cost": 0.0,
+    "cast_time": 0.0,
+    "cooldown": 180.0,
+    "on_gcd": false,
+    "buff": {
+     "duration": 15.0,
+     "damage_percent": 30.0,
+     "mana_cost_percent": 30.0
+    }
+   },
+   "status": "placeholder",
+   "source": "fc-site spellbook (build 1.60.1.71427, read 17 Dec 2026): spell 12042 (Arcane tree, talent)",
+   "note": "15 s of 30% more spell damage and 30% more spell mana cost, 3 min cooldown, no mana of its own. Off the global cooldown (Classic; the page does not say, placeholder). Its damage bonus multiplies with other damage talents and its mana cost adds to talent cost changes (Frost Channeling): the order is a placeholder, the tooltips do not say."
+  },
+  "combustion": {
+   "value": {
+    "icon": "spell_fire_sealoffire",
+    "talent": "combustion",
+    "mana_cost": 0.0,
+    "cast_time": 0.0,
+    "cooldown": 180.0,
+    "on_gcd": false,
+    "crit_streak": {
+     "school": "fire",
+     "percent_per_hit": 10.0,
+     "crits": 3
+    }
+   },
+   "status": "placeholder",
+   "source": "fc-site spellbook (build 1.60.1.71427, read 17 Dec 2026): spell 11129 (Fire tree, talent)",
+   "note": "Each landed Fire spell hit adds 10% Fire crit chance until 3 non-periodic Fire crits have landed; 3 min cooldown. Off the global cooldown (Classic; placeholder). The hit that rolls the crit gets the stacks from earlier hits only."
+  },
+  "scorch": {
+   "value": {
+    "icon": "spell_fire_soulburn",
+    "mana_cost": 150.0,
+    "cast_time": 1.5,
+    "cooldown": 0.0,
+    "on_gcd": true,
+    "can_crit": true,
+    "school": "fire",
+    "min_damage": 167.0,
+    "max_damage": 196.0,
+    "sp_coefficient": 0.4286,
+    "vulnerability": {
+     "school": "fire",
+     "percent_per_stack": 3.0,
+     "max_stacks": 5,
+     "duration": 30.0
+    },
+    "ranks": [
+     {
+      "level": 22,
+      "rank": 1,
+      "mana_cost": 50.0,
+      "min_damage": 38.0,
+      "max_damage": 46.0,
+      "sp_coefficient": 0.4286
+     },
+     {
+      "level": 28,
+      "rank": 2,
+      "mana_cost": 65.0,
+      "min_damage": 54.0,
+      "max_damage": 64.0,
+      "sp_coefficient": 0.4286
+     },
+     {
+      "level": 34,
+      "rank": 3,
+      "mana_cost": 80.0,
+      "min_damage": 67.0,
+      "max_damage": 79.0,
+      "sp_coefficient": 0.4286
+     },
+     {
+      "level": 40,
+      "rank": 4,
+      "mana_cost": 100.0,
+      "min_damage": 90.0,
+      "max_damage": 106.0,
+      "sp_coefficient": 0.4286
+     },
+     {
+      "level": 46,
+      "rank": 5,
+      "mana_cost": 115.0,
+      "min_damage": 112.0,
+      "max_damage": 131.0,
+      "sp_coefficient": 0.4286
+     },
+     {
+      "level": 52,
+      "rank": 6,
+      "mana_cost": 135.0,
+      "min_damage": 143.0,
+      "max_damage": 169.0,
+      "sp_coefficient": 0.4286
+     },
+     {
+      "level": 58,
+      "rank": 7,
+      "mana_cost": 150.0,
+      "min_damage": 167.0,
+      "max_damage": 196.0,
+      "sp_coefficient": 0.4286
+     }
+    ]
+   },
+   "status": "sourced",
+   "source": "fc-site spellbook (build 1.60.1.71427, read 17 Dec 2026): spells 2948, 8444 to 8446, 10205 to 10207",
+   "note": "Ranks 1 to 7 at levels 22 to 58, 1.5 s cast, 38 to 46 up to 167 to 196 Fire damage. Spell power share 1.5 / 3.5 (the cast time over 3.5 s, the rule the site's spell power notes follow on its low ranks; Classic value too). With Improved Scorch each hit has the talent's chance to add a 3% Fire vulnerability stack (5 stacks, 30 s). Spell power share (cast time / 3.5) and the order of modifiers: Classic formula, not confirmed for Forever."
+  },
+  "fireball": {
+   "value": {
+    "icon": "spell_fire_flamebolt",
+    "mana_cost": 410.0,
+    "cast_time": 3.5,
+    "cooldown": 0.0,
+    "on_gcd": true,
+    "can_crit": true,
+    "school": "fire",
+    "min_damage": 425.0,
+    "max_damage": 541.0,
+    "sp_coefficient": 1.0,
+    "dot": {
+     "total_damage": 60.0,
+     "duration": 8.0,
+     "tick_interval": 2.0,
+     "sp_total_coefficient": 0.0
+    },
+    "ranks": [
+     {
+      "level": 24,
+      "rank": 5,
+      "mana_cost": 140.0,
+      "dot_total_damage": 16.0,
+      "min_damage": 108.0,
+      "max_damage": 143.0,
+      "sp_coefficient": 1.0
+     },
+     {
+      "level": 30,
+      "rank": 6,
+      "mana_cost": 185.0,
+      "dot_total_damage": 24.0,
+      "min_damage": 138.0,
+      "max_damage": 182.0,
+      "sp_coefficient": 1.0
+     },
+     {
+      "level": 36,
+      "rank": 7,
+      "mana_cost": 220.0,
+      "dot_total_damage": 24.0,
+      "min_damage": 171.0,
+      "max_damage": 222.0,
+      "sp_coefficient": 1.0
+     },
+     {
+      "level": 42,
+      "rank": 8,
+      "mana_cost": 260.0,
+      "dot_total_damage": 32.0,
+      "min_damage": 213.0,
+      "max_damage": 275.0,
+      "sp_coefficient": 1.0
+     },
+     {
+      "level": 48,
+      "rank": 9,
+      "mana_cost": 305.0,
+      "dot_total_damage": 40.0,
+      "min_damage": 272.0,
+      "max_damage": 348.0,
+      "sp_coefficient": 1.0
+     },
+     {
+      "level": 54,
+      "rank": 10,
+      "mana_cost": 350.0,
+      "dot_total_damage": 48.0,
+      "min_damage": 339.0,
+      "max_damage": 431.0,
+      "sp_coefficient": 1.0
+     },
+     {
+      "level": 60,
+      "rank": 12,
+      "mana_cost": 410.0,
+      "dot_total_damage": 60.0,
+      "min_damage": 425.0,
+      "max_damage": 541.0,
+      "sp_coefficient": 1.0
+     }
+    ]
+   },
+   "status": "placeholder",
+   "source": "fc-site spellbook (build 1.60.1.71427, read 17 Dec 2026): spells 8400 to 8402, 10148 to 10150, 25306",
+   "note": "Ranks 5 to 12 at levels 24 to 60 (3.5 s cast); rank 12 (25306, 425 to 541 and 60 over 8 s, 410 mana) is an Ahn'Qiraj book in Classic: check that Forever players have it (rank 11, 10151, shares level 60 and is left out). Spell power share 3.5 / 3.5 on the hit; the damage over time gets none (Classic; placeholder). The damage over time ticks every 2 s (Classic), cannot crit and is a Fire effect for Fire Power. Placeholder rows: the 2 s tick interval and the DoT's spell power share of 0 are Classic stand-ins. Spell power share (cast time / 3.5) and the order of modifiers: Classic formula, not confirmed for Forever."
+  },
+  "fire_blast": {
+   "value": {
+    "icon": "spell_fire_fireball",
+    "mana_cost": 340.0,
+    "cast_time": 0.0,
+    "cooldown": 8.0,
+    "on_gcd": true,
+    "can_crit": true,
+    "school": "fire",
+    "min_damage": 417.0,
+    "max_damage": 489.0,
+    "sp_coefficient": 0.4286,
+    "ranks": [
+     {
+      "level": 6,
+      "rank": 1,
+      "mana_cost": 40.0,
+      "min_damage": 27.0,
+      "max_damage": 35.0,
+      "sp_coefficient": 0.4286
+     },
+     {
+      "level": 14,
+      "rank": 2,
+      "mana_cost": 75.0,
+      "min_damage": 57.0,
+      "max_damage": 69.0,
+      "sp_coefficient": 0.4286
+     },
+     {
+      "level": 22,
+      "rank": 3,
+      "mana_cost": 115.0,
+      "min_damage": 97.0,
+      "max_damage": 117.0,
+      "sp_coefficient": 0.4286
+     },
+     {
+      "level": 30,
+      "rank": 4,
+      "mana_cost": 165.0,
+      "min_damage": 157.0,
+      "max_damage": 187.0,
+      "sp_coefficient": 0.4286
+     },
+     {
+      "level": 38,
+      "rank": 5,
+      "mana_cost": 220.0,
+      "min_damage": 226.0,
+      "max_damage": 268.0,
+      "sp_coefficient": 0.4286
+     },
+     {
+      "level": 46,
+      "rank": 6,
+      "mana_cost": 280.0,
+      "min_damage": 316.0,
+      "max_damage": 372.0,
+      "sp_coefficient": 0.4286
+     },
+     {
+      "level": 54,
+      "rank": 7,
+      "mana_cost": 340.0,
+      "min_damage": 417.0,
+      "max_damage": 489.0,
+      "sp_coefficient": 0.4286
+     }
+    ]
+   },
+   "status": "placeholder",
+   "source": "fc-site spellbook (build 1.60.1.71427, read 17 Dec 2026): spells 2136 to 2138, 8412, 8413, 10197, 10199",
+   "note": "Ranks 1 to 7 at levels 6 to 54, instant, 8 s cooldown, on the global cooldown (Classic). Spell power share 1.5 / 3.5 (the site says 42.9% on rank 1 and 2). On the global cooldown is a Classic assumption (placeholder). Spell power share (cast time / 3.5) and the order of modifiers: Classic formula, not confirmed for Forever."
+  },
+  "frostbolt": {
+   "value": {
+    "icon": "spell_frost_frostbolt02",
+    "mana_cost": 290.0,
+    "cast_time": 3.0,
+    "cooldown": 0.0,
+    "on_gcd": true,
+    "can_crit": true,
+    "school": "frost",
+    "min_damage": 457.0,
+    "max_damage": 493.0,
+    "sp_coefficient": 0.8143,
+    "ranks": [
+     {
+      "level": 26,
+      "rank": 5,
+      "mana_cost": 100.0,
+      "min_damage": 104.0,
+      "max_damage": 114.0,
+      "sp_coefficient": 0.8143
+     },
+     {
+      "level": 32,
+      "rank": 6,
+      "mana_cost": 130.0,
+      "min_damage": 135.0,
+      "max_damage": 147.0,
+      "sp_coefficient": 0.8143
+     },
+     {
+      "level": 38,
+      "rank": 7,
+      "mana_cost": 160.0,
+      "min_damage": 181.0,
+      "max_damage": 197.0,
+      "sp_coefficient": 0.8143
+     },
+     {
+      "level": 44,
+      "rank": 8,
+      "mana_cost": 195.0,
+      "min_damage": 244.0,
+      "max_damage": 263.0,
+      "sp_coefficient": 0.8143
+     },
+     {
+      "level": 50,
+      "rank": 9,
+      "mana_cost": 225.0,
+      "min_damage": 306.0,
+      "max_damage": 331.0,
+      "sp_coefficient": 0.8143
+     },
+     {
+      "level": 56,
+      "rank": 10,
+      "mana_cost": 260.0,
+      "min_damage": 383.0,
+      "max_damage": 412.0,
+      "sp_coefficient": 0.8143
+     },
+     {
+      "level": 60,
+      "rank": 11,
+      "mana_cost": 290.0,
+      "min_damage": 457.0,
+      "max_damage": 493.0,
+      "sp_coefficient": 0.8143
+     }
+    ]
+   },
+   "status": "sourced",
+   "source": "fc-site spellbook (build 1.60.1.71427, read 17 Dec 2026): spells 8406 to 8408, 10179 to 10181, 25304",
+   "note": "Ranks 5 to 11 at levels 26 to 60 (3.0 s cast); rank 11 (25304, 457 to 493, 290 mana) is an Ahn'Qiraj book in Classic: check that Forever players have it (rank 10, level 56, 383 to 412 for 260 mana, can be chosen). Spell power share 3.0 / 3.5 x 0.95 (the site's low ranks are cast time / 3.5 x 0.95, Classic's 81.4% at rank 11). The slow is not simulated. Spell power share (cast time / 3.5) and the order of modifiers: Classic formula, not confirmed for Forever."
+  },
+  "evocation": {
+   "value": {
+    "icon": "spell_nature_purge",
+    "mana_cost": 0.0,
+    "cast_time": 8.0,
+    "cooldown": 480.0,
+    "regen_burst": {
+     "seconds": 8.0,
+     "percent": 1500.0
+    }
+   },
+   "status": "sourced",
+   "source": "fc-site spellbook (build 1.60.1.71427, read 17 Dec 2026): spell 12051",
+   "note": "8 s channel, 8 min cooldown: the tooltip says mana regeneration remains active and increases by 1500%, so 16 times the spirit regeneration for 8 s. Modelled as the spirit regeneration per second times 8 s times 16, paid when the cast ends (the ordinary ticks of the cast count a little twice); not interrupted. Put it in the rotation with a maximum mana condition (max_mana_percent)."
+  },
+  "major_mana_potion": {
+   "value": {
+    "icon": "inv_potion_76",
+    "mana_cost": 0.0,
+    "cast_time": 0.0,
+    "cooldown": 120.0,
+    "on_gcd": false,
+    "mana_restore": 1800.0
+   },
+   "status": "sourced",
+   "source": "fc-site item 13444 (build 1.60.1.71427, read 17 Dec 2026)",
+   "note": "Use: restores 1350 to 2250 mana (average 1800), 2 min cooldown, no global cooldown, no mana cost. Unlimited supply is assumed; put it in the rotation with a maximum mana condition."
+  },
+  "ignite": {
+   "value": {
+    "icon": "spell_fire_incinerate",
+    "talent": "ignite",
+    "mana_cost": 0.0,
+    "cast_time": 0.0,
+    "cooldown": 0.0,
+    "on_gcd": false,
+    "can_crit": false,
+    "school": "fire",
+    "passive": true,
+    "dot": {
+     "total_damage": 0.0,
+     "duration": 4.0,
+     "tick_interval": 2.0,
+     "max_stacks": 5
+    }
+   },
+   "status": "placeholder",
+   "source": "fc-site /talents/mage (build 1.60.1.71427, read 17 Dec 2026): Ignite; stacking and ticks from Classic",
+   "note": "Passive, from the Ignite talent: a Fire crit burns the target for 8% of the crit's damage per rank over 4 s. The tooltip does not say how repeated crits combine: Classic's rule is used (placeholder): ticks every 2 s, each crit adds its damage as a stack up to 5 and refreshes the 4 s. The burning cannot crit. Classic formula, not confirmed for Forever."
+  }
+ },
  "races": {
   "human": {
    "racials": {

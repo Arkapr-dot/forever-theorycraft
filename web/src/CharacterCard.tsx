@@ -189,7 +189,9 @@ export function CharacterCard({ c, cls, stats, manaOut, db, simulated, setC, ope
         <summary>Build details</summary>
         <section className="statblock">
           <h3>Offense</h3>
-          <div className="stat"><span>Attack power</span><b>{s ? s.attack_power.toFixed(0) : "–"}</b></div>
+          {data.values.base_spell_crit_percent
+            ? <div className="stat" title="Spell damage from gear and buffs"><span>Spell power</span><b>{s ? s.spell_power.toFixed(0) : "–"}</b></div>
+            : <div className="stat"><span>Attack power</span><b>{s ? s.attack_power.toFixed(0) : "–"}</b></div>}
           <div className="stat"><span>Critical strike</span><b>{s ? `${s.sheet_crit_percent.toFixed(2)}%` : "–"}</b></div>
           <div className="stat"><span>Hit</span><b>{s ? `+${s.hit_percent.toFixed(1)}%` : "–"}</b></div>
           <div className="stat"><span>{data.auto_attack.ranged ? "Ranged speed" : "Attack speed"}</span><b>{s ? `${s.attack_interval.toFixed(2)} s` : "–"}</b></div>

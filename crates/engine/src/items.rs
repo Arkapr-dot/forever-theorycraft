@@ -484,6 +484,7 @@ pub fn apply_gear(
     let mut main_skill_gain = 0.0;
     let mut shoot_skill_gain = 0.0;
 
+    let casts = data.values.contains_key("base_spell_crit_percent");
     for (k, v) in stats {
         match k.as_str() {
             "agility" => out.agility += v,
@@ -496,6 +497,9 @@ pub fn apply_gear(
             "ranged_attack_power" if ranged => out.gear_attack_power += v,
             "ranged_attack_power" => out.ranged_only_attack_power += v,
             "crit_percent" => out.gear_crit_percent += v,
+            // Spell stats reach only a class that casts; others keep them among the unused stats.
+            "spell_crit_percent" if casts => out.gear_crit_percent += v,
+            "spell_damage" if casts => out.gear_spell_power += v,
             // Melee only: a ranged class's attacks do not get it.
             "melee_crit_percent" if !ranged => out.gear_crit_percent += v,
             "haste_percent" => out.gear_haste_percent = haste_sum(out.gear_haste_percent, v),
