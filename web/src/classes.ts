@@ -113,10 +113,9 @@ const ui: Record<string, Pick<ClassInfo, "subtitle" | "rotation" | "defaultRace"
       convection: 5, concussion: 5, reverberation: 5, elemental_devastation: 3, elemental_alacrity: 2,
     },
     defaultRace: "orc",
-    subtitle: "Enhancement shaman DPS simulator for WoW Forever",
+    subtitle: "Shaman DPS simulator for WoW Forever",
     notice:
-      "Enhancement only: auto attacks with dual wield, Stormstrike, shocks, Windfury Weapon and Flurry. Rockbiter and Flametongue imbues, Lightning Bolt and Chain Lightning " +
-      "(Elemental, Maelstrom Weapon) are not simulated. Shocks use the melee crit chance and Classic spell hit and crit rules, and the mana pool runs dry in a long fight, so treat shaman DPS as an estimate.",
+      "Enhancement and Elemental: dual wield, Stormstrike, shocks, imbues, Lightning Bolt, Chain Lightning, Maelstrom Weapon and the damage talents are simulated. Spell crit uses the melee crit chance, spell power coefficients and imbue scaling are Classic stand-ins, and mana runs dry in a long fight, so treat shaman DPS as an estimate.",
     // Windfury Weapon goes on the weapons (Weapon imbues on the Equipment tab); Earth Shock is the cheapest shock.
     rotation: ["rage_of_the_farseer", "stormstrike", "earth_shock"],
     poisons: ["windfury_weapon", "windfury_weapon"],

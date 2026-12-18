@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- The Enhancement shaman is simulated and selectable: dual-wield auto attacks, Stormstrike, Earth, Flame and Frost Shock, Rage of the Farseer and Windfury Weapon (an imbue put on a weapon like a poison, with two extra attacks of 333 more attack power), with Mental Dexterity, Thundering Strikes, Flurry and the shock talents. Spell hit and crit, Rockbiter, Flametongue and the Elemental spells are not simulated (Classic stand-ins, marked placeholder).
+- The shaman is simulated and selectable for Enhancement and Elemental: dual wield, Stormstrike, shocks, Windfury, Rockbiter, Flametongue and Frostbrand imbues, Lightning Bolt, Chain Lightning, Fire Nova, Searing and Magma Totem, Maelstrom Weapon, Lightning Overload, Elemental Focus and every talent that moves damage, mana or crit. Spell power coefficients, imbue speed scaling, spell crit from intellect and totem mana buffs are placeholders, listed in `data/SOURCES.md`; talents with no damage or mana effect are only noted.
 - Web: the hunter's character card has a Hunter options block with a pet (family, happiness, swing time) and a Melee weaving switch that swings the worn Main Hand weapon; both are saved with the character and kept across level and race changes. Both stay off by default, so no result moves.
 - Fix: the druid's Cat | Dire Bear choice is a switch on its own row under the name, so a long form name no longer wraps the class line to a second row.
 - Fix: the boss menu lists only the bosses of the raid chosen beside it, and it opens above the tabs instead of under them.
