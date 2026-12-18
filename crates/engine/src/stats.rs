@@ -48,6 +48,14 @@ pub struct Character {
     pub gear_attack_power: f64,
     #[serde(default)]
     pub gear_crit_percent: f64,
+    /// Spell damage from gear (`spell_damage`), and per school (`nature_spell_damage`, ...).
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub gear_spell_power: f64,
+    #[serde(default, skip_serializing_if = "std::collections::BTreeMap::is_empty")]
+    pub gear_school_spell_power: std::collections::BTreeMap<String, f64>,
+    /// Spell crit from gear in percent (`spell_crit_percent`): spells only.
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub gear_spell_crit_percent: f64,
     /// Attack speed from gear, in percent; it multiplies with other haste.
     #[serde(default, skip_serializing_if = "is_zero")]
     pub gear_haste_percent: f64,

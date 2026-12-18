@@ -26,12 +26,12 @@
      {
       "kind": "mana_cost_percent",
       "per_rank": -2,
-      "abilities": ["earth_shock", "flame_shock", "frost_shock"]
+      "abilities": ["earth_shock", "flame_shock", "frost_shock", "lightning_bolt", "chain_lightning"]
      }
     ],
     "status": "sourced",
     "source": "fc-site: /talents/shaman (build 1.60.1.71427, read 15 Dec 2026)",
-    "note": "Shock mana cost -2% per rank (tooltip). Lightning Bolt and Chain Lightning are not simulated."
+    "note": "Mana cost of shocks, Lightning Bolt and Chain Lightning -2% per rank (tooltip)."
    }
   },
   {
@@ -57,12 +57,12 @@
      {
       "kind": "damage_percent",
       "per_rank": 1,
-      "abilities": ["earth_shock"]
+      "abilities": ["earth_shock", "lightning_bolt", "chain_lightning"]
      }
     ],
     "status": "sourced",
     "source": "fc-site: /talents/shaman (build 1.60.1.71427, read 15 Dec 2026)",
-    "note": "Earth Shock damage +1% per rank (5% at rank 5; tooltip). Lightning Bolt and Chain Lightning are not simulated."
+    "note": "Damage of Lightning Bolt, Chain Lightning and Earth Shock +1% per rank (tooltip)."
    }
   },
   {
@@ -81,7 +81,22 @@
    },
    "status": "sourced",
    "evidence": "client_data",
-   "sim_note": "Spells and healing are not simulated yet; the Enhancement rotation does not use this."
+   "effects": {
+    "value": [
+     {
+      "kind": "crit_percent",
+      "per_rank": 3,
+      "trigger": {
+       "on": "crit",
+       "abilities": ["earth_shock", "flame_shock", "frost_shock", "lightning_bolt", "chain_lightning", "fire_nova"],
+       "seconds": 10.0
+      }
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/shaman (build 1.60.1.71427, read 15 Dec 2026)",
+    "note": "A critical direct spell gives +3% melee crit per rank for 10 s (tooltip). Melee only, not spells."
+   }
   },
   {
    "id": "reverberation",
@@ -130,7 +145,18 @@
    },
    "status": "sourced",
    "evidence": "client_data",
-   "sim_note": "Spells and healing are not simulated yet; the Enhancement rotation does not use this."
+   "effects": {
+    "value": [
+     {
+      "kind": "cast_time_seconds",
+      "by_rank": [-0.17, -0.33, -0.5],
+      "abilities": ["lightning_bolt", "chain_lightning"]
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/shaman (build 1.60.1.71427, read 15 Dec 2026)",
+    "note": "Lightning Bolt and Chain Lightning cast 0.17/0.33/0.5 s faster (tooltip)."
+   }
   },
   {
    "id": "call_of_flame",
@@ -148,7 +174,23 @@
    },
    "status": "sourced",
    "evidence": "client_data",
-   "sim_note": "Spells and healing are not simulated yet; the Enhancement rotation does not use this."
+   "effects": {
+    "value": [
+     {
+      "kind": "damage_percent",
+      "per_rank": 5,
+      "abilities": ["flame_shock", "fire_nova", "searing_totem", "magma_totem"]
+     },
+     {
+      "kind": "duration_seconds",
+      "per_rank": 3,
+      "abilities": ["flame_shock"]
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/shaman (build 1.60.1.71427, read 15 Dec 2026)",
+    "note": "Fire totems, Flame Shock and Fire Nova +5% damage per rank, Flame Shock lasts 3 s longer per rank (tooltip); the longer Flame Shock adds ticks of the same size."
+   }
   },
   {
    "id": "elemental_focus",
@@ -164,7 +206,17 @@
    },
    "status": "sourced",
    "evidence": "client_data",
-   "sim_note": "Spells and healing are not simulated yet; the Enhancement rotation does not use this."
+   "effects": {
+    "value": [
+     {
+      "kind": "clearcasting_percent",
+      "per_rank": 10
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/shaman (build 1.60.1.71427, read 15 Dec 2026)",
+    "note": "10% chance after a damage spell (shock, Lightning Bolt, Chain Lightning, Fire Nova) that the next damage spell costs no mana (tooltip). Totems neither start nor use it."
+   }
   },
   {
    "id": "elemental_warding",
@@ -182,7 +234,7 @@
    },
    "status": "sourced",
    "evidence": "client_data",
-   "sim_note": "Spells and healing are not simulated yet; the Enhancement rotation does not use this."
+   "sim_note": "Damage taken, pushback from hits, immobilize or range: no effect on damage dealt (the simulation has no incoming attacks and does not move)."
   },
   {
    "id": "trial_by_fire",
@@ -199,7 +251,28 @@
    },
    "status": "sourced",
    "evidence": "client_data",
-   "sim_note": "Spells and healing are not simulated yet; the Enhancement rotation does not use this."
+   "effects": {
+    "value": [
+     {
+      "kind": "damage_percent",
+      "per_rank": 10,
+      "abilities": ["fire_nova"]
+     },
+     {
+      "kind": "cooldown_seconds",
+      "per_rank": -2,
+      "abilities": ["fire_nova"]
+     },
+     {
+      "kind": "duration_seconds",
+      "per_rank": 10,
+      "abilities": ["magma_totem"]
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/shaman (build 1.60.1.71427, read 15 Dec 2026)",
+    "note": "Fire Nova +10% damage and 2 s shorter cooldown per rank, Magma Totem 10 s longer per rank (tooltip)."
+   }
   },
   {
    "id": "eye_of_the_storm",
@@ -217,7 +290,7 @@
    },
    "status": "sourced",
    "evidence": "client_data",
-   "sim_note": "Spells and healing are not simulated yet; the Enhancement rotation does not use this."
+   "sim_note": "Damage taken, pushback from hits, immobilize or range: no effect on damage dealt (the simulation has no incoming attacks and does not move)."
   },
   {
    "id": "earthbound",
@@ -233,7 +306,7 @@
    },
    "status": "sourced",
    "evidence": "client_data",
-   "sim_note": "Spells and healing are not simulated yet; the Enhancement rotation does not use this."
+   "sim_note": "Damage taken, pushback from hits, immobilize or range: no effect on damage dealt (the simulation has no incoming attacks and does not move)."
   },
   {
    "id": "elemental_reach",
@@ -250,7 +323,7 @@
    },
    "status": "sourced",
    "evidence": "client_data",
-   "sim_note": "Spells and healing are not simulated yet; the Enhancement rotation does not use this."
+   "sim_note": "Damage taken, pushback from hits, immobilize or range: no effect on damage dealt (the simulation has no incoming attacks and does not move)."
   },
   {
    "id": "call_of_thunder",
@@ -266,7 +339,23 @@
    },
    "status": "sourced",
    "evidence": "client_data",
-   "sim_note": "Spells and healing are not simulated yet; the Enhancement rotation does not use this."
+   "effects": {
+    "value": [
+     {
+      "kind": "crit_percent",
+      "per_rank": 5,
+      "abilities": ["lightning_bolt", "chain_lightning"]
+     },
+     {
+      "kind": "mana_cost_percent",
+      "per_rank": -50,
+      "abilities": ["lightning_bolt", "chain_lightning"]
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/shaman (build 1.60.1.71427, read 15 Dec 2026)",
+    "note": "Lightning Bolt and Chain Lightning +5% crit and half the mana cost (tooltip)."
+   }
   },
   {
    "id": "lightning_overload",
@@ -284,7 +373,18 @@
    },
    "status": "sourced",
    "evidence": "client_data",
-   "sim_note": "Spells and healing are not simulated yet; the Enhancement rotation does not use this."
+   "effects": {
+    "value": [
+     {
+      "kind": "lightning_overload_percent",
+      "per_rank": 10,
+      "abilities": ["lightning_bolt", "chain_lightning"]
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/shaman (build 1.60.1.71427, read 15 Dec 2026)",
+    "note": "A cast of Lightning Bolt or Chain Lightning has a 10% chance per rank to cast a second one for half damage at no cost (tooltip). The second rolls its own hit and crit."
+   }
   },
   {
    "id": "elemental_fury",
@@ -304,7 +404,18 @@
    },
    "status": "sourced",
    "evidence": "client_data",
-   "sim_note": "Spells and healing are not simulated yet; the Enhancement rotation does not use this."
+   "effects": {
+    "value": [
+     {
+      "kind": "crit_damage_percent",
+      "per_rank": 20,
+      "abilities": ["earth_shock", "flame_shock", "frost_shock", "lightning_bolt", "chain_lightning", "fire_nova", "searing_totem", "magma_totem"]
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/shaman (build 1.60.1.71427, read 15 Dec 2026)",
+    "note": "Crit damage bonus of Fire, Frost and Nature spells and the Searing and Magma Totems +20% per rank (tooltip): a 1.5x crit becomes 2.0x at rank 5."
+   }
   },
   {
    "id": "lightning_mastery",
@@ -320,7 +431,12 @@
    },
    "status": "sourced",
    "evidence": "client_data",
-   "sim_note": "Spells and healing are not simulated yet; the Enhancement rotation does not use this."
+   "effects": {
+    "value": [],
+    "status": "sourced",
+    "source": "data/shaman/class.json: the ability of the same name",
+    "note": "Teaches Lightning Mastery (data/shaman/class.json): the ability of the same name."
+   }
   },
   {
    "id": "earth_s_grasp",
@@ -337,7 +453,7 @@
    },
    "status": "sourced",
    "evidence": "client_data",
-   "sim_note": "Totems, Lightning Shield, Ghost Wolf and spell damage are not simulated; no effect on the Enhancement rotation."
+   "sim_note": "Survival, threat, crowd control or movement: no effect on damage dealt."
   },
   {
    "id": "thundering_strikes",
@@ -387,7 +503,17 @@
    },
    "status": "sourced",
    "evidence": "client_data",
-   "sim_note": "Stamina or intellect in percent: no talent effect for either stat yet (intellect feeds Mental Dexterity and the mana pool; a gap)."
+   "effects": {
+    "value": [
+     {
+      "kind": "intellect_percent",
+      "per_rank": 2
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/shaman (build 1.60.1.71427, read 15 Dec 2026)",
+    "note": "Total intellect +2% per rank (tooltip, 10% at rank 5): more mana, and Mental Dexterity attack power and Mental Quickness spell power follow it."
+   }
   },
   {
    "id": "guardian_totems",
@@ -404,7 +530,7 @@
    },
    "status": "sourced",
    "evidence": "client_data",
-   "sim_note": "Totems, Lightning Shield, Ghost Wolf and spell damage are not simulated; no effect on the Enhancement rotation."
+   "sim_note": "Survival, threat, crowd control or movement: no effect on damage dealt."
   },
   {
    "id": "mental_dexterity",
@@ -450,7 +576,7 @@
    },
    "status": "sourced",
    "evidence": "client_data",
-   "sim_note": "Totems, Lightning Shield, Ghost Wolf and spell damage are not simulated; no effect on the Enhancement rotation."
+   "sim_note": "Lightning Shield damages attackers: the simulation has no incoming attacks, so the shield and this talent deal nothing (a gap if the boss hits the shaman)."
   },
   {
    "id": "elemental_weapons",
@@ -474,11 +600,21 @@
       "kind": "weapon_proc_power_percent",
       "by_rank": [13.0, 27.0, 40.0],
       "abilities": ["windfury_weapon"]
+     },
+     {
+      "kind": "weapon_proc_power_percent",
+      "by_rank": [7.0, 13.0, 20.0],
+      "abilities": ["rockbiter_weapon"]
+     },
+     {
+      "kind": "weapon_proc_power_percent",
+      "per_rank": 5,
+      "abilities": ["flametongue_weapon", "frostbrand_weapon"]
      }
     ],
     "status": "sourced",
     "source": "fc-site: /talents/shaman (build 1.60.1.71427, read 15 Dec 2026)",
-    "note": "Windfury Weapon extra attack power +13/27/40% (tooltip). Rockbiter, Flametongue and Frostbrand parts are not simulated (no such imbue yet)."
+    "note": "Windfury Weapon extra attack power +13/27/40%, Rockbiter Weapon attack power +7/13/20%, Flametongue and Frostbrand Weapon damage +5% per rank (tooltip)."
    }
   },
   {
@@ -524,7 +660,7 @@
    },
    "status": "sourced",
    "evidence": "client_data",
-   "sim_note": "The shaman's own dodge: no effect on damage dealt."
+   "sim_note": "Survival, threat, crowd control or movement: no effect on damage dealt."
   },
   {
    "id": "toughness",
@@ -544,7 +680,17 @@
    },
    "status": "sourced",
    "evidence": "client_data",
-   "sim_note": "Stamina or intellect in percent: no talent effect for either stat yet (intellect feeds Mental Dexterity and the mana pool; a gap)."
+   "effects": {
+    "value": [
+     {
+      "kind": "stamina_percent",
+      "per_rank": 2
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/shaman (build 1.60.1.71427, read 15 Dec 2026)",
+    "note": "Total stamina +2% per rank (tooltip): more health only; stamina adds no damage, so DPS does not move."
+   }
   },
   {
    "id": "flurry",
@@ -592,10 +738,22 @@
    "status": "sourced",
    "evidence": "client_data",
    "effects": {
-    "value": [],
+    "value": [
+     {
+      "kind": "damage_percent",
+      "per_rank": 20,
+      "abilities": ["lightning_bolt", "chain_lightning", "earth_shock"],
+      "trigger": {
+       "on": "hit",
+       "abilities": ["stormstrike"],
+       "seconds": 12.0,
+       "single_use": true
+      }
+     }
+    ],
     "status": "sourced",
-    "source": "data/shaman/class.json: the ability of the same name",
-    "note": "Teaches Stormstrike (data/shaman/class.json): the ability of the same name."
+    "source": "data/shaman/class.json: the ability of the same name, fc-site: /talents/shaman (build 1.60.1.71427, read 15 Dec 2026)",
+    "note": "Teaches Stormstrike (data/shaman/class.json). Its hit also makes the next Lightning Bolt, Chain Lightning or Earth Shock deal 20% more for 12 s (tooltip); a spell that misses does not use it up (patch notes)."
    }
   },
   {
@@ -613,7 +771,7 @@
    },
    "status": "sourced",
    "evidence": "client_data",
-   "sim_note": "Totems, Lightning Shield, Ghost Wolf and spell damage are not simulated; no effect on the Enhancement rotation."
+   "sim_note": "Survival, threat, crowd control or movement: no effect on damage dealt."
   },
   {
    "id": "spirit_weapons",
@@ -629,7 +787,7 @@
    },
    "status": "sourced",
    "evidence": "client_data",
-   "sim_note": "Parry and threat: no effect on damage dealt."
+   "sim_note": "Survival, threat, crowd control or movement: no effect on damage dealt."
   },
   {
    "id": "mental_quickness",
@@ -646,7 +804,17 @@
    },
    "status": "sourced",
    "evidence": "client_data",
-   "sim_note": "Totems, Lightning Shield, Ghost Wolf and spell damage are not simulated; no effect on the Enhancement rotation."
+   "effects": {
+    "value": [
+     {
+      "kind": "spell_power_per_intellect",
+      "per_rank": 0.15
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/shaman (build 1.60.1.71427, read 15 Dec 2026)",
+    "note": "Spell damage +15% of intellect per rank (tooltip, 30% at rank 2); it feeds the spell power bonus of shocks and bolts."
+   }
   },
   {
    "id": "improved_stormstrike",
@@ -663,7 +831,23 @@
    },
    "status": "sourced",
    "evidence": "client_data",
-   "sim_note": "Mana regeneration while casting after Stormstrike, and Stormstrike resetting on a dodge or parry of the shaman: the shaman casts little, and the boss does not attack in this simulation."
+   "effects": {
+    "value": [
+     {
+      "kind": "regen_while_casting_percent",
+      "by_rank": [50.0, 50.0],
+      "trigger": {
+       "on": "hit",
+       "abilities": ["stormstrike"],
+       "seconds": 15.0,
+       "chance_percent_per_rank": 50.0
+      }
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/shaman (build 1.60.1.71427, read 15 Dec 2026)",
+    "note": "Stormstrike gives 50% mana regeneration while casting for 15 s, with a 50%/100% chance by rank (tooltip). The cooldown reset on a dodge or parry of the shaman is not simulated: the boss does not attack in this simulation (a gap)."
+   }
   },
   {
    "id": "maelstrom_weapon",
@@ -683,7 +867,25 @@
    },
    "status": "sourced",
    "evidence": "client_data",
-   "sim_note": "Needs Lightning Bolt, which the Enhancement rotation does not cast (a gap); the spell hit bonus does not matter without it."
+   "effects": {
+    "value": [
+     {
+      "kind": "maelstrom_weapon",
+      "by_rank": [6.0, 7.0, 8.0, 9.0, 10.0]
+     },
+     {
+      "kind": "maelstrom_damage_percent",
+      "per_rank": 3
+     },
+     {
+      "kind": "spell_hit_percent",
+      "by_rank": [1.0, 3.0, 5.0, 7.0, 9.0]
+     }
+    ],
+    "status": "placeholder",
+    "source": "fc-site: /talents/shaman (build 1.60.1.71427, read 15 Dec 2026)",
+    "note": "6/7/8/9/10 procs per minute for a 1.0 s weapon scale with weapon speed: the chance per hit is procs per minute x weapon speed / 60 (tooltip: 60% with 5 points and a 3.6 s weapon). Each stack: -20% cast time and mana cost and +3% damage per rank on the next Lightning Bolt, 5 stacks, 30 s. Assumed: a stack refreshes the 30 s, any landed melee hit (white, ability, extra attack) can proc, and the stacks are emptied when the bolt lands."
+   }
   },
   {
    "id": "rage_of_the_farseer",
@@ -724,7 +926,7 @@
    },
    "status": "sourced",
    "evidence": "client_data",
-   "sim_note": "Spells and healing are not simulated yet; the Enhancement rotation does not use this."
+   "sim_note": "Healing, threat or reincarnation: no effect on damage dealt."
   },
   {
    "id": "tidal_focus",
@@ -744,7 +946,17 @@
    },
    "status": "sourced",
    "evidence": "client_data",
-   "sim_note": "Spells and healing are not simulated yet; the Enhancement rotation does not use this."
+   "effects": {
+    "value": [
+     {
+      "kind": "spell_hit_percent",
+      "per_rank": 1
+     }
+    ],
+    "status": "placeholder",
+    "source": "fc-site: /talents/shaman (build 1.60.1.71427, read 15 Dec 2026)",
+    "note": "+1% hit per rank (tooltip says \"improves your chance to hit\"); treated as spell hit only. The healing mana cost part is not DPS."
+   }
   },
   {
    "id": "mindfulness",
@@ -762,7 +974,17 @@
    },
    "status": "sourced",
    "evidence": "client_data",
-   "sim_note": "Spells and healing are not simulated yet; the Enhancement rotation does not use this."
+   "effects": {
+    "value": [
+     {
+      "kind": "regen_while_casting_percent",
+      "by_rank": [17.0, 33.0, 50.0]
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/shaman (build 1.60.1.71427, read 15 Dec 2026)",
+    "note": "17/33/50% of mana regeneration continues while casting (tooltip)."
+   }
   },
   {
    "id": "natural_grace",
@@ -780,7 +1002,7 @@
    },
    "status": "sourced",
    "evidence": "client_data",
-   "sim_note": "Spells and healing are not simulated yet; the Enhancement rotation does not use this."
+   "sim_note": "Healing, threat or reincarnation: no effect on damage dealt."
   },
   {
    "id": "totemic_focus",
@@ -800,7 +1022,18 @@
    },
    "status": "sourced",
    "evidence": "client_data",
-   "sim_note": "Spells and healing are not simulated yet; the Enhancement rotation does not use this."
+   "effects": {
+    "value": [
+     {
+      "kind": "mana_cost_percent",
+      "per_rank": -5,
+      "abilities": ["searing_totem", "magma_totem"]
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/shaman (build 1.60.1.71427, read 15 Dec 2026)",
+    "note": "Totem mana cost -5% per rank (tooltip)."
+   }
   },
   {
    "id": "improved_reincarnation",
@@ -817,7 +1050,7 @@
    },
    "status": "sourced",
    "evidence": "client_data",
-   "sim_note": "Spells and healing are not simulated yet; the Enhancement rotation does not use this."
+   "sim_note": "Healing, threat or reincarnation: no effect on damage dealt."
   },
   {
    "id": "ancestral_healing",
@@ -835,7 +1068,7 @@
    },
    "status": "sourced",
    "evidence": "client_data",
-   "sim_note": "Spells and healing are not simulated yet; the Enhancement rotation does not use this."
+   "sim_note": "Healing, threat or reincarnation: no effect on damage dealt."
   },
   {
    "id": "healing_focus",
@@ -853,7 +1086,7 @@
    },
    "status": "sourced",
    "evidence": "client_data",
-   "sim_note": "Spells and healing are not simulated yet; the Enhancement rotation does not use this."
+   "sim_note": "Healing, threat or reincarnation: no effect on damage dealt."
   },
   {
    "id": "water_shield",
@@ -869,7 +1102,12 @@
    },
    "status": "sourced",
    "evidence": "client_data",
-   "sim_note": "Spells and healing are not simulated yet; the Enhancement rotation does not use this."
+   "effects": {
+    "value": [],
+    "status": "sourced",
+    "source": "data/shaman/class.json: the ability of the same name",
+    "note": "Teaches Water Shield (data/shaman/class.json): the ability of the same name."
+   }
   },
   {
    "id": "tidal_mastery",
@@ -889,7 +1127,7 @@
    },
    "status": "sourced",
    "evidence": "client_data",
-   "sim_note": "Spells and healing are not simulated yet; the Enhancement rotation does not use this."
+   "sim_note": "Healing, threat or reincarnation: no effect on damage dealt."
   },
   {
    "id": "restorative_totems",
@@ -909,7 +1147,7 @@
    },
    "status": "sourced",
    "evidence": "client_data",
-   "sim_note": "Spells and healing are not simulated yet; the Enhancement rotation does not use this."
+   "sim_note": "Mana Spring and Healing Stream Totem strength: the totems are not in the simulation (group mana regeneration totems are an open gap)."
   },
   {
    "id": "mana_tide_totem",
@@ -925,7 +1163,12 @@
    },
    "status": "sourced",
    "evidence": "client_data",
-   "sim_note": "Spells and healing are not simulated yet; the Enhancement rotation does not use this."
+   "effects": {
+    "value": [],
+    "status": "sourced",
+    "source": "data/shaman/class.json: the ability of the same name",
+    "note": "Teaches Mana Tide Totem (data/shaman/class.json): the ability of the same name."
+   }
   },
   {
    "id": "healing_way",
@@ -943,7 +1186,7 @@
    },
    "status": "sourced",
    "evidence": "client_data",
-   "sim_note": "Spells and healing are not simulated yet; the Enhancement rotation does not use this."
+   "sim_note": "Healing, threat or reincarnation: no effect on damage dealt."
   },
   {
    "id": "nature_s_swiftness",
@@ -959,7 +1202,12 @@
    },
    "status": "sourced",
    "evidence": "client_data",
-   "sim_note": "Spells and healing are not simulated yet; the Enhancement rotation does not use this."
+   "effects": {
+    "value": [],
+    "status": "sourced",
+    "source": "data/shaman/class.json: the ability of the same name",
+    "note": "Teaches Nature's Swiftness (data/shaman/class.json): the ability of the same name."
+   }
   },
   {
    "id": "purification",
@@ -979,7 +1227,7 @@
    },
    "status": "sourced",
    "evidence": "client_data",
-   "sim_note": "Spells and healing are not simulated yet; the Enhancement rotation does not use this."
+   "sim_note": "Healing, threat or reincarnation: no effect on damage dealt."
   },
   {
    "id": "riptide",
@@ -995,7 +1243,7 @@
    },
    "status": "sourced",
    "evidence": "client_data",
-   "sim_note": "Spells and healing are not simulated yet; the Enhancement rotation does not use this."
+   "sim_note": "Healing, threat or reincarnation: no effect on damage dealt."
   }
  ]
 }

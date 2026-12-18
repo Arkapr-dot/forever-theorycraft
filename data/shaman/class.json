@@ -357,6 +357,24 @@
    "status": "placeholder",
    "source": "cmangos",
    "note": "Spell crits deal 1.5x in Classic. Classic formula, not confirmed for Forever. Shocks crit at the melee crit chance, not the intellect-based spell crit (not modeled)."
+  },
+  "maelstrom_cost_percent_per_stack": {
+   "value": 20.0,
+   "status": "sourced",
+   "source": "fc-site: /talents/shaman (Maelstrom Weapon), /buffs-and-nerfs",
+   "note": "Each Maelstrom Weapon stack takes 20% off the cast time and mana cost of Lightning Bolt (tooltip; hotfix 12 Nov 2026)."
+  },
+  "maelstrom_max_stacks": {
+   "value": 5.0,
+   "status": "sourced",
+   "source": "fc-site: /talents/shaman (Maelstrom Weapon), /buffs-and-nerfs",
+   "note": "Stacks up to 5 times (tooltip)."
+  },
+  "maelstrom_seconds": {
+   "value": 30.0,
+   "status": "sourced",
+   "source": "fc-site: /talents/shaman (Maelstrom Weapon), /buffs-and-nerfs",
+   "note": "Lasts 30 s (tooltip); assumed to refresh with each stack."
   }
  },
  "abilities": {
@@ -429,6 +447,8 @@
     "flat_damage": 531.0,
     "procs_weapon_proc": false,
     "procs_enchants": false,
+    "school": "nature",
+    "spell_power_coefficient": 0.386,
     "ranks": [
      {
       "level": 4,
@@ -476,7 +496,7 @@
    },
    "status": "placeholder",
    "source": "fc-site spellbook: foreverchanges.pro/spellbook/shaman, build 1.60.1.71427, read 15 Dec 2026 (spell ids 8042 to 10414, rank 7 at level 60)",
-   "note": "Rank 7: 450 mana, 6 s cooldown shared with the other shocks, 517 to 545 nature damage (average 531; ranks 1 to 7 from level 4). The interrupt is not simulated. Assumptions: it rolls the spell hit table (Classic 17% miss against a +3 target, lowered by hit) and cannot be dodged; it crits at the character's melee crit chance for 1.5x (Classic); armor does not apply; spell power from gear is not counted (the Forever tooltip lists a 38.6% spell power bonus; the simulation has no spell power stat yet); shocks start neither Flurry nor weapon procs."
+   "note": "Rank 7: 450 mana, 6 s cooldown shared with the other shocks, 517 to 545 nature damage (average 531; ranks 1 to 7 from level 4). The interrupt is not simulated. Assumptions: it rolls the spell hit table (Classic 17% miss against a +3 target, lowered by hit) and cannot be dodged; it crits at the character's melee crit chance for 1.5x (Classic); armor does not apply; spell power from gear is not counted (the Forever tooltip lists a 38.6% spell power bonus; the simulation has no spell power stat yet); shocks start neither Flurry nor weapon procs. Spell power bonus 38.6% of spell power (spell damage from gear, school damage, Mental Quickness) (Forever tooltip); the damage over time of Flame Shock gets none."
   },
   "flame_shock": {
    "value": {
@@ -496,6 +516,8 @@
      "duration": 12.0,
      "tick_interval": 3.0
     },
+    "school": "fire",
+    "spell_power_coefficient": 0.214,
     "ranks": [
      {
       "level": 10,
@@ -543,7 +565,7 @@
    },
    "status": "placeholder",
    "source": "fc-site spellbook: foreverchanges.pro/spellbook/shaman, build 1.60.1.71427, read 15 Dec 2026 (spell ids 8050 to 29228, rank 6 at level 60)",
-   "note": "Rank 6: 410 mana, 6 s cooldown shared with the other shocks, 292 fire damage at once and 320 over 12 s (ranks 1 to 6 from level 10). Assumed: a tick every 3 s (Classic), the damage over time cannot crit. Assumptions: it rolls the spell hit table (Classic 17% miss against a +3 target, lowered by hit) and cannot be dodged; it crits at the character's melee crit chance for 1.5x (Classic); armor does not apply; spell power from gear is not counted (the Forever tooltip lists a 38.6% spell power bonus; the simulation has no spell power stat yet); shocks start neither Flurry nor weapon procs."
+   "note": "Rank 6: 410 mana, 6 s cooldown shared with the other shocks, 292 fire damage at once and 320 over 12 s (ranks 1 to 6 from level 10). Assumed: a tick every 3 s (Classic), the damage over time cannot crit. Assumptions: it rolls the spell hit table (Classic 17% miss against a +3 target, lowered by hit) and cannot be dodged; it crits at the character's melee crit chance for 1.5x (Classic); armor does not apply; spell power from gear is not counted (the Forever tooltip lists a 38.6% spell power bonus; the simulation has no spell power stat yet); shocks start neither Flurry nor weapon procs. Spell power bonus 21.4% of spell power (spell damage from gear, school damage, Mental Quickness): Classic value, not confirmed for Forever; the damage over time of Flame Shock gets none."
   },
   "frost_shock": {
    "value": {
@@ -558,6 +580,8 @@
     "flat_damage": 509.5,
     "procs_weapon_proc": false,
     "procs_enchants": false,
+    "school": "frost",
+    "spell_power_coefficient": 0.386,
     "ranks": [
      {
       "level": 20,
@@ -587,7 +611,7 @@
    },
    "status": "placeholder",
    "source": "fc-site spellbook: foreverchanges.pro/spellbook/shaman, build 1.60.1.71427, read 15 Dec 2026 (spell ids 8056 to 10473, rank 4 at level 58)",
-   "note": "Rank 4 (level 58): 430 mana, 6 s cooldown shared with the other shocks, 495 to 524 frost damage (average 509.5); the slow is not simulated. Assumptions: it rolls the spell hit table (Classic 17% miss against a +3 target, lowered by hit) and cannot be dodged; it crits at the character's melee crit chance for 1.5x (Classic); armor does not apply; spell power from gear is not counted (the Forever tooltip lists a 38.6% spell power bonus; the simulation has no spell power stat yet); shocks start neither Flurry nor weapon procs."
+   "note": "Rank 4 (level 58): 430 mana, 6 s cooldown shared with the other shocks, 495 to 524 frost damage (average 509.5); the slow is not simulated. Assumptions: it rolls the spell hit table (Classic 17% miss against a +3 target, lowered by hit) and cannot be dodged; it crits at the character's melee crit chance for 1.5x (Classic); armor does not apply; spell power from gear is not counted (the Forever tooltip lists a 38.6% spell power bonus; the simulation has no spell power stat yet); shocks start neither Flurry nor weapon procs. Spell power bonus 38.6% of spell power (spell damage from gear, school damage, Mental Quickness): Classic value, not confirmed for Forever; the damage over time of Flame Shock gets none."
   },
   "rage_of_the_farseer": {
    "value": {
@@ -603,6 +627,508 @@
    "status": "placeholder",
    "source": "fc-site spellbook: foreverchanges.pro/spellbook/shaman, build 1.60.1.71427, read 15 Dec 2026 (spell id 425336); fc-site /buffs-and-nerfs (24 Sep 2026: no longer speeds up spellcasting)",
    "note": "Talent. +30% attack speed for 25 s, 3 min cooldown, no mana cost. Assumed: it is off the global cooldown and speeds both hands' swings (not in the tooltip)."
+  },
+  "rockbiter_weapon": {
+   "value": {
+    "icon": "spell_nature_rockbiter",
+    "on_gcd": false,
+    "weapon_proc": {
+     "chance_percent": 0.0,
+     "crit_multiplier": 1.5,
+     "attack_power": 653.0
+    },
+    "ranks": [
+     {
+      "level": 1,
+      "rank": 1,
+      "imbue_attack_power": 50.0
+     },
+     {
+      "level": 8,
+      "rank": 2,
+      "imbue_attack_power": 79.0
+     },
+     {
+      "level": 16,
+      "rank": 3,
+      "imbue_attack_power": 118.0
+     },
+     {
+      "level": 24,
+      "rank": 4,
+      "imbue_attack_power": 194.0
+     },
+     {
+      "level": 34,
+      "rank": 5,
+      "imbue_attack_power": 355.0
+     },
+     {
+      "level": 44,
+      "rank": 6,
+      "imbue_attack_power": 522.0
+     },
+     {
+      "level": 54,
+      "rank": 7,
+      "imbue_attack_power": 653.0
+     }
+    ]
+   },
+   "status": "placeholder",
+   "source": "fc-site spellbook: foreverchanges.pro/spellbook/shaman, build 1.60.1.71427, read 15 Dec 2026 (spell ids 8017 to 16316)",
+   "note": "Imbue (weapon_poisons slots). Rank 7 (level 54): +653 melee attack power (ranks 1 to 7: 50, 79, 118, 194, 355, 522, 653) while it is on a weapon. Assumed: the bonus does not stack when both weapons carry it, and it is the whole attack power gain (the threat part is not simulated). Elemental Weapons raises it by 7/13/20%."
+  },
+  "flametongue_weapon": {
+   "value": {
+    "icon": "spell_fire_flametounge",
+    "on_gcd": false,
+    "weapon_proc": {
+     "chance_percent": 100.0,
+     "min_damage": 35.0,
+     "max_damage": 112.0,
+     "speed_scaled": [1.2, 3.7],
+     "crit_multiplier": 1.5
+    },
+    "ranks": [
+     {
+      "level": 10,
+      "rank": 1,
+      "mana_cost": 30.0,
+      "proc_damage": [4.71, 18.0]
+     },
+     {
+      "level": 18,
+      "rank": 2,
+      "mana_cost": 55.0,
+      "proc_damage": [7.48, 26.0]
+     },
+     {
+      "level": 26,
+      "rank": 3,
+      "mana_cost": 80.0,
+      "proc_damage": [13.0, 42.0]
+     },
+     {
+      "level": 36,
+      "rank": 4,
+      "mana_cost": 105.0,
+      "proc_damage": [21.0, 69.0]
+     },
+     {
+      "level": 46,
+      "rank": 5,
+      "mana_cost": 130.0,
+      "proc_damage": [30.0, 95.0]
+     },
+     {
+      "level": 56,
+      "rank": 6,
+      "mana_cost": 155.0,
+      "proc_damage": [35.0, 112.0]
+     }
+    ]
+   },
+   "status": "placeholder",
+   "source": "fc-site spellbook: foreverchanges.pro/spellbook/shaman, build 1.60.1.71427, read 15 Dec 2026 (spell ids 8024 to 16342)",
+   "note": "Imbue (weapon_poisons slots). Rank 6 (level 56): each hit causes 35 to 112 fire damage depending on weapon speed (ranks 1 to 6 in the spellbook). Assumed: the range runs linearly over weapon speeds 1.2 to 3.7 (Classic's range ratio 0.324 = 1.2 / 3.7 fits), it hits with every landed weapon hit of its hand, is not resisted, crits like a melee hit for 1.5x, spell power adds nothing. Elemental Weapons raises it by 5/10/15%. Check in game."
+  },
+  "frostbrand_weapon": {
+   "value": {
+    "icon": "spell_frost_frostbrand",
+    "on_gcd": false,
+    "weapon_proc": {
+     "chance_percent": 0.0,
+     "procs_per_minute": 9.0,
+     "min_damage": 169.0,
+     "max_damage": 169.0,
+     "crit_multiplier": 1.5
+    },
+    "ranks": [
+     {
+      "level": 20,
+      "rank": 1,
+      "mana_cost": 60.0,
+      "proc_damage": [45.0, 45.0]
+     },
+     {
+      "level": 28,
+      "rank": 2,
+      "mana_cost": 85.0,
+      "proc_damage": [72.0, 72.0]
+     },
+     {
+      "level": 38,
+      "rank": 3,
+      "mana_cost": 110.0,
+      "proc_damage": [117.0, 117.0]
+     },
+     {
+      "level": 48,
+      "rank": 4,
+      "mana_cost": 135.0,
+      "proc_damage": [159.0, 159.0]
+     },
+     {
+      "level": 58,
+      "rank": 5,
+      "mana_cost": 160.0,
+      "proc_damage": [169.0, 169.0]
+     }
+    ]
+   },
+   "status": "placeholder",
+   "source": "fc-site spellbook: foreverchanges.pro/spellbook/shaman, build 1.60.1.71427, read 15 Dec 2026 (spell ids 8033 to 16356)",
+   "note": "Imbue (weapon_poisons slots). Rank 5 (level 58): each hit has a chance of 169 frost damage and a 25% slow. The chance is not in the tooltip: assumed 9 procs per minute (Classic, per weapon), not resisted, crits 1.5x. Elemental Weapons raises the damage by 5/10/15%. The slow is not simulated."
+  },
+  "lightning_bolt": {
+   "value": {
+    "icon": "spell_nature_lightning",
+    "mana_cost": 220.0,
+    "cast_time": 2.5,
+    "on_gcd": true,
+    "can_crit": true,
+    "ranged": true,
+    "spell": true,
+    "school": "nature",
+    "spell_power_coefficient": 0.714,
+    "flat_damage": 361.5,
+    "blocks_auto_shot": true,
+    "procs_weapon_proc": false,
+    "procs_enchants": false,
+    "ranks": [
+     {
+      "level": 1,
+      "rank": 1,
+      "mana_cost": 15.0,
+      "flat_damage": 16.5
+     },
+     {
+      "level": 8,
+      "rank": 2,
+      "mana_cost": 30.0,
+      "flat_damage": 30.5
+     },
+     {
+      "level": 14,
+      "rank": 3,
+      "mana_cost": 45.0,
+      "flat_damage": 53.5
+     },
+     {
+      "level": 20,
+      "rank": 4,
+      "mana_cost": 60.0,
+      "flat_damage": 75.5
+     },
+     {
+      "level": 26,
+      "rank": 5,
+      "mana_cost": 85.0,
+      "flat_damage": 112.5
+     },
+     {
+      "level": 32,
+      "rank": 6,
+      "mana_cost": 110.0,
+      "flat_damage": 153.0
+     },
+     {
+      "level": 38,
+      "rank": 7,
+      "mana_cost": 135.0,
+      "flat_damage": 199.0
+     },
+     {
+      "level": 44,
+      "rank": 8,
+      "mana_cost": 160.0,
+      "flat_damage": 247.5
+     },
+     {
+      "level": 50,
+      "rank": 9,
+      "mana_cost": 190.0,
+      "flat_damage": 303.0
+     },
+     {
+      "level": 56,
+      "rank": 10,
+      "mana_cost": 220.0,
+      "flat_damage": 361.5
+     }
+    ]
+   },
+   "status": "placeholder",
+   "source": "fc-site spellbook: foreverchanges.pro/spellbook/shaman, build 1.60.1.71427, read 15 Dec 2026 (spell ids 403 to 15208, rank 10 at level 56)",
+   "note": "Rank 10: 220 mana, 2.5 s cast, 342 to 381 nature damage (average 361.5), spell power bonus 71.4% (Forever tooltip). Lower ranks 1 to 3 cast in 1.5 to 2.5 s and have other bonuses (not modeled: the top-rank cast time is used). Assumptions (Classic rules, not confirmed for Forever): spell hit table and crit as for the shocks, crit 1.5x, a cast blocks melee swings until it ends (cmangos: no melee while casting), mana is paid when the cast ends, damage grows with spell power by the coefficient."
+  },
+  "chain_lightning": {
+   "value": {
+    "icon": "spell_nature_chainlightning",
+    "mana_cost": 495.0,
+    "cast_time": 2.5,
+    "cooldown": 6.0,
+    "on_gcd": true,
+    "can_crit": true,
+    "ranged": true,
+    "spell": true,
+    "school": "nature",
+    "spell_power_coefficient": 0.714,
+    "flat_damage": 523.5,
+    "blocks_auto_shot": true,
+    "procs_weapon_proc": false,
+    "procs_enchants": false,
+    "ranks": [
+     {
+      "level": 32,
+      "rank": 1,
+      "mana_cost": 245.0,
+      "flat_damage": 222.0
+     },
+     {
+      "level": 40,
+      "rank": 2,
+      "mana_cost": 360.0,
+      "flat_damage": 359.0
+     },
+     {
+      "level": 48,
+      "rank": 3,
+      "mana_cost": 425.0,
+      "flat_damage": 441.5
+     },
+     {
+      "level": 56,
+      "rank": 4,
+      "mana_cost": 495.0,
+      "flat_damage": 523.5
+     }
+    ]
+   },
+   "status": "placeholder",
+   "source": "fc-site spellbook: foreverchanges.pro/spellbook/shaman, build 1.60.1.71427, read 15 Dec 2026 (spell ids 421 to 10605, rank 4 at level 56)",
+   "note": "Rank 4: 495 mana, 2.5 s cast, 6 s cooldown, 495 to 552 nature damage (average 523.5). Jumps to 2 more targets at -30% each: not simulated (single target). Spell power bonus assumed 71.4% like Lightning Bolt (not in the tooltip). Assumptions (Classic rules, not confirmed for Forever): spell hit table and crit as for the shocks, crit 1.5x, a cast blocks melee swings until it ends (cmangos: no melee while casting), mana is paid when the cast ends, damage grows with spell power by the coefficient."
+  },
+  "fire_nova": {
+   "value": {
+    "icon": "spell_fire_sealoffire",
+    "mana_cost": 375.0,
+    "cooldown": 10.0,
+    "on_gcd": true,
+    "can_crit": true,
+    "ranged": true,
+    "spell": true,
+    "school": "fire",
+    "spell_power_coefficient": 0.214,
+    "flat_damage": 245.5,
+    "procs_weapon_proc": false,
+    "procs_enchants": false,
+    "ranks": [
+     {
+      "level": 12,
+      "rank": 1,
+      "mana_cost": 65.0,
+      "flat_damage": 35.0
+     },
+     {
+      "level": 22,
+      "rank": 2,
+      "mana_cost": 120.0,
+      "flat_damage": 58.0
+     },
+     {
+      "level": 32,
+      "rank": 3,
+      "mana_cost": 210.0,
+      "flat_damage": 134.5
+     },
+     {
+      "level": 42,
+      "rank": 4,
+      "mana_cost": 290.0,
+      "flat_damage": 184.5
+     },
+     {
+      "level": 52,
+      "rank": 5,
+      "mana_cost": 375.0,
+      "flat_damage": 245.5
+     }
+    ]
+   },
+   "status": "placeholder",
+   "source": "fc-site spellbook: foreverchanges.pro/spellbook/shaman, build 1.60.1.71427, read 15 Dec 2026 (spell ids 408341 to 408345, rank 5 at level 52)",
+   "note": "Rank 5: 375 mana, 10 s cooldown, 232 to 259 fire damage (average 245.5) to enemies within 10 yd of your active Fire totem. Assumes a Fire totem is out (put Searing or Magma Totem first in the rotation; not checked). Spell power bonus assumed 21.4% (Classic, unconfirmed; the Forever tooltip was rewritten). Spell hit table and crit as for the shocks."
+  },
+  "searing_totem": {
+   "value": {
+    "icon": "spell_fire_searingtotem",
+    "mana_cost": 170.0,
+    "on_gcd": true,
+    "can_crit": true,
+    "spell": true,
+    "cannot_miss": true,
+    "school": "fire",
+    "dot": {
+     "total_damage": 1175.0,
+     "duration": 55.0,
+     "tick_interval": 2.2,
+     "can_crit": true
+    },
+    "procs_weapon_proc": false,
+    "procs_enchants": false,
+    "ranks": [
+     {
+      "level": 10,
+      "rank": 1,
+      "mana_cost": 25.0,
+      "dot_total_damage": 250.0
+     },
+     {
+      "level": 20,
+      "rank": 2,
+      "mana_cost": 45.0,
+      "dot_total_damage": 375.0
+     },
+     {
+      "level": 30,
+      "rank": 3,
+      "mana_cost": 75.0,
+      "dot_total_damage": 550.0
+     },
+     {
+      "level": 40,
+      "rank": 4,
+      "mana_cost": 110.0,
+      "dot_total_damage": 750.0
+     },
+     {
+      "level": 50,
+      "rank": 5,
+      "mana_cost": 145.0,
+      "dot_total_damage": 975.0
+     },
+     {
+      "level": 60,
+      "rank": 6,
+      "mana_cost": 170.0,
+      "dot_total_damage": 1175.0
+     }
+    ]
+   },
+   "status": "placeholder",
+   "source": "fc-site spellbook: foreverchanges.pro/spellbook/shaman, build 1.60.1.71427, read 15 Dec 2026 (spell ids 3599 to 10438, rank 6 at level 60)",
+   "note": "Rank 6: 170 mana, 55 s, repeatedly attacks for 40 to 54 fire damage (average 47). Assumed: one attack every 2.2 s (Classic; 25 attacks, 1175 damage), never misses, no spell power, may crit (Elemental Fury names it). Only one Fire totem at a time is not enforced."
+  },
+  "magma_totem": {
+   "value": {
+    "icon": "spell_fire_selfdestruct",
+    "mana_cost": 650.0,
+    "on_gcd": true,
+    "can_crit": true,
+    "spell": true,
+    "cannot_miss": true,
+    "school": "fire",
+    "dot": {
+     "total_damage": 730.0,
+     "duration": 20.0,
+     "tick_interval": 2.0,
+     "can_crit": true
+    },
+    "procs_weapon_proc": false,
+    "procs_enchants": false,
+    "ranks": [
+     {
+      "level": 26,
+      "rank": 1,
+      "mana_cost": 230.0,
+      "dot_total_damage": 200.0
+     },
+     {
+      "level": 36,
+      "rank": 2,
+      "mana_cost": 360.0,
+      "dot_total_damage": 350.0
+     },
+     {
+      "level": 46,
+      "rank": 3,
+      "mana_cost": 500.0,
+      "dot_total_damage": 520.0
+     },
+     {
+      "level": 56,
+      "rank": 4,
+      "mana_cost": 650.0,
+      "dot_total_damage": 730.0
+     }
+    ]
+   },
+   "status": "placeholder",
+   "source": "fc-site spellbook: foreverchanges.pro/spellbook/shaman, build 1.60.1.71427, read 15 Dec 2026 (spell ids 8190 to 10587, rank 4 at level 56)",
+   "note": "Rank 4: 650 mana, 20 s, 73 fire damage every 2 s to creatures within 8 yards (730 on one target). Never misses, no spell power; may crit (Elemental Fury names it)."
+  },
+  "lightning_mastery": {
+   "value": {
+    "icon": "spell_nature_lightning",
+    "talent": "lightning_mastery",
+    "cooldown": 120.0,
+    "on_gcd": false,
+    "buff": {
+     "duration": 15.0,
+     "cast_less": 0.5,
+     "cast_less_for": ["lightning_bolt"],
+     "no_cooldown_for": ["chain_lightning"]
+    }
+   },
+   "status": "placeholder",
+   "source": "fc-site spellbook: foreverchanges.pro/spellbook/shaman, build 1.60.1.71427, read 15 Dec 2026 (spell id 16166); fc-site: /talents/shaman (build 1.60.1.71427, read 15 Dec 2026)",
+   "note": "Talent. 15 s: Lightning Bolt casts 0.5 s faster and Chain Lightning has no cooldown; 2 min cooldown, off the global cooldown (assumed)."
+  },
+  "nature_s_swiftness": {
+   "value": {
+    "icon": "spell_nature_ravenform",
+    "talent": "nature_s_swiftness",
+    "cooldown": 180.0,
+    "on_gcd": false,
+    "buff": {
+     "duration": 3600.0,
+     "instant_for": ["lightning_bolt", "chain_lightning"]
+    }
+   },
+   "status": "placeholder",
+   "source": "fc-site spellbook: foreverchanges.pro/spellbook/shaman, build 1.60.1.71427, read 15 Dec 2026 (spell id 16188)",
+   "note": "Talent. 3 min cooldown; the next Nature spell (Lightning Bolt, Chain Lightning) is instant. Assumed off the global cooldown; the buff has no time limit here (it lasts until used)."
+  },
+  "water_shield": {
+   "value": {
+    "icon": "ability_shaman_watershield",
+    "talent": "water_shield",
+    "cooldown": 1.0,
+    "on_gcd": true,
+    "buff": {
+     "duration": 600.0,
+     "mana_on_spell_crit_percent": 2.0,
+     "charges": 3
+    }
+   },
+   "status": "placeholder",
+   "source": "fc-site spellbook: foreverchanges.pro/spellbook/shaman, build 1.60.1.71427, read 15 Dec 2026 (spell id 408510)",
+   "note": "Talent. 10 min, 3 globes: a critical spell restores 2% of maximum mana, expending one. Hits taken also trigger it in game; the simulation has no incoming attacks, so only crits count (3 globes per use). Assumed off the global cooldown, no mana cost (none in the spellbook)."
+  },
+  "mana_tide_totem": {
+   "value": {
+    "icon": "spell_frost_summonwaterelemental",
+    "talent": "mana_tide_totem",
+    "mana_cost": 60.0,
+    "cooldown": 300.0,
+    "on_gcd": true,
+    "mana_gain": 1160.0
+   },
+   "status": "placeholder",
+   "source": "fc-site spellbook: foreverchanges.pro/spellbook/shaman, build 1.60.1.71427, read 15 Dec 2026 (spell ids 16190 to 1325256, rank 4 at level 58)",
+   "note": "Talent. Rank 4: 60 mana, 5 min cooldown, restores 290 mana every 3 s for 12 s to the group: 1160 mana for the shaman, in one go (the ticks are not spread out; used only when it fits the mana pool)."
   }
  },
  "races": {

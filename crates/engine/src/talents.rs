@@ -99,6 +99,9 @@ pub struct Trigger {
     /// Chance per rank in percent that a hit or crit starts it; none means always.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub chance_percent_per_rank: Option<f64>,
+    /// The first use of a covered ability that hits ends it (Stormstrike's debuff).
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub single_use: bool,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, Serialize)]
@@ -203,6 +206,26 @@ pub enum EffectKind {
     /// Attack power of an imbue's extra attacks, in percent (Elemental Weapons on
     /// Windfury Weapon).
     WeaponProcPowerPercent,
+    /// Total intellect, in percent (Ancestral Knowledge).
+    IntellectPercent,
+    /// Total stamina, in percent (Toughness).
+    StaminaPercent,
+    /// Spell hit chance in percentage points (Maelstrom Weapon, Tidal Focus): not melee hit.
+    SpellHitPercent,
+    /// Spell power per point of intellect, as a share (Mental Quickness).
+    SpellPowerPerIntellect,
+    /// Cast time, in seconds (negative is shorter): Elemental Alacrity.
+    CastTimeSeconds,
+    /// Maelstrom Weapon: procs per minute by rank; each landed melee hit rolls the weapon's
+    /// speed share of it, and a proc adds a stack for the next Lightning Bolt.
+    MaelstromWeapon,
+    /// Damage in percent per Maelstrom Weapon stack on the Lightning Bolt it empties.
+    MaelstromDamagePercent,
+    /// Chance in percent that a cast of the listed spells casts a second one for half
+    /// damage at no cost (Lightning Overload).
+    LightningOverloadPercent,
+    /// Chance in percent that a damage spell gives a free next damage spell (Elemental Focus).
+    ClearcastingPercent,
     /// Frenzy: with the trigger's chance, a crit of the pet gives it `amount` percent
     /// attack speed for the trigger's seconds. Only the pet model reads it.
     PetFrenzy,
@@ -236,6 +259,13 @@ pub struct TalentBonuses {
     pub attack_power: f64,
     pub attack_power_per_intellect: f64,
     pub strength_percent: f64,
+    pub intellect_percent: f64,
+    pub stamina_percent: f64,
+    pub spell_hit_percent: f64,
+    pub spell_power_per_intellect: f64,
+    /// Maelstrom Weapon: procs per minute and damage percent per stack.
+    pub maelstrom: Option<(f64, f64)>,
+    pub clearcasting_percent: f64,
     /// Regeneration while casting that is always on, in percent.
     pub regen_while_casting_percent: f64,
     pub off_hand_damage_percent: f64,
@@ -289,6 +319,16 @@ pub struct TriggeredEffect {
     pub trigger: Trigger,
     pub amount: f64,
     pub chance: f64,
+    /// The sources the effect works on (none: all).
+    pub applies_to: Option<Vec<String>>,
+}
+
+impl TriggeredEffect {
+    pub fn covers(&self, source: &str) -> bool {
+        self.applies_to
+            .as_ref()
+            .is_none_or(|a| a.iter().any(|x| x == source))
+    }
 }
 
 impl TalentBonuses {
@@ -372,6 +412,15 @@ impl TalentBonuses {
     /// More extra-attack power of the weapon imbue `source`, in percent.
     pub fn weapon_proc_power_percent(&self, source: &str) -> f64 {
         self.sum(EffectKind::WeaponProcPowerPercent, source)
+    }
+
+    pub fn cast_time_seconds(&self, source: &str) -> f64 {
+        self.sum(EffectKind::CastTimeSeconds, source)
+    }
+
+    /// Chance in percent that a cast of `source` casts a free second one for half damage.
+    pub fn overload_percent(&self, source: &str) -> f64 {
+        self.sum(EffectKind::LightningOverloadPercent, source)
     }
 
     pub fn cooldown_seconds(&self, source: &str) -> f64 {
@@ -516,9 +565,11 @@ pub fn talent_bonuses(
                         | EffectKind::RegenWhileCastingPercent
                         | EffectKind::PoisonDamagePercent
                         | EffectKind::PoisonChancePercent
+                        | EffectKind::DamagePercent
+                        | EffectKind::CritPercent
                 ) {
                     return Err(format!(
-                        "{}: only regeneration and poison effects can have a trigger",
+                        "{}: only regeneration, poison, damage and crit effects can have a trigger",
                         t.name
                     ));
                 }
@@ -531,6 +582,7 @@ pub fn talent_bonuses(
                     trigger: trigger.clone(),
                     amount: v,
                     chance,
+                    applies_to: e.abilities.clone(),
                 });
                 continue;
             }
@@ -543,6 +595,17 @@ pub fn talent_bonuses(
                 EffectKind::AttackPowerPerIntellect => out.attack_power_per_intellect += v,
                 EffectKind::AttackPowerPerLevel => out.attack_power += v * c.level as f64,
                 EffectKind::StrengthPercent => out.strength_percent += v,
+                EffectKind::IntellectPercent => out.intellect_percent += v,
+                EffectKind::StaminaPercent => out.stamina_percent += v,
+                EffectKind::SpellHitPercent => out.spell_hit_percent += v,
+                EffectKind::SpellPowerPerIntellect => out.spell_power_per_intellect += v,
+                EffectKind::ClearcastingPercent => out.clearcasting_percent += v,
+                EffectKind::MaelstromWeapon => {
+                    out.maelstrom = Some((v, out.maelstrom.map_or(0.0, |m| m.1)))
+                }
+                EffectKind::MaelstromDamagePercent => {
+                    out.maelstrom = Some((out.maelstrom.map_or(0.0, |m| m.0), v))
+                }
                 EffectKind::OffHandDamagePercent => out.off_hand_damage_percent += v,
                 EffectKind::MaxEnergy => out.max_energy += v,
                 EffectKind::ArmorIgnorePercent => out.armor_ignore_percent += v,

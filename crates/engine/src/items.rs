@@ -516,6 +516,13 @@ pub fn apply_gear(
                     .entry(s["energy_cost_".len()..].to_string())
                     .or_default() += v;
             }
+            "spell_damage" => out.gear_spell_power += v,
+            "spell_crit_percent" => out.gear_spell_crit_percent += v,
+            s if s.ends_with("_spell_damage") => {
+                *out.gear_school_spell_power
+                    .entry(s["".len()..s.len() - "_spell_damage".len()].to_string())
+                    .or_default() += v;
+            }
             "hit_percent" => out.gear_hit_percent += v,
             "dodge_reduction_percent" => out.gear_dodge_reduction_percent += v,
             s if [&skill, &off_skill, &shoot_skill]

@@ -299,6 +299,10 @@ impl<'a> Model<'a> {
         out.tally[row].credit(dmg, out.on_add);
         out.add(t, dmg);
         log(out, t, row, outcome_name(o), dmg);
+        // Forever: a crit of an extra attack starts Flurry too (assumed; it uses no swing of it).
+        if o == Outcome::Crit {
+            self.on_melee_crit(t, rap, out);
+        }
         if landed(o) {
             self.poison_proc(false, t, rap, rng, out, trigger_until, log, false);
             self.hit_procs(
@@ -582,7 +586,24 @@ impl<'a> Model<'a> {
             0.0
         };
         let energy = a.energy_conversion * self.spare_energy.get();
-        (weapon + a.flat_damage + a.rap_coefficient * rap + combo_damage + rage_bonus + energy)
+        let spell_power = if a.spell_power_coefficient > 0.0 {
+            let school = a
+                .school
+                .as_ref()
+                .and_then(|k| self.school_power.get(k))
+                .copied()
+                .unwrap_or(0.0);
+            a.spell_power_coefficient * (self.spell_power + school)
+        } else {
+            0.0
+        };
+        (weapon
+            + a.flat_damage
+            + spell_power
+            + a.rap_coefficient * rap
+            + combo_damage
+            + rage_bonus
+            + energy)
             * self.damage_mult[i + 1]
             * armor
             * crit

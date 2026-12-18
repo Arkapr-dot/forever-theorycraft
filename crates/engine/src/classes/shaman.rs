@@ -21,6 +21,12 @@ impl ClassRules for Shaman {
         let a = attributes(data, c, used)?;
         let t = talent_bonuses(data, c, used)?;
         let (weapon, _) = weapon(data, c, used)?;
+        // Ancestral Knowledge and Toughness: a share of total intellect and stamina; the
+        // extra points add mana and health at the same rate as the first ones above 20.
+        let intellect = a.intellect * (1.0 + t.intellect_percent / 100.0);
+        let stamina = a.stamina * (1.0 + t.stamina_percent / 100.0);
+        let mana = a.mana + (intellect - a.intellect) * data.value(used, "mana_per_intellect")?;
+        let health = a.health + (stamina - a.stamina) * data.value(used, "health_per_stamina")?;
         // Dual wield with a weapon in each hand; a chosen main-hand weapon alone
         // (a two-hander, or an empty off hand) swings by itself.
         let dual_wield =
@@ -67,7 +73,8 @@ impl ClassRules for Shaman {
             + v("ap_offset")?
             + c.gear_attack_power
             + t.attack_power
-            + t.attack_power_per_intellect * a.intellect;
+            + t.attack_power_per_intellect * intellect
+            + imbue_attack_power(data, c, &t);
 
         // Agility per 1% crit moves linearly from level 1 to level 60 (Classic shaman).
         let level = c.level as f64;
@@ -101,11 +108,11 @@ impl ClassRules for Shaman {
         Ok(Stats {
             strength: a.strength,
             agility: a.agility,
-            stamina: a.stamina,
-            intellect: a.intellect,
+            stamina,
+            intellect,
             spirit: a.spirit,
-            health: a.health,
-            mana: a.mana,
+            health,
+            mana,
             weapon,
             ammo_dps: 0.0,
             attack_power,
@@ -145,4 +152,22 @@ impl ClassRules for Shaman {
             }),
         ]
     }
+}
+
+/// Attack power of a Rockbiter Weapon imbue: the best one on either weapon, with Elemental
+/// Weapons (it does not stack with itself; not checked in game).
+fn imbue_attack_power(data: &ClassData, c: &Character, t: &crate::talents::TalentBonuses) -> f64 {
+    data.coatings(c)
+        .iter()
+        .flatten()
+        .filter_map(|id| {
+            let a = data
+                .abilities
+                .get(id)?
+                .value
+                .at_rank(c.level, c.ability_ranks.get(id).copied());
+            let p = a.weapon_proc?;
+            Some(p.attack_power * (1.0 + t.weapon_proc_power_percent(id) / 100.0))
+        })
+        .fold(0.0, f64::max)
 }

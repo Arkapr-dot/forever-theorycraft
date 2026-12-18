@@ -123,6 +123,18 @@ impl<'a> Model<'a> {
             Some(sh) if ranged => sh.weapon.speed,
             _ => self.hand_speed(off_hand),
         };
+        // Maelstrom Weapon: a landed melee hit may add a stack for Lightning Bolt.
+        if let Some(m) = &self.maelstrom
+            && !ranged
+            && rng.unit() * 100.0 < m.per_minute * speed / 60.0 * 100.0
+        {
+            out.maelstrom_stacks = if out.maelstrom_until > t + EPS {
+                (out.maelstrom_stacks + 1).min(m.max_stacks)
+            } else {
+                1
+            };
+            out.maelstrom_until = t + m.seconds;
+        }
         for (k, p) in self.procs.iter().enumerate() {
             if p.auto_shot
                 || (p.main_hand_only && off_hand)
@@ -301,8 +313,11 @@ impl<'a> Model<'a> {
                 .map(|(e, _)| e.amount)
                 .sum()
         };
-        let chance =
-            p.chance_percent + self.poison_chance_bonus + active(EffectKind::PoisonChancePercent);
+        let chance = match p.procs_per_minute {
+            Some(ppm) => ppm * self.hand_speed(off_hand) / 60.0 * 100.0,
+            None => p.chance_percent,
+        } + self.poison_chance_bonus
+            + active(EffectKind::PoisonChancePercent);
         if rng.unit() * 100.0 >= chance {
             return;
         }
@@ -326,7 +341,8 @@ impl<'a> Model<'a> {
             }
             return;
         }
-        if rng.unit() * 100.0 < p.resist_percent.max(self.st().miss_percent) {
+        let imbue = p.speed_scaled.is_some() || p.procs_per_minute.is_some();
+        if !imbue && rng.unit() * 100.0 < p.resist_percent.max(self.st().miss_percent) {
             out.tally[i + 1].misses += 1.0;
             log(out, t, i + 1, "resist", 0.0);
             return;
@@ -354,7 +370,16 @@ impl<'a> Model<'a> {
             log(out, t, i + 1, "apply", 0.0);
             return;
         }
-        let mut dmg = p.min_damage + rng.unit() * (p.max_damage - p.min_damage);
+        // Flametongue: the damage range is spread over weapon speeds (the hitting weapon's).
+        let (low, high) = match p.speed_scaled {
+            Some([slow, shigh]) => {
+                let at = ((self.hand_speed(off_hand) - slow) / (shigh - slow)).clamp(0.0, 1.0);
+                let mid = p.min_damage + (p.max_damage - p.min_damage) * at;
+                (mid, mid)
+            }
+            None => (p.min_damage, p.max_damage),
+        };
+        let mut dmg = low + rng.unit() * (high - low);
         let crit = rng.unit() * 100.0 < self.crit();
         if crit {
             dmg *= p.crit_multiplier;
@@ -371,6 +396,43 @@ impl<'a> Model<'a> {
         tl.credit(dmg, out.on_add);
         out.add(t, dmg);
         log(out, t, i + 1, if crit { "crit" } else { "hit" }, dmg);
+    }
+
+    /// Damage multiplier of ability `i` from temporary talent effects running at `t`
+    /// (Stormstrike's debuff, which a landed hit ends) and from Maelstrom Weapon stacks.
+    /// Stacks are emptied by the Lightning Bolt that lands.
+    pub(super) fn spell_boosts(
+        &self,
+        i: usize,
+        o: Outcome,
+        t: f64,
+        out: &mut RunOut,
+        trigger_until: &mut [f64],
+    ) -> f64 {
+        let name = &self.abilities[i].0;
+        let mut factor = 1.0;
+        for (k, e) in self.triggered.iter().enumerate() {
+            if e.kind == EffectKind::DamagePercent
+                && e.applies_to.is_some()
+                && e.covers(name)
+                && trigger_until[k] > t + EPS
+            {
+                factor *= 1.0 + e.amount / 100.0;
+                if e.trigger.single_use && landed(o) {
+                    trigger_until[k] = t;
+                }
+            }
+        }
+        if let Some(m) = &self.maelstrom
+            && m.spell == i
+        {
+            let stacks = self.stacks_at(out, t);
+            factor *= 1.0 + m.damage_percent_per_stack * stacks as f64 / 100.0;
+            if landed(o) {
+                out.maelstrom_stacks = 0;
+            }
+        }
+        factor
     }
 
     /// Applies ability `i` at time `t`; returns its direct damage.
@@ -405,6 +467,9 @@ impl<'a> Model<'a> {
             let mut covered = out.buff_time[i];
             out.refresh(self.fight, &mut covered, &mut buff_until[i], t, until);
             out.buff_time[i] = covered;
+            if b.charges > 0 {
+                out.water_charges = b.charges;
+            }
             if out.record && out.log.len() < LOG_LIMIT {
                 out.log.push(LogEntry {
                     time: t,
@@ -507,7 +572,11 @@ impl<'a> Model<'a> {
                 self.roll_sure(rng, a.can_crit)
             }
         } else if a.spell {
-            let crit = if a.can_crit { self.crit() + bonus } else { 0.0 };
+            let crit = if a.can_crit {
+                self.crit() + self.spell_crit_bonus + bonus
+            } else {
+                0.0
+            };
             self.roll_with_miss(rng, self.spell_miss, crit)
         } else if self.stats.melee.is_some() {
             self.roll_table(rng, false, a.off_hand, a.can_crit, bonus)
@@ -555,7 +624,8 @@ impl<'a> Model<'a> {
                 dmg = self.direct_damage(i, o, rng, rap, points, t, a.off_hand, debuff)
                     * self.damage_factor(t)
                     * poisoned
-                    * bleeding;
+                    * bleeding
+                    * self.spell_boosts(i, o, t, out, trigger_until);
                 extra.energy_spent = a.energy_conversion > 0.0;
             }
             if let Some(d) = &a.dot {
@@ -680,6 +750,18 @@ impl<'a> Model<'a> {
             );
         }
         let any_crit = o == Outcome::Crit || off_crit;
+        // Water Shield: a critical spell restores mana, one globe at a time.
+        if a.spell && o == Outcome::Crit && out.water_charges > 0 {
+            let percent: f64 = (0..self.abilities.len())
+                .filter(|&j| buff_until[j] > t + EPS)
+                .filter_map(|j| self.abilities[j].1.buff.as_ref())
+                .map(|b| b.mana_on_spell_crit_percent)
+                .sum();
+            if percent > 0.0 {
+                out.water_charges -= 1;
+                extra.mana_gain += percent / 100.0 * self.stats.mana;
+            }
+        }
         // Forever: melee abilities use up Flurry's swings. They do not trigger Unbridled Wrath
         // (combat log: about 10% of Bloodthirst and Execute hits, against 60% of white hits).
         if self.stats.melee.is_some()
@@ -744,6 +826,39 @@ impl<'a> Model<'a> {
                         self.stats.melee.is_none(),
                     );
                 }
+            }
+        }
+        // A damage spell may make the next one free (Elemental Focus), and Lightning
+        // Overload may add a second hit of half damage that rolls on its own.
+        if a.spell {
+            if self.clearcast_percent > 0.0 && rng.unit() * 100.0 < self.clearcast_percent {
+                out.clearcast = true;
+            }
+            let chance = self.overload[i];
+            if a.deals_direct_damage() && chance > 0.0 && rng.unit() * 100.0 < chance {
+                let crit = if a.can_crit {
+                    self.crit() + self.spell_crit_bonus + bonus
+                } else {
+                    0.0
+                };
+                let oo = self.roll_with_miss(rng, self.spell_miss, crit);
+                let tl = &mut out.tally[i + 1];
+                tl.casts += 1.0;
+                let mut half = 0.0;
+                match oo {
+                    Outcome::Miss | Outcome::Dodge => tl.misses += 1.0,
+                    Outcome::Crit => tl.crits += 1.0,
+                    _ => tl.hits += 1.0,
+                }
+                if landed(oo) {
+                    half = 0.5
+                        * self.direct_damage(i, oo, rng, rap, points, t, false, debuff)
+                        * self.damage_factor(t)
+                        * self.spell_boosts(i, oo, t, out, trigger_until);
+                    out.tally[i + 1].credit(half, out.on_add);
+                    out.add(t, half);
+                }
+                log(out, t, i + 1, "overload", half);
             }
         }
         // Talent effects started by this ability's hit or crit.

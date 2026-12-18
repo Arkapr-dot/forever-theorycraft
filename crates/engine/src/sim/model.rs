@@ -3,6 +3,19 @@
 use super::*;
 
 /// Everything fixed for one character and data file.
+/// Maelstrom Weapon: melee hits give stacks that speed up and strengthen Lightning Bolt.
+#[derive(Debug, Clone)]
+pub(super) struct MaelstromModel {
+    pub(super) per_minute: f64,
+    pub(super) damage_percent_per_stack: f64,
+    /// Cast time and mana cost cut per stack, in percent.
+    pub(super) cost_percent_per_stack: f64,
+    pub(super) max_stacks: u32,
+    pub(super) seconds: f64,
+    /// The ability it empties.
+    pub(super) spell: usize,
+}
+
 pub(crate) struct Model<'a> {
     pub(super) fight: &'a Fight,
     pub(super) stats: Stats,
@@ -12,6 +25,8 @@ pub(crate) struct Model<'a> {
     pub(super) on_add: Cell<Option<(usize, f64)>>,
     /// Crit chance in percent from on-use buffs running now.
     pub(super) use_crit_now: Cell<f64>,
+    /// Melee crit from temporary talent effects running now (Elemental Devastation).
+    pub(super) melee_crit_now: Cell<f64>,
     pub(super) auto: &'a AutoAttack,
     /// Abilities after talents (mana cost, cooldown).
     pub(super) abilities: Vec<(String, Ability)>,
@@ -48,6 +63,16 @@ pub(crate) struct Model<'a> {
     pub(super) gaps: Vec<Gap>,
     /// Miss chance of spells (shocks) against the boss, in percent.
     pub(super) spell_miss: f64,
+    /// Spell crit chance beyond the melee crit chance (gear), in percent.
+    pub(super) spell_crit_bonus: f64,
+    /// Spell power of the character per damage school (`None`: no school), see `spell_power_of`.
+    pub(super) spell_power: f64,
+    pub(super) school_power: std::collections::BTreeMap<String, f64>,
+    /// Chance in percent per ability that a cast casts a free second one for half damage.
+    pub(super) overload: Vec<f64>,
+    /// Chance in percent that a damage spell makes the next one free.
+    pub(super) clearcast_percent: f64,
+    pub(super) maelstrom: Option<MaelstromModel>,
     pub(super) rap_norm_speed: f64,
     /// Energy classes: maximum, gain per tick and seconds per tick (0 maximum for other classes).
     pub(super) energy_max: f64,
@@ -276,6 +301,15 @@ impl<'a> Model<'a> {
                     continue; // talent not taken: the rotation skips the ability
                 }
             }
+            if let Some(first) = tagged.value.ranks.iter().map(|r| r.level).min()
+                && tagged.value.talent.is_none()
+                && c.level < first
+            {
+                return Err(format!(
+                    "{name} is first learned at level {first}, a level {} character cannot use it",
+                    c.level
+                ));
+            }
             let chosen = c.ability_ranks.get(name).copied();
             if let Some(r) = chosen {
                 if !tagged.value.has_rank(r) || r > c.level {
@@ -313,8 +347,14 @@ impl<'a> Model<'a> {
             .max(0.0);
             a.rage_cost = (a.rage_cost + talents.rage_cost(name)).max(0.0);
             a.cooldown = (a.cooldown + talents.cooldown_seconds(name)).max(0.0);
+            let imbue_boost = 1.0 + talents.weapon_proc_power_percent(name) / 100.0;
             if let Some(p) = a.weapon_proc.as_mut() {
-                p.extra_attack_power *= 1.0 + talents.weapon_proc_power_percent(name) / 100.0;
+                p.extra_attack_power *= imbue_boost;
+                p.min_damage *= imbue_boost;
+                p.max_damage *= imbue_boost;
+            }
+            if a.cast_time > 0.0 {
+                a.cast_time = (a.cast_time + talents.cast_time_seconds(name)).max(0.0);
             }
             if a.weapon_proc.is_none()
                 && a.cooldown <= 0.0
@@ -405,10 +445,42 @@ impl<'a> Model<'a> {
                 base + talents.crit_damage_percent(s) / 100.0 * (base - 1.0)
             })
             .collect();
+        let spell_crit_bonus = (c.gear_spell_crit_percent
+            - data
+                .values
+                .get("crit_gear_suppression_per_level")
+                .map_or(0.0, |v| v.value)
+                * c.target_level_diff as f64)
+            .max(0.0);
+        let spell_power = c.gear_spell_power + talents.spell_power_per_intellect * stats.intellect;
+        let overload = abilities
+            .iter()
+            .map(|(n, _)| talents.overload_percent(n))
+            .collect();
+        let maelstrom = match talents.maelstrom {
+            Some((per_minute, damage_percent_per_stack)) => abilities
+                .iter()
+                .position(|(n, _)| n == "lightning_bolt")
+                .map(|spell| -> Result<MaelstromModel, String> {
+                    Ok(MaelstromModel {
+                        per_minute,
+                        damage_percent_per_stack,
+                        cost_percent_per_stack: data
+                            .value(&mut used, "maelstrom_cost_percent_per_stack")?,
+                        max_stacks: data.value(&mut used, "maelstrom_max_stacks")? as u32,
+                        seconds: data.value(&mut used, "maelstrom_seconds")?,
+                        spell,
+                    })
+                })
+                .transpose()?,
+            None => None,
+        };
         // Spell miss chance against the target's level, lowered by hit (the same hit as melee).
         let spell_miss = if abilities.iter().any(|(_, a)| a.spell) {
             let row = c.target_level_diff.min(3);
-            (data.value(&mut used, &format!("spell_miss_percent_diff_{row}"))? - stats.hit_percent)
+            (data.value(&mut used, &format!("spell_miss_percent_diff_{row}"))?
+                - stats.hit_percent
+                - talents.spell_hit_percent)
                 .max(0.0)
         } else {
             0.0
@@ -839,6 +911,7 @@ impl<'a> Model<'a> {
             add_stats,
             on_add: Cell::new(None),
             use_crit_now: Cell::new(0.0),
+            melee_crit_now: Cell::new(0.0),
             auto: &data.auto_attack,
             abilities,
             crit_mult,
@@ -863,6 +936,12 @@ impl<'a> Model<'a> {
             regen_cap_percent,
             regen_while_casting_percent: talents.regen_while_casting_percent,
             spell_miss,
+            spell_crit_bonus,
+            spell_power,
+            school_power: c.gear_school_spell_power.clone(),
+            overload,
+            clearcast_percent: talents.clearcasting_percent,
+            maelstrom,
             triggered: talents
                 .triggered
                 .iter()

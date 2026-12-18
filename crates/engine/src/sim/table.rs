@@ -163,10 +163,11 @@ impl<'a> Model<'a> {
         can_crit: bool,
         crit_bonus: f64,
     ) -> Outcome {
-        let Some(o) =
-            self.st()
-                .outcomes_with_crit(auto, off_hand, crit_bonus + self.use_crit_now.get())
-        else {
+        let Some(o) = self.st().outcomes_with_crit(
+            auto,
+            off_hand,
+            crit_bonus + self.use_crit_now.get() + self.melee_crit_now.get(),
+        ) else {
             return Outcome::Hit;
         };
         let u = rng.unit() * 100.0;

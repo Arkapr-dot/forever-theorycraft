@@ -27,6 +27,13 @@ impl Tally {
 }
 
 pub(crate) struct RunOut {
+    /// The next damage spell is free (Elemental Focus).
+    pub(super) clearcast: bool,
+    /// Water Shield globes left.
+    pub(super) water_charges: u32,
+    /// Maelstrom Weapon stacks and when they run out.
+    pub(super) maelstrom_stacks: u32,
+    pub(super) maelstrom_until: f64,
     pub(crate) total: f64,
     /// Damage to adds.
     pub(crate) adds: f64,
@@ -186,6 +193,72 @@ impl RunOut {
 }
 
 impl<'a> Model<'a> {
+    /// Cast time of ability `i` at `t` with buffs and Maelstrom Weapon stacks, and the buff
+    /// of an instant next cast (Nature's Swiftness) it uses up.
+    pub(super) fn cast_time_now(
+        &self,
+        i: usize,
+        t: f64,
+        out: &RunOut,
+        buff_until: &[f64],
+    ) -> (f64, Option<usize>) {
+        let a = &self.abilities[i];
+        let name = &a.0;
+        let live = |j: usize| buff_until[j] > t + EPS;
+        if a.1.cast_time <= 0.0 {
+            return (0.0, None);
+        }
+        for (j, (_, b)) in self.abilities.iter().enumerate() {
+            if let Some(buff) = &b.buff
+                && live(j)
+                && buff.instant_for.contains(name)
+            {
+                return (0.0, Some(j));
+            }
+        }
+        let less: f64 = self
+            .abilities
+            .iter()
+            .enumerate()
+            .filter(|(j, _)| live(*j))
+            .filter_map(|(_, (_, b))| b.buff.as_ref())
+            .filter(|b| b.cast_less_for.contains(name))
+            .map(|b| b.cast_less)
+            .sum();
+        let mut ct = (a.1.cast_time - less).max(0.0);
+        if let Some(m) = &self.maelstrom
+            && m.spell == i
+        {
+            ct *= (1.0 - m.cost_percent_per_stack * self.stacks_at(out, t) as f64 / 100.0).max(0.0);
+        }
+        (ct, None)
+    }
+
+    /// Maelstrom Weapon stacks that still count at `t`.
+    pub(super) fn stacks_at(&self, out: &RunOut, t: f64) -> u32 {
+        if out.maelstrom_until > t + EPS {
+            out.maelstrom_stacks
+        } else {
+            0
+        }
+    }
+
+    /// Mana ability `i` costs now: nothing while a damage spell is free (Elemental Focus),
+    /// less per Maelstrom Weapon stack on Lightning Bolt.
+    pub(super) fn mana_now(&self, i: usize, out: &RunOut, t: f64) -> f64 {
+        let a = &self.abilities[i].1;
+        if a.spell && out.clearcast {
+            return 0.0;
+        }
+        match &self.maelstrom {
+            Some(m) if m.spell == i => {
+                let cut = m.cost_percent_per_stack * self.stacks_at(out, t) as f64;
+                a.mana_cost * (1.0 - cut / 100.0).max(0.0)
+            }
+            _ => a.mana_cost,
+        }
+    }
+
     pub(crate) fn run_all(&self, progress: &mut Progress) -> Vec<RunOut> {
         (0..self.fight.iterations as u64)
             .map(|i| {
@@ -220,6 +293,10 @@ impl<'a> Model<'a> {
             energy_gain: 0.0,
             rage_gain: 0.0,
             flurry: 0,
+            clearcast: false,
+            water_charges: 0,
+            maelstrom_stacks: 0,
+            maelstrom_until: f64::NEG_INFINITY,
             bleeds: [None, None],
             armor_debuff: (f64::NEG_INFINITY, 0.0),
             kills: Vec::new(),
@@ -355,7 +432,7 @@ impl<'a> Model<'a> {
                 let a = &self.abilities[i].1;
                 a.cast_time > 0.0
                     && a.weapon_proc.is_none()
-                    && mana + EPS >= a.mana_cost
+                    && mana + EPS >= self.mana_now(i, &out, 0.0)
                     && energy + EPS >= a.energy_cost
                     && self.targets_allow(i, 0.0)
             });
@@ -419,6 +496,18 @@ impl<'a> Model<'a> {
                     .map(|u| self.use_crit[u])
                     .sum(),
             );
+            self.melee_crit_now.set(
+                self.triggered
+                    .iter()
+                    .zip(&trigger_until)
+                    .filter(|(e, until)| {
+                        e.kind == EffectKind::CritPercent
+                            && e.applies_to.is_none()
+                            && **until > t + EPS
+                    })
+                    .map(|(e, _)| e.amount)
+                    .sum(),
+            );
             let haste: f64 = (0..n)
                 .filter(|&i| buff_until[i] > t + EPS)
                 .filter_map(|i| self.abilities[i].1.buff.as_ref())
@@ -462,7 +551,8 @@ impl<'a> Model<'a> {
                     casting = None;
                     // Mana is taken when the cast finishes (checked when it starts),
                     // which is also when the five-second rule starts.
-                    let cost = self.abilities[i].1.mana_cost;
+                    let cost = self.mana_now(i, &out, t);
+                    out.clearcast = out.clearcast && !self.abilities[i].1.spell;
                     mana -= cost;
                     if cost > 0.0 {
                         last_mana_use = t;
@@ -522,6 +612,8 @@ impl<'a> Model<'a> {
             // The auto attack fires during casts unless the cast blocks it.
             let blocked = casting.is_some_and(|(_, i)| self.abilities[i].1.blocks_auto_shot)
                 || t < weave_back - EPS;
+            // A cast that blocks the auto attack (Lightning Bolt) holds melee swings until it ends.
+            let cast_blocks = casting.is_some_and(|(_, i)| self.abilities[i].1.blocks_auto_shot);
             // The melee swing of a weaving trip, when the hunter is in melee range.
             if let (Some(w), Some(at)) = (&self.weave, weave_swing)
                 && at <= t + EPS
@@ -549,7 +641,7 @@ impl<'a> Model<'a> {
                 next_shot = t + sh.weapon.speed;
             }
             if self.stats.melee.is_some() {
-                if next_auto <= t + EPS && !defer_swings {
+                if next_auto <= t + EPS && !defer_swings && !cast_blocks {
                     // A queued Heroic Strike takes the swing if there is rage for it.
                     let strike = queued
                         .take()
@@ -595,7 +687,7 @@ impl<'a> Model<'a> {
                     ooc = false;
                     stealthed = false;
                 }
-                if dual_wield && next_off <= t + EPS && !defer_swings {
+                if dual_wield && next_off <= t + EPS && !defer_swings && !cast_blocks {
                     self.swing(true, t, rap, &mut rng, &mut out, &trigger_until, &log, true);
                     let off_interval = self
                         .stats
@@ -875,7 +967,7 @@ impl<'a> Model<'a> {
                 let pick = (0..n).find(|&i| {
                     let a = &self.abilities[i].1;
                     cd_ready[i] <= t + EPS
-                        && mana + EPS >= a.mana_cost
+                        && mana + EPS >= self.mana_now(i, &out, t)
                         && rage + EPS >= a.rage_cost
                         && t + EPS >= self.usable_from[i]
                         && !(a.next_swing && queued.is_some())
@@ -932,6 +1024,18 @@ impl<'a> Model<'a> {
                     ready_since = None;
                 }
                 let a = &self.abilities[i].1;
+                let (ct, instant_buff) = self.cast_time_now(i, t, &out, &buff_until);
+                if let Some(j) = instant_buff {
+                    buff_until[j] = t;
+                }
+                let free_cd = (0..n).any(|j| {
+                    buff_until[j] > t + EPS
+                        && self.abilities[j]
+                            .1
+                            .buff
+                            .as_ref()
+                            .is_some_and(|b| b.no_cooldown_for.contains(&self.abilities[i].0))
+                });
                 if a.next_swing {
                     // Used on the next main-hand swing; rage is spent when it lands.
                     queued = Some(i);
@@ -948,8 +1052,10 @@ impl<'a> Model<'a> {
                 } else {
                     rage -= a.rage_cost;
                 }
-                if a.cast_time <= 0.0 {
-                    mana -= a.mana_cost;
+                if ct <= 0.0 {
+                    let cost = self.mana_now(i, &out, t);
+                    mana -= cost;
+                    out.clearcast = out.clearcast && !a.spell;
                     energy -= self.energy_cost(
                         i,
                         ooc && energy + EPS >= self.energy_max,
@@ -958,15 +1064,16 @@ impl<'a> Model<'a> {
                     if a.finisher {
                         extra.finisher_discount = 0.0;
                     }
-                    if a.mana_cost > 0.0 {
+                    if cost > 0.0 {
                         last_mana_use = t;
                     }
                 }
-                cd_ready[i] = t + a.cooldown;
+                let cooldown = if free_cd { 0.0 } else { a.cooldown };
+                cd_ready[i] = t + cooldown;
                 if let Some(g) = &a.cooldown_group {
                     for j in 0..n {
                         if self.abilities[j].1.cooldown_group.as_ref() == Some(g) {
-                            cd_ready[j] = t + a.cooldown;
+                            cd_ready[j] = t + cooldown;
                         }
                     }
                 }
@@ -974,9 +1081,9 @@ impl<'a> Model<'a> {
                     gcd_ready = t + self.gcd;
                 }
                 out.tally[i + 1].casts += 1.0;
-                if a.cast_time > 0.0 {
+                if ct > 0.0 {
                     // A boss buff on the raid (the fight window's haste) speeds casts too.
-                    casting = Some((t + a.cast_time / self.fight.haste_at(t), i));
+                    casting = Some((t + ct / self.fight.haste_at(t), i));
                     cast_adds = self.fight.extra_targets(t);
                     log(&mut out, t, i + 1, "cast start", 0.0);
                 } else {
@@ -1061,7 +1168,7 @@ impl<'a> Model<'a> {
             if !casting.is_some_and(|(_, i)| self.abilities[i].1.blocks_auto_shot) {
                 next = next.min(held(next_auto));
             }
-            if dual_wield {
+            if dual_wield && !(self.stats.melee.is_some() && cast_blocks) {
                 next = next.min(held(next_off));
             }
             next = next.min(next_energy_tick).min(self.fight.next_edge(t));

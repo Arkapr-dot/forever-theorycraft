@@ -175,6 +175,12 @@ pub struct Ability {
     /// (Flurry, weapon procs).
     #[serde(default)]
     pub spell: bool,
+    /// Damage school of a spell (`nature`, `fire`, `frost`): gear spell damage of that school adds.
+    #[serde(default)]
+    pub school: Option<String>,
+    /// Share of the character's spell power added to the damage (the tooltip's "spell power bonus").
+    #[serde(default)]
+    pub spell_power_coefficient: f64,
     /// Usable only while the character is stealthed: at the start of a fight
     /// that begins in stealth (`starts_stealthed`), until the first ability or swing.
     #[serde(default)]
@@ -332,6 +338,9 @@ pub struct AbilityRank {
     /// Replaces the weapon proc's extra attack power per extra attack.
     #[serde(default)]
     pub proc_attack_power: Option<f64>,
+    /// Replaces the attack power an imbue gives while it is on (Rockbiter Weapon).
+    #[serde(default)]
+    pub imbue_attack_power: Option<f64>,
     /// Replaces the energy a hit gives back.
     #[serde(default)]
     pub energy_gain: Option<f64>,
@@ -442,6 +451,17 @@ pub struct WeaponProc {
     pub extra_attacks: u32,
     #[serde(default)]
     pub extra_attack_power: f64,
+    /// An imbue that adds attack power while it is on a weapon (Rockbiter Weapon).
+    #[serde(default)]
+    pub attack_power: f64,
+    /// Procs per minute instead of `chance_percent` (Frostbrand Weapon): the chance per
+    /// hit is this times the hitting weapon's speed / 60.
+    #[serde(default)]
+    pub procs_per_minute: Option<f64>,
+    /// Damage depends on the hitting weapon's speed: `min_damage` at `speed_low` rising to
+    /// `max_damage` at `speed_high` (Flametongue Weapon); never resisted.
+    #[serde(default)]
+    pub speed_scaled: Option<[f64; 2]>,
 }
 
 /// A damage over time that each application stacks and refreshes; the ticks
@@ -630,6 +650,9 @@ impl Ability {
             if let (Some(ap), Some(p)) = (r.proc_attack_power, a.weapon_proc.as_mut()) {
                 p.extra_attack_power = ap;
             }
+            if let (Some(ap), Some(p)) = (r.imbue_attack_power, a.weapon_proc.as_mut()) {
+                p.attack_power = ap;
+            }
         }
         a
     }
@@ -680,6 +703,24 @@ pub struct Buff {
     /// Melee swings and weapon attacks strike one more target in reach (Blade Flurry).
     #[serde(default)]
     pub cleave: bool,
+    /// Cast time of the abilities in `cast_less_for` is this many seconds shorter while it lasts
+    /// (Lightning Mastery).
+    #[serde(default)]
+    pub cast_less: f64,
+    #[serde(default)]
+    pub cast_less_for: Vec<String>,
+    /// These abilities have no cooldown while it lasts (Lightning Mastery: Chain Lightning).
+    #[serde(default)]
+    pub no_cooldown_for: Vec<String>,
+    /// The next cast of one of these is instant, and ends the buff (Nature's Swiftness).
+    #[serde(default)]
+    pub instant_for: Vec<String>,
+    /// A critical spell restores this share of maximum mana, expending one of `charges`
+    /// (Water Shield; the hits it also answers to are not simulated).
+    #[serde(default)]
+    pub mana_on_spell_crit_percent: f64,
+    #[serde(default)]
+    pub charges: u32,
     /// Damage the hunter's pet deals more while it lasts, in percent (Bestial Wrath: 50).
     #[serde(default)]
     pub pet_damage_percent: f64,
