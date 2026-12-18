@@ -155,12 +155,12 @@ fn moonfire_and_insect_swarm_hand_calculated() {
     talents(&mut c, &[("insect_swarm", 1)]);
     c.rotation = vec!["moonfire".into(), "insect_swarm".into()];
     c.gear_spell_power = 100.0;
-    // Insect Swarm follows Moonfire after the 1.5 s global cooldown: its ticks are at
-    // 4.5, 7.5, 10.5 and 13.5 s.
+    // Insect Swarm follows Moonfire after the 1.5 s global cooldown: its six ticks are at
+    // 3.5, 5.5, ... 13.5 s.
     c.fight.duration_seconds = 14.0;
     d.abilities.get_mut("moonfire").unwrap().value.cooldown = 100.0;
     // Moonfire: 139.5 + 15% of 100, and 240 + 13% of 100 over four ticks of 3 s.
-    // Insect Swarm: 186 + 0.8 x 100 over four ticks. All ticks land by 12 s.
+    // Insect Swarm: 186 + 0.8 x 100 over six ticks of 2 s.
     let r = run(&d, &c);
     close(source(&r, "moonfire").damage, 139.5 + 15.0 + 240.0 + 13.0);
     close(source(&r, "moonfire").ticks, 4.0);
@@ -175,6 +175,80 @@ fn naturalist_raises_spell_damage_hand_calculated() {
     let (d, mut c) = caster();
     talents(&mut c, &[("naturalist", 5)]);
     close(source(&run(&d, &c), "wrath").damage, 97.0 * 1.1);
+}
+
+#[test]
+fn naturalist_applies_to_spell_power_too_hand_calculated() {
+    let (d, mut c) = caster();
+    c.gear_spell_power = 100.0;
+    talents(&mut c, &[("naturalist", 5)]);
+    close(
+        source(&run(&d, &c), "wrath").damage,
+        (97.0 + 100.0 * 0.5714) * 1.1,
+    );
+}
+
+#[test]
+fn damage_talents_the_curse_and_mana_talents_combine_hand_calculated() {
+    // Naturalist 5 (x1.1), Moonkin Form (x1.1) and Moon and Stars 2 (x1.1) multiply on
+    // Moonfire; Genesis 5 (x1.1) is on the tick only; Curse of the Elements (+10%) is on both.
+    let (mut d, mut c) = caster();
+    let moonkin = real()
+        .talents
+        .unwrap()
+        .talents
+        .into_iter()
+        .find(|t| t.id == "moonkin_form")
+        .unwrap();
+    for t in &mut d.talents.as_mut().unwrap().talents {
+        if t.id == "moonkin_form" {
+            t.effects = moonkin.effects.clone();
+        }
+    }
+    d.abilities.get_mut("moonfire").unwrap().value.cooldown = 100.0;
+    c.rotation = vec!["moonfire".into()];
+    c.fight.duration_seconds = 3.05;
+    c.target_magic_damage_percent = 10.0;
+    talents(
+        &mut c,
+        &[("naturalist", 5), ("moon_and_stars", 2), ("genesis", 5)],
+    );
+    let dm = 1.1 * 1.1 * 1.1;
+    close(
+        source(&run(&d, &c), "moonfire").damage,
+        139.5 * dm * 1.1 + 60.0 * dm * 1.1 * 1.1,
+    );
+    // Mana: Moonglow 3 (-25%) and Starlight Wrath 5 (-50% on Wrath) add to -75%: 30 mana a
+    // cast, so 60 mana pay for two casts of 1.5 s. Multiplied (45) they would pay for one.
+    let (d, mut c) = caster();
+    talents(&mut c, &[("moonglow", 3), ("starlight_wrath", 5)]);
+    c.mana = 60.0;
+    c.fight.duration_seconds = 3.05;
+    close(source(&run(&d, &c), "wrath").hits, 2.0);
+}
+
+#[test]
+fn natures_majesty_at_a_level_gap_hand_calculated() {
+    // Three levels up: gear crit loses 0.6 each (1.8), everything loses 1 each (3).
+    let (d, mut c) = caster();
+    c.target_level_diff = 3;
+    c.gear_crit_percent = 10.0;
+    let before = derive_stats(&d, &c).unwrap().crit_percent;
+    close(before, 10.0 - 1.8 - 3.0);
+    talents(&mut c, &[("nature_s_majesty", 2)]);
+    close(derive_stats(&d, &c).unwrap().crit_percent, 14.0 - 1.8 - 3.0);
+}
+
+#[test]
+fn natures_reach_adds_no_hit_outside_moonkin_form() {
+    // The talent's hit counts in Moonkin Form only: a cat gets no melee hit from it.
+    let (d, mut c) = caster();
+    talents(&mut c, &[("nature_s_reach", 2)]);
+    let t = talent_bonuses(&d, &c, &mut Default::default()).unwrap();
+    close(t.hit_percent, 4.0);
+    c.form = Some("cat".into());
+    let t = talent_bonuses(&d, &c, &mut Default::default()).unwrap();
+    close(t.hit_percent, 0.0);
 }
 
 #[test]
@@ -213,10 +287,10 @@ fn genesis_raises_periodic_damage_hand_calculated() {
     let (d, mut c) = caster();
     talents(&mut c, &[("insect_swarm", 1)]);
     c.rotation = vec!["insect_swarm".into()];
-    c.fight.duration_seconds = 3.05; // one tick of 186 / 4 at 3 s
-    close(source(&run(&d, &c), "insect_swarm").damage, 46.5);
+    c.fight.duration_seconds = 2.05; // one tick of 186 / 6 at 2 s
+    close(source(&run(&d, &c), "insect_swarm").damage, 31.0);
     talents(&mut c, &[("genesis", 5)]);
-    close(source(&run(&d, &c), "insect_swarm").damage, 46.5 * 1.1);
+    close(source(&run(&d, &c), "insect_swarm").damage, 31.0 * 1.1);
 }
 
 #[test]
@@ -256,15 +330,18 @@ fn natures_splendor_adds_ticks_hand_calculated() {
     d.abilities.get_mut("moonfire").unwrap().value.cooldown = 100.0;
     talents(&mut c, &[("insect_swarm", 1)]);
     c.rotation = vec!["moonfire".into(), "insect_swarm".into()];
-    c.fight.duration_seconds = 17.0;
+    // Insect Swarm is cast at 1.5 s: six ticks end at 13.5 s (it is recast then).
+    c.fight.duration_seconds = 14.0;
     let base = run(&d, &c);
+    c.fight.duration_seconds = 17.0;
     close(source(&base, "moonfire").damage, 139.5 + 240.0);
     talents(&mut c, &[("nature_s_splendor", 1)]);
     let r = run(&d, &c);
-    // 15 s: five ticks of 60. Insect Swarm 14 s is 4.67 ticks, rounded to five of 46.5.
+    // 15 s: five ticks of 60. Insect Swarm 14 s is seven ticks of 186 / 6 = 31 at 2 s.
     close(source(&r, "moonfire").damage, 139.5 + 300.0);
     close(source(&r, "moonfire").ticks, 5.0);
-    close(source(&r, "insect_swarm").damage, 5.0 * 46.5);
+    close(source(&r, "insect_swarm").damage, 7.0 * 31.0);
+    close(source(&base, "insect_swarm").damage, 6.0 * 31.0);
 }
 
 #[test]
@@ -296,6 +373,17 @@ fn natures_grace_speeds_the_casts_after_a_crit_hand_calculated() {
     talents(&mut c, &[("nature_s_grace", 1)]);
     let r = run(&d, &c);
     close(source(&r, "wrath").crits, 4.0);
+    // The global cooldown is 10% shorter, 1.35 s, not 1.5 / 1.1: Moonfire (instant, always
+    // crits) at 0 s and 1.5 s (the first crit comes too late for the first cast), then
+    // 2.85, 4.2 and 5.55 s: five casts in 5.9 s, four without the talent (0, 1.5, 3.0, 4.5).
+    let (mut d, mut c) = caster();
+    set(&mut d, "base_spell_crit_percent", 100.0);
+    d.abilities.get_mut("moonfire").unwrap().value.can_crit = true;
+    c.rotation = vec!["moonfire".into()];
+    c.fight.duration_seconds = 5.9;
+    close(source(&run(&d, &c), "moonfire").casts, 4.0);
+    talents(&mut c, &[("nature_s_grace", 1)]);
+    close(source(&run(&d, &c), "moonfire").casts, 5.0);
 }
 
 #[test]
@@ -409,4 +497,6 @@ fn balance_golden() {
     assert!((a.dps_mean - GOLDEN_DPS).abs() < 1e-6, "dps {}", a.dps_mean);
 }
 
-const GOLDEN_DPS: f64 = 215.18202049065565;
+/// A snapshot of the example build, not hand-derived (a 180 s fight of mixed spells under
+/// mana limits); the hand-calculated tests above cover each formula.
+const GOLDEN_DPS: f64 = 213.7622872673856;

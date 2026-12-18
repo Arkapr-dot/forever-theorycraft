@@ -1038,12 +1038,14 @@ impl<'a> Model<'a> {
                     }
                 }
                 // Nature's Grace speeds casts and shortens the global cooldown.
-                let grace = match self.grace {
-                    Some((p, _)) if extra.grace_until > t + EPS => 1.0 + p / 100.0,
-                    _ => 1.0,
+                let (grace, gcd_cut) = match self.grace {
+                    Some((p, _)) if extra.grace_until > t + EPS => {
+                        (1.0 + p / 100.0, 1.0 - p / 100.0)
+                    }
+                    _ => (1.0, 1.0),
                 };
                 if a.on_gcd {
-                    gcd_ready = t + self.gcd / grace;
+                    gcd_ready = t + self.gcd * gcd_cut;
                 }
                 out.tally[i + 1].casts += 1.0;
                 if a.cast_time > 0.0 && !swift {

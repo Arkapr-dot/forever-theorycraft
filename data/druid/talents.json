@@ -177,12 +177,13 @@
     "value": [
      {
       "kind": "hit_percent",
-      "per_rank": 2
+      "per_rank": 2,
+      "form": "moonkin"
      }
     ],
     "status": "sourced",
     "source": "fc-site: /talents/druid (build 1.60.1.71427, read 18 Dec 2026)",
-    "note": "Tooltip: 2% more chance to hit per rank on offensive Balance spells (range ignored); added to the sheet hit, which every spell of the Balance model uses."
+    "note": "Tooltip: 2% more chance to hit per rank on offensive Balance spells (range ignored). Only in Moonkin Form, so a cat does not gain melee hit from it."
    }
   },
   {
@@ -340,7 +341,7 @@
     ],
     "status": "sourced",
     "source": "fc-site: /talents/druid (build 1.60.1.71427, read 18 Dec 2026)",
-    "note": "Tooltip: a non-periodic spell crit gives 10% spell casting speed and a 10% shorter global cooldown for 3 s. Applied to cast times and the global cooldown from the next cast on; the haste is refreshed, not stacked. Moonfire and Insect Swarm ticks do not trigger it."
+    "note": "Tooltip: a non-periodic spell crit gives 10% spell casting speed and a global cooldown 10% shorter (1.5 s becomes 1.35 s) for 3 s. Applied to cast times and the global cooldown from the next cast on; the haste is refreshed, not stacked. Moonfire and Insect Swarm ticks do not trigger it."
    }
   },
   {

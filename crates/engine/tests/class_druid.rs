@@ -911,3 +911,98 @@ fn shifting_power_gives_energy_for_mana_hand_calculated() {
         2.0,
     );
 }
+
+/// A bear on the real data (rage costs, cooldowns and ticks as listed) with Furor 5, which
+/// gives 10 rage before the pull; the first swing at 0 s adds 8.015 (no crit): 18.015.
+fn real_bear(
+    talents: &[(&str, u32)],
+    rotation: &[&str],
+    seconds: f64,
+) -> forever_engine::SimResult {
+    let (d, mut c) = certain_bear();
+    with_talents(&mut c, talents);
+    with_talents(&mut c, &[("calc_druid_restoration_furor", 5)]);
+    c.rotation = rotation.iter().map(|s| s.to_string()).collect();
+    c.fight.duration_seconds = seconds;
+    simulate(&d, &c).unwrap()
+}
+
+#[test]
+fn primal_bite_costs_twenty_rage_less_ferocity_hand_calculated() {
+    // 20 rage, 15 with Ferocity 5: 18.015 rage pay only the second.
+    let plain: Vec<_> = feral_build()
+        .into_iter()
+        .filter(|(k, _)| *k != "ferocity")
+        .collect();
+    close(
+        source(&real_bear(&plain, &["primal_bite"], 0.5), "primal_bite").casts,
+        0.0,
+    );
+    let r = real_bear(&feral_build(), &["primal_bite"], 0.5);
+    close(source(&r, "primal_bite").casts, 1.0);
+    // The cooldown is 6 s: with Enrage's 30 rage a second bite comes at 6 s, not before.
+    let r = real_bear(&feral_build(), &["enrage", "primal_bite"], 5.9);
+    close(source(&r, "primal_bite").casts, 1.0);
+    let r = real_bear(&feral_build(), &["enrage", "primal_bite"], 6.5);
+    close(source(&r, "primal_bite").casts, 2.0);
+}
+
+#[test]
+fn lacerate_costs_fifteen_rage_less_shredding_attacks_hand_calculated() {
+    let hit = 150.0 + 540.0 / 14.0 * 2.5;
+    // Without Shredding Attacks it costs 15: 18.015 rage pay one cast at 0 s (3.015 left),
+    // the swing at 2.5 s brings 11.03, short of 15. Its bleed ticks every 3 s: 75 / 5 = 15
+    // at 3 s with one stack.
+    let plain: Vec<_> = feral_build()
+        .into_iter()
+        .filter(|(k, _)| *k != "shredding_attacks")
+        .collect();
+    let r = real_bear(&plain, &["lacerate"], 3.05);
+    close(source(&r, "lacerate").casts, 1.0);
+    close(source(&r, "lacerate").ticks, 1.0);
+    close(source(&r, "lacerate").damage, 15.0);
+    // Shredding Attacks 3 lowers it to 12: the swing at 2.5 s pays a second cast, which hits
+    // for 20% of a swing on its one stack and renews the bleed, whose tick is then at 5.5 s.
+    let r = real_bear(&feral_build(), &["lacerate"], 3.05);
+    close(source(&r, "lacerate").casts, 2.0);
+    close(source(&r, "lacerate").ticks, 0.0);
+    close(source(&r, "lacerate").damage, 0.2 * hit);
+}
+
+#[test]
+fn shifting_power_costs_a_share_of_the_races_base_mana_hand_calculated() {
+    // Night elf level 60: 1244 base mana, intellect 100: 20 + 80 x 15 more: 2464. The
+    // cost is 55% of 1244 = 684.2, not of the pool: three casts fit (2052.6), a fourth not.
+    let (mut d, mut c) = certain();
+    set(&mut d, "spirit_regen_base", 0.0);
+    set(&mut d, "spirit_regen_per_spirit", 0.0);
+    d.abilities
+        .get_mut("shifting_power")
+        .unwrap()
+        .value
+        .cooldown = 0.5;
+    c.race = Some("night_elf".into());
+    c.strength = 0.0;
+    c.agility = 0.0;
+    c.intellect = 0.0;
+    c.spirit = 0.0;
+    with_talents(&mut c, &feral_build());
+    c.rotation = vec!["shifting_power".into()];
+    c.fight.duration_seconds = 6.0;
+    let s = derive_stats(&d, &c).unwrap();
+    close(s.mana, 2464.0);
+    close(
+        source(&simulate(&d, &c).unwrap(), "shifting_power").casts,
+        3.0,
+    );
+}
+
+#[test]
+fn heart_of_the_wild_strength_is_for_the_cat_only() {
+    let (d, mut c) = certain();
+    c.strength = 100.0;
+    with_talents(&mut c, &[("calc_druid_feral_combat_heart_of_the_wild", 5)]);
+    close(derive_stats(&d, &c).unwrap().strength, 110.0);
+    c.form = Some("bear".into());
+    close(derive_stats(&d, &c).unwrap().strength, 100.0);
+}

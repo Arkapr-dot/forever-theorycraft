@@ -117,7 +117,6 @@
 {"class":"druid","talent":"moonglow","position":0,"kind":"mana_cost_percent","extra":{"by_rank":[-8,-17,-25],"abilities":["wrath","starfire","moonfire","insect_swarm"]}}
 {"class":"druid","talent":"moon_and_stars","position":0,"kind":"damage_percent","per_rank":5,"extra":{"abilities":["moonfire"]}}
 {"class":"druid","talent":"moon_and_stars","position":1,"kind":"crit_percent","per_rank":5,"extra":{"abilities":["moonfire"]}}
-{"class":"druid","talent":"nature_s_reach","position":0,"kind":"hit_percent","per_rank":2}
 {"class":"druid","talent":"nature_s_splendor","position":0,"kind":"duration_seconds","per_rank":3,"extra":{"abilities":["moonfire"]}}
 {"class":"druid","talent":"nature_s_splendor","position":1,"kind":"duration_seconds","per_rank":2,"extra":{"abilities":["insect_swarm"]}}
 {"class":"druid","talent":"vengeance","position":0,"kind":"crit_damage_percent","per_rank":20,"extra":{"abilities":["wrath","starfire","moonfire","insect_swarm"]}}
@@ -129,3 +128,4 @@
 {"class":"druid","talent":"moonkin_form","position":1,"kind":"crit_percent","per_rank":3,"extra":{"form":"moonkin"}}
 {"class":"druid","talent":"reflection","position":0,"kind":"regen_while_casting_percent","extra":{"by_rank":[17,33,50]}}
 {"class":"druid","talent":"living_spirit","position":0,"kind":"spirit_percent","per_rank":5}
+{"class":"druid","talent":"nature_s_reach","position":0,"kind":"hit_percent","per_rank":2,"extra":{"form":"moonkin"}}

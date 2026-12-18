@@ -1351,7 +1351,7 @@
     "dot": {
      "total_damage": 186.0,
      "duration": 12.0,
-     "tick_interval": 3.0,
+     "tick_interval": 2.0,
      "sp_total_coefficient": 0.8
     },
     "ranks": [
@@ -1389,7 +1389,7 @@
    },
    "status": "placeholder",
    "source": "fc-site spellbook: foreverchanges.pro/spellbook/druid, build 1.60.1.71427, read 18 Dec 2026 (spells 5570, 24974 to 24977; ranks 1 to 5 at levels 25 to 60, talent)",
-   "note": "Rank 5 (24977): instant, 160 mana, 186 Nature damage over 12 s, and 2% less chance to hit for the target (not simulated). The site lists no spell power share: the Classic rule for a damage over time, duration / 15 = 0.8 of spell power over the whole duration, is used, ticks every 3 s, no crits (all Classic assumptions, not confirmed for Forever). Nature's Splendor adds 2 s."
+   "note": "Rank 5 (24977): instant, 160 mana, 186 Nature damage over 12 s, and 2% less chance to hit for the target (not simulated). The site lists no spell power share: the Classic rule for a damage over time, duration / 15 = 0.8 of spell power over the whole duration, is used, ticks every 2 s (Classic Insect Swarm; the tooltip gives none, 6 ticks, 7 with Nature\\'s Splendor), no crits (all Classic assumptions, not confirmed for Forever). Nature's Splendor adds 2 s."
   },
   "natures_swiftness": {
    "value": {
