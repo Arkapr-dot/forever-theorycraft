@@ -24,7 +24,7 @@ pub use optimize::{
 };
 pub use sim::{
     Access, AddPlan, AddTarget, ArmorStep, BossAttacks, Fight, Goal, Progress, SimResult,
-    TargetWindow, UptimeWindow, simulate, simulate_with_progress,
+    SourceResult, TargetWindow, UptimeWindow, simulate, simulate_with_progress,
 };
 pub use stats::{Character, Stats, derive_stats};
 pub use talents::{TalentTree, talent_points};

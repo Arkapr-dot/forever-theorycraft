@@ -32,6 +32,8 @@ const EPS: f64 = 1e-9;
 /// Rotation policy, not a game number: Preparation waits until another ability has
 /// at least this many seconds of its cooldown left.
 const PREPARATION_WAIT: f64 = 60.0;
+/// Seconds of cooldown a Frost spell must have left for Cold Snap to be used (assumed).
+const COLD_SNAP_WAIT: f64 = 4.0;
 /// Events kept from the first fight: enough for a long fight with fast melee and poisons.
 const LOG_LIMIT: usize = 6000;
 const MANA_SAMPLE_SECONDS: f64 = 5.0;

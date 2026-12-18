@@ -32,6 +32,8 @@ function summary(k?: RotationCondition) {
   if (k.buff_down) out.push(`${label(k.buff_down)} down`);
   if (k.ready) out.push(`${label(k.ready)} ready`);
   if (k.not_ready) out.push(`${label(k.not_ready)} not ready`);
+  if (k.status) out.push(`while ${k.status.replace("_", " ")}`);
+  if (k.status_down) out.push(`not while ${k.status_down.replace("_", " ")}`);
   return out.join(" · ");
 }
 

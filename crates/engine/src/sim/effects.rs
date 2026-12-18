@@ -18,6 +18,12 @@ pub(super) struct DotState {
     /// modifiers apply to it (a spell's damage over time, not Ignite).
     pub(super) sp_per_tick: f64,
     pub(super) spell: bool,
+    /// Each tick deals `growth` times the one before (1 for none); `scale` is the next tick's
+    /// share (Improved Mind Flay).
+    pub(super) growth: f64,
+    pub(super) scale: f64,
+    /// Seconds between its ticks (a channel after Missile Barrage ticks faster).
+    pub(super) interval: f64,
 }
 
 /// A target marked by a stored-damage finisher (Death Mark).
@@ -61,6 +67,58 @@ pub(super) struct Extra {
     pub(super) streak: Option<(usize, u32, u32)>,
     /// Stacks of the passive burning (Ignite) on the target.
     pub(super) ignite_stacks: u32,
+    /// Inner Focus is waiting: the ability that set it, spent by the next spell.
+    pub(super) focus: Option<usize>,
+    /// Clearcasting: the next damage spell costs no mana.
+    pub(super) clearcast: bool,
+    /// Missile Barrage: the next channel is half as long, costs nothing and ticks every 0.5 s.
+    pub(super) barrage: bool,
+    /// The channel being started is the fast one.
+    pub(super) fast_channel: bool,
+    /// Presence of Mind: the next spell with a cast time is instant.
+    pub(super) pom: bool,
+    /// The target is Frozen (Frostbite) until then.
+    pub(super) frozen_until: f64,
+    /// Fingers of Frost: spells left that count the target as Frozen, and until when.
+    pub(super) fof: (u32, f64),
+    /// Winter's Chill stacks on the target and until when.
+    pub(super) winters_chill: (u32, f64),
+    /// Heating Up stacks (Pyroblast cast time) and until when.
+    pub(super) heating: (u32, f64),
+    /// Arcane Blast stacks and until when.
+    pub(super) blast: (u32, f64),
+}
+
+/// Chances in percent that a landed hit of one spell starts a spell state.
+#[derive(Default, Clone)]
+pub(super) struct SpellChances {
+    pub(super) clearcast: f64,
+    pub(super) barrage: f64,
+    pub(super) frozen: f64,
+    pub(super) fof: f64,
+    pub(super) winters_chill: f64,
+    /// Winter's Chill from a spell that used up a Fingers of Frost charge (Ice Lance).
+    pub(super) winters_chill_fof: f64,
+    /// Heating Up: a stack per crit, and a stack per landed hit.
+    pub(super) heat_crit: f64,
+    pub(super) heat_hit: f64,
+}
+
+impl Extra {
+    /// The count of spell state `name` at `t` for rotation conditions: 1 or 0, or the stacks.
+    pub(super) fn status(&self, name: &str, t: f64) -> u32 {
+        let stacks = |s: (u32, f64)| if s.1 > t + EPS { s.0 } else { 0 };
+        match name {
+            "clearcast" => u32::from(self.clearcast),
+            "missile_barrage" => u32::from(self.barrage),
+            "presence_of_mind" => u32::from(self.pom),
+            "frozen" => u32::from(self.frozen_until > t + EPS || stacks(self.fof) > 0),
+            "winters_chill" => stacks(self.winters_chill),
+            "heating_up" => stacks(self.heating),
+            "arcane_blast" => stacks(self.blast),
+            _ => 0,
+        }
+    }
 }
 
 /// Damage over time from a proc (Bloodrazor's bleed): a new proc replaces it.
@@ -370,6 +428,7 @@ impl<'a> Model<'a> {
         t: f64,
         extra: &Extra,
         dots: &[Option<DotState>],
+        buff_until: &[f64],
     ) -> f64 {
         let school = self.abilities[i].1.school.as_deref();
         let vulnerable = |src: usize, stacks: u32, until: f64| {
@@ -390,15 +449,99 @@ impl<'a> Model<'a> {
         } else {
             0.0
         };
-        (1.0 + self.magic_taken / 100.0) * (1.0 + vuln / 100.0) * (1.0 + effects / 100.0)
+        // Power in Light: more damage while one of the named damage over time runs.
+        let with_dot: f64 = self.dot_bonus[i]
+            .iter()
+            .filter(|(_, names)| names.iter().any(|&j| dots[self.dot_slot(j, t)].is_some()))
+            .map(|(v, _)| v)
+            .sum();
+        // A buff for one school (Ice Barrier) counts for a spell that is of that school.
+        let school_buff: f64 = (0..self.abilities.len())
+            .filter(|&j| buff_until[j] > t + EPS)
+            .filter_map(|j| self.abilities[j].1.buff.as_ref())
+            .filter(|b| {
+                b.school
+                    .as_deref()
+                    .is_some_and(|s| self.abilities[i].1.in_school(s))
+            })
+            .map(|b| 1.0 + b.damage_percent / 100.0)
+            .product();
+        (1.0 + self.magic_taken / 100.0)
+            * (1.0 + vuln / 100.0)
+            * (1.0 + effects / 100.0)
+            * school_buff
+            * self.resist_mult
+            * (1.0 + with_dot / 100.0)
+    }
+
+    /// Spell power the caster has on top of gear now: Arcane Blast stacks.
+    pub(super) fn spell_power_bonus(&self, t: f64, extra: &Extra) -> f64 {
+        match self.stacking {
+            Some(k) if extra.blast.1 > t + EPS => {
+                let s = self.abilities[k].1.stacking.as_ref().expect("stacking");
+                s.intellect_percent_per_stack / 100.0 * extra.blast.0 as f64 * self.stats.intellect
+            }
+            _ => 0.0,
+        }
+    }
+
+    /// Cast time of ability `i` at `t`: Presence of Mind makes a cast instant, Heating Up
+    /// shortens Pyroblast per stack.
+    pub(super) fn cast_time(&self, i: usize, t: f64, extra: &Extra) -> f64 {
+        let a = &self.abilities[i].1;
+        if a.cast_time <= 0.0 {
+            return 0.0;
+        }
+        if extra.pom && a.school.is_some() {
+            return 0.0;
+        }
+        let (per_stack, _) = self.heat[i];
+        let stacks = if extra.heating.1 > t + EPS {
+            extra.heating.0
+        } else {
+            0
+        };
+        (a.cast_time * (1.0 - per_stack / 100.0 * stacks as f64)).max(0.0)
+    }
+
+    /// What starting a cast of ability `i` uses up: Presence of Mind on a spell with a cast time
+    /// and the Heating Up stacks of the cast.
+    pub(super) fn start_cast(&self, i: usize, extra: &mut Extra) {
+        let a = &self.abilities[i].1;
+        if a.cast_time > 0.0 && a.school.is_some() {
+            extra.pom = false;
+        }
+        if self.heat[i].0 > 0.0 {
+            extra.heating = (0, 0.0);
+        }
+    }
+
+    /// What paying for ability `i` uses up: Missile Barrage on the channel (it then runs fast),
+    /// Clearcasting on another damage spell.
+    pub(super) fn spend_free(&self, i: usize, extra: &mut Extra) {
+        let a = &self.abilities[i].1;
+        if a.channel && extra.barrage {
+            extra.barrage = false;
+            extra.fast_channel = true;
+        } else if extra.clearcast && a.school.is_some() && a.rolls_attack() {
+            extra.clearcast = false;
+        }
     }
 
     /// Mana ability `i` costs at `t`: spells cost more under Arcane Power.
-    pub(super) fn mana_cost(&self, i: usize, t: f64, buff_until: &[f64]) -> f64 {
+    pub(super) fn mana_cost(&self, i: usize, t: f64, buff_until: &[f64], extra: &Extra) -> f64 {
         let a = &self.abilities[i].1;
         if a.school.is_none() {
             return a.mana_cost;
         }
+        // Clearcasting makes a damage spell free, Missile Barrage the channel.
+        if (extra.clearcast && a.rolls_attack()) || (extra.barrage && a.channel) {
+            return 0.0;
+        }
+        let stacked = match (&a.stacking, extra.blast) {
+            (Some(s), (n, until)) if until > t + EPS => s.cost_percent_per_stack * n as f64,
+            _ => 0.0,
+        };
         // Cost percentages add up: Arcane Power +30% and Frost Channeling -15% make +15%
         // (the Classic rule for spell cost modifiers; placeholder in Forever).
         let buffs: f64 = (0..self.abilities.len())
@@ -406,12 +549,19 @@ impl<'a> Model<'a> {
             .filter_map(|j| self.abilities[j].1.buff.as_ref())
             .map(|b| b.mana_cost_percent)
             .sum();
-        (self.base_cost[i] * (1.0 + (self.cost_talent[i] + buffs) / 100.0)).max(0.0)
+        (self.base_cost[i] * (1.0 + (self.cost_talent[i] + buffs + stacked) / 100.0)).max(0.0)
     }
 
     /// The spell table: a hit roll, then a crit roll on a spell that landed. Crit chance
     /// adds the talents of this spell and a running crit streak of its school.
-    pub(super) fn roll_spell(&self, rng: &mut Rng, i: usize, extra: &Extra) -> Outcome {
+    pub(super) fn roll_spell(
+        &self,
+        rng: &mut Rng,
+        i: usize,
+        t: f64,
+        extra: &Extra,
+        frozen: bool,
+    ) -> Outcome {
         let a = &self.abilities[i].1;
         let streak = extra.streak.map_or(0.0, |(src, hits, _)| {
             self.abilities[src]
@@ -421,29 +571,118 @@ impl<'a> Model<'a> {
                 .filter(|s| Some(s.school.as_str()) == a.school.as_deref())
                 .map_or(0.0, |s| s.percent_per_hit * hits as f64)
         });
+        // Inner Focus: more crit on the direct hit roll (a spell's ticks are periodic and get none).
+        let focus = extra
+            .focus
+            .and_then(|src| self.abilities[src].1.buff.as_ref())
+            .map_or(0.0, |b| b.next_spell_crit_percent);
+        let (late, from) = self.late_crit[i];
+        let late = if t + EPS >= from { late } else { 0.0 };
         let crit = if a.can_crit {
-            self.st().crit_percent + self.crit_bonus[i] + streak
+            self.st().crit_percent
+                + self.crit_bonus[i]
+                + streak
+                + focus
+                + late
+                + if frozen { self.shatter } else { 0.0 }
         } else {
             0.0
         };
-        self.roll_with_miss(rng, self.st().miss_percent, crit)
+        // Hit that belongs to this spell only (Shadow Focus): the miss floor still holds.
+        let miss = if self.hit_bonus[i] > 0.0 {
+            let s = self.st();
+            (s.hit_cap_percent + self.spell_miss_floor - s.hit_percent - self.hit_bonus[i])
+                .max(self.spell_miss_floor)
+        } else {
+            self.st().miss_percent
+        };
+        self.roll_with_miss(rng, miss, crit)
     }
 
     /// One landed spell hit: damage roll plus spell power times the ability's share, then
     /// talents, the target's multipliers and the crit.
-    pub(super) fn spell_damage(&self, i: usize, o: Outcome, rng: &mut Rng, mult: f64) -> f64 {
+    pub(super) fn spell_damage(
+        &self,
+        i: usize,
+        o: Outcome,
+        rng: &mut Rng,
+        mult: f64,
+        sp_bonus: f64,
+        coefficient_bonus: f64,
+    ) -> f64 {
         let a = &self.abilities[i].1;
         let crit = if o == Outcome::Crit {
             self.crit_mult[i + 1]
         } else {
             1.0
         };
+        // Spell power: gear, Arcane Blast stacks, and a share of the maximum mana (Arcane Wrath).
+        let sp =
+            self.stats.spell_power + sp_bonus + a.max_mana_sp_percent / 100.0 * self.stats.mana;
         (a.min_damage
             + rng.unit() * (a.max_damage - a.min_damage)
-            + a.sp_coefficient * self.stats.spell_power)
+            + (a.sp_coefficient + coefficient_bonus) * sp)
             * self.damage_mult[i + 1]
             * mult
             * crit
+    }
+
+    /// The spell states a landed hit of spell `i` can start: Clearcasting, Missile Barrage, a
+    /// Chill's Frozen target and Fingers of Frost, Winter's Chill and Heating Up. A chance of
+    /// 0 rolls nothing.
+    fn spell_states(
+        &self,
+        i: usize,
+        o: Outcome,
+        t: f64,
+        rng: &mut Rng,
+        extra: &mut Extra,
+        fof_used: bool,
+    ) {
+        let a = &self.abilities[i].1;
+        let c = &self.chances[i];
+        let mut roll =
+            |chance: f64| chance > 0.0 && (chance >= 100.0 || rng.unit() * 100.0 < chance);
+        if roll(c.clearcast) {
+            extra.clearcast = true;
+        }
+        if roll(c.barrage) {
+            extra.barrage = true;
+        }
+        if a.chill {
+            if roll(c.frozen) {
+                extra.frozen_until = t + self.frozen_seconds;
+            }
+            if roll(c.fof) {
+                extra.fof = (self.fof_charges, t + self.fof_seconds);
+            }
+        }
+        if roll(c.winters_chill) || (fof_used && roll(c.winters_chill_fof)) {
+            let n = if extra.winters_chill.1 > t + EPS {
+                extra.winters_chill.0
+            } else {
+                0
+            };
+            extra.winters_chill = (
+                (n + 1).min(self.winters_chill_max),
+                t + self.winters_chill_seconds,
+            );
+        }
+        let mut stacks = 0;
+        if o == Outcome::Crit && c.heat_crit > 0.0 {
+            stacks += 1;
+        }
+        if c.heat_hit > 0.0 {
+            stacks += 1;
+        }
+        if stacks > 0 {
+            let n = if extra.heating.1 > t + EPS {
+                extra.heating.0
+            } else {
+                0
+            };
+            extra.heating = ((n + stacks).min(self.heat_max), t + self.heat_seconds);
+        }
     }
 
     /// What a landed spell hit sets going: the school's vulnerability, a crit streak, Ignite
@@ -459,14 +698,23 @@ impl<'a> Model<'a> {
         out: &mut RunOut,
         dots: &mut [Option<DotState>],
         extra: &mut Extra,
+        fof_used: bool,
         log: &impl Fn(&mut RunOut, f64, usize, &str, f64),
     ) {
         let a = &self.abilities[i].1;
+        self.spell_states(i, o, t, rng, extra, fof_used);
         if let Some(v) = &a.vulnerability {
             let chance = self.vuln_chance[i];
             if chance > 0.0 && (chance >= 100.0 || rng.unit() * 100.0 < chance) {
                 let stacks = match extra.vulnerability {
-                    Some((src, s, until)) if src == i && until > t + EPS => {
+                    Some((src, s, until))
+                        if until > t + EPS
+                            && self.abilities[src]
+                                .1
+                                .vulnerability
+                                .as_ref()
+                                .is_some_and(|w| w.school == v.school) =>
+                    {
                         (s + 1).min(v.max_stacks)
                     }
                     _ => 1,
@@ -522,6 +770,9 @@ impl<'a> Model<'a> {
                     bleed: false,
                     sp_per_tick: 0.0,
                     spell: false,
+                    growth: 1.0,
+                    scale: 1.0,
+                    interval: d.tick_interval,
                     on_add: out.on_add,
                 });
                 extra.ignite_stacks = 1;
@@ -562,6 +813,9 @@ impl<'a> Model<'a> {
             let mut covered = out.buff_time[i];
             out.refresh(self.fight, &mut covered, &mut buff_until[i], t, until);
             out.buff_time[i] = covered;
+            if b.next_spell {
+                extra.focus = Some(i);
+            }
             if out.record && out.log.len() < LOG_LIMIT {
                 out.log.push(LogEntry {
                     time: t,
@@ -593,7 +847,13 @@ impl<'a> Model<'a> {
                 stored: 0.0,
                 on_add: out.on_add,
             });
-            log(out, t, i + 1, "mark", 0.0);
+            log(
+                out,
+                t,
+                i + 1,
+                if out.on_add { "mark on add" } else { "mark" },
+                0.0,
+            );
             return 0.0;
         }
         if !a.rolls_attack() {
@@ -607,6 +867,9 @@ impl<'a> Model<'a> {
             }
             if let Some(cs) = &a.crit_streak {
                 extra.streak = Some((i, 0, cs.crits));
+            }
+            if a.instant_next {
+                extra.pom = true;
             }
             extra.mana_gain += a.mana_restore;
             if let Some(r) = &a.regen_burst {
@@ -664,6 +927,16 @@ impl<'a> Model<'a> {
             0.0
         };
         let bonus = self.crit_bonus[i] + kill_bonus + if sure { 100.0 } else { 0.0 };
+        // A spell meets a Frozen target (Frostbite) or uses up a Fingers of Frost charge.
+        let mut fof_used = false;
+        let frozen = a.school.is_some() && a.rolls_attack() && {
+            let by_target = extra.frozen_until > t + EPS;
+            if !by_target && extra.fof.0 > 0 && extra.fof.1 > t + EPS {
+                extra.fof.0 -= 1;
+                fof_used = true;
+            }
+            by_target || fof_used
+        };
         let o = if a.cannot_miss {
             if sure {
                 if a.can_crit {
@@ -675,12 +948,18 @@ impl<'a> Model<'a> {
                 self.roll_sure(rng, a.can_crit)
             }
         } else if a.school.is_some() {
-            self.roll_spell(rng, i, extra)
+            self.roll_spell(rng, i, t, extra, frozen)
         } else if self.stats.melee.is_some() {
             self.roll_table_dodging(rng, false, a.off_hand, a.can_crit, bonus, !a.cannot_dodge)
         } else {
             self.roll(rng, a.can_crit)
         };
+        // The next spell spends Inner Focus.
+        if a.school.is_some() {
+            if let Some(src) = extra.focus.take() {
+                buff_until[src] = t;
+            }
+        }
         let debuff = out.debuff_armor(t);
         // Extra damage against a poisoned target (Mutilate): a Deadly Poison stack is on it.
         let poisoned = if a.poisoned_damage_percent > 0.0
@@ -719,10 +998,11 @@ impl<'a> Model<'a> {
                 1.0
             };
             let spell_mult = if a.school.is_some() {
-                self.spell_multiplier(i, t, extra, dots)
+                self.spell_multiplier(i, t, extra, dots, buff_until)
             } else {
                 1.0
             };
+            let sp_bonus = self.spell_power_bonus(t, extra);
             if a.deals_direct_damage() {
                 // Rend and Tear: the character's own bleed is running on the target.
                 let bleeding = if self.bleeding_percent[i] > 0.0
@@ -735,8 +1015,26 @@ impl<'a> Model<'a> {
                 } else {
                     1.0
                 };
+                // Winter's Chill raises the damage and the spell power share of the Cone of Cold.
+                let chill = if a.winters_chill_percent > 0.0 && extra.winters_chill.1 > t + EPS {
+                    extra.winters_chill.0 as f64
+                } else {
+                    0.0
+                };
+                let frozen_mult = if frozen {
+                    1.0 + a.frozen_damage_percent / 100.0
+                } else {
+                    1.0
+                };
                 dmg = if a.school.is_some() {
-                    self.spell_damage(i, o, rng, spell_mult)
+                    self.spell_damage(
+                        i,
+                        o,
+                        rng,
+                        spell_mult * frozen_mult * (1.0 + a.winters_chill_percent / 100.0 * chill),
+                        sp_bonus,
+                        a.winters_chill_sp * chill,
+                    )
                 } else {
                     self.direct_damage(i, o, rng, rap, points, t, a.off_hand, debuff)
                 } * self.damage_factor(t)
@@ -764,8 +1062,14 @@ impl<'a> Model<'a> {
                 let ticks = ((duration + self.duration_bonus[i]) / d.tick_interval)
                     .round()
                     .max(1.0) as u32;
+                let interval = if a.channel && extra.fast_channel {
+                    d.tick_interval / 2.0
+                } else {
+                    d.tick_interval
+                };
                 dots[self.dot_slot(i, t)] = Some(DotState {
-                    next_tick: t + d.tick_interval,
+                    interval,
+                    next_tick: t + interval,
                     ticks_left: ticks,
                     tick_damage: total / base_ticks,
                     rap_per_tick,
@@ -773,8 +1077,11 @@ impl<'a> Model<'a> {
                     can_crit: d.can_crit,
                     bleed: a.bleed,
                     on_add: out.on_add,
-                    sp_per_tick: d.sp_total_coefficient * self.stats.spell_power / ticks_total,
+                    sp_per_tick: d.sp_total_coefficient * (self.stats.spell_power + sp_bonus)
+                        / ticks_total,
                     spell: a.school.is_some(),
+                    growth: 1.0 + self.tick_growth[i] / 100.0,
+                    scale: 1.0,
                 });
             }
             if let Some(d) = &a.armor_debuff {
@@ -800,8 +1107,19 @@ impl<'a> Model<'a> {
                 extra.stealth_free = Some((i, t + w.seconds));
             }
             if a.school.is_some() {
-                self.spell_effects(i, o, t, dmg, rng, out, dots, extra, log);
+                self.spell_effects(i, o, t, dmg, rng, out, dots, extra, fof_used, log);
             }
+            if a.winters_chill_percent > 0.0 {
+                extra.winters_chill = (0, 0.0);
+            }
+        }
+        // Arcane Blast: a stack per cast, after its own damage; the first one starts the clock.
+        if let Some(st) = &a.stacking {
+            extra.blast = if extra.blast.1 > t + EPS {
+                ((extra.blast.0 + 1).min(st.max_stacks), extra.blast.1)
+            } else {
+                (1, t + st.duration)
+            };
         }
         // Both weapons (Mutilate): a landed main hand brings the off hand, which rolls
         // its own crit; a sure crit makes both crit.
@@ -939,6 +1257,7 @@ impl<'a> Model<'a> {
             let fires = match e.trigger.on {
                 TriggerEvent::Hit => landed(o),
                 TriggerEvent::Crit => any_crit,
+                TriggerEvent::Kill => false,
             };
             if fires
                 && e.trigger.abilities.iter().any(|a| a == name)

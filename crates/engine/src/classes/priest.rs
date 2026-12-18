@@ -1,7 +1,6 @@
-//! Priest rules: spell crit from intellect, the spell hit table and wand damage.
-//!
-//! Phase 0: only derived stats. `crit_percent` and `miss_percent` in the result
-//! are the spell values; the wand is the auto attack.
+//! Priest rules: spell crit from intellect, the spell hit table and spell power.
+//! The casts run in the shared spell model (`sim/`); `crit_percent` and
+//! `miss_percent` in the result are the spell values.
 
 use super::{Apply, ClassRules};
 use crate::data::{ClassData, Usage};
@@ -17,8 +16,12 @@ impl ClassRules for Priest {
         c: &Character,
         used: &mut Usage,
     ) -> Result<Stats, String> {
-        let a = attributes(data, c, used)?;
+        let mut a = attributes(data, c, used)?;
         let t = talent_bonuses(data, c, used)?;
+        // Mental Strength: more total intellect, and the mana it brings.
+        let more = a.intellect * t.intellect_percent / 100.0;
+        a.intellect += more;
+        a.mana += more * data.value(used, "mana_per_intellect")?;
         let (weapon, ammo_dps) = weapon(data, c, used)?;
         let mut v = |name: &str| data.value(used, name);
         let diff = c.target_level_diff as f64;
@@ -68,7 +71,8 @@ impl ClassRules for Priest {
             hit_cap_percent,
             hit_percent: hit,
             sheet_crit_percent: 0.0, // set by derive_stats
-            spell_power: 0.0,
+            // Spiritual Guidance: a share of total spirit becomes spell power.
+            spell_power: c.gear_spell_power + a.spirit * t.spell_power_per_spirit / 100.0,
             attack_interval,
             gaps: Vec::new(),
             melee: None,
@@ -79,6 +83,7 @@ impl ClassRules for Priest {
     fn weight_stats(&self) -> &'static [(&'static str, f64, Apply)] {
         &[
             ("intellect", 20.0, |c, d| c.intellect += d),
+            ("spell_power", 20.0, |c, d| c.gear_spell_power += d),
             ("crit_percent", 1.0, |c, d| c.gear_crit_percent += d),
             ("hit_percent", 1.0, |c, d| c.gear_hit_percent += d),
         ]
