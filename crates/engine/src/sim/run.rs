@@ -674,8 +674,10 @@ impl<'a> Model<'a> {
                 out.proc_dots[p..].iter_mut().for_each(|d| *d = None);
                 out.poison_dots[1] = None;
                 out.bleeds[1] = None;
-                if out.mark.as_ref().is_some_and(|m| m.on_add) {
-                    out.mark = None;
+                // The mark on an add pays out what it stored when the add dies, instead of
+                // vanishing (placeholder: Forever's rule is unchecked, issue 68).
+                if let Some(m) = out.mark.as_mut().filter(|m| m.on_add) {
+                    m.until = t;
                 }
             }
 
