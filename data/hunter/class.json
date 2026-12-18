@@ -488,6 +488,60 @@
    "status": "placeholder",
    "source": "fh-wiki: Pet Families and Abilities (Fox: modifiers still to be verified)",
    "note": "Fox is new in Forever; 1.00 until its modifier is known."
+  },
+  "pet_focus_max": {
+   "value": 150.0,
+   "status": "sourced",
+   "source": "fh-wiki: Pet Fundamentals and Forever Hunter Patch Notes (Pet Focus: maximum 150, was 100)",
+   "note": "A pet starts the fight with full Focus (Pet Fundamentals)."
+  },
+  "pet_focus_regen": {
+   "value": 10.0,
+   "status": "sourced",
+   "source": "fh-wiki: Pet Fundamentals and Forever Hunter Patch Notes (Pet Focus: continuous 10 Focus per second, not Classic's periodic regeneration)",
+   "note": ""
+  },
+  "pet_claw_min": {
+   "value": 43.0,
+   "status": "sourced",
+   "source": "fc-site /hunter-pets (build 1.60.1.71542, read 18 Dec 2026): Claw rank 8 'causing 43 to 59 damage'; fh-wiki: Pet Attack Formulas (damage = rank damage x modifiers, yellow attack, no glancing blow)",
+   "note": "The pet is assumed to know rank 8 (the page lists ranks 1 to 8; the pet level that teaches rank 8 was not read). No attack power scaling, as the wiki's structure says."
+  },
+  "pet_claw_max": {
+   "value": 59.0,
+   "status": "sourced",
+   "source": "fc-site /hunter-pets (build 1.60.1.71542, read 18 Dec 2026): Claw rank 8 'causing 43 to 59 damage'",
+   "note": "Same assumption as pet_claw_min."
+  },
+  "pet_claw_focus": {
+   "value": 25.0,
+   "status": "sourced",
+   "source": "fc-site /hunter-pets (build 1.60.1.71542, read 18 Dec 2026): Claw '25 Focus', no cooldown (the page shows the rank 4 card; the same cost for rank 8 is assumed)",
+   "note": ""
+  },
+  "pet_bite_min": {
+   "value": 81.0,
+   "status": "sourced",
+   "source": "fc-site /hunter-pets (build 1.60.1.71542, read 18 Dec 2026): Bite rank 8 'causing 81 to 99 damage'; fh-wiki: Pet Attack Formulas",
+   "note": "The pet is assumed to know rank 8, as for Claw."
+  },
+  "pet_bite_max": {
+   "value": 99.0,
+   "status": "sourced",
+   "source": "fc-site /hunter-pets (build 1.60.1.71542, read 18 Dec 2026): Bite rank 8 'causing 81 to 99 damage'",
+   "note": "Same assumption as pet_bite_min."
+  },
+  "pet_bite_focus": {
+   "value": 35.0,
+   "status": "sourced",
+   "source": "fc-site /hunter-pets (build 1.60.1.71542, read 18 Dec 2026): Bite '35 Focus, 10 sec cooldown' (rank 4 card; the same cost for rank 8 is assumed)",
+   "note": ""
+  },
+  "pet_bite_cooldown": {
+   "value": 10.0,
+   "status": "sourced",
+   "source": "fc-site /hunter-pets (build 1.60.1.71542, read 18 Dec 2026): Bite '35 Focus, 10 sec cooldown'",
+   "note": ""
   }
  },
  "abilities": {

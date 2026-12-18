@@ -184,6 +184,21 @@ pub(super) struct PetModel {
     pub(super) damage_mult: f64,
     /// Frenzy: chance (0 to 1) on a crit, attack speed in percent, seconds.
     pub(super) frenzy: Option<(f64, f64, f64)>,
+    /// Autocast abilities in priority order, the Focus pool, its regeneration a second
+    /// (talents included) and the table of a yellow attack.
+    pub(super) abilities: Vec<PetAbility>,
+    pub(super) focus_max: f64,
+    pub(super) focus_regen: f64,
+    pub(super) special: crate::melee::Outcomes,
+}
+
+/// Claw or Bite: a damage range for a Focus cost, with a cooldown (0 for none).
+pub(super) struct PetAbility {
+    pub(super) name: String,
+    pub(super) min: f64,
+    pub(super) max: f64,
+    pub(super) focus: f64,
+    pub(super) cooldown: f64,
 }
 
 /// Melee weaving: the trip through the dead zone and the melee swing.
@@ -883,6 +898,37 @@ impl<'a> Model<'a> {
                 let outcomes = ws
                     .outcomes_with_crit(true, false, talents.crit_bonus_percent("pet"))
                     .expect("melee table set above");
+                let special = ws
+                    .outcomes_with_crit(false, false, talents.crit_bonus_percent("pet"))
+                    .expect("melee table set above");
+                let mut pet_abilities: Vec<PetAbility> = Vec::new();
+                for id in &p.abilities {
+                    if pet_abilities.iter().any(|a| a.name == format!("Pet {id}")) {
+                        return Err(format!("the pet's {id} is listed twice"));
+                    }
+                    let (min, max, focus) = match id.as_str() {
+                        "claw" | "bite" => (
+                            v(&format!("pet_{id}_min"))?,
+                            v(&format!("pet_{id}_max"))?,
+                            v(&format!("pet_{id}_focus"))?,
+                        ),
+                        _ => return Err(format!("unknown pet ability: {id}")),
+                    };
+                    pet_abilities.push(PetAbility {
+                        name: format!("Pet {id}"),
+                        min,
+                        max,
+                        focus,
+                        cooldown: if id == "bite" {
+                            v("pet_bite_cooldown")?
+                        } else {
+                            0.0
+                        },
+                    });
+                }
+                let focus_max = v("pet_focus_max")?;
+                let focus_regen =
+                    v("pet_focus_regen")? * (1.0 + talents.pet_focus_regen_percent() / 100.0);
                 Some(PetModel {
                     base_dps,
                     ap_inheritance: v("pet_ap_inheritance")?,
@@ -902,6 +948,10 @@ impl<'a> Model<'a> {
                         .iter()
                         .find(|e| e.kind == EffectKind::PetFrenzy)
                         .map(|e| (e.chance, e.amount, e.trigger.seconds)),
+                    abilities: pet_abilities,
+                    focus_max,
+                    focus_regen,
+                    special,
                 })
             }
         };
@@ -1034,10 +1084,11 @@ impl<'a> Model<'a> {
                     g.push(Gap {
                         name: "ability:Pet".into(),
                         status: Status::Placeholder,
-                        source: "the pet's white attack only: no Claw, Bite or family ability \
-                                 (rank damage and Focus costs not found), no pet strength or \
-                                 agility, the hunter's crit and hit as the pet's, a Classic \
-                                 melee table (Forever not checked)"
+                        source: "the pet's white attack, and Claw and Bite when set (rank 8 \
+                                 assumed; each is tried at the pet's attack times, not on its own \
+                                 clock), no family ability, no pet strength or agility, the \
+                                 hunter's crit and hit as the pet's, a Classic melee table \
+                                 (Forever not checked)"
                             .into(),
                     });
                 }
@@ -1047,8 +1098,7 @@ impl<'a> Model<'a> {
                         status: Status::Placeholder,
                         source: "one white swing per trip when the swing is ready on arrival, \
                                  melee attack table and attack power as Classic, melee crit \
-                                 as ranged crit, no melee haste, no Raptor Strike (Forever \
-                                 not checked)"
+                                 as ranged crit, no melee haste (Forever not checked)"
                             .into(),
                     });
                 }
@@ -1100,6 +1150,11 @@ impl<'a> Model<'a> {
         self.weave_row() + self.weave.is_some() as usize
     }
 
+    /// Result rows from the pet's row on: the pet, then its autocast abilities.
+    pub(super) fn pet_rows(&self) -> usize {
+        self.pet.as_ref().map_or(0, |p| 1 + p.abilities.len())
+    }
+
     pub(super) fn source_names(&self) -> Vec<String> {
         std::iter::once(self.auto.name.clone())
             .chain(self.abilities.iter().map(|(n, _)| n.clone()))
@@ -1108,6 +1163,11 @@ impl<'a> Model<'a> {
             .chain(self.bleed_on_crit.map(|_| BLEED_ON_CRIT_NAME.to_string()))
             .chain(self.weave.iter().map(|_| "Melee weave".to_string()))
             .chain(self.pet.iter().map(|_| "Pet".to_string()))
+            .chain(
+                self.pet
+                    .iter()
+                    .flat_map(|p| p.abilities.iter().map(|a| a.name.clone())),
+            )
             .collect()
     }
 

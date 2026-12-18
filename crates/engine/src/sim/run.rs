@@ -205,7 +205,7 @@ impl<'a> Model<'a> {
             adds: 0.0,
             on_add: false,
             cleaving: false,
-            tally: vec![Tally::default(); self.pet_row() + self.pet.is_some() as usize],
+            tally: vec![Tally::default(); self.pet_row() + self.pet_rows()],
             log: Vec::new(),
             record,
             mana: Vec::new(),
@@ -260,6 +260,11 @@ impl<'a> Model<'a> {
         // The pet's next white attack, and when Frenzy's attack speed runs out.
         let mut next_pet = pull;
         let mut frenzy_until = f64::NEG_INFINITY;
+        // The pet's Focus, when it was last counted, and when each of its abilities is ready.
+        let mut pet_focus = self.pet.as_ref().map_or(0.0, |p| p.focus_max);
+        let mut pet_focus_at = pull;
+        let mut pet_ready =
+            vec![f64::NEG_INFINITY; self.pet.as_ref().map_or(0, |p| p.abilities.len())];
         let mut energy = self.energy_max;
         // Rage starts empty and does not regenerate; Heroic Strike waits for the next swing.
         let mut rage = 0.0_f64;
@@ -321,6 +326,12 @@ impl<'a> Model<'a> {
                     "Melee weave".to_string()
                 } else if self.pet.is_some() && src == self.pet_row() {
                     "Pet".to_string()
+                } else if let Some(a) = self
+                    .pet
+                    .as_ref()
+                    .and_then(|p| p.abilities.get(src.wrapping_sub(self.pet_row() + 1)))
+                {
+                    a.name.clone()
                 } else {
                     String::new()
                 };
@@ -506,7 +517,22 @@ impl<'a> Model<'a> {
                         .filter_map(|i| self.abilities[i].1.buff.as_ref())
                         .map(|b| b.pet_damage_percent)
                         .sum();
-                    let crit = self.pet_swing(p, t, rap, wrath, &mut rng, &mut out, &log);
+                    // Autocast: the first ability in order that is ready and affordable, at the
+                    // pet's attack time, besides its white attack.
+                    let mut crit = false;
+                    if !p.abilities.is_empty() {
+                        pet_focus =
+                            (pet_focus + p.focus_regen * (t - pet_focus_at)).min(p.focus_max);
+                        pet_focus_at = t;
+                        if let Some(k) = (0..p.abilities.len()).find(|&k| {
+                            pet_ready[k] <= t + EPS && pet_focus + EPS >= p.abilities[k].focus
+                        }) {
+                            pet_focus -= p.abilities[k].focus;
+                            pet_ready[k] = t + p.abilities[k].cooldown;
+                            crit |= self.pet_ability(p, k, t, wrath, &mut rng, &mut out, &log);
+                        }
+                    }
+                    crit |= self.pet_swing(p, t, rap, wrath, &mut rng, &mut out, &log);
                     if let (true, Some((chance, _, seconds))) = (crit, p.frenzy)
                         && rng.unit() < chance
                     {

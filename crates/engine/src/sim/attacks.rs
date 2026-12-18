@@ -583,6 +583,60 @@ impl<'a> Model<'a> {
         outcome == Outcome::Crit
     }
 
+    /// One use of the pet's autocast ability `k` (Claw, Bite): a damage roll in its range
+    /// times the pet's damage modifiers, on the yellow table (no glancing blow), after armor.
+    /// Returns whether it crit (Frenzy).
+    pub(super) fn pet_ability(
+        &self,
+        p: &PetModel,
+        k: usize,
+        t: f64,
+        wrath_percent: f64,
+        rng: &mut Rng,
+        out: &mut RunOut,
+        log: &impl Fn(&mut RunOut, f64, usize, &str, f64),
+    ) -> bool {
+        let row = self.pet_row() + 1 + k;
+        let a = &p.abilities[k];
+        let o = &p.special;
+        let u = rng.unit() * 100.0;
+        let outcome = if u < o.miss {
+            Outcome::Miss
+        } else if u < o.miss + o.dodge {
+            Outcome::Dodge
+        } else if u < o.miss + o.dodge + o.crit {
+            Outcome::Crit
+        } else {
+            Outcome::Hit
+        };
+        let tl = &mut out.tally[row];
+        tl.casts += 1.0;
+        match outcome {
+            Outcome::Miss => tl.misses += 1.0,
+            Outcome::Dodge => tl.dodges += 1.0,
+            Outcome::Crit => tl.crits += 1.0,
+            _ => tl.hits += 1.0,
+        }
+        let mut dmg = 0.0;
+        if landed(outcome) {
+            let crit = if outcome == Outcome::Crit {
+                p.crit_mult
+            } else {
+                1.0
+            };
+            dmg = (a.min + rng.unit() * (a.max - a.min))
+                * p.damage_mult
+                * (1.0 + wrath_percent / 100.0)
+                * self.hand_armor(false, t, out.debuff_armor(t))
+                * crit
+                * self.fight.damage_factor(t);
+        }
+        out.tally[row].credit(dmg, out.on_add);
+        out.add(t, dmg);
+        log(out, t, row, outcome_name(outcome), dmg);
+        outcome == Outcome::Crit
+    }
+
     /// A landed melee hit may give one extra main-hand swing (Hack and Slash), by the
     /// chance of the hand that hit; it cannot chain.
     pub(super) fn extra_attack(

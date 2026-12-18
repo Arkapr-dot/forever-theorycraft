@@ -292,11 +292,15 @@
      {
       "kind": "regen_while_casting_percent",
       "per_rank": 25
+     },
+     {
+      "kind": "pet_focus_regen_percent",
+      "per_rank": 10
      }
     ],
     "status": "sourced",
-    "source": "fc-site: /talents/hunter and /spellbook/hunter (build 1.60.1.71542, read 18 Dec 2026)",
-    "note": "Mana regeneration while casting 25% per rank. Pet Focus regeneration is not simulated: the pet has no Focus abilities (Claw, Bite) in the simulation."
+    "source": "fc-site: /talents/hunter and /spellbook/hunter (build 1.60.1.71542, read 18 Dec 2026); fh-wiki: Pet Fundamentals",
+    "note": "Mana regeneration while casting 25% per rank, and pet Focus regeneration +10% per rank (pet Focus regeneration only matters when the pet's Claw and Bite are on: the character's pet lists them)."
    }
   },
   {

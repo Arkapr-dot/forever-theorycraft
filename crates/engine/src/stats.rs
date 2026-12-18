@@ -217,7 +217,7 @@ fn default_skill() -> f64 {
 }
 
 /// A hunter's pet: its family sets the damage modifier, and it attacks with its
-/// white attack (Bite, Claw and the family abilities are not simulated).
+/// white attack and the Claw and Bite it is set to autocast (family abilities are not simulated).
 #[derive(Debug, Clone, PartialEq, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct Pet {
@@ -229,6 +229,9 @@ pub struct Pet {
     /// `happy` (the default), `content` or `unhappy`.
     #[serde(default = "happy", skip_serializing_if = "is_happy")]
     pub happiness: String,
+    /// Abilities the pet casts on autocast, in priority order (`claw`, `bite`); none by default.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub abilities: Vec<String>,
 }
 
 fn happy() -> String {

@@ -110,3 +110,4 @@
 {"class":"hunter","talent":"expose_prey","position":0,"kind":"marked_enable_chance_percent","per_rank":5,"extra":{"abilities":["mongoose_bite"],"magnitude":10}}
 {"class":"hunter","talent":"lacerating_strikes","position":0,"kind":"bleed_on_hit_percent","per_rank":40,"extra":{"abilities":["mongoose_bite"]}}
 {"class":"hunter","talent":"rapid_killing","position":1,"kind":"kill_damage_percent","per_rank":10,"extra":{"abilities":["aimed_shot","multi_shot","arcane_shot","sniper_shot"],"magnitude":20}}
+{"class":"hunter","talent":"bestial_discipline","position":1,"kind":"pet_focus_regen_percent","per_rank":10}

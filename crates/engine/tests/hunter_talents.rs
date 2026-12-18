@@ -349,7 +349,6 @@ fn rapid_killing_boosts_the_next_shot_after_a_kill_hand_calculated() {
     close(with.dps_mean, without.dps_mean);
 }
 
-
 fn kill_window(c: &mut Character, until: f64, end: f64) {
     let mut wave = UptimeWindow::new(until, Access::None);
     wave.add = Some(AddTarget {
@@ -403,9 +402,15 @@ fn a_trap_comes_back_after_its_thirty_second_cooldown() {
     let (d, mut c) = certain();
     c.rotation = vec!["immolation_trap".into()];
     c.fight.duration_seconds = 29.9;
-    close(row(&simulate(&d, &c).unwrap(), "immolation_trap").casts, 1.0);
+    close(
+        row(&simulate(&d, &c).unwrap(), "immolation_trap").casts,
+        1.0,
+    );
     c.fight.duration_seconds = 30.5;
-    close(row(&simulate(&d, &c).unwrap(), "immolation_trap").casts, 2.0);
+    close(
+        row(&simulate(&d, &c).unwrap(), "immolation_trap").casts,
+        2.0,
+    );
 }
 
 #[test]
@@ -445,7 +450,11 @@ fn strider_kick_holds_back_aimed_shot_and_multi_shot_hand_calculated() {
         c.rotation = vec!["strider_kick".into(), shot.into()];
         let r = simulate(&d, &c).unwrap();
         let first = r.log.iter().find(|e| e.source == shot).unwrap();
-        assert!(first.time >= 1.277857 + 6.0 - 1e-6, "{shot} at {}", first.time);
+        assert!(
+            first.time >= 1.277857 + 6.0 - 1e-6,
+            "{shot} at {}",
+            first.time
+        );
     }
 }
 
@@ -520,4 +529,112 @@ fn unleashed_fury_raises_summon_hawk_damage_hand_calculated() {
     // 9 ticks of 82 / 6, +15%.
     let r = simulate(&d, &c).unwrap();
     close(row(&r, "summon_hawk").damage, 9.0 * 82.0 / 6.0 * 1.15);
+}
+
+/// A happy cat that swings every `swing` seconds and casts the listed abilities, with fixed
+/// ability damage (50 for Claw, 90 for Bite), on a table without chance.
+fn with_pet(abilities: &[&str], swing: f64) -> (ClassData, Character, f64) {
+    let (mut d, mut c) = certain();
+    for (k, v) in [
+        ("pet_claw_min", 50.0),
+        ("pet_claw_max", 50.0),
+        ("pet_bite_min", 90.0),
+        ("pet_bite_max", 90.0),
+    ] {
+        set(&mut d, k, v);
+    }
+    c.pet = Some(
+        serde_json::from_value(serde_json::json!({
+            "family": "cat", "swing_seconds": swing, "abilities": abilities
+        }))
+        .unwrap(),
+    );
+    let m = d.values["pet_family_damage_cat"].value * d.values["pet_happiness_happy"].value;
+    (d, c, m)
+}
+
+#[test]
+fn pet_claw_costs_focus_and_deals_its_rank_damage_hand_calculated() {
+    // Swing every 2 s: 15 attack times (0 to 28 s). Claw costs 25 Focus and 20 regenerate
+    // between attacks, so 150 Focus never runs out (75 left): 15 Claws of 50 x modifiers.
+    let (d, c, m) = with_pet(&["claw"], 2.0);
+    let r = simulate(&d, &c).unwrap();
+    let claw = row(&r, "Pet claw");
+    close(claw.casts, 15.0);
+    close(claw.hits, 15.0);
+    close(claw.damage, 15.0 * 50.0 * m);
+    // The white attack is still there.
+    close(row(&r, "Pet").casts, 15.0);
+}
+
+#[test]
+fn pet_focus_runs_dry_and_bestial_discipline_refills_it_faster_hand_calculated() {
+    // Swing every 1 s: 29 attack times. Focus 150, +10 a second, Claw 25: Claws at 0 to 8 s
+    // (9, 5 Focus left at 8 s), then whenever 25 has regenerated: 10, 13, 15, 18, 20, 23, 25
+    // and 28 s: 17 Claws.
+    let (mut d, mut c, m) = with_pet(&["claw"], 1.0);
+    let r = simulate(&d, &c).unwrap();
+    close(row(&r, "Pet claw").casts, 17.0);
+    close(row(&r, "Pet claw").damage, 17.0 * 50.0 * m);
+    // Bestial Discipline rank 2: 12 Focus a second. Claws at 0 to 9 s (10), then 11, 13, 15,
+    // 17, 19, 21, 23, 25 and 28 s (9): 19 Claws.
+    take(&mut d, &mut c, &[("bestial_discipline", 2)]);
+    let r = simulate(&d, &c).unwrap();
+    close(row(&r, "Pet claw").casts, 19.0);
+    close(row(&r, "Pet claw").damage, 19.0 * 50.0 * m);
+}
+
+#[test]
+fn pet_bite_has_a_cooldown_and_the_first_listed_ability_goes_first_hand_calculated() {
+    // Bite 35 Focus, 10 s cooldown: at 0, 10 and 20 s; Claw at the 12 other attack times
+    // (2 to 8, 12 to 18, 22 to 28 s). Focus never runs out (25 left at the end).
+    let (d, c, m) = with_pet(&["bite", "claw"], 2.0);
+    let r = simulate(&d, &c).unwrap();
+    close(row(&r, "Pet bite").casts, 3.0);
+    close(row(&r, "Pet bite").damage, 3.0 * 90.0 * m);
+    close(row(&r, "Pet claw").casts, 12.0);
+    close(row(&r, "Pet claw").damage, 12.0 * 50.0 * m);
+}
+
+#[test]
+fn pet_abilities_meet_armor_hand_calculated() {
+    let (d, mut c, m) = with_pet(&["claw"], 2.0);
+    c.fight.target_armor = 5500.0;
+    let r = simulate(&d, &c).unwrap();
+    close(row(&r, "Pet claw").damage, 15.0 * 50.0 * m * 0.5);
+}
+
+#[test]
+fn pet_abilities_are_off_unless_listed_and_must_exist() {
+    let (d, mut c, _) = with_pet(&[], 2.0);
+    let r = simulate(&d, &c).unwrap();
+    assert!(r.sources.iter().all(|s| !s.name.starts_with("Pet ")));
+    c.pet.as_mut().unwrap().abilities = vec!["growl".into()];
+    assert!(
+        simulate(&d, &c)
+            .unwrap_err()
+            .contains("unknown pet ability")
+    );
+    c.pet.as_mut().unwrap().abilities = vec!["claw".into(), "claw".into()];
+    assert!(simulate(&d, &c).unwrap_err().contains("twice"));
+}
+
+/// Fixed-seed golden: the example hunter with a pet that casts Bite and Claw.
+#[test]
+fn pet_bite_and_claw_golden() {
+    let d = data();
+    let mut c = Character::from_json(include_str!(
+        "../../../examples/night-elf-hunter-60-pet.json"
+    ))
+    .unwrap();
+    let without = simulate(&d, &c).unwrap().dps_mean;
+    c.pet.as_mut().unwrap().abilities = vec!["bite".into(), "claw".into()];
+    let a = simulate(&d, &c).unwrap();
+    assert_eq!(a.dps_mean, simulate(&d, &c).unwrap().dps_mean);
+    assert!(a.dps_mean > without);
+    assert!(
+        (a.dps_mean - 177.65542667998335).abs() < 1e-6,
+        "dps {}",
+        a.dps_mean
+    );
 }

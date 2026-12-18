@@ -206,6 +206,8 @@ pub enum EffectKind {
     /// Chance in percent that a landed attack on a target with Hunter's Mark enables the
     /// listed ability (one with `needs_enable`) for `magnitude` seconds (Expose Prey).
     MarkedEnableChancePercent,
+    /// Pet Focus regeneration, in percent (Bestial Discipline).
+    PetFocusRegenPercent,
     /// A landed hit of the listed abilities leaves a bleed of this share of its damage,
     /// over the ability's own damage-over-time duration (Lacerating Strikes).
     BleedOnHitPercent,
@@ -402,6 +404,11 @@ impl TalentBonuses {
             }
         }
         out
+    }
+
+    /// Pet Focus regeneration change, in percent.
+    pub fn pet_focus_regen_percent(&self) -> f64 {
+        self.sum(EffectKind::PetFocusRegenPercent, "pet")
     }
 
     /// Share in percent of a hit of `source` that it leaves as a bleed.

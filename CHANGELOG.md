@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Hunter: Raptor Strike, Mongoose Bite and Strider Kick replace the white swing on a weaving trip (the rotation lists them; a weave is required), with Savage Strikes, Predator's Edge, Expose Prey (a chance to enable Mongoose Bite against Hunter's Mark) and Lacerating Strikes; Immolation Trap and Explosive Trap with Clever Traps; Summon Hawk; and Rapid Killing's damage after a kill. Many of these numbers are placeholders listed in the results; Predator's Edge's Off Hand part and pet Focus are not simulated.
+- Hunter: Raptor Strike, Mongoose Bite and Strider Kick replace the white swing on a weaving trip (the rotation lists them; a weave is required), with Savage Strikes, Predator's Edge, Expose Prey (a chance to enable Mongoose Bite against Hunter's Mark) and Lacerating Strikes; Immolation Trap and Explosive Trap with Clever Traps; Summon Hawk; and Rapid Killing's damage after a kill. Many of these numbers are placeholders listed in the results; Predator's Edge's Off Hand part is not simulated. The pet can autocast Claw and Bite on a 150 Focus pool (10 a second), which Bestial Discipline's Focus regeneration speeds up; both are off unless the character lists them.
 - Web: the hunter's character card has a Hunter options block with a pet (family, happiness, swing time) and a Melee weaving switch that swings the worn Main Hand weapon; both are saved with the character and kept across level and race changes. Both stay off by default, so no result moves.
 - Fix: the druid's Cat | Dire Bear choice is a switch on its own row under the name, so a long form name no longer wraps the class line to a second row.
 - Fix: the boss menu lists only the bosses of the raid chosen beside it, and it opens above the tabs instead of under them.
