@@ -45,7 +45,7 @@ impl<'a> Model<'a> {
             self.on_melee_crit(t, rap, out);
         }
         if landed(o) {
-            self.poison_proc(off_hand, t, rng, out, trigger_until, log);
+            self.poison_proc(off_hand, t, rap, rng, out, trigger_until, log, extra_ok);
             self.hit_procs(
                 off_hand,
                 t,
@@ -300,7 +300,7 @@ impl<'a> Model<'a> {
         out.add(t, dmg);
         log(out, t, row, outcome_name(o), dmg);
         if landed(o) {
-            self.poison_proc(false, t, rng, out, trigger_until, log);
+            self.poison_proc(false, t, rap, rng, out, trigger_until, log, false);
             self.hit_procs(
                 false,
                 t,

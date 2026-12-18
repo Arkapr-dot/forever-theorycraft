@@ -169,6 +169,12 @@ pub struct Ability {
     /// Never misses or gets dodged; it can still crit.
     #[serde(default)]
     pub cannot_miss: bool,
+    /// A spell (a shock) cast by a melee class: it rolls the spell hit table (the class
+    /// values `spell_miss_percent_diff_*`, lowered by hit) and the spell crit multiplier
+    /// (`spell_crit_damage_multiplier`), cannot be dodged, and starts no melee effects
+    /// (Flurry, weapon procs).
+    #[serde(default)]
+    pub spell: bool,
     /// Usable only while the character is stealthed: at the start of a fight
     /// that begins in stealth (`starts_stealthed`), until the first ability or swing.
     #[serde(default)]
@@ -323,6 +329,9 @@ pub struct AbilityRank {
     /// Replaces the weapon proc's damage range.
     #[serde(default)]
     pub proc_damage: Option<[f64; 2]>,
+    /// Replaces the weapon proc's extra attack power per extra attack.
+    #[serde(default)]
+    pub proc_attack_power: Option<f64>,
     /// Replaces the energy a hit gives back.
     #[serde(default)]
     pub energy_gain: Option<f64>,
@@ -426,6 +435,13 @@ pub struct WeaponProc {
     /// A poison that stacks a damage over time instead of hitting (Deadly Poison).
     #[serde(default)]
     pub stack_dot: Option<StackDot>,
+    /// An imbue that gives main-hand attacks instead of damage (Windfury Weapon): each
+    /// one rolls like an ability with `extra_attack_power` more attack power, it is not
+    /// resisted, and extra attacks cannot trigger it.
+    #[serde(default)]
+    pub extra_attacks: u32,
+    #[serde(default)]
+    pub extra_attack_power: f64,
 }
 
 /// A damage over time that each application stacks and refreshes; the ticks
@@ -610,6 +626,9 @@ impl Ability {
             if let (Some([lo, hi]), Some(p)) = (r.proc_damage, a.weapon_proc.as_mut()) {
                 p.min_damage = lo;
                 p.max_damage = hi;
+            }
+            if let (Some(ap), Some(p)) = (r.proc_attack_power, a.weapon_proc.as_mut()) {
+                p.extra_attack_power = ap;
             }
         }
         a

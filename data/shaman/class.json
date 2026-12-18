@@ -1,10 +1,11 @@
 {
  "class": "shaman",
- "game_build": "WoW Forever; sources read December 2026, build not yet recorded",
+ "game_build": "WoW Forever build 1.60.1.71427 (foreverchanges.pro), read December 2026",
  "auto_attack": {
   "icon": "ability_meleedamage",
   "name": "auto_attack",
   "ranged": false,
+  "dual_wield": true,
   "uses_ammo": false
  },
  "values": {
@@ -198,9 +199,412 @@
    "value": 1.0,
    "status": "placeholder",
    "note": "1 = a talent's prerequisite must be at full rank (Classic rule); ForeverChanges only reports which talent it is."
+  },
+  "rap_damage_divisor": {
+   "value": 14.0,
+   "status": "sourced",
+   "source": "fh-wiki: Attack Formulas; Classic",
+   "note": "14 attack power = 1 damage per second of weapon speed."
+  },
+  "rap_normalized_speed": {
+   "value": 2.4,
+   "status": "placeholder",
+   "source": "Classic",
+   "note": "Attack power scales with 2.4 s for abilities with normalized speed (non-dagger weapons). Classic or Hunter-wiki stand-in for the shaman: no Forever source for melee warriors, check in game."
+  },
+  "rap_normalized_speed_dagger": {
+   "value": 1.7,
+   "status": "placeholder",
+   "source": "Classic",
+   "note": "Same, with a dagger in the main hand. Classic or Hunter-wiki stand-in for the shaman: no Forever source for melee warriors, check in game."
+  },
+  "dodge_base_percent": {
+   "value": 5.0,
+   "status": "placeholder",
+   "source": "cmangos mangos-classic: Unit::GetDodgeChance, CalculateEffectiveDodgeChance",
+   "note": "A boss dodges 5% at equal level. Classic or Hunter-wiki stand-in for the shaman: no Forever source for melee warriors, check in game."
+  },
+  "dodge_per_skill_gap": {
+   "value": 0.1,
+   "status": "placeholder",
+   "source": "cmangos mangos-classic: Unit::CalculateEffectiveDodgeChance",
+   "note": "Extra dodge % per point of defense above weapon skill (6.5% against a +3 boss). Classic or Hunter-wiki stand-in for the shaman: no Forever source for melee warriors, check in game."
+  },
+  "dodge_per_skill_surplus": {
+   "value": 0.04,
+   "status": "placeholder",
+   "source": "cmangos mangos-classic: Unit::CalculateEffectiveDodgeChance",
+   "note": "Dodge lost per point of weapon skill above defense. Classic or Hunter-wiki stand-in for the shaman: no Forever source for melee warriors, check in game."
+  },
+  "dual_wield_miss_percent": {
+   "value": 19.0,
+   "status": "placeholder",
+   "source": "cmangos mangos-classic: Unit::CalculateEffectiveMissChance",
+   "note": "Extra miss on auto attacks while dual wielding; hit removes it like normal miss. Classic or Hunter-wiki stand-in for the shaman: no Forever source for melee warriors, check in game."
+  },
+  "off_hand_damage_multiplier": {
+   "value": 0.5,
+   "status": "placeholder",
+   "source": "cmangos mangos-classic: Unit constructor (off-hand 50% damage)",
+   "note": "Share of damage the off hand deals; Dual Wield Specialization raises it. Classic or Hunter-wiki stand-in for the shaman: no Forever source for melee warriors, check in game."
+  },
+  "glance_base_percent": {
+   "value": 10.0,
+   "status": "placeholder",
+   "source": "cmangos mangos-classic: Unit::CalculateEffectiveGlanceChance",
+   "note": "Auto-attack glance chance at equal skill and defense; 40% against a +3 boss. Classic or Hunter-wiki stand-in for the shaman: no Forever source for melee warriors, check in game."
+  },
+  "glance_per_skill_gap": {
+   "value": 2.0,
+   "status": "placeholder",
+   "source": "cmangos mangos-classic: Unit::CalculateEffectiveGlanceChance",
+   "note": "Glance % per point of defense above weapon skill. Classic or Hunter-wiki stand-in for the shaman: no Forever source for melee warriors, check in game."
+  },
+  "glance_high_base": {
+   "value": 1.2,
+   "status": "placeholder",
+   "source": "cmangos mangos-classic: Unit::CalculateGlanceAmount",
+   "note": "Glancing blows deal a random 55% to 75% of damage at a gap of 15. Classic or Hunter-wiki stand-in for the shaman: no Forever source for melee warriors, check in game."
+  },
+  "glance_high_per_skill": {
+   "value": 0.03,
+   "status": "placeholder",
+   "source": "cmangos mangos-classic: Unit::CalculateGlanceAmount",
+   "note": " Classic or Hunter-wiki stand-in for the shaman: no Forever source for melee warriors, check in game."
+  },
+  "glance_high_min": {
+   "value": 0.2,
+   "status": "placeholder",
+   "source": "cmangos mangos-classic: Unit::CalculateGlanceAmount",
+   "note": " Classic or Hunter-wiki stand-in for the shaman: no Forever source for melee warriors, check in game."
+  },
+  "glance_high_max": {
+   "value": 0.99,
+   "status": "placeholder",
+   "source": "cmangos mangos-classic: Unit::CalculateGlanceAmount",
+   "note": " Classic or Hunter-wiki stand-in for the shaman: no Forever source for melee warriors, check in game."
+  },
+  "glance_low_base": {
+   "value": 1.3,
+   "status": "placeholder",
+   "source": "cmangos mangos-classic: Unit::CalculateGlanceAmount",
+   "note": " Classic or Hunter-wiki stand-in for the shaman: no Forever source for melee warriors, check in game."
+  },
+  "glance_low_per_skill": {
+   "value": 0.05,
+   "status": "placeholder",
+   "source": "cmangos mangos-classic: Unit::CalculateGlanceAmount",
+   "note": " Classic or Hunter-wiki stand-in for the shaman: no Forever source for melee warriors, check in game."
+  },
+  "glance_low_min": {
+   "value": 0.01,
+   "status": "placeholder",
+   "source": "cmangos mangos-classic: Unit::CalculateGlanceAmount",
+   "note": " Classic or Hunter-wiki stand-in for the shaman: no Forever source for melee warriors, check in game."
+  },
+  "glance_low_max": {
+   "value": 0.91,
+   "status": "placeholder",
+   "source": "cmangos mangos-classic: Unit::CalculateGlanceAmount",
+   "note": " Classic or Hunter-wiki stand-in for the shaman: no Forever source for melee warriors, check in game."
+  },
+  "default_offhand_dps_base": {
+   "value": 3.0,
+   "status": "placeholder",
+   "note": "Stand-in off-hand weapon damage per second at level 0 until the player picks one."
+  },
+  "default_offhand_dps_per_level": {
+   "value": 0.45,
+   "status": "placeholder",
+   "note": "Stand-in off hand gains this much damage per second per level."
+  },
+  "default_offhand_speed": {
+   "value": 2.6,
+   "status": "placeholder",
+   "note": "Speed of the default off-hand weapon."
+  },
+  "default_offhand_spread": {
+   "value": 0.25,
+   "status": "placeholder",
+   "note": "Default off-hand damage ranges from 25% below to 25% above its average hit."
+  },
+  "spell_miss_percent_diff_0": {
+   "value": 4.0,
+   "status": "placeholder",
+   "source": "cmangos",
+   "note": "Spell miss chance against a target 0 level(s) above you (Classic: 4, 5, 6, 17; larger gaps use the +3 value). Classic formula, not confirmed for Forever; hit from gear lowers it like melee hit, which is also unchecked."
+  },
+  "spell_miss_percent_diff_1": {
+   "value": 5.0,
+   "status": "placeholder",
+   "source": "cmangos",
+   "note": "Spell miss chance against a target 1 level(s) above you (Classic: 4, 5, 6, 17; larger gaps use the +3 value). Classic formula, not confirmed for Forever; hit from gear lowers it like melee hit, which is also unchecked."
+  },
+  "spell_miss_percent_diff_2": {
+   "value": 6.0,
+   "status": "placeholder",
+   "source": "cmangos",
+   "note": "Spell miss chance against a target 2 level(s) above you (Classic: 4, 5, 6, 17; larger gaps use the +3 value). Classic formula, not confirmed for Forever; hit from gear lowers it like melee hit, which is also unchecked."
+  },
+  "spell_miss_percent_diff_3": {
+   "value": 17.0,
+   "status": "placeholder",
+   "source": "cmangos",
+   "note": "Spell miss chance against a target 3 level(s) above you (Classic: 4, 5, 6, 17; larger gaps use the +3 value). Classic formula, not confirmed for Forever; hit from gear lowers it like melee hit, which is also unchecked."
+  },
+  "spell_crit_damage_multiplier": {
+   "value": 1.5,
+   "status": "placeholder",
+   "source": "cmangos",
+   "note": "Spell crits deal 1.5x in Classic. Classic formula, not confirmed for Forever. Shocks crit at the melee crit chance, not the intellect-based spell crit (not modeled)."
   }
  },
- "abilities": {},
+ "abilities": {
+  "stormstrike": {
+   "value": {
+    "icon": "ability_shaman_stormstrike",
+    "talent": "stormstrike",
+    "mana_cost": 121.6,
+    "cooldown": 8.0,
+    "on_gcd": true,
+    "can_crit": true,
+    "armor_applies": true,
+    "weapon_damage": true,
+    "normalized_speed": true,
+    "procs_weapon_proc": true,
+    "procs_enchants": true
+   },
+   "status": "placeholder",
+   "source": "fc-site spellbook: foreverchanges.pro/spellbook/shaman, build 1.60.1.71427, read 15 Dec 2026 (spell id 17364); fc-site /buffs-and-nerfs (hotfixes 10 to 12 Nov 2026)",
+   "note": "Talent. 100% weapon damage, 8 s cooldown (hotfix 12 Nov 2026: was 150% and 6 s), costs 8% of base mana (patch notes); 8% of the level 60 base mana of 1520 is 121.6. The spell-damage debuff on Lightning Bolt, Chain Lightning and Earth Shock is not simulated (an Enhancement shaman casts none). Assumptions, not in the tooltip: main hand only (a tooltip with 'weapon damage' and no off-hand mention), normalized weapon speed like Classic special attacks, armor applies, melee special-attack table, and Windfury Weapon and Flurry react to it like a weapon hit. The 8% cost is shown for level 60 only."
+  },
+  "windfury_weapon": {
+   "value": {
+    "icon": "spell_nature_cyclone",
+    "on_gcd": false,
+    "weapon_proc": {
+     "chance_percent": 20.0,
+     "resist_percent": 0.0,
+     "crit_multiplier": 1.5,
+     "extra_attacks": 2,
+     "extra_attack_power": 333.0
+    },
+    "ranks": [
+     {
+      "level": 30,
+      "rank": 1,
+      "proc_attack_power": 104.0
+     },
+     {
+      "level": 40,
+      "rank": 2,
+      "proc_attack_power": 221.0
+     },
+     {
+      "level": 50,
+      "rank": 3,
+      "proc_attack_power": 315.0
+     },
+     {
+      "level": 60,
+      "rank": 4,
+      "proc_attack_power": 333.0
+     }
+    ]
+   },
+   "status": "placeholder",
+   "source": "fc-site spellbook: foreverchanges.pro/spellbook/shaman, build 1.60.1.71427, read 15 Dec 2026 (spell ids 8232, 8235, 10486, 16362); fc-site /buffs-and-nerfs (hotfixes 10 to 12 Nov 2026)",
+   "note": "Imbue on a weapon (weapon_poisons slots; set both hands for the usual dual-wield build). Rank 4 (level 60): each hit has a 20% chance of 2 extra attacks with 333 extra melee attack power (ranks 1 to 4: 104, 221, 315, 333 from levels 30, 40, 50, 60). Both weapons' imbues can proc; Windfury Totem works at the same time (hotfix 12 Nov 2026). Assumptions: the extra attacks are main-hand attacks rolled like an ability (no glancing blow, no dual-wield miss), armor applies, they cannot trigger Windfury again, the 20% is per landed hit of either hand, and abilities that hit with the main hand (Stormstrike) can proc it. No internal cooldown is known for the imbue; the Totem got one (Nov 2026, length not published)."
+  },
+  "earth_shock": {
+   "value": {
+    "icon": "spell_nature_earthshock",
+    "mana_cost": 450.0,
+    "cooldown": 6.0,
+    "cooldown_group": "shock",
+    "on_gcd": true,
+    "can_crit": true,
+    "ranged": true,
+    "spell": true,
+    "flat_damage": 531.0,
+    "procs_weapon_proc": false,
+    "procs_enchants": false,
+    "ranks": [
+     {
+      "level": 4,
+      "rank": 1,
+      "mana_cost": 30.0,
+      "flat_damage": 22.5
+     },
+     {
+      "level": 8,
+      "rank": 2,
+      "mana_cost": 50.0,
+      "flat_damage": 39.5
+     },
+     {
+      "level": 14,
+      "rank": 3,
+      "mana_cost": 85.0,
+      "flat_damage": 71.5
+     },
+     {
+      "level": 24,
+      "rank": 4,
+      "mana_cost": 145.0,
+      "flat_damage": 135.5
+     },
+     {
+      "level": 36,
+      "rank": 5,
+      "mana_cost": 240.0,
+      "flat_damage": 248.5
+     },
+     {
+      "level": 48,
+      "rank": 6,
+      "mana_cost": 345.0,
+      "flat_damage": 391.0
+     },
+     {
+      "level": 60,
+      "rank": 7,
+      "mana_cost": 450.0,
+      "flat_damage": 531.0
+     }
+    ]
+   },
+   "status": "placeholder",
+   "source": "fc-site spellbook: foreverchanges.pro/spellbook/shaman, build 1.60.1.71427, read 15 Dec 2026 (spell ids 8042 to 10414, rank 7 at level 60)",
+   "note": "Rank 7: 450 mana, 6 s cooldown shared with the other shocks, 517 to 545 nature damage (average 531; ranks 1 to 7 from level 4). The interrupt is not simulated. Assumptions: it rolls the spell hit table (Classic 17% miss against a +3 target, lowered by hit) and cannot be dodged; it crits at the character's melee crit chance for 1.5x (Classic); armor does not apply; spell power from gear is not counted (the Forever tooltip lists a 38.6% spell power bonus; the simulation has no spell power stat yet); shocks start neither Flurry nor weapon procs."
+  },
+  "flame_shock": {
+   "value": {
+    "icon": "spell_fire_flameshock",
+    "mana_cost": 410.0,
+    "cooldown": 6.0,
+    "cooldown_group": "shock",
+    "on_gcd": true,
+    "can_crit": true,
+    "ranged": true,
+    "spell": true,
+    "flat_damage": 292.0,
+    "procs_weapon_proc": false,
+    "procs_enchants": false,
+    "dot": {
+     "total_damage": 320.0,
+     "duration": 12.0,
+     "tick_interval": 3.0
+    },
+    "ranks": [
+     {
+      "level": 10,
+      "rank": 1,
+      "mana_cost": 55.0,
+      "flat_damage": 29.0,
+      "dot_total_damage": 28.0
+     },
+     {
+      "level": 18,
+      "rank": 2,
+      "mana_cost": 95.0,
+      "flat_damage": 56.0,
+      "dot_total_damage": 48.0
+     },
+     {
+      "level": 28,
+      "rank": 3,
+      "mana_cost": 160.0,
+      "flat_damage": 101.0,
+      "dot_total_damage": 96.0
+     },
+     {
+      "level": 40,
+      "rank": 4,
+      "mana_cost": 250.0,
+      "flat_damage": 171.0,
+      "dot_total_damage": 168.0
+     },
+     {
+      "level": 52,
+      "rank": 5,
+      "mana_cost": 345.0,
+      "flat_damage": 254.0,
+      "dot_total_damage": 256.0
+     },
+     {
+      "level": 60,
+      "rank": 6,
+      "mana_cost": 410.0,
+      "flat_damage": 292.0,
+      "dot_total_damage": 320.0
+     }
+    ]
+   },
+   "status": "placeholder",
+   "source": "fc-site spellbook: foreverchanges.pro/spellbook/shaman, build 1.60.1.71427, read 15 Dec 2026 (spell ids 8050 to 29228, rank 6 at level 60)",
+   "note": "Rank 6: 410 mana, 6 s cooldown shared with the other shocks, 292 fire damage at once and 320 over 12 s (ranks 1 to 6 from level 10). Assumed: a tick every 3 s (Classic), the damage over time cannot crit. Assumptions: it rolls the spell hit table (Classic 17% miss against a +3 target, lowered by hit) and cannot be dodged; it crits at the character's melee crit chance for 1.5x (Classic); armor does not apply; spell power from gear is not counted (the Forever tooltip lists a 38.6% spell power bonus; the simulation has no spell power stat yet); shocks start neither Flurry nor weapon procs."
+  },
+  "frost_shock": {
+   "value": {
+    "icon": "spell_frost_frostshock",
+    "mana_cost": 430.0,
+    "cooldown": 6.0,
+    "cooldown_group": "shock",
+    "on_gcd": true,
+    "can_crit": true,
+    "ranged": true,
+    "spell": true,
+    "flat_damage": 509.5,
+    "procs_weapon_proc": false,
+    "procs_enchants": false,
+    "ranks": [
+     {
+      "level": 20,
+      "rank": 1,
+      "mana_cost": 115.0,
+      "flat_damage": 102.5
+     },
+     {
+      "level": 34,
+      "rank": 2,
+      "mana_cost": 225.0,
+      "flat_damage": 228.5
+     },
+     {
+      "level": 46,
+      "rank": 3,
+      "mana_cost": 325.0,
+      "flat_damage": 362.5
+     },
+     {
+      "level": 58,
+      "rank": 4,
+      "mana_cost": 430.0,
+      "flat_damage": 509.5
+     }
+    ]
+   },
+   "status": "placeholder",
+   "source": "fc-site spellbook: foreverchanges.pro/spellbook/shaman, build 1.60.1.71427, read 15 Dec 2026 (spell ids 8056 to 10473, rank 4 at level 58)",
+   "note": "Rank 4 (level 58): 430 mana, 6 s cooldown shared with the other shocks, 495 to 524 frost damage (average 509.5); the slow is not simulated. Assumptions: it rolls the spell hit table (Classic 17% miss against a +3 target, lowered by hit) and cannot be dodged; it crits at the character's melee crit chance for 1.5x (Classic); armor does not apply; spell power from gear is not counted (the Forever tooltip lists a 38.6% spell power bonus; the simulation has no spell power stat yet); shocks start neither Flurry nor weapon procs."
+  },
+  "rage_of_the_farseer": {
+   "value": {
+    "icon": "spell_nature_bloodlust",
+    "talent": "rage_of_the_farseer",
+    "cooldown": 180.0,
+    "on_gcd": false,
+    "buff": {
+     "duration": 25.0,
+     "haste_percent": 30.0
+    }
+   },
+   "status": "placeholder",
+   "source": "fc-site spellbook: foreverchanges.pro/spellbook/shaman, build 1.60.1.71427, read 15 Dec 2026 (spell id 425336); fc-site /buffs-and-nerfs (24 Sep 2026: no longer speeds up spellcasting)",
+   "note": "Talent. +30% attack speed for 25 s, 3 min cooldown, no mana cost. Assumed: it is off the global cooldown and speeds both hands' swings (not in the tooltip)."
+  }
+ },
  "races": {
   "dwarf": {
    "racials": {

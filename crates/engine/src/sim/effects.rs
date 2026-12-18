@@ -274,14 +274,17 @@ impl<'a> Model<'a> {
 
     /// A weapon hit may start the character's poison: a chance to proc, a
     /// chance the target resists it, then nature damage that ignores armor.
+    #[allow(clippy::too_many_arguments)]
     pub(super) fn poison_proc(
         &self,
         off_hand: bool,
         t: f64,
+        rap: f64,
         rng: &mut Rng,
         out: &mut RunOut,
         trigger_until: &[f64],
         log: &impl Fn(&mut RunOut, f64, usize, &str, f64),
+        extra_ok: bool,
     ) {
         let Some(i) = self.poisons[off_hand as usize] else {
             return;
@@ -301,6 +304,26 @@ impl<'a> Model<'a> {
         let chance =
             p.chance_percent + self.poison_chance_bonus + active(EffectKind::PoisonChancePercent);
         if rng.unit() * 100.0 >= chance {
+            return;
+        }
+        if p.extra_attacks > 0 {
+            // An imbue that gives attacks (Windfury Weapon): main-hand attacks with more
+            // attack power, none from an extra attack, nothing to resist.
+            if !extra_ok {
+                return;
+            }
+            log(out, t, i + 1, "proc", 0.0);
+            for _ in 0..p.extra_attacks {
+                self.proc_attack(
+                    i + 1,
+                    t,
+                    rap + p.extra_attack_power,
+                    rng,
+                    out,
+                    trigger_until,
+                    log,
+                );
+            }
             return;
         }
         if rng.unit() * 100.0 < p.resist_percent.max(self.st().miss_percent) {
@@ -483,6 +506,9 @@ impl<'a> Model<'a> {
             } else {
                 self.roll_sure(rng, a.can_crit)
             }
+        } else if a.spell {
+            let crit = if a.can_crit { self.crit() + bonus } else { 0.0 };
+            self.roll_with_miss(rng, self.spell_miss, crit)
         } else if self.stats.melee.is_some() {
             self.roll_table(rng, false, a.off_hand, a.can_crit, bonus)
         } else {
@@ -656,10 +682,15 @@ impl<'a> Model<'a> {
         let any_crit = o == Outcome::Crit || off_crit;
         // Forever: melee abilities use up Flurry's swings. They do not trigger Unbridled Wrath
         // (combat log: about 10% of Bloodthirst and Execute hits, against 60% of white hits).
-        if self.stats.melee.is_some() && a.deals_direct_damage() && !a.next_swing && landed(o) {
+        if self.stats.melee.is_some()
+            && a.deals_direct_damage()
+            && !a.next_swing
+            && !a.spell
+            && landed(o)
+        {
             out.flurry = out.flurry.saturating_sub(1);
         }
-        if any_crit {
+        if any_crit && !a.spell {
             self.on_melee_crit(t, rap, out);
             if self.rage_max > 0.0 {
                 out.rage_gain += self.rage_on_crit_chance(rng);
@@ -697,7 +728,7 @@ impl<'a> Model<'a> {
             };
             for &hand in hands {
                 if a.procs_weapon_proc {
-                    self.poison_proc(hand, t, rng, out, trigger_until, log);
+                    self.poison_proc(hand, t, rap, rng, out, trigger_until, log, true);
                 }
                 if a.procs_enchants.unwrap_or(a.procs_weapon_proc) {
                     self.hit_procs(

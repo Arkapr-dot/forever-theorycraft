@@ -5,7 +5,7 @@
 {"class":"priest","kind":"auto_attack","icon":"inv_wand_01","name":"wand_shoot","ranged":true,"uses_ammo":false}
 {"class":"rogue","kind":"auto_attack","icon":"ability_meleedamage","name":"melee","ranged":false,"dual_wield":true}
 {"class":"rogue","kind":"shoot","icon":"ability_marksmanship","name":"shoot"}
-{"class":"shaman","kind":"auto_attack","icon":"ability_meleedamage","name":"auto_attack","ranged":false,"uses_ammo":false}
+{"class":"shaman","kind":"auto_attack","icon":"ability_meleedamage","name":"auto_attack","ranged":false,"uses_ammo":false,"dual_wield":true}
 {"class":"warlock","kind":"auto_attack","icon":"ability_shootwand","name":"shoot","ranged":true,"uses_ammo":false}
 {"class":"warrior","kind":"auto_attack","icon":"ability_meleedamage","name":"auto_attack","ranged":false,"uses_ammo":false,"dual_wield":true}
 {"class":"warrior","kind":"shoot","icon":"ability_marksmanship","name":"shoot"}

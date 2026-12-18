@@ -70,8 +70,8 @@ export function Equipment({ c, cls, stats: s, db, weights, error, update }: Prop
       </div>
       {poisons.length > 0 && (
         <div className="gearnotes coatings">
-          <h3>Weapon poisons</h3>
-          <p className="muted small">Put on the weapons before the fight. A poison takes the place of a sharpening stone or weightstone on its weapon.</p>
+          <h3>{cls.id === "shaman" ? "Weapon imbues" : "Weapon poisons"}</h3>
+          <p className="muted small">Put on the weapons before the fight. A poison or imbue takes the place of a sharpening stone or weightstone on its weapon.</p>
           {(["Main hand", "Off hand"] as const).map((name, h) => (
             <label key={name} className="cond">{name}{" "}
               <select value={c.weapon_poisons?.[h] ?? ""} onChange={(e) => setCoat(h as 0 | 1, e.target.value)}>

@@ -46,6 +46,8 @@ pub(crate) struct Model<'a> {
     pub(super) regen_while_casting_percent: f64,
     pub(super) triggered: Vec<TriggeredEffect>,
     pub(super) gaps: Vec<Gap>,
+    /// Miss chance of spells (shocks) against the boss, in percent.
+    pub(super) spell_miss: f64,
     pub(super) rap_norm_speed: f64,
     /// Energy classes: maximum, gain per tick and seconds per tick (0 maximum for other classes).
     pub(super) energy_max: f64,
@@ -274,6 +276,9 @@ impl<'a> Model<'a> {
             .max(0.0);
             a.rage_cost = (a.rage_cost + talents.rage_cost(name)).max(0.0);
             a.cooldown = (a.cooldown + talents.cooldown_seconds(name)).max(0.0);
+            if let Some(p) = a.weapon_proc.as_mut() {
+                p.extra_attack_power *= 1.0 + talents.weapon_proc_power_percent(name) / 100.0;
+            }
             if a.weapon_proc.is_none()
                 && a.cooldown <= 0.0
                 && !a.on_gcd
@@ -345,10 +350,32 @@ impl<'a> Model<'a> {
             .iter()
             .map(|s| talents.damage_multiplier(s) * (1.0 + c.gear_damage_percent / 100.0))
             .collect();
+        // A spell (a shock) crits for the spell multiplier, not the melee one.
+        let spell_crit = if abilities.iter().any(|(_, a)| a.spell) {
+            data.value(&mut used, "spell_crit_damage_multiplier")?
+        } else {
+            base_crit
+        };
         let crit_mult = sources
             .iter()
-            .map(|s| base_crit + talents.crit_damage_percent(s) / 100.0 * (base_crit - 1.0))
+            .enumerate()
+            .map(|(k, s)| {
+                let base = if k > 0 && abilities[k - 1].1.spell {
+                    spell_crit
+                } else {
+                    base_crit
+                };
+                base + talents.crit_damage_percent(s) / 100.0 * (base - 1.0)
+            })
             .collect();
+        // Spell miss chance against the target's level, lowered by hit (the same hit as melee).
+        let spell_miss = if abilities.iter().any(|(_, a)| a.spell) {
+            let row = c.target_level_diff.min(3);
+            (data.value(&mut used, &format!("spell_miss_percent_diff_{row}"))? - stats.hit_percent)
+                .max(0.0)
+        } else {
+            0.0
+        };
         let rap_divisor = data.value(&mut used, "rap_damage_divisor")?;
         let gcd = if abilities.iter().any(|(_, a)| a.on_gcd) {
             // A form can have its own global cooldown (Dire Bear Form: `bear_gcd_seconds`).
@@ -716,6 +743,7 @@ impl<'a> Model<'a> {
             regen_cap_percent,
             regen_while_casting_percent: talents.regen_while_casting_percent,
             triggered: talents.triggered.clone(),
+            spell_miss,
             rap_norm_speed: {
                 let v = data.value(&mut used, "rap_normalized_speed")?;
                 stats_melee_norm.unwrap_or(v)

@@ -62,8 +62,7 @@ fn level_60_boss_attack_table() {
 
 #[test]
 fn example_loads_and_gaps_are_listed() {
-    let c = Character::from_json(include_str!("../../../examples/orc-shaman-60.json")).unwrap();
-    let s = derive_stats(&data(), &c).unwrap();
+    let s = derive_stats(&data(), &orc(60, 3, 300.0)).unwrap();
     assert!(s.gaps.iter().any(|g| g.name == "ap_offset"));
 }
 

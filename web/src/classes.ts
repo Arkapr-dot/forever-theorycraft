@@ -104,6 +104,23 @@ const ui: Record<string, Pick<ClassInfo, "subtitle" | "rotation" | "defaultRace"
     // Execute only works in the last 20% of the fight; Heroic Strike is the rage sink.
     rotation: ["bloodrage", "death_wish", "bloodthirst", "mortal_strike", "whirlwind", "execute", "heroic_strike"],
   },
+  shaman: {
+    family: "melee",
+    // 31 Enhancement / 20 Elemental dual-wield build, as in examples/orc-shaman-60.json.
+    talents: {
+      thundering_strikes: 5, ancestral_knowledge: 3, mental_dexterity: 3, elemental_weapons: 3, shamanistic_focus: 1,
+      toughness: 5, flurry: 5, stormstrike: 1, improved_stormstrike: 2, mental_quickness: 2, rage_of_the_farseer: 1,
+      convection: 5, concussion: 5, reverberation: 5, elemental_devastation: 3, elemental_alacrity: 2,
+    },
+    defaultRace: "orc",
+    subtitle: "Enhancement shaman DPS simulator for WoW Forever",
+    notice:
+      "Enhancement only: auto attacks with dual wield, Stormstrike, shocks, Windfury Weapon and Flurry. Rockbiter and Flametongue imbues, Lightning Bolt and Chain Lightning " +
+      "(Elemental, Maelstrom Weapon) are not simulated. Shocks use the melee crit chance and Classic spell hit and crit rules, and the mana pool runs dry in a long fight, so treat shaman DPS as an estimate.",
+    // Windfury Weapon goes on the weapons (Weapon imbues on the Equipment tab); Earth Shock is the cheapest shock.
+    rotation: ["rage_of_the_farseer", "stormstrike", "earth_shock"],
+    poisons: ["windfury_weapon", "windfury_weapon"],
+  },
   druid: {
     family: "melee",
     // 35 Feral Combat / 16 Restoration Cat Form build, as in examples/night-elf-druid-60.json.

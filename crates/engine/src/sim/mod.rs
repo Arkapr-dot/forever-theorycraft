@@ -254,8 +254,10 @@ pub fn simulate_with_progress(
         apm: sources
             .iter()
             .skip(1)
-            .take(model.abilities.len())
-            .map(|s| s.casts)
+            .zip(&model.abilities)
+            // An imbue (Windfury Weapon) counts its extra attacks, which are not actions.
+            .filter(|(_, (_, a))| a.weapon_proc.as_ref().is_none_or(|p| p.extra_attacks == 0))
+            .map(|(s, _)| s.casts)
             .sum::<f64>()
             / (d / 60.0),
         stats: model.stats.clone(),

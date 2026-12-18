@@ -85,3 +85,11 @@
 {"class":"druid","talent":"calc_druid_feral_combat_heart_of_the_wild","position":0,"kind":"strength_percent","per_rank":2}
 {"class":"warrior","talent":"improved_berserker_rage","position":0,"kind":"rage_gain","per_rank":5,"extra":{"abilities":["berserker_rage"]}}
 {"class":"rogue","talent":"remorseless_attacks","position":0,"kind":"kill_crit_percent","extra":{"by_rank":[20,40],"magnitude":20,"abilities":["sinister_strike","backstab","ambush","mutilate","ghostly_strike"]}}
+{"class":"shaman","talent":"convection","position":0,"kind":"mana_cost_percent","per_rank":-2,"extra":{"abilities":["earth_shock","flame_shock","frost_shock"]}}
+{"class":"shaman","talent":"thundering_strikes","position":0,"kind":"crit_percent","per_rank":1}
+{"class":"shaman","talent":"mental_dexterity","position":0,"kind":"attack_power_per_intellect","extra":{"by_rank":[0.33,0.66,1.0]}}
+{"class":"shaman","talent":"elemental_weapons","position":0,"kind":"weapon_proc_power_percent","extra":{"by_rank":[13.0,27.0,40.0],"abilities":["windfury_weapon"]}}
+{"class":"shaman","talent":"shamanistic_focus","position":0,"kind":"mana_cost_percent","per_rank":-45,"extra":{"abilities":["earth_shock","flame_shock","frost_shock"]}}
+{"class":"shaman","talent":"flurry","position":0,"kind":"swing_haste_on_crit_percent","per_rank":6,"extra":{"magnitude":3.0}}
+{"class":"shaman","talent":"concussion","position":0,"kind":"damage_percent","per_rank":1,"extra":{"abilities":["earth_shock"]}}
+{"class":"shaman","talent":"reverberation","position":0,"kind":"cooldown_seconds","per_rank":-0.2,"extra":{"abilities":["earth_shock","flame_shock","frost_shock"]}}

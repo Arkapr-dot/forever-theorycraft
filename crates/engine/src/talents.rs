@@ -197,6 +197,9 @@ pub enum EffectKind {
     /// Crit chance in points for the next use of the listed abilities after a kill,
     /// for `magnitude` seconds (Remorseless Attacks).
     KillCritPercent,
+    /// Attack power of an imbue's extra attacks, in percent (Elemental Weapons on
+    /// Windfury Weapon).
+    WeaponProcPowerPercent,
 }
 
 impl Effect {
@@ -358,6 +361,11 @@ impl TalentBonuses {
 
     pub fn mana_cost_percent(&self, source: &str) -> f64 {
         self.sum(EffectKind::ManaCostPercent, source)
+    }
+
+    /// More extra-attack power of the weapon imbue `source`, in percent.
+    pub fn weapon_proc_power_percent(&self, source: &str) -> f64 {
+        self.sum(EffectKind::WeaponProcPowerPercent, source)
     }
 
     pub fn cooldown_seconds(&self, source: &str) -> f64 {
