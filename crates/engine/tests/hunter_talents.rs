@@ -460,7 +460,8 @@ fn strider_kick_holds_back_aimed_shot_and_multi_shot_hand_calculated() {
 
 #[test]
 fn melee_abilities_meet_armor_dodge_and_miss_hand_calculated() {
-    // Armor constant 400 + 85 x 60 = 5500: 5500 armor halves the damage.
+    // Armor constant 400 + 85 x 60 = 5500: 5500 armor halves the damage. The constant is a
+    // placeholder (Classic's level 60 value is 5882.5), so 5500 is only this data's half.
     let (d, mut c) = certain();
     weave(&mut c);
     c.rotation = vec!["raptor_strike".into()];
@@ -556,7 +557,7 @@ fn with_pet(abilities: &[&str], swing: f64) -> (ClassData, Character, f64) {
 #[test]
 fn pet_claw_costs_focus_and_deals_its_rank_damage_hand_calculated() {
     // Swing every 2 s: 15 attack times (0 to 28 s). Claw costs 25 Focus and 20 regenerate
-    // between attacks, so 150 Focus never runs out (75 left): 15 Claws of 50 x modifiers.
+    // between attacks, so 150 Focus never runs out (55 left): 15 Claws of 50 x modifiers.
     let (d, c, m) = with_pet(&["claw"], 2.0);
     let r = simulate(&d, &c).unwrap();
     let claw = row(&r, "Pet claw");
@@ -619,6 +620,100 @@ fn pet_abilities_are_off_unless_listed_and_must_exist() {
     assert!(simulate(&d, &c).unwrap_err().contains("twice"));
 }
 
+#[test]
+fn pet_abilities_take_each_damage_modifier_once_hand_calculated() {
+    // Unleashed Fury 5 (+15%), Focused Fire 2 (+2%) and Bestial Wrath (+50% for 18 s, cast at
+    // 0 s after the pet's first attack): Claws at 0 and 18 to 28 s (7) at x1, those at 2 to 16 s
+    // (8) at x1.5.
+    let (mut d, mut c, m) = with_pet(&["claw"], 2.0);
+    take(
+        &mut d,
+        &mut c,
+        &[
+            ("unleashed_fury", 5),
+            ("focused_fire", 2),
+            ("bestial_wrath", 1),
+        ],
+    );
+    c.rotation = vec!["bestial_wrath".into()];
+    let r = simulate(&d, &c).unwrap();
+    let claw = row(&r, "Pet claw");
+    close(claw.casts, 15.0);
+    close(claw.damage, 50.0 * m * 1.15 * 1.02 * (7.0 + 8.0 * 1.5));
+}
+
+#[test]
+fn pet_ability_priority_and_short_focus_hand_calculated() {
+    // Swing every 2 s, Claw first: Claw takes every attack, Bite never gets Focus to itself.
+    let (d, c, _) = with_pet(&["claw", "bite"], 2.0);
+    let r = simulate(&d, &c).unwrap();
+    close(row(&r, "Pet claw").casts, 15.0);
+    close(row(&r, "Pet bite").casts, 0.0);
+    // Swing every 1 s, Bite first: Bite at 0 s, Claws at 1 to 7 s, Focus short from 8 s.
+    // At 10 s Bite is ready but 15 Focus is short for both; at 11 s there are 25: Bite
+    // (35) is skipped for Claw. Claws then come at 9, 11, 14, 16, 19, 21, 24, 26 and 29 s:
+    // 1 Bite and 7 + 9 = 16 Claws.
+    let (d, c, m) = with_pet(&["bite", "claw"], 1.0);
+    let r = simulate(&d, &c).unwrap();
+    close(row(&r, "Pet bite").casts, 1.0);
+    close(row(&r, "Pet claw").casts, 16.0);
+    close(row(&r, "Pet claw").damage, 16.0 * 50.0 * m);
+    close(row(&r, "Pet bite").damage, 90.0 * m);
+}
+
+#[test]
+fn pet_abilities_roll_the_yellow_table_hand_calculated() {
+    // Every attack dodged, then missed: the Focus is spent, nothing lands.
+    for name in ["dodge_base_percent", "base_miss_percent"] {
+        let (mut d, c, _) = with_pet(&["claw"], 2.0);
+        set(&mut d, name, 100.0);
+        let r = simulate(&d, &c).unwrap();
+        let claw = row(&r, "Pet claw");
+        close(claw.casts, 15.0);
+        close(claw.damage, 0.0);
+        close(claw.dodges + claw.misses, 15.0);
+    }
+    // Every landed attack crits: the pet's crit damage on 50.
+    let (d, mut c, m) = with_pet(&["claw"], 2.0);
+    c.gear_crit_percent = 100.0;
+    let crit = d.values["pet_crit_damage_multiplier"].value;
+    let r = simulate(&d, &c).unwrap();
+    let claw = row(&r, "Pet claw");
+    close(claw.crits, 15.0);
+    close(claw.damage, 15.0 * 50.0 * m * crit);
+}
+
+#[test]
+fn a_crit_of_a_pet_ability_starts_frenzy_hand_calculated() {
+    // All white attacks glance (no crit) and every Claw crits; Focus is never short. Frenzy 5
+    // (100% chance, +30% speed): the attacks come 2 / 1.3 s apart, 19 of them (0 to 27.69 s)
+    // instead of 15.
+    let (mut d, mut c, _) = with_pet(&["claw"], 2.0);
+    set(&mut d, "glance_base_percent", 100.0);
+    set(&mut d, "pet_focus_regen", 100.0);
+    c.gear_crit_percent = 100.0;
+    close(row(&simulate(&d, &c).unwrap(), "Pet claw").casts, 15.0);
+    take(&mut d, &mut c, &[("frenzy", 5)]);
+    let r = simulate(&d, &c).unwrap();
+    close(row(&r, "Pet claw").crits, 19.0);
+    close(row(&r, "Pet").crits, 0.0);
+}
+
+#[test]
+fn pet_focus_stops_at_the_cap_hand_calculated() {
+    // The pet cannot attack until 20 s in a 40 s fight: it has 150 Focus then, not
+    // 150 + 200. Swinging every 1 s from 20 s to 40 s (21 attacks), Claw (25) is cast at
+    // offsets 0 to 8, 10, 13, 15, 18 and 20 s: 14 Claws. Without a cap all 21 would be affordable.
+    let (d, mut c, _) = with_pet(&["claw"], 1.0);
+    c.fight.duration_seconds = 40.0;
+    c.fight.uptime = vec![
+        UptimeWindow::new(20.0, Access::None),
+        UptimeWindow::new(40.0, Access::All),
+    ];
+    let r = simulate(&d, &c).unwrap();
+    close(row(&r, "Pet claw").casts, 14.0);
+}
+
 /// Fixed-seed golden: the example hunter with a pet that casts Bite and Claw.
 #[test]
 fn pet_bite_and_claw_golden() {
@@ -627,11 +722,15 @@ fn pet_bite_and_claw_golden() {
         "../../../examples/night-elf-hunter-60-pet.json"
     ))
     .unwrap();
-    let without = simulate(&d, &c).unwrap().dps_mean;
     c.pet.as_mut().unwrap().abilities = vec!["bite".into(), "claw".into()];
     let a = simulate(&d, &c).unwrap();
     assert_eq!(a.dps_mean, simulate(&d, &c).unwrap().dps_mean);
-    assert!(a.dps_mean > without);
+    // Every attack of every row is one of the outcomes.
+    for name in ["Pet", "Pet bite", "Pet claw"] {
+        let s = row(&a, name);
+        close(s.casts, s.hits + s.crits + s.misses + s.dodges + s.glances);
+        assert!(s.casts > 0.0);
+    }
     assert!(
         (a.dps_mean - 177.65542667998335).abs() < 1e-6,
         "dps {}",

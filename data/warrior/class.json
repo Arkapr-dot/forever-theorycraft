@@ -106,7 +106,7 @@
   "armor_constant_base": {
    "value": 400.0,
    "status": "placeholder",
-   "note": "Armor reduction = armor / (armor + base + per_level * level) (Classic)."
+   "note": "Armor reduction = armor / (armor + base + per_level * level) (Classic). At level 60 this gives a constant of 5500; Classic's real level 60 value is 5882.5 (467.5 x level - 22167.5 above level 59), so armor reduction is slightly overstated here."
   },
   "armor_constant_per_level": {
    "value": 85.0,
