@@ -52,6 +52,10 @@ pub(super) struct Extra {
     pub(super) energy_spent: bool,
     /// The latest kill a use of a Remorseless Attacks ability has taken its crit from.
     pub(super) kill_used: Option<f64>,
+    /// A Shadow Trance (Nightfall) is waiting: the next Shadow Bolt casts instantly.
+    pub(super) trance: bool,
+    /// Amplify Curse: the ability that set it, until when.
+    pub(super) amplify: Option<(usize, f64)>,
 }
 
 /// Damage over time from a proc (Bloodrazor's bleed): a new proc replaces it.
@@ -430,6 +434,9 @@ impl<'a> Model<'a> {
             // Energy it gives on use (Thistle Tea).
             extra.energy_gain += self.energy_gain[i];
             extra.mana_gain += a.mana_gain;
+            if let Some(m) = &a.amplify {
+                extra.amplify = Some((i, t + m.seconds));
+            }
             out.rage_gain += self.rage_gain[i];
             if a.buff.is_none() {
                 let event = if a.enters_stealth {
@@ -535,9 +542,23 @@ impl<'a> Model<'a> {
                 dmg = self.direct_damage(i, o, rng, rap, points, t, a.off_hand, debuff)
                     * self.damage_factor(t)
                     * self.taken_factor(i, t, trigger_until)
+                    * self.spell_direct_factor(i, t, dots)
                     * poisoned
                     * bleeding;
                 extra.energy_spent = a.energy_conversion > 0.0;
+            }
+            if a.consumes_dot {
+                // Conflagrate ends the Immolate it burns, unless Shadow and Flame spares it.
+                let spared = rng.unit() * 100.0 < self.keep_dot[i];
+                if let Some(j) = a
+                    .requires_dot
+                    .as_ref()
+                    .and_then(|r| self.abilities.iter().position(|(n, _)| n == r))
+                {
+                    if !spared {
+                        dots[self.dot_slot(j, t)] = None;
+                    }
+                }
             }
             if let Some(d) = &a.dot {
                 // A table by combo points gives total damage, duration and attack power per
@@ -560,21 +581,90 @@ impl<'a> Model<'a> {
                     .max(1.0) as u32;
                 // Spell damage is read when the damage over time is applied.
                 let spell = d.spell_coefficient_percent / 100.0 * self.spell_power[i];
-                dots[self.dot_slot(i, t)] = Some(DotState {
-                    next_tick: t + d.tick_interval,
-                    ticks_left: ticks,
-                    tick_damage: (total + spell) / base_ticks,
-                    rap_per_tick,
-                    modifier: self.damage_mult[i + 1] * armor,
-                    can_crit: d.can_crit,
-                    crit_bonus: if a.spell_school.is_some() {
-                        self.crit_bonus[i]
-                    } else {
-                        0.0
-                    },
-                    bleed: a.bleed,
-                    on_add: out.on_add,
-                });
+                // Amplify Curse: the next use of the listed abilities within its time is stronger.
+                let amplified = match extra.amplify {
+                    Some((src, until))
+                        if until > t + EPS
+                            && self.abilities[src].1.amplify.as_ref().is_some_and(|m| {
+                                m.abilities.contains(&self.abilities[i].0)
+                            }) =>
+                    {
+                        extra.amplify = None;
+                        1.0 + self.abilities[src].1.amplify.as_ref().map_or(0.0, |m| m.percent) / 100.0
+                    }
+                    _ => 1.0,
+                };
+                let crit_bonus = if a.spell_school.is_some() {
+                    self.crit_bonus[i]
+                } else {
+                    0.0
+                };
+                if a.channel {
+                    // The ticks land when the channel ends.
+                    let per_tick = (total + spell) / base_ticks;
+                    let boost = self.per_dot_factor(i, dots, t);
+                    for _ in 0..base_ticks as u32 {
+                        let mut tick = per_tick
+                            * self.damage_mult[i + 1]
+                            * boost
+                            * self.damage_factor(t)
+                            * self.taken_factor(i, t, trigger_until);
+                        let crit = d.can_crit
+                            && rng.unit() * 100.0
+                                < self.crit() + self.use_crit_now.get() + crit_bonus;
+                        if crit {
+                            tick *= self.crit_mult[i + 1];
+                            out.tally[i + 1].crits += 1.0;
+                        }
+                        self.maybe_trance(i, rng, extra);
+                        out.tally[i + 1].credit(tick, out.on_add);
+                        out.tally[i + 1].ticks += 1.0;
+                        out.add_dot(t, tick, out.on_add);
+                        log(out, t, i + 1, "tick", tick);
+                    }
+                    // Wrack: the listed damage over time effects tick twice as fast meanwhile.
+                    for name in &a.accelerates_dots {
+                        let Some(j) = self.abilities.iter().position(|(n, _)| n == name) else {
+                            continue;
+                        };
+                        let slot = self.dot_slot(j, t);
+                        let interval = self.abilities[j].1.dot.as_ref().map_or(f64::INFINITY, |x| x.tick_interval);
+                        let extra_ticks = (duration / interval).floor() as u32;
+                        let Some(ds) = dots[slot].as_mut() else { continue };
+                        let n = extra_ticks.min(ds.ticks_left);
+                        for _ in 0..n {
+                            let mut tick = ds.tick_damage * ds.modifier * self.damage_factor(t)
+                                * self.taken_factor(j, t, trigger_until);
+                            if ds.can_crit
+                                && rng.unit() * 100.0
+                                    < self.crit() + self.use_crit_now.get() + ds.crit_bonus
+                            {
+                                tick *= self.crit_mult[j + 1];
+                                out.tally[j + 1].crits += 1.0;
+                            }
+                            out.tally[j + 1].credit(tick, ds.on_add);
+                            out.tally[j + 1].ticks += 1.0;
+                            out.add_dot(t, tick, ds.on_add);
+                            log(out, t, j + 1, "tick", tick);
+                        }
+                        ds.ticks_left -= n;
+                        if ds.ticks_left == 0 {
+                            dots[slot] = None;
+                        }
+                    }
+                } else {
+                    dots[self.dot_slot(i, t)] = Some(DotState {
+                        next_tick: t + d.tick_interval,
+                        ticks_left: ticks,
+                        tick_damage: (total + spell) / base_ticks,
+                        rap_per_tick,
+                        modifier: self.damage_mult[i + 1] * armor * amplified,
+                        can_crit: d.can_crit,
+                        crit_bonus,
+                        bleed: a.bleed,
+                        on_add: out.on_add,
+                    });
+                }
             }
             if let Some(d) = &a.armor_debuff {
                 // A weaker exposure does not replace a stronger one still running (assumed).
@@ -737,6 +827,9 @@ impl<'a> Model<'a> {
                 TriggerEvent::Crit => any_crit,
             };
             if fires
+                && e.trigger.below_health_percent.is_none_or(|p| {
+                    t + EPS >= self.fight.duration_seconds * (1.0 - p / 100.0)
+                })
                 && e.trigger.abilities.iter().any(|a| a == name)
                 && (e.chance >= 1.0 || rng.unit() < e.chance)
             {
@@ -812,6 +905,48 @@ impl<'a> Model<'a> {
             }
         }
         dmg
+    }
+
+    /// Extra damage of the direct part of spell `i` at `t`: Aftermath, Decimation below its
+    /// health share, Incinerate against Immolate, Soul Siphon per effect on the target.
+    pub(super) fn spell_direct_factor(&self, i: usize, t: f64, dots: &[Option<DotState>]) -> f64 {
+        let a = &self.abilities[i].1;
+        let execute: f64 = self.execute_damage[i]
+            .iter()
+            .filter(|(from, _)| t + EPS >= *from)
+            .map(|(_, pct)| 1.0 + pct / 100.0)
+            .product();
+        let vs_dot = a.bonus_vs_dot.as_ref().map_or(1.0, |b| {
+            let up = self
+                .abilities
+                .iter()
+                .position(|(n, _)| *n == b.ability)
+                .is_some_and(|j| dots[self.dot_slot(j, t)].is_some());
+            if up { 1.0 + b.percent / 100.0 } else { 1.0 }
+        });
+        self.direct_bonus[i] * execute * vs_dot * self.per_dot_factor(i, dots, t)
+    }
+
+    /// Soul Siphon: more damage per listed damage over time on the target, up to a cap.
+    pub(super) fn per_dot_factor(&self, i: usize, dots: &[Option<DotState>], t: f64) -> f64 {
+        match &self.per_dot[i] {
+            Some((pct, list, cap)) => {
+                let n = list
+                    .iter()
+                    .filter(|&&j| dots[self.dot_slot(j, t)].is_some())
+                    .count() as f64;
+                1.0 + (n * pct).min(*cap) / 100.0
+            }
+            None => 1.0,
+        }
+    }
+
+    /// A tick of ability `i` may give a Shadow Trance (Nightfall).
+    pub(super) fn maybe_trance(&self, i: usize, rng: &mut Rng, extra: &mut Extra) {
+        let chance = self.trance_chance[i];
+        if chance > 0.0 && rng.unit() * 100.0 < chance {
+            extra.trance = true;
+        }
     }
 
     /// Whether rotation entry `i` may be used with the targets in reach at `t`.

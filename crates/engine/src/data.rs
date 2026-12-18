@@ -173,6 +173,33 @@ pub struct Ability {
     /// Share of spell damage added to the direct damage, in percent (Shadow Bolt: 85.7).
     #[serde(default)]
     pub spell_coefficient_percent: f64,
+    /// Usable only while this ability's damage over time is on the target (Conflagrate).
+    #[serde(default)]
+    pub requires_dot: Option<String>,
+    /// A landed hit ends the damage over time it requires.
+    #[serde(default)]
+    pub consumes_dot: bool,
+    /// Extra damage while the target carries a damage over time of this ability (Incinerate).
+    #[serde(default)]
+    pub bonus_vs_dot: Option<DotBonus>,
+    /// A channel: the cast lasts the damage over time's duration and its ticks land when it
+    /// ends (Drain Soul, Wrack). The tick damage is the damage over time's.
+    #[serde(default)]
+    pub channel: bool,
+    /// While channeling, these damage over time effects on the target tick twice as fast:
+    /// the extra ticks land when the channel ends (Wrack).
+    #[serde(default)]
+    pub accelerates_dots: Vec<String>,
+    /// Using it strengthens the next use of the listed abilities (Amplify Curse).
+    #[serde(default)]
+    pub amplify: Option<Amplify>,
+    /// A summoned demon's spell, cast by itself back to back whenever it can, with no mana
+    /// or global cooldown of the character. Only with the demon in `demon`.
+    #[serde(default)]
+    pub autocast: bool,
+    /// The demon whose ability this is.
+    #[serde(default)]
+    pub demon: Option<String>,
     /// Strikes with the off-hand weapon, for the off hand's share of damage.
     #[serde(default)]
     pub off_hand: bool,
@@ -289,6 +316,24 @@ pub struct Ability {
     /// Game icon name, for display.
     #[serde(default)]
     pub icon: Option<String>,
+}
+
+/// Extra damage in percent while the target carries a damage over time.
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct DotBonus {
+    pub ability: String,
+    pub percent: f64,
+}
+
+/// A buff that the next use of the listed abilities within `seconds` consumes, raising
+/// their damage by `percent`.
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Amplify {
+    pub abilities: Vec<String>,
+    pub percent: f64,
+    pub seconds: f64,
 }
 
 /// A time window in which stealth abilities can be used without stealth.

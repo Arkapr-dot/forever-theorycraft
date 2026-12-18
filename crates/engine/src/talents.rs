@@ -83,6 +83,15 @@ pub struct Effect {
     /// Applies only while the hunter has a pet (Focused Fire).
     #[serde(default, skip_serializing_if = "is_false")]
     pub needs_pet: bool,
+    /// Applies only while the warlock has one of these demons summoned (Master Demonologist).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub needs_demon: Option<Vec<String>>,
+    /// Applies only while the warlock has sacrificed one of these demons (Demonic Sacrifice).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub sacrificed_demon: Option<Vec<String>>,
+    /// The damage over time abilities `damage_per_dot_percent` counts on the target.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub dots: Option<Vec<String>>,
     /// Makes the effect temporary: it starts when an ability hits or crits.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub trigger: Option<Trigger>,
@@ -96,6 +105,9 @@ pub struct Trigger {
     /// Abilities whose hits or crits start it.
     pub abilities: Vec<String>,
     pub seconds: f64,
+    /// Starts only while the target has at most this share of its health left, in percent.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub below_health_percent: Option<f64>,
     /// Chance per rank in percent that a hit or crit starts it; none means always.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub chance_percent_per_rank: Option<f64>,
@@ -207,6 +219,31 @@ pub enum EffectKind {
     /// Shadow damage the target takes from the character, in percent, for a while
     /// after the trigger (Improved Shadow Bolt).
     ShadowDamageTakenPercent,
+    /// Shadow damage the character deals, in percent, for a while after the trigger
+    /// (Shadow and Flame).
+    ShadowDamagePercent,
+    /// Fire damage the character deals, in percent, for a while after the trigger.
+    FireDamagePercent,
+    /// Damage of the direct part of an ability, in percent (Aftermath).
+    DirectDamagePercent,
+    /// Damage of an ability while the target has at most `magnitude` percent health left
+    /// (Decimation).
+    ExecuteDamagePercent,
+    /// Damage of an ability per listed damage over time (`dots`) on the target, in percent;
+    /// at most `magnitude` percent in all (Soul Siphon).
+    DamagePerDotPercent,
+    /// Chance in percent that a tick of the listed abilities gives a Shadow Trance: the next
+    /// Shadow Bolt casts instantly (Nightfall).
+    ShadowTranceChancePercent,
+    /// Spell damage added, in percent of the character's level, to every spell (Demonic Knowledge).
+    SpellDamagePerLevelPercent,
+    /// Chance in percent that the ability does not end the damage over time it burns
+    /// (Shadow and Flame on Conflagrate).
+    KeepDotChancePercent,
+    /// Maximum mana, in percent (Fel Vitality).
+    MaxManaPercent,
+    /// Cast time of the listed abilities, in percent, for a while after the trigger (Decimation).
+    CastTimePercent,
     /// Frenzy: with the trigger's chance, a crit of the pet gives it `amount` percent
     /// attack speed for the trigger's seconds. Only the pet model reads it.
     PetFrenzy,
@@ -244,6 +281,11 @@ pub struct TalentBonuses {
     pub regen_while_casting_percent: f64,
     pub off_hand_damage_percent: f64,
     pub max_energy: f64,
+    pub max_mana_percent: f64,
+    /// Spell damage added to every spell, from talents.
+    pub spell_damage: f64,
+    /// Shadow Trance chance in percent and the abilities whose ticks can give it.
+    pub shadow_trance: Vec<(f64, Vec<String>)>,
     pub armor_ignore_percent: f64,
     pub poison_chance_percent: f64,
     pub poison_damage_percent: f64,
@@ -293,6 +335,8 @@ pub struct TriggeredEffect {
     pub trigger: Trigger,
     pub amount: f64,
     pub chance: f64,
+    /// The abilities it applies to (cast time effects); none means all.
+    pub scope: Option<Vec<String>>,
 }
 
 impl TalentBonuses {
@@ -363,6 +407,41 @@ impl TalentBonuses {
             }
         }
         out
+    }
+
+    /// Extra damage in percent of `source`'s direct part.
+    pub fn direct_damage_percent(&self, source: &str) -> f64 {
+        self.sum(EffectKind::DirectDamagePercent, source)
+    }
+
+    /// Damage in percent of `source` against a target at or below the given share of its
+    /// health: (threshold, percent) pairs.
+    pub fn execute_damage(&self, source: &str) -> Vec<(f64, f64)> {
+        self.scoped
+            .iter()
+            .filter(|(e, _)| e.kind == EffectKind::ExecuteDamagePercent && e.covers(source))
+            .map(|(e, v)| (e.magnitude.unwrap_or(0.0), *v))
+            .collect()
+    }
+
+    /// Damage in percent of `source` per damage over time on the target, the dots counted
+    /// and the most in all.
+    pub fn per_dot_damage(&self, source: &str) -> Option<(f64, Vec<String>, f64)> {
+        self.scoped
+            .iter()
+            .find(|(e, _)| e.kind == EffectKind::DamagePerDotPercent && e.covers(source))
+            .map(|(e, v)| {
+                (
+                    *v,
+                    e.dots.clone().unwrap_or_default(),
+                    e.magnitude.unwrap_or(f64::INFINITY),
+                )
+            })
+    }
+
+    /// Chance in percent that `source` keeps the damage over time it consumes.
+    pub fn keep_dot_chance(&self, source: &str) -> f64 {
+        self.sum(EffectKind::KeepDotChancePercent, source)
     }
 
     pub fn crit_damage_percent(&self, source: &str) -> f64 {
@@ -492,6 +571,16 @@ pub fn talent_bonuses(
             if e.needs_pet && c.pet.is_none() {
                 continue;
             }
+            if let Some(kinds) = &e.needs_demon {
+                if !c.demon.as_ref().is_some_and(|d| kinds.contains(d)) {
+                    continue;
+                }
+            }
+            if let Some(kinds) = &e.sacrificed_demon {
+                if !c.demon_sacrificed.as_ref().is_some_and(|d| kinds.contains(d)) {
+                    continue;
+                }
+            }
             if let (Some(kinds), Some(boss)) = (&e.creatures, &c.fight.creature_type) {
                 if !kinds.iter().any(|k| k.eq_ignore_ascii_case(boss)) {
                     continue;
@@ -526,6 +615,9 @@ pub fn talent_bonuses(
                         | EffectKind::PoisonDamagePercent
                         | EffectKind::PoisonChancePercent
                         | EffectKind::ShadowDamageTakenPercent
+                        | EffectKind::ShadowDamagePercent
+                        | EffectKind::FireDamagePercent
+                        | EffectKind::CastTimePercent
                 ) {
                     return Err(format!(
                         "{}: only regeneration, poison and damage-taken effects can have a trigger",
@@ -541,6 +633,7 @@ pub fn talent_bonuses(
                     trigger: trigger.clone(),
                     amount: v,
                     chance,
+                    scope: e.abilities.clone(),
                 });
                 continue;
             }
@@ -555,6 +648,13 @@ pub fn talent_bonuses(
                 EffectKind::StrengthPercent => out.strength_percent += v,
                 EffectKind::OffHandDamagePercent => out.off_hand_damage_percent += v,
                 EffectKind::MaxEnergy => out.max_energy += v,
+                EffectKind::MaxManaPercent => out.max_mana_percent += v,
+                EffectKind::SpellDamagePerLevelPercent => {
+                    out.spell_damage += v / 100.0 * c.level as f64
+                }
+                EffectKind::ShadowTranceChancePercent => out
+                    .shadow_trance
+                    .push((v, e.abilities.clone().unwrap_or_default())),
                 EffectKind::ArmorIgnorePercent => out.armor_ignore_percent += v,
                 EffectKind::PoisonChancePercent => out.poison_chance_percent += v,
                 EffectKind::PoisonDamagePercent => out.poison_damage_percent += v,

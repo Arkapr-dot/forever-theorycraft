@@ -60,7 +60,7 @@ impl ClassRules for Warlock {
             intellect: a.intellect,
             spirit: a.spirit,
             health: a.health,
-            mana: a.mana,
+            mana: a.mana * (1.0 + t.max_mana_percent / 100.0),
             weapon,
             ammo_dps,
             attack_power,

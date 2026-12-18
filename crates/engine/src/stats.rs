@@ -88,6 +88,12 @@ pub struct Character {
     /// A melee class's ranged weapon, for Shoot while only ranged attacks are possible.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub ranged_weapon: Option<Weapon>,
+    /// The warlock's summoned demon (`imp`, `succubus`, `voidwalker`, `felhunter`), if any.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub demon: Option<String>,
+    /// The demon the warlock sacrificed (Demonic Sacrifice: `imp`, `succubus`), if any.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub demon_sacrificed: Option<String>,
     /// A hunter's pet, none unless set (see `Pet`).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub pet: Option<Pet>,

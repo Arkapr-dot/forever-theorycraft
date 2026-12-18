@@ -91,6 +91,20 @@ pub(crate) struct Model<'a> {
     pub(super) crit_bonus: Vec<f64>,
     /// Per ability: the spell damage of its school from gear, enchants and buffs.
     pub(super) spell_power: Vec<f64>,
+    /// Per ability: multiplier on its direct damage (Aftermath).
+    pub(super) direct_bonus: Vec<f64>,
+    /// Per ability: chance in percent that it spares the damage over time it consumes.
+    pub(super) keep_dot: Vec<f64>,
+    /// Per ability: (time in the fight from which it applies, damage in percent) while the
+    /// target is low on health (Decimation).
+    pub(super) execute_damage: Vec<Vec<(f64, f64)>>,
+    /// Per ability: percent per damage over time on the target, which abilities count, the
+    /// most in all (Soul Siphon).
+    pub(super) per_dot: Vec<Option<(f64, Vec<usize>, f64)>>,
+    /// Per ability: chance in percent that its ticks give a Shadow Trance, and the ability the
+    /// trance makes instant.
+    pub(super) trance_chance: Vec<f64>,
+    pub(super) trance_ability: Option<usize>,
     pub(super) combo_on_crit: Vec<f64>,
     /// Per ability: the combo points a finisher must spend, and the points it gives back.
     pub(super) combo_refund: Vec<(u32, u32)>,
@@ -256,6 +270,22 @@ impl<'a> Model<'a> {
                 if !names.contains(p) {
                     names.push(p.clone());
                 }
+            }
+        }
+        if let Some(d) = &c.demon {
+            if !["imp", "succubus", "voidwalker", "felhunter"].contains(&d.as_str()) {
+                return Err(format!("unknown demon: {d}"));
+            }
+            // The demon's spells cast themselves: they join the abilities, not the rotation.
+            for (id, t) in &data.abilities {
+                if t.value.autocast && t.value.demon.as_deref() == Some(d.as_str()) && !names.contains(id) {
+                    names.push(id.clone());
+                }
+            }
+        }
+        if let Some(d) = &c.demon_sacrificed {
+            if !["imp", "succubus"].contains(&d.as_str()) {
+                return Err(format!("a {d} cannot be sacrificed here: imp or succubus"));
             }
         }
         if c.gear_damage_percent > 0.0 {
@@ -582,14 +612,69 @@ impl<'a> Model<'a> {
                 talents.crit_bonus_percent(n) + if a.off_hand { off_crit_delta } else { 0.0 }
             })
             .collect();
+        // A demon's spells use a share of the warlock's spell damage (placeholder, Classic).
+        let demon_share = if abilities.iter().any(|(_, a)| a.autocast) {
+            data.value(&mut used, "demon_spell_power_percent")? / 100.0
+        } else {
+            1.0
+        };
         let spell_power = abilities
             .iter()
             .map(|(_, a)| {
                 a.spell_school.as_ref().map_or(0.0, |school| {
-                    c.gear_spell_damage + c.gear_school_damage.get(school).copied().unwrap_or(0.0)
+                    let own = c.gear_spell_damage
+                        + c.gear_school_damage.get(school).copied().unwrap_or(0.0);
+                    if a.autocast {
+                        own * demon_share + talents.spell_damage
+                    } else {
+                        own + talents.spell_damage
+                    }
                 })
             })
             .collect();
+        let direct_bonus = abilities
+            .iter()
+            .map(|(n, _)| 1.0 + talents.direct_damage_percent(n) / 100.0)
+            .collect();
+        let keep_dot = abilities
+            .iter()
+            .map(|(n, _)| talents.keep_dot_chance(n))
+            .collect();
+        let execute_damage = abilities
+            .iter()
+            .map(|(n, _)| {
+                talents
+                    .execute_damage(n)
+                    .into_iter()
+                    .map(|(share, pct)| (f.duration_seconds * (1.0 - share / 100.0), pct))
+                    .collect()
+            })
+            .collect();
+        let index = |name: &String| abilities.iter().position(|(n, _)| n == name);
+        let per_dot = abilities
+            .iter()
+            .map(|(n, _)| {
+                talents.per_dot_damage(n).map(|(pct, dots, cap)| {
+                    (pct, dots.iter().filter_map(&index).collect::<Vec<_>>(), cap)
+                })
+            })
+            .collect();
+        let trance_chance: Vec<f64> = abilities
+            .iter()
+            .map(|(n, _)| {
+                talents
+                    .shadow_trance
+                    .iter()
+                    .filter(|(_, list)| list.contains(n))
+                    .map(|(p, _)| p)
+                    .sum()
+            })
+            .collect();
+        let trance_ability = if trance_chance.iter().any(|&p| p > 0.0) {
+            abilities.iter().position(|(n, _)| n == "shadow_bolt")
+        } else {
+            None
+        };
         let combo_on_crit = abilities
             .iter()
             .map(|(n, a)| {
@@ -876,6 +961,12 @@ impl<'a> Model<'a> {
             off_hand_norm_speed,
             crit_bonus,
             spell_power,
+            direct_bonus,
+            keep_dot,
+            execute_damage,
+            per_dot,
+            trance_chance,
+            trance_ability,
             combo_on_crit,
             combo_refund,
             bleeding_percent,
@@ -1007,6 +1098,21 @@ impl<'a> Model<'a> {
             .zip(trigger_until)
             .filter(|(e, until)| {
                 e.kind == EffectKind::ShadowDamageTakenPercent && **until > t + EPS
+            })
+            .map(|(e, _)| 1.0 + e.amount / 100.0)
+            .product()
+    }
+
+    /// Cast time multiplier of ability `i` at `t` from a temporary effect (Decimation).
+    pub(super) fn cast_factor(&self, i: usize, t: f64, trigger_until: &[f64]) -> f64 {
+        let name = &self.abilities[i].0;
+        self.triggered
+            .iter()
+            .zip(trigger_until)
+            .filter(|(e, until)| {
+                e.kind == EffectKind::CastTimePercent
+                    && **until > t + EPS
+                    && e.scope.as_ref().is_none_or(|s| s.contains(name))
             })
             .map(|(e, _)| 1.0 + e.amount / 100.0)
             .product()

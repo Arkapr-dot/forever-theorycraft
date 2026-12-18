@@ -240,6 +240,10 @@ impl<'a> Model<'a> {
         let mut cast_adds = 0;
         let mut gcd_ready = 0.0;
         let mut cd_ready = vec![0.0; n];
+        // A demon's spell lands first when its cast has run from the pull.
+        let mut pet_next: Vec<f64> = (0..n)
+            .map(|i| pull + self.abilities[i].1.cast_time)
+            .collect();
         let mut buff_until = vec![f64::NEG_INFINITY; n];
         // Damage over time per ability on the boss, then on an add (`Model::dot_slot`).
         let mut dots: Vec<Option<DotState>> = (0..2 * n).map(|_| None).collect();
@@ -358,6 +362,7 @@ impl<'a> Model<'a> {
             let first = (0..n).find(|&i| {
                 let a = &self.abilities[i].1;
                 a.cast_time > 0.0
+                    && !a.autocast
                     && a.weapon_proc.is_none()
                     && mana + EPS >= a.mana_cost
                     && energy + EPS >= a.energy_cost
@@ -717,7 +722,32 @@ impl<'a> Model<'a> {
                         out.tally[i + 1].ticks += 1.0;
                         out.add_dot(t, dmg, on_add);
                         log(&mut out, t, i + 1, "tick", dmg);
+                        self.maybe_trance(i, &mut rng, &mut extra);
                     }
+                }
+            }
+
+            // A summoned demon's spells cast themselves, back to back.
+            for i in 0..n {
+                let a = &self.abilities[i].1;
+                if a.autocast && pet_next[i] <= t + EPS && t + EPS >= pull && self.reachable(i, t) {
+                    out.tally[i + 1].casts += 1.0;
+                    let dealt = self.resolve(
+                        i,
+                        t,
+                        rap,
+                        &mut rng,
+                        &mut out,
+                        &mut dots,
+                        &mut buff_until,
+                        &mut trigger_until,
+                        &mut combo,
+                        &mut extra,
+                        self.fight.extra_targets(t),
+                        &log,
+                    );
+                    out.add(t, dealt);
+                    pet_next[i] = t + a.cast_time.max(a.cooldown).max(EPS);
                 }
             }
 
@@ -893,6 +923,16 @@ impl<'a> Model<'a> {
                                 extra.finisher_discount,
                             )
                         && a.weapon_proc.is_none()
+                        && !a.autocast
+                        && !a.requires_dot.as_ref().is_some_and(|r| {
+                            !self
+                                .abilities
+                                .iter()
+                                .position(|(n, _)| n == r)
+                                .is_some_and(|j| dots[self.dot_slot(j, t)].is_some())
+                        })
+                        && !(a.amplify.is_some()
+                            && extra.amplify.is_some_and(|(_, until)| until > t + EPS))
                         && !(a.requires_stealth && !stealthed && !stealth_free(i, t))
                         // Stealthed at the pull with an opener in the rotation: it opens the
                         // fight, whatever its place; nothing that would break stealth goes first.
@@ -955,7 +995,17 @@ impl<'a> Model<'a> {
                 } else {
                     rage -= a.rage_cost;
                 }
-                if a.cast_time <= 0.0 {
+                // A Shadow Trance makes the next Shadow Bolt instant; Decimation shortens casts.
+                let trance_used = extra.trance && self.trance_ability == Some(i) && a.cast_time > 0.0;
+                if trance_used {
+                    extra.trance = false;
+                }
+                let cast_time = if trance_used {
+                    0.0
+                } else {
+                    a.cast_time * self.cast_factor(i, t, &trigger_until)
+                };
+                if cast_time <= 0.0 {
                     mana -= a.mana_cost;
                     energy -= self.energy_cost(
                         i,
@@ -981,9 +1031,9 @@ impl<'a> Model<'a> {
                     gcd_ready = t + self.gcd;
                 }
                 out.tally[i + 1].casts += 1.0;
-                if a.cast_time > 0.0 {
+                if cast_time > 0.0 {
                     // A boss buff on the raid (the fight window's haste) speeds casts too.
-                    casting = Some((t + a.cast_time / self.fight.haste_at(t), i));
+                    casting = Some((t + cast_time / self.fight.haste_at(t), i));
                     cast_adds = self.fight.extra_targets(t);
                     log(&mut out, t, i + 1, "cast start", 0.0);
                 } else {
@@ -1114,6 +1164,9 @@ impl<'a> Model<'a> {
                 next = next.min(later(s + reaction));
             }
             for i in 0..n {
+                if self.abilities[i].1.autocast {
+                    next = next.min(later(pet_next[i]));
+                }
                 next = next
                     .min(later(cd_ready[i]))
                     .min(later(buff_until[i]))
