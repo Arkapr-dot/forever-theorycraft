@@ -1,0 +1,389 @@
+//! Hunter talents and abilities with their own rules: weaving melee abilities (Raptor Strike,
+//! Mongoose Bite, Strider Kick) and the talents that act on them, traps, Summon Hawk and
+//! Rapid Killing. Tables without chance, so every landed attack deals a fixed amount.
+
+use forever_engine::{
+    Access, AddTarget, Character, ClassData, UptimeWindow, derive_stats, simulate,
+};
+
+fn data() -> ClassData {
+    ClassData::from_json(include_str!("../../../data/hunter/class.json"))
+        .unwrap()
+        .with_talents_json(include_str!("../../../data/hunter/talents.json"))
+        .unwrap()
+}
+
+fn close(a: f64, b: f64) {
+    assert!((a - b).abs() < 1e-6, "{a} != {b}");
+}
+
+fn set(d: &mut ClassData, name: &str, value: f64) {
+    d.values.get_mut(name).unwrap().value = value;
+}
+
+/// Takes talents without their tree path.
+fn take(d: &mut ClassData, c: &mut Character, list: &[(&str, u32)]) {
+    for (id, rank) in list {
+        let t = d
+            .talents
+            .as_mut()
+            .unwrap()
+            .talents
+            .iter_mut()
+            .find(|t| t.id == *id)
+            .unwrap();
+        t.tier = 0;
+        t.requires = None;
+        c.talents.insert(id.to_string(), *rank);
+    }
+}
+
+/// Sets every effect number of a talent to `percent` per rank.
+fn force(d: &mut ClassData, id: &str, percent: f64) {
+    let t = d
+        .talents
+        .as_mut()
+        .unwrap()
+        .talents
+        .iter_mut()
+        .find(|t| t.id == id)
+        .unwrap();
+    for e in &mut t.effects.as_mut().unwrap().value {
+        if e.per_rank.is_some() {
+            e.per_rank = Some(percent);
+        }
+    }
+}
+
+/// No miss, dodge or glancing blow, no crit, no armor, a level-equal target, a 3 s ranged weapon
+/// and a 29 s fight with nothing in the rotation.
+fn certain() -> (ClassData, Character) {
+    let mut d = data();
+    for name in [
+        "base_miss_percent",
+        "dodge_base_percent",
+        "glance_base_percent",
+    ] {
+        set(&mut d, name, 0.0);
+    }
+    let mut c =
+        Character::from_json(include_str!("../../../examples/lone-wolf-hunter.json")).unwrap();
+    c.agility = 0.0;
+    c.gear_crit_percent = 0.0;
+    c.gear_hit_percent = 0.0;
+    c.gear_attack_power = 0.0;
+    c.weapon.as_mut().unwrap().min_damage = 100.0;
+    c.weapon.as_mut().unwrap().max_damage = 100.0;
+    c.ammo_dps = 0.0;
+    c.quiver_haste_percent = 0.0;
+    c.rotation.clear();
+    c.weapon_poisons = Default::default();
+    c.talents.clear();
+    c.target_level_diff = 0;
+    c.fight.target_armor = 0.0;
+    c.fight.duration_seconds = 29.0;
+    c.fight.iterations = 3;
+    (d, c)
+}
+
+/// Weaves a 300 damage, 3.8 s weapon.
+fn weave(c: &mut Character) {
+    c.weave = Some(
+        serde_json::from_value(serde_json::json!({
+            "weapon": {"min_damage": 300.0, "max_damage": 300.0, "speed": 3.8}
+        }))
+        .unwrap(),
+    );
+}
+
+/// Weapon damage plus attack power of the 3.8 s melee weapon.
+fn swing(d: &ClassData, c: &Character) -> f64 {
+    let s = derive_stats(d, c).unwrap();
+    300.0 + (2.0 * 60.0 + s.strength + s.agility - 20.0) / 14.0 * 3.8
+}
+
+fn row<'a>(r: &'a forever_engine::SimResult, name: &str) -> &'a forever_engine::sim::SourceResult {
+    r.sources.iter().find(|s| s.name == name).unwrap()
+}
+
+#[test]
+fn raptor_strike_replaces_the_swing_on_a_trip_hand_calculated() {
+    // Swings 1.277857 s after Auto Shots at 0, 4.277857, 8.555714, 12.833571, 17.111428,
+    // 21.389285 and 25.667142 s (each swing resets the shot timer): 7 swings at 1.28, 5.56,
+    // 9.83, 14.11, 18.39, 22.67 and 26.94 s. Raptor Strike (6 s cooldown) is ready at the 1st,
+    // 3rd, 5th and 7th (used 1.28 s, next ready at 7.28 s; 9.83 s; ...): 4 casts, 3 white swings.
+    let (d, mut c) = certain();
+    weave(&mut c);
+    c.rotation = vec!["raptor_strike".into()];
+    let base = swing(&d, &c) + 70.0; // rank 8 at level 60
+    let r = simulate(&d, &c).unwrap();
+    let rs = row(&r, "raptor_strike");
+    close(rs.casts, 4.0);
+    close(rs.hits, 4.0);
+    close(rs.damage, 4.0 * base);
+    close(row(&r, "Melee weave").casts, 3.0);
+}
+
+#[test]
+fn raptor_strike_costs_mana_and_needs_a_weave() {
+    let (d, mut c) = certain();
+    c.rotation = vec!["raptor_strike".into()];
+    assert!(simulate(&d, &c).unwrap_err().contains("melee weave"));
+}
+
+#[test]
+fn savage_strikes_adds_crit_to_the_melee_abilities_hand_calculated() {
+    let (mut d, mut c) = certain();
+    weave(&mut c);
+    c.rotation = vec!["raptor_strike".into()];
+    let base = swing(&d, &c) + 70.0;
+    assert_eq!(row(&simulate(&d, &c).unwrap(), "raptor_strike").crits, 0.0);
+    // 100 points a rank make every landed Raptor Strike a crit: 2x without Predator's Edge.
+    take(&mut d, &mut c, &[("savage_strikes", 2)]);
+    force(&mut d, "savage_strikes", 100.0);
+    let r = simulate(&d, &c).unwrap();
+    let rs = row(&r, "raptor_strike");
+    close(rs.crits, 4.0);
+    close(rs.damage, 4.0 * base * 2.0);
+    // The white swing is not an ability: it does not crit.
+    close(row(&r, "Melee weave").crits, 0.0);
+}
+
+#[test]
+fn savage_strikes_is_four_percent_at_rank_two() {
+    let (mut d, mut c) = certain();
+    weave(&mut c);
+    c.rotation = vec!["raptor_strike".into()];
+    c.fight.iterations = 5000;
+    take(&mut d, &mut c, &[("savage_strikes", 2)]);
+    let r = simulate(&d, &c).unwrap();
+    let rs = row(&r, "raptor_strike");
+    let share = rs.crits / (rs.hits + rs.crits);
+    assert!((share - 0.04).abs() < 0.008, "crit share {share}");
+}
+
+#[test]
+fn predators_edge_raises_melee_ability_crit_damage_hand_calculated() {
+    let (mut d, mut c) = certain();
+    weave(&mut c);
+    c.rotation = vec!["raptor_strike".into()];
+    let base = swing(&d, &c) + 70.0;
+    take(
+        &mut d,
+        &mut c,
+        &[("savage_strikes", 2), ("predator_s_edge", 5)],
+    );
+    force(&mut d, "savage_strikes", 100.0);
+    // Crit damage 2.0 + 30% of the 1.0 above 1: 2.3.
+    let r = simulate(&d, &c).unwrap();
+    close(row(&r, "raptor_strike").damage, 4.0 * base * 2.3);
+}
+
+#[test]
+fn strider_kick_deals_weapon_damage_and_speeds_the_way_back_hand_calculated() {
+    let (mut d, mut c) = certain();
+    weave(&mut c);
+    take(&mut d, &mut c, &[("strider_kick", 1)]);
+    c.rotation = vec!["strider_kick".into()];
+    let base = swing(&d, &c); // 100% weapon damage, no flat damage
+    let r = simulate(&d, &c).unwrap();
+    close(
+        row(&r, "strider_kick").damage,
+        row(&r, "strider_kick").casts * base,
+    );
+    close(row(&r, "strider_kick").casts, 4.0);
+    // Arcane Shot with no cooldown waits until the hunter is back at range after the first
+    // Auto Shot's trip. Swing at 1.277857 s; back 6.67 / (7 x 1.3) + 0.325 = 1.057967 s later
+    // with the kick: 2.335824 s.
+    d.abilities.get_mut("arcane_shot").unwrap().value.cooldown = 0.0;
+    c.rotation = vec!["strider_kick".into(), "arcane_shot".into()];
+    c.fight.duration_seconds = 5.0;
+    let r = simulate(&d, &c).unwrap();
+    let first = r
+        .log
+        .iter()
+        .filter(|e| e.source == "arcane_shot" && e.event != "cast start")
+        .next()
+        .unwrap();
+    close(first.time, 1.277857 + 1.057967);
+    // The same weave without the kick in the rotation comes back 1.277857 s after the swing.
+    c.rotation = vec!["arcane_shot".into()];
+    let r = simulate(&d, &c).unwrap();
+    let first = r
+        .log
+        .iter()
+        .filter(|e| e.source == "arcane_shot" && e.event != "cast start")
+        .next()
+        .unwrap();
+    close(first.time, 1.277857 * 2.0);
+}
+
+#[test]
+fn mongoose_bite_waits_for_expose_prey_and_a_mark_hand_calculated() {
+    let (mut d, mut c) = certain();
+    weave(&mut c);
+    c.rotation = vec!["hunters_mark".into(), "mongoose_bite".into()];
+    // Without the talent the bite is never enabled.
+    close(row(&simulate(&d, &c).unwrap(), "mongoose_bite").casts, 0.0);
+    take(&mut d, &mut c, &[("expose_prey", 2)]);
+    force(&mut d, "expose_prey", 100.0);
+    // Without Hunter's Mark in the rotation nothing is marked.
+    c.rotation = vec!["mongoose_bite".into()];
+    close(row(&simulate(&d, &c).unwrap(), "mongoose_bite").casts, 0.0);
+    // The mark goes up after the first Auto Shot. The first swing (1.28 s) lands and enables
+    // the bite; it is used at the 2nd swing (5.56 s, cooldown 5 s: next at 10.56 s), the 4th
+    // (14.11 s; next 19.11 s) and the 6th (22.67 s; next 27.67 s). Each white swing enables
+    // it again, and the 7th (26.94 s) is on cooldown: 3 bites of weapon damage plus 57.
+    c.rotation = vec!["hunters_mark".into(), "mongoose_bite".into()];
+    let base = swing(&d, &c) + 57.0;
+    let r = simulate(&d, &c).unwrap();
+    let mb = row(&r, "mongoose_bite");
+    close(mb.casts, 3.0);
+    close(mb.damage, 3.0 * base);
+    close(row(&r, "Melee weave").casts, 4.0);
+}
+
+#[test]
+fn lacerating_strikes_bleeds_forty_percent_of_the_bite_hand_calculated() {
+    let (mut d, mut c) = certain();
+    weave(&mut c);
+    take(
+        &mut d,
+        &mut c,
+        &[("expose_prey", 2), ("lacerating_strikes", 1)],
+    );
+    force(&mut d, "expose_prey", 100.0);
+    c.rotation = vec!["hunters_mark".into(), "mongoose_bite".into()];
+    let bite = swing(&d, &c) + 57.0;
+    let r = simulate(&d, &c).unwrap();
+    let mb = row(&r, "mongoose_bite");
+    // Bites at 5.56, 14.11 and 22.67 s. A bleed lasts 21 s in 7 ticks of 40% / 7 of the bite
+    // and the next bite replaces it: ticks at 8.56 and 11.56 s, 17.11 and 20.11 s, 25.67 and
+    // 28.67 s: 6 ticks.
+    close(mb.casts, 3.0);
+    close(mb.ticks, 6.0);
+    close(mb.damage, 3.0 * bite + 6.0 * bite * 0.4 / 7.0);
+}
+
+#[test]
+fn clever_traps_raises_trap_damage_hand_calculated() {
+    let (mut d, mut c) = certain();
+    // Immolation Trap rank 5: 690 over 15 s, cast at 0 s; the 30 s cooldown ends after the fight.
+    c.rotation = vec!["immolation_trap".into()];
+    let r = simulate(&d, &c).unwrap();
+    close(row(&r, "immolation_trap").damage, 690.0);
+    close(row(&r, "immolation_trap").ticks, 5.0);
+    // Explosive Trap rank 3: 236 on average at once and 330 over 20 s in 7 ticks.
+    c.rotation = vec!["explosive_trap".into()];
+    let r = simulate(&d, &c).unwrap();
+    close(row(&r, "explosive_trap").damage, 236.0 + 330.0);
+    take(&mut d, &mut c, &[("clever_traps", 2)]);
+    let r = simulate(&d, &c).unwrap();
+    close(row(&r, "explosive_trap").damage, (236.0 + 330.0) * 1.3);
+    c.rotation = vec!["immolation_trap".into()];
+    let r = simulate(&d, &c).unwrap();
+    close(row(&r, "immolation_trap").damage, 690.0 * 1.3);
+}
+
+#[test]
+fn traps_share_one_cooldown_hand_calculated() {
+    let (d, mut c) = certain();
+    c.rotation = vec!["explosive_trap".into(), "immolation_trap".into()];
+    let r = simulate(&d, &c).unwrap();
+    close(row(&r, "explosive_trap").casts, 1.0);
+    close(row(&r, "immolation_trap").casts, 0.0);
+}
+
+#[test]
+fn summon_hawk_shares_the_arcane_shot_cooldown_hand_calculated() {
+    let (mut d, mut c) = certain();
+    take(&mut d, &mut c, &[("summon_hawk", 1)]);
+    c.rotation = vec!["summon_hawk".into()];
+    // Like Serpent Sting it is not recast over its running damage: casts at 0 s and at 18 s,
+    // when the first hawk's last tick (18 s, 6 ticks of 82 / 6) has just ended; 3 more ticks
+    // by 27 s: 9 ticks.
+    let r = simulate(&d, &c).unwrap();
+    let h = row(&r, "summon_hawk");
+    close(h.casts, 2.0);
+    close(h.ticks, 9.0);
+    close(h.damage, 9.0 * 82.0 / 6.0);
+    // With Arcane Shot first, the hawk never comes up: one shared 6 s cooldown.
+    c.rotation = vec!["arcane_shot".into(), "summon_hawk".into()];
+    let r = simulate(&d, &c).unwrap();
+    close(row(&r, "arcane_shot").casts, 5.0);
+    close(row(&r, "summon_hawk").casts, 0.0);
+}
+
+#[test]
+fn rapid_killing_boosts_the_next_shot_after_a_kill_hand_calculated() {
+    let (mut d, mut c) = certain();
+    take(&mut d, &mut c, &[("rapid_killing", 2)]);
+    c.rotation = vec!["arcane_shot".into()];
+    c.fight.duration_seconds = 10.0;
+    // An add the hunter attacks until 3 s dies then. Arcane Shot at 0 s (on the add) is
+    // unchanged; the first one after the kill (6 s, cooldown) deals 20% more.
+    let mut wave = UptimeWindow::new(3.0, Access::None);
+    wave.add = Some(AddTarget {
+        level_diff: 0,
+        armor: 0.0,
+        others: 0,
+        boss_in_reach: false,
+        health: None,
+    });
+    c.fight.uptime = vec![wave, UptimeWindow::new(10.0, Access::All)];
+    let hit = 196.0 + 0.1 * derive_stats(&d, &c).unwrap().attack_power;
+    let r = simulate(&d, &c).unwrap();
+    let shots: Vec<_> = r
+        .log
+        .iter()
+        .filter(|e| e.source == "arcane_shot" && e.event == "hit")
+        .collect();
+    assert_eq!(shots.len(), 2);
+    close(shots[0].damage, hit);
+    close(shots[1].damage, hit * 1.2);
+    // Without a kill (a lone boss) it changes nothing.
+    c.fight.uptime.clear();
+    let with = simulate(&d, &c).unwrap();
+    c.talents.clear();
+    let without = simulate(&d, &c).unwrap();
+    close(with.dps_mean, without.dps_mean);
+}
+
+/// Fixed-seed golden: a weaving Survival hunter with Expose Prey, Lacerating Strikes and
+/// the melee abilities against the example fight.
+#[test]
+fn survival_weave_golden() {
+    let mut d = data();
+    let mut c =
+        Character::from_json(include_str!("../../../examples/night-elf-hunter-60.json")).unwrap();
+    c.talents.clear();
+    weave(&mut c);
+    take(
+        &mut d,
+        &mut c,
+        &[
+            ("savage_strikes", 2),
+            ("predator_s_edge", 5),
+            ("expose_prey", 2),
+            ("lacerating_strikes", 1),
+            ("strider_kick", 1),
+        ],
+    );
+    c.rotation = vec![
+        "hunters_mark".into(),
+        "serpent_sting".into(),
+        "raptor_strike".into(),
+        "mongoose_bite".into(),
+        "aimed_shot".into(),
+        "arcane_shot".into(),
+    ];
+    let a = simulate(&d, &c).unwrap();
+    assert_eq!(a.dps_mean, simulate(&d, &c).unwrap().dps_mean);
+    assert!(row(&a, "mongoose_bite").casts > 0.0);
+    assert!(row(&a, "mongoose_bite").ticks > 0.0);
+    assert!(
+        (a.dps_mean - 94.38589457529388).abs() < 1e-6,
+        "dps {}",
+        a.dps_mean
+    );
+}
