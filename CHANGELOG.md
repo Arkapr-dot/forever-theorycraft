@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Mage: Arcane Blast, Arcane Wrath, Arcane Missiles, Pyroblast, Ice Lance, Frostfire Bolt, Cone of Cold, Blast Wave, Flamestrike, Presence of Mind, Ice Barrier, Cold Snap and the wand are simulated, with Clearcasting, Missile Barrage, Heating Up, Frozen targets (Frostbite, Fingers of Frost, Shatter), Winter's Chill, Arcane Mind and the other missing damage talents; rotation conditions can test these states (`status`). Many spell power shares and timings are placeholders listed in `data/SOURCES.md`.
 - Web: the hunter's character card has a Hunter options block with a pet (family, happiness, swing time) and a Melee weaving switch that swings the worn Main Hand weapon; both are saved with the character and kept across level and race changes. Both stay off by default, so no result moves.
 - Fix: the druid's Cat | Dire Bear choice is a switch on its own row under the name, so a long form name no longer wraps the class line to a second row.
 - Fix: the boss menu lists only the bosses of the raid chosen beside it, and it opens above the tabs instead of under them.
