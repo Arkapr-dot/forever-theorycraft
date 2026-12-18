@@ -461,10 +461,7 @@ fn judgement_of_the_crusader_adds_spell_damage_and_melee_hits_keep_it_up() {
     c.gear_spell_damage = 100.0;
     c.mana = 5000.0;
     let r = simulate(&d, &c).unwrap();
-    close(
-        damage_of(&r, "consecration"),
-        0.71 * 2.0 * (312.0 + 0.336 * 261.0),
-    );
+    close(damage_of(&r, "consecration"), 2.0 * (312.0 + 0.336 * 261.0));
 }
 
 #[test]
@@ -493,7 +490,7 @@ fn judgement_of_the_crusader_ends_without_melee_hits() {
     let r = simulate(&d, &c).unwrap();
     close(
         damage_of(&r, "consecration"),
-        0.71 * ((312.0 + 0.336 * 261.0) + (312.0 + 0.336 * 100.0)),
+        (312.0 + 0.336 * 261.0) + (312.0 + 0.336 * 100.0),
     );
 }
 
@@ -725,7 +722,7 @@ fn exorcism_needs_an_undead_or_demon_boss_and_purifying_power_shortens_its_coold
     let (d, c) = certain(100.0, 3.0, 29.9, &["exorcism"]);
     let e = simulate(&d, &c).unwrap_err();
     assert!(e.contains("only hits undead or demon"), "{e}");
-    // Rank 2: 15 s less 34% is 9.9 s, so casts at 0, 9.9, 19.8 and 29.7 s; plain 0 and 15.
+    // Rank 2: 15 s less 33% is 10.05 s, so casts at 0, 10.05 and 20.1 s; plain 0 and 15.
     let run = |rank: u32| {
         let (mut d, mut c) = certain(100.0, 3.0, 29.9, &["exorcism"]);
         free_talents(&mut d);
@@ -739,7 +736,7 @@ fn exorcism_needs_an_undead_or_demon_boss_and_purifying_power_shortens_its_coold
     };
     let hit = 500.0 + 1.5 / 3.5 * 70.0;
     close(run(0), 2.0 * hit);
-    close(run(2), 4.0 * hit);
+    close(run(2), 3.0 * hit);
 }
 
 #[test]
@@ -777,6 +774,190 @@ fn swift_judgement_is_a_second_judgement_on_its_own_cooldown() {
     let r = simulate(&d, &c).unwrap();
     close(damage_of(&r, "judgement_of_righteousness"), 2.0 * 170.0);
     close(damage_of(&r, "swift_judgement_of_righteousness"), 170.0);
+}
+
+#[test]
+fn seal_of_the_crusader_does_not_cut_spells_or_judgements() {
+    // The -29% is on white swings and weapon strikes only. Judgement of the Crusader deals
+    // no damage; Holy Shock (340 plus 1.5 / 3.5 of 100, cast at 3 s) is not cut, and Holy
+    // Strike (weapon part and Holy part) is.
+    let (mut d, mut c) = certain(
+        100.0,
+        3.0,
+        4.0,
+        &["seal_of_the_crusader", "holy_shock", "holy_strike"],
+    );
+    fix_range(&mut d, "holy_shock", 340.0);
+    fix_range(&mut d, "holy_strike", 50.0);
+    c.gear_spell_damage = 100.0;
+    let r = simulate(&d, &c).unwrap();
+    close(damage_of(&r, "holy_shock"), 340.0 + 1.5 / 3.5 * 100.0);
+    // Holy Strike at 3 s: 50% of a normalized hit (3.3 s weapon speed) plus 50, times 0.71.
+    close(
+        damage_of(&r, "holy_strike"),
+        0.71 * (0.5 * (100.0 + (160.0 + 325.0) / 14.0 * 3.3) + 50.0),
+    );
+}
+
+#[test]
+fn champion_of_the_light_gives_spell_damage_from_intellect() {
+    // 12% of intellect per rank: 100 intellect gives 12 at rank 1 and 60 at rank 5.
+    let (mut d, mut c) = certain(100.0, 3.0, 5.0, &[]);
+    free_talents(&mut d);
+    c.intellect = 100.0;
+    close(derive_stats(&d, &c).unwrap().spell_damage, 0.0);
+    c.talents.insert("champion_of_the_light".into(), 1);
+    close(derive_stats(&d, &c).unwrap().spell_damage, 12.0);
+    c.talents.insert("champion_of_the_light".into(), 5);
+    close(derive_stats(&d, &c).unwrap().spell_damage, 60.0);
+    c.gear_spell_damage = 10.0;
+    close(derive_stats(&d, &c).unwrap().spell_damage, 70.0);
+}
+
+#[test]
+fn vengeance_stacks_last_30_seconds() {
+    // Rank 1, every swing crits. A 35 s weapon: each stack is gone before the next swing, so
+    // no swing is raised. A 25 s weapon: swings at 0, 25 and 50 s carry 0, 1 and 2 stacks.
+    let run = |speed: f64, secs: f64, rank: u32| {
+        let (mut d, mut c) = certain(100.0, speed, secs, &[]);
+        set(&mut d, "base_crit_percent", 100.0);
+        free_talents(&mut d);
+        if rank > 0 {
+            c.talents.insert("vengeance".into(), rank);
+        }
+        damage_of(&simulate(&d, &c).unwrap(), "auto_attack")
+    };
+    close(run(35.0, 75.0, 1), run(35.0, 75.0, 0));
+    close(
+        run(25.0, 60.0, 1),
+        run(25.0, 60.0, 0) / 3.0 * (1.0 + 1.01 + 1.02),
+    );
+}
+
+#[test]
+fn unsealed_wrath_holds_three_stacks_and_each_rolls_its_chance() {
+    // A 0.4 s weapon; Righteousness is up 0 to 1.5 s and 3 to 4.5 s, Command 1.5 to 3 s and
+    // from 4.5 s (the Seals alternate every 1.5 s). Swings 0.4, 0.8, 1.2 store Righteousness
+    // (3 stacks); 1.6 fires it 3 times. Swings 1.6, 2.0, 2.4, 2.8 store Command, capped at 3,
+    // so 3.2 fires it 3 times, not 4. Swings 3.2, 3.6, 4.0, 4.4 store Righteousness, which
+    // fires 3 times at 4.8 s. Righteousness: 7 own hits + 6 stored = 13; Command (100%
+    // chance): 5 own + 3 stored = 8; without the talent 7 and 5.
+    let run = |rank: u32, ppm: f64, iterations: u32| {
+        let (mut d, mut c) = certain(
+            100.0,
+            0.4,
+            5.0,
+            &["seal_of_righteousness", "seal_of_command"],
+        );
+        free_talents(&mut d);
+        d.abilities
+            .get_mut("seal_of_command")
+            .unwrap()
+            .value
+            .seal_hit
+            .as_mut()
+            .unwrap()
+            .procs_per_minute = Some(ppm);
+        if rank > 0 {
+            c.talents.insert("unsealed_wrath".into(), rank);
+        }
+        c.fight.iterations = iterations;
+        let r = simulate(&d, &c).unwrap();
+        let n = |name: &str| {
+            let s = r.sources.iter().find(|s| s.name == name).unwrap();
+            s.hits + s.crits
+        };
+        (n("seal_of_righteousness"), n("seal_of_command"))
+    };
+    let (sor, soc) = run(0, 150.0, 2);
+    close(sor, 7.0);
+    close(soc, 5.0);
+    let (sor, soc) = run(1, 150.0, 2);
+    close(sor, 13.0);
+    close(soc, 8.0);
+    // Command at 50% (75 a minute at 0.4 s): 5 own and 3 stored rolls, 8 x 0.5 on average.
+    let (_, soc) = run(1, 75.0, 20000);
+    assert!((soc - 4.0).abs() < 0.06, "{soc}");
+}
+
+#[test]
+fn unsealed_wrath_copies_last_15_seconds() {
+    // A 13 s weapon: the swing at 13 s is under Righteousness (cast 12 s), the one at 26 s
+    // under Command (25.5 s), 13 s later: the stored copy fires, so 2 Righteousness hits.
+    // A 16 s weapon: 16 s under Righteousness (15 s), 32 s under Command (31.5 s), 16 s
+    // later: the copy is gone, so 1 hit.
+    let run = |speed: f64, secs: f64| {
+        let (mut d, mut c) = certain(
+            100.0,
+            speed,
+            secs,
+            &["seal_of_righteousness", "seal_of_command"],
+        );
+        free_talents(&mut d);
+        c.talents.insert("unsealed_wrath".into(), 1);
+        let r = simulate(&d, &c).unwrap();
+        let s = r
+            .sources
+            .iter()
+            .find(|s| s.name == "seal_of_righteousness")
+            .unwrap();
+        s.hits + s.crits
+    };
+    close(run(13.0, 35.0), 2.0);
+    close(run(16.0, 40.0), 1.0);
+}
+
+#[test]
+fn sanctified_judgement_chance_by_rank() {
+    // Mana for the Seal (210), one Judgement (6% of 1512 = 90.72) and 60 over; nothing
+    // regenerates and the Seal lasts the whole fight. Rank 1: 33% to get 42 back, which makes
+    // a second cast (102 >= 90.72) and no third: 1 + 0.33 casts. Rank 2: 66% to get 84 back
+    // each time, so each cast brings the next with that chance: about 1 / (1 - 0.66).
+    let casts = |rank: u32| {
+        let (mut d, mut c) = certain(
+            100.0,
+            3.0,
+            150.0,
+            &["seal_of_command", "judgement_of_command"],
+        );
+        free_talents(&mut d);
+        d.abilities
+            .get_mut("seal_of_command")
+            .unwrap()
+            .value
+            .buff
+            .as_mut()
+            .unwrap()
+            .duration = 1000.0;
+        c.talents.insert("sanctified_judgement".into(), rank);
+        c.mana = 210.0 + 0.06 * 1512.0 + 60.0;
+        c.fight.iterations = 20000;
+        let r = simulate(&d, &c).unwrap();
+        r.sources
+            .iter()
+            .find(|s| s.name == "judgement_of_command")
+            .unwrap()
+            .casts
+    };
+    let one = casts(1);
+    assert!((one - 1.33).abs() < 0.02, "{one}");
+    let two = casts(2);
+    assert!((two - 1.0 / (1.0 - 0.66)).abs() < 0.1, "{two}");
+}
+
+#[test]
+fn swift_judgement_costs_six_percent_of_base_mana() {
+    // Seal of Righteousness rank 8 (200) and the Swift Judgement at 1.5 s.
+    let (mut d, mut c) = certain(
+        100.0,
+        3.0,
+        6.0,
+        &["seal_of_righteousness", "swift_judgement_of_righteousness"],
+    );
+    free_talents(&mut d);
+    c.talents.insert("swift_judgement".into(), 1);
+    let r = simulate(&d, &c).unwrap();
+    close(r.mana[1].mana, 3000.0 - 200.0 - 0.06 * 1512.0);
 }
 
 #[test]

@@ -205,6 +205,7 @@ impl<'a> Model<'a> {
             * self.hand_armor(off_hand, t, debuff)
             * shape
             * self.damage_factor(t)
+            * self.physical_buff.get()
     }
 
     /// Blade Flurry: the swing strikes one more target in reach, rolled on its own
@@ -595,7 +596,7 @@ impl<'a> Model<'a> {
             weapon + a.flat_damage + a.rap_coefficient * rap + combo_damage + rage_bonus + energy;
         // Holy damage ignores armor: a range and a share of spell damage.
         if a.holy_damage.is_none() && a.spell_power_coefficient == 0.0 {
-            return physical * self.damage_mult[i + 1] * armor * crit;
+            return physical * self.damage_mult[i + 1] * armor * crit * self.physical_buff.get();
         }
         let holy = a
             .holy_damage
@@ -607,6 +608,11 @@ impl<'a> Model<'a> {
         } else {
             holy
         };
-        (physical * armor + holy) * self.damage_mult[i + 1] * crit
+        let weapon_strike = if a.spell {
+            1.0
+        } else {
+            self.physical_buff.get()
+        };
+        (physical * armor + holy) * self.damage_mult[i + 1] * crit * weapon_strike
     }
 }

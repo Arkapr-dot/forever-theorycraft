@@ -420,6 +420,13 @@ impl<'a> Model<'a> {
                     .product::<f64>()
                     * (1.0 + self.vengeance.map_or(0.0, |(p, _, _)| p) * stacks as f64 / 100.0),
             );
+            self.physical_buff.set(
+                (0..n)
+                    .filter(|&i| buff_until[i] > t + EPS)
+                    .filter_map(|i| self.abilities[i].1.buff.as_ref())
+                    .map(|b| 1.0 + b.physical_damage_percent / 100.0)
+                    .product(),
+            );
             self.spell_bonus.set(if out.holy_taken.0 > t + EPS {
                 out.holy_taken.1
             } else {

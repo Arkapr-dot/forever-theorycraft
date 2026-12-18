@@ -107,5 +107,5 @@
 {"class":"paladin","talent":"consecrated_ground","position":0,"kind":"ground_spell_damage_percent","per_rank":5}
 {"class":"paladin","talent":"reverence","position":0,"kind":"regen_while_casting_percent","per_rank":15}
 {"class":"paladin","talent":"calc_paladin_holy_divine_intellect","position":0,"kind":"intellect_percent","per_rank":2}
-{"class":"paladin","talent":"purifying_power","position":0,"kind":"cooldown_percent","per_rank":-17,"extra":{"abilities":["exorcism","holy_wrath"]}}
+{"class":"paladin","talent":"purifying_power","position":0,"kind":"cooldown_percent","extra":{"abilities":["exorcism","holy_wrath"],"by_rank":[-17,-33]}}
 {"class":"paladin","talent":"champion_of_the_light","position":1,"kind":"cast_time_seconds","per_rank":-0.2,"extra":{"abilities":["hammer_of_wrath"]}}

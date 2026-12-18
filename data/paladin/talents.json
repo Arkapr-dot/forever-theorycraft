@@ -148,13 +148,13 @@
     "value": [
      {
       "kind": "cooldown_percent",
-      "per_rank": -17,
-      "abilities": ["exorcism", "holy_wrath"]
+      "abilities": ["exorcism", "holy_wrath"],
+      "by_rank": [-17, -33]
      }
     ],
     "status": "sourced",
     "source": "fc-site: /talents/paladin rank texts (build 1.60.1.71427, read 15 Dec 2026), patch history /buffs-and-nerfs read 18 Dec 2026",
-    "note": "Cooldown of Exorcism and Holy Wrath -17% per rank. The cost reduction of Cleanse and Purify is not damage."
+    "note": "Cooldown of Exorcism and Holy Wrath -17% at rank 1, -33% at rank 2 (tooltip). The cost reduction of Cleanse and Purify is not damage."
    }
   },
   {

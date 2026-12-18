@@ -404,7 +404,7 @@
      "duration": 30.0,
      "haste_percent": 40.0,
      "rap_bonus": 35.0,
-     "damage_percent": -29.0
+     "physical_damage_percent": -29.0
     },
     "ranks": [
      {
@@ -447,7 +447,7 @@
    },
    "status": "placeholder",
    "source": "fc-site spellbook: foreverchanges.pro/spellbook/paladin, build 1.60.1.71427, read 15 Dec 2026",
-   "note": "Seal (spell ids 21082, 20162, 20305, 20306, 20307, 20308; rank 6 at level 52: 160 mana, 30 s): +325 melee attack power and 40% faster attacks, but less damage with each attack. The tooltip gives no number for the damage loss: assumed -29% on all damage dealt while it lasts, which cancels the speed (1 / 1.4; Classic formula, not confirmed for Forever). Its Judgement (Holy damage taken up to 161 higher) is not simulated."
+   "note": "Seal (spell ids 21082, 20162, 20305, 20306, 20307, 20308; rank 6 at level 52: 160 mana, 30 s): +325 melee attack power and 40% faster attacks, but less damage with each attack. The tooltip gives no number for the damage loss: assumed -29% on white swings and weapon strikes (Holy Strike too) while it lasts, not on spells, Judgements, Consecration or Seal hits, which cancels the speed (1 / 1.4; Classic formula, not confirmed for Forever). Its Judgement is judgement_of_the_crusader."
   },
   "judgement_of_command": {
    "value": {

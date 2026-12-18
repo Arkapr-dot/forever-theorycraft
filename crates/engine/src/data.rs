@@ -765,6 +765,10 @@ pub struct Buff {
     /// All damage dealt, in percent, while it lasts (Death Wish).
     #[serde(default)]
     pub damage_percent: f64,
+    /// Damage of white swings and weapon strikes (not spells), in percent, while it lasts
+    /// (Seal of the Crusader: less damage with each attack).
+    #[serde(default)]
+    pub physical_damage_percent: f64,
     /// Melee swings and weapon attacks strike one more target in reach (Blade Flurry).
     #[serde(default)]
     pub cleave: bool,

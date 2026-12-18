@@ -124,6 +124,8 @@ pub(crate) struct Model<'a> {
     pub(super) bleed_on_crit: Option<(f64, f64, f64)>,
     /// All-damage multiplier of the buffs running now (Death Wish, Vengeance), set each step.
     pub(super) buff_damage: Cell<f64>,
+    /// Multiplier of the buffs running now on weapon attacks, not spells, set each step.
+    pub(super) physical_buff: Cell<f64>,
     /// Vengeance: damage percent per stack, most stacks and seconds they last.
     pub(super) vengeance: Option<(f64, u32, f64)>,
     /// Unsealed Wrath: most stored Seal copies and seconds they last.
@@ -953,6 +955,7 @@ impl<'a> Model<'a> {
                 .map(|(p, swings)| (1.0 + p / 100.0, swings)),
             bleed_on_crit: talents.bleed_on_crit,
             buff_damage: Cell::new(1.0),
+            physical_buff: Cell::new(1.0),
             vengeance: talents.stacking_damage,
             unsealed: talents.stored_seals,
             spell_hit: talents.spell_hit_percent,
