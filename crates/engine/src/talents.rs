@@ -210,10 +210,6 @@ pub enum EffectKind {
     PetFrenzy,
 }
 
-fn is_false(b: &bool) -> bool {
-    !*b
-}
-
 impl Effect {
     pub fn amount(&self, rank: u32) -> Result<f64, String> {
         match (&self.per_rank, &self.by_rank) {
