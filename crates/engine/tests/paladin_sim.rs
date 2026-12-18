@@ -114,6 +114,78 @@ fn seal_of_command_deals_70_percent_of_weapon_damage_as_holy() {
     );
 }
 
+/// Seal hits per swing over many iterations at a 3 s weapon in a 10 s fight: swings at
+/// 3, 6 and 9 s come after the Seal at 0 s.
+fn seal_rate(ppm: f64) -> f64 {
+    let (mut d, mut c) = certain(100.0, 3.0, 10.0, &["seal_of_command"]);
+    d.abilities
+        .get_mut("seal_of_command")
+        .unwrap()
+        .value
+        .seal_hit
+        .as_mut()
+        .unwrap()
+        .procs_per_minute = Some(ppm);
+    c.fight.iterations = 20000;
+    let r = simulate(&d, &c).unwrap();
+    let row = r
+        .sources
+        .iter()
+        .find(|s| s.name == "seal_of_command")
+        .unwrap();
+    (row.hits + row.crits) / 3.0
+}
+
+#[test]
+fn seal_of_command_procs_seven_per_minute_at_a_three_second_weapon() {
+    // 7 x 3 / 60 = 35%. 60000 swings give a standard error of 0.002; four of them either way.
+    let rate = seal_rate(7.0);
+    assert!((rate - 0.35).abs() < 0.008, "{rate}");
+    // 19 x 3 / 60 = 95%, 20 x 3 / 60 = 100%: a roll below 100 always procs.
+    assert!((seal_rate(19.0) - 0.95).abs() < 0.004);
+    close(seal_rate(20.0), 1.0);
+}
+
+#[test]
+fn seal_damage_ignores_armor() {
+    let run = |armor: f64| {
+        let (mut d, mut c) = certain(
+            100.0,
+            3.0,
+            10.0,
+            &["seal_of_righteousness", "seal_of_command"],
+        );
+        d.abilities
+            .get_mut("seal_of_command")
+            .unwrap()
+            .value
+            .seal_hit
+            .as_mut()
+            .unwrap()
+            .procs_per_minute = Some(60.0);
+        c.fight.target_armor = armor;
+        let r = simulate(&d, &c).unwrap();
+        (
+            damage_of(&r, "seal_of_righteousness"),
+            damage_of(&r, "seal_of_command"),
+            damage_of(&r, "auto_attack"),
+        )
+    };
+    let (sor0, soc0, white0) = run(0.0);
+    let (sor, soc, white) = run(6000.0);
+    close(sor, sor0);
+    close(soc, soc0);
+    assert!(white < white0); // the white swings do meet armor
+}
+
+#[test]
+fn seal_speed_interpolation_stays_in_its_range() {
+    // Rank 8 is 23 to 76 between 1.2 s and 4.0 s weapons: a 5 s weapon gets 76, not more.
+    let (d, c) = certain(100.0, 5.0, 11.0, &["seal_of_righteousness"]);
+    let r = simulate(&d, &c).unwrap();
+    close(damage_of(&r, "seal_of_righteousness"), 2.0 * 76.0);
+}
+
 #[test]
 fn seals_exclude_each_other() {
     // Righteousness at 0 s, Command at 1.5 s ends it, Righteousness again at 3 s ends
@@ -155,7 +227,7 @@ fn judgement_adds_spell_damage_and_does_not_consume_the_seal() {
     let r = simulate(&d, &c).unwrap();
     close(
         damage_of(&r, "judgement_of_righteousness"),
-        170.0 + 0.4286 * 100.0,
+        170.0 + 1.5 / 3.5 * 100.0,
     );
     // The Seal is still up for the swing at 3 s.
     assert!(damage_of(&r, "seal_of_righteousness") > 0.0);
@@ -238,7 +310,7 @@ fn hammer_of_wrath_waits_for_the_last_fifth_of_the_fight() {
     fix_range(&mut d, "hammer_of_wrath", 500.0);
     c.gear_spell_damage = 70.0;
     let r = simulate(&d, &c).unwrap();
-    close(damage_of(&r, "hammer_of_wrath"), 500.0 + 0.2857 * 70.0);
+    close(damage_of(&r, "hammer_of_wrath"), 500.0 + 1.0 / 3.5 * 70.0);
     let cast = r
         .log
         .iter()
@@ -279,6 +351,23 @@ fn mana_costs_and_benediction() {
     c.talents.insert("benediction".into(), 5);
     let r = simulate(&d, &c).unwrap();
     close(r.mana[1].mana, 3000.0 - 0.9 * (210.0 + 0.06 * 1512.0));
+}
+
+#[test]
+fn holy_conduit_and_benediction_add_up_on_consecration() {
+    // Assumption: the discounts add (Benediction rank 5 -10%, Holy Conduit rank 2 -40%),
+    // so Consecration (565) costs half, not 0.9 x 0.6.
+    let (d, mut c) = certain(100.0, 3.0, 6.0, &["consecration"]);
+    let mut d = d;
+    for t in d.talents.as_mut().unwrap().talents.iter_mut() {
+        t.tier = 0;
+        t.requires = None;
+    }
+    c.talents.insert("benediction".into(), 5);
+    c.talents
+        .insert("calc_paladin_retribution_holy_conduit".into(), 2);
+    let r = simulate(&d, &c).unwrap();
+    close(r.mana[1].mana, 3000.0 - 565.0 * 0.5);
 }
 
 #[test]
@@ -373,4 +462,4 @@ fn human_paladin_example_is_legal_and_matches_its_golden() {
     assert!((a.dps_mean - GOLDEN_DPS).abs() < 1e-6, "dps {}", a.dps_mean);
 }
 
-const GOLDEN_DPS: f64 = 191.63186659970242;
+const GOLDEN_DPS: f64 = 191.63162373194726;

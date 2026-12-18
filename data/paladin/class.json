@@ -453,45 +453,45 @@
    "value": {
     "icon": "ability_paladin_judgementred",
     "talent": "seal_of_command",
-    "mana_cost": 24.72,
     "cooldown": 10.0,
     "cooldown_group": "judgement",
     "on_gcd": true,
     "can_crit": true,
     "spell": true,
     "holy_damage": [69.0, 73.0],
-    "spell_power_coefficient": 0.4286,
+    "spell_power_coefficient": 0.42857142857142855,
     "requires_seal": "seal_of_command",
+    "mana_percent": 6.0,
     "ranks": [
      {
       "level": 20,
       "rank": 1,
-      "mana_cost": 24.72,
-      "holy_damage": [69.0, 73.0]
+      "holy_damage": [69.0, 73.0],
+      "mana_percent": 6.0
      },
      {
       "level": 30,
       "rank": 2,
-      "mana_cost": 42.12,
-      "holy_damage": [97.5, 104.5]
+      "holy_damage": [97.5, 104.5],
+      "mana_percent": 6.0
      },
      {
       "level": 40,
       "rank": 3,
-      "mana_cost": 59.22,
-      "holy_damage": [124.5, 134.5]
+      "holy_damage": [124.5, 134.5],
+      "mana_percent": 6.0
      },
      {
       "level": 50,
       "rank": 4,
-      "mana_cost": 75.42,
-      "holy_damage": [155.0, 168.0]
+      "holy_damage": [155.0, 168.0],
+      "mana_percent": 6.0
      },
      {
       "level": 60,
       "rank": 5,
-      "mana_cost": 90.72,
-      "holy_damage": [169.5, 186.5]
+      "holy_damage": [169.5, 186.5],
+      "mana_percent": 6.0
      }
     ]
    },
@@ -502,57 +502,57 @@
   "judgement_of_righteousness": {
    "value": {
     "icon": "ability_paladin_judgementblue",
-    "mana_cost": 11.52,
     "cooldown": 10.0,
     "cooldown_group": "judgement",
     "on_gcd": true,
     "can_crit": true,
     "spell": true,
     "holy_damage": [36.0, 38.0],
-    "spell_power_coefficient": 0.4286,
+    "spell_power_coefficient": 0.42857142857142855,
     "requires_seal": "seal_of_righteousness",
+    "mana_percent": 6.0,
     "ranks": [
      {
       "level": 10,
       "rank": 2,
-      "mana_cost": 11.52,
-      "holy_damage": [36.0, 38.0]
+      "holy_damage": [36.0, 38.0],
+      "mana_percent": 6.0
      },
      {
       "level": 18,
       "rank": 3,
-      "mana_cost": 21.24,
-      "holy_damage": [53.0, 57.0]
+      "holy_damage": [53.0, 57.0],
+      "mana_percent": 6.0
      },
      {
       "level": 26,
       "rank": 4,
-      "mana_cost": 34.74,
-      "holy_damage": [74.0, 80.0]
+      "holy_damage": [74.0, 80.0],
+      "mana_percent": 6.0
      },
      {
       "level": 34,
       "rank": 5,
-      "mana_cost": 49.5,
-      "holy_damage": [97.0, 105.0]
+      "holy_damage": [97.0, 105.0],
+      "mana_percent": 6.0
      },
      {
       "level": 42,
       "rank": 6,
-      "mana_cost": 62.46,
-      "holy_damage": [125.0, 135.0]
+      "holy_damage": [125.0, 135.0],
+      "mana_percent": 6.0
      },
      {
       "level": 50,
       "rank": 7,
-      "mana_cost": 75.42,
-      "holy_damage": [156.0, 168.0]
+      "holy_damage": [156.0, 168.0],
+      "mana_percent": 6.0
      },
      {
       "level": 58,
       "rank": 8,
-      "mana_cost": 87.48,
-      "holy_damage": [170.0, 186.0]
+      "holy_damage": [170.0, 186.0],
+      "mana_percent": 6.0
      }
     ]
    },
@@ -646,7 +646,7 @@
     "can_crit": true,
     "spell": true,
     "holy_damage": [286.0, 314.0],
-    "spell_power_coefficient": 0.2857,
+    "spell_power_coefficient": 0.2857142857142857,
     "below_health_percent": 20.0,
     "ranks": [
      {

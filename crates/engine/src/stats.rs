@@ -364,6 +364,18 @@ fn pool(points: f64, per_point: f64) -> f64 {
     points.min(20.0).max(0.0) + (points - 20.0).max(0.0) * per_point
 }
 
+/// The class's base mana at the character's level, before intellect: the character's race,
+/// else the first race in the data (no race, as in tests).
+pub fn base_mana(data: &ClassData, c: &Character) -> f64 {
+    let race = c
+        .race
+        .as_ref()
+        .and_then(|r| data.races.get(r))
+        .or_else(|| data.races.values().next());
+    race.and_then(|r| r.levels.get((c.level as usize).wrapping_sub(1)))
+        .map_or(0.0, |row| row[6])
+}
+
 /// Reads base attributes for the character's race and level and adds gear and racials.
 pub fn attributes(data: &ClassData, c: &Character, used: &mut Usage) -> Result<Attributes, String> {
     // Blessing of Kings and the like: a share of every attribute, after all flat bonuses.

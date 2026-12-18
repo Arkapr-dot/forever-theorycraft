@@ -304,6 +304,9 @@ impl<'a> Model<'a> {
             let mut a = used
                 .read(&format!("ability:{name}"), tagged)
                 .at_rank(c.level, chosen);
+            if a.mana_percent > 0.0 {
+                a.mana_cost = a.mana_percent / 100.0 * crate::stats::base_mana(data, c);
+            }
             a.mana_cost = (a.mana_cost * (1.0 + talents.mana_cost_percent(name) / 100.0)).max(0.0);
             a.energy_cost = (a.energy_cost
                 + talents.energy_cost(name)

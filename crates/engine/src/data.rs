@@ -122,6 +122,10 @@ pub struct Ability {
     pub cooldown: f64,
     #[serde(default)]
     pub mana_cost: f64,
+    /// Mana cost as a percent of the character's base mana (a Judgement: 6); when set it
+    /// replaces `mana_cost`, so a lower level pays less.
+    #[serde(default)]
+    pub mana_percent: f64,
     /// Energy spent when used (energy classes).
     #[serde(default)]
     pub energy_cost: f64,
@@ -335,6 +339,9 @@ pub struct AbilityRank {
     /// Replaces the ability's mana cost.
     #[serde(default)]
     pub mana_cost: Option<f64>,
+    /// Replaces the ability's mana cost percent.
+    #[serde(default)]
+    pub mana_percent: Option<f64>,
     #[serde(default)]
     pub flat_damage: f64,
     /// Replaces the ability's combo damage.
@@ -630,6 +637,9 @@ impl Ability {
         if let Some(r) = self.rank_at(level) {
             if let Some(m) = r.mana_cost {
                 a.mana_cost = m;
+            }
+            if let Some(m) = r.mana_percent {
+                a.mana_percent = m;
             }
             if r.combo_damage.is_some() {
                 a.combo_damage = r.combo_damage;

@@ -260,7 +260,8 @@ impl<'a> Model<'a> {
         }
         let mut dmg = match h.speed_range {
             Some([lo, hi]) => {
-                h.min_damage + (h.max_damage - h.min_damage) * (speed - lo) / (hi - lo)
+                h.min_damage
+                    + (h.max_damage - h.min_damage) * ((speed - lo) / (hi - lo)).clamp(0.0, 1.0)
             }
             None => h.min_damage + rng.unit() * (h.max_damage - h.min_damage),
         };
