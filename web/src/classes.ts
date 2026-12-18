@@ -73,6 +73,18 @@ const ui: Record<string, Pick<ClassInfo, "subtitle" | "rotation" | "defaultRace"
     // The potion and the rune wait until their whole amount fits in the mana pool.
     rotation: ["major_mana_potion", "demonic_rune", "hunters_mark", "rapid_fire", "serpent_sting", "aimed_shot", "multi_shot", "arcane_shot", "sniper_shot"],
   },
+  mage: {
+    family: "casters",
+    // 31 Fire points: Ignite, Improved Scorch, Combustion, as in examples/gnome-mage-60-fire.json.
+    talents: {
+      incineration: 5, accelerant: 5, ignite: 5, flame_throwing: 1, improved_fire_blast: 2, improved_scorch: 3,
+      master_of_elements: 3, critical_mass: 3, fire_power: 3, combustion: 1,
+    },
+    defaultRace: "gnome",
+    subtitle: "Fire mage DPS simulator for WoW Forever",
+    // Frost mages: replace Scorch, Fire Blast and Fireball with Frostbolt. Set "Mana at most %" on the potion (25) and Evocation (20).
+    rotation: ["mage_armor", "major_mana_potion", "evocation", "combustion", "scorch", "fire_blast", "fireball"],
+  },
   rogue: {
     family: "melee",
     // 21 Subtlety / 23 Combat / 7 Assassination Hemorrhage build, as in examples/human-rogue-60.json.
@@ -157,7 +169,7 @@ export const CUSTOM = "custom";
 export function addTalentAbilities(c: Character, data: ClassData, before: Record<string, number> = {}): Character {
   const learned = (t: string) => (c.talents?.[t] ?? 0) > 0 && (before[t] ?? 0) === 0;
   const add = Object.entries(data.abilities)
-    .filter(([id, a]) => typeof a.value.talent === "string" && learned(a.value.talent) && !c.rotation.includes(id))
+    .filter(([id, a]) => typeof a.value.talent === "string" && !a.value.passive && learned(a.value.talent) && !c.rotation.includes(id))
     .map(([id]) => id);
   if (!add.length) return c;
   const order = classById(c.class).rotation;

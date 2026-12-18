@@ -136,6 +136,22 @@ pub(crate) struct Model<'a> {
     /// A melee class's Shoot, when it has a ranged weapon and the fight has
     /// ranged-only windows; its result row comes after the procs.
     pub(super) shoot: Option<ShootModel>,
+    /// The automatic attack (wand) runs; a caster that only casts leaves it off.
+    pub(super) auto_on: bool,
+    /// Spells: magic damage the target takes more, in percent (Curse of the Elements).
+    pub(super) magic_taken: f64,
+    /// Per ability: share of a crit's damage that burns on (Ignite), the base mana cost
+    /// and the share of it a crit gives back, the chance to apply its vulnerability
+    /// and the damage per effect on the target with the most effects counted.
+    pub(super) crit_dot: Vec<f64>,
+    pub(super) base_cost: Vec<f64>,
+    /// Talent change of each ability's mana cost, in percent.
+    pub(super) cost_talent: Vec<f64>,
+    pub(super) mana_refund: Vec<f64>,
+    pub(super) vuln_chance: Vec<f64>,
+    pub(super) effect_damage: Vec<(f64, u32)>,
+    /// Index of the passive damage over time that crits start (Ignite).
+    pub(super) ignite: Option<usize>,
 }
 
 /// Shoot for a melee class: the ranged weapon on its own timer.
@@ -226,7 +242,21 @@ impl<'a> Model<'a> {
                 "assumed to multiply all of the character's own damage, not item procs; not checked in game",
             );
         }
+        // Passive effects (Ignite) join the abilities once their talent is taken.
+        for (id, tagged) in &data.abilities {
+            let a = &tagged.value;
+            if a.passive
+                && !names.contains(id)
+                && a.talent
+                    .as_ref()
+                    .is_some_and(|t| c.talents.get(t).copied().unwrap_or(0) > 0)
+            {
+                names.push(id.clone());
+            }
+        }
         let mut abilities = Vec::new();
+        let mut base_cost = Vec::new();
+        let mut cost_talent = Vec::new();
         for name in &names {
             let tagged = data
                 .abilities
@@ -267,7 +297,10 @@ impl<'a> Model<'a> {
             let mut a = used
                 .read(&format!("ability:{name}"), tagged)
                 .at_rank(c.level, chosen);
+            base_cost.push(a.mana_cost);
+            cost_talent.push(talents.mana_cost_percent(name));
             a.mana_cost = (a.mana_cost * (1.0 + talents.mana_cost_percent(name) / 100.0)).max(0.0);
+            a.cast_time = (a.cast_time + talents.cast_time_seconds(name)).max(0.0);
             a.energy_cost = (a.energy_cost
                 + talents.energy_cost(name)
                 + c.gear_energy_cost.get(name).copied().unwrap_or(0.0))
@@ -275,6 +308,7 @@ impl<'a> Model<'a> {
             a.rage_cost = (a.rage_cost + talents.rage_cost(name)).max(0.0);
             a.cooldown = (a.cooldown + talents.cooldown_seconds(name)).max(0.0);
             if a.weapon_proc.is_none()
+                && !a.passive
                 && a.cooldown <= 0.0
                 && !a.on_gcd
                 && a.cast_time <= 0.0
@@ -306,7 +340,8 @@ impl<'a> Model<'a> {
                 && f.uptime
                     .iter()
                     .any(|w| w.add.as_ref().is_some_and(|a| a.armor > 0.0)));
-        let armor_k = if armored {
+        // A caster's data has no armor values: nothing it casts meets armor.
+        let armor_k = if armored && data.values.contains_key("armor_constant_base") {
             data.value(&mut used, "armor_constant_base")?
                 + data.value(&mut used, "armor_constant_per_level")? * c.level as f64
         } else {
@@ -349,7 +384,12 @@ impl<'a> Model<'a> {
             .iter()
             .map(|s| base_crit + talents.crit_damage_percent(s) / 100.0 * (base_crit - 1.0))
             .collect();
-        let rap_divisor = data.value(&mut used, "rap_damage_divisor")?;
+        // Casters have no attack power values: nothing reads them.
+        let rap_divisor = if data.values.contains_key("rap_damage_divisor") {
+            data.value(&mut used, "rap_damage_divisor")?
+        } else {
+            1.0
+        };
         let gcd = if abilities.iter().any(|(_, a)| a.on_gcd) {
             // A form can have its own global cooldown (Dire Bear Form: `bear_gcd_seconds`).
             let form = c.form.as_ref().map(|f| format!("{f}_gcd_seconds"));
@@ -529,11 +569,16 @@ impl<'a> Model<'a> {
             .as_ref()
             .and_then(|m| m.off_hand.as_ref())
             .is_some_and(|w| w.dagger);
+        let rap_norm = if data.values.contains_key("rap_normalized_speed") {
+            data.value(&mut used, "rap_normalized_speed")?
+        } else {
+            1.0
+        };
         let off_hand_norm_speed =
             if off_hand_dagger && data.values.contains_key("rap_normalized_speed_dagger") {
                 data.value(&mut used, "rap_normalized_speed_dagger")?
             } else {
-                data.value(&mut used, "rap_normalized_speed")?
+                rap_norm
             };
         let crit_bonus = abilities
             .iter()
@@ -603,6 +648,7 @@ impl<'a> Model<'a> {
                 let Some(k) = c.rotation_conditions.get(n) else {
                     return Ok(Gate {
                         max_combo: u32::MAX,
+                        max_mana_percent: f64::INFINITY,
                         ..Gate::default()
                     });
                 };
@@ -612,6 +658,7 @@ impl<'a> Model<'a> {
                     min_combo: k.min_combo_points.unwrap_or(0),
                     max_combo: k.max_combo_points.unwrap_or(u32::MAX),
                     min_mana_percent: k.min_mana_percent.unwrap_or(0.0),
+                    max_mana_percent: k.max_mana_percent.unwrap_or(f64::INFINITY),
                     refresh_below: k.refresh_below.unwrap_or(0.0).max(0.0),
                     buff_up: index_of(n, "buff_up", &k.buff_up)?,
                     buff_down: index_of(n, "buff_down", &k.buff_down)?,
@@ -686,6 +733,25 @@ impl<'a> Model<'a> {
             }
             _ => None,
         };
+        let crit_dot = abilities
+            .iter()
+            .map(|(n, _)| talents.crit_dot_percent(n))
+            .collect();
+        let mana_refund = abilities
+            .iter()
+            .map(|(n, _)| talents.crit_mana_refund_percent(n))
+            .collect();
+        let vuln_chance = abilities
+            .iter()
+            .map(|(n, _)| talents.debuff_chance_percent(n))
+            .collect();
+        let effect_damage = abilities
+            .iter()
+            .map(|(n, _)| talents.damage_per_effect(n))
+            .collect();
+        let ignite = abilities
+            .iter()
+            .position(|(_, a)| a.passive && a.dot.is_some());
         Ok(Self {
             fight: f,
             stats,
@@ -716,10 +782,7 @@ impl<'a> Model<'a> {
             regen_cap_percent,
             regen_while_casting_percent: talents.regen_while_casting_percent,
             triggered: talents.triggered.clone(),
-            rap_norm_speed: {
-                let v = data.value(&mut used, "rap_normalized_speed")?;
-                stats_melee_norm.unwrap_or(v)
-            },
+            rap_norm_speed: stats_melee_norm.unwrap_or(rap_norm),
             energy_max,
             energy_per_tick,
             energy_tick,
@@ -765,6 +828,16 @@ impl<'a> Model<'a> {
             rage_bonus: Cell::new(0.0),
             usable_from,
             ranged_ok,
+            auto_on: !(data.values.contains_key("auto_attack_enabled")
+                && data.value(&mut used, "auto_attack_enabled")? < 0.5),
+            magic_taken: c.target_magic_damage_percent,
+            crit_dot,
+            mana_refund,
+            vuln_chance,
+            effect_damage,
+            ignite,
+            base_cost,
+            cost_talent,
             gaps: {
                 let mut g = used.into_gaps();
                 if let Some(sh) = &shoot {

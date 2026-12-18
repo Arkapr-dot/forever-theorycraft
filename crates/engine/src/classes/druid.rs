@@ -115,6 +115,7 @@ impl ClassRules for Druid {
                 normalized_speed: speed,
             }),
             energy,
+            spell_power: 0.0,
             gaps: Vec::new(),
         })
     }
