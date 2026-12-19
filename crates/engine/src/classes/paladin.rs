@@ -93,6 +93,7 @@ impl ClassRules for Paladin {
             spell_power: spell_damage,
             spell_crit_percent,
             attack_interval,
+            haste: (1.0 + a.racials.haste_percent / 100.0) * (1.0 + c.gear_haste_percent / 100.0),
             gaps: Vec::new(),
             melee: Some(MeleeStats {
                 off_hand: None,

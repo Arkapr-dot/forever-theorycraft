@@ -1423,6 +1423,10 @@ impl<'a> Model<'a> {
                         }
                     }
                 }
+                // Gear and racial haste, and the fight window's raid haste, speed casts and the
+                // global cooldown. Attack speed buffs of the class (Slice and Dice, Rapid Fire),
+                // procs and on-use effects speed swings only: no source shows them on casts.
+                let spell_haste = self.stats.haste * self.fight.haste_at(t);
                 // Nature's Grace speeds casts and shortens the global cooldown.
                 let (grace, gcd_cut) = match self.grace {
                     Some((p, _)) if extra.grace_until > t + EPS => {
@@ -1431,12 +1435,13 @@ impl<'a> Model<'a> {
                     _ => (1.0, 1.0),
                 };
                 if a.on_gcd {
-                    gcd_ready = t + self.gcd_of[i] * gcd_cut;
+                    gcd_ready = t + self.gcd_of[i] * gcd_cut / spell_haste;
                 }
                 out.tally[i + 1].casts += 1.0;
                 if cast_time > 0.0 {
-                    // A boss buff on the raid (the fight window's haste) speeds casts too.
-                    casting = Some((t + cast_time / (self.fight.haste_at(t) * grace), i));
+                    // Haste speeds casts (a boss buff on the raid included); channels, which
+                    // take the `else` branch below, keep their length.
+                    casting = Some((t + cast_time / (spell_haste * grace), i));
                     cast_adds = self.fight.extra_targets(t);
                     log(&mut out, t, i + 1, "cast start", 0.0);
                 } else {

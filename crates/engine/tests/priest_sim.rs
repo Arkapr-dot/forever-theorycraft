@@ -784,4 +784,4 @@ fn shadow_example_matches_its_golden() {
     );
 }
 
-const GOLDEN_SHADOW_DPS: f64 = 481.6618153881524;
+const GOLDEN_SHADOW_DPS: f64 = 468.4258310881519;

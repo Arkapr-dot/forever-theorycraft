@@ -120,6 +120,7 @@ impl ClassRules for Warrior {
             spell_power: 0.0,
             spell_crit_percent: 0.0,
             attack_interval,
+            haste,
             gaps: Vec::new(),
             melee: Some(MeleeStats {
                 off_hand,

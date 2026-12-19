@@ -78,6 +78,7 @@ impl ClassRules for Mage {
             spell_power: c.gear_spell_power,
             spell_crit_percent: 0.0,
             attack_interval,
+            haste: (1.0 + a.racials.haste_percent / 100.0) * (1.0 + c.gear_haste_percent / 100.0),
             gaps: Vec::new(),
             melee: None,
             energy: None,

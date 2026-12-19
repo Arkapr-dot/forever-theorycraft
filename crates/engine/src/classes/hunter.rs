@@ -77,6 +77,7 @@ impl ClassRules for Hunter {
             spell_power: 0.0,
             spell_crit_percent: 0.0,
             attack_interval,
+            haste: (1.0 + a.racials.haste_percent / 100.0) * (1.0 + c.gear_haste_percent / 100.0),
             melee: None,
             energy: None,
             gaps: Vec::new(),
