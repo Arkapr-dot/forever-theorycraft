@@ -268,10 +268,11 @@ fn lacerating_strikes_bleeds_forty_percent_of_the_bite_hand_calculated() {
 #[test]
 fn clever_traps_raises_trap_damage_hand_calculated() {
     let (mut d, mut c) = certain();
-    // Immolation Trap rank 5: 690 over 15 s, cast at 0 s; the 30 s cooldown ends after the fight.
+    // Immolation Trap rank 5: 690 over 15 s plus 10% of the 100 ranged attack power, cast at 0 s;
+    // the 30 s cooldown ends after the fight.
     c.rotation = vec!["immolation_trap".into()];
     let r = simulate(&d, &c).unwrap();
-    close(row(&r, "immolation_trap").damage, 690.0);
+    close(row(&r, "immolation_trap").damage, 690.0 + 0.10 * 100.0);
     close(row(&r, "immolation_trap").ticks, 5.0);
     // Explosive Trap rank 3: 236 on average at once and 330 over 20 s in 7 ticks.
     c.rotation = vec!["explosive_trap".into()];
@@ -282,7 +283,10 @@ fn clever_traps_raises_trap_damage_hand_calculated() {
     close(row(&r, "explosive_trap").damage, (236.0 + 330.0) * 1.3);
     c.rotation = vec!["immolation_trap".into()];
     let r = simulate(&d, &c).unwrap();
-    close(row(&r, "immolation_trap").damage, 690.0 * 1.3);
+    close(
+        row(&r, "immolation_trap").damage,
+        (690.0 + 0.10 * 100.0) * 1.3,
+    );
 }
 
 #[test]

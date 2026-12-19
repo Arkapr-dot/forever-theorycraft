@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Immolation Trap gains 10% of ranged attack power over its five 3 s ticks (Forever Hunter wiki), pet swing speed (2.0 s) and the Fox damage modifier (0%) are sourced from the Forever client, and Improved Mind Flay rank 2 is 35%; the remaining placeholders are listed in `data/SOURCES.md`.
+
 - The class list shows each class's stage (alpha or beta); nothing is a release yet.
 
 - The shaman is simulated and selectable for Enhancement and Elemental: dual wield, Stormstrike, shocks, Windfury, Rockbiter, Flametongue and Frostbrand imbues, Lightning Bolt, Chain Lightning, Fire Nova, Searing and Magma Totem, Maelstrom Weapon, Lightning Overload, Elemental Focus and every talent that moves damage, mana or crit. Spell power coefficients, imbue speed scaling, spell crit from intellect and totem mana buffs are placeholders, listed in `data/SOURCES.md`; talents with no damage or mana effect are only noted.
