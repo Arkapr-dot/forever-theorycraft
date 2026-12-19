@@ -330,3 +330,17 @@ fn orc_shaman_example_is_legal_and_matches_its_golden() {
 }
 
 const GOLDEN_DPS: f64 = 286.5702607855653;
+
+#[test]
+fn a_debuff_that_a_spell_uses_up_stops_counting_toward_its_uptime() {
+    // Stormstrike at 0 s starts a 12 s debuff; Earth Shock at 1.5 s (after the global
+    // cooldown) uses it up. In a 4 s fight it was up for 1.5 s: 37.5%, not the 100% of
+    // its full 12 s.
+    let (mut d, mut c) = certain(100.0, 2.0, 4.0, &["stormstrike", "earth_shock"]);
+    free_talents(&mut d, &["stormstrike"]);
+    c.talents.insert("stormstrike".into(), 1);
+    let r = simulate(&d, &c).unwrap();
+    assert_eq!(source(&r, "earth_shock").casts, 1.0);
+    let up = r.buffs.iter().find(|b| b.name == "Stormstrike").unwrap();
+    close(up.uptime_percent, 37.5);
+}
