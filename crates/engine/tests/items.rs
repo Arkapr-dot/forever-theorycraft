@@ -115,6 +115,20 @@ fn items_set_bonus_and_enchant_add_up_hand_calculated() {
 }
 
 #[test]
+fn attack_power_against_a_type_is_also_ranged_attack_power_for_a_melee_class() {
+    // Hotfix 17 Dec 2026: Wyrm Mantle gives 10 + 30 against a dragonkin: 40 melee, 30 for Shoot.
+    let mut c = character("rogue", &[("Shoulder", 19)]);
+    c.fight.creature_type = Some("dragonkin".into());
+    let (g, _) = apply_gear(&rogue(), &c, &db()).unwrap();
+    close(g.gear_attack_power, 40.0);
+    close(g.ranged_only_attack_power, 30.0);
+    c.fight.creature_type = Some("beast".into());
+    let (g, _) = apply_gear(&rogue(), &c, &db()).unwrap();
+    close(g.gear_attack_power, 10.0);
+    close(g.ranged_only_attack_power, 0.0);
+}
+
+#[test]
 fn ranged_attack_power_counts_only_for_a_ranged_class() {
     // A melee class keeps it apart, for Shoot only.
     let (g, s) = apply_gear(&rogue(), &character("rogue", &[("Legs", 2)]), &db()).unwrap();

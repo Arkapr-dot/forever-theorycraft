@@ -513,6 +513,10 @@ pub fn apply_gear(
             s if s.starts_with("attack_power_vs_") => {
                 if c.fight.is_creature(&s["attack_power_vs_".len()..]) {
                     out.gear_attack_power += v;
+                    // Forever (hotfix 17 Dec 2026): the same bonus is also ranged attack power.
+                    if !ranged {
+                        out.ranged_only_attack_power += v;
+                    }
                 }
             }
             // Damage against one creature type counts only against that boss.
