@@ -1,13 +1,67 @@
 {
   "class": "paladin",
-  "name": "Human paladin",
+  "name": "Human Retribution paladin (two-hander, Forever gear)",
   "race": "human",
   "level": 60,
   "target_level_diff": 3,
+  "talents": {
+    "benediction": 5,
+    "deflection": 3,
+    "improved_judgement": 2,
+    "conviction": 3,
+    "sanctified_judgement": 3,
+    "seal_of_command": 1,
+    "vindication": 3,
+    "two_handed_weapon_specialization": 3,
+    "sacred_arbiter": 1,
+    "repentance": 1,
+    "vengeance": 3,
+    "champion_of_the_light": 5,
+    "unsealed_wrath": 1,
+    "divine_strength": 5,
+    "improved_seals": 5,
+    "calc_paladin_retribution_holy_conduit": 2,
+    "calc_paladin_holy_divine_intellect": 5
+  },
+  "rotation": [
+    "seal_of_command",
+    "judgement_of_command",
+    "holy_strike",
+    "hammer_of_wrath"
+  ],
+  "rotation_conditions": {
+    "seal_of_command": {
+      "refresh_below": 2.0
+    }
+  },
+  "buffs": [
+    "blessing_of_might",
+    "blessing_of_kings",
+    "mark_of_the_wild",
+    "battle_shout",
+    "strength_of_earth_totem"
+  ],
   "fight": {
     "duration_seconds": 180,
     "target_armor": 3731,
     "iterations": 1000,
     "seed": 1
+  },
+  "gear": {
+    "Head": 20521,
+    "Shoulder": 277117,
+    "Chest": 279486,
+    "Wrist": 278549,
+    "Hands": 278496,
+    "Waist": 13142,
+    "Legs": 22385,
+    "Feet": 21995,
+    "Neck": 278271,
+    "Back": 18204,
+    "Finger 1": 19384,
+    "Finger 2": 19325,
+    "Trinket 1": 280065,
+    "Trinket 2": 13213,
+    "Main Hand": 22348
   }
 }

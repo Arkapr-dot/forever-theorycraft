@@ -104,6 +104,8 @@ pub fn apply_buffs(
     out.buffs.clear();
     let mut summary = BuffSummary::default();
     let ranged = data.auto_attack.ranged;
+    // Only a class with spell values casts: others keep spell damage among the unused stats.
+    let casts = data.values.contains_key("base_spell_crit_percent");
     let mut groups: BTreeMap<&str, &str> = BTreeMap::new();
     // Armor reductions with the time each lands.
     let mut reductions: Vec<(f64, f64)> = Vec::new();
@@ -174,6 +176,12 @@ pub fn apply_buffs(
                 "intellect" => out.intellect += v,
                 "spirit" => out.spirit += v,
                 "mp5" => out.mp5 += v,
+                "spell_damage" | "holy_spell_damage" if data.reads_spell_damage() => {
+                    out.gear_spell_power += v
+                }
+                "spell_crit_percent" if data.reads_spell_damage() => {
+                    out.gear_spell_crit_percent += v
+                }
                 "crit_percent" => {
                     out.gear_crit_percent += v;
                     if weapon_bound {
@@ -181,6 +189,9 @@ pub fn apply_buffs(
                     }
                 }
                 "hit_percent" => out.gear_hit_percent += v,
+                "spell_damage" if casts => out.gear_spell_power += v,
+                "spell_crit_percent" if casts => out.gear_crit_percent += v,
+                "magic_damage_taken_percent" => out.target_magic_damage_percent += v,
                 "melee_attack_power" if !ranged => {
                     out.gear_attack_power += v;
                     out.melee_only_attack_power += v;

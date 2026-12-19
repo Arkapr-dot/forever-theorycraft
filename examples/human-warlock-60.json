@@ -4,12 +4,25 @@
   "race": "human",
   "level": 60,
   "target_level_diff": 3,
-  "talents": {},
-  "rotation": [],
+  "gear_spell_power": 300,
+  "demon": "imp",
+  "talents": {
+    "improved_life_tap": 2, "suppression": 5, "improved_corruption": 5,
+    "grim_reach": 2, "soul_harvest": 2,
+    "improved_bane_of_agony": 2, "pandemic": 3, "malevolence": 5, "shadow_mastery": 5,
+    "improved_shadow_bolt": 5, "bane": 5, "cataclysm": 3, "ruin": 5, "destructive_reach": 2
+  },
+  "rotation": [
+    "corruption",
+    "bane_of_agony",
+    "immolate",
+    "shadow_bolt",
+    "life_tap"
+  ],
   "fight": {
     "duration_seconds": 180,
     "target_armor": 3731,
-    "iterations": 1,
+    "iterations": 500,
     "seed": 1
   }
 }

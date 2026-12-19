@@ -1,7 +1,7 @@
 {
  "source": "foreverchanges.pro/talents/paladin",
  "build": "1.60.1.71427",
- "note": "client_data = read from the game client by the site; not yet checked in game. Effects are not written yet (phase 0).",
+ "note": "client_data = read from the game client by the site; not yet checked in game. Effects written for the Retribution simulation (phase 1).",
  "talents": [
   {
    "id": "spiritual_focus",
@@ -20,7 +20,8 @@
     "5": "Gives your Flash of Light, Holy Light, and Light's Vigil spells a 70% chance to not lose casting time when you take damage."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "sim_note": "Keeps a heal cast going when hit: healing, no effect on damage dealt."
   },
   {
    "id": "divine_strength",
@@ -39,7 +40,18 @@
     "5": "Increases your Strength by 10%."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "effects": {
+    "value": [
+     {
+      "kind": "strength_percent",
+      "per_rank": 2
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/paladin rank texts (build 1.60.1.71427, read 15 Dec 2026), patch history /buffs-and-nerfs read 18 Dec 2026",
+    "note": "Total Strength +2% per rank."
+   }
   },
   {
    "id": "healing_light",
@@ -56,7 +68,8 @@
     "3": "Increases the amount healed by your Holy Light, Flash of Light, and Holy Shock spells by 12%."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "sim_note": "Raises healing: no effect on damage dealt."
   },
   {
    "id": "reverence",
@@ -72,7 +85,18 @@
     "2": "Allows 30% of your Mana regeneration to continue while casting."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "effects": {
+    "value": [
+     {
+      "kind": "regen_while_casting_percent",
+      "per_rank": 15
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/paladin rank texts (build 1.60.1.71427, read 15 Dec 2026), patch history /buffs-and-nerfs read 18 Dec 2026",
+    "note": "Mana regeneration while casting +15% per rank (the class's usual regeneration share within five seconds of spending mana)."
+   }
   },
   {
    "id": "improved_seals",
@@ -91,7 +115,19 @@
     "5": "Increases the damage done by your Seals and Judgements by 15%."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "effects": {
+    "value": [
+     {
+      "kind": "damage_percent",
+      "per_rank": 3,
+      "abilities": ["seal_of_command", "seal_of_righteousness", "judgement_of_command", "judgement_of_righteousness"]
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/paladin rank texts (build 1.60.1.71427, read 15 Dec 2026), patch history /buffs-and-nerfs read 18 Dec 2026",
+    "note": "Damage of Seals and Judgements +3% per rank (a Seal's hit counts as the Seal's damage)."
+   }
   },
   {
    "id": "purifying_power",
@@ -107,7 +143,19 @@
     "2": "Reduces the mana cost of your Cleanse and Purify spells by 20% and reduces the cooldown of your Exorcism and Holy Wrath spells by 33%."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "effects": {
+    "value": [
+     {
+      "kind": "cooldown_percent",
+      "abilities": ["exorcism", "holy_wrath"],
+      "by_rank": [-17, -33]
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/paladin rank texts (build 1.60.1.71427, read 15 Dec 2026), patch history /buffs-and-nerfs read 18 Dec 2026",
+    "note": "Cooldown of Exorcism and Holy Wrath -17% at rank 1, -33% at rank 2 (tooltip). The cost reduction of Cleanse and Purify is not damage."
+   }
   },
   {
    "id": "divine_favor",
@@ -122,7 +170,8 @@
     "1": "When activated, gives your next Flash of Light, Holy Light, or Holy Shock spell a 100% critical effect chance."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "sim_note": "Makes a heal crit: healing, no effect on damage dealt."
   },
   {
    "id": "illumination",
@@ -141,7 +190,8 @@
     "5": "After getting a critical effect from your Flash of Light, Holy Light, Light's Vigil, or Holy Shock heal spell you have a 100% chance to gain Mana equal to 50% of the base cost of the spell."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "sim_note": "Mana from heal crits: healing, no effect on damage dealt."
   },
   {
    "id": "calc_paladin_retribution_holy_conduit",
@@ -157,7 +207,19 @@
     "2": "Reduces the mana cost of your Consecration, Holy Wrath, Exorcism, and Hammer of Wrath spells by 40%."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "effects": {
+    "value": [
+     {
+      "kind": "mana_cost_percent",
+      "per_rank": -20,
+      "abilities": ["consecration", "hammer_of_wrath", "holy_wrath", "exorcism"]
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/paladin rank texts (build 1.60.1.71427, read 15 Dec 2026), patch history /buffs-and-nerfs read 18 Dec 2026",
+    "note": "Mana cost of Consecration and Hammer of Wrath -20% per rank (Holy Wrath and Exorcism are not simulated)."
+   }
   },
   {
    "id": "divine_precision",
@@ -173,7 +235,18 @@
     "2": "Improves your chance to hit with Holy spells by 8%, and reduces the duration of Silence effects on you by 20%."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "effects": {
+    "value": [
+     {
+      "kind": "spell_hit_percent",
+      "per_rank": 4
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/paladin rank texts (build 1.60.1.71427, read 15 Dec 2026), patch history /buffs-and-nerfs read 18 Dec 2026",
+    "note": "Spell hit +4% per rank: it lowers the miss chance of spells (Judgements, Hammer of Wrath, Holy Shock, Exorcism, Holy Wrath, Consecration cannot miss). Judgement uses the ranged hit chance in Forever, so this is subtracted from it, to 0."
+   }
   },
   {
    "id": "infusion_of_light",
@@ -189,7 +262,8 @@
     "2": "Your Holy Shock and Flash of Light critical hits reduce the cast time of your next Holy Light cast within 15 sec by 1.0 sec."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "sim_note": "Shortens Holy Light after a Holy Shock or Flash of Light crit: healing, no effect on damage dealt."
   },
   {
    "id": "oath_of_light",
@@ -204,7 +278,8 @@
     "1": "Swear an Oath to protect target ally for 1 hr, increasing the healing of your Holy Light on them by up to 0, your Flash of Light by up to 0, and your Holy Shock by up to 0. Only one Oath of Light may be sworn by the Paladin at any one time."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "sim_note": "Raises healing on an ally: no effect on damage dealt."
   },
   {
    "id": "consecrated_ground",
@@ -220,7 +295,18 @@
     "2": "Gives your Holy spells 10% increased damage against the first 4 enemies that enter your Consecration."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "effects": {
+    "value": [
+     {
+      "kind": "ground_spell_damage_percent",
+      "per_rank": 5
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/paladin rank texts (build 1.60.1.71427, read 15 Dec 2026), patch history /buffs-and-nerfs read 18 Dec 2026",
+    "note": "Holy spells +5% per rank damage while the boss stands in Consecration (the boss counts as one of the first 4 enemies). Applies to spells and Seal hits, not to Holy Strike. Consecration's own ticks count."
+   }
   },
   {
    "id": "holy_shock",
@@ -235,7 +321,13 @@
     "1": "Blasts the target with Holy energy, causing 129 to 139 Holy damage to an enemy, or 132 to 142 healing to an ally."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "effects": {
+    "value": [],
+    "status": "sourced",
+    "source": "data/paladin/class.json: the ability of the same name",
+    "note": "Teaches Holy Shock (data/paladin/class.json): the ability of the same name."
+   }
   },
   {
    "id": "boundless_light",
@@ -251,7 +343,8 @@
     "2": "Increases the critical strike chance of your Holy Shock spell by 30% when cast on allies not affected by your Oath of Light."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "sim_note": "Holy Shock crit chance on allies not under Oath of Light: heals only, the simulated Holy Shock hits an enemy."
   },
   {
    "id": "holy_power",
@@ -270,7 +363,8 @@
     "5": "Increases the critical strike healing bonus of your Holy spells by 50%."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "sim_note": "Raises the crit bonus of healing: no effect on damage dealt."
   },
   {
    "id": "light_s_vigil",
@@ -285,7 +379,8 @@
     "1": "Applies Light's Vigil to a friendly target for 30 sec. The caster's next Holy Shock on the target incurs no cooldown and heals the target and their party for 326 to 344. Only one Vigil per Paladin may be active in each party."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "sim_note": "A heal on an ally: no effect on damage dealt."
   },
   {
    "id": "calc_paladin_holy_divine_intellect",
@@ -304,7 +399,18 @@
     "5": "Increases your total Intellect by 10%."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "effects": {
+    "value": [
+     {
+      "kind": "intellect_percent",
+      "per_rank": 2
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/paladin rank texts (build 1.60.1.71427, read 15 Dec 2026), patch history /buffs-and-nerfs read 18 Dec 2026",
+    "note": "Total intellect +2% per rank: spell crit, Champion of the Light's spell damage, and its mana."
+   }
   },
   {
    "id": "redoubt",
@@ -323,7 +429,8 @@
     "5": "Damaging melee attacks against you have a 10% chance to increase your chance to block by 30%. Lasts 10 sec or 5 blocks."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "sim_note": "Block chance when hit: no effect on damage dealt (the simulation takes no damage)."
   },
   {
    "id": "precision",
@@ -340,7 +447,18 @@
     "3": "Improves your chance to hit by 3%."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "effects": {
+    "value": [
+     {
+      "kind": "hit_percent",
+      "per_rank": 1
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/paladin rank texts (build 1.60.1.71427, read 15 Dec 2026), patch history /buffs-and-nerfs read 18 Dec 2026",
+    "note": "+1% hit per rank (Protection tree in Forever)."
+   }
   },
   {
    "id": "guardian_s_favor",
@@ -356,7 +474,8 @@
     "2": "Reduces the cooldown of your Blessing of Protection by 2 min and increases the duration of your Blessing of Freedom by 6 sec."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "sim_note": "Blessing cooldown and duration: no effect on damage dealt."
   },
   {
    "id": "sacred_duty",
@@ -372,7 +491,8 @@
     "2": "Reduces the cooldown of your Divine Shield, Divine Protection, and Templar's Bulwark spells by 60 sec, and reduces the duration of Forbearance by 10 sec."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "sim_note": "Cooldowns of defensive spells: no effect on damage dealt."
   },
   {
    "id": "templar_s_bulwark",
@@ -387,7 +507,8 @@
     "1": "When activated, this ability grants you an absorb shield equal to 100% of your maximum health for 8 sec. Applies Forbearance for 1 min. Cannot be cast while Forbearance is active."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "sim_note": "An absorb shield: no effect on damage dealt."
   },
   {
    "id": "improved_hammer_of_justice",
@@ -404,7 +525,8 @@
     "3": "Decreases the cooldown of your Hammer of Justice spell by 15 sec."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "sim_note": "Stun cooldown: no effect on damage dealt."
   },
   {
    "id": "shield_specialization",
@@ -420,7 +542,8 @@
     "2": "Increases the amount of damage absorbed by your shield by 30%, and gives your blocks a 100% chance to restore 4% of your maximum Mana. May only occur once every 3 sec."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "sim_note": "Shield absorb and mana on block: the simulation takes no damage and holds no shield."
   },
   {
    "id": "toughness",
@@ -439,7 +562,8 @@
     "5": "Increases your armor value from items by 10%."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "sim_note": "Armor from items: no effect on damage dealt."
   },
   {
    "id": "swift_judgement",
@@ -454,7 +578,13 @@
     "1": "Unleash the energy of a Seal spell upon an enemy. Does not consume the Seal. Refer to individual Seals for Judgement effect. Does not share a cooldown with your Judgement ability."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "effects": {
+    "value": [],
+    "status": "sourced",
+    "source": "data/paladin/class.json: the ability of the same name",
+    "note": "Teaches Swift Judgement (data/paladin/class.json): the abilities swift_judgement_of_* are one Judgement for each Seal."
+   }
   },
   {
    "id": "improved_righteous_fury",
@@ -471,7 +601,8 @@
     "3": "While Righteous Fury is active, all damage taken is reduced by 12%."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "sim_note": "Damage taken while Righteous Fury is up: no effect on damage dealt."
   },
   {
    "id": "anticipation",
@@ -490,7 +621,8 @@
     "5": "Increases your Defense Skill by 20."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "sim_note": "Defense skill: no effect on damage dealt."
   },
   {
    "id": "stoicism",
@@ -506,7 +638,8 @@
     "2": "Reduces the duration of Stun and Charm effects on you by 20%."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "sim_note": "Duration of stuns on you: no effect on damage dealt."
   },
   {
    "id": "holy_shield",
@@ -521,7 +654,8 @@
     "1": "Increases chance to block by 30% for 10 sec, and deals 62 Holy damage for each attack blocked while active. Damage caused by Holy Shield causes 20% additional threat. Each block expends a charge. 4 charges."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "sim_note": "Holy damage per blocked attack: needs incoming attacks and a shield, which the simulation does not model. Open: Protection damage (owner decision)."
   },
   {
    "id": "reckoning",
@@ -540,7 +674,8 @@
     "5": "Gives you a 40% chance after Blocking and a 100% chance after receiving a non-periodic critical strike to gain an extra attack. Stores up to 4 extra attacks. Cannot occur from Blocks more than once every 1.5 sec."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "sim_note": "Extra attacks after a block or a crit taken: needs incoming attacks, which the simulation does not model. Open: Protection damage (owner decision)."
   },
   {
    "id": "iron_creed",
@@ -557,7 +692,8 @@
     "3": "Increases the threat generated by your Holy Strike ability by 30%. While Righteous Fury is active, Holy Strike also reduces your damage taken by 6% for 6 sec."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "sim_note": "Threat and damage taken: no effect on damage dealt."
   },
   {
    "id": "shieldsworn",
@@ -572,7 +708,8 @@
     "1": "Reduces the cooldown of your Holy Strike ability by 4 sec. Additionally, Holy Strike now strikes with your shield, triggering your active Holy Shield and Shield Specialization talents without consuming their charges or triggering their cooldowns, and allowing you to Block spells for 6 sec."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "sim_note": "Holy Strike cooldown -4 s with a shield: the simulation holds no shield (a Retribution build uses a two-hander). Open: Protection damage (owner decision)."
   },
   {
    "id": "deflection",
@@ -591,7 +728,8 @@
     "5": "Increases your Parry chance by 5%."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "sim_note": "Parry chance: no effect on damage dealt."
   },
   {
    "id": "benediction",
@@ -610,7 +748,19 @@
     "5": "Reduces the Mana cost of all instant cast spells and abilities by 10%."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "effects": {
+    "value": [
+     {
+      "kind": "mana_cost_percent",
+      "per_rank": -2,
+      "abilities": ["seal_of_command", "seal_of_righteousness", "judgement_of_command", "judgement_of_righteousness", "judgement_of_the_crusader", "holy_strike", "consecration", "seal_of_the_crusader", "holy_shock", "exorcism", "swift_judgement_of_command", "swift_judgement_of_righteousness", "swift_judgement_of_the_crusader"]
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/paladin rank texts (build 1.60.1.71427, read 15 Dec 2026), patch history /buffs-and-nerfs read 18 Dec 2026",
+    "note": "Mana cost of instant spells and abilities -2% per rank (Hammer of Wrath and Holy Wrath have a cast time, so they are left out). Adds up with Holy Conduit."
+   }
   },
   {
    "id": "improved_judgement",
@@ -626,7 +776,19 @@
     "2": "Decreases the cooldown of your Judgement ability by 2 sec."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "effects": {
+    "value": [
+     {
+      "kind": "cooldown_seconds",
+      "per_rank": -1,
+      "abilities": ["judgement_of_command", "judgement_of_righteousness"]
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/paladin rank texts (build 1.60.1.71427, read 15 Dec 2026), patch history /buffs-and-nerfs read 18 Dec 2026",
+    "note": "Judgement cooldown -1 s per rank."
+   }
   },
   {
    "id": "conviction",
@@ -643,7 +805,18 @@
     "3": "Improves your chance to get a critical strike with all spells and attacks by 6%."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "effects": {
+    "value": [
+     {
+      "kind": "crit_percent",
+      "per_rank": 2
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/paladin rank texts (build 1.60.1.71427, read 15 Dec 2026), patch history /buffs-and-nerfs read 18 Dec 2026",
+    "note": "+2% crit per rank with all spells and attacks (melee and spell crit both)."
+   }
   },
   {
    "id": "sanctified_judgement",
@@ -660,7 +833,24 @@
     "3": "Gives your Judgement ability a 100% chance to return 60% of the Mana cost of the judged seal."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "effects": {
+    "value": [
+     {
+      "kind": "judgement_mana_chance_percent",
+      "by_rank": [33, 66, 100],
+      "abilities": ["judgement_of_command", "judgement_of_righteousness", "judgement_of_the_crusader", "swift_judgement_of_command", "swift_judgement_of_righteousness", "swift_judgement_of_the_crusader"]
+     },
+     {
+      "kind": "judgement_mana_return_percent",
+      "per_rank": 20,
+      "abilities": ["judgement_of_command", "judgement_of_righteousness", "judgement_of_the_crusader", "swift_judgement_of_command", "swift_judgement_of_righteousness", "swift_judgement_of_the_crusader"]
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/paladin rank texts (build 1.60.1.71427, read 15 Dec 2026), patch history /buffs-and-nerfs read 18 Dec 2026",
+    "note": "A landed Judgement returns 20% per rank of the judged Seal's mana cost, with a chance of 33/66/100%. The cost is the Seal's after Benediction (fix of 3 Dec 2026)."
+   }
   },
   {
    "id": "vindication",
@@ -677,7 +867,8 @@
     "3": "Gives your damaging melee attacks a chance to reduce the target's Attack Power by 200 for 30 sec."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "sim_note": "Lowers the target's attack power: no effect on damage dealt."
   },
   {
    "id": "calc_paladin_holy_unyielding_faith",
@@ -693,7 +884,8 @@
     "2": "Reduces the duration of Fear and Disorient effects on you by 30%."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "sim_note": "Duration of Fear and Disorient on you: no effect on damage dealt."
   },
   {
    "id": "seal_of_command",
@@ -708,7 +900,13 @@
     "1": "Gives the Paladin a chance to deal additional Holy damage equal to 70% of normal weapon damage. Only one Seal can be active on the Paladin at any one time. Lasts 30 sec.\n\nUnleashing this Seal's energy will judge an enemy, instantly causing 69 to 73 Holy damage, 138 to 146 if the target is stunned or incapacitated."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "effects": {
+    "value": [],
+    "status": "sourced",
+    "source": "data/paladin/class.json: the ability of the same name",
+    "note": "Teaches Seal of Command (data/paladin/class.json) and its Judgement: the abilities of the same name."
+   }
   },
   {
    "id": "pursuit_of_justice",
@@ -724,7 +922,8 @@
     "2": "Increases movement speed and mounted movement speed by 15%. This does not stack with other movement speed increasing effects."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "sim_note": "Movement speed: no effect on damage dealt."
   },
   {
    "id": "eye_for_an_eye",
@@ -740,7 +939,8 @@
     "2": "All critical strikes against you cause 10% of the damage taken to the attacker as well. The damage caused by Eye for an Eye will not exceed 50% of the Paladin's total health."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "sim_note": "Reflects damage taken: no effect on damage dealt."
   },
   {
    "id": "sacred_arbiter",
@@ -755,7 +955,19 @@
     "1": "Increases the damage of your Holy Strike ability by 20% and causes it to refresh all Judgement effects on the target."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "effects": {
+    "value": [
+     {
+      "kind": "damage_percent",
+      "per_rank": 20,
+      "abilities": ["holy_strike"]
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/paladin rank texts (build 1.60.1.71427, read 15 Dec 2026), patch history /buffs-and-nerfs read 18 Dec 2026",
+    "note": "Holy Strike +20% damage. The Judgement refresh part is not simulated (Judgements have no duration here)."
+   }
   },
   {
    "id": "two_handed_weapon_specialization",
@@ -772,7 +984,19 @@
     "3": "Increases the Physical and Holy damage you deal by 6%, and reduces all threat you generate by 20% while a two-handed melee weapon is equipped."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "effects": {
+    "value": [
+     {
+      "kind": "damage_percent",
+      "per_rank": 2,
+      "requires_two_handed": true
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/paladin rank texts (build 1.60.1.71427, read 15 Dec 2026), patch history /buffs-and-nerfs read 18 Dec 2026",
+    "note": "Physical and Holy damage +2% per rank while a two-handed weapon is equipped (the stand-in weapon counts as one). Assumed to multiply every damage source of the character, not item procs."
+   }
   },
   {
    "id": "turn_evil",
@@ -788,7 +1012,8 @@
     "2": "Reduces the cast time of your Turn Undead spell by 1.0 sec, its cooldown by 10 sec, and allows it to affect Demons."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "sim_note": "Crowd control: no effect on damage dealt."
   },
   {
    "id": "repentance",
@@ -803,7 +1028,8 @@
     "1": "Puts the enemy target in a state of meditation, incapacitating them for up to 6 sec. Any damage caused will awaken the target. Only works against Humanoids."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "sim_note": "Crowd control: no effect on damage dealt."
   },
   {
    "id": "vengeance",
@@ -820,7 +1046,20 @@
     "3": "Increases your Physical and Holy damage dealt by 3% for 30 sec after landing a non-periodic critical strike. Stacks up to 5 times."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "effects": {
+    "value": [
+     {
+      "kind": "damage_per_stack_on_crit_percent",
+      "per_rank": 1,
+      "max_stacks": 5,
+      "seconds": 30
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/paladin rank texts (build 1.60.1.71427, read 15 Dec 2026), patch history /buffs-and-nerfs read 18 Dec 2026",
+    "note": "Each non-periodic crit adds a stack (up to 5, all lasting 30 s from the latest): damage +1% per rank per stack, on every damage source of the paladin (white swings, Holy Strike, Seals, Judgements, spells). Stacks of Classic are 3; Forever's tooltip says 5."
+   }
   },
   {
    "id": "champion_of_the_light",
@@ -839,7 +1078,23 @@
     "5": "Increases your spell damage by up to 60% of your Intellect, and reduces the cast time of your Hammer of Wrath by 1.0 sec."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "effects": {
+    "value": [
+     {
+      "kind": "spell_damage_per_intellect",
+      "per_rank": 0.12
+     },
+     {
+      "kind": "cast_time_seconds",
+      "per_rank": -0.2,
+      "abilities": ["hammer_of_wrath"]
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/paladin rank texts (build 1.60.1.71427, read 15 Dec 2026), patch history /buffs-and-nerfs read 18 Dec 2026",
+    "note": "Spell damage +12% of Intellect per rank (Holy damage here), and Hammer of Wrath's cast time -0.2 s per rank (instant at rank 5)."
+   }
   },
   {
    "id": "unsealed_wrath",
@@ -854,7 +1109,20 @@
     "1": "Your melee attacks store a copy of your active Seal for 15 sec, stacking up to 3 times. Landing an attack with a different Seal consumes all stacks, giving the stored Seal its normal chance to activate once per stack."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "effects": {
+    "value": [
+     {
+      "kind": "stored_seal_stacks",
+      "per_rank": 1,
+      "max_stacks": 3,
+      "seconds": 15
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/paladin rank texts (build 1.60.1.71427, read 15 Dec 2026), patch history /buffs-and-nerfs read 18 Dec 2026",
+    "note": "A melee hit stores a copy of the active Seal (up to 3 stacks, 15 s). A hit under a different Seal fires the stored Seal's hit once per stack with its normal chance, then stores the new Seal. Assumed: each stack rolls its own chance; the stored copy keeps the stack count only while the same Seal is active."
+   }
   }
  ]
 }

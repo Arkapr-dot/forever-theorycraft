@@ -21,9 +21,9 @@
   "intellect_per_spell_crit_percent": {
    "value": 60.6,
    "status": "placeholder",
-   "note": "Classic level 60 warlock: 60.6 intellect = 1% spell crit. Level scaling not modelled; no Forever source found."
+   "note": "Classic level 60 warlock: 60.6 intellect = 1% spell crit. Level scaling not modelled. Classic formula, not confirmed for Forever."
   },
-  "base_crit_percent": {
+  "base_spell_crit_percent": {
    "value": 0.0,
    "status": "placeholder",
    "note": "Spell crit before intellect and gear."
@@ -31,7 +31,7 @@
   "crit_damage_multiplier": {
    "value": 1.5,
    "status": "placeholder",
-   "note": "Classic spell crit is 150% damage. Ruin changes it later (talent)."
+   "note": "Classic spell crit is 150% damage. Ruin and Pandemic add to the bonus (talents). Classic formula, not confirmed for Forever; the Forever warlock crit has not been measured."
   },
   "spell_miss_base_percent": {
    "value": 4.0,
@@ -61,7 +61,7 @@
   "gcd_seconds": {
    "value": 1.5,
    "status": "placeholder",
-   "note": "Global cooldown."
+   "note": "Global cooldown, 1.5 s as for the Forever hunter (fh-wiki); not measured for spells."
   },
   "mana_tick_seconds": {
    "value": 2.0,
@@ -70,9 +70,9 @@
    "note": "Regeneration tick."
   },
   "spirit_regen_base": {
-   "value": 15.0,
+   "value": 8.0,
    "status": "placeholder",
-   "note": "Classic mana regeneration per tick = 15 + spirit / 5 is the hunter formula; warlock coefficients are not checked."
+   "note": "Mana per 2 s tick from spirit = 8 + spirit / 5 (the verifier's reading of the Classic warlock regeneration at level 60; the hunter's 15 is not the warlock's). Classic formula, not confirmed for Forever: check the in-game spirit regeneration."
   },
   "spirit_regen_per_spirit": {
    "value": 0.2,
@@ -136,9 +136,934 @@
    "value": 1.0,
    "status": "placeholder",
    "note": "Classic rule."
+  },
+  "rap_damage_divisor": {
+   "value": 14.0,
+   "status": "placeholder",
+   "note": "Melee attack power per damage per second of weapon speed (Classic). Only the wand uses it, and the wand is not in the rotation."
+  },
+  "rap_normalized_speed": {
+   "value": 2.8,
+   "status": "placeholder",
+   "note": "Normalized weapon speed (hunter value). Unused: no warlock ability uses weapon damage."
+  },
+  "armor_constant_base": {
+   "value": 400.0,
+   "status": "placeholder",
+   "note": "Armor reduction = armor / (armor + base + per_level * level) (Classic). Only the wand meets armor, and it is not in the rotation."
+  },
+  "armor_constant_per_level": {
+   "value": 85.0,
+   "status": "placeholder",
+   "note": "See armor_constant_base."
+  },
+  "regen_while_casting_cap_percent": {
+   "value": 100.0,
+   "status": "sourced",
+   "source": "cmangos: mangos-classic e3e1c68, Unit::OCTRegenMPPerSpirit, Player::RegenerateAll",
+   "note": "Effects that let spirit regeneration continue while casting add up, capped at 100% (cmangos Classic server code, as for the hunter)."
+  },
+  "demon_spell_power_percent": {
+   "value": 15.0,
+   "status": "placeholder",
+   "note": "Share of the warlock's spell damage a summoned demon's spells use (Classic: about 15%). Classic formula, not confirmed for Forever."
+  },
+  "auto_attack_enabled": {
+   "value": 0.0,
+   "status": "placeholder",
+   "note": "0 = the wand is not simulated: a raid warlock casts."
   }
  },
- "abilities": {},
+ "abilities": {
+  "shadow_bolt": {
+   "value": {
+    "icon": "spell_shadow_shadowbolt",
+    "mana_cost": 380.0,
+    "cast_time": 3.0,
+    "can_crit": true,
+    "school": "shadow",
+    "sp_coefficient": 0.857,
+    "min_damage": 268.0,
+    "max_damage": 268.0,
+    "ranks": [
+     {
+      "level": 1,
+      "rank": 1,
+      "mana_cost": 25.0,
+      "cast_time": 1.7,
+      "sp_coefficient": 0.486,
+      "min_damage": 12,
+      "max_damage": 16
+     },
+     {
+      "level": 6,
+      "rank": 2,
+      "mana_cost": 40.0,
+      "cast_time": 2.2,
+      "sp_coefficient": 0.629,
+      "min_damage": 22,
+      "max_damage": 27
+     },
+     {
+      "level": 12,
+      "rank": 3,
+      "mana_cost": 70.0,
+      "cast_time": 2.8,
+      "sp_coefficient": 0.8,
+      "min_damage": 40,
+      "max_damage": 46
+     },
+     {
+      "level": 20,
+      "rank": 4,
+      "mana_cost": 110.0,
+      "cast_time": 3,
+      "sp_coefficient": 0.857,
+      "min_damage": 58,
+      "max_damage": 66
+     },
+     {
+      "level": 28,
+      "rank": 5,
+      "mana_cost": 160.0,
+      "cast_time": 3,
+      "sp_coefficient": 0.857,
+      "min_damage": 79,
+      "max_damage": 89
+     },
+     {
+      "level": 36,
+      "rank": 6,
+      "mana_cost": 210.0,
+      "cast_time": 3,
+      "sp_coefficient": 0.857,
+      "min_damage": 101,
+      "max_damage": 113
+     },
+     {
+      "level": 44,
+      "rank": 7,
+      "mana_cost": 265.0,
+      "cast_time": 3,
+      "sp_coefficient": 0.857,
+      "min_damage": 140,
+      "max_damage": 156
+     },
+     {
+      "level": 52,
+      "rank": 8,
+      "mana_cost": 315.0,
+      "cast_time": 3,
+      "sp_coefficient": 0.857,
+      "min_damage": 188,
+      "max_damage": 210
+     },
+     {
+      "level": 60,
+      "rank": 9,
+      "mana_cost": 370.0,
+      "cast_time": 3,
+      "sp_coefficient": 0.857,
+      "min_damage": 237,
+      "max_damage": 265
+     },
+     {
+      "level": 60,
+      "rank": 10,
+      "mana_cost": 380.0,
+      "cast_time": 3,
+      "sp_coefficient": 0.857,
+      "min_damage": 253,
+      "max_damage": 283
+     }
+    ]
+   },
+   "status": "sourced",
+   "source": "fc-site spellbook (build 1.60.1.71427, read 18 Dec 2026): spells 686, 695, 705, 1088, 1106, 7641, 11659, 11660, 11661, 25307",
+   "note": "Ranks 1 to 10 at levels 1 / 6 / 12 / 20 / 28 / 36 / 44 / 52 / 60 / 60: damage is the middle of the listed range (rank 10: 253 to 283), 380 mana, 3 s cast at rank 4 and above. Spell power coefficient from the Forever tooltips for ranks 1 to 3 (48.6 / 62.9 / 80%, cast time / 3.5); ranks 4 to 10 are not listed, 3.0 / 3.5 = 85.7% follows that pattern (placeholder: check in game)."
+  },
+  "corruption": {
+   "value": {
+    "icon": "spell_shadow_abominationexplosion",
+    "mana_cost": 340.0,
+    "cast_time": 2.0,
+    "dot": {
+     "total_damage": 438.0,
+     "duration": 18.0,
+     "tick_interval": 3.0,
+     "can_crit": true,
+     "sp_total_coefficient": 1.2
+    },
+    "school": "shadow",
+    "ranks": [
+     {
+      "level": 4,
+      "rank": 1,
+      "mana_cost": 35.0,
+      "dot_total_damage": 40.0,
+      "cast_time": 2,
+      "dot_duration": 12,
+      "dot_sp_total_coefficient": 0.8
+     },
+     {
+      "level": 14,
+      "rank": 2,
+      "mana_cost": 55.0,
+      "dot_total_damage": 65.0,
+      "cast_time": 2,
+      "dot_duration": 15,
+      "dot_sp_total_coefficient": 1.0
+     },
+     {
+      "level": 24,
+      "rank": 3,
+      "mana_cost": 100.0,
+      "dot_total_damage": 132.0,
+      "cast_time": 2,
+      "dot_duration": 18,
+      "dot_sp_total_coefficient": 1.2
+     },
+     {
+      "level": 34,
+      "rank": 4,
+      "mana_cost": 160.0,
+      "dot_total_damage": 168.0,
+      "cast_time": 2,
+      "dot_duration": 18,
+      "dot_sp_total_coefficient": 1.2
+     },
+     {
+      "level": 44,
+      "rank": 5,
+      "mana_cost": 225.0,
+      "dot_total_damage": 240.0,
+      "cast_time": 2,
+      "dot_duration": 18,
+      "dot_sp_total_coefficient": 1.2
+     },
+     {
+      "level": 54,
+      "rank": 6,
+      "mana_cost": 290.0,
+      "dot_total_damage": 342.0,
+      "cast_time": 2,
+      "dot_duration": 18,
+      "dot_sp_total_coefficient": 1.2
+     },
+     {
+      "level": 60,
+      "rank": 7,
+      "mana_cost": 340.0,
+      "dot_total_damage": 438.0,
+      "cast_time": 2,
+      "dot_duration": 18,
+      "dot_sp_total_coefficient": 1.2
+     }
+    ]
+   },
+   "status": "sourced",
+   "source": "fc-site spellbook (build 1.60.1.71427, read 18 Dec 2026): spells 172, 6222, 6223, 7648, 11671, 11672, 25311",
+   "note": "Ranks 1 to 7 at levels 4 / 14 / 24 / 34 / 44 / 54 / 60: 40 to 438 shadow damage over 12 to 18 s (rank 7: 438 over 18 s, 340 mana, 2 s cast, spell power 20% from the tooltip, read per tick as for the priest's Shadow Word: Pain, so 6 ticks make 120%). Tick every 3 s is the Classic value (placeholder: the tooltip gives no tick). Ticks can crit: the Forever Pandemic talent text speaks of Corruption's critical strike damage, Classic dots cannot crit (placeholder: check in game)."
+  },
+  "bane_of_agony": {
+   "value": {
+    "icon": "spell_shadow_curseofsargeras",
+    "mana_cost": 215.0,
+    "cast_time": 0.0,
+    "dot": {
+     "total_damage": 552.0,
+     "duration": 24.0,
+     "tick_interval": 2.0,
+     "can_crit": true,
+     "sp_total_coefficient": 1.596
+    },
+    "school": "shadow",
+    "ranks": [
+     {
+      "level": 8,
+      "rank": 1,
+      "mana_cost": 25.0,
+      "dot_total_damage": 72.0,
+      "dot_sp_total_coefficient": 1.596
+     },
+     {
+      "level": 18,
+      "rank": 2,
+      "mana_cost": 50.0,
+      "dot_total_damage": 120.0,
+      "dot_sp_total_coefficient": 1.596
+     },
+     {
+      "level": 28,
+      "rank": 3,
+      "mana_cost": 90.0,
+      "dot_total_damage": 168.0,
+      "dot_sp_total_coefficient": 1.596
+     },
+     {
+      "level": 38,
+      "rank": 4,
+      "mana_cost": 130.0,
+      "dot_total_damage": 252.0,
+      "dot_sp_total_coefficient": 1.596
+     },
+     {
+      "level": 48,
+      "rank": 5,
+      "mana_cost": 170.0,
+      "dot_total_damage": 396.0,
+      "dot_sp_total_coefficient": 1.596
+     },
+     {
+      "level": 58,
+      "rank": 6,
+      "mana_cost": 215.0,
+      "dot_total_damage": 552.0,
+      "dot_sp_total_coefficient": 1.596
+     }
+    ]
+   },
+   "status": "sourced",
+   "source": "fc-site spellbook (build 1.60.1.71427, read 18 Dec 2026): spells 980, 1014, 6217, 11711, 11712, 11713 (Curse of Agony in Classic)",
+   "note": "Ranks 1 to 6 at levels 8 / 18 / 28 / 38 / 48 / 58: 72 to 552 shadow damage over 24 s (rank 6: 552, 215 mana, instant, spell power 13.3% per tick, 12 ticks make 160%). The tooltip says the damage builds up over the duration; no numbers, so the ticks are equal (placeholder: same total, the real ramp shifts damage later). Tick every 2 s is the Classic value (placeholder). Only one Bane per warlock is active on a target: a second Bane is not simulated. Ticks can crit as for Corruption (placeholder)."
+  },
+  "immolate": {
+   "value": {
+    "icon": "spell_fire_immolation",
+    "mana_cost": 380.0,
+    "cast_time": 2.0,
+    "can_crit": true,
+    "dot": {
+     "total_damage": 275.0,
+     "duration": 15.0,
+     "tick_interval": 3.0,
+     "can_crit": true,
+     "sp_total_coefficient": 1.0
+    },
+    "school": "fire",
+    "sp_coefficient": 0.13,
+    "min_damage": 158.0,
+    "max_damage": 158.0,
+    "waits_for_dot": true,
+    "ranks": [
+     {
+      "level": 1,
+      "rank": 1,
+      "mana_cost": 25.0,
+      "dot_total_damage": 15.0,
+      "cast_time": 2,
+      "sp_coefficient": 0.13,
+      "dot_sp_total_coefficient": 1.0,
+      "min_damage": 11,
+      "max_damage": 11
+     },
+     {
+      "level": 10,
+      "rank": 2,
+      "mana_cost": 45.0,
+      "dot_total_damage": 30.0,
+      "cast_time": 2,
+      "sp_coefficient": 0.13,
+      "dot_sp_total_coefficient": 1.0,
+      "min_damage": 21,
+      "max_damage": 21
+     },
+     {
+      "level": 20,
+      "rank": 3,
+      "mana_cost": 90.0,
+      "dot_total_damage": 60.0,
+      "cast_time": 2,
+      "sp_coefficient": 0.13,
+      "dot_sp_total_coefficient": 1.0,
+      "min_damage": 38,
+      "max_damage": 38
+     },
+     {
+      "level": 30,
+      "rank": 4,
+      "mana_cost": 155.0,
+      "dot_total_damage": 95.0,
+      "cast_time": 2,
+      "sp_coefficient": 0.13,
+      "dot_sp_total_coefficient": 1.0,
+      "min_damage": 64,
+      "max_damage": 64
+     },
+     {
+      "level": 40,
+      "rank": 5,
+      "mana_cost": 220.0,
+      "dot_total_damage": 125.0,
+      "cast_time": 2,
+      "sp_coefficient": 0.13,
+      "dot_sp_total_coefficient": 1.0,
+      "min_damage": 80,
+      "max_damage": 80
+     },
+     {
+      "level": 50,
+      "rank": 6,
+      "mana_cost": 295.0,
+      "dot_total_damage": 190.0,
+      "cast_time": 2,
+      "sp_coefficient": 0.13,
+      "dot_sp_total_coefficient": 1.0,
+      "min_damage": 116,
+      "max_damage": 116
+     },
+     {
+      "level": 60,
+      "rank": 7,
+      "mana_cost": 370.0,
+      "dot_total_damage": 260.0,
+      "cast_time": 2,
+      "sp_coefficient": 0.13,
+      "dot_sp_total_coefficient": 1.0,
+      "min_damage": 146,
+      "max_damage": 146
+     },
+     {
+      "level": 60,
+      "rank": 8,
+      "mana_cost": 380.0,
+      "dot_total_damage": 275.0,
+      "cast_time": 2,
+      "sp_coefficient": 0.13,
+      "dot_sp_total_coefficient": 1.0,
+      "min_damage": 158,
+      "max_damage": 158
+     }
+    ]
+   },
+   "status": "sourced",
+   "source": "fc-site spellbook (build 1.60.1.71427, read 18 Dec 2026): spells 348, 707, 1094, 2941, 11665, 11667, 11668, 25309",
+   "note": "Ranks 1 to 8 at levels 1 / 10 / 20 / 30 / 40 / 50 / 60 / 60: 158 fire damage then 275 over 15 s at rank 8 (380 mana, 2 s cast). Spell power 13% direct and 20% per tick over time (5 ticks make 100%) from the tooltips of ranks 1 and 2; ranks 3 to 8 are not listed and are assumed the same (placeholder: check in game). Tick every 3 s is the Classic value (placeholder). Ticks can crit as for Corruption (placeholder)."
+  },
+  "life_tap": {
+   "value": {
+    "icon": "spell_shadow_burningspirit",
+    "mana_cost": 0.0,
+    "cast_time": 0.0,
+    "mana_gain": 848.0,
+    "ranks": [
+     {
+      "level": 6,
+      "rank": 1,
+      "mana_gain": 60.0
+     },
+     {
+      "level": 16,
+      "rank": 2,
+      "mana_gain": 150.0
+     },
+     {
+      "level": 26,
+      "rank": 3,
+      "mana_gain": 280.0
+     },
+     {
+      "level": 36,
+      "rank": 4,
+      "mana_gain": 440.0
+     },
+     {
+      "level": 46,
+      "rank": 5,
+      "mana_gain": 620.0
+     },
+     {
+      "level": 56,
+      "rank": 6,
+      "mana_gain": 848.0
+     }
+    ]
+   },
+   "status": "sourced",
+   "source": "fc-site spellbook (build 1.60.1.71427, read 18 Dec 2026): spells 1454, 1455, 1456, 11687, 11688, 11689",
+   "note": "Ranks 1 to 6 at levels 6 / 16 / 26 / 36 / 46 / 56: converts 60 / 150 / 280 / 440 / 620 / 848 health into the same mana, instant, on the global cooldown. Health is not simulated: the character is assumed healed, so Life Tap is free of health and used when mana runs out (rotation: last). The tooltip says spirit increases the amount, with no number: not simulated (placeholder, owner decision)."
+  },
+  "searing_pain": {
+   "value": {
+    "icon": "spell_fire_soulburn",
+    "mana_cost": 168.0,
+    "cast_time": 1.5,
+    "can_crit": true,
+    "school": "fire",
+    "sp_coefficient": 0.429,
+    "min_damage": 116.5,
+    "max_damage": 116.5,
+    "ranks": [
+     {
+      "level": 18,
+      "rank": 1,
+      "mana_cost": 45.0,
+      "min_damage": 24,
+      "max_damage": 29
+     },
+     {
+      "level": 26,
+      "rank": 2,
+      "mana_cost": 68.0,
+      "min_damage": 34,
+      "max_damage": 40
+     },
+     {
+      "level": 34,
+      "rank": 3,
+      "mana_cost": 91.0,
+      "min_damage": 45,
+      "max_damage": 53
+     },
+     {
+      "level": 42,
+      "rank": 4,
+      "mana_cost": 118.0,
+      "min_damage": 62,
+      "max_damage": 73
+     },
+     {
+      "level": 50,
+      "rank": 5,
+      "mana_cost": 141.0,
+      "min_damage": 84,
+      "max_damage": 98
+     },
+     {
+      "level": 58,
+      "rank": 6,
+      "mana_cost": 168.0,
+      "min_damage": 107,
+      "max_damage": 126
+     }
+    ]
+   },
+   "status": "placeholder",
+   "source": "spells 5676, 17919 to 17923",
+   "note": "Ranks 1 to 6 at levels 18 / 26 / 34 / 42 / 50 / 58: damage is the middle of the range (rank 6: 107 to 126), 168 mana, 1.5 s cast. Spell power 42.9% from the rank 1 tooltip, assumed for the others (placeholder). Destruction spell for Ruin, Cataclysm and Agonizing Flames."
+  },
+  "incinerate": {
+   "value": {
+    "icon": "spell_fire_burnout",
+    "talent": "incinerate",
+    "mana_cost": 325.0,
+    "cast_time": 2.5,
+    "can_crit": true,
+    "bonus_vs_dot": {
+     "ability": "immolate",
+     "percent": 25.0
+    },
+    "school": "fire",
+    "sp_coefficient": 0.714,
+    "min_damage": 217.0,
+    "max_damage": 217.0,
+    "ranks": [
+     {
+      "level": 40,
+      "rank": 1,
+      "mana_cost": 205.0,
+      "min_damage": 100,
+      "max_damage": 114
+     },
+     {
+      "level": 50,
+      "rank": 2,
+      "mana_cost": 265.0,
+      "min_damage": 146,
+      "max_damage": 168
+     },
+     {
+      "level": 60,
+      "rank": 3,
+      "mana_cost": 325.0,
+      "min_damage": 201,
+      "max_damage": 233
+     }
+    ]
+   },
+   "status": "placeholder",
+   "source": "spells 412758, 1293812, 1293813",
+   "note": "Taught by the Incinerate talent. Ranks 1 to 3 at levels 40 / 50 / 60 (rank 3: 201 to 233, 325 mana, 2.5 s cast) and 25% more damage against a target with Immolate. Spell power coefficient not listed by the site: cast time / 3.5 (the pattern of the listed Shadow Bolt and Searing Pain ranks), placeholder: check in game."
+  },
+  "conflagrate": {
+   "value": {
+    "icon": "spell_fire_fireball",
+    "talent": "conflagrate",
+    "mana_cost": 255.0,
+    "cast_time": 0.0,
+    "cooldown": 10.0,
+    "can_crit": true,
+    "requires_dot": "immolate",
+    "consumes_dot": true,
+    "school": "fire",
+    "sp_coefficient": 0.429,
+    "min_damage": 282.0,
+    "max_damage": 282.0,
+    "ranks": [
+     {
+      "level": 25,
+      "rank": 1,
+      "mana_cost": 100.0,
+      "min_damage": 88,
+      "max_damage": 111
+     },
+     {
+      "level": 32,
+      "rank": 2,
+      "mana_cost": 130.0,
+      "min_damage": 113,
+      "max_damage": 142
+     },
+     {
+      "level": 40,
+      "rank": 3,
+      "mana_cost": 165.0,
+      "min_damage": 134,
+      "max_damage": 170
+     },
+     {
+      "level": 48,
+      "rank": 4,
+      "mana_cost": 200.0,
+      "min_damage": 179,
+      "max_damage": 222
+     },
+     {
+      "level": 54,
+      "rank": 5,
+      "mana_cost": 230.0,
+      "min_damage": 220,
+      "max_damage": 273
+     },
+     {
+      "level": 60,
+      "rank": 6,
+      "mana_cost": 255.0,
+      "min_damage": 251,
+      "max_damage": 313
+     }
+    ]
+   },
+   "status": "placeholder",
+   "source": "spells 1293817, 1293818, 17962, 18930 to 18932",
+   "note": "Taught by the Conflagrate talent. Ranks 1 to 6 at levels 25 / 32 / 40 / 48 / 54 / 60 (rank 6: 251 to 313, 255 mana, instant, 10 s cooldown). Needs Immolate on the target and ends it; Classic's damage over time share is not in the Forever tooltip, so only the direct damage is simulated. Spell power coefficient not listed by the site: cast time / 3.5 (the pattern of the listed Shadow Bolt and Searing Pain ranks), placeholder: check in game."
+  },
+  "shadowburn": {
+   "value": {
+    "icon": "spell_shadow_scourgebuild",
+    "talent": "shadowburn",
+    "mana_cost": 365.0,
+    "cast_time": 0.0,
+    "cooldown": 15.0,
+    "can_crit": true,
+    "school": "shadow",
+    "sp_coefficient": 0.429,
+    "min_damage": 273.5,
+    "max_damage": 273.5,
+    "ranks": [
+     {
+      "level": 20,
+      "rank": 1,
+      "mana_cost": 105.0,
+      "min_damage": 65,
+      "max_damage": 74
+     },
+     {
+      "level": 24,
+      "rank": 2,
+      "mana_cost": 130.0,
+      "min_damage": 81,
+      "max_damage": 91
+     },
+     {
+      "level": 32,
+      "rank": 3,
+      "mana_cost": 190.0,
+      "min_damage": 119,
+      "max_damage": 133
+     },
+     {
+      "level": 40,
+      "rank": 4,
+      "mana_cost": 245.0,
+      "min_damage": 147,
+      "max_damage": 164
+     },
+     {
+      "level": 48,
+      "rank": 5,
+      "mana_cost": 305.0,
+      "min_damage": 201,
+      "max_damage": 224
+     },
+     {
+      "level": 56,
+      "rank": 6,
+      "mana_cost": 365.0,
+      "min_damage": 259,
+      "max_damage": 288
+     }
+    ]
+   },
+   "status": "placeholder",
+   "source": "spells 17877, 18867 to 18871",
+   "note": "Taught by the Shadowburn talent. Ranks 1 to 6 at levels 20 / 24 / 32 / 40 / 48 / 56 (rank 6: 259 to 288, 365 mana, instant, 15 s cooldown). The Soul Shard is not simulated. Spell power coefficient not listed by the site: cast time / 3.5 (the pattern of the listed Shadow Bolt and Searing Pain ranks), placeholder: check in game."
+  },
+  "soul_fire": {
+   "value": {
+    "icon": "spell_fire_fireball02",
+    "mana_cost": 335.0,
+    "cast_time": 6.0,
+    "cooldown": 60.0,
+    "can_crit": true,
+    "school": "fire",
+    "sp_coefficient": 1.714,
+    "min_damage": 438.5,
+    "max_damage": 438.5,
+    "ranks": [
+     {
+      "level": 48,
+      "rank": 1,
+      "mana_cost": 305.0,
+      "min_damage": 344,
+      "max_damage": 430
+     },
+     {
+      "level": 56,
+      "rank": 2,
+      "mana_cost": 335.0,
+      "min_damage": 390,
+      "max_damage": 487
+     }
+    ]
+   },
+   "status": "placeholder",
+   "source": "spells 6353, 17924",
+   "note": "Ranks 1 and 2 at levels 48 and 56 (rank 2: 390 to 487, 335 mana, 6 s cast, 60 s cooldown in Forever). The Soul Shard is not simulated. Spell power 6 / 3.5 = 171.4%, placeholder (Classic caps it): check in game."
+  },
+  "drain_soul": {
+   "value": {
+    "icon": "spell_shadow_haunting",
+    "mana_cost": 290.0,
+    "cast_time": 0.0,
+    "channel": true,
+    "dot": {
+     "total_damage": 420.0,
+     "duration": 15.0,
+     "tick_interval": 3.0,
+     "can_crit": true,
+     "sp_total_coefficient": 0.5
+    },
+    "school": "shadow",
+    "ranks": [
+     {
+      "level": 10,
+      "rank": 1,
+      "mana_cost": 55.0,
+      "dot_total_damage": 85.0
+     },
+     {
+      "level": 24,
+      "rank": 2,
+      "mana_cost": 125.0,
+      "dot_total_damage": 170.0
+     },
+     {
+      "level": 38,
+      "rank": 3,
+      "mana_cost": 210.0,
+      "dot_total_damage": 270.0
+     },
+     {
+      "level": 52,
+      "rank": 4,
+      "mana_cost": 290.0,
+      "dot_total_damage": 420.0
+     }
+    ]
+   },
+   "status": "placeholder",
+   "source": "spells 1120, 8288, 8289, 11675",
+   "note": "Ranks 1 to 4 at levels 10 / 24 / 38 / 52 (rank 4: 420 shadow damage over 15 s, 290 mana). Spell power 10% per tick from the rank 1 tooltip (5 ticks make 50%), assumed for all ranks. A 15 s channel with a tick every 3 s (the Classic value, placeholder). Ticks can crit (placeholder, as for Corruption). The Soul Shard is not simulated. A channel as in the shared model: cast at once, paid and rolled when it starts, the caster stays busy for its duration, and a tick lands every second (3 s for Drain Soul)."
+  },
+  "drain_life": {
+   "value": {
+    "icon": "spell_shadow_lifedrain02",
+    "mana_cost": 300.0,
+    "cast_time": 0.0,
+    "channel": true,
+    "dot": {
+     "total_damage": 255.0,
+     "duration": 5.0,
+     "tick_interval": 1.0,
+     "can_crit": true,
+     "sp_total_coefficient": 0.0
+    },
+    "school": "shadow",
+    "ranks": [
+     {
+      "level": 14,
+      "rank": 1,
+      "mana_cost": 55.0,
+      "dot_total_damage": 60.0
+     },
+     {
+      "level": 22,
+      "rank": 2,
+      "mana_cost": 85.0,
+      "dot_total_damage": 85.0
+     },
+     {
+      "level": 30,
+      "rank": 3,
+      "mana_cost": 135.0,
+      "dot_total_damage": 130.0
+     },
+     {
+      "level": 38,
+      "rank": 4,
+      "mana_cost": 185.0,
+      "dot_total_damage": 170.0
+     },
+     {
+      "level": 46,
+      "rank": 5,
+      "mana_cost": 240.0,
+      "dot_total_damage": 215.0
+     },
+     {
+      "level": 54,
+      "rank": 6,
+      "mana_cost": 300.0,
+      "dot_total_damage": 255.0
+     }
+    ]
+   },
+   "status": "placeholder",
+   "source": "spells 689, 699, 709, 7651, 11699, 11700",
+   "note": "Ranks 1 to 6 at levels 14 / 22 / 30 / 38 / 46 / 54 (rank 6: transfers 51 health every 1 s for 5 s, 300 mana). The tooltip gives health, not damage: damage is taken equal to the health, five ticks that land when the channel ends (placeholder: check in game). No spell power share is listed: 0 here (placeholder), so gear adds nothing. A channel as in the shared model: cast at once, paid and rolled when it starts, the caster stays busy for its duration, and a tick lands every second (3 s for Drain Soul)."
+  },
+  "siphon_life": {
+   "value": {
+    "icon": "spell_shadow_requiem",
+    "talent": "siphon_life",
+    "mana_cost": 365.0,
+    "cast_time": 0.0,
+    "dot": {
+     "total_damage": 410.0,
+     "duration": 30.0,
+     "tick_interval": 3.0,
+     "can_crit": true,
+     "sp_total_coefficient": 0.0
+    },
+    "school": "shadow",
+    "ranks": [
+     {
+      "level": 30,
+      "rank": 1,
+      "mana_cost": 150.0,
+      "dot_total_damage": 110.0
+     },
+     {
+      "level": 38,
+      "rank": 2,
+      "mana_cost": 205.0,
+      "dot_total_damage": 190.0
+     },
+     {
+      "level": 48,
+      "rank": 3,
+      "mana_cost": 285.0,
+      "dot_total_damage": 290.0
+     },
+     {
+      "level": 58,
+      "rank": 4,
+      "mana_cost": 365.0,
+      "dot_total_damage": 410.0
+     }
+    ]
+   },
+   "status": "placeholder",
+   "source": "spells 18265, 18879 to 18881",
+   "note": "Taught by the Siphon Life talent. Ranks 1 to 4 at levels 30 / 38 / 48 / 58 (rank 4: transfers 41 health every 3 s for 30 s, 365 mana, instant). Damage is taken equal to the health transferred (placeholder). No spell power share is listed: 0 here (placeholder). Pandemic's text counts it among the dots that crit."
+  },
+  "wrack": {
+   "value": {
+    "icon": "ability_deathknight_hemorrhagicfever",
+    "talent": "wrack",
+    "mana_cost": 200.0,
+    "cast_time": 0.0,
+    "channel": true,
+    "accelerates_dots": ["corruption", "bane_of_agony", "siphon_life"],
+    "dot": {
+     "total_damage": 360.0,
+     "duration": 6.0,
+     "tick_interval": 1.0,
+     "can_crit": true,
+     "sp_total_coefficient": 0.0
+    },
+    "school": "shadow"
+   },
+   "status": "placeholder",
+   "source": "spell 1316697 (new in Forever)",
+   "note": "Taught by the Wrack talent: a 6 s channel of 60 shadow damage per second, 200 mana. While it channels, Siphon Life, Corruption and Bane of Agony tick twice as fast: the extra ticks (up to the ticks they have left) land when the channel ends. No spell power share is listed: 0 here (placeholder). Tick damage can crit (placeholder). A channel as in the shared model: cast at once, paid and rolled when it starts, the caster stays busy for its duration, and a tick lands every second (3 s for Drain Soul)."
+  },
+  "amplify_curse": {
+   "value": {
+    "icon": "spell_shadow_contagion",
+    "talent": "amplify_curse",
+    "mana_cost": 0.0,
+    "cast_time": 0.0,
+    "cooldown": 180.0,
+    "on_gcd": false,
+    "amplify": {
+     "abilities": ["bane_of_agony"],
+     "percent": 50.0,
+     "seconds": 30.0
+    }
+   },
+   "status": "sourced",
+   "source": "spell 18288",
+   "note": "Taught by the Amplify Curse talent: the next Bane of Agony within 30 s is 50% stronger, 3 min cooldown (Curse of Weakness and Exhaustion are not simulated). Used before Bane of Agony in the rotation."
+  },
+  "imp_firebolt": {
+   "value": {
+    "icon": "spell_fire_firebolt",
+    "mana_cost": 0.0,
+    "cast_time": 2.0,
+    "can_crit": true,
+    "autocast": true,
+    "demon": "imp",
+    "school": "fire",
+    "sp_coefficient": 0.571,
+    "min_damage": 90.0,
+    "max_damage": 90.0
+   },
+   "status": "placeholder",
+   "source": "Classic stand-in",
+   "note": "The Imp's Firebolt, cast over and over by the pet: 2 s cast, 90 fire damage, 57.1% (2 / 3.5) of the pet's spell damage, no mana (the Imp never runs out: placeholder). Forever's pet spell numbers are not on the site: every number is a Classic-style stand-in (placeholder): check in game. The pet uses the warlock's hit and crit."
+  },
+  "lash_of_pain": {
+   "value": {
+    "icon": "spell_shadow_curse",
+    "mana_cost": 0.0,
+    "cast_time": 0.0,
+    "cooldown": 12.0,
+    "on_gcd": false,
+    "can_crit": true,
+    "autocast": true,
+    "demon": "succubus",
+    "school": "shadow",
+    "sp_coefficient": 0.429,
+    "min_damage": 123.0,
+    "max_damage": 123.0
+   },
+   "status": "placeholder",
+   "source": "Classic stand-in",
+   "note": "The Succubus's Lash of Pain, cast whenever ready: 123 shadow damage, 12 s cooldown, 42.9% (1.5 / 3.5) of the pet's spell damage, no mana (placeholder). The Succubus's melee is not simulated. Forever's pet spell numbers are not on the site: placeholder, check in game."
+  }
+ },
  "races": {
   "human": {
    "racials": {

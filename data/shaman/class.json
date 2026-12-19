@@ -112,7 +112,7 @@
   "armor_constant_base": {
    "value": 400.0,
    "status": "placeholder",
-   "note": "Armor reduction = armor / (armor + base + per_level * level) (Classic)."
+   "note": "Armor reduction = armor / (armor + base + per_level * level) (Classic). At level 60 this gives a constant of 5500; Classic's real level 60 value is 5882.5 (467.5 x level - 22167.5 above level 59), so armor reduction is slightly overstated here."
   },
   "armor_constant_per_level": {
    "value": 85.0,
@@ -443,12 +443,11 @@
     "on_gcd": true,
     "can_crit": true,
     "ranged": true,
-    "spell": true,
     "flat_damage": 531.0,
     "procs_weapon_proc": false,
     "procs_enchants": false,
-    "school": "nature",
     "spell_power_coefficient": 0.386,
+    "melee_spell": true,
     "ranks": [
      {
       "level": 4,
@@ -507,7 +506,6 @@
     "on_gcd": true,
     "can_crit": true,
     "ranged": true,
-    "spell": true,
     "flat_damage": 292.0,
     "procs_weapon_proc": false,
     "procs_enchants": false,
@@ -516,8 +514,8 @@
      "duration": 12.0,
      "tick_interval": 3.0
     },
-    "school": "fire",
     "spell_power_coefficient": 0.214,
+    "melee_spell": true,
     "ranks": [
      {
       "level": 10,
@@ -576,12 +574,11 @@
     "on_gcd": true,
     "can_crit": true,
     "ranged": true,
-    "spell": true,
     "flat_damage": 509.5,
     "procs_weapon_proc": false,
     "procs_enchants": false,
-    "school": "frost",
     "spell_power_coefficient": 0.386,
+    "melee_spell": true,
     "ranks": [
      {
       "level": 20,
@@ -789,13 +786,12 @@
     "on_gcd": true,
     "can_crit": true,
     "ranged": true,
-    "spell": true,
-    "school": "nature",
     "spell_power_coefficient": 0.714,
     "flat_damage": 361.5,
     "blocks_auto_shot": true,
     "procs_weapon_proc": false,
     "procs_enchants": false,
+    "melee_spell": true,
     "ranks": [
      {
       "level": 1,
@@ -872,13 +868,12 @@
     "on_gcd": true,
     "can_crit": true,
     "ranged": true,
-    "spell": true,
-    "school": "nature",
     "spell_power_coefficient": 0.714,
     "flat_damage": 523.5,
     "blocks_auto_shot": true,
     "procs_weapon_proc": false,
     "procs_enchants": false,
+    "melee_spell": true,
     "ranks": [
      {
       "level": 32,
@@ -918,12 +913,11 @@
     "on_gcd": true,
     "can_crit": true,
     "ranged": true,
-    "spell": true,
-    "school": "fire",
     "spell_power_coefficient": 0.214,
     "flat_damage": 245.5,
     "procs_weapon_proc": false,
     "procs_enchants": false,
+    "melee_spell": true,
     "ranks": [
      {
       "level": 12,
@@ -967,9 +961,7 @@
     "mana_cost": 170.0,
     "on_gcd": true,
     "can_crit": true,
-    "spell": true,
     "cannot_miss": true,
-    "school": "fire",
     "dot": {
      "total_damage": 1175.0,
      "duration": 55.0,
@@ -978,6 +970,7 @@
     },
     "procs_weapon_proc": false,
     "procs_enchants": false,
+    "melee_spell": true,
     "ranks": [
      {
       "level": 10,
@@ -1027,9 +1020,7 @@
     "mana_cost": 650.0,
     "on_gcd": true,
     "can_crit": true,
-    "spell": true,
     "cannot_miss": true,
-    "school": "fire",
     "dot": {
      "total_damage": 730.0,
      "duration": 20.0,
@@ -1038,6 +1029,7 @@
     },
     "procs_weapon_proc": false,
     "procs_enchants": false,
+    "melee_spell": true,
     "ranks": [
      {
       "level": 26,

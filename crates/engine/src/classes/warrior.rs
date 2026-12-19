@@ -72,7 +72,9 @@ impl ClassRules for Warrior {
         let bonus_crit = (c.gear_crit_percent
             + a.racials.crit_percent
             + t.crit_percent
-            + if c.level >= v("stance_crit_min_level")? as u32 {
+            + if c.level >= v("stance_crit_min_level")? as u32
+                && c.stance.as_deref().is_none_or(|s| s == "berserker")
+            {
                 v("stance_crit_percent")?
             } else {
                 0.0
@@ -115,6 +117,8 @@ impl ClassRules for Warrior {
             hit_cap_percent: table.hit_cap_percent,
             hit_percent: hit,
             sheet_crit_percent: 0.0, // set by derive_stats
+            spell_power: 0.0,
+            spell_crit_percent: 0.0,
             attack_interval,
             gaps: Vec::new(),
             melee: Some(MeleeStats {

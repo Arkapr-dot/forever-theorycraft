@@ -1,0 +1,37 @@
+{
+  "class": "mage",
+  "name": "Gnome arcane mage",
+  "race": "gnome",
+  "level": 60,
+  "target_level_diff": 3,
+  "intellect": 90,
+  "spirit": 40,
+  "gear_spell_power": 300,
+  "gear_crit_percent": 4,
+  "gear_hit_percent": 3,
+  "talents": {"wand_specialization": 2, "improved_channeling": 5, "arcane_concentration": 5, "missile_barrage": 2, "arcane_impact": 3, "arcane_blast": 1, "arcane_meditation": 3, "arcane_wrath": 1, "presence_of_mind": 1, "arcane_mind": 5, "arcane_instability": 3, "arcane_power": 1, "precision": 3},
+  "buffs": ["arcane_intellect", "curse_of_the_elements"],
+  "rotation": [
+    "mage_armor",
+    "major_mana_potion",
+    "evocation",
+    "arcane_power",
+    "presence_of_mind",
+    "arcane_missiles",
+    "arcane_blast",
+    "arcane_wrath",
+    "shoot"
+  ],
+  "rotation_conditions": {
+    "major_mana_potion": {"max_mana_percent": 25},
+    "evocation": {"max_mana_percent": 20},
+    "arcane_missiles": {"status": "missile_barrage"},
+    "arcane_blast": {"status_down": "arcane_blast:4"}
+  },
+  "fight": {
+    "duration_seconds": 180,
+    "target_armor": 3731,
+    "iterations": 1000,
+    "seed": 1
+  }
+}

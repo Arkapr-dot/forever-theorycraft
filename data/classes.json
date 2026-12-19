@@ -21,7 +21,7 @@
   {
    "id": "paladin",
    "name": "Paladin",
-   "ready": false,
+   "ready": true,
    "proficiency": {
     "status": "placeholder",
     "note": "Classic trainer proficiencies; check the Forever trainers",
@@ -71,7 +71,7 @@
   {
    "id": "priest",
    "name": "Priest",
-   "ready": false,
+   "ready": true,
    "proficiency": {
     "status": "placeholder",
     "note": "Classic trainer proficiencies; check the Forever trainers",
@@ -101,7 +101,7 @@
   {
    "id": "mage",
    "name": "Mage",
-   "ready": false,
+   "ready": true,
    "proficiency": {
     "status": "placeholder",
     "note": "Classic trainer proficiencies; check the Forever trainers",
@@ -114,7 +114,7 @@
   {
    "id": "warlock",
    "name": "Warlock",
-   "ready": false,
+   "ready": true,
    "proficiency": {
     "status": "placeholder",
     "note": "Classic trainer proficiencies; check the Forever trainers",

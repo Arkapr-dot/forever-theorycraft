@@ -807,7 +807,7 @@
    "effects": {
     "value": [
      {
-      "kind": "spell_power_per_intellect",
+      "kind": "spell_damage_per_intellect",
       "per_rank": 0.15
      }
     ],

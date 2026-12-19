@@ -231,10 +231,9 @@ fn weapon_of(item: &Item, bonus: f64) -> Option<Weapon> {
         max_damage: w.max_damage + bonus,
         speed: w.speed,
         dagger: item.kind.as_deref() == Some("Dagger"),
-        kind: item
-            .kind
-            .as_deref()
-            .map_or_else(String::new, |k| k.to_lowercase().replace(' ', "_")),
+        // Two-handed swords, axes and maces are their own kinds (Two-Handed Weapon
+        // Specialization, Weaponmaster).
+        kind: skill_name(item).unwrap_or_default(),
     })
 }
 
@@ -441,6 +440,7 @@ pub fn apply_gear(
         main.and_then(|i| weapon_of(i, weapon_bonus.get(main_slot).copied().unwrap_or(0.0)))
     {
         out.weapon = Some(w);
+        out.two_handed = main.is_some_and(|i| i.slot == "Two-Hand");
         if data.auto_attack.uses_ammo && !worn.contains_key("Ammo") && c.ammo_dps == 0.0 {
             // No ammo picked: keep the stand-in ammo the class uses without gear.
             if let Some(v) = data.values.get("default_ammo_dps_per_level") {
@@ -455,6 +455,9 @@ pub fn apply_gear(
     {
         out.off_hand = Some(w);
     }
+    out.shield = worn
+        .get("Off Hand")
+        .is_some_and(|i| i.kind.as_deref() == Some("Shield"));
     // A melee class keeps its ranged weapon for Shoot.
     if !ranged
         && let Some(w) = worn
@@ -484,6 +487,8 @@ pub fn apply_gear(
     let mut main_skill_gain = 0.0;
     let mut shoot_skill_gain = 0.0;
 
+    let spells = data.reads_spell_damage();
+    let casts = data.values.contains_key("base_spell_crit_percent");
     for (k, v) in stats {
         match k.as_str() {
             "agility" => out.agility += v,
@@ -492,10 +497,15 @@ pub fn apply_gear(
             "intellect" => out.intellect += v,
             "spirit" => out.spirit += v,
             "mp5" => out.mp5 += v,
+            "spell_damage" | "holy_spell_damage" if spells => out.gear_spell_power += v,
+            "spell_crit_percent" if spells => out.gear_spell_crit_percent += v,
             "attack_power" => out.gear_attack_power += v,
             "ranged_attack_power" if ranged => out.gear_attack_power += v,
             "ranged_attack_power" => out.ranged_only_attack_power += v,
             "crit_percent" => out.gear_crit_percent += v,
+            // Spell stats reach only a class that casts; others keep them among the unused stats.
+            "spell_crit_percent" if casts => out.gear_crit_percent += v,
+            "spell_damage" if casts => out.gear_spell_power += v,
             // Melee only: a ranged class's attacks do not get it.
             "melee_crit_percent" if !ranged => out.gear_crit_percent += v,
             "haste_percent" => out.gear_haste_percent = haste_sum(out.gear_haste_percent, v),
@@ -516,8 +526,6 @@ pub fn apply_gear(
                     .entry(s["energy_cost_".len()..].to_string())
                     .or_default() += v;
             }
-            "spell_damage" => out.gear_spell_power += v,
-            "spell_crit_percent" => out.gear_spell_crit_percent += v,
             "hit_percent" => out.gear_hit_percent += v,
             "dodge_reduction_percent" => out.gear_dodge_reduction_percent += v,
             s if [&skill, &off_skill, &shoot_skill]
