@@ -174,10 +174,7 @@ pub struct Ability {
     /// (`spell_crit_damage_multiplier`), cannot be dodged, and starts no melee effects
     /// (Flurry, weapon procs).
     #[serde(default)]
-    pub spell: bool,
-    /// Damage school of a spell (`nature`, `fire`, `frost`): gear spell damage of that school adds.
-    #[serde(default)]
-    pub school: Option<String>,
+    pub melee_spell: bool,
     /// Share of the character's spell power added to the damage (the tooltip's "spell power bonus").
     #[serde(default)]
     pub spell_power_coefficient: f64,
@@ -735,7 +732,7 @@ impl Ability {
     /// Elemental Focus starts and uses on damage spells with a direct hit: the dot-only
     /// Searing and Magma Totems neither start nor use it.
     pub fn uses_clearcast(&self) -> bool {
-        self.spell && self.deals_direct_damage()
+        self.melee_spell && self.deals_direct_damage()
     }
 
     pub fn deals_direct_damage(&self) -> bool {

@@ -785,7 +785,7 @@ impl<'a> Model<'a> {
                             && rng.unit() * 100.0
                                 < (self.st_for(d.on_add, t).crit_percent
                                     + self.use_crit_now.get()
-                                    + if self.abilities[i].1.spell {
+                                    + if self.abilities[i].1.melee_spell {
                                         self.spell_crit_bonus
                                     } else {
                                         0.0

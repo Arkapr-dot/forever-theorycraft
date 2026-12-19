@@ -65,9 +65,6 @@ pub(crate) struct Model<'a> {
     pub(super) spell_miss: f64,
     /// Spell crit chance beyond the melee crit chance (gear), in percent.
     pub(super) spell_crit_bonus: f64,
-    /// Spell power of the character per damage school (`None`: no school), see `spell_power_of`.
-    pub(super) spell_power: f64,
-    pub(super) school_power: std::collections::BTreeMap<String, f64>,
     /// Chance in percent per ability that a cast casts a free second one for half damage.
     pub(super) overload: Vec<f64>,
     /// Chance in percent that a damage spell makes the next one free.
@@ -428,7 +425,7 @@ impl<'a> Model<'a> {
             .map(|s| talents.damage_multiplier(s) * (1.0 + c.gear_damage_percent / 100.0))
             .collect();
         // A spell (a shock) crits for the spell multiplier, not the melee one.
-        let spell_crit = if abilities.iter().any(|(_, a)| a.spell) {
+        let spell_crit = if abilities.iter().any(|(_, a)| a.melee_spell) {
             data.value(&mut used, "spell_crit_damage_multiplier")?
         } else {
             base_crit
@@ -437,7 +434,7 @@ impl<'a> Model<'a> {
             .iter()
             .enumerate()
             .map(|(k, s)| {
-                let base = if k > 0 && abilities[k - 1].1.spell {
+                let base = if k > 0 && abilities[k - 1].1.melee_spell {
                     spell_crit
                 } else {
                     base_crit
@@ -452,7 +449,6 @@ impl<'a> Model<'a> {
                 .map_or(0.0, |v| v.value)
                 * c.target_level_diff as f64)
             .max(0.0);
-        let spell_power = c.gear_spell_power + talents.spell_power_per_intellect * stats.intellect;
         let overload = abilities
             .iter()
             .map(|(n, _)| talents.overload_percent(n))
@@ -476,7 +472,7 @@ impl<'a> Model<'a> {
             None => None,
         };
         // Spell miss chance against the target's level, lowered by hit (the same hit as melee).
-        let spell_miss = if abilities.iter().any(|(_, a)| a.spell) {
+        let spell_miss = if abilities.iter().any(|(_, a)| a.melee_spell) {
             let row = c.target_level_diff.min(3);
             (data.value(&mut used, &format!("spell_miss_percent_diff_{row}"))?
                 - stats.hit_percent
@@ -937,8 +933,6 @@ impl<'a> Model<'a> {
             regen_while_casting_percent: talents.regen_while_casting_percent,
             spell_miss,
             spell_crit_bonus,
-            spell_power,
-            school_power: c.gear_school_spell_power.clone(),
             overload,
             clearcast_percent: talents.clearcasting_percent,
             maelstrom,

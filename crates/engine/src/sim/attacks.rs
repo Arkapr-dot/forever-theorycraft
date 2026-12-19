@@ -586,17 +586,7 @@ impl<'a> Model<'a> {
             0.0
         };
         let energy = a.energy_conversion * self.spare_energy.get();
-        let spell_power = if a.spell_power_coefficient > 0.0 {
-            let school = a
-                .school
-                .as_ref()
-                .and_then(|k| self.school_power.get(k))
-                .copied()
-                .unwrap_or(0.0);
-            a.spell_power_coefficient * (self.spell_power + school)
-        } else {
-            0.0
-        };
+        let spell_power = a.spell_power_coefficient * self.stats.spell_power;
         (weapon
             + a.flat_damage
             + spell_power

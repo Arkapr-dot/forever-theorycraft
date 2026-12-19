@@ -571,7 +571,7 @@ impl<'a> Model<'a> {
             } else {
                 self.roll_sure(rng, a.can_crit)
             }
-        } else if a.spell {
+        } else if a.melee_spell {
             let crit = if a.can_crit {
                 self.crit() + self.spell_crit_bonus + bonus
             } else {
@@ -751,7 +751,7 @@ impl<'a> Model<'a> {
         }
         let any_crit = o == Outcome::Crit || off_crit;
         // Water Shield: a critical spell restores mana, one globe at a time.
-        if a.spell && o == Outcome::Crit && out.water_charges > 0 {
+        if a.melee_spell && o == Outcome::Crit && out.water_charges > 0 {
             let percent: f64 = (0..self.abilities.len())
                 .filter(|&j| buff_until[j] > t + EPS)
                 .filter_map(|j| self.abilities[j].1.buff.as_ref())
@@ -767,12 +767,12 @@ impl<'a> Model<'a> {
         if self.stats.melee.is_some()
             && a.deals_direct_damage()
             && !a.next_swing
-            && !a.spell
+            && !a.melee_spell
             && landed(o)
         {
             out.flurry = out.flurry.saturating_sub(1);
         }
-        if any_crit && !a.spell {
+        if any_crit && !a.melee_spell {
             self.on_melee_crit(t, rap, out);
             if self.rage_max > 0.0 {
                 out.rage_gain += self.rage_on_crit_chance(rng);
@@ -830,7 +830,7 @@ impl<'a> Model<'a> {
         }
         // A damage spell may make the next one free (Elemental Focus), and Lightning
         // Overload may add a second hit of half damage that rolls on its own.
-        if a.spell {
+        if a.melee_spell {
             if a.uses_clearcast()
                 && self.clearcast_percent > 0.0
                 && rng.unit() * 100.0 < self.clearcast_percent
