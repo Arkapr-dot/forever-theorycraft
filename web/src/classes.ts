@@ -34,7 +34,8 @@ export interface ClassInfo {
   /** Ability priority a new character starts with. */
   rotation: string[];
   /** A class that can play a second form for the whole fight: its id and the rotation (with conditions) it starts with. */
-  altForm?: { id: string; name: string; rotation: string[]; conditions?: Character["rotation_conditions"] };
+  /** The forms besides the first (Cat): each with its id, the rotation and conditions it starts with, and talents it needs. */
+  altForms?: { id: string; name: string; rotation: string[]; conditions?: Character["rotation_conditions"]; talents?: Build }[];
   /** Rotation conditions a new character starts with (a Seal is renewed before it ends). */
   conditions?: Character["rotation_conditions"];
   /** Poisons a new character puts on [main hand, off hand]. */
@@ -63,7 +64,7 @@ export const fightFields: Field[] = [
   f("Random seed", (c) => c.fight.seed, (c, v) => (c.fight.seed = Math.round(v))),
 ];
 
-const ui: Record<string, Pick<ClassInfo, "demon" | "subtitle" | "rotation" | "defaultRace" | "family" | "talents" | "poisons" | "notice" | "altForm" | "conditions">> = {
+const ui: Record<string, Pick<ClassInfo, "demon" | "subtitle" | "rotation" | "defaultRace" | "family" | "talents" | "poisons" | "notice" | "altForms" | "conditions">> = {
   hunter: {
     family: "shots",
     // 38 Marksmanship / 13 Survival Lone Wolf build, as in examples/night-elf-hunter-60.json.
@@ -208,7 +209,18 @@ const ui: Record<string, Pick<ClassInfo, "demon" | "subtitle" | "rotation" | "de
     // Bleeds first, Ferocious Bite at 5 points while Rip runs, Shred (from behind) builds the points.
     rotation: ["rake", "rip", "ferocious_bite", "shred"],
     // Maul takes the next swing; Swipe only spends rage above Maul's 15.
-    altForm: { id: "bear", name: "Dire Bear", rotation: ["enrage", "maul", "swipe"], conditions: { swipe: { min_rage: 35 } } },
+    altForms: [
+      { id: "bear", name: "Dire Bear", rotation: ["enrage", "maul", "swipe"], conditions: { swipe: { min_rage: 35 } } },
+      // Balance: Moonkin Form needs 30 points in the tree, so choosing it swaps in a Balance build.
+      {
+        id: "moonkin", name: "Moonkin", rotation: ["insect_swarm", "moonfire", "starfire", "wrath"],
+        talents: {
+          starlight_wrath: 5, genesis: 5, moonglow: 3, moon_and_stars: 2, nature_s_majesty: 2, improved_entangling_roots: 3,
+          nature_s_splendor: 1, insect_swarm: 1, vengeance: 5, improved_starfire: 2, overgrowth: 2, nature_s_grace: 1,
+          eclipse: 3, dreamstate: 5, moonkin_form: 1,
+        },
+      },
+    ],
   },
 };
 
@@ -321,8 +333,11 @@ export function newCharacter(cls: ClassInfo, race?: string, level = 60, keep?: P
     return kept.length ? Object.fromEntries(kept) : undefined;
   };
   if (sameClass && keep?.pet) c.pet = structuredClone(keep.pet);
+  if (sameClass && keep?.stance) c.stance = keep.stance;
+  if (sameClass && keep?.shield) c.shield = keep.shield;
+  if (sameClass && keep?.demon_sacrificed) c.demon_sacrificed = keep.demon_sacrificed;
   if (sameClass && keep?.weave) c.weave = structuredClone(keep.weave);
-  if (sameClass && keep?.form && cls.altForm?.id === keep.form) c.form = keep.form;
+  if (sameClass && keep?.form && cls.altForms?.some((f) => f.id === keep.form)) c.form = keep.form;
   if (!(sameClass && keep?.rotation_conditions) && cls.conditions) c.rotation_conditions = { ...cls.conditions };
   if (sameClass) {
     const conditions = known(keep?.rotation_conditions), ranks = known(keep?.ability_ranks), combo = known(keep?.min_combo_points);
