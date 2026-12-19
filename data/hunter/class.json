@@ -353,9 +353,9 @@
   },
   "pet_swing_seconds": {
    "value": 2.0,
-   "status": "placeholder",
-   "source": "fh-wiki: Pet Attack Formulas (the example uses a 2.0 s swing; families keep different speeds, not listed)",
-   "note": "Default seconds between pet white attacks; set the pet's own in the character file."
+   "status": "sourced",
+   "source": "fc-site: /hunter-pets, 'Attack speed' (Forever client, build 1.60.1.71542, read 19 Dec 2026): in Forever every pet swings every 2.0 seconds; a passive the beast brings changes that",
+   "note": "Default seconds between pet white attacks (2.0 s for every pet before its Faster or Slower Attack passive); set the pet's own in the character file."
   },
   "pet_crit_damage_multiplier": {
    "value": 2.0,
@@ -485,9 +485,9 @@
   },
   "pet_family_damage_fox": {
    "value": 1.0,
-   "status": "placeholder",
-   "source": "fh-wiki: Pet Families and Abilities (Fox: modifiers still to be verified)",
-   "note": "Fox is new in Forever; 1.00 until its modifier is known."
+   "status": "sourced",
+   "source": "fc-site: /hunter-pets, Fox family card (Forever client Tamed Pet Passive, build 1.60.1.71542, read 19 Dec 2026): Damage 0%, Armor +5%, Health 0%",
+   "note": "Fox is new in Forever; its damage modifier is 0% against a beast of no family, so 1.00."
   },
   "pet_focus_max": {
    "value": 150.0,
@@ -996,7 +996,8 @@
      "total_damage": 690.0,
      "duration": 15.0,
      "tick_interval": 3.0,
-     "can_crit": false
+     "can_crit": false,
+     "rap_total_coefficient": 0.1
     },
     "cannot_miss": true,
     "ranks": [
@@ -1032,9 +1033,9 @@
      }
     ]
    },
-   "status": "conflict",
-   "source": "fc-site spellbook (build 1.60.1.71542, read 18 Dec 2026): spells 13795, 14302 to 14305 (ranks 1 to 5)",
-   "note": "Rank 5 (level 56): 690 Fire damage over 15 s, 245 mana, instant, 30 s cooldown (15 s in Classic), all from the spellbook; Forever traps may be placed in combat. Placeholders (check in game): the trap triggers at once on the boss, never misses or crits, takes no armor and no fire resistance, no attack power scales it, a tick every 3 s, and all traps share one cooldown (Classic rule). Tick interval (conflict): the Forever spellbook gives none and keeps 3 s here; Classic's fire trap tick is reported as 2 s, which changes only how many ticks fit in the fight and its end, not the total."
+   "status": "sourced",
+   "source": "fc-site spellbook (build 1.60.1.71542, read 18 Dec 2026): spells 13795, 14302 to 14305 (ranks 1 to 5); fh-wiki: Attack Formulas and Forever Hunter Patch Notes (commit ca7c415)",
+   "note": "Rank 5 (level 56): 690 Fire damage over 15 s, 245 mana, instant, 30 s cooldown (15 s in Classic), all from the spellbook; Forever traps may be placed in combat. Fire traps scale with attack power: 10% of ranged attack power over the full duration, 2% per tick, in five ticks (fh-wiki, Attack Formulas, 'Verified'; the patch notes say RAP, the formula page says AP, RAP is used); five ticks in 15 s is a 3 s tick. Lower ranks are assumed to keep the 10% share. Placeholders (check in game): the trap triggers at once on the boss, never misses or crits, takes no armor and no fire resistance, and all traps share one cooldown (Classic rule)."
   },
   "explosive_trap": {
    "value": {

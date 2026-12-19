@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Immolation Trap gains 10% of ranged attack power over its five 3 s ticks (Forever Hunter wiki), pet swing speed (2.0 s) and the Fox damage modifier (0%) are sourced from the Forever client, and Improved Mind Flay rank 2 is 35%; the remaining placeholders are listed in `data/SOURCES.md`.
+
 - The class list shows each class's stage (alpha or beta); nothing is a release yet.
 - The character card has controls for a warrior's stance, shield and boss attacks, a warlock's demon and sacrificed demon, and a druid's Moonkin form (which swaps in a Balance build and shows spell power).
 

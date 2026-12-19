@@ -980,9 +980,9 @@
       "abilities": ["mind_flay"]
      }
     ],
-    "status": "conflict",
-    "source": "fc-site: /talents/priest rank texts (build 1.60.1.71427, read 15 Dec 2026), patch notes foreverchanges.pro/buffs-and-nerfs (read 18 Dec 2026)",
-    "note": "Each tick deals 18% (rank 1) or 35% (rank 2) more than the one before: the tooltip says 18/35; the 4 Dec 2026 patch note says 18/25 and 'the game's data gives 35% at rank 2'. Rank 2 uses 35: owner to check in game."
+    "status": "sourced",
+    "source": "fc-site: /talents/priest rank texts (18% / 35%; build 1.60.1.71542, read 19 Dec 2026), patch notes foreverchanges.pro/buffs-and-nerfs (4 Dec 2026 hotfix, read 18 Dec 2026)",
+    "note": "Each tick deals 18% (rank 1) or 35% (rank 2) more than the one before. The client tooltip says 35 at rank 2 and the site's own 4 Dec 2026 patch note says 'The game's data gives 35% at rank 2', although its headline says 18/25; the client data is taken over the headline."
    }
   },
   {
