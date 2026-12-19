@@ -112,6 +112,21 @@ impl<'a> Model<'a> {
         self.roll_with_miss(rng, self.st().miss_percent, crit)
     }
 
+    /// A spell (Judgement): the ranged table's miss, then spell crit, plus `crit_bonus`
+    /// points; no dodge. Forever: Judgement "uses your ranged hit chance".
+    pub(super) fn roll_holy(&self, rng: &mut Rng, can_crit: bool, crit_bonus: f64) -> Outcome {
+        let crit = if can_crit {
+            self.st().spell_crit_percent + crit_bonus
+        } else {
+            0.0
+        };
+        self.roll_with_miss(
+            rng,
+            (self.st().miss_percent - self.spell_hit).max(0.0),
+            crit,
+        )
+    }
+
     /// `roll` with another miss and crit chance (Shoot: its ranged weapon skill,
     /// and no crit from a melee weapon stone).
     pub(super) fn roll_with_miss(&self, rng: &mut Rng, miss: f64, crit: f64) -> Outcome {
@@ -163,10 +178,25 @@ impl<'a> Model<'a> {
         can_crit: bool,
         crit_bonus: f64,
     ) -> Outcome {
-        let Some(o) =
-            self.st()
-                .outcomes_with_crit(auto, off_hand, crit_bonus + self.use_crit_now.get())
-        else {
+        self.roll_table_dodging(rng, auto, off_hand, can_crit, crit_bonus, true)
+    }
+
+    /// `roll_table`; an attack that cannot be dodged skips the dodge share.
+    pub(super) fn roll_table_dodging(
+        &self,
+        rng: &mut Rng,
+        auto: bool,
+        off_hand: bool,
+        can_crit: bool,
+        crit_bonus: f64,
+        can_dodge: bool,
+    ) -> Outcome {
+        let Some(o) = self.st().outcomes_dodging(
+            auto,
+            off_hand,
+            crit_bonus + self.use_crit_now.get() + self.melee_crit_now.get(),
+            can_dodge,
+        ) else {
             return Outcome::Hit;
         };
         let u = rng.unit() * 100.0;

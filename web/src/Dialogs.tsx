@@ -14,6 +14,7 @@ export function CharacterSheet({ s, race }: { s: Stats; race?: string }) {
   ];
   const boss: [string, string][] = [
     ["Crit chance", `${s.crit_percent.toFixed(2)}%`],
+    ...(s.spell_crit_percent > 0 ? [["Spell crit chance", `${s.spell_crit_percent.toFixed(2)}%`], ["Spell damage", s.spell_power.toFixed(0)]] as [string, string][] : []),
     ["Miss chance", `${s.miss_percent.toFixed(2)}%`], ["Hit to cap", `${s.hit_cap_percent.toFixed(1)}%`],
     ...(s.melee ? [
       ["Auto-attack miss", `${s.melee.auto_miss_percent.toFixed(2)}%`], ["Dodge", `${s.melee.dodge_percent.toFixed(2)}%`],

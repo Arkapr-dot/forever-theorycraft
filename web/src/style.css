@@ -160,6 +160,10 @@ h2.bossname:hover { color: var(--ink); }
 .plot { display: grid; grid-template-columns: 160px minmax(0, 1fr); gap: 18px; margin: 24px 0 20px; align-items: center; }
 .value { font: 400 50px/1.1 var(--serif); letter-spacing: -.06em; }
 .value span { display: block; font: 13px var(--sans); color: var(--sub); letter-spacing: 0; margin-top: 4px; }
+.delta { font-size: 15px; font-weight: 600; }
+.delta.up { color: var(--mint); }
+.delta.down { color: var(--loss); }
+.restore { padding: 4px 10px; font-size: 13px; text-align: left; }
 .spread-note { display: block; margin-top: 4px; }
 .seg { display: inline-flex; gap: 2px; margin-top: 12px; padding: 2px; border: 1px solid var(--line); border-radius: 5px; background: var(--bg); }
 .seg button { border-radius: 4px; padding: 3px 11px; font-size: 13px; color: var(--sub); }

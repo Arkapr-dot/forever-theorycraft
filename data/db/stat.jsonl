@@ -30,6 +30,7 @@
 {"id":"holy_resistance"}
 {"id":"holy_spell_damage"}
 {"id":"intellect"}
+{"id":"magic_damage_taken_percent"}
 {"id":"melee_attack_power"}
 {"id":"melee_crit_percent"}
 {"id":"mp5"}

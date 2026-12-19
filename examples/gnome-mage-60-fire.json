@@ -1,0 +1,34 @@
+{
+  "class": "mage",
+  "name": "Gnome fire mage",
+  "race": "gnome",
+  "level": 60,
+  "target_level_diff": 3,
+  "intellect": 90,
+  "spirit": 40,
+  "gear_spell_power": 300,
+  "gear_crit_percent": 4,
+  "gear_hit_percent": 3,
+  "talents": {"incineration": 5, "accelerant": 5, "ignite": 5, "flame_throwing": 1, "improved_fire_blast": 2, "improved_scorch": 3, "master_of_elements": 3, "critical_mass": 3, "fire_power": 3, "combustion": 1},
+  "buffs": ["arcane_intellect", "curse_of_the_elements"],
+  "rotation": [
+    "mage_armor",
+    "major_mana_potion",
+    "evocation",
+    "combustion",
+    "scorch",
+    "fire_blast",
+    "fireball"
+  ],
+  "rotation_conditions": {
+    "major_mana_potion": {"max_mana_percent": 25},
+    "evocation": {"max_mana_percent": 20},
+    "scorch": {"refresh_below": 8}
+  },
+  "fight": {
+    "duration_seconds": 180,
+    "target_armor": 3731,
+    "iterations": 1000,
+    "seed": 1
+  }
+}

@@ -572,6 +572,8 @@ fn effect_weapon_enchants_golden() {
 }
 
 const EFFECT_ENCHANTS_DPS: f64 = 312.5348071087809;
+
+#[test]
 fn set_bonus_energy_cost_and_damage_against_undead_hand_calculated() {
     let items = ItemDb::from_json(
         r#"{

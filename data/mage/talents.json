@@ -17,7 +17,19 @@
     "2": "Increases your damage with Wands by 25%."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "effects": {
+    "value": [
+     {
+      "kind": "damage_percent",
+      "by_rank": [13, 25],
+      "abilities": ["wand", "shoot"]
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/mage rank texts (build 1.60.1.71427; build 1.60.1.71542 of 18 Dec 2026 changes no talent)",
+    "note": "+13% / +25% wand damage: the `wand` rotation entry (the automatic wand stays off)."
+   }
   },
   {
    "id": "improved_channeling",
@@ -36,7 +48,8 @@
     "5": "Gives your Arcane Missiles spell a 100% chance and your Arcane Blast and Arcane Wrath spells a 70% chance to not lose casting time when you take damage."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "sim_note": "Arcane Missiles is not simulated and no one interrupts the cast"
   },
   {
    "id": "arcane_resilience",
@@ -53,7 +66,8 @@
     "3": "Increases your Armor by an amount equal to 75% of your Intellect."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "sim_note": "no effect in the simulation yet"
   },
   {
    "id": "arcane_subtlety",
@@ -69,7 +83,18 @@
     "2": "Reduces your target's resistance to all your spells by 15 and reduces the threat caused by your Arcane spells by 30%."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "effects": {
+    "value": [
+     {
+      "kind": "resistance_penetration",
+      "by_rank": [8, 15]
+     }
+    ],
+    "status": "placeholder",
+    "source": "fc-site: /talents/mage rank texts (build 1.60.1.71427; build 1.60.1.71542 of 18 Dec 2026 changes no talent)",
+    "note": "Ignores 8 / 15 points of the target's spell resistance (`target_spell_resistance`, default 0: the Hyjal log shows no partial resists on level 63 targets, so it changes nothing there). The average resist formula is Classic (0.75 x resistance / 5 x level), not confirmed for Forever. The threat part is not simulated."
+   }
   },
   {
    "id": "magic_absorption",
@@ -85,7 +110,8 @@
     "2": "Increases all your resistances by 10 and causes all spells you fully resist to restore 2% of your total mana. Cannot trigger more often than 1 time per sec."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "sim_note": "no effect in the simulation yet"
   },
   {
    "id": "arcane_concentration",
@@ -104,7 +130,19 @@
     "5": "Gives you a 10% chance of entering a Clearcasting state after any damage spell hits a target. The Clearcasting state reduces the mana cost of your next damage spell by 100%."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "effects": {
+    "value": [
+     {
+      "kind": "status_chance_percent",
+      "per_rank": 2,
+      "status": "clearcast"
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/mage rank texts (build 1.60.1.71427; build 1.60.1.71542 of 18 Dec 2026 changes no talent)",
+    "note": "2% per rank that a landed damage spell starts Clearcasting: the next damage spell costs no mana (one roll per landed spell; a channel rolls once at its start)."
+   }
   },
   {
    "id": "missile_barrage",
@@ -120,7 +158,26 @@
     "2": "Gives your Arcane Blast spell a 40% chance, and your Arcane Wrath, Fireball, Frostbolt, and Frostfire Bolt spells a 20% chance to reduce the channeled duration of your next Arcane Missiles spell by 50%, reduce the Mana cost by 100%, and missiles fire every 0.5 sec."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "effects": {
+    "value": [
+     {
+      "kind": "status_chance_percent",
+      "per_rank": 20,
+      "status": "missile_barrage",
+      "abilities": ["arcane_blast"]
+     },
+     {
+      "kind": "status_chance_percent",
+      "per_rank": 10,
+      "status": "missile_barrage",
+      "abilities": ["arcane_wrath", "fireball", "frostbolt", "frostfire_bolt"]
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/mage rank texts (build 1.60.1.71427; build 1.60.1.71542 of 18 Dec 2026 changes no talent)",
+    "note": "Arcane Blast 20% per rank, Arcane Wrath, Fireball, Frostbolt and Frostfire Bolt 10% per rank to make the next Arcane Missiles half as long (2.5 s), free and ticking every 0.5 s."
+   }
   },
   {
    "id": "arcane_geometry",
@@ -136,7 +193,8 @@
     "2": "Increases the range of your Arcane spells by 6 yards."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "sim_note": "no effect in the simulation yet"
   },
   {
    "id": "arcane_impact",
@@ -153,7 +211,19 @@
     "3": "Increases the critical strike chance of your Arcane spells by 6%."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "effects": {
+    "value": [
+     {
+      "kind": "crit_percent",
+      "per_rank": 2,
+      "abilities": ["arcane_blast", "arcane_wrath", "arcane_missiles"]
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/mage rank texts (build 1.60.1.71427; build 1.60.1.71542 of 18 Dec 2026 changes no talent)",
+    "note": "+2% crit per rank on Arcane Blast, Arcane Wrath and Arcane Missiles (the ticks too)."
+   }
   },
   {
    "id": "arcane_blast",
@@ -168,7 +238,13 @@
     "1": "Blasts the target with energy, dealing 34 to 38 Arcane damage. Each time you cast Arcane Blast, you gain 12% of your Intellect as Spell Damage and the mana cost of Arcane Blast is increased by 100%. Effect stacks up to 4 times and lasts 18 sec from time of initial application."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "effects": {
+    "value": [],
+    "status": "sourced",
+    "source": "fc-site: /talents/mage rank texts (build 1.60.1.71427; build 1.60.1.71542 of 18 Dec 2026 changes no talent)",
+    "note": "Teaches Arcane Blast (class.json)."
+   }
   },
   {
    "id": "arcane_shielding",
@@ -184,7 +260,8 @@
     "2": "Decreases the Mana lost per point of damage taken when your Mana Shield spell is active by 33% and increases the resistances granted by your Mage Armor spell by 50%."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "sim_note": "no effect in the simulation yet"
   },
   {
    "id": "improved_counterspell",
@@ -200,7 +277,8 @@
     "2": "Your Counterspell also Silences the target for 4 sec."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "sim_note": "no effect in the simulation yet"
   },
   {
    "id": "arcane_meditation",
@@ -217,7 +295,18 @@
     "3": "Allows 50% of your Mana regeneration to continue while casting."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "effects": {
+    "value": [
+     {
+      "kind": "regen_while_casting_percent",
+      "by_rank": [17, 33, 50]
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/mage rank texts (build 1.60.1.71427, read 17 Dec 2026)",
+    "note": ""
+   }
   },
   {
    "id": "arcane_wrath",
@@ -232,7 +321,13 @@
     "1": "Launches a projectile of pure Arcane energy at the enemy target, causing 122 to 146 Arcane damage. This spell gains additional Spell Damage equal to 5% of your maximum Mana."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "effects": {
+    "value": [],
+    "status": "sourced",
+    "source": "fc-site: /talents/mage rank texts (build 1.60.1.71427; build 1.60.1.71542 of 18 Dec 2026 changes no talent)",
+    "note": "Teaches Arcane Wrath (class.json)."
+   }
   },
   {
    "id": "presence_of_mind",
@@ -247,7 +342,13 @@
     "1": "When activated, your next Mage spell with a casting time less than 10 sec becomes an instant cast spell."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "effects": {
+    "value": [],
+    "status": "sourced",
+    "source": "fc-site: /talents/mage rank texts (build 1.60.1.71427; build 1.60.1.71542 of 18 Dec 2026 changes no talent)",
+    "note": "Teaches Presence of Mind (class.json)."
+   }
   },
   {
    "id": "arcane_mind",
@@ -266,7 +367,23 @@
     "5": "Increases your Intellect by 10% and increases the critical strike damage bonus of your Arcane spells by 100%."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "effects": {
+    "value": [
+     {
+      "kind": "intellect_percent",
+      "per_rank": 2
+     },
+     {
+      "kind": "crit_damage_percent",
+      "per_rank": 20,
+      "abilities": ["arcane_blast", "arcane_wrath", "arcane_missiles"]
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/mage rank texts (build 1.60.1.71427; build 1.60.1.71542 of 18 Dec 2026 changes no talent)",
+    "note": "+2% Intellect per rank (also raises the mana pool when the race gives it) and +20% of the crit bonus per rank on the Arcane spells; Arcane crits measured 2.0x in the Hyjal log."
+   }
   },
   {
    "id": "arcane_instability",
@@ -283,7 +400,22 @@
     "3": "Increases the damage done by your spells by 3% and your critical strike chance by 3%."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "effects": {
+    "value": [
+     {
+      "kind": "damage_percent",
+      "per_rank": 1
+     },
+     {
+      "kind": "crit_percent",
+      "per_rank": 1
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/mage rank texts (build 1.60.1.71427, read 17 Dec 2026)",
+    "note": "Spell damage and crit for every spell."
+   }
   },
   {
    "id": "arcane_power",
@@ -298,7 +430,13 @@
     "1": "For the next 15 sec, your spells deal 30% more damage while costing 30% more mana to cast."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "effects": {
+    "value": [],
+    "status": "sourced",
+    "source": "fc-site: /talents/mage rank texts (build 1.60.1.71427, read 17 Dec 2026)",
+    "note": "Teaches Arcane Power (class.json): 15 s of +30% spell damage and mana cost."
+   }
   },
   {
    "id": "incineration",
@@ -317,7 +455,19 @@
     "5": "Increases the critical strike chance of your Fire Blast, Ice Lance, Arcane Blast, and Scorch spells by 10%."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "effects": {
+    "value": [
+     {
+      "kind": "crit_percent",
+      "per_rank": 2,
+      "abilities": ["fire_blast", "scorch", "ice_lance", "arcane_blast"]
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/mage rank texts (build 1.60.1.71427, read 17 Dec 2026)",
+    "note": "Ice Lance and Arcane Blast are not simulated."
+   }
   },
   {
    "id": "accelerant",
@@ -336,7 +486,19 @@
     "5": "Reduces the casting time of your Fireball, Frostfire Bolt, and Arcane Wrath spells by 0.5 sec."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "effects": {
+    "value": [
+     {
+      "kind": "cast_time_seconds",
+      "per_rank": -0.1,
+      "abilities": ["fireball", "frostfire_bolt", "arcane_wrath"]
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/mage rank texts (build 1.60.1.71427, read 17 Dec 2026)",
+    "note": "Frostfire Bolt and Arcane Wrath are not simulated."
+   }
   },
   {
    "id": "ignite",
@@ -355,7 +517,19 @@
     "5": "Your critical strikes from Fire damage spells cause the target to burn for an additional 40% of your spell's damage over 4 sec."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "effects": {
+    "value": [
+     {
+      "kind": "crit_dot_percent",
+      "per_rank": 8,
+      "abilities": ["fireball", "fire_blast", "scorch", "pyroblast", "frostfire_bolt", "flamestrike", "blast_wave"]
+     }
+    ],
+    "status": "placeholder",
+    "source": "fc-site: /talents/mage rank texts (build 1.60.1.71427, read 17 Dec 2026)",
+    "note": "The passive `ignite` ability does the burning. Stacking is Classic's rule (placeholder)."
+   }
   },
   {
    "id": "flame_throwing",
@@ -371,7 +545,8 @@
     "2": "Increases the range of your Fire spells by 6 yards."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "sim_note": "no effect in the simulation yet"
   },
   {
    "id": "impact",
@@ -388,7 +563,8 @@
     "3": "Gives your Fire spells a 10% chance to stun the target for 2 sec."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "sim_note": "the stun does no damage"
   },
   {
    "id": "burning_soul",
@@ -405,7 +581,8 @@
     "3": "Gives your Fire spells a 70% chance to not lose casting time when you take damage and reduces the threat caused by your Fire spells by 30%."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "sim_note": "no one interrupts the cast"
   },
   {
    "id": "improved_flamestrike",
@@ -422,7 +599,19 @@
     "3": "Increases the critical strike chance of your Flamestrike spell by 15%."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "effects": {
+    "value": [
+     {
+      "kind": "crit_percent",
+      "per_rank": 5,
+      "abilities": ["flamestrike"]
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/mage rank texts (build 1.60.1.71427; build 1.60.1.71542 of 18 Dec 2026 changes no talent)",
+    "note": "+5% Flamestrike crit per rank."
+   }
   },
   {
    "id": "pyroblast",
@@ -437,7 +626,13 @@
     "1": "Hurls an immense fiery boulder that causes 101 to 131 Fire damage and an additional 44 Fire damage over 12 sec."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "effects": {
+    "value": [],
+    "status": "sourced",
+    "source": "fc-site: /talents/mage rank texts (build 1.60.1.71427; build 1.60.1.71542 of 18 Dec 2026 changes no talent)",
+    "note": "Teaches Pyroblast (class.json)."
+   }
   },
   {
    "id": "improved_fire_blast",
@@ -453,7 +648,19 @@
     "2": "Reduces the cooldown of your Fire Blast spell by 2 sec and increases its range by 15 yards."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "effects": {
+    "value": [
+     {
+      "kind": "cooldown_seconds",
+      "per_rank": -1,
+      "abilities": ["fire_blast"]
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/mage rank texts (build 1.60.1.71427, read 17 Dec 2026)",
+    "note": ""
+   }
   },
   {
    "id": "improved_scorch",
@@ -470,7 +677,19 @@
     "3": "Your Scorch spell has a 100% chance to cause your target to be vulnerable to Fire damage. This vulnerability increases all Fire damage you deal to your target by 3% and lasts 30 sec, stacking up to 5 times."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "effects": {
+    "value": [
+     {
+      "kind": "debuff_chance_percent",
+      "abilities": ["scorch"],
+      "by_rank": [33, 67, 100]
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/mage rank texts (build 1.60.1.71427, read 17 Dec 2026)",
+    "note": "Applied by Scorch (`vulnerability` in class.json)."
+   }
   },
   {
    "id": "improved_fire_ward",
@@ -486,7 +705,8 @@
     "2": "Causes your Fire Ward to have a 20% chance to reflect Fire spells while active."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "sim_note": "no effect in the simulation yet"
   },
   {
    "id": "heating_up",
@@ -501,7 +721,33 @@
     "1": "Non-periodic critical strikes with Fireball, Frostfire Bolt, Fire Blast, and Scorch reduce the cast time of your next Pyroblast cast within 20 sec by 25%, stacking up to 3 times. Fire Blast grants an additional stack every time it deals damage."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "effects": {
+    "value": [
+     {
+      "kind": "status_chance_percent",
+      "per_rank": 100,
+      "status": "heating_up",
+      "seconds": 20.0,
+      "abilities": ["fireball", "frostfire_bolt", "fire_blast", "scorch"]
+     },
+     {
+      "kind": "status_chance_percent",
+      "per_rank": 100,
+      "status": "heating_up_hit",
+      "abilities": ["fire_blast"]
+     },
+     {
+      "kind": "cast_time_stacks_percent",
+      "per_rank": 25,
+      "magnitude": 3,
+      "abilities": ["pyroblast"]
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/mage rank texts (build 1.60.1.71427; build 1.60.1.71542 of 18 Dec 2026 changes no talent)",
+    "note": "A crit of Fireball, Frostfire Bolt, Fire Blast or Scorch adds a stack (3 at most, 20 s from the latest): the next Pyroblast cast is 25% shorter per stack and uses them up; Fire Blast adds a stack on every damaging hit too. Presence of Mind uses the stacks up as well."
+   }
   },
   {
    "id": "master_of_elements",
@@ -518,7 +764,19 @@
     "3": "Your Fire and Frost critical strikes will refund 30% of their base mana cost."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "effects": {
+    "value": [
+     {
+      "kind": "crit_mana_refund_percent",
+      "per_rank": 10,
+      "abilities": ["fireball", "fire_blast", "scorch", "frostbolt", "pyroblast", "frostfire_bolt", "flamestrike", "blast_wave", "ice_lance", "cone_of_cold"]
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/mage rank texts (build 1.60.1.71427, read 17 Dec 2026)",
+    "note": "Refunds the rank's base mana cost before talents."
+   }
   },
   {
    "id": "critical_mass",
@@ -535,7 +793,19 @@
     "3": "Increases the critical strike chance of your Fire spells by 6%."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "effects": {
+    "value": [
+     {
+      "kind": "crit_percent",
+      "per_rank": 2,
+      "abilities": ["fireball", "fire_blast", "scorch", "pyroblast", "frostfire_bolt", "flamestrike", "blast_wave"]
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/mage rank texts (build 1.60.1.71427, read 17 Dec 2026)",
+    "note": ""
+   }
   },
   {
    "id": "blast_wave",
@@ -550,7 +820,13 @@
     "1": "A wave of flame radiates outward from the caster, damaging all enemies caught within the blast for 154 to 184 Fire damage, and Dazing them for 50% reduced movement speed for 6 sec."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "effects": {
+    "value": [],
+    "status": "sourced",
+    "source": "fc-site: /talents/mage rank texts (build 1.60.1.71427; build 1.60.1.71542 of 18 Dec 2026 changes no talent)",
+    "note": "Teaches Blast Wave (class.json)."
+   }
   },
   {
    "id": "fire_power",
@@ -567,7 +843,20 @@
     "3": "Increases the damage done by your Fire spells by 3% per your Fire effects on the target, up to a maximum increase of 12%. Effects which mix multiple schools of magic do not qualify."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "effects": {
+    "value": [
+     {
+      "kind": "damage_percent_per_effect",
+      "per_rank": 1,
+      "abilities": ["fireball", "fire_blast", "scorch", "pyroblast", "frostfire_bolt", "flamestrike", "blast_wave"],
+      "magnitude": 4
+     }
+    ],
+    "status": "placeholder",
+    "source": "fc-site: /talents/mage rank texts (build 1.60.1.71427, read 17 Dec 2026)",
+    "note": "Which effects count is assumed (placeholder): the target's running Fire damage over time effects (Fireball, Ignite) and the Improved Scorch vulnerability."
+   }
   },
   {
    "id": "combustion",
@@ -582,7 +871,13 @@
     "1": "When activated, this spell causes each of your Fire damage spell hits to increase your critical strike chance with Fire damage spells by 10%. This effect lasts until you have caused 3 non-periodic critical strikes with Fire spells."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "effects": {
+    "value": [],
+    "status": "sourced",
+    "source": "fc-site: /talents/mage rank texts (build 1.60.1.71427, read 17 Dec 2026)",
+    "note": "Teaches Combustion (class.json)."
+   }
   },
   {
    "id": "frost_warding",
@@ -598,7 +893,8 @@
     "2": "Increases the Armor and resistances granted by your Frost Armor and Ice Armor spells by 30%, gives your Frost Ward a 20% chance to negate the warded damage spell, and increases the amount absorbed by your Ice Barrier and Frost Ward by 20%."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "sim_note": "no effect in the simulation yet"
   },
   {
    "id": "improved_frostbolt",
@@ -617,7 +913,19 @@
     "5": "Reduces the casting time of your Frostbolt spell by 0.5 sec."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "effects": {
+    "value": [
+     {
+      "kind": "cast_time_seconds",
+      "per_rank": -0.1,
+      "abilities": ["frostbolt"]
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/mage rank texts (build 1.60.1.71427, read 17 Dec 2026)",
+    "note": ""
+   }
   },
   {
    "id": "precision",
@@ -634,7 +942,18 @@
     "3": "Improves your chance to hit with all spells by 6%."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "effects": {
+    "value": [
+     {
+      "kind": "hit_percent",
+      "per_rank": 2
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/mage rank texts (build 1.60.1.71427, read 17 Dec 2026)",
+    "note": ""
+   }
   },
   {
    "id": "ice_shards",
@@ -653,7 +972,19 @@
     "5": "Increases the critical strike damage bonus of your Frost spells by 100%."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "effects": {
+    "value": [
+     {
+      "kind": "crit_damage_percent",
+      "per_rank": 20,
+      "abilities": ["frostbolt", "frostfire_bolt", "ice_lance", "cone_of_cold"]
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/mage rank texts (build 1.60.1.71427, read 17 Dec 2026)",
+    "note": ""
+   }
   },
   {
    "id": "frostbite",
@@ -670,7 +1001,21 @@
     "3": "Gives your Chill effects a 15% chance to Freeze the target for 5 sec."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "effects": {
+    "value": [
+     {
+      "kind": "status_chance_percent",
+      "per_rank": 5,
+      "status": "frozen",
+      "seconds": 5.0,
+      "abilities": ["frostbolt", "frostfire_bolt", "cone_of_cold"]
+     }
+    ],
+    "status": "placeholder",
+    "source": "fc-site: /talents/mage rank texts (build 1.60.1.71427; build 1.60.1.71542 of 18 Dec 2026 changes no talent)",
+    "note": "5% per rank per landed Chill spell (Frostbolt, Frostfire Bolt, Cone of Cold) to Freeze the target for 5 s; spells against a Frozen target get Shatter and Ice Lance's bonus. Assumes the target can be frozen: many bosses are immune to freezing, check in game. A new freeze renews the 5 s."
+   }
   },
   {
    "id": "improved_frost_nova",
@@ -686,7 +1031,8 @@
     "2": "Reduces the cooldown of your Frost Nova spell by 4 sec."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "sim_note": "no effect in the simulation yet"
   },
   {
    "id": "permafrost",
@@ -703,7 +1049,8 @@
     "3": "Increases the duration of your Chill effects by 33% and reduces the target's speed by an additional 10%."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "sim_note": "no effect in the simulation yet"
   },
   {
    "id": "frost_channeling",
@@ -720,7 +1067,19 @@
     "3": "Reduces the mana cost of your Frost spells by 15% and reduces the threat caused by your Frost spells by 30%."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "effects": {
+    "value": [
+     {
+      "kind": "mana_cost_percent",
+      "per_rank": -5,
+      "abilities": ["frostbolt", "frostfire_bolt", "ice_lance", "cone_of_cold"]
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/mage rank texts (build 1.60.1.71427, read 17 Dec 2026)",
+    "note": ""
+   }
   },
   {
    "id": "improved_blizzard",
@@ -737,7 +1096,8 @@
     "3": "Adds a Chill effect to your Blizzard spell. This effect lowers the target's movement speed by 40% for 1.5 sec."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "sim_note": "no effect in the simulation yet"
   },
   {
    "id": "ice_lance",
@@ -752,7 +1112,13 @@
     "1": "Deals 28 to 32 Frost damage to an enemy target. Deals 300% increased damage to Frozen targets."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "effects": {
+    "value": [],
+    "status": "sourced",
+    "source": "fc-site: /talents/mage rank texts (build 1.60.1.71427; build 1.60.1.71542 of 18 Dec 2026 changes no talent)",
+    "note": "Teaches Ice Lance (class.json)."
+   }
   },
   {
    "id": "arctic_reach",
@@ -768,7 +1134,8 @@
     "2": "Increases the range of your Frostbolt, Ice Lance, and Blizzard spells and the radius of your Frost Nova and Cone of Cold spells by 20%."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "sim_note": "no effect in the simulation yet"
   },
   {
    "id": "ice_block",
@@ -783,7 +1150,8 @@
     "1": "You become encased in a block of ice, protecting you from all physical attacks and spells for 10 sec, but during that time you cannot attack, move, or cast spells."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "sim_note": "no effect in the simulation yet"
   },
   {
    "id": "shatter",
@@ -800,7 +1168,18 @@
     "3": "Increases the critical strike chance of all your spells against Frozen targets by 50%."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "effects": {
+    "value": [
+     {
+      "kind": "frozen_crit_percent",
+      "by_rank": [17, 33, 50]
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/mage rank texts (build 1.60.1.71427; build 1.60.1.71542 of 18 Dec 2026 changes no talent)",
+    "note": "+17 / +33 / +50% crit on all spells against a Frozen target (Frostbite or a Fingers of Frost charge)."
+   }
   },
   {
    "id": "improved_cone_of_cold",
@@ -817,7 +1196,19 @@
     "3": "Increases the damage dealt by your Cone of Cold spell by 35%."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "effects": {
+    "value": [
+     {
+      "kind": "damage_percent",
+      "by_rank": [12, 23, 35],
+      "abilities": ["cone_of_cold"]
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/mage rank texts (build 1.60.1.71427; build 1.60.1.71542 of 18 Dec 2026 changes no talent)",
+    "note": "+12 / +23 / +35% Cone of Cold damage."
+   }
   },
   {
    "id": "cold_snap",
@@ -832,7 +1223,13 @@
     "1": "Finishes the remaining cooldown on all your other Frost spells."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "effects": {
+    "value": [],
+    "status": "sourced",
+    "source": "fc-site: /talents/mage rank texts (build 1.60.1.71427; build 1.60.1.71542 of 18 Dec 2026 changes no talent)",
+    "note": "Teaches Cold Snap (class.json)."
+   }
   },
   {
    "id": "fingers_of_frost",
@@ -848,7 +1245,26 @@
     "2": "Gives your Chill effects a 15% chance to grant you the Fingers of Frost effect, which treats your next 2 spells cast as if the target were Frozen. Lasts 15 sec."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "effects": {
+    "value": [
+     {
+      "kind": "status_chance_percent",
+      "by_rank": [15, 15],
+      "status": "fingers_of_frost",
+      "seconds": 15.0,
+      "abilities": ["frostbolt", "frostfire_bolt", "cone_of_cold"]
+     },
+     {
+      "kind": "status_amount",
+      "by_rank": [1, 2],
+      "status": "fingers_of_frost"
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/mage rank texts (build 1.60.1.71427; build 1.60.1.71542 of 18 Dec 2026 changes no talent)",
+    "note": "15% per landed Chill spell: the next 1 / 2 spells cast count the target as Frozen for 15 s (a new proc renews the charges, not adds)."
+   }
   },
   {
    "id": "winter_s_chill",
@@ -867,7 +1283,28 @@
     "5": "Gives your Frostbolt and Fingers of Frost empowered Ice Lance spells a 100% chance to apply Winter's Chill, increasing the target's damage taken from your next Cone of Cold by 20% and it gains an additional 7% of your spell damage, stacking up to 5 times. Frostbolt's chance is reduced for ranks with shorter base cast times."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "effects": {
+    "value": [
+     {
+      "kind": "status_chance_percent",
+      "per_rank": 20,
+      "status": "winters_chill",
+      "seconds": 15.0,
+      "magnitude": 5,
+      "abilities": ["frostbolt"]
+     },
+     {
+      "kind": "status_chance_percent",
+      "per_rank": 20,
+      "status": "winters_chill_fof",
+      "abilities": ["ice_lance"]
+     }
+    ],
+    "status": "placeholder",
+    "source": "fc-site: /talents/mage rank texts (build 1.60.1.71427; build 1.60.1.71542 of 18 Dec 2026 changes no talent)",
+    "note": "A landed Frostbolt (20% per rank; the Dec 2026 hotfix scales it by cast time over the longest cast, 1 at the highest rank, which is all that is simulated) or a Fingers of Frost Ice Lance adds a Winter's Chill stack (5 at most): the next Cone of Cold takes 20% more damage and 7% of spell power more per stack and uses them up. Reading the tooltip as 'per stack' and the 15 s duration are placeholders (the tooltip gives none)."
+   }
   },
   {
    "id": "ice_barrier",
@@ -882,7 +1319,13 @@
     "1": "Shield yourself, absorbing 591 damage and increasing your Frost damage by 15% for 1 min. While shielded, your Frost damage is increased by an additional 5% and you do not lose casting time when you take damage."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "effects": {
+    "value": [],
+    "status": "sourced",
+    "source": "fc-site: /talents/mage rank texts (build 1.60.1.71427; build 1.60.1.71542 of 18 Dec 2026 changes no talent)",
+    "note": "Teaches Ice Barrier (class.json)."
+   }
   }
  ]
 }

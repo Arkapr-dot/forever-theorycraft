@@ -74,6 +74,8 @@ impl ClassRules for Hunter {
             hit_cap_percent,
             hit_percent: hit,
             sheet_crit_percent: 0.0, // set by derive_stats
+            spell_power: 0.0,
+            spell_crit_percent: 0.0,
             attack_interval,
             melee: None,
             energy: None,

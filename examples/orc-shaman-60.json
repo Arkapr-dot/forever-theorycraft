@@ -1,15 +1,64 @@
 {
   "class": "shaman",
-  "name": "Orc shaman",
+  "name": "Orc Enhancement shaman (dual wield, Windfury Weapon)",
   "race": "orc",
   "level": 60,
   "target_level_diff": 3,
-  "talents": {},
-  "rotation": [],
+  "talents": {
+    "thundering_strikes": 5,
+    "ancestral_knowledge": 3,
+    "mental_dexterity": 3,
+    "elemental_weapons": 3,
+    "shamanistic_focus": 1,
+    "toughness": 5,
+    "flurry": 5,
+    "stormstrike": 1,
+    "improved_stormstrike": 2,
+    "mental_quickness": 2,
+    "rage_of_the_farseer": 1,
+    "convection": 5,
+    "concussion": 5,
+    "reverberation": 5,
+    "elemental_devastation": 3,
+    "elemental_alacrity": 2
+  },
+  "rotation": [
+    "rage_of_the_farseer",
+    "stormstrike",
+    "earth_shock"
+  ],
+  "weapon_poisons": [
+    "windfury_weapon",
+    "windfury_weapon"
+  ],
+  "buffs": [
+    "strength_of_earth_totem",
+    "mark_of_the_wild",
+    "blessing_of_might",
+    "battle_shout"
+  ],
   "fight": {
     "duration_seconds": 180,
     "target_armor": 3731,
     "iterations": 1000,
     "seed": 1
+  },
+  "gear": {
+    "Head": 284086,
+    "Shoulder": 278660,
+    "Chest": 278509,
+    "Wrist": 279256,
+    "Hands": 278496,
+    "Waist": 278416,
+    "Legs": 278319,
+    "Feet": 278266,
+    "Neck": 278271,
+    "Back": 278412,
+    "Finger 1": 19384,
+    "Finger 2": 275981,
+    "Trinket 1": 280065,
+    "Trinket 2": 280060,
+    "Main Hand": 279261,
+    "Off Hand": 278227
   }
 }

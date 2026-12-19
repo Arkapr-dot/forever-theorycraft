@@ -1,6 +1,5 @@
-// Calls the Rust engine (WebAssembly) with JSON, in a background worker.
-// The worker imports the engine with ?url, which gives the file a content hash,
-// so a cached page and engine never mix versions.
+// Calls the Rust engine with JSON through backend.ts (native in the desktop app, else WebAssembly in a worker).
+import { runEngine } from "./backend";
 import { buffSubset, type BuffSummary } from "./buffs";
 import type { ItemDb } from "./items";
 import type { TalentTree } from "./talents";
@@ -34,7 +33,7 @@ export interface Character {
   /** A hunter weaves melee swings between Auto Shots; off when not set. */
   weave?: { weapon: Weapon; movement_speed_percent?: number };
   /** A hunter's pet (its white attack only); none when not set. Lone Wolf needs none. */
-  pet?: { family: string; swing_seconds?: number; happiness?: "happy" | "content" | "unhappy" };
+  pet?: { family: string; swing_seconds?: number; happiness?: "happy" | "content" | "unhappy"; abilities?: string[] };
   /** Combo points a finisher waits for (5 when not listed). */
   min_combo_points?: Record<string, number>;
   rotation_conditions?: Record<string, RotationCondition>;
@@ -42,6 +41,8 @@ export interface Character {
   ability_ranks?: Record<string, number>;
   weapon_skill: number; off_hand_weapon_skill?: number; ammo_dps: number; quiver_haste_percent: number; target_level_diff: number;
   mana: number; mp5: number; rotation: string[];
+  /** A warlock's summoned demon and the demon it sacrificed. */
+  demon?: string; demon_sacrificed?: string;
   /** Poisons put on [main hand, off hand] before the fight; older saves list them in the rotation. */
   weapon_poisons?: [string | null, string | null];
   /** Talent id to rank. */
@@ -72,13 +73,17 @@ export interface RotationCondition {
   /** Combo points on the target: at least / at most. */
   min_combo_points?: number; max_combo_points?: number;
   /** Mana at least this share of the maximum, in percent. */
-  min_mana_percent?: number;
+  min_mana_percent?: number; max_mana_percent?: number;
   /** Its own buff or damage over time may be recast with at most this many seconds left. */
   refresh_below?: number;
   /** A rotation ability whose buff or damage over time is up / down. */
   buff_up?: string; buff_down?: string;
   /** A rotation ability whose cooldown is ready / not ready. */
   ready?: string; not_ready?: string;
+  /** At least this many Eclipse charges are stored. */
+  min_charges?: number;
+  /** A spell state that must hold / must not hold, `name` or `name:count`: clearcast, missile_barrage, presence_of_mind, frozen, winters_chill, heating_up, arcane_blast. */
+  status?: string; status_down?: string;
 }
 export interface Weapon { min_damage: number; max_damage: number; speed: number; dagger?: boolean; /** Lower case kind: sword, dagger, fist_weapon, ... */ kind?: string }
 /** Melee attack table and off hand (melee classes); percentages 0 to 100, glance shares 0 to 1. */
@@ -96,9 +101,11 @@ export interface EnergyStats { max: number; per_tick: number; tick_seconds: numb
 export interface Stats {
   strength: number; agility: number; stamina: number; intellect: number; spirit: number; health: number; mana: number;
   weapon: Weapon; ammo_dps: number;
-  attack_power: number; crit_percent: number; miss_percent: number; hit_cap_percent: number; attack_interval: number;
+  attack_power: number; spell_power: number; crit_percent: number; miss_percent: number; hit_cap_percent: number; attack_interval: number;
   /** Character sheet values: hit from gear, race and talents, and crit before level suppression. */
   hit_percent: number; sheet_crit_percent: number;
+  /** Spell crit chance against the target of a class that fights in melee and casts (a paladin); 0 for others. */
+  spell_crit_percent: number;
   melee: MeleeStats | null; energy: EnergyStats | null;
   /** What the gear adds beyond the numbers above (only with gear). */
   gear?: GearSummary;
@@ -143,31 +150,13 @@ export interface RotationResult {
   evaluations: number; search_fights: number; iterations: number; gaps: Gap[];
 }
 
-// The engine runs in a worker (engine.worker.ts); calls are answered in order.
-let worker: Worker | undefined;
-let nextId = 0;
-const waiting = new Map<number, { resolve: (v: unknown) => void; reject: (e: Error) => void; progress?: (done: number, total: number) => void }>();
-
-function getWorker(): Worker {
-  if (!worker) {
-    worker = new Worker(new URL("./engine.worker.ts", import.meta.url), { type: "module" });
-    worker.onmessage = (m: MessageEvent<{ id: number; ok: boolean; text: string } | { id: number; done: number; total: number }>) => {
-      if ("done" in m.data) { waiting.get(m.data.id)?.progress?.(m.data.done, m.data.total); return; }
-      const w = waiting.get(m.data.id);
-      waiting.delete(m.data.id);
-      const out = JSON.parse(m.data.text);
-      if (m.data.ok) w?.resolve(out); else w?.reject(new Error(out.error));
-    };
-  }
-  return worker;
-}
-
 export function call<T>(command: "stats" | "sim" | "weights" | "rotation", data: ClassData, character: Character,
   progress?: (done: number, total: number) => void, items?: ItemDb): Promise<T> {
-  const id = nextId++;
-  return new Promise<T>((resolve, reject) => {
-    waiting.set(id, { resolve: resolve as (v: unknown) => void, reject, progress });
-    getWorker().postMessage({ id, request: JSON.stringify({ command, data, character, items, buffs: character.buffs?.length ? buffSubset(character.buffs) : undefined }) });
+  const request = JSON.stringify({ command, data, character, items, buffs: character.buffs?.length ? buffSubset(character.buffs) : undefined });
+  return runEngine(request, progress).then((r) => {
+    const out = JSON.parse(r.text);
+    if (!r.ok) throw new Error(out.error);
+    return out as T;
   });
 }
 

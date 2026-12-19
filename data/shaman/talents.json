@@ -20,7 +20,19 @@
     "5": "Reduces the mana cost of your Shock, Lightning Bolt, and Chain Lightning spells by 10%."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "effects": {
+    "value": [
+     {
+      "kind": "mana_cost_percent",
+      "per_rank": -2,
+      "abilities": ["earth_shock", "flame_shock", "frost_shock", "lightning_bolt", "chain_lightning"]
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/shaman (build 1.60.1.71427, read 15 Dec 2026)",
+    "note": "Mana cost of shocks, Lightning Bolt and Chain Lightning -2% per rank (tooltip)."
+   }
   },
   {
    "id": "concussion",
@@ -39,7 +51,19 @@
     "5": "Increases the damage done by your Lightning Bolt, Chain Lightning, and Earth Shock spells by 5%."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "effects": {
+    "value": [
+     {
+      "kind": "damage_percent",
+      "per_rank": 1,
+      "abilities": ["earth_shock", "lightning_bolt", "chain_lightning"]
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/shaman (build 1.60.1.71427, read 15 Dec 2026)",
+    "note": "Damage of Lightning Bolt, Chain Lightning and Earth Shock +1% per rank (tooltip)."
+   }
   },
   {
    "id": "elemental_devastation",
@@ -56,7 +80,23 @@
     "3": "Your Critical Strikes with direct damage spells increase your chance to get a Critical Strike with melee attacks by 9% for 10 sec."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "effects": {
+    "value": [
+     {
+      "kind": "crit_percent",
+      "per_rank": 3,
+      "trigger": {
+       "on": "crit",
+       "abilities": ["earth_shock", "flame_shock", "frost_shock", "lightning_bolt", "chain_lightning", "fire_nova"],
+       "seconds": 10.0
+      }
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/shaman (build 1.60.1.71427, read 15 Dec 2026)",
+    "note": "A critical direct spell gives +3% melee crit per rank for 10 s (tooltip). Melee only, not spells."
+   }
   },
   {
    "id": "reverberation",
@@ -75,7 +115,19 @@
     "5": "Reduces the cooldown of your Shock spells by 1.0 sec."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "effects": {
+    "value": [
+     {
+      "kind": "cooldown_seconds",
+      "per_rank": -0.2,
+      "abilities": ["earth_shock", "flame_shock", "frost_shock"]
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/shaman (build 1.60.1.71427, read 15 Dec 2026)",
+    "note": "Shock cooldown -0.2 s per rank (1.0 s at rank 5; tooltip), so 5 s at rank 5."
+   }
   },
   {
    "id": "elemental_alacrity",
@@ -92,7 +144,19 @@
     "3": "Reduces the cast time of your Lightning Bolt and Chain Lightning spells by 0.50 sec."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "effects": {
+    "value": [
+     {
+      "kind": "cast_time_seconds",
+      "by_rank": [-0.17, -0.33, -0.5],
+      "abilities": ["lightning_bolt", "chain_lightning"]
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/shaman (build 1.60.1.71427, read 15 Dec 2026)",
+    "note": "Lightning Bolt and Chain Lightning cast 0.17/0.33/0.5 s faster (tooltip)."
+   }
   },
   {
    "id": "call_of_flame",
@@ -109,7 +173,24 @@
     "3": "Increases the damage done by your Fire Totems and by your Flame Shock and Fire Nova spells by 15%, as well as increases the duration of your Flame Shock spell by 9 sec."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "effects": {
+    "value": [
+     {
+      "kind": "damage_percent",
+      "per_rank": 5,
+      "abilities": ["flame_shock", "fire_nova", "searing_totem", "magma_totem"]
+     },
+     {
+      "kind": "duration_seconds",
+      "per_rank": 3,
+      "abilities": ["flame_shock"]
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/shaman (build 1.60.1.71427, read 15 Dec 2026)",
+    "note": "Fire totems, Flame Shock and Fire Nova +5% damage per rank, Flame Shock lasts 3 s longer per rank (tooltip); the longer Flame Shock adds ticks of the same size."
+   }
   },
   {
    "id": "elemental_focus",
@@ -124,7 +205,18 @@
     "1": "Gives you a 10% chance to enter a Clearcasting state after casting any Fire, Frost, or Nature damage spell. The Clearcasting state reduces the mana cost of your next damage spell by 100%."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "effects": {
+    "value": [
+     {
+      "kind": "clearcasting_percent",
+      "per_rank": 10
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/shaman (build 1.60.1.71427, read 15 Dec 2026)",
+    "note": "10% chance after a damage spell (shock, Lightning Bolt, Chain Lightning, Fire Nova) that the next damage spell costs no mana (tooltip). Totems neither start nor use it."
+   }
   },
   {
    "id": "elemental_warding",
@@ -141,7 +233,8 @@
     "3": "Reduces damage taken from Fire, Frost, and Nature effects by 10%."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "sim_note": "Damage taken, pushback from hits, immobilize or range: no effect on damage dealt (the simulation has no incoming attacks and does not move)."
   },
   {
    "id": "trial_by_fire",
@@ -157,7 +250,29 @@
     "2": "Increases the damage done by your Fire Nova spell by 20% and reduces its cooldown by 4 sec, and increases the duration of your Magma Totem by 20 sec."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "effects": {
+    "value": [
+     {
+      "kind": "damage_percent",
+      "per_rank": 10,
+      "abilities": ["fire_nova"]
+     },
+     {
+      "kind": "cooldown_seconds",
+      "per_rank": -2,
+      "abilities": ["fire_nova"]
+     },
+     {
+      "kind": "duration_seconds",
+      "per_rank": 10,
+      "abilities": ["magma_totem"]
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/shaman (build 1.60.1.71427, read 15 Dec 2026)",
+    "note": "Fire Nova +10% damage and 2 s shorter cooldown per rank, Magma Totem 10 s longer per rank (tooltip)."
+   }
   },
   {
    "id": "eye_of_the_storm",
@@ -174,7 +289,8 @@
     "3": "Gives your Lightning Bolt and Chain Lightning spells a 70% chance to not lose casting time when you take damage."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "sim_note": "Damage taken, pushback from hits, immobilize or range: no effect on damage dealt (the simulation has no incoming attacks and does not move)."
   },
   {
    "id": "earthbound",
@@ -189,7 +305,8 @@
     "1": "Your Earthbind Totem Immobilizes nearby targets for 5 sec when cast."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "sim_note": "Damage taken, pushback from hits, immobilize or range: no effect on damage dealt (the simulation has no incoming attacks and does not move)."
   },
   {
    "id": "elemental_reach",
@@ -205,7 +322,8 @@
     "2": "Increases the range of your Lightning Bolt, Chain Lightning, and Fire Nova spells by 6 yards."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "sim_note": "Damage taken, pushback from hits, immobilize or range: no effect on damage dealt (the simulation has no incoming attacks and does not move)."
   },
   {
    "id": "call_of_thunder",
@@ -220,7 +338,24 @@
     "1": "Increases the critical strike chance of your Lightning Bolt and Chain Lightning spells by 5% and reduces their Mana cost by 50%."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "effects": {
+    "value": [
+     {
+      "kind": "crit_percent",
+      "per_rank": 5,
+      "abilities": ["lightning_bolt", "chain_lightning"]
+     },
+     {
+      "kind": "mana_cost_percent",
+      "per_rank": -50,
+      "abilities": ["lightning_bolt", "chain_lightning"]
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/shaman (build 1.60.1.71427, read 15 Dec 2026)",
+    "note": "Lightning Bolt and Chain Lightning +5% crit and half the mana cost (tooltip)."
+   }
   },
   {
    "id": "lightning_overload",
@@ -237,7 +372,19 @@
     "3": "Gives your Lightning Bolt and Chain Lightning spells a 30% chance to cast a second, similar spell on the same target at no additional cost that causes half damage and no threat."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "effects": {
+    "value": [
+     {
+      "kind": "lightning_overload_percent",
+      "per_rank": 10,
+      "abilities": ["lightning_bolt", "chain_lightning"]
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/shaman (build 1.60.1.71427, read 15 Dec 2026)",
+    "note": "A cast of Lightning Bolt or Chain Lightning has a 10% chance per rank to cast a second one for half damage at no cost (tooltip). The second rolls its own hit and crit."
+   }
   },
   {
    "id": "elemental_fury",
@@ -256,7 +403,19 @@
     "5": "Increases the critical strike damage bonus of your Searing and Magma Totems and your Fire, Frost, and Nature spells by 100%."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "effects": {
+    "value": [
+     {
+      "kind": "crit_damage_percent",
+      "per_rank": 20,
+      "abilities": ["earth_shock", "flame_shock", "frost_shock", "lightning_bolt", "chain_lightning", "fire_nova", "searing_totem", "magma_totem"]
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/shaman (build 1.60.1.71427, read 15 Dec 2026)",
+    "note": "Crit damage bonus of Fire, Frost and Nature spells and the Searing and Magma Totems +20% per rank (tooltip): a 1.5x crit becomes 2.0x at rank 5."
+   }
   },
   {
    "id": "lightning_mastery",
@@ -271,7 +430,13 @@
     "1": "Gain mastery over Lightning, reducing the cast time of your Lightning Bolt spell by 0.5 sec, and removing the cooldown from your Chain Lightning spell. Lasts 15 sec."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "effects": {
+    "value": [],
+    "status": "sourced",
+    "source": "data/shaman/class.json: the ability of the same name",
+    "note": "Teaches Lightning Mastery (data/shaman/class.json): the ability of the same name."
+   }
   },
   {
    "id": "earth_s_grasp",
@@ -287,7 +452,8 @@
     "2": "Increases the health of your Stoneclaw Totem by 50% and the radius of your Earthbind Totem by 20%."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "sim_note": "Survival, threat, crowd control or movement: no effect on damage dealt."
   },
   {
    "id": "thundering_strikes",
@@ -306,7 +472,18 @@
     "5": "Improves your chance to get a critical strike with all spells and attacks by 5%."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "effects": {
+    "value": [
+     {
+      "kind": "crit_percent",
+      "per_rank": 1
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/shaman (build 1.60.1.71427, read 15 Dec 2026)",
+    "note": "+1% crit per rank on all spells and attacks (tooltip); Forever: no equipped weapon needed (hotfix Nov 2026). Treated as melee and shock crit, suppressed like gear crit."
+   }
   },
   {
    "id": "ancestral_knowledge",
@@ -325,7 +502,18 @@
     "5": "Increases your Intellect by 10%."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "effects": {
+    "value": [
+     {
+      "kind": "intellect_percent",
+      "per_rank": 2
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/shaman (build 1.60.1.71427, read 15 Dec 2026)",
+    "note": "Total intellect +2% per rank (tooltip, 10% at rank 5): more mana, and Mental Dexterity attack power and Mental Quickness spell power follow it."
+   }
   },
   {
    "id": "guardian_totems",
@@ -341,7 +529,8 @@
     "2": "Increases the amount of damage reduced by your Stoneskin Totem and Windwall Totem by 20% and reduces the cooldown of your Grounding Totem by 2 sec."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "sim_note": "Survival, threat, crowd control or movement: no effect on damage dealt."
   },
   {
    "id": "mental_dexterity",
@@ -358,7 +547,18 @@
     "3": "Increases your Attack Power by an amount equal to 100% of your Intellect."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "effects": {
+    "value": [
+     {
+      "kind": "attack_power_per_intellect",
+      "by_rank": [0.33, 0.66, 1.0]
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/shaman (build 1.60.1.71427, read 15 Dec 2026)",
+    "note": "Attack power equal to 33/66/100% of intellect (tooltip; hotfix 12 Nov 2026 lowered it from 50/100/150%). Counts total intellect incl. gear and buffs."
+   }
   },
   {
    "id": "improved_lightning_shield",
@@ -375,7 +575,8 @@
     "3": "Increases the damage done by your Lightning Shield orbs by 15%."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "sim_note": "Lightning Shield damages attackers: the simulation has no incoming attacks, so the shield and this talent deal nothing (a gap if the boss hits the shaman)."
   },
   {
    "id": "elemental_weapons",
@@ -392,7 +593,29 @@
     "3": "Increases the melee attack power bonus of your Rockbiter Weapon by 20%, your Windfury Weapon effect by 40% and increases the damage caused by your Flametongue Weapon and Frostbrand Weapon by 15%."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "effects": {
+    "value": [
+     {
+      "kind": "weapon_proc_power_percent",
+      "by_rank": [13.0, 27.0, 40.0],
+      "abilities": ["windfury_weapon"]
+     },
+     {
+      "kind": "weapon_proc_power_percent",
+      "by_rank": [7.0, 13.0, 20.0],
+      "abilities": ["rockbiter_weapon"]
+     },
+     {
+      "kind": "weapon_proc_power_percent",
+      "per_rank": 5,
+      "abilities": ["flametongue_weapon", "frostbrand_weapon"]
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/shaman (build 1.60.1.71427, read 15 Dec 2026)",
+    "note": "Windfury Weapon extra attack power +13/27/40%, Rockbiter Weapon attack power +7/13/20%, Flametongue and Frostbrand Weapon damage +5% per rank (tooltip)."
+   }
   },
   {
    "id": "shamanistic_focus",
@@ -407,7 +630,19 @@
     "1": "Reduces the mana cost of your Shock and Lightning Shield spells by 45%."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "effects": {
+    "value": [
+     {
+      "kind": "mana_cost_percent",
+      "per_rank": -45,
+      "abilities": ["earth_shock", "flame_shock", "frost_shock"]
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/shaman (build 1.60.1.71427, read 15 Dec 2026)",
+    "note": "Shock mana cost -45% (tooltip). Lightning Shield is not simulated."
+   }
   },
   {
    "id": "anticipation",
@@ -424,7 +659,8 @@
     "3": "Increases your chance to dodge by an additional 6%."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "sim_note": "Survival, threat, crowd control or movement: no effect on damage dealt."
   },
   {
    "id": "toughness",
@@ -443,7 +679,18 @@
     "5": "Increases your Stamina by 10%."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "effects": {
+    "value": [
+     {
+      "kind": "stamina_percent",
+      "per_rank": 2
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/shaman (build 1.60.1.71427, read 15 Dec 2026)",
+    "note": "Total stamina +2% per rank (tooltip): more health only; stamina adds no damage, so DPS does not move."
+   }
   },
   {
    "id": "flurry",
@@ -462,7 +709,19 @@
     "5": "Increases your attack speed by 30% for your next 3 swings after dealing a melee critical strike."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "effects": {
+    "value": [
+     {
+      "kind": "swing_haste_on_crit_percent",
+      "per_rank": 6,
+      "magnitude": 3.0
+     }
+    ],
+    "status": "placeholder",
+    "source": "fc-site: /talents/shaman (build 1.60.1.71427, read 15 Dec 2026)",
+    "note": "+6% per rank melee attack speed for the next 3 swings after a melee crit (tooltip). As for the warrior: an auto swing timer uses one charge, a landed melee direct-damage ability uses one, a new crit refills 3. Shocks neither start nor use it."
+   }
   },
   {
    "id": "stormstrike",
@@ -477,7 +736,25 @@
     "1": "Instantly strike for 100% weapon damage and increase the damage you deal to the target with your next Lightning Bolt, Chain Lightning, or Earth Shock spell by 20% for 12 sec."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "effects": {
+    "value": [
+     {
+      "kind": "damage_percent",
+      "per_rank": 20,
+      "abilities": ["lightning_bolt", "chain_lightning", "earth_shock"],
+      "trigger": {
+       "on": "hit",
+       "abilities": ["stormstrike"],
+       "seconds": 12.0,
+       "single_use": true
+      }
+     }
+    ],
+    "status": "sourced",
+    "source": "data/shaman/class.json: the ability of the same name, fc-site: /talents/shaman (build 1.60.1.71427, read 15 Dec 2026)",
+    "note": "Teaches Stormstrike (data/shaman/class.json). Its hit also makes the next Lightning Bolt, Chain Lightning or Earth Shock deal 20% more for 12 s (tooltip); a spell that misses does not use it up (patch notes)."
+   }
   },
   {
    "id": "improved_ghost_wolf",
@@ -493,7 +770,8 @@
     "2": "Reduces the cast time of your Ghost Wolf spell by 3.0 sec, and Ghost Wolf may be used indoors."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "sim_note": "Survival, threat, crowd control or movement: no effect on damage dealt."
   },
   {
    "id": "spirit_weapons",
@@ -508,7 +786,8 @@
     "1": "Gives a chance to parry enemy melee attacks, reduces all threat generated by your attacks by 30% while Rockbiter Weapon is not active, and increases all threat generated by 30% while Rockbiter Weapon is active."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "sim_note": "Survival, threat, crowd control or movement: no effect on damage dealt."
   },
   {
    "id": "mental_quickness",
@@ -524,7 +803,18 @@
     "2": "Increases your spell damage and healing by up to 30% of your Intellect."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "effects": {
+    "value": [
+     {
+      "kind": "spell_damage_per_intellect",
+      "per_rank": 0.15
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/shaman (build 1.60.1.71427, read 15 Dec 2026)",
+    "note": "Spell damage +15% of intellect per rank (tooltip, 30% at rank 2); it feeds the spell power bonus of shocks and bolts."
+   }
   },
   {
    "id": "improved_stormstrike",
@@ -540,7 +830,24 @@
     "2": "When you Stormstrike, you have a 100% chance to gain 50% mana regeneration while casting spells for 15 sec, and Stormstrike's cooldown has a 100% chance to reset each time you Dodge or Parry."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "effects": {
+    "value": [
+     {
+      "kind": "regen_while_casting_percent",
+      "by_rank": [50.0, 50.0],
+      "trigger": {
+       "on": "hit",
+       "abilities": ["stormstrike"],
+       "seconds": 15.0,
+       "chance_percent_per_rank": 50.0
+      }
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/shaman (build 1.60.1.71427, read 15 Dec 2026)",
+    "note": "Stormstrike gives 50% mana regeneration while casting for 15 s, with a 50%/100% chance by rank (tooltip). The cooldown reset on a dodge or parry of the shaman is not simulated: the boss does not attack in this simulation (a gap)."
+   }
   },
   {
    "id": "maelstrom_weapon",
@@ -559,7 +866,26 @@
     "5": "Increases your chance to hit with spells by 9% and when you deal damage with a melee attack, you have a chance (based on weapon speed) to reduce the cast time and Mana cost of your next Lightning Bolt spell by 20% and to increase its damage by 15%. Stacks up to 5 times. Lasts 30 sec. Activates about 10 times per minute."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "effects": {
+    "value": [
+     {
+      "kind": "maelstrom_weapon",
+      "by_rank": [6.0, 7.0, 8.0, 9.0, 10.0]
+     },
+     {
+      "kind": "maelstrom_damage_percent",
+      "per_rank": 3
+     },
+     {
+      "kind": "spell_hit_percent",
+      "by_rank": [1.0, 3.0, 5.0, 7.0, 9.0]
+     }
+    ],
+    "status": "placeholder",
+    "source": "fc-site: /talents/shaman (build 1.60.1.71427, read 15 Dec 2026)",
+    "note": "6/7/8/9/10 procs per minute for a 1.0 s weapon scale with weapon speed: the chance per hit is procs per minute x weapon speed / 60 (tooltip: 60% with 5 points and a 3.6 s weapon). Each stack: -20% cast time and mana cost and +3% damage per rank on the next Lightning Bolt, 5 stacks, 30 s. Assumed: a stack refreshes the 30 s, any landed melee hit (white, ability, extra attack) can proc, and the stacks are emptied when the bolt lands."
+   }
   },
   {
    "id": "rage_of_the_farseer",
@@ -574,7 +900,13 @@
     "1": "Increases your attack speed by 30% for 25 sec."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "effects": {
+    "value": [],
+    "status": "sourced",
+    "source": "data/shaman/class.json: the ability of the same name",
+    "note": "Teaches Rage of the Farseer (data/shaman/class.json): the ability of the same name."
+   }
   },
   {
    "id": "improved_healing_wave",
@@ -593,7 +925,8 @@
     "5": "Reduces the casting time of your Healing Wave spell by 0.5 sec."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "sim_note": "Healing, threat or reincarnation: no effect on damage dealt."
   },
   {
    "id": "tidal_focus",
@@ -612,7 +945,18 @@
     "5": "Reduces the Mana cost of your healing spells by 5% and improves your chance to hit by 5%."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "effects": {
+    "value": [
+     {
+      "kind": "spell_hit_percent",
+      "per_rank": 1
+     }
+    ],
+    "status": "placeholder",
+    "source": "fc-site: /talents/shaman (build 1.60.1.71427, read 15 Dec 2026)",
+    "note": "+1% hit per rank (tooltip says \"improves your chance to hit\"); treated as spell hit only. The healing mana cost part is not DPS."
+   }
   },
   {
    "id": "mindfulness",
@@ -629,7 +973,18 @@
     "3": "Allows 50% of your Mana regeneration to continue while casting."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "effects": {
+    "value": [
+     {
+      "kind": "regen_while_casting_percent",
+      "by_rank": [17.0, 33.0, 50.0]
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/shaman (build 1.60.1.71427, read 15 Dec 2026)",
+    "note": "17/33/50% of mana regeneration continues while casting (tooltip)."
+   }
   },
   {
    "id": "natural_grace",
@@ -646,7 +1001,8 @@
     "3": "Reduces the threat generated by your spells by 15%."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "sim_note": "Healing, threat or reincarnation: no effect on damage dealt."
   },
   {
    "id": "totemic_focus",
@@ -665,7 +1021,19 @@
     "5": "Reduces the Mana cost of your totems and any spells that summon or move them by 25%."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "effects": {
+    "value": [
+     {
+      "kind": "mana_cost_percent",
+      "per_rank": -5,
+      "abilities": ["searing_totem", "magma_totem"]
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/shaman (build 1.60.1.71427, read 15 Dec 2026)",
+    "note": "Totem mana cost -5% per rank (tooltip)."
+   }
   },
   {
    "id": "improved_reincarnation",
@@ -681,7 +1049,8 @@
     "2": "Reduces the cooldown of your Reincarnation spell by 20 min, increases your maximum health by 4%, and increases the amount of health and Mana you reincarnate with by an additional 20%."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "sim_note": "Healing, threat or reincarnation: no effect on damage dealt."
   },
   {
    "id": "ancestral_healing",
@@ -698,7 +1067,8 @@
     "3": "Increases your target's armor value by 25% for 15 sec after getting a critical effect from one of your healing spells."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "sim_note": "Healing, threat or reincarnation: no effect on damage dealt."
   },
   {
    "id": "healing_focus",
@@ -715,7 +1085,8 @@
     "3": "Gives your healing spells a 70% chance to not lose casting time when you take damage."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "sim_note": "Healing, threat or reincarnation: no effect on damage dealt."
   },
   {
    "id": "water_shield",
@@ -730,7 +1101,13 @@
     "1": "The caster is surrounded by 3 globes of water. When a spell, melee, or ranged attack hits the caster or when one of the caster's spells gets a critical result, 2% of maximum mana is restored to the caster, expending one water globe. Only one globe will activate every few seconds. Lasts 10 min.\n\nOnly one Elemental Shield can be active on the Shaman at any one time."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "effects": {
+    "value": [],
+    "status": "sourced",
+    "source": "data/shaman/class.json: the ability of the same name",
+    "note": "Teaches Water Shield (data/shaman/class.json): the ability of the same name."
+   }
   },
   {
    "id": "tidal_mastery",
@@ -749,7 +1126,8 @@
     "5": "Increases the critical effect chance of your healing spells by 5%."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "sim_note": "Healing, threat or reincarnation: no effect on damage dealt."
   },
   {
    "id": "restorative_totems",
@@ -768,7 +1146,8 @@
     "5": "Increases the effect of your Mana Spring Totem by 25% and increases the effect of your Healing Stream Totem by 50%."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "sim_note": "Mana Spring and Healing Stream Totem strength: the totems are not in the simulation (group mana regeneration totems are an open gap)."
   },
   {
    "id": "mana_tide_totem",
@@ -783,7 +1162,13 @@
     "1": "Summons a Mana Tide Totem with 5 health at the feet of the caster for 12 sec that restores 88 mana every 3 seconds to group members within 30 yards."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "effects": {
+    "value": [],
+    "status": "sourced",
+    "source": "data/shaman/class.json: the ability of the same name",
+    "note": "Teaches Mana Tide Totem (data/shaman/class.json): the ability of the same name."
+   }
   },
   {
    "id": "healing_way",
@@ -800,7 +1185,8 @@
     "3": "Increases the amount healed by your Healing Wave spell by 25%."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "sim_note": "Healing, threat or reincarnation: no effect on damage dealt."
   },
   {
    "id": "nature_s_swiftness",
@@ -815,7 +1201,13 @@
     "1": "When activated, your next Nature spell with a casting time less than 10 sec. becomes an instant cast spell."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "effects": {
+    "value": [],
+    "status": "sourced",
+    "source": "data/shaman/class.json: the ability of the same name",
+    "note": "Teaches Nature's Swiftness (data/shaman/class.json): the ability of the same name."
+   }
   },
   {
    "id": "purification",
@@ -834,7 +1226,8 @@
     "5": "Increases the effectiveness of your healing spells by 10%."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "sim_note": "Healing, threat or reincarnation: no effect on damage dealt."
   },
   {
    "id": "riptide",
@@ -849,7 +1242,8 @@
     "1": "Heals a friendly target for 445 over 15 sec, and increases the effectiveness of your Chain Heal casts directly on that target by 25%."
    },
    "status": "sourced",
-   "evidence": "client_data"
+   "evidence": "client_data",
+   "sim_note": "Healing, threat or reincarnation: no effect on damage dealt."
   }
  ]
 }
