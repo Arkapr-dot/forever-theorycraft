@@ -62,7 +62,7 @@ impl ClassRules for Paladin {
             + spell_bonus
             - v("crit_suppression_per_level")? * diff)
             .max(0.0);
-        let spell_damage = c.gear_spell_damage + t.spell_damage_per_intellect * a.intellect;
+        let spell_damage = c.gear_spell_power + t.spell_damage_per_intellect * a.intellect;
 
         let attack_interval = weapon.speed
             / (1.0 + a.racials.haste_percent / 100.0)
@@ -90,7 +90,7 @@ impl ClassRules for Paladin {
             hit_cap_percent: table.hit_cap_percent,
             hit_percent: hit,
             sheet_crit_percent: 0.0, // set by derive_stats
-            spell_damage,
+            spell_power: spell_damage,
             spell_crit_percent,
             attack_interval,
             gaps: Vec::new(),
@@ -117,7 +117,7 @@ impl ClassRules for Paladin {
             ("crit_percent", 1.0, |c, d| c.gear_crit_percent += d),
             ("hit_percent", 1.0, |c, d| c.gear_hit_percent += d),
             ("intellect", 20.0, |c, d| c.intellect += d),
-            ("spell_damage", 20.0, |c, d| c.gear_spell_damage += d),
+            ("spell_damage", 20.0, |c, d| c.gear_spell_power += d),
         ]
     }
 }

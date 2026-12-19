@@ -13,7 +13,7 @@ const when: { id: string; text: string; cond?: RotationCondition }[] = [
 ];
 const whenOf = (k?: RotationCondition) => (k?.min_targets ?? 1) >= 2 ? "aoe" : (k?.max_targets ?? Infinity) <= 1 ? "single" : "always";
 
-type NumKey = "min_energy" | "min_rage" | "max_energy" | "min_combo_points" | "max_combo_points" | "min_mana_percent" | "refresh_below";
+type NumKey = "min_energy" | "min_rage" | "max_energy" | "min_combo_points" | "max_combo_points" | "min_mana_percent" | "max_mana_percent" | "refresh_below";
 type IdKey = "buff_up" | "buff_down" | "ready" | "not_ready";
 
 /** A short summary of an entry's conditions beyond the target count, for example "energy ≥ 60 · 5+ CP · Slice and dice up". */
@@ -26,11 +26,14 @@ function summary(k?: RotationCondition) {
   if (k.min_combo_points !== undefined) out.push(`${k.min_combo_points}+ CP`);
   if (k.max_combo_points !== undefined) out.push(`≤ ${k.max_combo_points} CP`);
   if (k.min_mana_percent !== undefined) out.push(`mana ≥ ${k.min_mana_percent}%`);
+  if (k.max_mana_percent !== undefined) out.push(`mana ≤ ${k.max_mana_percent}%`);
   if (k.refresh_below !== undefined) out.push(`refresh ≤ ${k.refresh_below} s left`);
   if (k.buff_up) out.push(`${label(k.buff_up)} up`);
   if (k.buff_down) out.push(`${label(k.buff_down)} down`);
   if (k.ready) out.push(`${label(k.ready)} ready`);
   if (k.not_ready) out.push(`${label(k.not_ready)} not ready`);
+  if (k.status) out.push(`while ${k.status.replace("_", " ")}`);
+  if (k.status_down) out.push(`not while ${k.status_down.replace("_", " ")}`);
   return out.join(" · ");
 }
 
@@ -156,12 +159,14 @@ export function Rotation({ c, data, update, status, progress, found, setFound, f
     );
   };
   // Weapon poisons are put on the weapons in Equipment, not used from the rotation.
-  const abilities = Object.keys(data.abilities).filter((a) => !data.abilities[a].value.weapon_proc);
+  const abilities = Object.keys(data.abilities).filter((a) => !data.abilities[a].value.weapon_proc && !data.abilities[a].value.passive);
   /** An ability granted by a talent the build lacks: the engine skips it. */
   const needsTalent = (a: string) => {
     const t = data.abilities[a]?.value.talent;
     return typeof t === "string" && !(c.talents?.[t] ?? 0);
   };
+  /** A melee ability a hunter uses on a weaving trip: without a weave the engine refuses the rotation. */
+  const needsWeave = (a: string) => Boolean(data.abilities[a]?.value.weave) && !c.weave;
   const move = (from: number, to: number) => update((n) => {
     if (to < 0 || to >= n.rotation.length) return;
     const [x] = n.rotation.splice(from, 1);
@@ -179,7 +184,7 @@ export function Rotation({ c, data, update, status, progress, found, setFound, f
             <GripVertical size={16} className="grip" aria-hidden />
             <span className="rank">{i + 1}</span>
             <GameIcon icon={iconOf(data, a)} name={label(a)} size={30} dim={needsTalent(a)} />
-            <span className="abname">{label(a)}{needsTalent(a) && <small> · needs talent</small>}
+            <span className="abname">{label(a)}{needsTalent(a) && <small> · needs talent</small>}{needsWeave(a) && <small> · needs melee weaving</small>}
               {(summary(c.rotation_conditions?.[a]) || c.ability_ranks?.[a] !== undefined) && <small className="condsum">
                 {[rankText(a), summary(c.rotation_conditions?.[a])].filter(Boolean).join(" · ")}</small>}</span>
             {!data.abilities[a]?.value.weapon_proc && (
@@ -213,6 +218,7 @@ export function Rotation({ c, data, update, status, progress, found, setFound, f
                 {usesCombo && num(a, "min_combo_points", "Combo points at least")}
                 {usesCombo && num(a, "max_combo_points", "Combo points at most")}
                 {usesMana && num(a, "min_mana_percent", "Mana at least %")}
+                {usesMana && num(a, "max_mana_percent", "Mana at most %")}
                 {lasts(a) && num(a, "refresh_below", "Refresh with s left", 0.5)}
                 {pick(a, "buff_up", "Only while up", c.rotation.filter(lasts))}
                 {pick(a, "buff_down", "Only while down", c.rotation.filter(lasts))}

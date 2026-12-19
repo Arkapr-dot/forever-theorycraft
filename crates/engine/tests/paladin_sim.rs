@@ -223,7 +223,7 @@ fn judgement_adds_spell_damage_and_does_not_consume_the_seal() {
         &["seal_of_righteousness", "judgement_of_righteousness"],
     );
     fix_range(&mut d, "judgement_of_righteousness", 170.0);
-    c.gear_spell_damage = 100.0;
+    c.gear_spell_power = 100.0;
     let r = simulate(&d, &c).unwrap();
     close(
         damage_of(&r, "judgement_of_righteousness"),
@@ -308,7 +308,7 @@ fn hammer_of_wrath_waits_for_the_last_fifth_of_the_fight() {
     // 10 s fight: usable from 8 s, a 1 s cast lands at 9 s: 500 plus 1.0 / 3.5 of 70.
     let (mut d, mut c) = certain(100.0, 3.0, 10.0, &["hammer_of_wrath"]);
     fix_range(&mut d, "hammer_of_wrath", 500.0);
-    c.gear_spell_damage = 70.0;
+    c.gear_spell_power = 70.0;
     let r = simulate(&d, &c).unwrap();
     close(damage_of(&r, "hammer_of_wrath"), 500.0 + 1.0 / 3.5 * 70.0);
     let cast = r
@@ -323,7 +323,7 @@ fn hammer_of_wrath_waits_for_the_last_fifth_of_the_fight() {
 fn consecration_ticks_312_damage_plus_spell_power() {
     // Rank 5: 96 + 216 over 8 ticks, plus 0.336 of 100 spell damage over the same ticks.
     let (d, mut c) = certain(100.0, 3.0, 8.5, &["consecration"]);
-    c.gear_spell_damage = 100.0;
+    c.gear_spell_power = 100.0;
     let r = simulate(&d, &c).unwrap();
     close(damage_of(&r, "consecration"), 312.0 + 0.336 * 100.0);
     close(r.sources[1].ticks, 8.0);
@@ -332,7 +332,7 @@ fn consecration_ticks_312_damage_plus_spell_power() {
 #[test]
 fn mana_costs_and_benediction() {
     // Rank 5 Seal of Command costs 210; Judgement rank 5 costs 6% of the level 60 base
-    // mana 1512. Nothing regenerates, so the sample at 5 s shows the costs.
+    // mana (a character without a race: its mana, 3000 here). Nothing regenerates, so the sample at 5 s shows the costs.
     let (d, c) = certain(
         100.0,
         3.0,
@@ -340,7 +340,7 @@ fn mana_costs_and_benediction() {
         &["seal_of_command", "judgement_of_command"],
     );
     let r = simulate(&d, &c).unwrap();
-    close(r.mana[1].mana, 3000.0 - 210.0 - 0.06 * 1512.0);
+    close(r.mana[1].mana, 3000.0 - 210.0 - 0.06 * 3000.0);
     // Benediction rank 5 takes 10% off both.
     let (d, mut c) = certain(
         100.0,
@@ -350,7 +350,7 @@ fn mana_costs_and_benediction() {
     );
     c.talents.insert("benediction".into(), 5);
     let r = simulate(&d, &c).unwrap();
-    close(r.mana[1].mana, 3000.0 - 0.9 * (210.0 + 0.06 * 1512.0));
+    close(r.mana[1].mana, 3000.0 - 0.9 * (210.0 + 0.06 * 3000.0));
 }
 
 #[test]
@@ -458,7 +458,7 @@ fn judgement_of_the_crusader_adds_spell_damage_and_melee_hits_keep_it_up() {
         .unwrap()
         .value
         .cooldown = 1000.0;
-    c.gear_spell_damage = 100.0;
+    c.gear_spell_power = 100.0;
     c.mana = 5000.0;
     let r = simulate(&d, &c).unwrap();
     close(damage_of(&r, "consecration"), 2.0 * (312.0 + 0.336 * 261.0));
@@ -485,7 +485,7 @@ fn judgement_of_the_crusader_ends_without_melee_hits() {
         .unwrap()
         .value
         .cooldown = 1000.0;
-    c.gear_spell_damage = 100.0;
+    c.gear_spell_power = 100.0;
     c.mana = 5000.0;
     let r = simulate(&d, &c).unwrap();
     close(
@@ -497,7 +497,7 @@ fn judgement_of_the_crusader_ends_without_melee_hits() {
 #[test]
 fn sanctified_judgement_returns_part_of_the_seals_cost() {
     // Rank 3: always, 60% of Seal of Command's 210. The Seal costs 210, the Judgement 6% of
-    // 1512, nothing regenerates.
+    // 3000, nothing regenerates.
     let (mut d, mut c) = certain(
         100.0,
         3.0,
@@ -507,7 +507,7 @@ fn sanctified_judgement_returns_part_of_the_seals_cost() {
     free_talents(&mut d);
     c.talents.insert("sanctified_judgement".into(), 3);
     let r = simulate(&d, &c).unwrap();
-    close(r.mana[1].mana, 3000.0 - 210.0 - 0.06 * 1512.0 + 0.6 * 210.0);
+    close(r.mana[1].mana, 3000.0 - 210.0 - 0.06 * 3000.0 + 0.6 * 210.0);
 }
 
 #[test]
@@ -525,7 +525,7 @@ fn sanctified_judgement_uses_the_seal_cost_after_benediction() {
     let r = simulate(&d, &c).unwrap();
     close(
         r.mana[1].mana,
-        3000.0 - 0.9 * (210.0 + 0.06 * 1512.0) + 0.6 * 0.9 * 210.0,
+        3000.0 - 0.9 * (210.0 + 0.06 * 3000.0) + 0.6 * 0.9 * 210.0,
     );
 }
 
@@ -642,7 +642,7 @@ fn consecrated_ground_raises_holy_spells_while_consecration_runs() {
     fix_range(&mut d, "holy_shock", 340.0);
     d.abilities.get_mut("consecration").unwrap().value.cooldown = 1000.0;
     c.talents.insert("consecrated_ground".into(), 2);
-    c.gear_spell_damage = 100.0;
+    c.gear_spell_power = 100.0;
     let r = simulate(&d, &c).unwrap();
     let shock = 340.0 + 1.5 / 3.5 * 100.0;
     close(damage_of(&r, "holy_shock"), shock * 1.1 + shock);
@@ -728,7 +728,7 @@ fn exorcism_needs_an_undead_or_demon_boss_and_purifying_power_shortens_its_coold
         free_talents(&mut d);
         fix_range(&mut d, "exorcism", 500.0);
         c.fight.creature_type = Some("Undead".into());
-        c.gear_spell_damage = 70.0;
+        c.gear_spell_power = 70.0;
         if rank > 0 {
             c.talents.insert("purifying_power".into(), rank);
         }
@@ -744,7 +744,7 @@ fn holy_wrath_hits_the_boss_with_a_two_second_cast() {
     let (mut d, mut c) = certain(100.0, 3.0, 10.0, &["holy_wrath"]);
     fix_range(&mut d, "holy_wrath", 500.0);
     c.fight.creature_type = Some("Demon".into());
-    c.gear_spell_damage = 70.0;
+    c.gear_spell_power = 70.0;
     let r = simulate(&d, &c).unwrap();
     close(damage_of(&r, "holy_wrath"), 500.0 + 2.0 / 3.5 / 2.0 * 70.0);
 }
@@ -789,7 +789,7 @@ fn seal_of_the_crusader_does_not_cut_spells_or_judgements() {
     );
     fix_range(&mut d, "holy_shock", 340.0);
     fix_range(&mut d, "holy_strike", 50.0);
-    c.gear_spell_damage = 100.0;
+    c.gear_spell_power = 100.0;
     let r = simulate(&d, &c).unwrap();
     close(damage_of(&r, "holy_shock"), 340.0 + 1.5 / 3.5 * 100.0);
     // Holy Strike at 3 s: 50% of a normalized hit (3.3 s weapon speed) plus 50, times 0.71.
@@ -805,13 +805,13 @@ fn champion_of_the_light_gives_spell_damage_from_intellect() {
     let (mut d, mut c) = certain(100.0, 3.0, 5.0, &[]);
     free_talents(&mut d);
     c.intellect = 100.0;
-    close(derive_stats(&d, &c).unwrap().spell_damage, 0.0);
+    close(derive_stats(&d, &c).unwrap().spell_power, 0.0);
     c.talents.insert("champion_of_the_light".into(), 1);
-    close(derive_stats(&d, &c).unwrap().spell_damage, 12.0);
+    close(derive_stats(&d, &c).unwrap().spell_power, 12.0);
     c.talents.insert("champion_of_the_light".into(), 5);
-    close(derive_stats(&d, &c).unwrap().spell_damage, 60.0);
-    c.gear_spell_damage = 10.0;
-    close(derive_stats(&d, &c).unwrap().spell_damage, 70.0);
+    close(derive_stats(&d, &c).unwrap().spell_power, 60.0);
+    c.gear_spell_power = 10.0;
+    close(derive_stats(&d, &c).unwrap().spell_power, 70.0);
 }
 
 #[test]
@@ -909,7 +909,7 @@ fn unsealed_wrath_copies_last_15_seconds() {
 
 #[test]
 fn sanctified_judgement_chance_by_rank() {
-    // Mana for the Seal (210), one Judgement (6% of 1512 = 90.72) and 60 over; nothing
+    // Mana for the Seal (210), one Judgement (a fixed 90.72 here) and 60 over; nothing
     // regenerates and the Seal lasts the whole fight. Rank 1: 33% to get 42 back, which makes
     // a second cast (102 >= 90.72) and no third: 1 + 0.33 casts. Rank 2: 66% to get 84 back
     // each time, so each cast brings the next with that chance: about 1 / (1 - 0.66).
@@ -930,7 +930,11 @@ fn sanctified_judgement_chance_by_rank() {
             .unwrap()
             .duration = 1000.0;
         c.talents.insert("sanctified_judgement".into(), rank);
-        c.mana = 210.0 + 0.06 * 1512.0 + 60.0;
+        // A fixed Judgement cost of 90.72, so the mana left decides the casts.
+        let j = &mut d.abilities.get_mut("judgement_of_command").unwrap().value;
+        j.mana_cost_base_percent = 0.0;
+        j.mana_cost = 90.72;
+        c.mana = 210.0 + 90.72 + 60.0;
         c.fight.iterations = 20000;
         let r = simulate(&d, &c).unwrap();
         r.sources
@@ -957,7 +961,7 @@ fn swift_judgement_costs_six_percent_of_base_mana() {
     free_talents(&mut d);
     c.talents.insert("swift_judgement".into(), 1);
     let r = simulate(&d, &c).unwrap();
-    close(r.mana[1].mana, 3000.0 - 200.0 - 0.06 * 1512.0);
+    close(r.mana[1].mana, 3000.0 - 200.0 - 0.06 * 3000.0);
 }
 
 #[test]
@@ -996,3 +1000,20 @@ fn human_paladin_example_is_legal_and_matches_its_golden() {
 }
 
 const GOLDEN_DPS: f64 = 235.11184208327018;
+
+#[test]
+fn judgement_costs_six_percent_of_the_races_base_mana() {
+    // Level 60 human: 6% of its base mana (before intellect) for the Judgement.
+    let (d, mut c) = certain(
+        100.0,
+        3.0,
+        6.0,
+        &["seal_of_righteousness", "judgement_of_righteousness"],
+    );
+    c.race = Some("human".into());
+    c.mana = 0.0;
+    let start = derive_stats(&d, &c).unwrap().mana;
+    let base = d.races["human"].levels[59][6];
+    let r = simulate(&d, &c).unwrap();
+    close(r.mana[1].mana, start - 200.0 - 0.06 * base);
+}

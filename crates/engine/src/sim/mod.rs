@@ -18,7 +18,8 @@ mod table;
 
 use effects::*;
 pub use fight::{
-    Access, AddPlan, AddTarget, ArmorStep, Fight, Goal, GroupArmor, TargetWindow, UptimeWindow,
+    Access, AddPlan, AddTarget, ArmorStep, BossAttacks, Fight, Goal, GroupArmor, TargetWindow,
+    UptimeWindow,
 };
 pub(crate) use model::Model;
 use model::*;
@@ -31,6 +32,8 @@ const EPS: f64 = 1e-9;
 /// Rotation policy, not a game number: Preparation waits until another ability has
 /// at least this many seconds of its cooldown left.
 const PREPARATION_WAIT: f64 = 60.0;
+/// Seconds of cooldown a Frost spell must have left for Cold Snap to be used (assumed).
+const COLD_SNAP_WAIT: f64 = 4.0;
 /// Events kept from the first fight: enough for a long fight with fast melee and poisons.
 const LOG_LIMIT: usize = 6000;
 const MANA_SAMPLE_SECONDS: f64 = 5.0;
@@ -69,6 +72,8 @@ const BLEED_ON_CRIT_NAME: &str = "Deep Wounds";
 
 /// Mixed into a fight's seed for the energy tick phase.
 const ENERGY_PHASE_SEED: u64 = 0xd1b5_4a32_d192_ed03;
+/// Mixed into a fight's seed for the rage a shapeshift gives before the pull.
+const SHIFT_SEED: u64 = 0x5f1c_7a39_e2b4_6d85;
 
 /// Averaged results of all simulated fights.
 #[derive(Debug, Clone, Serialize)]

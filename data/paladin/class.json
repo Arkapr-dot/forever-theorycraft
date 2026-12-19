@@ -101,7 +101,7 @@
   "armor_constant_base": {
    "value": 400.0,
    "status": "placeholder",
-   "note": "Armor reduction = armor / (armor + base + per_level * level) (Classic)."
+   "note": "Armor reduction = armor / (armor + base + per_level * level) (Classic). At level 60 this gives a constant of 5500; Classic's real level 60 value is 5882.5 (467.5 x level - 22167.5 above level 59), so armor reduction is slightly overstated here."
   },
   "armor_constant_per_level": {
    "value": 85.0,
@@ -461,37 +461,32 @@
     "holy_damage": [69.0, 73.0],
     "spell_power_coefficient": 0.42857142857142855,
     "requires_seal": "seal_of_command",
-    "mana_percent": 6.0,
+    "mana_cost_base_percent": 6.0,
     "ranks": [
      {
       "level": 20,
       "rank": 1,
-      "holy_damage": [69.0, 73.0],
-      "mana_percent": 6.0
+      "holy_damage": [69.0, 73.0]
      },
      {
       "level": 30,
       "rank": 2,
-      "holy_damage": [97.5, 104.5],
-      "mana_percent": 6.0
+      "holy_damage": [97.5, 104.5]
      },
      {
       "level": 40,
       "rank": 3,
-      "holy_damage": [124.5, 134.5],
-      "mana_percent": 6.0
+      "holy_damage": [124.5, 134.5]
      },
      {
       "level": 50,
       "rank": 4,
-      "holy_damage": [155.0, 168.0],
-      "mana_percent": 6.0
+      "holy_damage": [155.0, 168.0]
      },
      {
       "level": 60,
       "rank": 5,
-      "holy_damage": [169.5, 186.5],
-      "mana_percent": 6.0
+      "holy_damage": [169.5, 186.5]
      }
     ]
    },
@@ -510,49 +505,42 @@
     "holy_damage": [36.0, 38.0],
     "spell_power_coefficient": 0.42857142857142855,
     "requires_seal": "seal_of_righteousness",
-    "mana_percent": 6.0,
+    "mana_cost_base_percent": 6.0,
     "ranks": [
      {
       "level": 10,
       "rank": 2,
-      "holy_damage": [36.0, 38.0],
-      "mana_percent": 6.0
+      "holy_damage": [36.0, 38.0]
      },
      {
       "level": 18,
       "rank": 3,
-      "holy_damage": [53.0, 57.0],
-      "mana_percent": 6.0
+      "holy_damage": [53.0, 57.0]
      },
      {
       "level": 26,
       "rank": 4,
-      "holy_damage": [74.0, 80.0],
-      "mana_percent": 6.0
+      "holy_damage": [74.0, 80.0]
      },
      {
       "level": 34,
       "rank": 5,
-      "holy_damage": [97.0, 105.0],
-      "mana_percent": 6.0
+      "holy_damage": [97.0, 105.0]
      },
      {
       "level": 42,
       "rank": 6,
-      "holy_damage": [125.0, 135.0],
-      "mana_percent": 6.0
+      "holy_damage": [125.0, 135.0]
      },
      {
       "level": 50,
       "rank": 7,
-      "holy_damage": [156.0, 168.0],
-      "mana_percent": 6.0
+      "holy_damage": [156.0, 168.0]
      },
      {
       "level": 58,
       "rank": 8,
-      "holy_damage": [170.0, 186.0],
-      "mana_percent": 6.0
+      "holy_damage": [170.0, 186.0]
      }
     ]
    },
@@ -685,7 +673,7 @@
      "total_damage": 48.0,
      "duration": 8.0,
      "tick_interval": 1.0,
-     "spell_power_total_coefficient": 0.336
+     "sp_total_coefficient": 0.336
     },
     "ground_effect": true,
     "ranks": [
@@ -733,10 +721,10 @@
     "on_gcd": true,
     "can_crit": false,
     "spell": true,
-    "mana_percent": 6.0,
     "holy_damage_taken": 23.0,
     "holy_damage_taken_seconds": 40.0,
     "requires_seal": "seal_of_the_crusader",
+    "mana_cost_base_percent": 6.0,
     "ranks": [
      {
       "level": 6,
@@ -912,37 +900,32 @@
     "holy_damage": [69.0, 73.0],
     "spell_power_coefficient": 0.42857142857142855,
     "requires_seal": "seal_of_command",
-    "mana_percent": 6.0,
+    "mana_cost_base_percent": 6.0,
     "ranks": [
      {
       "level": 20,
       "rank": 1,
-      "holy_damage": [69.0, 73.0],
-      "mana_percent": 6.0
+      "holy_damage": [69.0, 73.0]
      },
      {
       "level": 30,
       "rank": 2,
-      "holy_damage": [97.5, 104.5],
-      "mana_percent": 6.0
+      "holy_damage": [97.5, 104.5]
      },
      {
       "level": 40,
       "rank": 3,
-      "holy_damage": [124.5, 134.5],
-      "mana_percent": 6.0
+      "holy_damage": [124.5, 134.5]
      },
      {
       "level": 50,
       "rank": 4,
-      "holy_damage": [155.0, 168.0],
-      "mana_percent": 6.0
+      "holy_damage": [155.0, 168.0]
      },
      {
       "level": 60,
       "rank": 5,
-      "holy_damage": [169.5, 186.5],
-      "mana_percent": 6.0
+      "holy_damage": [169.5, 186.5]
      }
     ]
    },
@@ -961,49 +944,42 @@
     "holy_damage": [36.0, 38.0],
     "spell_power_coefficient": 0.42857142857142855,
     "requires_seal": "seal_of_righteousness",
-    "mana_percent": 6.0,
+    "mana_cost_base_percent": 6.0,
     "ranks": [
      {
       "level": 10,
       "rank": 2,
-      "holy_damage": [36.0, 38.0],
-      "mana_percent": 6.0
+      "holy_damage": [36.0, 38.0]
      },
      {
       "level": 18,
       "rank": 3,
-      "holy_damage": [53.0, 57.0],
-      "mana_percent": 6.0
+      "holy_damage": [53.0, 57.0]
      },
      {
       "level": 26,
       "rank": 4,
-      "holy_damage": [74.0, 80.0],
-      "mana_percent": 6.0
+      "holy_damage": [74.0, 80.0]
      },
      {
       "level": 34,
       "rank": 5,
-      "holy_damage": [97.0, 105.0],
-      "mana_percent": 6.0
+      "holy_damage": [97.0, 105.0]
      },
      {
       "level": 42,
       "rank": 6,
-      "holy_damage": [125.0, 135.0],
-      "mana_percent": 6.0
+      "holy_damage": [125.0, 135.0]
      },
      {
       "level": 50,
       "rank": 7,
-      "holy_damage": [156.0, 168.0],
-      "mana_percent": 6.0
+      "holy_damage": [156.0, 168.0]
      },
      {
       "level": 58,
       "rank": 8,
-      "holy_damage": [170.0, 186.0],
-      "mana_percent": 6.0
+      "holy_damage": [170.0, 186.0]
      }
     ]
    },
@@ -1019,10 +995,10 @@
     "on_gcd": true,
     "can_crit": false,
     "spell": true,
-    "mana_percent": 6.0,
     "holy_damage_taken": 23.0,
     "holy_damage_taken_seconds": 40.0,
     "requires_seal": "seal_of_the_crusader",
+    "mana_cost_base_percent": 6.0,
     "ranks": [
      {
       "level": 6,

@@ -127,9 +127,9 @@ fn spell_damage_is_gear_plus_champion_of_the_light() {
     let mut c = human(60, 0);
     c.race = None;
     c.intellect = 200.0;
-    c.gear_spell_damage = 30.0;
+    c.gear_spell_power = 30.0;
     let d = data();
-    close(derive_stats(&d, &c).unwrap().spell_damage, 30.0);
+    close(derive_stats(&d, &c).unwrap().spell_power, 30.0);
     // Rank 5: 12% of intellect per rank, so 60% of 200 intellect.
     c.talents.insert("champion_of_the_light".into(), 5);
     let mut d = d;
@@ -138,7 +138,7 @@ fn spell_damage_is_gear_plus_champion_of_the_light() {
         t.requires = None;
     }
     close(
-        derive_stats(&d, &c).unwrap().spell_damage,
+        derive_stats(&d, &c).unwrap().spell_power,
         30.0 + 0.6 * 200.0,
     );
 }
@@ -172,7 +172,7 @@ fn spell_damage_gear_stats_reach_only_classes_with_spells() {
     let mut c = human(60, 3);
     c.gear.insert("Main Hand".into(), 21188);
     let (out, _) = forever_engine::items::apply_gear(&data(), &c, &db).unwrap();
-    close(out.gear_spell_damage, 40.0);
+    close(out.gear_spell_power, 40.0);
     assert!(out.two_handed);
     // A hunter has no spell abilities: the stat stays unused.
     let hunter = ClassData::from_json(include_str!("../../../data/hunter/class.json")).unwrap();

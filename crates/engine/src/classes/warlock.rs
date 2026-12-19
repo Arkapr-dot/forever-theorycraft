@@ -1,4 +1,4 @@
-//! Warlock rules (phase 0): attributes, spell crit and the spell attack table.
+//! Warlock rules: attributes, spell crit, spell power and the spell attack table.
 //!
 //! Stats mean: `crit_percent` is spell crit, `miss_percent` and `hit_cap_percent`
 //! use the spell table, `attack_power` is melee, and the weapon is the wand.
@@ -30,7 +30,7 @@ impl ClassRules for Warlock {
 
         // Spell crit: intellect plus gear, talents and racials; Classic has no
         // level suppression for spells.
-        let crit_percent = (v("base_crit_percent")?
+        let crit_percent = (v("base_spell_crit_percent")?
             + a.intellect / v("intellect_per_spell_crit_percent")?
             + c.gear_crit_percent
             + a.racials.crit_percent
@@ -58,7 +58,7 @@ impl ClassRules for Warlock {
             intellect: a.intellect,
             spirit: a.spirit,
             health: a.health,
-            mana: a.mana,
+            mana: a.mana * (1.0 + t.max_mana_percent / 100.0),
             weapon,
             ammo_dps,
             attack_power,
@@ -67,7 +67,7 @@ impl ClassRules for Warlock {
             hit_cap_percent,
             hit_percent: hit,
             sheet_crit_percent: 0.0, // set by derive_stats
-            spell_damage: 0.0,
+            spell_power: c.gear_spell_power + t.spell_damage,
             spell_crit_percent: 0.0,
             attack_interval,
             gaps: Vec::new(),
@@ -78,6 +78,7 @@ impl ClassRules for Warlock {
 
     fn weight_stats(&self) -> &'static [(&'static str, f64, Apply)] {
         &[
+            ("spell_power", 20.0, |c, d| c.gear_spell_power += d),
             ("intellect", 20.0, |c, d| c.intellect += d),
             ("crit_percent", 1.0, |c, d| c.gear_crit_percent += d),
             ("hit_percent", 1.0, |c, d| c.gear_hit_percent += d),

@@ -162,12 +162,12 @@
      {
       "kind": "damage_percent",
       "per_rank": 3,
-      "abilities": ["pet"]
+      "abilities": ["pet", "summon_hawk"]
      }
     ],
     "status": "sourced",
     "source": "fc-site: /talents/hunter (build 1.60.1.71427): pet and hawk damage +3% per rank",
-    "note": "Pet damage only; hawks are not simulated."
+    "note": "Pet and Summon Hawk damage +3% per rank."
    }
   },
   {
@@ -215,7 +215,7 @@
     ],
     "status": "sourced",
     "source": "fc-site: /talents/hunter (build 1.60.1.71427): pet and hawk crit chance +2% per rank",
-    "note": "Added to the pet's crit chance; hawks are not simulated."
+    "note": "Added to the pet's crit chance. Summon Hawk's damage over time cannot crit in the simulation (placeholder), so the hawk part has no effect."
    }
   },
   {
@@ -232,7 +232,12 @@
    },
    "status": "sourced",
    "evidence": "client_data",
-   "sim_note": "hawk damage is not simulated"
+   "effects": {
+    "value": [],
+    "status": "placeholder",
+    "source": "fc-site: /talents/hunter and /spellbook/hunter (build 1.60.1.71542, read 18 Dec 2026)",
+    "note": "Grants the Summon Hawk ability (class.json): 82 damage over 18 s at rank 4, a placeholder reading of the tooltip; a second hawk is not simulated."
+   }
   },
   {
    "id": "spirit_bond",
@@ -287,11 +292,15 @@
      {
       "kind": "regen_while_casting_percent",
       "per_rank": 25
+     },
+     {
+      "kind": "pet_focus_regen_percent",
+      "per_rank": 10
      }
     ],
     "status": "sourced",
-    "source": "fc-site: /talents/hunter (build 1.60.1.71427)",
-    "note": "Always on; the pet Focus part is not simulated."
+    "source": "fc-site: /talents/hunter and /spellbook/hunter (build 1.60.1.71542, read 18 Dec 2026); fh-wiki: Pet Fundamentals",
+    "note": "Mana regeneration while casting 25% per rank, and pet Focus regeneration +10% per rank (pet Focus regeneration only matters when the pet's Claw and Bite are on: the character's pet lists them)."
    }
   },
   {
@@ -529,11 +538,17 @@
       "kind": "cooldown_seconds",
       "per_rank": -60,
       "abilities": ["rapid_fire"]
+     },
+     {
+      "kind": "kill_damage_percent",
+      "per_rank": 10,
+      "abilities": ["aimed_shot", "multi_shot", "arcane_shot", "sniper_shot"],
+      "magnitude": 20
      }
     ],
     "status": "sourced",
-    "source": "fc-site: /talents/hunter (build 1.60.1.71427)",
-    "note": "The kill buff does not apply to a single boss."
+    "source": "fc-site: /talents/hunter and /spellbook/hunter (build 1.60.1.71542, read 18 Dec 2026)",
+    "note": "Rapid Fire cooldown -60 s per rank, and +10% per rank damage of the next shot ability within 20 s of a kill of an add or the boss's adds; no effect against a lone boss."
    }
   },
   {
@@ -864,7 +879,18 @@
    },
    "status": "sourced",
    "evidence": "client_data",
-   "sim_note": "no effect on single-target damage"
+   "effects": {
+    "value": [
+     {
+      "kind": "crit_percent",
+      "per_rank": 2,
+      "abilities": ["raptor_strike", "mongoose_bite", "strider_kick"]
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/hunter and /spellbook/hunter (build 1.60.1.71542, read 18 Dec 2026)",
+    "note": "+2% crit per rank for Raptor Strike, Mongoose Bite and Strider Kick (the weaving melee abilities); Wing Clip is not simulated."
+   }
   },
   {
    "id": "survivalist",
@@ -919,7 +945,18 @@
    },
    "status": "sourced",
    "evidence": "client_data",
-   "sim_note": "no effect on single-target damage"
+   "effects": {
+    "value": [
+     {
+      "kind": "damage_percent",
+      "per_rank": 15,
+      "abilities": ["immolation_trap", "explosive_trap"]
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/hunter and /spellbook/hunter (build 1.60.1.71542, read 18 Dec 2026)",
+    "note": "+15% per rank damage of Immolation Trap and Explosive Trap; the Freezing and Frost trap duration part is crowd control."
+   }
   },
   {
    "id": "surefooted",
@@ -1000,7 +1037,18 @@
    },
    "status": "sourced",
    "evidence": "client_data",
-   "sim_note": "no effect on single-target damage"
+   "effects": {
+    "value": [
+     {
+      "kind": "crit_damage_percent",
+      "per_rank": 6,
+      "abilities": ["raptor_strike", "mongoose_bite", "strider_kick"]
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/hunter and /spellbook/hunter (build 1.60.1.71542, read 18 Dec 2026)",
+    "note": "+6% crit damage per rank for the weaving melee abilities. The Off Hand damage part (+10% per rank) is not simulated: the weave has no off-hand swing."
+   }
   },
   {
    "id": "counterattack",
@@ -1066,7 +1114,19 @@
    },
    "status": "sourced",
    "evidence": "client_data",
-   "sim_note": "no effect on single-target damage"
+   "effects": {
+    "value": [
+     {
+      "kind": "marked_enable_chance_percent",
+      "per_rank": 5,
+      "abilities": ["mongoose_bite"],
+      "magnitude": 10
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/hunter and /spellbook/hunter (build 1.60.1.71542, read 18 Dec 2026)",
+    "note": "5% per rank chance on a landed melee or ranged attack against a Hunter's Mark target to enable Mongoose Bite for 10 s; Auto Shot, shot abilities and the weave roll. Mongoose Bite is not enabled by a dodge (placeholder)."
+   }
   },
   {
    "id": "survivalist_s_discipline",
@@ -1099,7 +1159,12 @@
    },
    "status": "sourced",
    "evidence": "client_data",
-   "sim_note": "no effect on single-target damage"
+   "effects": {
+    "value": [],
+    "status": "placeholder",
+    "source": "fc-site: /talents/hunter and /spellbook/hunter (build 1.60.1.71542, read 18 Dec 2026)",
+    "note": "Grants the Strider Kick ability (class.json), used on a weaving trip: 100% weapon damage, 30% run speed back; its mana cost is a placeholder."
+   }
   },
   {
    "id": "lightning_reflexes",
@@ -1145,7 +1210,18 @@
    },
    "status": "sourced",
    "evidence": "client_data",
-   "sim_note": "no effect on single-target damage"
+   "effects": {
+    "value": [
+     {
+      "kind": "bleed_on_hit_percent",
+      "per_rank": 40,
+      "abilities": ["mongoose_bite"]
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/hunter and /spellbook/hunter (build 1.60.1.71542, read 18 Dec 2026)",
+    "note": "A landed Mongoose Bite leaves a bleed of 40% of its damage over 21 s (ticks every 3 s: placeholder)."
+   }
   }
  ]
 }
