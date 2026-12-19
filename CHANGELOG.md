@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Warrior Spearing Strike now generates 15 rage on a 15 s cooldown instead of costing 15 rage on 20 s (Forever hotfix 15 Dec 2026), and the Hunter's Strider Kick puts Aimed Shot and Multi-Shot on 8 s (hotfix 4 Dec). The Arms warrior golden rises from 205.1 to 231.0 DPS; Arcane Shot's attack power share is marked `conflict` (wiki 10%, a third-party report 15%).
 - Attack power against one creature type from set bonuses (the Tier 1 four-piece bonuses) now also counts as ranged attack power for melee classes' Shoot (Forever hotfix 17 Dec 2026).
 - Immolation Trap gains 10% of ranged attack power over its five 3 s ticks (Forever Hunter wiki), pet swing speed (2.0 s) and the Fox damage modifier (0%) are sourced from the Forever client, and Improved Mind Flay rank 2 is 35%; the remaining placeholders are listed in `data/SOURCES.md`.
 

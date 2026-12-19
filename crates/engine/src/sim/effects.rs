@@ -1171,6 +1171,8 @@ impl<'a> Model<'a> {
             }
             return 0.0;
         }
+        // Rage an attack gives when used (Spearing Strike), whether or not it hits.
+        out.rage_gain += self.rage_gain[i];
         // An armed sure crit (Cold Blood) is used up by the next ability it names.
         let sure = extra.sure_crit.is_some_and(|k| {
             self.abilities[k]

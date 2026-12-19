@@ -734,9 +734,9 @@
     "flat_damage": 196.0,
     "rap_coefficient": 0.1
    },
-   "status": "sourced",
+   "status": "conflict",
    "source": "fc-site spellbook (build 1.60.1.71427, read 15 Dec 2026): spell 14287, patches 70753, 70888, 71139; fh-wiki: Attack Formulas",
-   "note": "Rank 8 (level 60) 196 Arcane damage (patch 71139, was 280 and 217 before), 6 s cooldown, 11% of base mana = 189 at base mana 1720 (patch 70888 says about 189). The 10% ranged attack power coefficient is from the wiki and is not in the tooltip; ignores armor."
+   "note": "Rank 8 (level 60) 196 Arcane damage (patch 71139, was 280 and 217 before), 6 s cooldown, 11% of base mana = 189 at base mana 1720 (patch 70888 says about 189). The ranged attack power coefficient is not in the tooltip: the Forever Hunter wiki (Attack Formulas, 'Verified') says 10%, which is used; a third-party report of 19 Dec 2026 says the launch notes raised it to 15% but no ForeverChanges page found says so (conflict); ignores armor."
   },
   "sniper_shot": {
    "value": {
@@ -928,7 +928,7 @@
     "talent": "strider_kick",
     "mana_cost": 100.0,
     "cast_time": 0.0,
-    "cooldown": 6.0,
+    "cooldown": 8.0,
     "cooldown_group": "aimed_multi",
     "on_gcd": false,
     "can_crit": true,
@@ -938,8 +938,8 @@
     "weave_speed_percent": 30.0
    },
    "status": "placeholder",
-   "source": "fc-site: foreverchanges.pro/talents/hunter, Strider Kick (build 1.60.1.71542, read 18 Dec 2026): a kick that deals 100% melee weapon damage and increases movement speed by 30% for 3 sec; shares its cooldown with Aimed Shot and Multi-Shot",
-   "note": "Damage, speed bonus and cooldown group are from the tooltip. The tooltip gives no mana cost and no global cooldown: 100 mana and no global cooldown are placeholders (check in game). The 6 s cooldown is the shared Aimed Shot and Multi-Shot one. The 30% run speed speeds the way back of the trip. Used on a weaving trip in place of the white swing."
+   "source": "fc-site: foreverchanges.pro/talents/hunter, Strider Kick (build 1.60.1.71542, read 18 Dec 2026): a kick that deals 100% melee weapon damage and increases movement speed by 30% for 3 sec; shares its cooldown with Aimed Shot and Multi-Shot; ForeverChanges buffs-and-nerfs (https://foreverchanges.pro/buffs-and-nerfs, read 19 Dec 2026, robots.txt obeyed); secondary: third-party research report forever-changes.txt of 19 Dec 2026 (4 Dec 2026 hotfix)",
+   "note": "Damage, speed bonus and cooldown group are from the tooltip. The tooltip gives no mana cost and no global cooldown: 100 mana and no global cooldown are placeholders (check in game). Cooldown shared with Aimed Shot and Multi-Shot (hotfix 4 Dec 2026): using the kick puts them on 8 s, using them puts the kick on 6 s (fc-site /buffs-and-nerfs; Blizzard has not updated the tooltip). The 30% run speed speeds the way back of the trip. Used on a weaving trip in place of the white swing."
   },
   "summon_hawk": {
    "value": {

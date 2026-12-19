@@ -445,19 +445,19 @@ fn a_mongoose_bite_rolls_expose_prey_again_hand_calculated() {
 
 #[test]
 fn strider_kick_holds_back_aimed_shot_and_multi_shot_hand_calculated() {
-    // The kick at 1.277857 s starts the shared 6 s cooldown: nothing from the group
-    // before 7.277857 s.
+    // The kick at 1.277857 s puts the group on 8 s (hotfix 4 Dec 2026): nothing from the
+    // group before 9.277857 s. (The kick takes the next trip at 9.83 s, so no shot follows.)
     for shot in ["multi_shot", "aimed_shot"] {
         let (mut d, mut c) = certain();
         weave(&mut c);
         take(&mut d, &mut c, &[("strider_kick", 1)]);
         c.rotation = vec!["strider_kick".into(), shot.into()];
         let r = simulate(&d, &c).unwrap();
-        let first = r.log.iter().find(|e| e.source == shot).unwrap();
         assert!(
-            first.time >= 1.277857 + 6.0 - 1e-6,
-            "{shot} at {}",
-            first.time
+            r.log
+                .iter()
+                .filter(|e| e.source == shot)
+                .all(|e| e.time >= 1.277857 + 8.0 - 1e-6)
         );
     }
 }
