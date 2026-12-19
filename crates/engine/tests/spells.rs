@@ -511,3 +511,75 @@ fn spell_crit_stats_do_not_reach_a_hunter() {
     let (mage_c, _) = forever_engine::apply_gear(&data(), &mage_c, &items).unwrap();
     close(mage_c.gear_crit_percent, 1.0);
 }
+
+// Haste (Q1, combat-log study of 61 Forever logs and the 17 Dec 2026 hotfix): it shortens
+// cast times and the global cooldown, not cooldowns, and not channels.
+
+#[test]
+fn haste_shortens_cast_time() {
+    let mut d = data();
+    fixed(&mut d, "frostbolt", 500.0, 0.0);
+    let mut c = mage(&["frostbolt"], 10.0);
+    // No haste: 3 s casts end at 3, 6 and 9 s.
+    assert_eq!(simulate(&d, &c).unwrap().sources[1].hits, 3.0);
+    // 25% haste: 3 / 1.25 = 2.4 s casts end at 2.4, 4.8, 7.2 and 9.6 s.
+    c.gear_haste_percent = 25.0;
+    let r = simulate(&d, &c).unwrap();
+    assert_eq!(r.sources[1].hits, 4.0);
+    close(r.dps_mean, 4.0 * 500.0 / 10.0);
+}
+
+#[test]
+fn haste_shortens_the_global_cooldown_but_not_a_cooldown() {
+    let mut d = data();
+    fixed(&mut d, "fire_blast", 100.0, 0.0);
+    d.abilities.get_mut("fire_blast").unwrap().value.cooldown = 0.0;
+    let mut c = mage(&["fire_blast"], 10.0);
+    // 1.5 s global cooldown: casts at 0, 1.5 ... 9.0 s, seven in all.
+    assert_eq!(simulate(&d, &c).unwrap().sources[1].casts, 7.0);
+    // 25% haste: 1.5 / 1.25 = 1.2 s, casts at 0, 1.2 ... 9.6 s, nine in all.
+    c.gear_haste_percent = 25.0;
+    assert_eq!(simulate(&d, &c).unwrap().sources[1].casts, 9.0);
+    // With the real 8 s cooldown the casts stay at 0 and 8 s, hasted or not.
+    let real = data();
+    assert_eq!(simulate(&real, &c).unwrap().sources[1].casts, 2.0);
+    c.gear_haste_percent = 0.0;
+    assert_eq!(simulate(&real, &c).unwrap().sources[1].casts, 2.0);
+}
+
+#[test]
+fn haste_does_not_shorten_a_channel() {
+    let d = data();
+    let mut c = mage(&["arcane_missiles"], 10.0);
+    let plain = simulate(&d, &c).unwrap();
+    // 5 s channels start at 0, 5 and 10 s, with or without haste.
+    c.gear_haste_percent = 25.0;
+    let hasted = simulate(&d, &c).unwrap();
+    assert_eq!(plain.sources[1].casts, 3.0);
+    assert_eq!(hasted.sources[1].casts, 3.0);
+    close(plain.dps_mean, hasted.dps_mean);
+}
+
+#[test]
+fn haste_caster_matches_its_golden() {
+    let mut c =
+        Character::from_json(include_str!("../../../examples/gnome-mage-60-fire.json")).unwrap();
+    c.fight.iterations = 200;
+    c.gear_haste_percent = 15.0;
+    let (c, _) = apply_buffs(
+        &real_data(),
+        &c,
+        &BuffDb::from_json(include_str!("../../../data/buffs.json")).unwrap(),
+    )
+    .unwrap();
+    let a = simulate(&real_data(), &c).unwrap();
+    assert_eq!(a.dps_mean, simulate(&real_data(), &c).unwrap().dps_mean);
+    assert!(
+        (a.dps_mean - HASTE_FIRE_DPS).abs() < 1e-6,
+        "dps {}",
+        a.dps_mean
+    );
+}
+
+// 15% haste on the fire mage above (205.62 without it).
+const HASTE_FIRE_DPS: f64 = 208.19747276697842;

@@ -206,10 +206,10 @@ fn corruption_ticks_carry_spell_damage_read_when_applied() {
 fn immolate_deals_its_direct_part_then_its_damage_over_time() {
     let (d, c) = certain(&["immolate"], 18.0);
     let r = simulate(&d, &c).unwrap();
-    // Hit at 2 s: 158 + 13% of 1000 = 288. Ticks at 5, 8, 11, 14, 17: five ticks of 20% make
-    // 100% of spell power: (275 + 1000) / 5 = 255.
+    // Hit at 2 s: 158 + 13% of 1000 = 288. Ticks at 5, 8, 11, 14, 17: five ticks of 13% make
+    // 65% of spell power (19 Dec 2026 report): (275 + 650) / 5 = 185.
     close(row(&r, "immolate").ticks, 5.0);
-    close(damage(&r, "immolate"), 288.0 + 5.0 * 255.0);
+    close(damage(&r, "immolate"), 288.0 + 5.0 * 185.0);
 }
 
 #[test]
@@ -332,7 +332,7 @@ fn warlock_golden() {
     assert!((a.dps_mean - GOLDEN_DPS).abs() < 1e-6, "dps {}", a.dps_mean);
 }
 
-const GOLDEN_DPS: f64 = 329.4033072267068;
+const GOLDEN_DPS: f64 = 324.0854072267069;
 
 #[test]
 fn gear_spell_power_is_read_for_casters_only() {
@@ -943,4 +943,17 @@ fn spirit_regeneration_uses_the_warlock_base() {
     close(at(5.0), 2743.0 - 380.0);
     close(at(10.0), 2363.0 + 2.0 * 34.4);
     close(at(15.0), 2363.0 + 4.0 * 34.4);
+}
+
+/// Spell power per tick (19 Dec 2026 report, Q4) times the ticks in the duration.
+#[test]
+fn warlock_dot_spell_power_is_a_share_per_tick() {
+    let d = data();
+    let dot = |id: &str| d.abilities[id].value.at_level(60).dot.clone().unwrap();
+    // Corruption rank 7: 18 s / 3 s = 6 ticks at 20%.
+    let c = dot("corruption");
+    close(c.duration / c.tick_interval * 0.20, c.sp_total_coefficient);
+    // Immolate rank 8: 15 s / 3 s = 5 ticks at 13%.
+    let i = dot("immolate");
+    close(i.duration / i.tick_interval * 0.13, i.sp_total_coefficient);
 }

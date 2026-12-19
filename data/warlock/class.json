@@ -362,8 +362,8 @@
     ]
    },
    "status": "sourced",
-   "source": "fc-site spellbook (build 1.60.1.71427, read 18 Dec 2026): spells 172, 6222, 6223, 7648, 11671, 11672, 25311",
-   "note": "Ranks 1 to 7 at levels 4 / 14 / 24 / 34 / 44 / 54 / 60: 40 to 438 shadow damage over 12 to 18 s (rank 7: 438 over 18 s, 340 mana, 2 s cast, spell power 20% from the tooltip, read per tick as for the priest's Shadow Word: Pain, so 6 ticks make 120%). Tick every 3 s is the Classic value (placeholder: the tooltip gives no tick). Ticks can crit: the Forever Pandemic talent text speaks of Corruption's critical strike damage, Classic dots cannot crit (placeholder: check in game)."
+   "source": "fc-site spellbook (build 1.60.1.71427, read 18 Dec 2026): spells 172, 6222, 6223, 7648, 11671, 11672, 25311; tick and spell power per tick: secondary report 'WoW Forever DPS Changes and Open Mechanics' (19 Dec 2026, Q4) citing ForeverDB",
+   "note": "Ranks 1 to 7 at levels 4 / 14 / 24 / 34 / 44 / 54 / 60: 40 to 438 shadow damage over 12 to 18 s (rank 7: 438 over 18 s, 340 mana, 2 s cast, spell power 20% from the tooltip, per tick, so 6 ticks make 120%). Tick every 3 s: sourced by the 19 Dec 2026 report. Ticks can crit: the Forever Pandemic talent text speaks of Corruption's critical strike damage, Classic dots cannot crit (placeholder: check in game)."
   },
   "bane_of_agony": {
    "value": {
@@ -438,7 +438,7 @@
      "duration": 15.0,
      "tick_interval": 3.0,
      "can_crit": true,
-     "sp_total_coefficient": 1.0
+     "sp_total_coefficient": 0.65
     },
     "school": "fire",
     "sp_coefficient": 0.13,
@@ -453,7 +453,7 @@
       "dot_total_damage": 15.0,
       "cast_time": 2,
       "sp_coefficient": 0.13,
-      "dot_sp_total_coefficient": 1.0,
+      "dot_sp_total_coefficient": 0.65,
       "min_damage": 11,
       "max_damage": 11
      },
@@ -464,7 +464,7 @@
       "dot_total_damage": 30.0,
       "cast_time": 2,
       "sp_coefficient": 0.13,
-      "dot_sp_total_coefficient": 1.0,
+      "dot_sp_total_coefficient": 0.65,
       "min_damage": 21,
       "max_damage": 21
      },
@@ -475,7 +475,7 @@
       "dot_total_damage": 60.0,
       "cast_time": 2,
       "sp_coefficient": 0.13,
-      "dot_sp_total_coefficient": 1.0,
+      "dot_sp_total_coefficient": 0.65,
       "min_damage": 38,
       "max_damage": 38
      },
@@ -486,7 +486,7 @@
       "dot_total_damage": 95.0,
       "cast_time": 2,
       "sp_coefficient": 0.13,
-      "dot_sp_total_coefficient": 1.0,
+      "dot_sp_total_coefficient": 0.65,
       "min_damage": 64,
       "max_damage": 64
      },
@@ -497,7 +497,7 @@
       "dot_total_damage": 125.0,
       "cast_time": 2,
       "sp_coefficient": 0.13,
-      "dot_sp_total_coefficient": 1.0,
+      "dot_sp_total_coefficient": 0.65,
       "min_damage": 80,
       "max_damage": 80
      },
@@ -508,7 +508,7 @@
       "dot_total_damage": 190.0,
       "cast_time": 2,
       "sp_coefficient": 0.13,
-      "dot_sp_total_coefficient": 1.0,
+      "dot_sp_total_coefficient": 0.65,
       "min_damage": 116,
       "max_damage": 116
      },
@@ -519,7 +519,7 @@
       "dot_total_damage": 260.0,
       "cast_time": 2,
       "sp_coefficient": 0.13,
-      "dot_sp_total_coefficient": 1.0,
+      "dot_sp_total_coefficient": 0.65,
       "min_damage": 146,
       "max_damage": 146
      },
@@ -530,15 +530,15 @@
       "dot_total_damage": 275.0,
       "cast_time": 2,
       "sp_coefficient": 0.13,
-      "dot_sp_total_coefficient": 1.0,
+      "dot_sp_total_coefficient": 0.65,
       "min_damage": 158,
       "max_damage": 158
      }
     ]
    },
-   "status": "sourced",
-   "source": "fc-site spellbook (build 1.60.1.71427, read 18 Dec 2026): spells 348, 707, 1094, 2941, 11665, 11667, 11668, 25309",
-   "note": "Ranks 1 to 8 at levels 1 / 10 / 20 / 30 / 40 / 50 / 60 / 60: 158 fire damage then 275 over 15 s at rank 8 (380 mana, 2 s cast). Spell power 13% direct and 20% per tick over time (5 ticks make 100%) from the tooltips of ranks 1 and 2; ranks 3 to 8 are not listed and are assumed the same (placeholder: check in game). Tick every 3 s is the Classic value (placeholder). Ticks can crit as for Corruption (placeholder)."
+   "status": "conflict",
+   "source": "fc-site spellbook (build 1.60.1.71427, read 18 Dec 2026): spells 348, 707, 1094, 2941, 11665, 11667, 11668, 25309; spell power per tick: secondary report 'WoW Forever DPS Changes and Open Mechanics' (19 Dec 2026, Q4) citing the Forever Helper spell table",
+   "note": "Ranks 1 to 8 at levels 1 / 10 / 20 / 30 / 40 / 50 / 60 / 60: 158 fire damage then 275 over 15 s at rank 8 (380 mana, 2 s cast). Spell power: the 13% direct share is from the tooltips of ranks 1 and 2 (ranks 3 to 8 assumed the same, placeholder). Over time CONFLICT: those tooltips were read as 20% per tick (1.0 in all); the 19 Dec 2026 report (secondary, Forever Helper spell table, rank 8) gives 13% per tick, so 5 ticks make 0.65, which is used. Check in game. Tick every 3 s is the Classic value (placeholder). Ticks can crit as for Corruption (placeholder)."
   },
   "life_tap": {
    "value": {

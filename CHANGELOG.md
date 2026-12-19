@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Gear and raid haste now shortens spell cast times and the global cooldown, not cooldowns, channels or tick spacing (combat-log study and the 17 Dec 2026 hotfix); no 1.0 s global cooldown floor. Devouring Plague takes 10% spell power per tick (was 20%) and Immolate's damage over time 13% per tick (was 20%), per the 19 Dec 2026 research report; Immolate is `conflict`.
 - Attack power against one creature type from set bonuses (the Tier 1 four-piece bonuses) now also counts as ranged attack power for melee classes' Shoot (Forever hotfix 17 Dec 2026).
 - Immolation Trap gains 10% of ranged attack power over its five 3 s ticks (Forever Hunter wiki), pet swing speed (2.0 s) and the Fox damage modifier (0%) are sourced from the Forever client, and Improved Mind Flay rank 2 is 35%; the remaining placeholders are listed in `data/SOURCES.md`.
 
