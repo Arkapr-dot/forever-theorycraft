@@ -1,0 +1,21 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Forever Theorycraft",
+  "version": "0.3.0",
+  "identifier": "io.github.arkapr-dot.forever-theorycraft",
+  "build": {
+    "beforeBuildCommand": "cd ../web && npm ci && npm run build",
+    "beforeDevCommand": "cd ../web && npm run dev",
+    "devUrl": "http://127.0.0.1:5173",
+    "frontendDist": "../web/dist"
+  },
+  "app": {
+    "windows": [{ "title": "Forever Theorycraft", "width": 1280, "height": 860 }],
+    "security": { "csp": null }
+  },
+  "bundle": {
+    "active": true,
+    "targets": "all",
+    "icon": ["icons/icon.png"]
+  }
+}

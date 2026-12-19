@@ -9,6 +9,7 @@ pub mod data;
 pub mod items;
 pub mod melee;
 pub mod optimize;
+pub mod request;
 pub mod sim;
 pub mod stats;
 pub mod talents;

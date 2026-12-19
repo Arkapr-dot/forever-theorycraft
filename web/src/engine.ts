@@ -1,6 +1,5 @@
-// Calls the Rust engine (WebAssembly) with JSON, in a background worker.
-// The worker imports the engine with ?url, which gives the file a content hash,
-// so a cached page and engine never mix versions.
+// Calls the Rust engine with JSON through backend.ts (native in the desktop app, else WebAssembly in a worker).
+import { runEngine } from "./backend";
 import { buffSubset, type BuffSummary } from "./buffs";
 import type { ItemDb } from "./items";
 import type { TalentTree } from "./talents";
@@ -151,31 +150,13 @@ export interface RotationResult {
   evaluations: number; search_fights: number; iterations: number; gaps: Gap[];
 }
 
-// The engine runs in a worker (engine.worker.ts); calls are answered in order.
-let worker: Worker | undefined;
-let nextId = 0;
-const waiting = new Map<number, { resolve: (v: unknown) => void; reject: (e: Error) => void; progress?: (done: number, total: number) => void }>();
-
-function getWorker(): Worker {
-  if (!worker) {
-    worker = new Worker(new URL("./engine.worker.ts", import.meta.url), { type: "module" });
-    worker.onmessage = (m: MessageEvent<{ id: number; ok: boolean; text: string } | { id: number; done: number; total: number }>) => {
-      if ("done" in m.data) { waiting.get(m.data.id)?.progress?.(m.data.done, m.data.total); return; }
-      const w = waiting.get(m.data.id);
-      waiting.delete(m.data.id);
-      const out = JSON.parse(m.data.text);
-      if (m.data.ok) w?.resolve(out); else w?.reject(new Error(out.error));
-    };
-  }
-  return worker;
-}
-
 export function call<T>(command: "stats" | "sim" | "weights" | "rotation", data: ClassData, character: Character,
   progress?: (done: number, total: number) => void, items?: ItemDb): Promise<T> {
-  const id = nextId++;
-  return new Promise<T>((resolve, reject) => {
-    waiting.set(id, { resolve: resolve as (v: unknown) => void, reject, progress });
-    getWorker().postMessage({ id, request: JSON.stringify({ command, data, character, items, buffs: character.buffs?.length ? buffSubset(character.buffs) : undefined }) });
+  const request = JSON.stringify({ command, data, character, items, buffs: character.buffs?.length ? buffSubset(character.buffs) : undefined });
+  return runEngine(request, progress).then((r) => {
+    const out = JSON.parse(r.text);
+    if (!r.ok) throw new Error(out.error);
+    return out as T;
   });
 }
 
