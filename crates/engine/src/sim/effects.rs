@@ -1015,7 +1015,9 @@ impl<'a> Model<'a> {
             {
                 factor *= 1.0 + e.amount / 100.0;
                 if e.trigger.single_use && landed(o) {
-                    trigger_until[k] = t;
+                    let mut covered = out.trigger_time[k];
+                    out.refresh(self.fight, &mut covered, &mut trigger_until[k], t, t);
+                    out.trigger_time[k] = covered;
                 }
             }
         }
@@ -1248,7 +1250,9 @@ impl<'a> Model<'a> {
         // The next spell spends Inner Focus.
         if a.school.is_some() {
             if let Some(src) = extra.focus.take() {
-                buff_until[src] = t;
+                let mut covered = out.buff_time[src];
+                out.refresh(self.fight, &mut covered, &mut buff_until[src], t, t);
+                out.buff_time[src] = covered;
             }
         }
         let debuff = out.debuff_armor(t);

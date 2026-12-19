@@ -1348,7 +1348,9 @@ impl<'a> Model<'a> {
                 let a = &self.abilities[i].1;
                 let (ct, instant_buff) = self.cast_time_now(i, t, &out, &buff_until);
                 if let Some(j) = instant_buff {
-                    buff_until[j] = t;
+                    let mut covered = out.buff_time[j];
+                    out.refresh(self.fight, &mut covered, &mut buff_until[j], t, t);
+                    out.buff_time[j] = covered;
                 }
                 let free_cd = (0..n).any(|j| {
                     buff_until[j] > t + EPS

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Fix: the buff uptime of a one-use effect (Stormstrike's debuff, Inner Focus, an instant-cast buff) no longer counts the seconds after it was used up, so the Enhancement shaman's Stormstrike showed 114% instead of about 61%. Damage is unchanged.
 - The class list shows each class's stage (alpha or beta); nothing is a release yet.
 
 - The shaman is simulated and selectable for Enhancement and Elemental: dual wield, Stormstrike, shocks, Windfury, Rockbiter, Flametongue and Frostbrand imbues, Lightning Bolt, Chain Lightning, Fire Nova, Searing and Magma Totem, Maelstrom Weapon, Lightning Overload, Elemental Focus and every talent that moves damage, mana or crit. Spell power coefficients, imbue speed scaling, spell crit from intellect and totem mana buffs are placeholders, listed in `data/SOURCES.md`; talents with no damage or mana effect are only noted.
