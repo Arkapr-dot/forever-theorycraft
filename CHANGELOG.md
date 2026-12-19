@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Attack power against one creature type from gear (the Tier 1 four-piece bonuses) now also counts as ranged attack power for melee classes' Shoot (Forever hotfix 17 Dec 2026).
+- Attack power against one creature type from set bonuses (the Tier 1 four-piece bonuses) now also counts as ranged attack power for melee classes' Shoot (Forever hotfix 17 Dec 2026).
 - Immolation Trap gains 10% of ranged attack power over its five 3 s ticks (Forever Hunter wiki), pet swing speed (2.0 s) and the Fox damage modifier (0%) are sourced from the Forever client, and Improved Mind Flay rank 2 is 35%; the remaining placeholders are listed in `data/SOURCES.md`.
 
 - Fix: the buff uptime of a one-use effect (Stormstrike's debuff, Inner Focus, an instant-cast buff) no longer counts the seconds after it was used up, so the Enhancement shaman's Stormstrike showed 114% instead of about 61%. Damage is unchanged.

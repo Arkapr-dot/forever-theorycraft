@@ -46,12 +46,16 @@ fn db() -> ItemDb {
           {"id": 20, "name": "Bracers", "slot": "Wrist", "type": "Leather", "stats": {"weapon_damage": 2}},
           {"id": 21, "name": "Quick Ring", "slot": "Finger", "stats": {"haste_percent": 1}},
           {"id": 22, "name": "Swift Ring", "slot": "Finger", "stats": {"haste_percent": 1}},
+          {"id": 24, "name": "Slayer Helm", "slot": "Head", "type": "Mail", "set_id": 22},
+          {"id": 25, "name": "Slayer Legs", "slot": "Legs", "type": "Mail", "set_id": 22},
           {"id": 23, "name": "Quick Gloves", "slot": "Hands", "type": "Leather", "stats": {"haste_percent": 1}}
         ],
         "sets": [
           {"id": 9, "name": "Wild Set", "items": [1, 2, 99],
            "bonuses": [{"pieces": 2, "stats": {"agility": 5}},
                        {"pieces": 3, "stats": {"agility": 50}}]},
+          {"id": 22, "name": "Slayer Set", "items": [24, 25],
+           "bonuses": [{"pieces": 2, "stats": {"attack_power_vs_dragonkin": 36}}]},
           {"id": 20, "name": "Shadow Set", "items": [14, 15],
            "bonuses": [{"pieces": 2, "effects": [{"text": "Chance on melee attack to restore 20 Energy.", "kind": "stat_proc", "simulated": true}],
                         "proc": {"name": "energize", "procs_per_minute": 3, "energy": 20,
@@ -115,16 +119,33 @@ fn items_set_bonus_and_enchant_add_up_hand_calculated() {
 }
 
 #[test]
-fn attack_power_against_a_type_is_also_ranged_attack_power_for_a_melee_class() {
-    // Hotfix 17 Dec 2026: Wyrm Mantle gives 10 + 30 against a dragonkin: 40 melee, 30 for Shoot.
+fn a_set_bonus_against_a_type_is_also_ranged_attack_power_for_a_melee_class() {
+    // Hotfix 17 Dec 2026: a set's +36 against a dragonkin is 36 melee and 36 for Shoot.
+    let mut c = character("rogue", &[("Head", 24), ("Legs", 25)]);
+    c.fight.creature_type = Some("dragonkin".into());
+    let (g, _) = apply_gear(&rogue(), &c, &db()).unwrap();
+    close(g.gear_attack_power, 36.0);
+    close(g.ranged_only_attack_power, 36.0);
+    // A ranged class counts it once, as its ranged attack power.
+    let mut h = character("hunter", &[("Head", 24), ("Legs", 25)]);
+    h.fight.creature_type = Some("dragonkin".into());
+    let (g, _) = apply_gear(&hunter(), &h, &db()).unwrap();
+    close(g.gear_attack_power, 36.0);
+    close(g.ranged_only_attack_power, 0.0);
+    // Another creature type: nothing.
+    c.fight.creature_type = Some("beast".into());
+    let (g, _) = apply_gear(&rogue(), &c, &db()).unwrap();
+    close(g.gear_attack_power, 0.0);
+    close(g.ranged_only_attack_power, 0.0);
+}
+
+#[test]
+fn an_item_against_a_type_stays_melee_only() {
+    // The hotfix names set bonuses: Wyrm Mantle's +30 against a dragonkin is not ranged.
     let mut c = character("rogue", &[("Shoulder", 19)]);
     c.fight.creature_type = Some("dragonkin".into());
     let (g, _) = apply_gear(&rogue(), &c, &db()).unwrap();
     close(g.gear_attack_power, 40.0);
-    close(g.ranged_only_attack_power, 30.0);
-    c.fight.creature_type = Some("beast".into());
-    let (g, _) = apply_gear(&rogue(), &c, &db()).unwrap();
-    close(g.gear_attack_power, 10.0);
     close(g.ranged_only_attack_power, 0.0);
 }
 
