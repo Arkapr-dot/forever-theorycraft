@@ -228,6 +228,13 @@ export const classes: ClassInfo[] = classList.classes.map(({ id, name, ready, pr
     : { id, name, ready: false, races, rotation: [], family: "", talents: {}, proficiency: proficiency as Proficiency };
 });
 
+/** How far we trust a class's numbers: alpha = early, mostly placeholders; beta = checked against combat logs in places;
+ * release = close enough to the game to rely on. Nothing is a release yet. */
+export const stageOf: Record<string, "alpha" | "beta" | "release"> = {
+  rogue: "beta", hunter: "beta", warrior: "alpha", druid: "alpha", mage: "alpha",
+  priest: "alpha", warlock: "alpha", paladin: "alpha", shaman: "alpha",
+};
+
 export const defaultClass = classes.find((c) => c.ready)!;
 export const classById = (id: string | undefined) => classes.find((c) => c.id === id && c.ready) ?? defaultClass;
 

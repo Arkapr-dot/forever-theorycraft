@@ -1,7 +1,7 @@
 // The active character: class art, name, level/race/class, talent summary and key stats.
 import { ArrowRight, ChevronDown, ChevronRight, BookOpen, Pencil, Network } from "lucide-react";
 import { useEffect, useState } from "react";
-import { classById, classes, newCharacter, type ClassInfo } from "./classes";
+import { classById, classes, newCharacter, stageOf, type ClassInfo } from "./classes";
 import type { Character, ClassData, Stats, Weapon } from "./engine";
 import type { Item, ItemDb } from "./items";
 import { budget, inTree, spent, treeNames } from "./talents";
@@ -164,7 +164,7 @@ export function CharacterCard({ c, cls, stats, manaOut, db, simulated, setC, ope
             <span>{cls.name}</span>
             <ChevronDown size={14} aria-hidden />
             <select value={cls.id} aria-label="Class" onChange={(e) => setC((o) => newCharacter(classById(e.target.value), o.race, o.level, o))}>
-              {classes.map((k) => <option key={k.id} value={k.id} disabled={!k.ready}>{k.name}{k.ready ? "" : " (coming soon)"}</option>)}
+              {classes.map((k) => <option key={k.id} value={k.id} disabled={!k.ready}>{k.name} · {k.ready ? stageOf[k.id] ?? "alpha" : "coming soon"}</option>)}
             </select>
           </label>
         </div>
