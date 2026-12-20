@@ -647,7 +647,9 @@ impl<'a> Model<'a> {
             .iter()
             .enumerate()
             .map(|(k, s)| {
+                // Judgement of Command rolls the melee table, so it crits for the melee multiplier.
                 let base = if k > 0
+                    && !abilities[k - 1].1.melee_table
                     && (abilities[k - 1].1.spell
                         || abilities[k - 1].1.melee_spell
                         || abilities[k - 1].1.school.is_some())

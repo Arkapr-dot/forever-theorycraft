@@ -999,7 +999,7 @@ fn human_paladin_example_is_legal_and_matches_its_golden() {
     assert!((a.dps_mean - GOLDEN_DPS).abs() < 1e-6, "dps {}", a.dps_mean);
 }
 
-const GOLDEN_DPS: f64 = 233.10534711281;
+const GOLDEN_DPS: f64 = 235.13397476584814;
 
 #[test]
 fn judgement_costs_six_percent_of_the_races_base_mana() {
@@ -1038,4 +1038,28 @@ fn judgement_of_command_rolls_the_melee_table_other_judgements_stay_ranged() {
     close(casts, 1.0);
     close(dodges, 0.0);
     close(hits, 1.0);
+}
+
+#[test]
+fn judgement_of_command_crits_with_melee_crit_for_the_melee_multiplier() {
+    // It rolls the melee table, so melee crit (100% here, no spell crit) makes it crit, and it
+    // crits for the melee multiplier 2.0, not the spell multiplier 1.5.
+    let (mut d, c) = certain(
+        100.0,
+        3.0,
+        6.0,
+        &["seal_of_command", "judgement_of_command"],
+    );
+    fix_range(&mut d, "judgement_of_command", 170.0);
+    set(&mut d, "base_crit_percent", 100.0);
+    set(&mut d, "crit_damage_multiplier", 2.0);
+    set(&mut d, "spell_crit_damage_multiplier", 1.5);
+    let r = simulate(&d, &c).unwrap();
+    let j = r
+        .sources
+        .iter()
+        .find(|s| s.name == "judgement_of_command")
+        .unwrap();
+    close(j.crits, 1.0);
+    close(damage_of(&r, "judgement_of_command"), 170.0 * 2.0);
 }

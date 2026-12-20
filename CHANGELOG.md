@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Judgement of Command crits for the melee multiplier, since it rolls the melee table (paladin example 235.13 DPS).
+
 - Web: phones get a sticky Simulate and DPS bar plus a menu for the character switcher and Export, talents are removed by press and hold on touch, and the headline DPS has captions and an Estimate badge. A first-run hint offers sample gear, the gear picker lists damage-raising items first, tabs take arrow keys, and touch targets are 44 px.
 - Warrior Spearing Strike now generates 15 rage on a 15 s cooldown instead of costing 15 rage on 20 s (Forever hotfix 15 Dec 2026), and the Hunter's Strider Kick puts Aimed Shot and Multi-Shot on 8 s (hotfix 4 Dec). The Arms warrior golden rises from 205.1 to 231.0 DPS; Arcane Shot's attack power share is marked `conflict` (wiki 10%, a third-party report 15%).
 - Gear and raid haste now shortens spell cast times and the global cooldown, not cooldowns, channels or tick spacing (combat-log study and the 17 Dec 2026 hotfix); no 1.0 s global cooldown floor. Devouring Plague takes 10% spell power per tick (was 20%) and Immolate's damage over time 13% per tick (was 20%), per the 19 Dec 2026 research report; Immolate is `conflict`.
