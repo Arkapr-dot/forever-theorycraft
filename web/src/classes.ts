@@ -153,8 +153,9 @@ const ui: Record<string, Pick<ClassInfo, "demon" | "subtitle" | "rotation" | "de
     },
     defaultRace: "orc",
     subtitle: "Fury warrior DPS simulator for WoW Forever",
-    // Execute only works in the last 20% of the fight; Heroic Strike is the rage sink.
+    // Execute only works in the last 20% of the fight; Heroic Strike only above 40 rage, so Bloodthirst and Whirlwind are not starved.
     rotation: ["bloodrage", "death_wish", "bloodthirst", "mortal_strike", "whirlwind", "execute", "heroic_strike"],
+    conditions: { heroic_strike: { min_rage: 40 } },
   },
   shaman: {
     family: "melee",

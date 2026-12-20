@@ -583,3 +583,17 @@ fn haste_caster_matches_its_golden() {
 
 // 15% haste on the fire mage above (205.62 without it).
 const HASTE_FIRE_DPS: f64 = 208.19747276697842;
+
+#[test]
+fn fight_window_haste_shortens_the_global_cooldown() {
+    let mut d = data();
+    fixed(&mut d, "fire_blast", 100.0, 0.0);
+    d.abilities.get_mut("fire_blast").unwrap().value.cooldown = 0.0;
+    let mut c = mage(&["fire_blast"], 10.0);
+    assert_eq!(simulate(&d, &c).unwrap().sources[1].casts, 7.0);
+    // A 25% raid haste window over the whole fight: 1.5 / 1.25 = 1.2 s, nine casts.
+    let mut w = forever_engine::UptimeWindow::new(10.0, forever_engine::Access::All);
+    w.haste_percent = 25.0;
+    c.fight.uptime = vec![w];
+    assert_eq!(simulate(&d, &c).unwrap().sources[1].casts, 9.0);
+}

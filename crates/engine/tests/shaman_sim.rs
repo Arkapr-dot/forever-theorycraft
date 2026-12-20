@@ -231,12 +231,12 @@ fn flame_shock_deals_its_direct_damage_then_ticks_every_three_seconds() {
 }
 
 #[test]
-fn a_shock_crits_for_one_and_a_half_and_a_hit_cap_removes_spell_miss() {
+fn a_shock_crits_for_one_and_a_half_and_a_hit_cap_leaves_the_spell_miss_floor() {
     let (mut d, mut c) = certain(100.0, 2.0, 1.0, &["earth_shock"]);
     c.gear_crit_percent = 200.0; // every hit crits
     let r = simulate(&d, &c).unwrap();
     close(source(&r, "earth_shock").damage, 531.0 * 1.5);
-    // Against a +3 boss 17% of shocks miss; 17% hit takes all of it away (the melee
+    // Against a +3 boss 17% of shocks miss; 17% hit leaves only the 1% floor (the melee
     // miss chance is 8% there and is covered as well).
     c.gear_crit_percent = 0.0;
     c.target_level_diff = 3;
@@ -251,6 +251,10 @@ fn a_shock_crits_for_one_and_a_half_and_a_hit_cap_removes_spell_miss() {
         s.misses / s.casts
     );
     c.gear_hit_percent = 17.0;
+    let r = simulate(&d, &c).unwrap();
+    let s = source(&r, "earth_shock");
+    assert!(s.misses > 0.0 && s.misses / s.casts < 0.03);
+    set(&mut d, "spell_miss_floor_percent", 0.0);
     let r = simulate(&d, &c).unwrap();
     assert_eq!(source(&r, "earth_shock").misses, 0.0);
 }

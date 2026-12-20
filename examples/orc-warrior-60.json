@@ -32,6 +32,11 @@
     "execute",
     "heroic_strike"
   ],
+  "rotation_conditions": {
+    "heroic_strike": {
+      "min_rage": 40
+    }
+  },
   "fight": {
     "duration_seconds": 180,
     "target_armor": 3731,
