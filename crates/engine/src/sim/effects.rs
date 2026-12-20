@@ -200,8 +200,9 @@ impl<'a> Model<'a> {
         extra_ok: bool,
         white: bool,
         ranged: bool,
+        seal: bool,
     ) {
-        if !ranged {
+        if !ranged && seal {
             self.seal_hit(off_hand, t, rap, rng, out, log);
         }
         let row0 = self.abilities.len() + 1;
@@ -1240,6 +1241,8 @@ impl<'a> Model<'a> {
                 0.0
             };
             self.roll_with_miss(rng, self.spell_miss, crit)
+        } else if a.spell && a.melee_table {
+            self.roll_table_dodging(rng, false, false, a.can_crit, bonus, true)
         } else if a.spell {
             self.roll_holy(rng, a.can_crit, bonus)
         } else if a.school.is_some() {
@@ -1678,6 +1681,7 @@ impl<'a> Model<'a> {
                         true,
                         false,
                         self.stats.melee.is_none(),
+                        !a.melee_table,
                     );
                 }
             }

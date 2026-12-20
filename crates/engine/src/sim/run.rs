@@ -926,6 +926,7 @@ impl<'a> Model<'a> {
                         false,
                         true,
                         true,
+                        true,
                     );
                 }
                 next_auto = t + interval;

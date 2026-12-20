@@ -63,6 +63,7 @@ impl<'a> Model<'a> {
                 extra_ok,
                 true,
                 false,
+                true,
             );
             if extra_ok {
                 self.extra_attack(off_hand, t, rap, rng, out, trigger_until, log);
@@ -332,6 +333,7 @@ impl<'a> Model<'a> {
                 false,
                 true,
                 false,
+                true,
             );
         }
     }
@@ -392,6 +394,7 @@ impl<'a> Model<'a> {
                 trigger_until,
                 log,
                 false,
+                true,
                 true,
                 true,
             );
