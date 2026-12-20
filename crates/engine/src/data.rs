@@ -320,6 +320,11 @@ pub struct Ability {
     /// multiplier, and its damage is Holy.
     #[serde(default)]
     pub spell: bool,
+    /// With `spell`: rolls the melee table (it can be dodged, melee hit and crit chance)
+    /// instead of the ranged one, and is a melee hit for weapon enchants, but starts no
+    /// Seal (Judgement of Command, Forever hotfix 13 Nov 2026).
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub melee_table: bool,
     /// Holy damage added to a hit as a range; it ignores armor. Holy Strike adds it to
     /// its weapon damage, a Judgement is only this.
     #[serde(default)]
