@@ -1,6 +1,6 @@
 // The fight being simulated: boss picker, Simulate button, average DPS and the timeline.
 import { ChevronDown, Clock, Info, Play } from "lucide-react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { Progress, Status } from "./App";
 import { findBoss, phaseTimes, raids, withBoss, type Raid } from "./bosses";
 import type { Runs } from "./characters";
@@ -20,6 +20,8 @@ interface Props {
   basis: Basis; setBasis: (b: Basis) => void;
   /** The last two runs of this character, and a way to put an earlier setup back. */
   runs: Runs; restore: (b: Character) => void;
+  /** First-run steps shown where the chart will be. */
+  hint?: ReactNode;
 }
 
 /** What the big DPS divides by: the whole fight, or the time something the role counts can be hit. */
@@ -48,7 +50,7 @@ const roleOf = (c: Character): Role => (c.fight.adds === "focus" ? "adds" : c.fi
 /** Whether the fight has adds the character could attack or hit. */
 const fightHasAdds = (c: Character) => (c.fight.targets ?? []).some((t) => t.extra_targets > 0) || (c.fight.uptime ?? []).some((w) => w.add);
 
-export function Encounter({ c, ran, cls, sim, stale, status, progress, setC, rerun, openAssumptions, basis, setBasis, runs, restore }: Props) {
+export function Encounter({ c, ran, cls, sim, stale, status, progress, setC, rerun, openAssumptions, basis, setBasis, runs, restore, hint }: Props) {
   const [metric, setMetric] = useState<"dps" | "mana">("dps");
   const found = findBoss(c.boss);
   const boss = found?.boss.ready ? found.boss : undefined;
@@ -66,6 +68,7 @@ export function Encounter({ c, ran, cls, sim, stale, status, progress, setC, rer
   const change = now - before;
   const worse = same && change < -1e-9;
   const bossOnly = c.fight.goal === "boss";
+  const unverified = sim ? sim.gaps.filter((g) => g.status !== "verified").length : 0;
 
   return (
     <section className="report">
@@ -96,7 +99,7 @@ export function Encounter({ c, ran, cls, sim, stale, status, progress, setC, rer
               </select>
             </label>
           )}
-          <button type="button" className={`primary run${!sim || stale ? " pulse" : ""}`} onClick={rerun} disabled={status.running}>
+          <button type="button" className={`primary run${sim && stale ? " pulse" : ""}`} onClick={rerun} disabled={status.running}>
             <Play size={15} aria-hidden /> {simulating ? "Simulating…" : status.running ? other : "Simulate"}
           </button>
           {showBar ? <SimProgress {...progress!} /> : (
@@ -111,6 +114,12 @@ export function Encounter({ c, ran, cls, sim, stale, status, progress, setC, rer
       <div className={`plot${stale ? " stale" : ""}`}>
         <div className="summary">
           <div className="value">{sim ? (roleDps(sim, c.fight.goal) * sim.duration_seconds / seconds(sim, basis)).toFixed(1) : "–"}<span>{sim && hasAdds(sim) ? (bossOnly ? "boss DPS" : "total DPS") : "avg. DPS"}{sim && hasDowntime(sim) && basis === "active" ? ", active" : ""}</span></div>
+          {sim && unverified > 0 && (
+            <button type="button" className="estimate" onClick={openAssumptions}
+              title={`${unverified} values in this model are sourced, in conflict or guessed rather than verified in game. Open the model assumptions.`}>
+              Estimate · {unverified} not verified
+            </button>
+          )}
           {same && Math.abs(change) >= 0.05 && (
             <small className={`delta ${change > 0 ? "up" : "down"}`} title="vs previous run">
               {change > 0 ? "+" : "-"}{Math.abs(change).toFixed(1)} ({change > 0 ? "+" : "-"}{Math.abs(change / before * 100).toFixed(1)}%)
@@ -122,7 +131,7 @@ export function Encounter({ c, ran, cls, sim, stale, status, progress, setC, rer
             </button>
           )}
           {sim && hasDowntime(sim) && (
-            <div className="seg" role="group" aria-label="DPS over">
+            <div className="seg" role="group" aria-label="DPS over" title="Fight: damage divided by the whole kill time. Active: divided only by the time the boss can be hit.">
               <button type="button" className={basis === "fight" ? "chosen" : ""} aria-pressed={basis === "fight"} onClick={() => setBasis("fight")}
                 title={`Damage divided by the whole fight, ${sim.duration_seconds.toFixed(0)} s, as Warcraft Logs counts it: ${roleDps(sim, c.fight.goal).toFixed(1)}`}>Fight</button>
               <button type="button" className={basis === "active" ? "chosen" : ""} aria-pressed={basis === "active"} onClick={() => setBasis("active")}
@@ -133,13 +142,24 @@ export function Encounter({ c, ran, cls, sim, stale, status, progress, setC, rer
             ? <><span title="Damage divided by the whole fight">fight {roleDps(sim, c.fight.goal).toFixed(1)}</span> · </>
             : <><span title="Damage divided by the time something counted can be hit">active {(roleDps(sim, c.fight.goal) * sim.duration_seconds / sim.active_seconds).toFixed(1)}</span> · </>)}{hasAdds(sim) && (bossOnly
             ? <><span title="Boss and add damage over the whole fight; the big number counts the boss alone (role: ignore adds)">total {sim.total_dps_mean.toFixed(1)}</span> · </>
-            : <><span title="Damage to the boss alone; the big number adds damage to adds">boss {(sim.dps_mean * sim.duration_seconds / seconds(sim, basis)).toFixed(1)}</span> · </>)}± {(sim.dps_std_dev * sim.duration_seconds / seconds(sim, basis)).toFixed(1)} · <span title="Actions per minute: rotation abilities used, not the automatic attack">{sim.apm.toFixed(1)} APM</span></small>}
-          <div className="seg" role="group" aria-label="Chart">
+            : <><span title="Damage to the boss alone; the big number adds damage to adds">boss {(sim.dps_mean * sim.duration_seconds / seconds(sim, basis)).toFixed(1)}</span> · </>)}<span title="Standard deviation of the DPS between simulated fights">± {(sim.dps_std_dev * sim.duration_seconds / seconds(sim, basis)).toFixed(1)} between fights</span> · <span title="Actions per minute: rotation abilities used, not the automatic attack">{sim.apm.toFixed(1)} abilities/min</span></small>}
+          {sim && hasDowntime(sim) && <small className="spread-note caption">Fight divides by the whole kill time; Active only by the time the boss can be hit.</small>}
+          {sim && sim.stats.mana > 0 && <div className="seg" role="group" aria-label="Chart">
             <button type="button" className={metric === "dps" ? "chosen" : ""} aria-pressed={metric === "dps"} onClick={() => setMetric("dps")}>DPS</button>
             {(!sim || sim.stats.mana > 0) && <button type="button" className={metric === "mana" ? "chosen" : ""} aria-pressed={metric === "mana"} onClick={() => setMetric("mana")}>Mana</button>}
-          </div>
+          </div>}
         </div>
-        {sim ? <Timeline sim={sim} c={ran} metric={sim.stats.mana > 0 ? metric : "dps"} /> : <div className="chart empty">{simulating ? "Simulating…" : status.running ? other : "Press Simulate to run the fights."}</div>}
+        {sim ? <Timeline sim={sim} c={ran} metric={sim.stats.mana > 0 ? metric : "dps"} /> : <div className="chart empty">{simulating ? "Simulating…" : status.running ? other : hint ?? "Press Simulate to run the fights."}</div>}
+      </div>
+      {/* Phones: the run button and the result stay in view while you change things below. */}
+      <div className="stickybar" role="region" aria-label="Simulate">
+        <div className={`stickydps${stale ? " stale" : ""}`}>
+          <b>{sim ? (roleDps(sim, c.fight.goal) * sim.duration_seconds / seconds(sim, basis)).toFixed(1) : "–"}</b>
+          <small>{sim ? "DPS" : "no run yet"}{stale && <> · <span className="stalenote">outdated</span></>}</small>
+        </div>
+        <button type="button" className="primary" onClick={rerun} disabled={status.running}>
+          <Play size={15} aria-hidden /> {simulating ? "Simulating…" : status.running ? other : "Simulate"}
+        </button>
       </div>
     </section>
   );
@@ -223,7 +243,7 @@ function Timeline({ sim, c, metric }: { sim: SimResult; c: Character; metric: "d
   return (
     <div className="chart" ref={ref}>
       {width > 0 && (
-        <svg width={W} height={H} role="img" aria-label={metric === "dps" ? "Average DPS over the fight" : "Mana over the first fight"}
+        <svg width={W} height={H} role="img" aria-label={`${metric === "dps" ? "Average DPS over the fight" : "Mana over the first fight"}: from ${Math.min(...points.map((p) => p[1])).toFixed(0)} to ${Math.max(...points.map((p) => p[1])).toFixed(0)} ${unit} across ${clock(end)}`}
           onMouseMove={(e) => {
             const r = e.currentTarget.getBoundingClientRect();
             const t = ((e.clientX - r.left - L) / (W - L - R)) * end;

@@ -196,6 +196,7 @@ function WarlockOptions({ c, setC }: { c: Character; setC: Props["setC"] }) {
 
 export function CharacterCard({ c, cls, stats, manaOut, db, simulated, setC, openTalents, openSheet, manage }: Props) {
   const [editing, setEditing] = useState(false);
+  const [levelHint, setLevelHint] = useState(false);
   const data = cls.data as ClassData;
   const tree = data.talents;
   const names = tree ? treeNames(tree) : [];
@@ -226,8 +227,9 @@ export function CharacterCard({ c, cls, stats, manaOut, db, simulated, setC, ope
         <div className="idline">
           <label className="inline">
             Level
-            <input type="number" min={1} max={60} value={c.level} aria-label="Level"
-              onChange={(e) => setC((o) => newCharacter(cls, o.race, Number(e.target.value) || 1, o))} />
+            <input type="number" min={1} max={60} value={c.level} aria-label="Level" aria-describedby={levelHint ? "levelhint" : undefined}
+              onBlur={() => setLevelHint(false)}
+              onChange={(e) => { const v = Number(e.target.value); setLevelHint(!(v >= 1 && v <= 60)); setC((o) => newCharacter(cls, o.race, v || 1, o)); }} />
           </label>
           <span aria-hidden>·</span>
           <label className="inline pick">
@@ -249,6 +251,7 @@ export function CharacterCard({ c, cls, stats, manaOut, db, simulated, setC, ope
             </select>
           </label>
         </div>
+        {levelHint && <small id="levelhint" className="stalenote" role="status">Level must be 1 to 60.</small>}
         {cls.altForms && (
           <div className="seg formseg" role="group" aria-label="Form">
             {[{ id: "", name: "Cat" }, ...cls.altForms].map((f) => (

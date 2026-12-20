@@ -5,6 +5,12 @@ import type { Goal, WeightsResult } from "../engine";
 import { epOf } from "../ep";
 import { label, Meter } from "../ui";
 
+const STAT_LABEL: Record<string, string> = {
+  crit_percent: "Critical strike (1%)", hit_percent: "Hit (1%)", dodge_reduction_percent: "Expertise: fewer dodges and parries (1%)",
+  spell_crit_percent: "Spell critical strike (1%)", haste_percent: "Haste (1%)",
+};
+const statName = (stat: string) => STAT_LABEL[stat] ?? label(stat);
+
 function download(w: WeightsResult) {
   const ep = epOf(w);
   const rows = ["stat,step,dps_per_point,ci95,ep",
@@ -48,7 +54,7 @@ export function Weights({ weights, goal, status, progress, stale, calculate }: {
       <div className="damage legend weightsrow" aria-hidden><span>Stat</span><span>EP</span><span>DPS per point</span><span /></div>
       {weights.weights.map((x, i) => (
         <div className="damage weightsrow" key={x.stat}>
-          <b>{label(x.stat)}</b>
+          <b>{statName(x.stat)}</b>
           <span className="row"><Meter value={value(x.stat)} max={max} color={`var(--bar${i % 4})`} /><span className="num">{value(x.stat).toFixed(2)}</span></span>
           <span className="num strong">{x.dps_per_point.toFixed(3)}</span>
           <small className="num">± {x.ci95.toFixed(3)}</small>
