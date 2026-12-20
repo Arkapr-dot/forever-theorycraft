@@ -2570,3 +2570,19 @@ fn combat_example_with_set_bonuses_golden() {
 }
 
 const COMBAT_SET_DPS: f64 = 315.6793618269829;
+
+#[test]
+fn gear_haste_shortens_the_rogue_global_cooldown_hand_calculated() {
+    let (mut d, mut c) = certain();
+    let a = &mut d.abilities.get_mut("hemorrhage").unwrap().value;
+    a.energy_cost = 0.0;
+    a.cooldown = 0.0;
+    c.rotation = vec!["hemorrhage".into()];
+    c.fight.duration_seconds = 9.5;
+    // 1 s global cooldown: casts at 0, 1 ... 9 s, ten in all.
+    assert_eq!(simulate(&d, &c).unwrap().sources[1].casts, 10.0);
+    // 25% haste: 1 / 1.25 = 0.8 s, casts at 0, 0.8 ... 8.8 s, twelve in all (no source says
+    // a rogue goes below 1 s; see data/SOURCES.md).
+    c.gear_haste_percent = 25.0;
+    assert_eq!(simulate(&d, &c).unwrap().sources[1].casts, 12.0);
+}

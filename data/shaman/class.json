@@ -375,6 +375,12 @@
    "status": "sourced",
    "source": "fc-site: /talents/shaman (Maelstrom Weapon), /buffs-and-nerfs",
    "note": "Lasts 30 s (tooltip); assumed to refresh with each stack."
+  },
+  "spell_miss_floor_percent": {
+   "value": 1.0,
+   "status": "conflict",
+   "source": "cmangos",
+   "note": "Spell miss that no hit removes (Classic: 1%, so the cap is 16% against a +3 target). Unresolved: other sources quote a 17% cap, which would be a floor of 0; no Forever source either way (see SOURCES.md). Same rule and status as the other casters; check in game."
   }
  },
  "abilities": {
