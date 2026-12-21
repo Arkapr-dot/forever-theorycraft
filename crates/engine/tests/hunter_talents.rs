@@ -66,6 +66,10 @@ fn certain() -> (ClassData, Character) {
     ] {
         set(&mut d, name, 0.0);
     }
+    // Round regeneration numbers (15 + spirit / 5 per tick) for the hand calculations: they
+    // test the rules, not the constants.
+    set(&mut d, "spirit_regen_base", 15.0);
+    set(&mut d, "spirit_regen_per_spirit", 0.2);
     let mut c =
         Character::from_json(include_str!("../../../examples/lone-wolf-hunter.json")).unwrap();
     c.agility = 0.0;
@@ -268,13 +272,13 @@ fn lacerating_strikes_bleeds_forty_percent_of_the_bite_hand_calculated() {
 #[test]
 fn clever_traps_raises_trap_damage_hand_calculated() {
     let (mut d, mut c) = certain();
-    // Immolation Trap rank 5: 690 over 15 s plus 10% of the 100 ranged attack power, cast at 0 s;
-    // the 30 s cooldown ends after the fight.
+    // Immolation Trap rank 5: 690 over 15 s, no attack power share (it does not scale in
+    // Forever combat logs), cast at 0 s; the 30 s cooldown ends after the fight.
     c.rotation = vec!["immolation_trap".into()];
     let r = simulate(&d, &c).unwrap();
-    close(row(&r, "immolation_trap").damage, 690.0 + 0.10 * 100.0);
+    close(row(&r, "immolation_trap").damage, 690.0);
     close(row(&r, "immolation_trap").ticks, 5.0);
-    // Explosive Trap rank 3: 236 on average at once and 330 over 20 s in 7 ticks.
+    // Explosive Trap rank 3: 236 on average at once and 330 over 20 s in 10 ticks of 2 s.
     c.rotation = vec!["explosive_trap".into()];
     let r = simulate(&d, &c).unwrap();
     close(row(&r, "explosive_trap").damage, 236.0 + 330.0);
@@ -283,10 +287,7 @@ fn clever_traps_raises_trap_damage_hand_calculated() {
     close(row(&r, "explosive_trap").damage, (236.0 + 330.0) * 1.3);
     c.rotation = vec!["immolation_trap".into()];
     let r = simulate(&d, &c).unwrap();
-    close(
-        row(&r, "immolation_trap").damage,
-        (690.0 + 0.10 * 100.0) * 1.3,
-    );
+    close(row(&r, "immolation_trap").damage, 690.0 * 1.3);
 }
 
 #[test]
@@ -418,13 +419,13 @@ fn a_trap_comes_back_after_its_thirty_second_cooldown() {
 }
 
 #[test]
-fn explosive_trap_ticks_seven_times_over_twenty_seconds() {
+fn explosive_trap_ticks_ten_times_over_twenty_seconds() {
     let (d, mut c) = certain();
     c.rotation = vec!["explosive_trap".into()];
-    // 20 s in 3 s ticks rounds to 7, each 330 / 7.
+    // 20 s in 2 s ticks (client spell page) is 10 ticks, each 330 / 10.
     let r = simulate(&d, &c).unwrap();
     let t = row(&r, "explosive_trap");
-    close(t.ticks, 7.0);
+    close(t.ticks, 10.0);
     close(t.damage, 236.0 + 330.0);
 }
 
@@ -520,7 +521,7 @@ fn survival_weave_golden() {
     assert!(row(&a, "mongoose_bite").casts > 0.0);
     assert!(row(&a, "mongoose_bite").ticks > 0.0);
     assert!(
-        (a.dps_mean - 94.38589457529388).abs() < 1e-6,
+        (a.dps_mean - 94.49192112006139).abs() < 1e-6,
         "dps {}",
         a.dps_mean
     );
@@ -736,7 +737,7 @@ fn pet_bite_and_claw_golden() {
         assert!(s.casts > 0.0);
     }
     assert!(
-        (a.dps_mean - 177.65542667998335).abs() < 1e-6,
+        (a.dps_mean - 178.1717860339208).abs() < 1e-6,
         "dps {}",
         a.dps_mean
     );

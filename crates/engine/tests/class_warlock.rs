@@ -35,9 +35,9 @@ fn level_60_human_stats() {
     close(s.attack_power, 35.0);
     // 110 / 60.6 + 1% Ruthless
     close(s.crit_percent, 110.0 / 60.6 + 1.0);
-    // 4 + 2 * 1 + 1 * 11
+    // 4 + 2 * 1 + 1 * 11; no 1% floor in Forever
     close(s.miss_percent, 17.0);
-    close(s.hit_cap_percent, 16.0);
+    close(s.hit_cap_percent, 17.0);
     close(s.attack_interval, 1.5);
 }
 
@@ -57,12 +57,12 @@ fn level_1_human_stats() {
 }
 
 #[test]
-fn hit_reduces_miss_down_to_the_floor() {
+fn hit_reduces_miss_down_to_zero() {
     let mut c = human(60, 3);
     c.gear_hit_percent = 10.0;
     close(derive_stats(&data(), &c).unwrap().miss_percent, 7.0);
     c.gear_hit_percent = 30.0;
-    close(derive_stats(&data(), &c).unwrap().miss_percent, 1.0);
+    close(derive_stats(&data(), &c).unwrap().miss_percent, 0.0);
 }
 
 #[test]
@@ -332,7 +332,7 @@ fn warlock_golden() {
     assert!((a.dps_mean - GOLDEN_DPS).abs() < 1e-6, "dps {}", a.dps_mean);
 }
 
-const GOLDEN_DPS: f64 = 324.0854072267069;
+const GOLDEN_DPS: f64 = 324.0948129377425;
 
 #[test]
 fn gear_spell_power_is_read_for_casters_only() {
@@ -924,25 +924,25 @@ fn decimation_shortens_soul_fire_cooldown_and_cast_time() {
 }
 
 #[test]
-fn spirit_regeneration_uses_the_warlock_base() {
+fn spirit_regeneration_uses_the_forever_formula() {
     let d = data();
-    close(d.values["spirit_regen_base"].value, 8.0);
-    close(d.values["spirit_regen_per_spirit"].value, 0.2);
-    // Mana comes back in 2 s steps of 8 + spirit / 5, but not for 5 s after a cast: one Shadow
+    close(d.values["spirit_regen_base"].value, 12.5);
+    close(d.values["spirit_regen_per_spirit"].value, 0.25);
+    // Mana comes back in 2 s steps of 12.5 + spirit / 4 (every class, log study of 15 Dec 2026), but not for 5 s after a cast: one Shadow
     // Bolt (380 mana, paid when it lands at 3 s) of a human (spirit 132) in a 2743 pool.
     let (mut d, mut c) = certain(&["shadow_bolt"], 16.0);
     d.abilities.get_mut("shadow_bolt").unwrap().value.cooldown = 60.0;
-    set(&mut d, "spirit_regen_base", 8.0);
-    set(&mut d, "spirit_regen_per_spirit", 0.2);
+    set(&mut d, "spirit_regen_base", 12.5);
+    set(&mut d, "spirit_regen_per_spirit", 0.25);
     c.race = Some("human".into());
     let spirit = derive_stats(&d, &c).unwrap().spirit;
     close(spirit, 132.0);
     let r = simulate(&d, &c).unwrap();
     let at = |t: f64| r.mana.iter().find(|p| p.time == t).unwrap().mana;
-    // 8 + 132 / 5 = 34.4 per tick; the first two ticks come by 10 s, four by 15 s.
+    // 12.5 + 132 / 4 = 45.5 per tick; the first two ticks come by 10 s, four by 15 s.
     close(at(5.0), 2743.0 - 380.0);
-    close(at(10.0), 2363.0 + 2.0 * 34.4);
-    close(at(15.0), 2363.0 + 4.0 * 34.4);
+    close(at(10.0), 2363.0 + 2.0 * 45.5);
+    close(at(15.0), 2363.0 + 4.0 * 45.5);
 }
 
 /// Spell power per tick (19 Dec 2026 report, Q4) times the ticks in the duration.

@@ -51,12 +51,13 @@
   "spell_miss_per_level_far": {
    "value": 11.0,
    "status": "placeholder",
-   "note": "Classic: +11% miss per level of difference beyond +2 (+3 = 17%)."
+   "note": "Classic: +11% miss per level of difference beyond +2 (+3 = 17%). The total of 17% at +3 is verified (AskMrRobot log study); the split between these rows is Classic's."
   },
   "spell_miss_floor_percent": {
-   "value": 1.0,
-   "status": "placeholder",
-   "note": "Classic: spell miss never goes below 1%."
+   "value": 0.0,
+   "status": "verified",
+   "source": "AskMrRobot log study, 15 Dec 2026 (https://www.askmrrobot.com/forever/mechanics/spell-hit-cap, 20,427 spells in 146 mage boss fights; no 1% spell miss that always misses); audit of 21 Dec 2026",
+   "note": "Spell miss that no hit removes: none in Forever (Classic: 1%). The log study found no spells that always miss, so the spell hit cap against a +3 raid boss is 17%, not 16%. Spell miss for the lower level gaps is still the Classic table (placeholder)."
   },
   "gcd_seconds": {
    "value": 1.5,
@@ -70,13 +71,15 @@
    "note": "Regeneration tick."
   },
   "spirit_regen_base": {
-   "value": 8.0,
-   "status": "placeholder",
-   "note": "Mana per 2 s tick from spirit = 8 + spirit / 5 (the verifier's reading of the Classic warlock regeneration at level 60; the hunter's 15 is not the warlock's). Classic formula, not confirmed for Forever: check the in-game spirit regeneration."
+   "value": 12.5,
+   "status": "verified",
+   "source": "AskMrRobot, https://www.askmrrobot.com/forever/mechanics (15 Dec 2026): 2,403 GetManaRegen() readings from 893 characters; every class regenerates 12.5 + spirit / 4 mana per 2 s while not casting (spirit / 2 below 50 spirit). The project owner's level 1 Human Hunter tooltip (28 mana per 5 s at 23 spirit, 30 at 24) fits the below-50 rule",
+   "note": "Mana per 2 s tick from spirit = 12.5 + spirit / 4, the same for every class in Forever (Classic differs by class). Below 50 spirit the game uses spirit / 2; the engine does not model that range (level 60 characters have more)."
   },
   "spirit_regen_per_spirit": {
-   "value": 0.2,
-   "status": "placeholder",
+   "value": 0.25,
+   "status": "verified",
+   "source": "AskMrRobot, https://www.askmrrobot.com/forever/mechanics (15 Dec 2026): 2,403 GetManaRegen() readings from 893 characters; every class regenerates 12.5 + spirit / 4 mana per 2 s while not casting (spirit / 2 below 50 spirit). The project owner's level 1 Human Hunter tooltip (28 mana per 5 s at 23 spirit, 30 at 24) fits the below-50 rule",
    "note": "See spirit_regen_base."
   },
   "five_second_rule_seconds": {
@@ -149,12 +152,14 @@
   },
   "armor_constant_base": {
    "value": 400.0,
-   "status": "placeholder",
-   "note": "Armor reduction = armor / (armor + base + per_level * level) (Classic). Only the wand meets armor, and it is not in the rotation."
+   "status": "sourced",
+   "source": "https://kami-labs.fr/en/wow-forever/fracasser-armure-donjon-wow-forever/ (20 Dec 2026): reduction = armor / (armor + 5,500) for a level 60 attacker, measured 40.1% at 3,677 armor (formula 40.06%; Classic's 5,882.5 would give 38.5%); https://forever-codex.com/character/codex: armor / (armor + 400 + 85 x attacker level), at most 75%",
+   "note": "Armor reduction = armor / (armor + base + per_level x attacker level): 5,500 at level 60, checked in game by one measurement (40.1% at 3,677 armor). foreverdb.net quotes 5,882.5 (Classic's real level 60 value): conflict, test in SOURCES.md."
   },
   "armor_constant_per_level": {
    "value": 85.0,
-   "status": "placeholder",
+   "status": "sourced",
+   "source": "https://kami-labs.fr/en/wow-forever/fracasser-armure-donjon-wow-forever/ (20 Dec 2026): reduction = armor / (armor + 5,500) for a level 60 attacker, measured 40.1% at 3,677 armor (formula 40.06%; Classic's 5,882.5 would give 38.5%); https://forever-codex.com/character/codex: armor / (armor + 400 + 85 x attacker level), at most 75%",
    "note": "See armor_constant_base."
   },
   "regen_while_casting_cap_percent": {
@@ -953,7 +958,7 @@
      "total_damage": 410.0,
      "duration": 30.0,
      "tick_interval": 3.0,
-     "can_crit": true,
+     "can_crit": false,
      "sp_total_coefficient": 0.0
     },
     "school": "shadow",
@@ -986,7 +991,7 @@
    },
    "status": "placeholder",
    "source": "spells 18265, 18879 to 18881",
-   "note": "Taught by the Siphon Life talent. Ranks 1 to 4 at levels 30 / 38 / 48 / 58 (rank 4: transfers 41 health every 3 s for 30 s, 365 mana, instant). Damage is taken equal to the health transferred (placeholder). No spell power share is listed: 0 here (placeholder). Pandemic's text counts it among the dots that crit."
+   "note": "Taught by the Siphon Life talent. Ranks 1 to 4 at levels 30 / 38 / 48 / 58 (rank 4: transfers 41 health every 3 s for 30 s, 365 mana, instant). Damage is taken equal to the health transferred (placeholder). No spell power share is listed: 0 here (placeholder). Pandemic's text counts it among the dots that crit. Ticks cannot crit: 219 ticks without a crit in a bug report (ClassicWoWCommunity/forever-bugs issue 303; audit of 21 Dec 2026), which overrides the Pandemic text reading."
   },
   "wrack": {
    "value": {

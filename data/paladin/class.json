@@ -24,9 +24,10 @@
    "note": "Hunter ranged attack power uses -20 (verified for Hunters at level 1); assumed the same for Paladin melee."
   },
   "agility_per_crit_percent": {
-   "value": 20.0,
-   "status": "placeholder",
-   "note": "Agility per 1% melee crit at level 60 (Classic Paladin). Forever Hunters use 53 (sourced), so Paladins may differ."
+   "value": 19.8,
+   "status": "sourced",
+   "source": "https://foreverdb.net/stats (21 Dec 2026), client-derived table of agility per 1% melee crit and intellect per 1% spell crit at level 60; audit of 21 Dec 2026",
+   "note": "Agility per 1% melee crit at level 60 (client-derived table)."
   },
   "base_crit_percent": {
    "value": 0.0,
@@ -34,9 +35,10 @@
    "note": "Melee crit before agility and gear."
   },
   "intellect_per_spell_crit_percent": {
-   "value": 54.0,
-   "status": "placeholder",
-   "note": "Intellect per 1% spell crit at level 60 (Classic Paladin). Classic formula, not confirmed for Forever."
+   "value": 59.9,
+   "status": "sourced",
+   "source": "https://foreverdb.net/stats (21 Dec 2026), client-derived table of agility per 1% melee crit and intellect per 1% spell crit at level 60; audit of 21 Dec 2026",
+   "note": "Intellect per 1% spell crit at level 60 (client-derived table; the Classic value was 54)."
   },
   "base_spell_crit_percent": {
    "value": 0.0,
@@ -65,8 +67,9 @@
   },
   "base_miss_percent": {
    "value": 5.0,
-   "status": "placeholder",
-   "note": "Miss chance at equal level; the Forever wiki gives it for ranged attacks, assumed the same for melee."
+   "status": "sourced",
+   "source": "AskMrRobot log study, 15 Dec 2026 (https://www.askmrrobot.com/forever/mechanics/hit-cap): special attacks miss 8% against a level 63 raid boss at skill 300 for melee and ranged (162 warrior, 351 hunter, 121 rogue fights); dual-wield 27% (rogues 26.9%, Fury 26.6%)",
+   "note": "Miss chance at equal level (5%). The study measured warriors, hunters and rogues; the attack table is the same for every class, so it is used here (not measured for this class)."
   },
   "miss_per_skill_gap_near": {
    "value": 0.1,
@@ -75,8 +78,9 @@
   },
   "miss_per_skill_gap_far": {
    "value": 0.2,
-   "status": "placeholder",
-   "note": "Extra miss % per point of gap when the gap is 11 or more (ranged table; assumed for melee)."
+   "status": "sourced",
+   "source": "AskMrRobot log study, 15 Dec 2026 (https://www.askmrrobot.com/forever/mechanics/hit-cap): special attacks miss 8% against a level 63 raid boss at skill 300 for melee and ranged (162 warrior, 351 hunter, 121 rogue fights); dual-wield 27% (rogues 26.9%, Fury 26.6%)",
+   "note": "Extra miss % per point of gap above 10: 8% against a +3 raid boss at skill 300 as measured for warriors, hunters and rogues; assumed the same here."
   },
   "hit_suppression_gap": {
    "value": 10.0,
@@ -90,22 +94,26 @@
   },
   "crit_suppression_per_level": {
    "value": 1.0,
-   "status": "placeholder",
-   "note": "Crit chance falls 1% per level the target is above you (ranged table; assumed for melee)."
+   "status": "sourced",
+   "source": "https://www.wowforeveraddon.com/sims/forever-dps-rankings/ (16 Dec 2026): melee crit loses 3% to the level gap plus 1.8% from auras against +3, 4.8% in all; research sheet rogue_forever.md (7 Nov 2026) agrees; audit of 21 Dec 2026",
+   "note": "Melee crit loses 1% per level the target is above you (3% against +3). Not measured by a log study."
   },
   "crit_gear_suppression_per_level": {
    "value": 0.6,
-   "status": "placeholder",
-   "note": "Extra suppression of crit from gear, talents and racials (ranged table; assumed for melee)."
+   "status": "sourced",
+   "source": "https://www.wowforeveraddon.com/sims/forever-dps-rankings/ (16 Dec 2026): melee crit loses 3% to the level gap plus 1.8% from auras against +3, 4.8% in all; research sheet rogue_forever.md (7 Nov 2026) agrees; audit of 21 Dec 2026",
+   "note": "Crit from gear, talents and buffs loses 0.6% more per level (1.8% against +3); 3% + 1.8% = 4.8% of melee crit in all. Not measured by a log study."
   },
   "armor_constant_base": {
    "value": 400.0,
-   "status": "placeholder",
-   "note": "Armor reduction = armor / (armor + base + per_level * level) (Classic). At level 60 this gives a constant of 5500; Classic's real level 60 value is 5882.5 (467.5 x level - 22167.5 above level 59), so armor reduction is slightly overstated here."
+   "status": "sourced",
+   "source": "https://kami-labs.fr/en/wow-forever/fracasser-armure-donjon-wow-forever/ (20 Dec 2026): reduction = armor / (armor + 5,500) for a level 60 attacker, measured 40.1% at 3,677 armor (formula 40.06%; Classic's 5,882.5 would give 38.5%); https://forever-codex.com/character/codex: armor / (armor + 400 + 85 x attacker level), at most 75%",
+   "note": "Armor reduction = armor / (armor + base + per_level x attacker level): 5,500 at level 60, checked in game by one measurement (40.1% at 3,677 armor). foreverdb.net quotes 5,882.5 (Classic's real level 60 value): conflict, test in SOURCES.md."
   },
   "armor_constant_per_level": {
    "value": 85.0,
-   "status": "placeholder",
+   "status": "sourced",
+   "source": "https://kami-labs.fr/en/wow-forever/fracasser-armure-donjon-wow-forever/ (20 Dec 2026): reduction = armor / (armor + 5,500) for a level 60 attacker, measured 40.1% at 3,677 armor (formula 40.06%; Classic's 5,882.5 would give 38.5%); https://forever-codex.com/character/codex: armor / (armor + 400 + 85 x attacker level), at most 75%",
    "note": "See armor_constant_base."
   },
   "gcd_seconds": {
@@ -120,15 +128,15 @@
    "note": "Mana regenerates every 2 s (Classic server)."
   },
   "spirit_regen_base": {
-   "value": 15.0,
-   "status": "placeholder",
-   "source": "cmangos: mangos-classic e3e1c68, Unit::OCTRegenMPPerSpirit, Player::RegenerateAll",
-   "note": "Mana per 2 s tick from spirit = base + spirit / 5; Hunter value copied, the Paladin class base is not checked."
+   "value": 12.5,
+   "status": "verified",
+   "source": "AskMrRobot, https://www.askmrrobot.com/forever/mechanics (15 Dec 2026): 2,403 GetManaRegen() readings from 893 characters; every class regenerates 12.5 + spirit / 4 mana per 2 s while not casting (spirit / 2 below 50 spirit). The project owner's level 1 Human Hunter tooltip (28 mana per 5 s at 23 spirit, 30 at 24) fits the below-50 rule",
+   "note": "Mana per 2 s tick from spirit = 12.5 + spirit / 4, the same for every class in Forever (Classic differs by class). Below 50 spirit the game uses spirit / 2; the engine does not model that range (level 60 characters have more)."
   },
   "spirit_regen_per_spirit": {
-   "value": 0.2,
-   "status": "placeholder",
-   "source": "cmangos: mangos-classic e3e1c68, Unit::OCTRegenMPPerSpirit, Player::RegenerateAll",
+   "value": 0.25,
+   "status": "verified",
+   "source": "AskMrRobot, https://www.askmrrobot.com/forever/mechanics (15 Dec 2026): 2,403 GetManaRegen() readings from 893 characters; every class regenerates 12.5 + spirit / 4 mana per 2 s while not casting (spirit / 2 below 50 spirit). The project owner's level 1 Human Hunter tooltip (28 mana per 5 s at 23 spirit, 30 at 24) fits the below-50 rule",
    "note": "See spirit_regen_base."
   },
   "five_second_rule_seconds": {

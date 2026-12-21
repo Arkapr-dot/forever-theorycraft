@@ -104,14 +104,14 @@ fn moonkin_sheet_hand_calculated() {
     .unwrap();
     c.race = None;
     c.mana = 1000.0;
-    // Crit: 1.85 base + 120 / 60 intellect + 0 gear; the form's 3% needs the talent tree.
+    // Crit: 1.85 base + 120 / 59.9 intellect + 0 gear; the form's 3% needs the talent tree.
     c.talents.insert("moonkin_form".into(), 1);
     for t in &mut d.talents.as_mut().unwrap().talents {
         t.tier = 0;
         t.requires = None;
     }
     let s = derive_stats(&d, &c).unwrap();
-    close(s.crit_percent, 1.85 + 2.0 + 3.0);
+    close(s.crit_percent, 1.85 + 120.0 / 59.9 + 3.0);
     close(s.spell_power, 300.0);
     // Miss 4% against an equal level minus 2% hit.
     close(s.miss_percent, 2.0);
@@ -499,7 +499,7 @@ fn balance_golden() {
 
 /// A snapshot of the example build, not hand-derived (a 180 s fight of mixed spells under
 /// mana limits); the hand-calculated tests above cover each formula.
-const GOLDEN_DPS: f64 = 213.7622872673856;
+const GOLDEN_DPS: f64 = 231.16195770666874;
 
 #[test]
 fn natures_grace_stacks_with_gear_haste_on_cast_time_hand_calculated() {

@@ -33,7 +33,7 @@ fn human_priest_level_1() {
     // 22 / 59.5 + 1 (Human Ruthless), equal level
     close(s.crit_percent, 22.0 / 59.5 + 1.0);
     close(s.miss_percent, 4.0);
-    close(s.hit_cap_percent, 3.0);
+    close(s.hit_cap_percent, 4.0);
 }
 
 #[test]
@@ -48,17 +48,17 @@ fn human_priest_level_60_with_gear_against_boss() {
     close(s.mana, 1436.0 + 20.0 + 200.0 * 15.0);
     // 220 / 59.5 + (5 gear + 1 Human) - 3 level suppression
     close(s.crit_percent, 220.0 / 59.5 + 6.0 - 3.0);
-    // 4 + 2 * 1 + 11 = 17 at +3; 4 hit leaves 13; cap is 17 - 1
+    // 4 + 2 * 1 + 11 = 17 at +3; 4 hit leaves 13; cap is 17 (no 1% floor in Forever)
     close(s.miss_percent, 13.0);
-    close(s.hit_cap_percent, 16.0);
+    close(s.hit_cap_percent, 17.0);
     // wand speed 1.5 s, no haste
     close(s.attack_interval, 1.5);
 }
 
 #[test]
-fn hit_stops_at_the_floor() {
+fn hit_stops_at_zero_miss() {
     let c = priest(r#""level": 60, "gear_hit_percent": 20, "target_level_diff": 3"#);
-    close(derive_stats(&data(), &c).unwrap().miss_percent, 1.0);
+    close(derive_stats(&data(), &c).unwrap().miss_percent, 0.0);
 }
 
 #[test]

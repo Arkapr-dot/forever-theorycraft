@@ -15,6 +15,10 @@ fn data() -> ClassData {
     let mut d = real_data();
     d.values.get_mut("base_spell_crit_percent").unwrap().value = 0.0;
     d.values.get_mut("spell_miss_floor_percent").unwrap().value = 0.0;
+    // The hand calculations use round regeneration numbers (15 + spirit / 5 per tick); the
+    // tests cover the rules (five-second rule, Evocation, Mage Armor), not the constants.
+    d.values.get_mut("spirit_regen_base").unwrap().value = 15.0;
+    d.values.get_mut("spirit_regen_per_spirit").unwrap().value = 0.2;
     d
 }
 
@@ -96,6 +100,9 @@ fn spell_miss_against_a_level_63_boss_is_17_percent_less_hit() {
     assert_eq!(derive_stats(&real_data(), &c).unwrap().miss_percent, 17.0);
     c.gear_hit_percent = 16.0;
     assert_eq!(derive_stats(&real_data(), &c).unwrap().miss_percent, 1.0);
+    // No 1% floor in Forever: 17% hit removes all of it (log study of 20,427 spells).
+    c.gear_hit_percent = 17.0;
+    assert_eq!(derive_stats(&real_data(), &c).unwrap().miss_percent, 0.0);
     // 17% of 3 casts a fight over many fights; the shared roll is a miss then a crit.
     c.gear_hit_percent = 0.0;
     c.fight.iterations = 4000;
@@ -106,10 +113,10 @@ fn spell_miss_against_a_level_63_boss_is_17_percent_less_hit() {
     // Precision: +2% hit per rank, 6% at rank 3.
     talents(&mut c, &[("precision", 3)]);
     close(derive_stats(&real_data(), &c).unwrap().miss_percent, 11.0);
-    // 1% of the miss cannot be removed: 18% hit against +3 still leaves 1%.
+    // Nothing of the miss is irreducible: 18% hit against +3 leaves 0 and the cap is 17%.
     c.gear_hit_percent = 18.0;
     let s = derive_stats(&real_data(), &c).unwrap();
-    assert_eq!((s.miss_percent, s.hit_cap_percent), (1.0, 16.0));
+    assert_eq!((s.miss_percent, s.hit_cap_percent), (0.0, 17.0));
 }
 
 #[test]
@@ -360,7 +367,7 @@ fn fire_example_matches_its_golden() {
     );
 }
 
-const GOLDEN_FIRE_DPS: f64 = 205.62187231020877;
+const GOLDEN_FIRE_DPS: f64 = 213.94540439141517;
 
 #[test]
 fn arcane_example_matches_its_golden() {
@@ -384,7 +391,7 @@ fn arcane_example_matches_its_golden() {
     );
 }
 
-const GOLDEN_ARCANE_DPS: f64 = 304.25121599770216;
+const GOLDEN_ARCANE_DPS: f64 = 313.6287555120747;
 
 #[test]
 fn cost_changes_add_and_damage_changes_multiply() {
@@ -582,7 +589,7 @@ fn haste_caster_matches_its_golden() {
 }
 
 // 15% haste on the fire mage above (205.62 without it).
-const HASTE_FIRE_DPS: f64 = 208.19747276697842;
+const HASTE_FIRE_DPS: f64 = 217.11375862417935;
 
 #[test]
 fn fight_window_haste_shortens_the_global_cooldown() {

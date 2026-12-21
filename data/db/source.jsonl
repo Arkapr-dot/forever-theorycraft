@@ -16,3 +16,6 @@
 {"id":"project-data","name":"Derived from another value in this data, which names its own source","position":15}
 {"id":"classic","name":"Classic 1.12 values standing in for Forever (no Forever source)","position":16}
 {"id":"mobalytics-nythus","name":"Mobalytics Nythus encounter guide (text provided by the project owner, read 17 Dec 2026)","position":17}
+{"id":"askmrrobot","name":"AskMrRobot Forever mechanics pages (log studies: spell hit cap, hit cap, mana regeneration), as quoted by the 21 Dec 2026 audit","position":18,"url":"https://www.askmrrobot.com/forever/mechanics"}
+{"id":"kami-labs","name":"kami-labs.fr armor mitigation measurement (Forever, 20 Dec 2026), as quoted by the 21 Dec 2026 audit","position":19,"url":"https://kami-labs.fr/en/wow-forever/fracasser-armure-donjon-wow-forever/"}
+{"id":"audit-21dec","name":"Third-party research audit 'WoW Forever 1.60.x DPS mechanics and numbers' (compiled 21 Dec 2026; secondary, quotes the pages it cites)","position":20}

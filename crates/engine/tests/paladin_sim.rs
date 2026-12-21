@@ -999,7 +999,7 @@ fn human_paladin_example_is_legal_and_matches_its_golden() {
     assert!((a.dps_mean - GOLDEN_DPS).abs() < 1e-6, "dps {}", a.dps_mean);
 }
 
-const GOLDEN_DPS: f64 = 235.13397476584814;
+const GOLDEN_DPS: f64 = 235.0815136951788;
 
 #[test]
 fn judgement_costs_six_percent_of_the_races_base_mana() {

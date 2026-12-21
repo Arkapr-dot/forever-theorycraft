@@ -43,7 +43,7 @@ fn orc_level_60_hand_calculated() {
     c.gear_attack_power = 100.0;
     let s = derive_stats(&data(), &c).unwrap();
     close(s.attack_power, 120.0 + 176.0 - 20.0 + 100.0);
-    close(s.crit_percent, 52.0 / 20.0);
+    close(s.crit_percent, 52.0 / 19.7);
     close(s.health, 1280.0 + 20.0 + 77.0 * 10.0);
     close(s.mana, 1520.0 + 20.0 + 67.0 * 15.0);
     close(s.spirit, 103.0);
@@ -56,7 +56,7 @@ fn level_60_boss_attack_table() {
     let s = derive_stats(&data(), &orc(60, 3, 300.0)).unwrap();
     close(s.miss_percent, 8.0);
     close(s.hit_cap_percent, 9.0);
-    // 52 / 20 = 2.6% crit minus 3% suppression, floored at 0.
+    // 52 / 19.7 = 2.64% crit minus 3% suppression, floored at 0.
     close(s.crit_percent, 0.0);
 }
 
