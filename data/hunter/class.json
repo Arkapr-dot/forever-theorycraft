@@ -57,7 +57,7 @@
   },
   "base_miss_percent": {
    "value": 5.0,
-   "status": "verified",
+   "status": "sourced",
    "source": "AskMrRobot log study, 15 Dec 2026 (https://www.askmrrobot.com/forever/mechanics/hit-cap): special attacks miss 8% against a level 63 raid boss at skill 300 for melee and ranged (162 warrior, 351 hunter, 121 rogue fights); dual-wield 27% (rogues 26.9%, Fury 26.6%)",
    "note": "Miss chance at equal level (5%); with the far-gap rate the miss against a +3 raid boss at skill 300 is 5 + 15 x 0.2 = 8%, as measured."
   },
@@ -69,7 +69,7 @@
   },
   "miss_per_skill_gap_far": {
    "value": 0.2,
-   "status": "verified",
+   "status": "sourced",
    "source": "AskMrRobot log study, 15 Dec 2026 (https://www.askmrrobot.com/forever/mechanics/hit-cap): special attacks miss 8% against a level 63 raid boss at skill 300 for melee and ranged (162 warrior, 351 hunter, 121 rogue fights); dual-wield 27% (rogues 26.9%, Fury 26.6%)",
    "note": "Extra miss % per point of gap above 10 (the whole gap counts): 15 x 0.2 + 5 = 8% against a +3 raid boss at skill 300, as measured. The hit cap of 9% (suppression term) is not measured."
   },
@@ -123,13 +123,13 @@
   },
   "spirit_regen_base": {
    "value": 12.5,
-   "status": "verified",
+   "status": "sourced",
    "source": "AskMrRobot, https://www.askmrrobot.com/forever/mechanics (15 Dec 2026): 2,403 GetManaRegen() readings from 893 characters; every class regenerates 12.5 + spirit / 4 mana per 2 s while not casting (spirit / 2 below 50 spirit). The project owner's level 1 Human Hunter tooltip (28 mana per 5 s at 23 spirit, 30 at 24) fits the below-50 rule",
    "note": "Mana per 2 s tick from spirit = 12.5 + spirit / 4, the same for every class in Forever (Classic differs by class). Below 50 spirit the game uses spirit / 2; the engine does not model that range (level 60 characters have more)."
   },
   "spirit_regen_per_spirit": {
    "value": 0.25,
-   "status": "verified",
+   "status": "sourced",
    "source": "AskMrRobot, https://www.askmrrobot.com/forever/mechanics (15 Dec 2026): 2,403 GetManaRegen() readings from 893 characters; every class regenerates 12.5 + spirit / 4 mana per 2 s while not casting (spirit / 2 below 50 spirit). The project owner's level 1 Human Hunter tooltip (28 mana per 5 s at 23 spirit, 30 at 24) fits the below-50 rule",
    "note": "See spirit_regen_base."
   },

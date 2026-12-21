@@ -55,7 +55,7 @@
   },
   "spell_miss_floor_percent": {
    "value": 0.0,
-   "status": "verified",
+   "status": "sourced",
    "source": "AskMrRobot log study, 15 Dec 2026 (https://www.askmrrobot.com/forever/mechanics/spell-hit-cap, 20,427 spells in 146 mage boss fights; no 1% spell miss that always misses); audit of 21 Dec 2026",
    "note": "Spell miss that no hit removes: none in Forever (Classic: 1%). The log study found no spells that always miss, so the spell hit cap against a +3 raid boss is 17%, not 16%. Spell miss for the lower level gaps is still the Classic table (placeholder)."
   },
@@ -72,13 +72,13 @@
   },
   "spirit_regen_base": {
    "value": 12.5,
-   "status": "verified",
+   "status": "sourced",
    "source": "AskMrRobot, https://www.askmrrobot.com/forever/mechanics (15 Dec 2026): 2,403 GetManaRegen() readings from 893 characters; every class regenerates 12.5 + spirit / 4 mana per 2 s while not casting (spirit / 2 below 50 spirit). The project owner's level 1 Human Hunter tooltip (28 mana per 5 s at 23 spirit, 30 at 24) fits the below-50 rule",
    "note": "Mana per 2 s tick from spirit = 12.5 + spirit / 4, the same for every class in Forever (Classic differs by class). Below 50 spirit the game uses spirit / 2; the engine does not model that range (level 60 characters have more)."
   },
   "spirit_regen_per_spirit": {
    "value": 0.25,
-   "status": "verified",
+   "status": "sourced",
    "source": "AskMrRobot, https://www.askmrrobot.com/forever/mechanics (15 Dec 2026): 2,403 GetManaRegen() readings from 893 characters; every class regenerates 12.5 + spirit / 4 mana per 2 s while not casting (spirit / 2 below 50 spirit). The project owner's level 1 Human Hunter tooltip (28 mana per 5 s at 23 spirit, 30 at 24) fits the below-50 rule",
    "note": "See spirit_regen_base."
   },
