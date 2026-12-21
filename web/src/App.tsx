@@ -3,9 +3,9 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { CharacterCard } from "./CharacterCard";
 import { Characters } from "./Characters";
-import { foundKey, loadRuns, loadStore, pushRun, runKey, type Runs, openEntry, saveStore, withEntry, type Store } from "./characters";
+import { add, foundKey, newId, loadRuns, loadStore, pushRun, runKey, type Runs, openEntry, saveStore, withEntry, type Store } from "./characters";
 import { addTalentAbilities, classById, classes, type ClassInfo } from "./classes";
-import { Assumptions, CharacterSheet } from "./Dialogs";
+import { Assumptions, CharacterSheet, NewCharacter } from "./Dialogs";
 import { Encounter, hasDowntime, roleDps, seconds, type Basis } from "./Encounter";
 import { call, runLatest, type Character, type ClassData, type BuffValues, type SimResult, type Stats, type WeightsResult, type RotationResult } from "./engine";
 import { Header } from "./Header";
@@ -85,7 +85,7 @@ export function App() {
   // Which time the big DPS divides by; a view choice, kept out of the build.
   const [basis, setBasis] = useState<Basis>(() => (localStorage.getItem(BASIS_KEY) === "active" ? "active" : "fight"));
   useEffect(() => localStorage.setItem(BASIS_KEY, basis), [basis]);
-  const [dialog, setDialog] = useState<"sheet" | "assumptions">();
+  const [dialog, setDialog] = useState<"sheet" | "assumptions" | "new">();
   /** The item database, loaded when the character wears gear or the Equipment tab opens. */
   const [db, setDb] = useState<ItemDb>();
   const [gearError, setGearError] = useState<string>();
@@ -207,7 +207,8 @@ export function App() {
         {page === "characters" ? <Characters store={store} setStore={setStore} open={open} /> : (
         <div className="studio">
           <CharacterCard c={c} cls={cls} stats={stats} db={db} manaOut={stale ? undefined : manaOut} simulated={sim !== undefined && !stale} setC={setC}
-            openTalents={() => setTab("talents")} openSheet={() => setDialog("sheet")} manage={() => setPage("characters")} />
+            openTalents={() => setTab("talents")} openSheet={() => setDialog("sheet")} manage={() => setPage("characters")}
+            saved={store.list.map((e) => ({ id: e.id, name: e.build.name }))} openId={store.open} open={open} create={() => setDialog("new")} />
           <div className="desk">
             {error && <p className="alert" role="alert">{error}</p>}
             <Encounter c={c} ran={ran} cls={cls} sim={sim} stale={stale} status={status} progress={progress} setC={setC} basis={basis} setBasis={setBasis} runs={runs2} restore={(b) => setC(() => structuredClone(b))} hint={hint}
@@ -240,6 +241,9 @@ export function App() {
           </button>
         </footer>
       </main>
+      <Modal open={dialog === "new"} title="New character" onClose={() => setDialog(undefined)}>
+        <NewCharacter onCreate={(b) => { const id = newId(); setStore((s) => add(s, b, id)); open(id); setDialog(undefined); }} />
+      </Modal>
       <Modal open={dialog === "sheet"} title="Character details" onClose={() => setDialog(undefined)}>
         {stats && <CharacterSheet s={stats} race={cls.races.find((r) => r.id === c.race)?.status} />}
       </Modal>

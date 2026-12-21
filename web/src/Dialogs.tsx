@@ -1,6 +1,7 @@
 // Dialog contents: the full character sheet and the list of values not yet verified.
 import { bossGaps, findBoss } from "./bosses";
-import type { ClassInfo } from "./classes";
+import { useState } from "react";
+import { classById, classes, newCharacter, stageOf, versionOf, type ClassInfo } from "./classes";
 import type { Character, ClassData, Gap, Stats } from "./engine";
 import { label } from "./ui";
 
@@ -72,5 +73,48 @@ export function Assumptions({ c, cls, gaps, data }: { c: Character; cls: ClassIn
         </section>
       )}
     </div>
+  );
+}
+
+/** Makes a character: name, class, a race that class can be, and a note on the planned talent specialization (not simulated yet). */
+export function NewCharacter({ onCreate }: { onCreate: (c: Character) => void }) {
+  const [name, setName] = useState("");
+  const [classId, setClassId] = useState(classes.find((k) => k.ready)!.id);
+  const cls = classById(classId);
+  const [race, setRace] = useState<string>();
+  const usable = cls.races.filter((r) => r.status !== "missing");
+  const raceId = usable.some((r) => r.id === race) ? race : (usable.find((r) => r.id === cls.defaultRace) ?? usable[0])?.id;
+  const [note, setNote] = useState("");
+  const submit = () => {
+    if (!name.trim()) return;
+    const c = newCharacter(cls, raceId, 60);
+    onCreate({ ...c, name: name.trim(), ...(note.trim() ? { spec_note: note.trim() } : {}) });
+  };
+  return (
+    <form className="newchar" onSubmit={(e) => { e.preventDefault(); submit(); }}>
+      <label>Name
+        <input autoFocus value={name} maxLength={40} aria-label="Name" onChange={(e) => setName(e.target.value)} />
+      </label>
+      <label>Class
+        <select value={classId} aria-label="Class" onChange={(e) => setClassId(e.target.value)}>
+          {classes.map((k) => <option key={k.id} value={k.id} disabled={!k.ready}>{k.name} · {k.ready ? versionOf[k.id] ?? stageOf[k.id] ?? "alpha" : "coming soon"}</option>)}
+        </select>
+      </label>
+      <label>Race
+        <select value={raceId ?? ""} aria-label="Race" onChange={(e) => setRace(e.target.value)}>
+          {cls.races.map((r) => (
+            <option key={r.id} value={r.id} disabled={r.status === "missing"} title={r.note}>
+              {r.name}{r.status === "missing" ? " (no data yet)" : r.status === "placeholder" ? " (estimated)" : ""}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label>Talent specialization
+        <input value={note} maxLength={80} aria-label="Talent specialization" placeholder="e.g. Beast Mastery, 31/20/0"
+          onChange={(e) => setNote(e.target.value)} />
+        <small>A note for you. The simulation does not use it yet.</small>
+      </label>
+      <button type="submit" className="primary" disabled={!name.trim()}>Create</button>
+    </form>
   );
 }

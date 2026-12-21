@@ -32,10 +32,11 @@ try {
   // The first character, then a second one made a rogue.
   const first = await open();
   const firstDps = await simulate();
-  await pageNav("Characters").click();
-  await page.getByRole("button", { name: "New character" }).click();
+  await page.getByLabel("Saved characters").selectOption({ label: "+ New character…" });
+  await page.getByRole("dialog").getByLabel("Name").fill("Second");
+  await page.getByRole("dialog").getByLabel("Class").selectOption("rogue");
+  await page.getByRole("button", { name: "Create" }).click();
   assert.equal((await store()).list.length, 2);
-  await page.getByLabel("Class").selectOption("rogue");
   const second = await open();
   assert.notEqual(second.id, first.id);
   assert.equal(second.build.class, "rogue");
