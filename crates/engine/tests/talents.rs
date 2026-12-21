@@ -304,6 +304,18 @@ fn spirit_regen_pauses_for_five_seconds_after_spending_mana() {
 }
 
 #[test]
+fn below_50_spirit_regenerates_spirit_over_2_with_no_base_hand_calculated() {
+    // Rapid Fire at 0 s costs 100: 4400, and the ticks at 6, 8 and 10 s give the tick each.
+    // 20 spirit: 20 / 2 = 10 per tick. 49 spirit: 24.5. 50 spirit: 12.5 + 50 / 4 = 25, the
+    // same as 50 / 2, so the rule is continuous there.
+    for (spirit, tick) in [(20.0, 10.0), (49.0, 24.5), (50.0, 25.0)] {
+        let mut c = regen_char("rapid_fire", &PATH);
+        c.spirit = spirit;
+        assert_eq!(mana_at_5_and_10(&c), (4400.0, 4400.0 + 3.0 * tick));
+    }
+}
+
+#[test]
 fn bestial_discipline_keeps_half_the_regen_while_casting() {
     // 20 Beast Mastery points open tier 4; none of them changes mana or damage here.
     let bm = [
@@ -560,11 +572,13 @@ fn a_mana_potion_waits_until_its_whole_amount_fits_hand_calculated() {
     let mut c = plain();
     c.mana = 2400.0;
     c.mp5 = 0.0;
-    c.spirit = 10.0; // 12.5 + 10 / 4 = 15 mana a tick
+    c.spirit = 10.0; // 12.5 + 10 / 4 = 15 mana a tick (the below-50 rule switched off)
     c.talents.clear();
     c.fight.duration_seconds = 61.0;
     c.rotation = vec!["major_mana_potion".into(), "arcane_shot".into()];
-    let r = simulate(&data(), &c).unwrap();
+    let mut d = data();
+    d.values.get_mut("spirit_regen_low_below").unwrap().value = 0.0;
+    let r = simulate(&d, &c).unwrap();
     // Arcane Shot costs 189 every 6 s (0, 6, ... 60 s) and the tick right before each cast
     // from 6 s on gives 15 back (the five-second rule is over): after the k-th cast
     // 2400 - 189 k + 15 (k - 1) is 645 at 54 s and 471 at 60 s. The 1800 mana (the middle

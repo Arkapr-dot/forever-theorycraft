@@ -40,6 +40,7 @@ fn certain(damage: f64, speed: f64, seconds: f64, rotation: &[&str]) -> (ClassDa
         "glance_base_percent",
         "spirit_regen_base",
         "spirit_regen_per_spirit",
+        "spirit_regen_low_below",
     ] {
         set(&mut d, name, 0.0);
     }

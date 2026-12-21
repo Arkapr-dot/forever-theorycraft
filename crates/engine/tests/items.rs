@@ -430,7 +430,7 @@ fn item_procs_uses_and_creature_attack_power_golden() {
     assert!((r.dps_mean - ITEM_PROCS_DPS).abs() < 1e-6, "{}", r.dps_mean);
 }
 
-const ITEM_PROCS_DPS: f64 = 296.22807671022406;
+const ITEM_PROCS_DPS: f64 = 299.4724805991128;
 
 #[test]
 fn item_weapon_damage_goes_on_every_weapon_hand_calculated() {
@@ -525,7 +525,7 @@ fn on_use_agility_and_crit_golden() {
     );
 }
 
-const ON_USE_CRIT_DPS: f64 = 303.38503693129354;
+const ON_USE_CRIT_DPS: f64 = 306.37561248684915;
 
 fn combat_rogue(enchants: &[(&str, &str)], creature: &str) -> (ClassData, Character, GearSummary) {
     let data = rogue()
@@ -606,7 +606,7 @@ fn effect_weapon_enchants_golden() {
     );
 }
 
-const EFFECT_ENCHANTS_DPS: f64 = 312.5348071087809;
+const EFFECT_ENCHANTS_DPS: f64 = 315.5320096087809;
 
 #[test]
 fn set_bonus_energy_cost_and_damage_against_undead_hand_calculated() {

@@ -744,6 +744,9 @@ pub struct WeaponProc {
     pub resist_percent: f64,
     /// Crit damage multiplier of the proc.
     pub crit_multiplier: f64,
+    /// Attack power added to the damage as a share of attack power (Instant Poison).
+    #[serde(default)]
+    pub ap_coefficient: f64,
     /// A poison that stacks a damage over time instead of hitting (Deadly Poison).
     #[serde(default)]
     pub stack_dot: Option<StackDot>,

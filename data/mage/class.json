@@ -169,6 +169,18 @@
    "value": 1000000.0,
    "status": "placeholder",
    "note": "Wands add no attack power: a divisor this large leaves the wand's own damage (Classic rule, not confirmed for Forever)."
+  },
+  "spirit_regen_low_below": {
+   "value": 50.0,
+   "status": "sourced",
+   "source": "AskMrRobot, https://www.askmrrobot.com/forever/mechanics (15 Dec 2026): 2,403 GetManaRegen() readings from 893 characters; spirit / 2 per 2 s below 50 spirit. The project owner's level 1 Human Hunter tooltip (28 mana per 5 s at 23 spirit, 30 at 24) fits it",
+   "note": "Below this spirit the regeneration is spirit_regen_low_per_spirit x spirit per 2 s tick, with no base (continuous at 50: 25 both ways)."
+  },
+  "spirit_regen_low_per_spirit": {
+   "value": 0.5,
+   "status": "sourced",
+   "source": "AskMrRobot, https://www.askmrrobot.com/forever/mechanics (15 Dec 2026): 2,403 GetManaRegen() readings from 893 characters; spirit / 2 per 2 s below 50 spirit. The project owner's level 1 Human Hunter tooltip (28 mana per 5 s at 23 spirit, 30 at 24) fits it",
+   "note": "See spirit_regen_low_below."
   }
  },
  "abilities": {

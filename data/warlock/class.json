@@ -177,6 +177,24 @@
    "value": 0.0,
    "status": "placeholder",
    "note": "0 = the wand is not simulated: a raid warlock casts."
+  },
+  "spirit_regen_low_below": {
+   "value": 50.0,
+   "status": "sourced",
+   "source": "AskMrRobot, https://www.askmrrobot.com/forever/mechanics (15 Dec 2026): 2,403 GetManaRegen() readings from 893 characters; spirit / 2 per 2 s below 50 spirit. The project owner's level 1 Human Hunter tooltip (28 mana per 5 s at 23 spirit, 30 at 24) fits it",
+   "note": "Below this spirit the regeneration is spirit_regen_low_per_spirit x spirit per 2 s tick, with no base (continuous at 50: 25 both ways)."
+  },
+  "spirit_regen_low_per_spirit": {
+   "value": 0.5,
+   "status": "sourced",
+   "source": "AskMrRobot, https://www.askmrrobot.com/forever/mechanics (15 Dec 2026): 2,403 GetManaRegen() readings from 893 characters; spirit / 2 per 2 s below 50 spirit. The project owner's level 1 Human Hunter tooltip (28 mana per 5 s at 23 spirit, 30 at 24) fits it",
+   "note": "See spirit_regen_low_below."
+  },
+  "dot_crit_damage_multiplier": {
+   "value": 2.0,
+   "status": "conflict",
+   "source": "Warcraft Logs of real kills, 13 Dec 2026, via foreverdb.net/sim/druid/balance (audit of 21 Dec 2026): Corruption, Agony, Moonfire, Insect Swarm, Rip, Rake and Rupture ticks crit for about twice their normal damage",
+   "note": "Crit multiplier of damage over time ticks (Corruption and Bane of Agony): about 2x, measured, against 1.5x for the direct spell crit. Applies to every damage over time of the class that can crit."
   }
  },
  "abilities": {
