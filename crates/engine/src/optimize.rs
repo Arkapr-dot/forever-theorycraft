@@ -251,6 +251,36 @@ pub(crate) fn goal_runs(
     if let Some(runs) = cache.get(key) {
         return Some(runs);
     }
+    let (mut runs, checks) = fight_runs(data, c, goal, range, search)?;
+    // A build that breaks a rule scores far below any build that keeps it, by how far it is.
+    let broken: f64 = checks
+        .iter()
+        .filter(|k| !k.ok)
+        .map(|k| 1.0 + k.shortfall)
+        .sum();
+    runs.iter_mut()
+        .for_each(|x| *x -= crate::idea::PENALTY * broken);
+    cache.insert(key, runs.clone());
+    Some(runs)
+}
+
+/// The rules of `goal` on the fights `0..iterations` of `c`, as the result reports them.
+pub(crate) fn goal_checks(
+    data: &ClassData,
+    c: &Character,
+    goal: &crate::goal::Goal,
+) -> Option<Vec<crate::idea::Check>> {
+    Some(fight_runs(data, c, Some(goal), 0..c.fight.iterations as u64, false)?.1)
+}
+
+/// The per-fight objective and the goal's rules checked on the damage of all those fights.
+fn fight_runs(
+    data: &ClassData,
+    c: &Character,
+    goal: Option<&crate::goal::Goal>,
+    range: std::ops::Range<u64>,
+    search: bool,
+) -> Option<(Vec<f64>, Vec<crate::idea::Check>)> {
     let model = Model::new(data, c).ok()?;
     let first = if search {
         c.fight.seed.wrapping_add(SEARCH_SEED_OFFSET)
@@ -258,17 +288,30 @@ pub(crate) fn goal_runs(
         c.fight.seed
     };
     let mask = goal.map(|g| crate::sim::goal_mask(&model, data, g));
+    let labels = crate::sim::row_labels(&model, data);
+    let mut rows = vec![0.0; labels.len()];
     let runs: Vec<f64> = range
         .map(|i| {
             let r = model.run(first.wrapping_add(i), false);
+            crate::sim::add_row_damage(&model, &r, &mut rows);
             match &mask {
                 Some(m) => crate::sim::goal_dps(&model, &r, m),
                 None => c.fight.goal_dps(&r),
             }
         })
         .collect();
-    cache.insert(key, runs.clone());
-    Some(runs)
+    let checks = match goal {
+        Some(g) if g.has_rules() => g.checks(
+            data,
+            c,
+            &crate::idea::Rows {
+                labels: &labels,
+                damage: &rows,
+            },
+        ),
+        _ => Vec::new(),
+    };
+    Some((runs, checks))
 }
 
 impl Search<'_, '_> {

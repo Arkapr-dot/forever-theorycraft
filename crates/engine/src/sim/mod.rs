@@ -389,6 +389,19 @@ pub(crate) fn goal_dps(model: &Model, r: &RunOut, mask: &[bool]) -> f64 {
         / model.fight.duration_seconds
 }
 
+/// The `(school, kind)` labels of the result rows.
+pub(crate) fn row_labels(model: &Model, data: &ClassData) -> Vec<(Option<String>, Option<String>)> {
+    model.source_labels(data)
+}
+
+/// Adds one fight's damage per result row (boss, and adds for goal `all_targets`) to `rows`.
+pub(crate) fn add_row_damage(model: &Model, r: &RunOut, rows: &mut [f64]) {
+    let adds = model.fight.goal == Goal::AllTargets;
+    for (row, t) in rows.iter_mut().zip(&r.tally) {
+        *row += t.damage + if adds { t.add_damage } else { 0.0 };
+    }
+}
+
 pub(crate) fn mean_sd(xs: &[f64]) -> (f64, f64) {
     let n = xs.len() as f64;
     if n == 0.0 {

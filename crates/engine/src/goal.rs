@@ -9,7 +9,8 @@
 
 use crate::cache::{EvalCache, data_fingerprint};
 use crate::data::{ClassData, Gap, Usage};
-use crate::optimize::{goal_runs, optimize_rotation_for};
+use crate::idea::{Check, Dominant, Focus, MainTree, Rules};
+use crate::optimize::{goal_checks, goal_runs, optimize_rotation_for};
 use crate::sim::{DamageGroup, mean_sd, simulate};
 use crate::stats::{Character, RotationCondition};
 use crate::talents::{Talent, talent_bonuses};
@@ -43,6 +44,26 @@ pub struct Constraints {
     /// Kinds that never count (`pet`, `trap`, ...), whatever the objective says.
     #[serde(default)]
     pub exclude: Vec<String>,
+    /// Hard rules (see `idea.rs`): what the build never has, and what it always has.
+    #[serde(default)]
+    pub forbid: Rules,
+    #[serde(default)]
+    pub require: Rules,
+    /// Every damage-dealing source is of these schools.
+    #[serde(default)]
+    pub only_schools: Vec<String>,
+    #[serde(default)]
+    pub max_points_in_tree: BTreeMap<String, u32>,
+    #[serde(default)]
+    pub min_points_in_tree: BTreeMap<String, u32>,
+    /// Gear: no item above this quality (1 common, 2 uncommon, 3 rare, 4 epic).
+    #[serde(default)]
+    pub max_item_quality: Option<u32>,
+    /// Identity rules: the idea is a tree and a school, other spells stay allowed.
+    #[serde(default)]
+    pub main_tree: Option<MainTree>,
+    #[serde(default)]
+    pub dominant_school: Option<Dominant>,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Deserialize, Serialize)]
@@ -54,6 +75,9 @@ pub struct Goal {
     pub objective: Objective,
     #[serde(default)]
     pub constraints: Constraints,
+    /// An identity as a damage share: the school and kinds named must reach this share.
+    #[serde(default)]
+    pub focus: Option<Focus>,
 }
 
 impl Goal {
@@ -69,7 +93,8 @@ impl Goal {
 
     /// Part of the cache key: results for one goal never answer another's.
     pub(crate) fn fingerprint(&self) -> u64 {
-        let json = serde_json::to_string(&(&self.objective, &self.constraints)).unwrap_or_default();
+        let json = serde_json::to_string(&(&self.objective, &self.constraints, &self.focus))
+            .unwrap_or_default();
         json.bytes().fold(0xcbf2_9ce4_8422_2325u64, |h, b| {
             (h ^ b as u64).wrapping_mul(0x0000_0100_0000_01b3)
         }) | 1
@@ -111,6 +136,10 @@ pub struct GoalResult {
     pub iterations: u32,
     /// Values the found build depends on that are not verified.
     pub not_verified: Vec<Gap>,
+    /// Every rule of the goal with whether the found build keeps it.
+    pub constraints_ok: Vec<Check>,
+    /// Items the gear rules took off the character before the search.
+    pub gear_removed: Vec<String>,
 }
 
 /// Whether the talents are a legal build (point total, tiers, prerequisites).
@@ -353,6 +382,8 @@ pub fn optimize_goal(
             c.class
         ));
     }
+    let start = goal.sanitize(data, c)?;
+    let c = &start;
     // `Instant::now` is unavailable in the browser; the time reads 0 there.
     let clock = (!cfg!(target_arch = "wasm32")).then(std::time::Instant::now);
     let fp = data_fingerprint(data);
@@ -428,15 +459,22 @@ pub fn optimize_goal(
 
     let before = goal_runs(data, fp, cache, c, Some(goal), 0..full, false)
         .ok_or("the character cannot be simulated")?;
-    let mut after = goal_runs(data, fp, cache, &cur, Some(goal), 0..full, false)
+    let after = goal_runs(data, fp, cache, &cur, Some(goal), 0..full, false)
         .ok_or("the found build cannot be simulated")?;
     // The search fights can favour a build by chance: keep the start when the found
     // build does worse on fights the search never saw.
     if mean_sd(&after).0 < mean_sd(&before).0 {
         cur = c.clone();
-        after = before.clone();
         moves_kept.clear();
     }
+    // The numbers reported count the objective alone; the rules only steer the search.
+    let plain = goal.without_rules();
+    let before = goal_runs(data, fp, cache, c, Some(&plain), 0..full, false)
+        .ok_or("the character cannot be simulated")?;
+    let after = goal_runs(data, fp, cache, &cur, Some(&plain), 0..full, false)
+        .ok_or("the found build cannot be simulated")?;
+    let constraints_ok =
+        goal_checks(data, &cur, goal).ok_or("the found build cannot be simulated")?;
     let sim_before = simulate(data, c)?;
     let sim_after = simulate(data, &cur)?;
     let total = |r: &crate::sim::SimResult| match cur.fight.goal {
@@ -461,5 +499,7 @@ pub fn optimize_goal(
         seconds: seconds_since(&clock),
         iterations: c.fight.iterations,
         not_verified: sim_after.gaps,
+        constraints_ok,
+        gear_removed: Vec::new(),
     })
 }
