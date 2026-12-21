@@ -1042,6 +1042,71 @@ fn judgement_of_command_rolls_the_melee_table_other_judgements_stay_ranged() {
 }
 
 #[test]
+fn judgement_of_command_procs_a_weapon_enchant_and_swift_judgement_uses_the_melee_table() {
+    use forever_engine::{OnHitProc, Status};
+    let rotation = ["seal_of_command", "judgement_of_command"];
+    let enchant_procs = |rot: &[&str]| {
+        let (mut d, mut c) = certain(100.0, 100.0, 5.0, rot);
+        free_talents(&mut d);
+        c.procs = vec![OnHitProc {
+            name: "enchant".into(),
+            chance_percent: 100.0,
+            min_damage: 0.0,
+            max_damage: 0.0,
+            crit_multiplier: 1.5,
+            procs_per_minute: None,
+            extra_attack_power: None,
+            main_hand_only: false,
+            off_hand_only: false,
+            ranged_only: false,
+            swings_only: false,
+            strength: 10.0,
+            duration: 15.0,
+            energy: 0.0,
+            normalized: false,
+            school: None,
+            dot_damage: 0.0,
+            dot_seconds: 0.0,
+            extra_attacks: 0,
+            attack_power: 0.0,
+            haste_percent: 0.0,
+            creature: None,
+            creature_attack_power: 0.0,
+            auto_shot: false,
+            status: Status::Verified,
+            source: "test".into(),
+        }];
+        let r = simulate(&d, &c).unwrap();
+        r.sources
+            .iter()
+            .find(|s| s.name == "enchant")
+            .map_or(0.0, |s| s.casts)
+    };
+    // The 100 s weapon swings once at 0 s; the Judgement lands at 1.5 s and procs it again.
+    close(enchant_procs(&["seal_of_command"]), 1.0);
+    close(enchant_procs(&rotation), 2.0);
+    // Swift Judgement of Command rolls the melee table: with 100% dodge nothing lands.
+    let (mut d, mut c) = certain(
+        100.0,
+        100.0,
+        5.0,
+        &["seal_of_command", "swift_judgement_of_command"],
+    );
+    free_talents(&mut d);
+    set(&mut d, "dodge_base_percent", 100.0);
+    c.talents.insert("swift_judgement".into(), 1);
+    let r = simulate(&d, &c).unwrap();
+    let s = r
+        .sources
+        .iter()
+        .find(|s| s.name == "swift_judgement_of_command")
+        .unwrap();
+    close(s.casts, 1.0);
+    close(s.dodges, 1.0);
+    close(s.hits + s.crits, 0.0);
+}
+
+#[test]
 fn judgement_of_command_crits_with_melee_crit_for_the_melee_multiplier() {
     // It rolls the melee table, so melee crit (100% here, no spell crit) makes it crit, and it
     // crits for the melee multiplier 2.0, not the spell multiplier 1.5.
