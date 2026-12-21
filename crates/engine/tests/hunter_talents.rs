@@ -488,8 +488,10 @@ fn a_shot_holds_back_strider_kick_for_the_shots_cooldown_hand_calculated() {
     let kicks = times("strider_kick");
     close(kicks[0], 1.277857);
     assert!(!shot.is_empty() && shot[0] < 5.0, "{shot:?}");
-    let next = kicks.iter().find(|&&t| t > shot[0]).unwrap();
-    assert!(*next >= shot[0] + 20.0 - 1e-6, "{shot:?} {kicks:?}");
+    // The kick windows at about 9.8 s and 18.4 s pass while the shot holds the group, and
+    // each later shot takes the group again before the kick can: the kick never comes back.
+    close(kicks.len() as f64, 1.0);
+    assert!(shot[1] >= shot[0] + 20.0 - 1e-6, "{shot:?}");
 }
 
 #[test]
