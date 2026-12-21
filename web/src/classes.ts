@@ -241,11 +241,19 @@ export const classes: ClassInfo[] = classList.classes.map(({ id, name, ready, pr
     : { id, name, ready: false, races, rotation: [], family: "", talents: {}, proficiency: proficiency as Proficiency };
 });
 
-/** How far we trust a class's numbers: alpha = early, mostly placeholders; beta = checked against combat logs in places;
- * release = close enough to the game to rely on. Nothing is a release yet. */
-export const stageOf: Record<string, "alpha" | "beta" | "release"> = {
-  rogue: "beta", hunter: "beta", warrior: "alpha", druid: "alpha", mage: "alpha",
-  priest: "alpha", warlock: "alpha", paladin: "alpha", shaman: "alpha",
+/** Each class's own simulation version: "alpha" = early, mostly placeholders; "beta" = partly checked against combat
+ * logs; "1.0" = close enough to the game to rely on. Nothing is 1.0 yet. */
+export const versionOf: Record<string, string> = {
+  rogue: "beta 0.5", hunter: "beta 0.5", warrior: "alpha 0.3", druid: "alpha 0.3", warlock: "alpha 0.3",
+  mage: "alpha 0.2", priest: "alpha 0.2", paladin: "alpha 0.2", shaman: "alpha 0.2",
+};
+export const stageOf: Record<string, "alpha" | "beta" | "release"> = Object.fromEntries(
+  Object.entries(versionOf).map(([id, v]) => [id, v.startsWith("beta") ? "beta" : v.startsWith("alpha") ? "alpha" : "release"]),
+);
+export const stageHelp: Record<"alpha" | "beta" | "release", string> = {
+  alpha: "Alpha: early; most numbers are still placeholders.",
+  beta: "Beta: partly checked against combat logs.",
+  release: "1.0: close to the game.",
 };
 
 export const defaultClass = classes.find((c) => c.ready)!;
@@ -301,6 +309,7 @@ export function newCharacter(cls: ClassInfo, race?: string, level = 60, keep?: P
     version: BUILD_VERSION,
     class: cls.id,
     name: custom ?? autoName(cls, pick?.id),
+    ...(keep?.spec_note ? { spec_note: keep.spec_note } : {}),
     race: pick?.id,
     level: Math.max(1, Math.min(60, Math.round(level))),
     agility: 0, gear_attack_power: 0, gear_crit_percent: 0, gear_hit_percent: 0,

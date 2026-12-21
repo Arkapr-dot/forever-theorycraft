@@ -1,7 +1,7 @@
 // The active character: class art, name, level/race/class, talent summary and key stats.
-import { ArrowRight, ChevronDown, ChevronRight, BookOpen, Pencil, Network } from "lucide-react";
+import { ArrowRight, ChevronRight, BookOpen, Pencil, Network } from "lucide-react";
 import { useEffect, useState } from "react";
-import { classById, classes, newCharacter, stageOf, type ClassInfo } from "./classes";
+import { newCharacter, stageHelp, stageOf, versionOf, type ClassInfo } from "./classes";
 import type { Character, ClassData, Stats, Weapon } from "./engine";
 import type { Item, ItemDb } from "./items";
 import { budget, fit, inTree, spent, treeNames, type Build } from "./talents";
@@ -18,6 +18,8 @@ interface Props {
   simulated: boolean;
   setC: (f: (old: Character) => Character) => void;
   openTalents: () => void; openSheet: () => void; manage: () => void;
+  /** The saved characters, the open one, and the actions of the dropdown. */
+  saved: { id: string; name: string }[]; openId: string; open: (id: string) => void; create: () => void;
 }
 
 const num = (d: ClassData, name: string) => {
@@ -116,6 +118,7 @@ function HunterOptions({ c, data, db, setC }: { c: Character; data: ClassData; d
 }
 
 
+const NEW = "__new";
 const DEMONS = ["imp", "succubus", "voidwalker", "felhunter"];
 const STANCES = ["berserker", "battle", "defensive"] as const;
 
@@ -194,7 +197,7 @@ function WarlockOptions({ c, setC }: { c: Character; setC: Props["setC"] }) {
   );
 }
 
-export function CharacterCard({ c, cls, stats, manaOut, db, simulated, setC, openTalents, openSheet, manage }: Props) {
+export function CharacterCard({ c, cls, stats, manaOut, db, simulated, setC, openTalents, openSheet, manage, saved, openId, open, create }: Props) {
   const [editing, setEditing] = useState(false);
   const [levelHint, setLevelHint] = useState(false);
   const data = cls.data as ClassData;
@@ -214,6 +217,11 @@ export function CharacterCard({ c, cls, stats, manaOut, db, simulated, setC, ope
         {ART[cls.id] ? <img src={ART[cls.id]} alt="" /> : <span aria-hidden>{cls.name[0]}</span>}
       </div>
       <div className="identity">
+        <select className="savedpick" aria-label="Saved characters" value={openId}
+          onChange={(e) => { if (e.target.value === NEW) create(); else open(e.target.value); }}>
+          {saved.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}
+          <option value={NEW}>+ New character…</option>
+        </select>
         {editing ? (
           <input className="nameinput" autoFocus defaultValue={c.name} aria-label="Character name" maxLength={40}
             onBlur={(e) => { const v = e.target.value.trim(); setC((o) => ({ ...o, name: v || o.name })); setEditing(false); }}
@@ -224,6 +232,7 @@ export function CharacterCard({ c, cls, stats, manaOut, db, simulated, setC, ope
             <button type="button" className="iconbtn" aria-label="Rename" title="Rename" onClick={() => setEditing(true)}><Pencil size={16} /></button>
           </div>
         )}
+        {c.spec_note && <small className="specnote">{c.spec_note}</small>}
         <div className="idline">
           <label className="inline">
             Level
@@ -232,24 +241,9 @@ export function CharacterCard({ c, cls, stats, manaOut, db, simulated, setC, ope
               onChange={(e) => { const v = Number(e.target.value); setLevelHint(!(v >= 1 && v <= 60)); setC((o) => newCharacter(cls, o.race, v || 1, o)); }} />
           </label>
           <span aria-hidden>·</span>
-          <label className="inline pick">
-            <span>{cls.races.find((r) => r.id === c.race)?.name ?? "Race"}</span>
-            <ChevronDown size={14} aria-hidden />
-            <select value={c.race ?? ""} aria-label="Race" onChange={(e) => setC((o) => newCharacter(cls, e.target.value, o.level, o))}>
-              {cls.races.map((r) => (
-                <option key={r.id} value={r.id} disabled={r.status === "missing"} title={r.note}>
-                  {r.name}{r.status === "missing" ? " (no data yet)" : r.status === "placeholder" ? " (estimated)" : ""}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="inline pick classname">
-            <span>{cls.name}</span>
-            <ChevronDown size={14} aria-hidden />
-            <select value={cls.id} aria-label="Class" onChange={(e) => setC((o) => newCharacter(classById(e.target.value), o.race, o.level, o))}>
-              {classes.map((k) => <option key={k.id} value={k.id} disabled={!k.ready}>{k.name} · {k.ready ? stageOf[k.id] ?? "alpha" : "coming soon"}</option>)}
-            </select>
-          </label>
+          <span>{cls.races.find((r) => r.id === c.race)?.name ?? "Race"}</span>
+          <span aria-hidden>·</span>
+          <span className="classname engver" title={stageHelp[stageOf[cls.id] ?? "alpha"]} tabIndex={0}>{cls.name} · {versionOf[cls.id] ?? "alpha 0.1"}</span>
         </div>
         {levelHint && <small id="levelhint" className="stalenote" role="status">Level must be 1 to 60.</small>}
         {cls.altForms && (

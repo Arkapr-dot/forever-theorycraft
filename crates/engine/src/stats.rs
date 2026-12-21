@@ -23,6 +23,9 @@ pub struct Character {
     pub class: String,
     #[serde(default)]
     pub name: String,
+    /// A free-text talent specialization note from the web app; the engine ignores it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub spec_note: Option<String>,
     /// A shapeshifter's form for the whole fight (a druid: `bear`; none is Cat Form).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub form: Option<String>,
