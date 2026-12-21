@@ -18,7 +18,7 @@ pub enum Status {
 }
 
 /// One game number with its status.
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct Tagged<T> {
     pub value: T,
@@ -30,7 +30,7 @@ pub struct Tagged<T> {
 }
 
 /// One class's game rules, loaded from `data/<class>/class.json`.
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct ClassData {
     pub class: String,
@@ -53,7 +53,7 @@ pub struct ClassData {
 }
 
 /// Base stats of one race for this class, without gear or talents.
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct RaceData {
     #[serde(default)]
@@ -68,7 +68,7 @@ pub struct RaceData {
 }
 
 /// Passive racial bonuses that change stats.
-#[derive(Debug, Clone, Default, Deserialize)]
+#[derive(Debug, Clone, Default, Deserialize, Serialize)]
 #[serde(deny_unknown_fields, default)]
 pub struct Racials {
     pub crit_percent: f64,
@@ -78,7 +78,7 @@ pub struct Racials {
 }
 
 /// The white-damage attack that runs on its own timer (Auto Shot, melee swings).
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct AutoAttack {
     pub name: String,
@@ -100,7 +100,7 @@ pub struct AutoAttack {
 /// attack on the ranged weapon's own timer, with ranged attack power from
 /// the class values `shoot_rap_per_level`, `shoot_rap_per_agility` and
 /// `shoot_rap_offset`.
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct Shoot {
     pub name: String,
@@ -110,7 +110,7 @@ pub struct Shoot {
 }
 
 /// An ability. Times are seconds; damage is before modifiers.
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct Ability {
     /// Usable from range (a spell, a shot). Unset: as the class's auto attack.
@@ -463,7 +463,7 @@ pub struct Ability {
 
 /// Stacks of a self buff: each use adds one up to `max_stacks`, the first one starts the clock
 /// and later ones do not renew it.
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct SpellStacks {
     pub max_stacks: u32,
@@ -476,7 +476,7 @@ pub struct SpellStacks {
 
 /// A debuff that raises the damage the target takes from the caster's spells of `school`,
 /// per stack, until `duration` after the last application. The chance comes from talents.
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct Vulnerability {
     pub school: String,
@@ -491,7 +491,7 @@ pub struct Vulnerability {
 
 /// Each landed hit of a `school` spell adds `percent_per_hit` crit chance for that school,
 /// until `crits` crits have landed.
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct CritStreak {
     pub school: String,
@@ -501,7 +501,7 @@ pub struct CritStreak {
 
 /// Spirit mana regeneration, always active and raised by `percent`, for `seconds` (the cast
 /// time), paid when the cast ends.
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct RegenBurst {
     pub seconds: f64,
@@ -509,7 +509,7 @@ pub struct RegenBurst {
 }
 
 /// Extra share of the weapon damage against bosses of these creature types.
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct CreatureBonus {
     pub creatures: Vec<String>,
@@ -517,7 +517,7 @@ pub struct CreatureBonus {
 }
 
 /// Extra damage in percent while the target carries a damage over time.
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct DotBonus {
     pub ability: String,
@@ -526,7 +526,7 @@ pub struct DotBonus {
 
 /// A buff that the next use of the listed abilities within `seconds` consumes, raising
 /// their damage by `percent`.
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct Amplify {
     pub abilities: Vec<String>,
@@ -535,7 +535,7 @@ pub struct Amplify {
 }
 
 /// A time window in which stealth abilities can be used without stealth.
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct StealthWindow {
     pub abilities: Vec<String>,
@@ -543,7 +543,7 @@ pub struct StealthWindow {
 }
 
 /// An armor reduction a finisher puts on the target, per combo point spent.
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct ArmorDebuff {
     pub armor_per_point: f64,
@@ -555,7 +555,7 @@ pub struct ArmorDebuff {
 }
 
 /// A trained rank of an ability: from `level` on, its values replace the base ones.
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct AbilityRank {
     pub level: u32,
@@ -640,7 +640,7 @@ pub struct AbilityRank {
 }
 
 /// A debuff a hit puts on the target.
-#[derive(Debug, Clone, Copy, Deserialize)]
+#[derive(Debug, Clone, Copy, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct TargetDebuff {
     pub duration: f64,
@@ -651,7 +651,7 @@ pub struct TargetDebuff {
 
 /// A finisher that stores part of the damage dealt over `duration` seconds and
 /// deals it when the time is up, up to a cap.
-#[derive(Debug, Clone, Copy, Deserialize)]
+#[derive(Debug, Clone, Copy, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct StoredDamage {
     pub duration: f64,
@@ -670,7 +670,7 @@ pub struct StoredDamage {
 }
 
 /// Damage over time at one combo point count.
-#[derive(Debug, Clone, Copy, PartialEq, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct DotPoints {
     pub total_damage: f64,
@@ -682,7 +682,7 @@ pub struct DotPoints {
 
 /// Finisher damage: a range for one combo point that grows by `per_point` for
 /// each further point, plus attack power per point spent.
-#[derive(Debug, Clone, Copy, PartialEq, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct ComboDamage {
     pub min_one_point: f64,
@@ -702,7 +702,7 @@ impl ComboDamage {
 
 /// Holy damage a Seal adds to a landed melee hit (a white swing, or an ability that can
 /// trigger weapon procs), while the Seal lasts.
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct SealHit {
     /// Chance per hit in percent, or `procs_per_minute` times the weapon's speed / 60.
@@ -730,7 +730,7 @@ pub struct SealHit {
 
 /// A poison or enchant that fires on weapon hits, dealing a nature damage range
 /// that ignores armor.
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct WeaponProc {
     pub chance_percent: f64,
@@ -772,7 +772,7 @@ pub struct WeaponProc {
 
 /// A damage over time that each application stacks and refreshes; the ticks
 /// keep their rhythm through refreshes and one last tick lands when it expires.
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct StackDot {
     /// Damage of one stack over `duration`.
@@ -1012,7 +1012,7 @@ fn hundred() -> f64 {
     100.0
 }
 
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct Dot {
     pub total_damage: f64,
@@ -1040,7 +1040,7 @@ pub struct Dot {
     pub by_points: Vec<DotPoints>,
 }
 
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct Buff {
     pub duration: f64,

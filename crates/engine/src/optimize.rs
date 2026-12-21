@@ -9,6 +9,7 @@
 //! removed: taking it out changes no fight. When the found rotation does worse
 //! than the start on the character's own fights, the start is kept.
 
+use crate::cache::{EvalCache, data_fingerprint, eval_key};
 use crate::data::{Ability, ClassData, Gap};
 use crate::sim::{Model, mean_sd};
 use crate::stats::{Character, RotationCondition};
@@ -83,10 +84,26 @@ pub fn optimize_rotation_with_progress(
     c: &Character,
     report: &mut dyn FnMut(u64, u64),
 ) -> Result<RotationResult, String> {
+    let mut cache = crate::cache::global()
+        .lock()
+        .unwrap_or_else(|e| e.into_inner());
+    optimize_rotation_cached(data, c, report, &mut cache)
+}
+
+/// `optimize_rotation_with_progress` with an explicit cache of simulated fights.
+/// The result is the same with any cache, an empty or a disabled one included.
+pub fn optimize_rotation_cached(
+    data: &ClassData,
+    c: &Character,
+    report: &mut dyn FnMut(u64, u64),
+    cache: &mut EvalCache,
+) -> Result<RotationResult, String> {
     let full = c.fight.iterations as u64;
     let total = MAX_SEARCH_FIGHTS + SEARCH_FIGHTS + 2 * full;
     let mut s = Search {
         data,
+        data_fp: data_fingerprint(data),
+        cache,
         done: 0,
         total,
         report,
@@ -194,6 +211,8 @@ struct Step {
 
 struct Search<'a, 'r> {
     data: &'a ClassData,
+    data_fp: u64,
+    cache: &'r mut EvalCache,
     done: u64,
     total: u64,
     report: &'r mut dyn FnMut(u64, u64),
@@ -214,6 +233,12 @@ impl Search<'_, '_> {
         if search {
             self.fights += n;
         }
+        let key = eval_key(self.data_fp, c, search, range.clone());
+        if let Some(runs) = self.cache.get(key) {
+            self.done += n;
+            (self.report)(self.done.min(self.total), self.total);
+            return Ok(Some(runs));
+        }
         let Ok(model) = Model::new(self.data, c) else {
             self.done += n;
             (self.report)(self.done.min(self.total), self.total);
@@ -224,9 +249,10 @@ impl Search<'_, '_> {
         } else {
             c.fight.seed
         };
-        let runs = range
+        let runs: Vec<f64> = range
             .map(|i| c.fight.goal_dps(&model.run(first.wrapping_add(i), false)))
             .collect();
+        self.cache.insert(key, runs.clone());
         self.done += n;
         (self.report)(self.done.min(self.total), self.total);
         Ok(Some(runs))
