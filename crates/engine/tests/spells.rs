@@ -19,6 +19,7 @@ fn data() -> ClassData {
     // tests cover the rules (five-second rule, Evocation, Mage Armor), not the constants.
     d.values.get_mut("spirit_regen_base").unwrap().value = 15.0;
     d.values.get_mut("spirit_regen_per_spirit").unwrap().value = 0.2;
+    d.values.get_mut("spirit_regen_low_below").unwrap().value = 0.0;
     d
 }
 

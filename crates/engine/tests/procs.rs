@@ -48,6 +48,7 @@ fn certain() -> (ClassData, Character) {
         p.chance_percent = 100.0;
         p.resist_percent = 0.0;
         p.crit_multiplier = 1.0;
+        p.ap_coefficient = 0.0;
         if let Some(sd) = p.stack_dot.as_mut() {
             sd.ap_per_tick = 0.0;
         }
@@ -210,6 +211,35 @@ fn deadly_poison_rank_crit_and_reach_hand_calculated() {
 }
 
 #[test]
+fn instant_poison_adds_its_attack_power_coefficient_hand_calculated() {
+    let (mut d, mut c) = certain();
+    for r in &mut d.abilities.get_mut("instant_poison").unwrap().value.ranks {
+        r.proc_damage = Some([100.0, 100.0]);
+    }
+    d.abilities
+        .get_mut("instant_poison")
+        .unwrap()
+        .value
+        .weapon_proc
+        .as_mut()
+        .unwrap()
+        .ap_coefficient = 0.01;
+    c.weapon = Some(weapon(100.0, 20.0));
+    c.off_hand = Some(weapon(100.0, 20.0));
+    c.fight.duration_seconds = 12.5;
+    c.rotation = vec!["instant_poison".into()];
+    c.gear_attack_power = 1000.0;
+    let ap = derive_stats(&d, &c).unwrap().attack_power;
+    assert!(ap > 1000.0);
+    // Both hands swing at 0 s and proc: each deals 100 + 1% of attack power.
+    let r = simulate(&d, &c).unwrap();
+    close(
+        source(&r, "instant_poison").damage,
+        2.0 * (100.0 + 0.01 * ap),
+    );
+}
+
+#[test]
 fn two_poisons_coat_one_hand_each_hand_calculated() {
     let (mut d, mut c) = certain();
     for r in &mut d.abilities.get_mut("instant_poison").unwrap().value.ranks {
@@ -293,7 +323,7 @@ fn procs_golden() {
 }
 
 // Moved when the first energy tick began to come at a random point of its interval.
-const PROCS_DPS: f64 = 218.7763541592407;
+const PROCS_DPS: f64 = 219.4039959370186;
 
 #[test]
 fn weapon_poisons_coat_the_hand_they_are_put_on_hand_calculated() {

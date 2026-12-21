@@ -294,6 +294,20 @@ fn genesis_raises_periodic_damage_hand_calculated() {
 }
 
 #[test]
+fn damage_over_time_ticks_crit_for_the_dot_multiplier_hand_calculated() {
+    let (mut d, mut c) = caster();
+    set(&mut d, "base_spell_crit_percent", 100.0);
+    talents(&mut c, &[("insect_swarm", 1)]);
+    c.rotation = vec!["insect_swarm".into()];
+    c.fight.duration_seconds = 2.05; // one tick of 31
+    // Ticks crit for 2.0 (dot_crit_damage_multiplier), direct spells for 1.5.
+    close(source(&run(&d, &c), "insect_swarm").damage, 31.0 * 2.0);
+    // Without the value the tick takes the spell multiplier.
+    d.values.remove("dot_crit_damage_multiplier");
+    close(source(&run(&d, &c), "insect_swarm").damage, 31.0 * 1.5);
+}
+
+#[test]
 fn moon_and_stars_raises_moonfire_hand_calculated() {
     let (mut d, mut c) = caster();
     d.abilities.get_mut("moonfire").unwrap().value.cooldown = 100.0;
@@ -499,7 +513,7 @@ fn balance_golden() {
 
 /// A snapshot of the example build, not hand-derived (a 180 s fight of mixed spells under
 /// mana limits); the hand-calculated tests above cover each formula.
-const GOLDEN_DPS: f64 = 231.16195770666874;
+const GOLDEN_DPS: f64 = 234.61443398514126;
 
 #[test]
 fn natures_grace_stacks_with_gear_haste_on_cast_time_hand_calculated() {

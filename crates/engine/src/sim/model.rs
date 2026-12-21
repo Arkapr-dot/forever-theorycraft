@@ -32,6 +32,8 @@ pub(crate) struct Model<'a> {
     pub(super) abilities: Vec<(String, Ability)>,
     /// Per damage source (auto attack first, then the rotation): crit and talent multipliers.
     pub(super) crit_mult: Vec<f64>,
+    /// Crit multiplier of damage over time ticks, per damage source.
+    pub(super) dot_crit_mult: Vec<f64>,
     pub(super) damage_mult: Vec<f64>,
     /// Gear's damage bonus against the boss's creature type as a factor (1 without one).
     pub(super) gear_damage_factor: f64,
@@ -643,7 +645,7 @@ impl<'a> Model<'a> {
         } else {
             base_crit
         };
-        let crit_mult = sources
+        let crit_mult: Vec<f64> = sources
             .iter()
             .enumerate()
             .map(|(k, s)| {
@@ -661,6 +663,17 @@ impl<'a> Model<'a> {
                 base + talents.crit_damage_percent(s) / 100.0 * (base - 1.0)
             })
             .collect();
+        // Periodic ticks of spells crit for their own multiplier when the data has one.
+        let dot_crit_mult = match data.values.contains_key("dot_crit_damage_multiplier") {
+            true => {
+                let base = data.value(&mut used, "dot_crit_damage_multiplier")?;
+                sources
+                    .iter()
+                    .map(|s| base + talents.crit_damage_percent(s) / 100.0 * (base - 1.0))
+                    .collect()
+            }
+            false => crit_mult.clone(),
+        };
         let spell_crit_bonus = (c.gear_spell_crit_percent
             - data
                 .values
@@ -751,8 +764,11 @@ impl<'a> Model<'a> {
                     return Err("mana_tick_seconds must be above 0".into());
                 }
                 // Classic: spirit gives base + per_spirit x spirit mana every 2 s.
-                let spirit_tick = (data.value(&mut used, "spirit_regen_base")?
-                    + data.value(&mut used, "spirit_regen_per_spirit")? * stats.spirit)
+                let base = data.value(&mut used, "spirit_regen_base")?;
+                let per = data.value(&mut used, "spirit_regen_per_spirit")?;
+                // Below the threshold the game uses spirit x rate and no base (AskMrRobot).
+                let low = spirit_regen_low(data, &mut used, stats.spirit)?;
+                let spirit_tick = low.map_or(base + per * stats.spirit, |rate| rate * stats.spirit)
                     * mana_tick
                     / 2.0;
                 (
@@ -1373,7 +1389,11 @@ impl<'a> Model<'a> {
             })
             .collect();
         let spirit_part = if data.values.contains_key("spirit_regen_per_spirit") {
-            data.value(&mut used, "spirit_regen_per_spirit")? * stats.spirit * mana_tick / 2.0
+            let per = match spirit_regen_low(data, &mut used, stats.spirit)? {
+                Some(rate) => rate,
+                None => data.value(&mut used, "spirit_regen_per_spirit")?,
+            };
+            per * stats.spirit * mana_tick / 2.0
         } else {
             0.0
         };
@@ -1421,6 +1441,7 @@ impl<'a> Model<'a> {
             auto: &data.auto_attack,
             abilities,
             crit_mult,
+            dot_crit_mult,
             damage_mult,
             gear_damage_factor: 1.0 + c.gear_damage_percent / 100.0,
             armor_mult,
@@ -1707,6 +1728,22 @@ impl<'a> Model<'a> {
     pub(super) fn damage_factor(&self, t: f64) -> f64 {
         self.fight.damage_factor(t) * self.buff_damage.get()
     }
+}
+
+/// Mana per spirit of the low-spirit rule (spirit / 2 below 50 spirit), when the data has it
+/// and `spirit` is under its threshold.
+fn spirit_regen_low(
+    data: &ClassData,
+    used: &mut Usage,
+    spirit: f64,
+) -> Result<Option<f64>, String> {
+    if !data.values.contains_key("spirit_regen_low_below") {
+        return Ok(None);
+    }
+    if spirit < data.value(used, "spirit_regen_low_below")? {
+        return Ok(Some(data.value(used, "spirit_regen_low_per_spirit")?));
+    }
+    Ok(None)
 }
 
 /// `stats` with a melee table, to roll a white attack the hunter itself does not make.

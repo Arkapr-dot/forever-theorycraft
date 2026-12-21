@@ -49,7 +49,12 @@ fn every_kept_step_raises_dps_on_the_search_fights() {
     let r = optimize_rotation(&d, &c).unwrap();
     let mut last = r.search_start_dps;
     for s in &r.steps {
-        assert!(s.dps > last, "{} did not raise DPS", s.change);
+        // Removing an entry the rotation never used gives the very same fights.
+        if s.change.ends_with("(never used)") {
+            assert!(s.dps == last, "{} changed DPS", s.change);
+        } else {
+            assert!(s.dps > last, "{} did not raise DPS", s.change);
+        }
         last = s.dps;
     }
     assert!(r.dps_after >= r.dps_before);
@@ -101,7 +106,7 @@ fn a_hunter_rotation_with_serpent_sting_above_sniper_shot_is_fixed() {
 // when Expose Armor became a candidate (the example has no Sunder Armor), and when
 // Thistle Tea became one.
 // Moved when Blackhand's Breadth's on-use crit (in the example gear) was simulated.
-const COMBAT_SEARCH_DPS: f64 = 389.89715598026;
+const COMBAT_SEARCH_DPS: f64 = 392.6312704408607;
 
 #[test]
 fn combat_search_matches_its_golden() {

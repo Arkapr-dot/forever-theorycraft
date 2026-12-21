@@ -994,7 +994,7 @@ impl<'a> Model<'a> {
                                         0.0
                                     })
                         {
-                            dmg *= self.crit_mult[i + 1];
+                            dmg *= self.dot_crit_mult[i + 1];
                             out.tally[i + 1].crits += 1.0;
                         }
                         let on_add = d.on_add;
