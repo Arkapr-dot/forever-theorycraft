@@ -3,6 +3,7 @@
 ## Unreleased
 
 - A bounded in-memory cache of simulated fights, keyed by a hash of the data, character, seed range and engine version, used by the rotation search and stat weights; results are identical with and without it. A rotation search finds about 8% of its evaluations cached, and repeating one takes 50 to 130 ms instead of 3 to 4 s.
+- Every damage source has a school (physical, holy, fire, frost, shadow, nature, arcane) and a kind (direct, dot, bleed, channel, auto attack, weapon proc, item proc, pet, totem, trap, other) in the data tables (`damage_school`, `damage_kind`), and `SimResult` shows them per source plus damage by school and by kind. Labels only: no DPS number changed.
 - A pull request template and class, web, data, desktop and placeholder labels.
 - Performance: the WASM engine is built with a `wasm` profile (`opt-level z`, LTO) and shrinks from 1351 kB to 732 kB (397 to 271 kB gzip) with identical results, the web bundle is split into react, icons, fights and one data chunk per class so the chunk size warning is gone, and `scripts/bench.sh` and `web/e2e/perf.mjs` repeat the measurements (numbers in ARCHITECTURE).
 

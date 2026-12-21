@@ -80,6 +80,33 @@ fn a_status_outside_the_four_is_refused() {
 }
 
 #[test]
+fn an_ability_without_a_school_and_a_kind_is_refused() {
+    let class = r#"{"id":"rogue","name":"Rogue","ready":true,"position":0,"game_build":"b","proficiency_status":"sourced","proficiency_note":"n"}"#;
+    let label = r#""damage_school":"physical","damage_kind":"direct""#;
+    let ability = |extra: &str| {
+        format!(
+            r#"{{"class":"rogue","id":"backstab","position":0,"status":"placeholder","icon":"i"{extra}}}"#
+        )
+    };
+    let e = |name: &str, extra: &str| {
+        build(&tables(
+            name,
+            &[("class", class), ("ability", &ability(extra))],
+        ))
+    };
+    assert!(e("labeled", &format!(",{label}")).is_ok());
+    let missing = e("unlabeled", "").unwrap_err().to_string();
+    assert!(missing.contains("NOT NULL"), "{missing}");
+    let wrong = e(
+        "wrong",
+        r#","damage_school":"light","damage_kind":"direct""#,
+    )
+    .unwrap_err()
+    .to_string();
+    assert!(wrong.contains("CHECK constraint failed"), "{wrong}");
+}
+
+#[test]
 fn a_row_pointing_at_a_missing_row_is_reported() {
     let e = build(&tables(
         "key",

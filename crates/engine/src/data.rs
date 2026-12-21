@@ -44,6 +44,9 @@ pub struct ClassData {
     pub values: BTreeMap<String, Tagged<f64>>,
     #[serde(default)]
     pub abilities: BTreeMap<String, Tagged<Ability>>,
+    /// School and kind of the result rows the engine makes itself (the pet, Deep Wounds), by name.
+    #[serde(default)]
+    pub damage_sources: BTreeMap<String, SourceLabel>,
     /// Base attributes per playable race, from `scripts/import_base_stats.py`.
     #[serde(default)]
     pub races: BTreeMap<String, RaceData>,
@@ -77,6 +80,16 @@ pub struct Racials {
     pub spirit_percent: f64,
 }
 
+/// The school and kind of a damage source in results: `damage_school` is physical, holy,
+/// fire, frost, shadow, nature or arcane; `damage_kind` is direct, dot, bleed, channel,
+/// auto_attack, weapon_proc, item_proc, pet, totem, trap or other. Labels only: no rule reads them.
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SourceLabel {
+    pub damage_school: String,
+    pub damage_kind: String,
+}
+
 /// The white-damage attack that runs on its own timer (Auto Shot, melee swings).
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
@@ -94,6 +107,11 @@ pub struct AutoAttack {
     /// auto attacks, reduced damage).
     #[serde(default)]
     pub dual_wield: bool,
+    /// What the damage is, for results by school and by kind (see `SourceLabel`).
+    #[serde(default)]
+    pub damage_school: Option<String>,
+    #[serde(default)]
+    pub damage_kind: Option<String>,
 }
 
 /// Shoot (Bow, Gun, Crossbow) or Throw for a melee class: an automatic ranged
@@ -107,6 +125,11 @@ pub struct Shoot {
     /// Game icon name, for display.
     #[serde(default)]
     pub icon: Option<String>,
+    /// What the damage is, for results by school and by kind (see `SourceLabel`).
+    #[serde(default)]
+    pub damage_school: Option<String>,
+    #[serde(default)]
+    pub damage_kind: Option<String>,
 }
 
 /// An ability. Times are seconds; damage is before modifiers.
@@ -116,6 +139,11 @@ pub struct Ability {
     /// Usable from range (a spell, a shot). Unset: as the class's auto attack.
     #[serde(default)]
     pub ranged: Option<bool>,
+    /// What the damage is, for results by school and by kind (see `SourceLabel`).
+    #[serde(default)]
+    pub damage_school: Option<String>,
+    #[serde(default)]
+    pub damage_kind: Option<String>,
     #[serde(default)]
     pub cast_time: f64,
     #[serde(default)]
@@ -793,6 +821,11 @@ pub struct StackDot {
 pub struct OnHitProc {
     /// Name of the damage source in results.
     pub name: String,
+    /// What the damage is, for results by school and by kind (see `SourceLabel`).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub damage_school: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub damage_kind: Option<String>,
     #[serde(default)]
     pub chance_percent: f64,
     /// Procs per minute instead of a fixed chance: the chance per hit is this

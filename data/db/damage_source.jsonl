@@ -1,0 +1,5 @@
+{"class": "hunter", "name": "Melee weave", "damage_school": "physical", "damage_kind": "auto_attack"}
+{"class": "hunter", "name": "Pet", "damage_school": "physical", "damage_kind": "pet"}
+{"class": "hunter", "name": "Pet claw", "damage_school": "physical", "damage_kind": "pet"}
+{"class": "hunter", "name": "Pet bite", "damage_school": "physical", "damage_kind": "pet"}
+{"class": "warrior", "name": "Deep Wounds", "damage_school": "physical", "damage_kind": "bleed"}

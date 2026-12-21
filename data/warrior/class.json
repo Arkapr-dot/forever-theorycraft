@@ -6,11 +6,15 @@
   "name": "auto_attack",
   "ranged": false,
   "dual_wield": true,
-  "uses_ammo": false
+  "uses_ammo": false,
+  "damage_school": "physical",
+  "damage_kind": "auto_attack"
  },
  "shoot": {
   "icon": "ability_marksmanship",
-  "name": "shoot"
+  "name": "shoot",
+  "damage_school": "physical",
+  "damage_kind": "auto_attack"
  },
  "values": {
   "shoot_rap_per_level": {
@@ -356,6 +360,8 @@
     "talent": "death_wish",
     "cooldown": 180.0,
     "on_gcd": true,
+    "damage_school": "physical",
+    "damage_kind": "other",
     "rage_cost": 10.0,
     "buff": {
      "duration": 30.0,
@@ -374,6 +380,8 @@
     "on_gcd": true,
     "can_crit": true,
     "armor_applies": true,
+    "damage_school": "physical",
+    "damage_kind": "direct",
     "rage_cost": 30.0,
     "rap_coefficient": 0.45,
     "flat_damage": 48.0,
@@ -411,6 +419,8 @@
     "on_gcd": true,
     "can_crit": true,
     "armor_applies": true,
+    "damage_school": "physical",
+    "damage_kind": "direct",
     "rage_cost": 25.0,
     "weapon_damage": true,
     "normalized_speed": true,
@@ -428,6 +438,8 @@
     "on_gcd": true,
     "can_crit": true,
     "armor_applies": true,
+    "damage_school": "physical",
+    "damage_kind": "direct",
     "rage_cost": 15.0,
     "below_health_percent": 20.0,
     "rage_damage": 15.0,
@@ -476,6 +488,8 @@
     "on_gcd": false,
     "can_crit": true,
     "armor_applies": true,
+    "damage_school": "physical",
+    "damage_kind": "direct",
     "rage_cost": 15.0,
     "weapon_damage": true,
     "next_swing": true,
@@ -541,6 +555,8 @@
     "on_gcd": true,
     "can_crit": true,
     "armor_applies": true,
+    "damage_school": "physical",
+    "damage_kind": "direct",
     "rage_cost": 30.0,
     "weapon_damage": true,
     "normalized_speed": true,
@@ -579,6 +595,8 @@
     "icon": "ability_racial_bloodrage",
     "cooldown": 60.0,
     "on_gcd": false,
+    "damage_school": "physical",
+    "damage_kind": "other",
     "rage_gain": 20.0
    },
    "status": "verified",
@@ -590,6 +608,8 @@
     "icon": "spell_nature_ancestralguardian",
     "cooldown": 30.0,
     "on_gcd": false,
+    "damage_school": "physical",
+    "damage_kind": "other",
     "stances": ["berserker"]
    },
    "status": "verified",
@@ -602,6 +622,8 @@
     "talent": "reckless_swings",
     "cooldown": 15.0,
     "on_gcd": false,
+    "damage_school": "physical",
+    "damage_kind": "other",
     "rage_gain": 20.0
    },
    "status": "verified",
@@ -614,6 +636,8 @@
     "on_gcd": true,
     "can_crit": false,
     "armor_applies": false,
+    "damage_school": "physical",
+    "damage_kind": "bleed",
     "rage_cost": 10.0,
     "bleed": true,
     "stances": ["battle", "defensive"],
@@ -652,6 +676,8 @@
     "on_gcd": true,
     "can_crit": true,
     "armor_applies": true,
+    "damage_school": "physical",
+    "damage_kind": "direct",
     "rage_cost": 5.0,
     "weapon_damage": true,
     "normalized_speed": true,
@@ -693,6 +719,8 @@
     "icon": "ability_warrior_charge",
     "cooldown": 15.0,
     "on_gcd": false,
+    "damage_school": "physical",
+    "damage_kind": "other",
     "rage_gain": 15.0,
     "opener_only": true,
     "stances": ["battle"],
@@ -726,6 +754,8 @@
     "on_gcd": true,
     "can_crit": true,
     "armor_applies": true,
+    "damage_school": "physical",
+    "damage_kind": "direct",
     "rage_cost": 15.0,
     "weapon_damage": true,
     "flat_damage": 87.0,
@@ -772,6 +802,8 @@
     "on_gcd": true,
     "can_crit": true,
     "armor_applies": true,
+    "damage_school": "physical",
+    "damage_kind": "direct",
     "rage_cost": 0.0,
     "weapon_damage": true,
     "normalized_speed": true,
@@ -795,6 +827,8 @@
     "on_gcd": true,
     "can_crit": true,
     "armor_applies": true,
+    "damage_school": "physical",
+    "damage_kind": "direct",
     "rage_cost": 5.0,
     "flat_damage": 153.0,
     "rap_coefficient": 0.225,
@@ -846,6 +880,8 @@
     "on_gcd": true,
     "can_crit": true,
     "armor_applies": true,
+    "damage_school": "physical",
+    "damage_kind": "direct",
     "rage_cost": 20.0,
     "flat_damage": 655.0,
     "requires_shield": true,
@@ -882,6 +918,8 @@
     "talent": "sweeping_strikes",
     "cooldown": 30.0,
     "on_gcd": true,
+    "damage_school": "physical",
+    "damage_kind": "other",
     "rage_cost": 30.0,
     "stances": ["battle"],
     "buff": {
@@ -892,6 +930,12 @@
    "status": "placeholder",
    "source": "fc-site spellbook: foreverchanges.pro/spellbook/warrior, build 1.60.1.71427, read 17 Dec 2026 (spell id 12292)",
    "note": "30 rage, 30 s cooldown, your next 5 melee attacks strike an additional nearby opponent (Forever tooltip). The simulation has no attack charges: it is a 10 s buff (assumed) in which swings and weapon abilities also hit a second target, only when the fight has extra targets in reach. Needs Battle Stance (a Berserker warrior changes stance for it)."
+  }
+ },
+ "damage_sources": {
+  "Deep Wounds": {
+   "damage_school": "physical",
+   "damage_kind": "bleed"
   }
  },
  "races": {

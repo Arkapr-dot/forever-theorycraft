@@ -65,7 +65,7 @@ flowchart LR
         Fight[fight.rs windows: access, add_at, haste_at, mana_regen_at] -.-> Pick
         Fight -.-> Roll
     end
-    Loop --> Res[sim/mod.rs SimResult<br>mean, sd, sources, buffs, gaps]
+    Loop --> Res[sim/mod.rs SimResult<br>mean, sd, sources (with school and kind), by school and kind, buffs, gaps]
     Res --> W[weights.rs stat_weights<br>reruns with +1 of each stat]
     Res --> O[optimize.rs optimize_rotation<br>screens rotation candidates]
 ```
@@ -178,6 +178,10 @@ erDiagram
         TEXT class PK, FK
         TEXT ability PK, FK
         INTEGER position PK
+    }
+    "damage_source" {
+        TEXT class PK, FK
+        TEXT name PK
     }
     "proc" {
         TEXT name PK
@@ -324,6 +328,7 @@ erDiagram
     "source" ||--o{ "ability" : "source_id"
     "class" ||--o{ "ability" : "class"
     "ability" ||--o{ "ability_rank" : "class, ability"
+    "class" ||--o{ "damage_source" : "class"
     "source" ||--o{ "proc" : "source_id"
     "proc" ||--o{ "item" : "proc"
     "item_set" ||--o{ "item" : "set_id"

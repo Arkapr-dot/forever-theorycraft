@@ -118,7 +118,11 @@ export interface SourceResult {
   casts: number; hits: number; crits: number; misses: number; ticks: number; dodges: number; glances: number;
   /** Damage to adds per fight; `damage` and `dps` are the boss. */
   add_damage: number;
+  /** What the damage is (physical, holy, fire, frost, shadow, nature, arcane) and what kind of source it is (direct, dot, bleed, ...); absent in old saved results. */
+  school?: string; kind?: string;
 }
+/** Damage of the sources that share a school or a kind; `damage` and `dps` are the boss. */
+export interface DamageGroup { name: string; damage: number; dps: number; add_damage: number; share_percent: number }
 export interface SimResult {
   /** Talents taken that change nothing in the simulation, as "Name: why". */
   talents_not_simulated: string[];
@@ -126,6 +130,8 @@ export interface SimResult {
   /** Mean DPS of all fights per 5 s bucket (the last bucket may be shorter). */
   dps_timeline: number[];
   stats: Stats; sources: SourceResult[]; gaps: Gap[];
+  /** Sources added up by school and by kind; absent in old saved results. */
+  by_school?: DamageGroup[]; by_kind?: DamageGroup[];
   /** The character's raid buffs, debuffs and consumables as the engine applied them. */
   raid_buffs?: BuffSummary;
   /** The first fight's events; a buff carries the time it stays up `until`. */

@@ -5,7 +5,9 @@
   "icon": "ability_shootwand",
   "name": "shoot",
   "ranged": true,
-  "uses_ammo": false
+  "uses_ammo": false,
+  "damage_school": "physical",
+  "damage_kind": "auto_attack"
  },
  "values": {
   "ap_per_strength": {
@@ -204,6 +206,8 @@
     "mana_cost": 380.0,
     "cast_time": 3.0,
     "can_crit": true,
+    "damage_school": "shadow",
+    "damage_kind": "direct",
     "school": "shadow",
     "sp_coefficient": 0.857,
     "min_damage": 268.0,
@@ -310,6 +314,8 @@
     "icon": "spell_shadow_abominationexplosion",
     "mana_cost": 340.0,
     "cast_time": 2.0,
+    "damage_school": "shadow",
+    "damage_kind": "dot",
     "dot": {
      "total_damage": 438.0,
      "duration": 18.0,
@@ -393,6 +399,8 @@
     "icon": "spell_shadow_curseofsargeras",
     "mana_cost": 215.0,
     "cast_time": 0.0,
+    "damage_school": "shadow",
+    "damage_kind": "dot",
     "dot": {
      "total_damage": 552.0,
      "duration": 24.0,
@@ -456,6 +464,8 @@
     "mana_cost": 380.0,
     "cast_time": 2.0,
     "can_crit": true,
+    "damage_school": "fire",
+    "damage_kind": "direct",
     "dot": {
      "total_damage": 275.0,
      "duration": 15.0,
@@ -568,6 +578,8 @@
     "icon": "spell_shadow_burningspirit",
     "mana_cost": 0.0,
     "cast_time": 0.0,
+    "damage_school": "physical",
+    "damage_kind": "other",
     "mana_gain": 848.0,
     "ranks": [
      {
@@ -612,6 +624,8 @@
     "mana_cost": 168.0,
     "cast_time": 1.5,
     "can_crit": true,
+    "damage_school": "fire",
+    "damage_kind": "direct",
     "school": "fire",
     "sp_coefficient": 0.429,
     "min_damage": 116.5,
@@ -672,6 +686,8 @@
     "mana_cost": 325.0,
     "cast_time": 2.5,
     "can_crit": true,
+    "damage_school": "fire",
+    "damage_kind": "direct",
     "bonus_vs_dot": {
      "ability": "immolate",
      "percent": 25.0
@@ -716,6 +732,8 @@
     "cast_time": 0.0,
     "cooldown": 10.0,
     "can_crit": true,
+    "damage_school": "fire",
+    "damage_kind": "direct",
     "requires_dot": "immolate",
     "consumes_dot": true,
     "school": "fire",
@@ -779,6 +797,8 @@
     "cast_time": 0.0,
     "cooldown": 15.0,
     "can_crit": true,
+    "damage_school": "shadow",
+    "damage_kind": "direct",
     "school": "shadow",
     "sp_coefficient": 0.429,
     "min_damage": 273.5,
@@ -839,6 +859,8 @@
     "cast_time": 6.0,
     "cooldown": 60.0,
     "can_crit": true,
+    "damage_school": "fire",
+    "damage_kind": "direct",
     "school": "fire",
     "sp_coefficient": 1.714,
     "min_damage": 438.5,
@@ -869,6 +891,8 @@
     "icon": "spell_shadow_haunting",
     "mana_cost": 290.0,
     "cast_time": 0.0,
+    "damage_school": "shadow",
+    "damage_kind": "channel",
     "channel": true,
     "dot": {
      "total_damage": 420.0,
@@ -914,6 +938,8 @@
     "icon": "spell_shadow_lifedrain02",
     "mana_cost": 300.0,
     "cast_time": 0.0,
+    "damage_school": "shadow",
+    "damage_kind": "channel",
     "channel": true,
     "dot": {
      "total_damage": 255.0,
@@ -972,6 +998,8 @@
     "talent": "siphon_life",
     "mana_cost": 365.0,
     "cast_time": 0.0,
+    "damage_school": "shadow",
+    "damage_kind": "dot",
     "dot": {
      "total_damage": 410.0,
      "duration": 30.0,
@@ -1017,6 +1045,8 @@
     "talent": "wrack",
     "mana_cost": 200.0,
     "cast_time": 0.0,
+    "damage_school": "shadow",
+    "damage_kind": "channel",
     "channel": true,
     "accelerates_dots": ["corruption", "bane_of_agony", "siphon_life"],
     "dot": {
@@ -1040,6 +1070,8 @@
     "cast_time": 0.0,
     "cooldown": 180.0,
     "on_gcd": false,
+    "damage_school": "physical",
+    "damage_kind": "other",
     "amplify": {
      "abilities": ["bane_of_agony"],
      "percent": 50.0,
@@ -1056,6 +1088,8 @@
     "mana_cost": 0.0,
     "cast_time": 2.0,
     "can_crit": true,
+    "damage_school": "fire",
+    "damage_kind": "pet",
     "autocast": true,
     "demon": "imp",
     "school": "fire",
@@ -1075,6 +1109,8 @@
     "cooldown": 12.0,
     "on_gcd": false,
     "can_crit": true,
+    "damage_school": "shadow",
+    "damage_kind": "pet",
     "autocast": true,
     "demon": "succubus",
     "school": "shadow",
