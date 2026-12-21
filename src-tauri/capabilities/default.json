@@ -1,7 +1,7 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
-  "description": "The main window may call the app's own commands (simulate) and nothing else.",
+  "description": "The main window may call the app's own simulate command and nothing else: no shell, file system or network plugin.",
   "windows": ["main"],
-  "permissions": []
+  "permissions": ["allow-simulate"]
 }
