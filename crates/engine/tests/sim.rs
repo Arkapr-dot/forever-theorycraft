@@ -89,7 +89,7 @@ fn same_seed_same_result_golden() {
 }
 
 // Moved when shots began to crit only after they land (two rolls).
-const GOLDEN_DPS: f64 = 217.5168540439444;
+const GOLDEN_DPS: f64 = 208.77188471075553;
 
 #[test]
 fn no_mana_means_no_abilities_with_cost() {
@@ -1042,7 +1042,10 @@ fn a_mana_regen_window_multiplies_regeneration_hand_calculated() {
         let mut w = forever_engine::UptimeWindow::new(10.0, forever_engine::Access::All);
         w.mana_regen_percent = regen;
         c.fight.uptime = vec![w];
-        let r = simulate(&data(), &c).unwrap();
+        // The plain character has no spirit: the below-50 rule would leave nothing to multiply.
+        let mut d = data();
+        d.values.get_mut("spirit_regen_low_below").unwrap().value = 0.0;
+        let r = simulate(&d, &c).unwrap();
         assert_eq!(source(&r, "arcane_shot").casts, 1.0);
         let lowest = r.mana.iter().map(|p| p.mana).fold(f64::INFINITY, f64::min);
         r.mana.last().unwrap().mana - lowest

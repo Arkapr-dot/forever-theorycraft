@@ -397,7 +397,7 @@ fn mutilate_and_expose_armor_golden() {
 }
 
 // Moved when Blackhand's Breadth's on-use crit (in the example gear) was simulated.
-const MUTILATE_DPS: f64 = 394.94896888247314;
+const MUTILATE_DPS: f64 = 396.9444966602512;
 
 #[test]
 fn vanish_and_preparation_golden() {
@@ -428,4 +428,4 @@ fn vanish_and_preparation_golden() {
 }
 
 // Moved when Blackhand's Breadth's on-use crit (in the example gear) was simulated.
-const VANISH_DPS: f64 = 293.58944081564954;
+const VANISH_DPS: f64 = 297.5134685934273;

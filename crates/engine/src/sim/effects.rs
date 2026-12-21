@@ -575,7 +575,7 @@ impl<'a> Model<'a> {
             }
             None => (p.min_damage, p.max_damage),
         };
-        let mut dmg = low + rng.unit() * (high - low);
+        let mut dmg = low + rng.unit() * (high - low) + p.ap_coefficient * rap;
         let crit = rng.unit() * 100.0 < self.crit();
         if crit {
             dmg *= p.crit_multiplier;
@@ -1470,7 +1470,7 @@ impl<'a> Model<'a> {
                                     + self.use_crit_now.get()
                                     + self.crit_bonus[j]
                         {
-                            tick *= self.crit_mult[j + 1];
+                            tick *= self.dot_crit_mult[j + 1];
                             out.tally[j + 1].crits += 1.0;
                         }
                         self.maybe_trance(j, rng, extra);

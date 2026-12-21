@@ -268,7 +268,7 @@ fn rogue_golden() {
 }
 
 // Moved when the first energy tick began to come at a random point of its interval.
-const GOLDEN_DPS: f64 = 173.3012842761264;
+const GOLDEN_DPS: f64 = 174.11270066501498;
 
 #[test]
 fn example_build_is_a_legal_51_point_build() {
@@ -793,6 +793,7 @@ fn venom_boosts_poison_damage_for_six_seconds_after_shank_hand_calculated() {
     let a = &mut d.abilities.get_mut("instant_poison").unwrap().value;
     a.weapon_proc.as_mut().unwrap().chance_percent = 100.0;
     a.weapon_proc.as_mut().unwrap().resist_percent = 0.0;
+    a.weapon_proc.as_mut().unwrap().ap_coefficient = 0.0;
     for r in &mut a.ranks {
         r.proc_damage = Some([100.0, 100.0]);
     }
@@ -1619,7 +1620,7 @@ fn combat_example_is_legal_and_matches_its_golden() {
 
 // Moved when the first energy tick began to come at a random point of its interval.
 // Moved when Blackhand's Breadth's on-use crit (in the example gear) was simulated.
-const COMBAT_DPS: f64 = 307.71618248073173;
+const COMBAT_DPS: f64 = 310.79797809184333;
 
 #[test]
 fn dagger_example_is_legal_and_matches_its_golden() {
@@ -1637,7 +1638,7 @@ fn dagger_example_is_legal_and_matches_its_golden() {
 
 // Moved when the first energy tick began to come at a random point of its interval.
 // Moved when Blackhand's Breadth's on-use crit (in the example gear) was simulated.
-const DAGGERS_DPS: f64 = 294.6597326199969;
+const DAGGERS_DPS: f64 = 298.6169259533298;
 
 fn cond(c: &mut Character, id: &str, k: forever_engine::stats::RotationCondition) {
     c.rotation_conditions.insert(id.into(), k);
@@ -1901,7 +1902,7 @@ fn combat_example_with_rotation_conditions_matches_its_golden() {
 
 // Moved when the first energy tick began to come at a random point of its interval.
 // Moved when Blackhand's Breadth's on-use crit (in the example gear) was simulated.
-const COMBAT_CONDITIONS_DPS: f64 = 306.2598727391879;
+const COMBAT_CONDITIONS_DPS: f64 = 309.37425307252175;
 
 #[test]
 fn sheet_hit_and_crit_hand_calculated() {
@@ -2118,7 +2119,7 @@ fn ghostly_strike_rotation_matches_its_golden() {
 }
 
 // Moved when the first energy tick began to come at a random point of its interval.
-const GHOSTLY_DPS: f64 = 202.19156047690942;
+const GHOSTLY_DPS: f64 = 202.95746714357625;
 
 // ---- Boss phases: only ranged attacks (Shoot) ----
 
@@ -2315,7 +2316,7 @@ fn onyxia_access_phases_golden() {
 }
 
 // Moved when the first energy tick began to come at a random point of its interval.
-const ONYXIA_ROGUE_DPS: f64 = 98.9549494746547;
+const ONYXIA_ROGUE_DPS: f64 = 99.39563975472055;
 
 #[test]
 fn boot_knife_shank_adds_two_points_and_a_cheaper_finisher_hand_calculated() {
@@ -2440,8 +2441,8 @@ fn combat_example_on_adds_golden() {
 }
 
 // Moved when Blackhand's Breadth's on-use crit (in the example gear) was simulated.
-const COMBAT_ADDS_BOSS_DPS: f64 = 217.60166831996727;
-const COMBAT_ADDS_TOTAL_DPS: f64 = 329.405028182361;
+const COMBAT_ADDS_BOSS_DPS: f64 = 219.76194551441188;
+const COMBAT_ADDS_TOTAL_DPS: f64 = 332.553498876805;
 #[test]
 fn combat_example_on_adds_with_health_golden() {
     // Kathris's souls as above, with 3000 health each (a rogue alone does not kill
@@ -2484,8 +2485,8 @@ fn combat_example_on_adds_with_health_golden() {
     );
 }
 
-const COMBAT_HEALTH_BOSS_DPS: f64 = 214.14550139166863;
-const COMBAT_HEALTH_TOTAL_DPS: f64 = 326.32037305023994;
+const COMBAT_HEALTH_BOSS_DPS: f64 = 216.00703121773822;
+const COMBAT_HEALTH_TOTAL_DPS: f64 = 329.0466997508184;
 
 #[test]
 fn a_set_bonus_that_lowers_an_energy_cost_hand_calculated() {
@@ -2569,7 +2570,7 @@ fn combat_example_with_set_bonuses_golden() {
     );
 }
 
-const COMBAT_SET_DPS: f64 = 315.6793618269829;
+const COMBAT_SET_DPS: f64 = 318.80303487364944;
 
 #[test]
 fn gear_haste_shortens_the_rogue_global_cooldown_hand_calculated() {

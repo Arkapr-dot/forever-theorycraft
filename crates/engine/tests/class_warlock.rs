@@ -332,7 +332,7 @@ fn warlock_golden() {
     assert!((a.dps_mean - GOLDEN_DPS).abs() < 1e-6, "dps {}", a.dps_mean);
 }
 
-const GOLDEN_DPS: f64 = 324.0948129377425;
+const GOLDEN_DPS: f64 = 332.5807701888539;
 
 #[test]
 fn gear_spell_power_is_read_for_casters_only() {
@@ -409,12 +409,13 @@ fn pandemic_raises_the_crit_bonus_of_damage_over_time() {
     talents(&mut c, &FILL);
     talents(&mut c, &[("pandemic", 3)]);
     let r = simulate(&d, &c).unwrap();
-    // Five ticks of 273, each a crit: 1.5 + 100% of the 0.5 bonus = 2.0.
-    close(damage(&r, "corruption"), 5.0 * (438.0 + 1200.0) / 6.0 * 2.0);
+    // Five ticks of 273, each a crit: ticks crit for 2.0 (dot_crit_damage_multiplier), plus
+    // 100% of that 1.0 bonus = 3.0.
+    close(damage(&r, "corruption"), 5.0 * (438.0 + 1200.0) / 6.0 * 3.0);
     c.talents.clear();
     close(
         damage(&simulate(&d, &c).unwrap(), "corruption"),
-        5.0 * (438.0 + 1200.0) / 6.0 * 1.5,
+        5.0 * (438.0 + 1200.0) / 6.0 * 2.0,
     );
 }
 
