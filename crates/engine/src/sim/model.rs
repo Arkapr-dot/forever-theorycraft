@@ -647,7 +647,9 @@ impl<'a> Model<'a> {
             .iter()
             .enumerate()
             .map(|(k, s)| {
+                // Judgement of Command rolls the melee table, so it crits for the melee multiplier.
                 let base = if k > 0
+                    && !abilities[k - 1].1.melee_table
                     && (abilities[k - 1].1.spell
                         || abilities[k - 1].1.melee_spell
                         || abilities[k - 1].1.school.is_some())
@@ -691,10 +693,10 @@ impl<'a> Model<'a> {
         // Spell miss chance against the target's level, lowered by hit (the same hit as melee).
         let spell_miss = if abilities.iter().any(|(_, a)| a.melee_spell) {
             let row = c.target_level_diff.min(3);
-            (data.value(&mut used, &format!("spell_miss_percent_diff_{row}"))?
-                - stats.hit_percent
-                - talents.spell_hit_percent(""))
-            .max(0.0)
+            let base = data.value(&mut used, &format!("spell_miss_percent_diff_{row}"))?;
+            // The floor no hit removes, as for the other casters.
+            let floor = data.value(&mut used, "spell_miss_floor_percent")?.min(base);
+            (base - stats.hit_percent - talents.spell_hit_percent("")).max(floor)
         } else {
             0.0
         };

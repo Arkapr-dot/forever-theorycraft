@@ -319,6 +319,27 @@ fn spearing_strike_hits_giants_and_dragonkin_harder() {
 }
 
 #[test]
+fn spearing_strike_gives_15_rage_which_pays_for_bloodthirst_hand_calculated() {
+    // Hotfix 15 Dec 2026: it generates 15 rage instead of costing 15. The 3.0 s swing at
+    // 0 s gives 634.2857 x 0.032524 = 20.63 rage: short of Bloodthirst's 30, but 20.63 + 15
+    // = 35.63 pays for it at 1.5 s: 0.45 x 160 + 48 = 120. Without the 15 rage it never fires.
+    for (gain, casts) in [(15.0, 1.0), (0.0, 0.0)] {
+        let (mut d, mut c) = certain(600.0, 3.0, 2.0, &["spearing_strike", "bloodthirst"]);
+        c.stance = Some("battle".into()); // no stance change keeps the rage back
+        d.abilities.get_mut("bloodthirst").unwrap().value.rage_cost = 30.0;
+        d.abilities
+            .get_mut("spearing_strike")
+            .unwrap()
+            .value
+            .rage_gain = gain;
+        let r = simulate(&d, &c).unwrap();
+        assert_eq!(casts_of(&r, "spearing_strike"), 1.0, "gain {gain}");
+        assert_eq!(casts_of(&r, "bloodthirst"), casts, "gain {gain}");
+        close(damage_of(&r, "bloodthirst"), casts * 120.0);
+    }
+}
+
+#[test]
 fn revenge_follows_an_avoided_attack_and_improved_revenge_adds_damage() {
     // The boss attacks every 2 s and every attack is avoided: windows at 2, 4, 6 and 8 s.
     // Revenge (5 s cooldown) is cast at 2 s and at 7 s (the window of 6 s): 2 x (153 + 0.225
@@ -460,7 +481,9 @@ fn arms_rotation_golden() {
     assert!((a.dps_mean - ARMS_DPS).abs() < 1e-6, "dps {}", a.dps_mean);
 }
 
-const ARMS_DPS: f64 = 205.12848854278087;
+// 205.128 before the 15 Dec 2026 hotfix: Spearing Strike now generates 15 rage (was a 15 rage
+// cost) on a 15 s cooldown (was 20 s), so more rage reaches Mortal Strike, Slam and Rend.
+const ARMS_DPS: f64 = 231.02292119523958;
 
 /// The real rage costs back after `certain` zeroed them.
 fn real_costs(d: &mut ClassData, names: &[&str]) {
@@ -478,9 +501,17 @@ fn rage_only_bloodrage(rotation: &[&str], names: &[&str]) -> (ClassData, Charact
     (d, c)
 }
 
+/// Spearing Strike generates rage now (hotfix 15 Dec 2026); the stance tests need an attack of
+/// a Battle Stance ability with the old 15 rage cost, so this stands it in.
+fn costly_spearing_strike(d: &mut ClassData) {
+    let a = &mut d.abilities.get_mut("spearing_strike").unwrap().value;
+    a.rage_cost = 15.0;
+    a.rage_gain = 0.0;
+}
+
 #[test]
 fn a_stance_change_caps_rage_for_rend_overpower_spearing_strike_and_revenge() {
-    // Real costs: Rend 10, Overpower 5, Spearing Strike 15, Revenge 5. Bloodrage gives 20
+    // Real costs: Rend 10, Overpower 5, Spearing Strike 15 (the old cost, a stand-in), Revenge 5. Bloodrage gives 20
     // rage at the pull. A Berserker warrior keeps 10 on the way into Battle or Defensive
     // Stance; Improved Tactical Mastery rank 1 keeps 15; a Battle Stance warrior keeps all.
     // Rend (10): 20 rage capped at 10 is exactly enough; without Bloodrage there is none.
@@ -498,6 +529,7 @@ fn a_stance_change_caps_rage_for_rend_overpower_spearing_strike_and_revenge() {
             &["overpower", "spearing_strike"],
         );
         set(&mut d, "dodge_base_percent", 100.0);
+        costly_spearing_strike(&mut d);
         if tm > 0 {
             take(&mut d, &mut c, "improved_tactical_mastery", tm);
         }
@@ -513,6 +545,7 @@ fn a_stance_change_caps_rage_for_rend_overpower_spearing_strike_and_revenge() {
     let alone = |tm: u32| {
         let (mut d, mut c) =
             rage_only_bloodrage(&["bloodrage", "spearing_strike"], &["spearing_strike"]);
+        costly_spearing_strike(&mut d);
         if tm > 0 {
             take(&mut d, &mut c, "improved_tactical_mastery", tm);
         }

@@ -368,6 +368,9 @@ pub struct Stats {
     pub spell_crit_percent: f64,
     /// Seconds between auto attacks after haste from gear.
     pub attack_interval: f64,
+    /// Haste from gear and race as a multiplier (1.15 for 15%); it speeds casts and the
+    /// global cooldown as well as swings.
+    pub haste: f64,
     /// Melee attack table and off hand, for melee classes.
     pub melee: Option<crate::melee::MeleeStats>,
     /// Energy pool and regeneration, for energy classes.

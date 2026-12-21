@@ -570,7 +570,7 @@
    },
    "status": "placeholder",
    "source": "fc-site spellbook: foreverchanges.pro/spellbook/warrior, build 1.60.1.71427, read 17 Dec 2026 (spell ids 12294, 21551, 21552, 21553); fc-site /buffs-and-nerfs (hotfix-2026-10-30)",
-   "note": "Spellbook rank 4 (level 60): 30 rage, 6 s cooldown, weapon damage plus 160 (ranks 1 to 4: 85, 110, 135, 160); the healing reduction is not simulated. The Forever patch notes (fc-site /buffs-and-nerfs, hotfix 30 Oct 2026) say it deals 150% weapon damage (was 100%); the tooltip does not, so check it in game. Normalized weapon speed and the special-attack rolls are Classic's rules, not confirmed for Forever. Normalized weapon speed is 2.4 s for every weapon (placeholder): Classic uses 3.3 s for two-handers, so a two-hander's attack power damage is understated here."
+   "note": "Spellbook rank 4 (level 60): 30 rage, 6 s cooldown, weapon damage plus 160 (ranks 1 to 4: 85, 110, 135, 160); the healing reduction is not simulated. The Forever patch notes (fc-site /buffs-and-nerfs, hotfix 15 Dec 2026) say it deals 150% weapon damage (was 100%); the tooltip does not say so. Normalized weapon speed and the special-attack rolls are Classic's rules, not confirmed for Forever. Normalized weapon speed is 2.4 s for every weapon (placeholder): Classic uses 3.3 s for two-handers, so a two-hander's attack power damage is understated here."
   },
   "bloodrage": {
    "value": {
@@ -766,11 +766,11 @@
    "value": {
     "icon": "inv_spear_01",
     "talent": "spearing_strike",
-    "cooldown": 20.0,
+    "cooldown": 15.0,
     "on_gcd": true,
     "can_crit": true,
     "armor_applies": true,
-    "rage_cost": 15.0,
+    "rage_cost": 0.0,
     "weapon_damage": true,
     "normalized_speed": true,
     "weapon_percent": 75.0,
@@ -779,11 +779,12 @@
      "weapon_percent": 75.0
     },
     "stances": ["battle"],
-    "procs_enchants": true
+    "procs_enchants": true,
+    "rage_gain": 15.0
    },
-   "status": "placeholder",
-   "source": "fc-site spellbook: foreverchanges.pro/spellbook/warrior, build 1.60.1.71427, read 17 Dec 2026 (spell ids 1310222)",
-   "note": "Forever talent attack: 15 rage, 20 s cooldown, 75% weapon damage plus 75% more against Giants, Dragonkin and mounted targets (mounted targets are not simulated); needs Battle Stance, so a Berserker warrior changes stance for each use. Assumptions: normalized weapon speed and the special-attack table with armor. Normalized weapon speed is 2.4 s for every weapon (placeholder): Classic uses 3.3 s for two-handers, so a two-hander's attack power damage is understated here."
+   "status": "sourced",
+   "source": "ForeverChanges buffs-and-nerfs (https://foreverchanges.pro/buffs-and-nerfs, read 19 Dec 2026, robots.txt obeyed); secondary: third-party research report forever-changes.txt of 19 Dec 2026 (15 Dec 2026 hotfix)",
+   "note": "Forever talent attack: generates 15 rage (hotfix 15 Dec 2026, was a 15 rage cost), 15 s cooldown (was 20 s), 75% weapon damage plus 75% more against Giants, Dragonkin and mounted targets (mounted targets are not simulated). The hotfix also makes it hit harder against targets with a Physical damage absorb (Ice Barrier, Mana Shield, Power Word: Shield); absorbs are not simulated. Needs Battle Stance, so a Berserker warrior changes stance for each use. Assumptions: the rage arrives when the ability is used, whether or not it hits (not in the notes); normalized weapon speed and the special-attack table with armor. Normalized weapon speed is 2.4 s for every weapon (placeholder): Classic uses 3.3 s for two-handers, so a two-hander's attack power damage is understated here."
   },
   "revenge": {
    "value": {

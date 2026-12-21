@@ -155,3 +155,30 @@ export function effectNote(i: Item, e: ItemEffect): string {
   }
   return e.kind === "spell" || e.kind === "utility" ? "no melee damage effect" : "not simulated";
 }
+
+const CASTER_STATS = ["spell_damage", "spell_crit_percent", "hit_percent", "crit_percent", "haste_percent", "mp5", "intellect"];
+const MELEE_STATS = ["attack_power", "ranged_attack_power", "crit_percent", "hit_percent", "haste_percent", "strength", "agility", "dodge_reduction_percent", "weapon_damage"];
+
+/** Whether the item has a stat or weapon damage that raises this class's damage (not healing, resistance or tanking). */
+export function relevant(item: Item, family: string): boolean {
+  const caster = family === "casters" || family === "mobile_casters";
+  const keys = Object.keys(item.stats);
+  if (keys.some((k) => (caster ? CASTER_STATS : MELEE_STATS).includes(k) || (!caster && (k.startsWith("skill_") || k.startsWith("attack_power_vs_"))))) return true;
+  return !caster && (!!item.weapon || !!item.ammo_dps);
+}
+
+/** A starting set: per slot the highest item level the character can use and that raises its damage. */
+export function sampleGear(db: ItemDb, c: Character, cls: { proficiency?: Proficiency; family: string }, classes: { id: string; name: string }[], slots: string[]): Record<string, number> {
+  const gear: Record<string, number> = {};
+  const worn: Item[] = [];
+  const byId = new Map(db.items.map((i) => [i.id, i]));
+  for (const slot of slots) {
+    if (slot === "Off Hand" && byId.get(gear["Main Hand"])?.slot === "Two-Hand") continue;
+    const pick = db.items
+      .filter((i) => fits(slot, i.slot) && relevant(i, cls.family) && !cannotUse(i, slot, c, cls.proficiency, classes)
+        && !worn.some((w) => w.id === i.id || (i.unique_category && w.unique_category === i.unique_category && (i.unique_count ?? 1) <= 1)))
+      .sort((a, b) => b.item_level - a.item_level || b.quality - a.quality || a.id - b.id)[0];
+    if (pick) { gear[slot] = pick.id; worn.push(pick); }
+  }
+  return gear;
+}

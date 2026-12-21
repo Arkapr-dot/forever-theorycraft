@@ -3,7 +3,7 @@ import { useMemo, useState } from "react";
 import { classes, type ClassInfo } from "../classes";
 import type { Character, Stats, Weapon, WeightsResult } from "../engine";
 import { epOf, itemEp, type Ep } from "../ep";
-import { LEFT_SLOTS, RIGHT_SLOTS, cannotUse, effectNote, enchantsFor, fits, sourceText, statText, type Item, type ItemDb } from "../items";
+import { LEFT_SLOTS, RIGHT_SLOTS, cannotUse, effectNote, enchantsFor, fits, relevant, sourceText, statText, type Item, type ItemDb } from "../items";
 import { GameIcon, Modal, label } from "../ui";
 
 const weaponText = (w: Weapon) => `${w.min_damage.toFixed(0)}–${w.max_damage.toFixed(0)} damage · speed ${w.speed.toFixed(2)}${w.dagger ? " · dagger" : ""}`;
@@ -124,11 +124,11 @@ function Picker({ slot, c, cls, db, byId, ep, update, close }: {
           else if (i.unique_category && other.unique_category === i.unique_category && (i.unique_count ?? 1) <= 1) why = `unique (${i.unique_category}): already equipped`;
         }
         if (!why && slot === "Off Hand" && other?.slot === "Two-Hand") why = "a two-handed weapon is equipped";
-        return { i, why, ep: ep ? itemEp(i, slot, ep, ranged, dualWield) : 0 };
+        return { i, why, ep: ep ? itemEp(i, slot, ep, ranged, dualWield) : 0, rel: relevant(i, cls.family) };
       })
       .filter((x) => showAll || !x.why)
-      // Highest EP first once EP has been calculated, else highest item level.
-      .sort((a, b) => b.ep - a.ep || b.i.item_level - a.i.item_level || b.i.quality - a.i.quality || a.i.name.localeCompare(b.i.name));
+      // Highest EP first once EP has been calculated, else items that raise this class's damage, then highest item level.
+      .sort((a, b) => b.ep - a.ep || Number(b.rel) - Number(a.rel) || b.i.item_level - a.i.item_level || b.i.quality - a.i.quality || a.i.name.localeCompare(b.i.name));
   }, [db, slot, query, showAll, c, cls, other, ep, ranged, dualWield]);
 
   const equip = (i: Item) => update((n) => {
@@ -171,7 +171,7 @@ function Picker({ slot, c, cls, db, byId, ep, update, close }: {
       </div>
       <p className="muted small">{list.length} items{list.length > 200 ? ", the first 200 shown: search to narrow" : ""}. {ep
         ? "Sorted by EP from your last EP calculation: stats in attack power points, weapon damage as 14 attack power per DPS (half in the off hand). Use and proc effects and set bonuses are not counted in EP."
-        : "Sorted by item level. Calculate EP (effective points) on the EP tab to sort by it."}</p>
+        : "EP not calculated yet: items that raise this class's damage come first, then by item level. Calculate EP (effective points) on the EP tab to sort by it."}</p>
       <ul className="picklist">
         {list.slice(0, 200).map(({ i, why, ep: points }) => (
           <li key={i.id}>

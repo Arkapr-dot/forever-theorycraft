@@ -105,3 +105,27 @@ fn shadow_talents_can_be_picked() {
     let bad = priest(r#""level": 30, "talents": {"mind_flay": 1}"#);
     assert!(derive_stats(&data(), &bad).is_err());
 }
+
+/// Spell power per tick (19 Dec 2026 report, Q4) times the ticks in the duration is the share
+/// the engine spreads over the damage over time.
+#[test]
+fn priest_dot_spell_power_is_a_share_per_tick() {
+    let d = data();
+    let dot = |id: &str| d.abilities[id].value.at_level(60).dot.clone().unwrap();
+    // Shadow Word: Pain rank 8: 18 s / 3 s = 6 ticks at 20%.
+    let swp = dot("shadow_word_pain");
+    close(
+        swp.duration / swp.tick_interval * 0.20,
+        swp.sp_total_coefficient,
+    );
+    // Devouring Plague: 24 s / 3 s = 8 ticks at 10%.
+    let dp = dot("devouring_plague");
+    close(dp.duration / dp.tick_interval, 8.0);
+    close(dp.sp_total_coefficient, 0.8);
+    // Mind Flay rank 6: 3 s / 1 s = 3 ticks at 16.7% (0.501; the site rounds 50%).
+    let mf = dot("mind_flay");
+    close(
+        mf.duration / mf.tick_interval * 0.167,
+        mf.sp_total_coefficient,
+    );
+}

@@ -681,4 +681,4 @@ fn orc_warrior_example_is_legal_and_matches_its_golden() {
     assert!((a.dps_mean - GOLDEN_DPS).abs() < 1e-6, "dps {}", a.dps_mean);
 }
 
-const GOLDEN_DPS: f64 = 191.386155629733;
+const GOLDEN_DPS: f64 = 200.33203089266675;

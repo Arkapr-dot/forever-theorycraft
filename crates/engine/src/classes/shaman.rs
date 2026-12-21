@@ -124,6 +124,7 @@ impl ClassRules for Shaman {
             spell_power: c.gear_spell_power + t.spell_damage_per_intellect * intellect,
             spell_crit_percent: 0.0,
             attack_interval,
+            haste,
             gaps: Vec::new(),
             melee: Some(MeleeStats {
                 off_hand,

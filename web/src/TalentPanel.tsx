@@ -58,6 +58,9 @@ function TalentTooltip({ tip, rank, needs }: { tip: Tip; rank: number; needs: { 
 export function TalentPanel({ tree, data, level, build, onChange, defaultBuild }: Props) {
   const [selected, setSelected] = useState<string>();
   const [tip, setTip] = useState<Tip>();
+  // Touch: a long press removes a rank (there is no right-click).
+  const press = useRef<{ timer?: number; fired: boolean; down: boolean }>({ fired: false, down: false });
+  const touch = typeof window !== "undefined" && !!window.matchMedia?.("(pointer: coarse)").matches;
   const show = (x: Talent, el: HTMLElement) => setTip({ x, box: el.getBoundingClientRect() });
   useEffect(() => {
     if (!tip) return;
@@ -78,7 +81,7 @@ export function TalentPanel({ tree, data, level, build, onChange, defaultBuild }
   return (
     <section className="talents" id="talents">
       <div className="talenthead">
-        <h2>Talents <small>{left} of {budget(data, level)} points left · click adds, right-click removes</small></h2>
+        <h2>Talents <small>{left} of {budget(data, level)} points left · {touch ? "tap adds, press and hold removes" : "click adds, right-click removes"}</small></h2>
         <button type="button" className="btn" onClick={() => onChange(fit(tree, data, defaultBuild, level))} title="The default build for this class, trimmed to your level">Default build</button>
         <button type="button" className="btn" onClick={() => onChange({})} disabled={spent(build) === 0}>Reset all</button>
       </div>
@@ -108,8 +111,21 @@ export function TalentPanel({ tree, data, level, build, onChange, defaultBuild }
                       onFocus={(e) => { if (e.currentTarget.matches(":focus-visible")) show(x, e.currentTarget); }}
                       onBlur={() => setTip(undefined)}
                       aria-label={`${x.name}, rank ${r} of ${x.max_rank}`}
-                      onClick={() => apply(x, 1)}
-                      onContextMenu={(e) => { e.preventDefault(); apply(x, -1); }}>
+                      onPointerDown={(e) => {
+                        if (e.pointerType === "mouse") return;
+                        press.current.fired = false; press.current.down = true;
+                        window.clearTimeout(press.current.timer);
+                        press.current.timer = window.setTimeout(() => { press.current.fired = true; apply(x, -1); }, 450);
+                      }}
+                      onPointerUp={() => { press.current.down = false; window.clearTimeout(press.current.timer); }}
+                      onPointerCancel={() => { press.current.down = false; window.clearTimeout(press.current.timer); }}
+                      onClick={() => { if (press.current.fired) { press.current.fired = false; return; } apply(x, 1); }}
+                      onContextMenu={(e) => {
+                        e.preventDefault();
+                        if (press.current.fired) return;
+                        if (press.current.down) { window.clearTimeout(press.current.timer); press.current.fired = true; }
+                        apply(x, -1);
+                      }}>
                       <TalentIcon t={x} />
                       <span className="rk">{r}/{x.max_rank}</span>
                     </button>

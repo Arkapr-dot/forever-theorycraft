@@ -353,6 +353,17 @@ pub fn apply_gear(
         let active: Vec<&SetBonus> = set.bonuses.iter().filter(|b| b.pieces <= pieces).collect();
         for b in &active {
             add(&b.stats);
+            // Forever (hotfix 17 Dec 2026): a set bonus's attack power against a creature type
+            // is also ranged attack power. Single items are not named by the hotfix.
+            if !data.auto_attack.ranged {
+                for (k, v) in &b.stats {
+                    if let Some(t) = k.strip_prefix("attack_power_vs_")
+                        && c.fight.is_creature(t)
+                    {
+                        out.ranged_only_attack_power += v;
+                    }
+                }
+            }
             // Two sets with the same bonus (the two Darkmantle sets) give one aura.
             if let Some(p) = b
                 .on_hit

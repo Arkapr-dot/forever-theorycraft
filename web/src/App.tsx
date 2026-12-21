@@ -1,16 +1,16 @@
 // The app: the simulator page (character card on the left, the encounter and its tabs on
 // the right) and the Characters page. The open character saves itself on every change.
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { CharacterCard } from "./CharacterCard";
 import { Characters } from "./Characters";
 import { foundKey, loadRuns, loadStore, pushRun, runKey, type Runs, openEntry, saveStore, withEntry, type Store } from "./characters";
-import { addTalentAbilities, classById, type ClassInfo } from "./classes";
+import { addTalentAbilities, classById, classes, type ClassInfo } from "./classes";
 import { Assumptions, CharacterSheet } from "./Dialogs";
 import { Encounter, hasDowntime, roleDps, seconds, type Basis } from "./Encounter";
 import { call, runLatest, type Character, type ClassData, type BuffValues, type SimResult, type Stats, type WeightsResult, type RotationResult } from "./engine";
 import { Header } from "./Header";
 import { Equipment } from "./tabs/Equipment";
-import { hasGear, loadItems, subset, type ItemDb } from "./items";
+import { hasGear, LEFT_SLOTS, loadItems, RIGHT_SLOTS, sampleGear, subset, type ItemDb } from "./items";
 import { Fight } from "./tabs/Fight";
 import { Overview } from "./tabs/Overview";
 import { Casts } from "./tabs/Casts";
@@ -168,12 +168,37 @@ export function App() {
     const k = foundKey(openId.current);
     if (found) localStorage.setItem(k, JSON.stringify(found)); else localStorage.removeItem(k);
   }, [found]);
+  /** Fills the empty slots with the best usable, damage-raising item per slot. */
+  const startSample = () => loadItems().then((d) => {
+    setDb(d);
+    update((n) => { n.gear = sampleGear(d, n, cls, classes, [...LEFT_SLOTS, ...RIGHT_SLOTS.filter((x) => x !== "Ammo")]); });
+  }, (e) => setGearError(`Items could not be loaded: ${String(e)}`));
+  const hint = wearing ? undefined : (
+    <div className="firstrun">
+      <ol>
+        <li>Pick race, class and level on the left, then spend talent points on the <button type="button" className="linkish" onClick={() => setTab("talents")}>Talents</button> tab.</li>
+        <li>Add gear on the <button type="button" className="linkish" onClick={() => setTab("equipment")}>Equipment</button> tab, or start with a sample set.</li>
+        <li>Press Simulate to run the fights.</li>
+      </ol>
+      <button type="button" className="btn" onClick={() => void startSample()}>Start with sample gear</button>
+    </div>
+  );
   const stale = sim !== undefined && simulated !== JSON.stringify(c);
   /** The character as it was simulated: the result views draw its boss phases, not those of a boss picked since. */
   const ran = useMemo<Character>(() => (simulated ? JSON.parse(simulated) : c), [simulated, c]);
 
   /** Time the first fight first runs dry: mana below the cheapest shot. */
   const manaOut = useMemo(() => (sim && sim.stats.mana > 0 ? sim.mana.find((p) => p.mana < 250)?.time : undefined), [sim]);
+
+  /** Arrow keys, Home and End move between the tabs. */
+  const tabKeys = (e: KeyboardEvent) => {
+    const i = TABS.findIndex(([id]) => id === tab);
+    const to = e.key === "ArrowRight" ? (i + 1) % TABS.length : e.key === "ArrowLeft" ? (i + TABS.length - 1) % TABS.length : e.key === "Home" ? 0 : e.key === "End" ? TABS.length - 1 : -1;
+    if (to < 0) return;
+    e.preventDefault();
+    setTab(TABS[to][0]);
+    document.getElementById(`tab-${TABS[to][0]}`)?.focus();
+  };
 
   return (
     <>
@@ -185,14 +210,15 @@ export function App() {
             openTalents={() => setTab("talents")} openSheet={() => setDialog("sheet")} manage={() => setPage("characters")} />
           <div className="desk">
             {error && <p className="alert" role="alert">{error}</p>}
-            <Encounter c={c} ran={ran} cls={cls} sim={sim} stale={stale} status={status} progress={progress} setC={setC} basis={basis} setBasis={setBasis} runs={runs2} restore={(b) => setC(() => structuredClone(b))}
+            <Encounter c={c} ran={ran} cls={cls} sim={sim} stale={stale} status={status} progress={progress} setC={setC} basis={basis} setBasis={setBasis} runs={runs2} restore={(b) => setC(() => structuredClone(b))} hint={hint}
               rerun={() => setRuns((x) => x + 1)} openAssumptions={() => setDialog("assumptions")} />
-            <div className="tabs" role="tablist" aria-label="Simulation views">
+            <div className="tabs" role="tablist" aria-label="Simulation views" onKeyDown={tabKeys}>
               {TABS.map(([id, name]) => (
-                <button key={id} type="button" role="tab" aria-selected={tab === id} className={tab === id ? "active" : ""} onClick={() => setTab(id)}>{name}</button>
+                <button key={id} type="button" role="tab" id={`tab-${id}`} aria-controls="tabpanel" aria-selected={tab === id} tabIndex={tab === id ? 0 : -1}
+                  className={tab === id ? "active" : ""} title={id === "weights" ? "EP: effective points, what one point of a stat is worth" : undefined} onClick={() => setTab(id)}>{name}</button>
               ))}
             </div>
-            <div className="tabpage" role="tabpanel">
+            <div className="tabpage" role="tabpanel" id="tabpanel" aria-labelledby={`tab-${tab}`}>
               {tab === "overview" && <Overview data={data} sim={sim} goal={c.fight.goal} seconds={sim ? seconds(sim, basis) : 1} gear={stats?.gear} buffs={buffs} manaOut={manaOut} openRotation={() => setTab("rotation")} />}
               {tab === "casts" && <Casts data={data} sim={sim} c={ran} />}
               {tab === "equipment" && <Equipment c={c} cls={cls} stats={stats} db={db} weights={weights} error={gearError} update={update} />}
@@ -210,7 +236,7 @@ export function App() {
         <footer>
           <span>Saved in this browser</span>
           <button type="button" className="linkish" onClick={() => setDialog("assumptions")}>
-            Model assumptions{sim ? ` · ${sim.gaps.filter((g) => g.status !== "verified").length} values not verified` : ""}
+            Model assumptions{sim ? ` · ${sim.gaps.filter((g) => g.status !== "verified").length} values not verified (estimate)` : ""}
           </button>
         </footer>
       </main>

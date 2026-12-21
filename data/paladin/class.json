@@ -462,6 +462,8 @@
     "spell_power_coefficient": 0.42857142857142855,
     "requires_seal": "seal_of_command",
     "mana_cost_base_percent": 6.0,
+    "melee_table": true,
+    "procs_enchants": true,
     "ranks": [
      {
       "level": 20,
@@ -492,7 +494,7 @@
    },
    "status": "placeholder",
    "source": "fc-site spellbook: foreverchanges.pro/spellbook/paladin, build 1.60.1.71427, read 15 Dec 2026",
-   "note": "Judgement (spell 20271: 6% of base mana, 10 s cooldown, does not consume the Seal in Forever) with the effect of Seal of Command: Holy damage 169.5 to 186.5 at rank 5 (double against a stunned target, not simulated). Forever hotfix 13 Nov 2026: it counts as a melee attack again and triggers on-hit effects; not simulated (it triggers none here), listed as its own ability so it can wait for that Seal. Since 11 Nov 2026 a Judgement is a ranged attack that uses the ranged hit chance (fc-site /buffs-and-nerfs); assumed: the ranged table (miss and crit, no dodge), spell crit, spell damage share 1.5 / 3.5 (the instant-spell coefficient, Forever says Judgements get it; value not confirmed)."
+   "note": "Judgement (spell 20271: 6% of base mana, 10 s cooldown, does not consume the Seal in Forever) with the effect of Seal of Command: Holy damage 169.5 to 186.5 at rank 5 (double against a stunned target, not simulated). Forever hotfix 13 Nov 2026 (fc-site /buffs-and-nerfs): it counts as a melee attack again and activates on-hit effects (melee_table: the melee hit table with dodge and melee crit, and weapon enchants; assumed it starts no Seal), listed as its own ability so it can wait for that Seal. Since 11 Nov 2026 a Judgement is a ranged attack that uses the ranged hit chance (fc-site /buffs-and-nerfs); assumed: the ranged table (miss and crit, no dodge), spell crit, spell damage share 1.5 / 3.5 (the instant-spell coefficient, Forever says Judgements get it; value not confirmed)."
   },
   "judgement_of_righteousness": {
    "value": {
@@ -901,6 +903,8 @@
     "spell_power_coefficient": 0.42857142857142855,
     "requires_seal": "seal_of_command",
     "mana_cost_base_percent": 6.0,
+    "melee_table": true,
+    "procs_enchants": true,
     "ranks": [
      {
       "level": 20,

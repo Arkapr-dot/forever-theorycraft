@@ -34,7 +34,8 @@ export interface ClassInfo {
   /** Ability priority a new character starts with. */
   rotation: string[];
   /** A class that can play a second form for the whole fight: its id and the rotation (with conditions) it starts with. */
-  altForm?: { id: string; name: string; rotation: string[]; conditions?: Character["rotation_conditions"] };
+  /** The forms besides the first (Cat): each with its id, the rotation and conditions it starts with, and talents it needs. */
+  altForms?: { id: string; name: string; rotation: string[]; conditions?: Character["rotation_conditions"]; talents?: Build }[];
   /** Rotation conditions a new character starts with (a Seal is renewed before it ends). */
   conditions?: Character["rotation_conditions"];
   /** Poisons a new character puts on [main hand, off hand]. */
@@ -63,7 +64,7 @@ export const fightFields: Field[] = [
   f("Random seed", (c) => c.fight.seed, (c, v) => (c.fight.seed = Math.round(v))),
 ];
 
-const ui: Record<string, Pick<ClassInfo, "demon" | "subtitle" | "rotation" | "defaultRace" | "family" | "talents" | "poisons" | "notice" | "altForm" | "conditions">> = {
+const ui: Record<string, Pick<ClassInfo, "demon" | "subtitle" | "rotation" | "defaultRace" | "family" | "talents" | "poisons" | "notice" | "altForms" | "conditions">> = {
   hunter: {
     family: "shots",
     // 38 Marksmanship / 13 Survival Lone Wolf build, as in examples/night-elf-hunter-60.json.
@@ -152,8 +153,9 @@ const ui: Record<string, Pick<ClassInfo, "demon" | "subtitle" | "rotation" | "de
     },
     defaultRace: "orc",
     subtitle: "Fury warrior DPS simulator for WoW Forever",
-    // Execute only works in the last 20% of the fight; Heroic Strike is the rage sink.
+    // Execute only works in the last 20% of the fight; Heroic Strike only above 40 rage, so Bloodthirst and Whirlwind are not starved.
     rotation: ["bloodrage", "death_wish", "bloodthirst", "mortal_strike", "whirlwind", "execute", "heroic_strike"],
+    conditions: { heroic_strike: { min_rage: 40 } },
   },
   shaman: {
     family: "melee",
@@ -208,7 +210,18 @@ const ui: Record<string, Pick<ClassInfo, "demon" | "subtitle" | "rotation" | "de
     // Bleeds first, Ferocious Bite at 5 points while Rip runs, Shred (from behind) builds the points.
     rotation: ["rake", "rip", "ferocious_bite", "shred"],
     // Maul takes the next swing; Swipe only spends rage above Maul's 15.
-    altForm: { id: "bear", name: "Dire Bear", rotation: ["enrage", "maul", "swipe"], conditions: { swipe: { min_rage: 35 } } },
+    altForms: [
+      { id: "bear", name: "Dire Bear", rotation: ["enrage", "maul", "swipe"], conditions: { swipe: { min_rage: 35 } } },
+      // Balance: Moonkin Form needs 30 points in the tree, so choosing it swaps in a Balance build.
+      {
+        id: "moonkin", name: "Moonkin", rotation: ["insect_swarm", "moonfire", "starfire", "wrath"],
+        talents: {
+          starlight_wrath: 5, genesis: 5, moonglow: 3, moon_and_stars: 2, nature_s_majesty: 2, improved_entangling_roots: 3,
+          nature_s_splendor: 1, insect_swarm: 1, vengeance: 5, improved_starfire: 2, overgrowth: 2, nature_s_grace: 1,
+          eclipse: 3, dreamstate: 5, moonkin_form: 1,
+        },
+      },
+    ],
   },
 };
 
@@ -227,6 +240,13 @@ export const classes: ClassInfo[] = classList.classes.map(({ id, name, ready, pr
     ? { id, name, ready: true, data, races, proficiency: proficiency as Proficiency, ...parts }
     : { id, name, ready: false, races, rotation: [], family: "", talents: {}, proficiency: proficiency as Proficiency };
 });
+
+/** How far we trust a class's numbers: alpha = early, mostly placeholders; beta = checked against combat logs in places;
+ * release = close enough to the game to rely on. Nothing is a release yet. */
+export const stageOf: Record<string, "alpha" | "beta" | "release"> = {
+  rogue: "beta", hunter: "beta", warrior: "alpha", druid: "alpha", mage: "alpha",
+  priest: "alpha", warlock: "alpha", paladin: "alpha", shaman: "alpha",
+};
 
 export const defaultClass = classes.find((c) => c.ready)!;
 export const classById = (id: string | undefined) => classes.find((c) => c.id === id && c.ready) ?? defaultClass;
@@ -294,6 +314,8 @@ export function newCharacter(cls: ClassInfo, race?: string, level = 60, keep?: P
     fight: { ...(keep?.fight ?? { duration_seconds: 180, target_armor: 3731, iterations: 1000, seed: 1 }), precast_percent: keep?.fight?.precast_percent ?? DEFAULT_PRECAST },
   };
   const sameClass = (keep?.class ?? "hunter") === cls.id;
+  // The boss attacking back is a warrior option: another class does not carry it along unseen.
+  if (!(sameClass && cls.id === "warrior")) delete c.fight.boss_attacks;
   // Poisons coat the weapons. Older saves list them in the rotation: the first goes on
   // the main hand, the second (else the first) on the off hand, as the engine reads them.
   const isPoison = (id: string) => cls.data?.abilities[id]?.value.weapon_proc !== undefined;
@@ -314,8 +336,11 @@ export function newCharacter(cls: ClassInfo, race?: string, level = 60, keep?: P
     return kept.length ? Object.fromEntries(kept) : undefined;
   };
   if (sameClass && keep?.pet) c.pet = structuredClone(keep.pet);
+  if (sameClass && keep?.stance) c.stance = keep.stance;
+  if (sameClass && keep?.shield) c.shield = keep.shield;
+  if (sameClass && keep?.demon_sacrificed) c.demon_sacrificed = keep.demon_sacrificed;
   if (sameClass && keep?.weave) c.weave = structuredClone(keep.weave);
-  if (sameClass && keep?.form && cls.altForm?.id === keep.form) c.form = keep.form;
+  if (sameClass && keep?.form && cls.altForms?.some((f) => f.id === keep.form)) c.form = keep.form;
   if (!(sameClass && keep?.rotation_conditions) && cls.conditions) c.rotation_conditions = { ...cls.conditions };
   if (sameClass) {
     const conditions = known(keep?.rotation_conditions), ranks = known(keep?.ability_ranks), combo = known(keep?.min_combo_points);

@@ -200,8 +200,9 @@ impl<'a> Model<'a> {
         extra_ok: bool,
         white: bool,
         ranged: bool,
+        seal: bool,
     ) {
-        if !ranged {
+        if !ranged && seal {
             self.seal_hit(off_hand, t, rap, rng, out, log);
         }
         let row0 = self.abilities.len() + 1;
@@ -1015,7 +1016,9 @@ impl<'a> Model<'a> {
             {
                 factor *= 1.0 + e.amount / 100.0;
                 if e.trigger.single_use && landed(o) {
-                    trigger_until[k] = t;
+                    let mut covered = out.trigger_time[k];
+                    out.refresh(self.fight, &mut covered, &mut trigger_until[k], t, t);
+                    out.trigger_time[k] = covered;
                 }
             }
         }
@@ -1169,6 +1172,8 @@ impl<'a> Model<'a> {
             }
             return 0.0;
         }
+        // Rage an attack gives when used (Spearing Strike), whether or not it hits.
+        out.rage_gain += self.rage_gain[i];
         // An armed sure crit (Cold Blood) is used up by the next ability it names.
         let sure = extra.sure_crit.is_some_and(|k| {
             self.abilities[k]
@@ -1236,6 +1241,8 @@ impl<'a> Model<'a> {
                 0.0
             };
             self.roll_with_miss(rng, self.spell_miss, crit)
+        } else if a.spell && a.melee_table {
+            self.roll_table_dodging(rng, false, false, a.can_crit, bonus, true)
         } else if a.spell {
             self.roll_holy(rng, a.can_crit, bonus)
         } else if a.school.is_some() {
@@ -1248,7 +1255,9 @@ impl<'a> Model<'a> {
         // The next spell spends Inner Focus.
         if a.school.is_some() {
             if let Some(src) = extra.focus.take() {
-                buff_until[src] = t;
+                let mut covered = out.buff_time[src];
+                out.refresh(self.fight, &mut covered, &mut buff_until[src], t, t);
+                out.buff_time[src] = covered;
             }
         }
         let debuff = out.debuff_armor(t);
@@ -1672,6 +1681,7 @@ impl<'a> Model<'a> {
                         true,
                         false,
                         self.stats.melee.is_none(),
+                        !a.melee_table,
                     );
                 }
             }

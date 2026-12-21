@@ -1,10 +1,10 @@
 // The active character: class art, name, level/race/class, talent summary and key stats.
 import { ArrowRight, ChevronDown, ChevronRight, BookOpen, Pencil, Network } from "lucide-react";
 import { useEffect, useState } from "react";
-import { classById, classes, newCharacter, type ClassInfo } from "./classes";
+import { classById, classes, newCharacter, stageOf, type ClassInfo } from "./classes";
 import type { Character, ClassData, Stats, Weapon } from "./engine";
 import type { Item, ItemDb } from "./items";
-import { budget, inTree, spent, treeNames } from "./talents";
+import { budget, fit, inTree, spent, treeNames, type Build } from "./talents";
 import { classColor, clock } from "./ui";
 import hunterArt from "./art/hunter.webp";
 
@@ -115,8 +115,88 @@ function HunterOptions({ c, data, db, setC }: { c: Character; data: ClassData; d
   );
 }
 
+
+const DEMONS = ["imp", "succubus", "voidwalker", "felhunter"];
+const STANCES = ["berserker", "battle", "defensive"] as const;
+
+/** Warrior options the engine takes as settings: stance, a shield and the boss attacking back. */
+function WarriorOptions({ c, db, setC }: { c: Character; db?: ItemDb; setC: Props["setC"] }) {
+  const ba = c.fight.boss_attacks;
+  const offId = c.gear?.["Off Hand"];
+  const worn = offId !== undefined && !!db?.items.find((i) => i.id === offId);
+  const setBoss = (b: Character["fight"]["boss_attacks"]) => setC((o) => {
+    const { boss_attacks: _b, ...fight } = o.fight;
+    return { ...o, fight: b ? { ...fight, boss_attacks: b } : fight };
+  });
+  return (
+    <section className="statblock hunteropts">
+      <h3>Warrior options</h3>
+      <label className="stat" title="Abilities of another stance change it and back, and lose rage">
+        <span>Stance</span>
+        <select aria-label="Stance" value={c.stance ?? "berserker"}
+          onChange={(e) => setC((o) => {
+            const { stance: _s, ...rest } = o;
+            return e.target.value === "berserker" ? rest : { ...rest, stance: e.target.value as typeof STANCES[number] };
+          })}>
+          {STANCES.map((s) => <option key={s} value={s}>{pretty(s)}</option>)}
+        </select>
+      </label>
+      <label className="stat" title={worn ? "The Off Hand item decides" : "A shield in the off hand: Shield Slam needs it"}>
+        <span>Shield</span>
+        <input type="checkbox" aria-label="Shield" checked={!!c.shield} disabled={worn}
+          onChange={(e) => setC((o) => {
+            const { shield: _s, ...rest } = o;
+            return e.target.checked ? { ...rest, shield: true } : rest;
+          })} />
+      </label>
+      <label className="stat" title="The boss attacks you: Enrage and Revenge depend on it">
+        <span>Boss attacks</span>
+        <input type="checkbox" aria-label="Boss attacks" checked={!!ba}
+          onChange={(e) => setBoss(e.target.checked ? { interval_seconds: 2 } : undefined)} />
+      </label>
+      {ba && (
+        <>
+          <label className="stat"><span>Every (s)</span>
+            <input type="number" min={0.5} max={10} step={0.1} aria-label="Boss attack interval" value={ba.interval_seconds}
+              onChange={(e) => { const v = Number(e.target.value); if (v > 0) setBoss({ ...ba, interval_seconds: v }); }} />
+          </label>
+          <label className="stat" title="Blocked, dodged or parried: no damage, no Enrage, opens Revenge"><span>Avoided %</span>
+            <input type="number" min={0} max={100} step={1} aria-label="Boss attacks avoided" value={ba.avoided_percent ?? 0}
+              onChange={(e) => setBoss({ ...ba, avoided_percent: Math.max(0, Math.min(100, Number(e.target.value) || 0)) })} />
+          </label>
+        </>
+      )}
+    </section>
+  );
+}
+
+/** Warlock options: the summoned demon and the demon sacrificed to Demonic Sacrifice. */
+function WarlockOptions({ c, setC }: { c: Character; setC: Props["setC"] }) {
+  return (
+    <section className="statblock hunteropts">
+      <h3>Warlock options</h3>
+      <label className="stat">
+        <span>Demon</span>
+        <select aria-label="Demon" value={c.demon ?? "imp"}
+          onChange={(e) => setC((o) => ({ ...o, demon: e.target.value }))}>
+          {DEMONS.map((d) => <option key={d} value={d}>{pretty(d)}</option>)}
+        </select>
+      </label>
+      <label className="stat" title="The demon given up to Demonic Sacrifice (needs the talent)">
+        <span>Sacrificed</span>
+        <select aria-label="Sacrificed demon" value={c.demon_sacrificed ?? ""}
+          onChange={(e) => setC((o) => { const { demon_sacrificed: _d, ...rest } = o; return e.target.value ? { ...rest, demon_sacrificed: e.target.value } : rest; })}>
+          <option value="">None</option>
+          {["imp", "succubus"].map((d) => <option key={d} value={d}>{pretty(d)}</option>)}
+        </select>
+      </label>
+    </section>
+  );
+}
+
 export function CharacterCard({ c, cls, stats, manaOut, db, simulated, setC, openTalents, openSheet, manage }: Props) {
   const [editing, setEditing] = useState(false);
+  const [levelHint, setLevelHint] = useState(false);
   const data = cls.data as ClassData;
   const tree = data.talents;
   const names = tree ? treeNames(tree) : [];
@@ -124,6 +204,8 @@ export function CharacterCard({ c, cls, stats, manaOut, db, simulated, setC, ope
   const top = per.length ? names[per.indexOf(Math.max(...per))] : undefined;
   const total = budget(data, c.level);
   const s = stats;
+  // A druid casts only as a Moonkin; every other caster class with spell crit shows spell power.
+  const casts = !!data.values.base_spell_crit_percent && (cls.id !== "druid" || c.form === "moonkin");
   const spells = Object.values(data.abilities).some((a) => a.value.spell === true);
 
   return (
@@ -145,8 +227,9 @@ export function CharacterCard({ c, cls, stats, manaOut, db, simulated, setC, ope
         <div className="idline">
           <label className="inline">
             Level
-            <input type="number" min={1} max={60} value={c.level} aria-label="Level"
-              onChange={(e) => setC((o) => newCharacter(cls, o.race, Number(e.target.value) || 1, o))} />
+            <input type="number" min={1} max={60} value={c.level} aria-label="Level" aria-describedby={levelHint ? "levelhint" : undefined}
+              onBlur={() => setLevelHint(false)}
+              onChange={(e) => { const v = Number(e.target.value); setLevelHint(!(v >= 1 && v <= 60)); setC((o) => newCharacter(cls, o.race, v || 1, o)); }} />
           </label>
           <span aria-hidden>·</span>
           <label className="inline pick">
@@ -164,20 +247,23 @@ export function CharacterCard({ c, cls, stats, manaOut, db, simulated, setC, ope
             <span>{cls.name}</span>
             <ChevronDown size={14} aria-hidden />
             <select value={cls.id} aria-label="Class" onChange={(e) => setC((o) => newCharacter(classById(e.target.value), o.race, o.level, o))}>
-              {classes.map((k) => <option key={k.id} value={k.id} disabled={!k.ready}>{k.name}{k.ready ? "" : " (coming soon)"}</option>)}
+              {classes.map((k) => <option key={k.id} value={k.id} disabled={!k.ready}>{k.name} · {k.ready ? stageOf[k.id] ?? "alpha" : "coming soon"}</option>)}
             </select>
           </label>
         </div>
-        {cls.altForm && (
+        {levelHint && <small id="levelhint" className="stalenote" role="status">Level must be 1 to 60.</small>}
+        {cls.altForms && (
           <div className="seg formseg" role="group" aria-label="Form">
-            {[{ id: "", name: "Cat" }, cls.altForm].map((f) => (
+            {[{ id: "", name: "Cat" }, ...cls.altForms].map((f) => (
               <button key={f.id} type="button" className={(c.form ?? "") === f.id ? "chosen" : ""} aria-pressed={(c.form ?? "") === f.id}
                 onClick={() => setC((o) => {
-                  const alt = cls.altForm!;
+                  const alt = cls.altForms!.find((x) => x.id === f.id);
                   const { form: _f, rotation_conditions: _k, ...rest } = o;
-                  return f.id === alt.id
-                    ? { ...rest, form: alt.id, rotation: [...alt.rotation], ...(alt.conditions && { rotation_conditions: structuredClone(alt.conditions) }) }
-                    : { ...rest, rotation: [...cls.rotation] };
+                  const talents = (b: Build) => (tree ? fit(tree, data, b, o.level) : {});
+                  return alt
+                    ? { ...rest, form: alt.id, rotation: [...alt.rotation], talents: alt.talents ? talents(alt.talents) : cls.altForms!.find((x) => x.id === o.form)?.talents ? talents(cls.talents) : o.talents,
+                        ...(alt.conditions && { rotation_conditions: structuredClone(alt.conditions) }) }
+                    : { ...rest, rotation: [...cls.rotation], talents: talents(cls.talents) };
                 })}>{f.name}</button>
             ))}
           </div>
@@ -199,12 +285,14 @@ export function CharacterCard({ c, cls, stats, manaOut, db, simulated, setC, ope
         )}
 
         {data.values.pet_swing_seconds && <HunterOptions c={c} data={data} db={db} setC={setC} />}
+        {cls.id === "warrior" && <WarriorOptions c={c} db={db} setC={setC} />}
+        {cls.id === "warlock" && <WarlockOptions c={c} setC={setC} />}
 
         <details className="builddetails" open={!window.matchMedia("(max-width: 660px)").matches}>
         <summary>Build details</summary>
         <section className="statblock">
           <h3>Offense</h3>
-          {data.values.base_spell_crit_percent && !spells
+          {casts && !spells
             ? <div className="stat" title="Spell damage from gear and buffs"><span>Spell power</span><b>{s ? s.spell_power.toFixed(0) : "–"}</b></div>
             : <div className="stat"><span>Attack power</span><b>{s ? s.attack_power.toFixed(0) : "–"}</b></div>}
           <div className="stat"><span>Critical strike</span><b>{s ? `${s.sheet_crit_percent.toFixed(2)}%` : "–"}</b></div>
@@ -214,7 +302,7 @@ export function CharacterCard({ c, cls, stats, manaOut, db, simulated, setC, ope
           <div className="stat"><span>{data.auto_attack.ranged ? "Ranged speed" : "Attack speed"}</span><b>{s ? `${s.attack_interval.toFixed(2)} s` : "–"}</b></div>
         </section>
 
-        {s?.energy || (!s && data.values.energy_max) ? (
+        {s?.energy || (!s && data.values.energy_max && c.form !== "moonkin") ? (
           <section className="statblock">
             <h3>Resources</h3>
             <div className="stat"><span>Energy</span><b>{s?.energy ? s.energy.max.toFixed(0) : "–"}</b></div>

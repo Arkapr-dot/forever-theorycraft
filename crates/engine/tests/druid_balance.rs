@@ -500,3 +500,20 @@ fn balance_golden() {
 /// A snapshot of the example build, not hand-derived (a 180 s fight of mixed spells under
 /// mana limits); the hand-calculated tests above cover each formula.
 const GOLDEN_DPS: f64 = 213.7622872673856;
+
+#[test]
+fn natures_grace_stacks_with_gear_haste_on_cast_time_hand_calculated() {
+    let (mut d, mut c) = caster();
+    set(&mut d, "base_spell_crit_percent", 100.0);
+    d.abilities.get_mut("wrath").unwrap().value.can_crit = true;
+    c.gear_haste_percent = 25.0;
+    c.fight.duration_seconds = 7.5;
+    // 25% haste alone: 2 / 1.25 = 1.6 s, casts end at 1.6, 3.2, 4.8 and 6.4 s.
+    assert_eq!(source(&run(&d, &c), "wrath").crits, 4.0);
+    // With Nature's Grace after the first crit: 2 / (1.25 * 1.1) = 1.4545 s, casts end at
+    // 1.6, 3.0545, 4.509, 5.964 and 7.418 s.
+    talents(&mut c, &[("nature_s_grace", 1)]);
+    assert_eq!(source(&run(&d, &c), "wrath").crits, 5.0);
+    c.fight.duration_seconds = 7.4;
+    assert_eq!(source(&run(&d, &c), "wrath").crits, 4.0);
+}

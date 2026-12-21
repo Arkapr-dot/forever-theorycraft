@@ -94,6 +94,7 @@ impl ClassRules for Rogue {
             // Rogues have no mana pool.
             mana: 0.0,
             attack_interval: weapon.speed / haste,
+            haste,
             weapon,
             ammo_dps: 0.0,
             attack_power,
