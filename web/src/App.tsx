@@ -1,6 +1,7 @@
 // The app: the simulator page (character card on the left, the encounter and its tabs on
 // the right) and the Characters page. The open character saves itself on every change.
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
+import { isNative } from "./backend";
 import { CharacterCard } from "./CharacterCard";
 import { Characters } from "./Characters";
 import { add, foundKey, newId, loadRuns, loadStore, pushRun, runKey, type Runs, openEntry, saveStore, withEntry, type Store } from "./characters";
@@ -235,7 +236,7 @@ export function App() {
         </div>
         )}
         <footer>
-          <span>Saved in this browser</span>
+          <span>{isNative() ? "Saved in this app" : "Saved in this browser"} · v{__APP_VERSION__}{isNative() ? " desktop" : ""}</span>
           <button type="button" className="linkish" onClick={() => setDialog("assumptions")}>
             Model assumptions{sim ? ` · ${sim.gaps.filter((g) => g.status !== "verified").length} values not verified (estimate)` : ""}
           </button>
