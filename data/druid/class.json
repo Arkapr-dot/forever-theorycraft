@@ -456,7 +456,7 @@
   },
   "dot_crit_damage_multiplier": {
    "value": 2.0,
-   "status": "sourced",
+   "status": "conflict",
    "source": "Warcraft Logs of real kills, 13 Dec 2026, via foreverdb.net/sim/druid/balance (audit of 21 Dec 2026): Corruption, Agony, Moonfire, Insect Swarm, Rip, Rake and Rupture ticks crit for about twice their normal damage",
    "note": "Crit multiplier of damage over time ticks (Moonfire and Insect Swarm): about 2x, measured, against 1.5x for the direct spell crit. Applies to every damage over time of the class that can crit."
   }

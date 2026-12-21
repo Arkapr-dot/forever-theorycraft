@@ -178,3 +178,5 @@ All talent numbers are `sourced` from fc-site `/talents/shaman` tooltips (build 
 ## Status of values taken from third-party log studies (21 Dec 2026)
 
 Values from the 21 Dec audit that rest on a third-party log study (AskMrRobot hit cap, spell hit cap and mana regeneration pages) are `sourced`, not `verified`: nobody here has read those logs. They become `verified` when our own log or an in-game test confirms them.
+
+- `dot_crit_damage_multiplier` (warlock, druid) is `conflict`: the 2.0 was measured in real-kill logs, and it is not known whether those characters had Pandemic. If they did, the engine applies Pandemic twice (3.0 at rank 3). Check with a log of a warlock without Pandemic.
