@@ -3,7 +3,9 @@
 
 use forever_engine::goal::{Goal, talents_legal};
 use forever_engine::idea::{Dominant, Focus, MainTree};
-use forever_engine::{Character, ClassData, EvalCache, ItemDb, optimize_idea};
+use forever_engine::{
+    Character, ClassData, EvalCache, IdeaOptions, ItemDb, Proficiency, optimize_idea,
+};
 
 fn real_data() -> ClassData {
     ClassData::from_json(include_str!("../../../data/priest/class.json"))
@@ -56,7 +58,20 @@ fn idea(
     g: &Goal,
     cache: &mut EvalCache,
 ) -> forever_engine::IdeaResult {
-    optimize_idea(d, c, None, None, g, cache).unwrap()
+    optimize_idea(
+        d,
+        c,
+        None,
+        None,
+        g,
+        &IdeaOptions {
+            rule_costs: true,
+            ..Default::default()
+        },
+        &mut |_, _| {},
+        cache,
+    )
+    .unwrap()
 }
 
 fn share(r: &forever_engine::GoalResult, school: &str) -> f64 {
@@ -288,4 +303,98 @@ fn the_shipped_ideas_parse_and_name_a_class() {
     // The identity preset is not the purist one.
     assert!(all["holy_priest"].constraints.forbid.schools.is_empty());
     assert!(!all["holy_purist"].constraints.forbid.schools.is_empty());
+}
+
+/// The item 1 (spell damage 10) is worn; the best legal gear is the set (two pieces, 30 and
+/// a 100 bonus) over the better single hat, the off hand pair over the staff, and one of the
+/// unique ring. The epic, the plate hat and the level 70 item are out of reach.
+#[test]
+fn the_gear_search_finds_sets_and_pairs_and_keeps_the_gear_rules() {
+    let (mut d, c) = tiny();
+    let smite = &mut d.abilities.get_mut("smite").unwrap().value;
+    smite.sp_coefficient = 1.0;
+    let c = Character {
+        rotation: vec!["smite".into()],
+        gear: [("Head".to_string(), 1)].into(),
+        ..c
+    };
+    let db = ItemDb::from_json(
+        r#"{"items":[
+            {"id":1,"name":"Old Cap","slot":"Head","type":"Cloth","quality":3,"stats":{"spell_damage":10}},
+            {"id":2,"name":"Good Cap","slot":"Head","type":"Cloth","quality":3,"stats":{"spell_damage":40}},
+            {"id":3,"name":"Set Cap","slot":"Head","type":"Cloth","quality":3,"stats":{"spell_damage":15}},
+            {"id":4,"name":"Set Robe","slot":"Chest","type":"Cloth","quality":3,"stats":{"spell_damage":15}},
+            {"id":5,"name":"Good Robe","slot":"Chest","type":"Cloth","quality":3,"stats":{"spell_damage":40}},
+            {"id":6,"name":"Epic Robe","slot":"Chest","type":"Cloth","quality":4,"stats":{"spell_damage":900}},
+            {"id":7,"name":"Plate Helm","slot":"Head","type":"Plate","quality":3,"stats":{"spell_damage":900}},
+            {"id":8,"name":"Later Cap","slot":"Head","type":"Cloth","quality":3,"required_level":70,"stats":{"spell_damage":900}},
+            {"id":9,"name":"Staff","slot":"Two-Hand","type":"Staff","quality":3,"stats":{"spell_damage":50}},
+            {"id":10,"name":"Mace","slot":"Main Hand","type":"Mace","quality":3,"stats":{"spell_damage":40}},
+            {"id":11,"name":"Orb","slot":"Held In Off-hand","quality":3,"stats":{"spell_damage":40}},
+            {"id":12,"name":"Ring","slot":"Finger","quality":3,"unique":true,"stats":{"spell_damage":20}}],
+          "sets":[{"id":1,"name":"Set","items":[3,4],"bonuses":[{"pieces":2,"stats":{"spell_damage":100}}]}],
+          "enchants":[
+            {"name":"Chest Power","slots":["Chest"],"stats":{"spell_damage":5}},
+            {"name":"Chest Might","slots":["Chest"],"stats":{"spell_damage":25}}]}"#,
+    )
+    .unwrap();
+    let options = IdeaOptions {
+        gear: Some(
+            Proficiency::from_classes_json(include_str!("../../../data/classes.json"), "priest")
+                .unwrap(),
+        ),
+        rule_costs: false,
+    };
+    let g = goal(r#"{"constraints":{"class":"priest","max_item_quality":3}}"#);
+    let mut steps = Vec::new();
+    let r = optimize_idea(
+        &d,
+        &c,
+        Some(&db),
+        None,
+        &g,
+        &options,
+        &mut |a, b| steps.push((a, b)),
+        &mut EvalCache::new(0),
+    )
+    .unwrap();
+    let worn: Vec<(&str, u32)> = r
+        .with_idea
+        .gear
+        .iter()
+        .map(|p| (p.slot.as_str(), p.item))
+        .collect();
+    assert!(worn.contains(&("Head", 3)), "{worn:?}");
+    assert!(worn.contains(&("Chest", 4)), "{worn:?}");
+    assert!(worn.contains(&("Main Hand", 10)), "{worn:?}");
+    assert!(worn.contains(&("Off Hand", 11)), "{worn:?}");
+    assert_eq!(worn.iter().filter(|w| w.1 == 12).count(), 1);
+    let found = r.with_idea.character.as_ref().unwrap();
+    assert_eq!(found.enchants["Chest"], "Chest Might");
+    // The quality cap is the only rule: without it the epic robe is worn.
+    assert!(r.unconstrained.gear.iter().any(|p| p.item == 6));
+    assert!(r.cost_dps > 0.0);
+    assert!(steps.windows(2).all(|w| w[0].0 <= w[1].0) && steps.iter().all(|s| s.0 <= s.1));
+}
+
+/// The real priest: a looser set of rules never comes out worse than the idea itself.
+#[test]
+fn no_rule_has_a_negative_cost() {
+    let mut c =
+        Character::from_json(include_str!("../../../examples/night-elf-priest-60.json")).unwrap();
+    c.buffs.clear();
+    c.fight.iterations = 100;
+    let all = Goal::presets_from_json(include_str!("../../../data/ideas.json")).unwrap();
+    let r = idea(
+        &real_data(),
+        &c,
+        &all["holy_priest"],
+        &mut EvalCache::new(4096),
+    );
+    assert_eq!(r.rule_costs.len(), 2);
+    for k in &r.rule_costs {
+        assert!(k.cost_dps >= 0.0, "{k:?}");
+        assert!(k.dps_without <= r.unconstrained.dps_after, "{k:?}");
+    }
+    assert!(r.cost_dps >= 0.0);
 }

@@ -1166,6 +1166,14 @@ impl Ability {
 }
 
 impl ClassData {
+    /// Whether a druid can use `a` in the form it stays in: spells with a mana cost need
+    /// Moonkin Form (Forever lists the few that Cat and Bear Form may cast, and no damage
+    /// spell of ours is among them). Energy and rage keep the other abilities to their form.
+    /// Always true for other classes.
+    pub fn fits_form(&self, c: &crate::stats::Character, a: &Ability) -> bool {
+        self.class != "druid" || a.mana_cost == 0.0 || c.form.as_deref() == Some("moonkin")
+    }
+
     /// Whether the class has spell abilities that scale with spell damage and spell crit
     /// (a paladin's Judgement): gear and buffs then fill `gear_spell_power` and
     /// `gear_spell_crit_percent`.

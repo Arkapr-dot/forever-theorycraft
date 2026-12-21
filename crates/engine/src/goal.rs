@@ -19,6 +19,11 @@ use std::collections::BTreeMap;
 
 /// Fights per candidate in the talent climb (the same seeds for every candidate).
 pub const CLIMB_FIGHTS: u64 = 60;
+/// Fights per candidate in the screen before it, and how many of the best go on.
+const SCREEN_FIGHTS: u64 = 10;
+const SCREEN_KEEP: usize = 8;
+/// The same for each point of a build made from nothing.
+const FILL_KEEP: usize = 4;
 /// Most candidate builds the talent climb simulates in one run.
 pub const MAX_CLIMB_EVALUATIONS: usize = 1500;
 /// Rounds of talent climb then rotation search, at most.
@@ -140,6 +145,14 @@ pub struct GoalResult {
     pub constraints_ok: Vec<Check>,
     /// Items the gear rules took off the character before the search.
     pub gear_removed: Vec<String>,
+    /// The found gear and its effects the simulation leaves out (ideas with a gear search).
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub gear: Vec<crate::gear_search::GearPick>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub gear_not_simulated: Vec<String>,
+    /// The found build as a character to open: gear and buffs listed, not applied (ideas only).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub character: Option<Character>,
 }
 
 /// Whether the talents are a legal build (point total, tiers, prerequisites).
@@ -277,15 +290,33 @@ struct Ctx<'a> {
 impl Ctx<'_> {
     fn runs(&mut self, c: &Character) -> Option<Vec<f64>> {
         self.evaluations += 1;
+        self.fights(c, CLIMB_FIGHTS)
+    }
+
+    fn fights(&mut self, c: &Character, fights: u64) -> Option<Vec<f64>> {
         goal_runs(
             self.data,
             self.fp,
             self.cache,
             c,
             Some(self.goal),
-            0..CLIMB_FIGHTS,
+            0..fights,
             true,
         )
+    }
+
+    /// The moves worth measuring: the best on a few fights.
+    fn screen(&mut self, moves: Vec<(Character, String)>) -> Vec<(Character, String)> {
+        if moves.len() <= SCREEN_KEEP {
+            return moves;
+        }
+        let mut scored: Vec<_> = moves
+            .into_iter()
+            .filter_map(|m| Some((mean_sd(&self.fights(&m.0, SCREEN_FIGHTS)?).0, m)))
+            .collect();
+        scored.sort_by(|a, b| b.0.total_cmp(&a.0));
+        scored.truncate(SCREEN_KEEP);
+        scored.into_iter().map(|(_, m)| m).collect()
     }
 
     /// Spends every point of an empty build, one at a time, on the legal talent that
@@ -311,8 +342,14 @@ impl Ctx<'_> {
             } else {
                 in_tree
             };
+            // A tie goes to the lower tier, also in the screen.
+            let mut screened: Vec<(f64, &&(&Talent, Character))> = pool
+                .iter()
+                .filter_map(|p| Some((mean_sd(&self.fights(&p.1, SCREEN_FIGHTS)?).0, p)))
+                .collect();
+            screened.sort_by(|a, b| b.0.total_cmp(&a.0).then(a.1.0.tier.cmp(&b.1.0.tier)));
             let mut best: Option<(f64, u32, &Character)> = None;
-            for (t, cand) in pool {
+            for (_, (t, cand)) in screened.into_iter().take(FILL_KEEP) {
                 let mean = mean_sd(&self.runs(cand)?).0;
                 if best.is_none_or(|b| mean > b.0 || (mean == b.0 && t.tier < b.1)) {
                     best = Some((mean, t.tier, cand));
@@ -338,7 +375,8 @@ impl Ctx<'_> {
         while self.evaluations < MAX_CLIMB_EVALUATIONS {
             let mean = mean_sd(&cur_runs).0;
             let mut best: Option<(f64, Character, String, Vec<f64>)> = None;
-            for (cand, label) in talent_moves(self.data, &cur) {
+            let tried = self.screen(talent_moves(self.data, &cur));
+            for (cand, label) in tried {
                 let Some(runs) = self.runs(&cand) else {
                     continue;
                 };
@@ -372,6 +410,17 @@ pub fn optimize_goal(
     data: &ClassData,
     c: &Character,
     goal: &Goal,
+    cache: &mut EvalCache,
+) -> Result<GoalResult, String> {
+    optimize_goal_with(data, c, goal, &mut |_| {}, cache)
+}
+
+/// `optimize_goal` with the rough share done, 0 to 1, for a progress bar.
+pub(crate) fn optimize_goal_with(
+    data: &ClassData,
+    c: &Character,
+    goal: &Goal,
+    progress: &mut dyn FnMut(f64),
     cache: &mut EvalCache,
 ) -> Result<GoalResult, String> {
     if let Some(class) = &goal.constraints.class
@@ -408,6 +457,7 @@ pub fn optimize_goal(
         };
     let mut cur = c.clone();
     apply_rotation(&mut cur, &mut ctx, &mut rotation_evals)?;
+    progress(0.1);
 
     for round in 0..ROUNDS {
         // Starts: the current build, and for every tree a build that buys that tree first
@@ -427,7 +477,8 @@ pub fn optimize_goal(
             }
         }
         let mut best: Option<(f64, Character, Vec<String>)> = None;
-        for (start, how) in starts {
+        let n = starts.len() as f64;
+        for (i, (start, how)) in starts.into_iter().enumerate() {
             let mut moves = Vec::new();
             if how != "kept" {
                 moves.push(how);
@@ -440,6 +491,9 @@ pub fn optimize_goal(
                 if best.as_ref().is_none_or(|x| mean > x.0) {
                     best = Some((mean, b, moves));
                 }
+            }
+            if round == 0 {
+                progress(0.1 + 0.6 * (i + 1) as f64 / n);
             }
         }
         let (_, found, moves) = best.ok_or("the character cannot be simulated")?;
@@ -501,5 +555,8 @@ pub fn optimize_goal(
         not_verified: sim_after.gaps,
         constraints_ok,
         gear_removed: Vec::new(),
+        gear: Vec::new(),
+        gear_not_simulated: Vec::new(),
+        character: None,
     })
 }

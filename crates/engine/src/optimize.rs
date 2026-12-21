@@ -450,6 +450,7 @@ fn ability<'a>(data: &'a ClassData, id: &str) -> Option<&'a Ability> {
 fn usable(data: &ClassData, c: &Character, id: &str) -> bool {
     ability(data, id).is_some_and(|a| {
         a.weapon_proc.is_none()
+            && data.fits_form(c, a)
             && a.talent
                 .as_ref()
                 .is_none_or(|t| c.talents.get(t).copied().unwrap_or(0) > 0)

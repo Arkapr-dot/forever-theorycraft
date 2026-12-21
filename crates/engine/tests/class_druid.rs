@@ -1006,3 +1006,22 @@ fn heart_of_the_wild_strength_is_for_the_cat_only() {
     c.form = Some("bear".into());
     close(derive_stats(&d, &c).unwrap().strength, 100.0);
 }
+
+/// A cat cannot cast Starfire or Moonfire: the rotation skips them, and the rotation search
+/// does not add them.
+#[test]
+fn a_cat_does_not_cast_balance_spells() {
+    let d = data();
+    let mut c = example();
+    c.fight.iterations = 50;
+    let plain = simulate(&d, &c).unwrap();
+    c.rotation.insert(0, "starfire".into());
+    c.rotation.insert(1, "moonfire".into());
+    let with = simulate(&d, &c).unwrap();
+    assert_eq!(plain.total_dps_mean, with.total_dps_mean);
+    c.rotation = example().rotation;
+    let found = forever_engine::optimize_rotation(&d, &c).unwrap();
+    for spell in ["starfire", "moonfire", "wrath", "insect_swarm"] {
+        assert!(!found.rotation.contains(&spell.to_string()), "{spell}");
+    }
+}

@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Ideas tab (optimizer phase D): pick a preset or a main tree and damage school, see the best build with and without the idea and what it costs, and put it on the character. Every class has at least one preset.
+- Gear search (optimizer phase C): `forever-sim goal <character.json> --idea <id> --gear` also chooses items, enchants, sets and weapon pairs. The talent search screens its candidates first, and a rule no longer shows a negative cost.
+- Fix: a druid in Cat or Bear Form no longer casts Balance spells; Find best rotation used to put Starfire into a cat's rotation.
 - Ideas (optimizer phase B): `forever-sim goal <character.json> --idea holy_priest` maximises total DPS inside an idea from `data/ideas.json` (identity rules such as main tree and dominant school, hard rules such as forbidden abilities, talents, trees, schools, kinds, gear and item quality, `only_schools`, tree point limits) and reports the best build without the rules, the DPS the idea costs, and what each rule costs. Every result lists each rule with whether it holds.
 - Fantasy goals (optimizer phase A): `forever-sim goal <character.json> --preset holy_damage` searches talents (a one-point hill-climb plus a rebuild around each tree) and the rotation for the most damage of chosen schools or kinds, with presets in `data/goals.json`. The talent search also tries a target move that buys a talent with the talents and tier points it needs, so talents behind a gate can be reached; the example shadow priest goes from 0 to 160 Holy DPS in 3 s with Holy Fire and Smite. Gear is not searched yet.
 - A bounded in-memory cache of simulated fights, keyed by a hash of the data, character, seed range and engine version, used by the rotation search and stat weights; results are identical with and without it. A rotation search finds about 8% of its evaluations cached, and repeating one takes 50 to 130 ms instead of 3 to 4 s.

@@ -13,7 +13,8 @@
 use crate::buffs::{BuffDb, apply_buffs};
 use crate::cache::EvalCache;
 use crate::data::ClassData;
-use crate::goal::{Goal, GoalResult, optimize_goal};
+use crate::gear_search::{Proficiency, drop_stand_in_gear, search_gear, worn_list};
+use crate::goal::{Build, Goal, GoalResult, optimize_goal_with};
 use crate::items::{Item, ItemDb, apply_gear};
 use crate::stats::Character;
 use serde::{Deserialize, Serialize};
@@ -468,7 +469,7 @@ impl Goal {
     }
 
     /// Why `item` in `slot` breaks a gear rule, if it does.
-    fn item_breaks(&self, slot: &str, item: &Item) -> Option<String> {
+    pub(crate) fn item_breaks(&self, slot: &str, item: &Item) -> Option<String> {
         let k = &self.constraints;
         if is_in(&k.forbid.gear_slots, slot) {
             return Some(format!("{slot} must stay empty"));
@@ -596,15 +597,11 @@ pub struct IdeaResult {
     pub idea: Goal,
     /// The best build inside the idea.
     pub with_idea: GoalResult,
-    /// The best build of the same class, gear (the same worn items), seed and iterations
-    /// with no rules.
+    /// The best build of the same class, starting gear, seed and iterations with no rules.
     pub unconstrained: GoalResult,
     /// Total DPS of the unconstrained build minus the idea's, and in percent of the former.
     pub cost_dps: f64,
     pub cost_percent: f64,
-    /// Set when the unconstrained search did not beat the idea's build (the search is heuristic).
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub cost_note: Option<String>,
     /// Each rule dropped alone, the dearest first.
     pub rule_costs: Vec<RuleCost>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -612,89 +609,199 @@ pub struct IdeaResult {
     pub seconds: f64,
 }
 
-fn run_idea(
-    data: &ClassData,
-    raw: &Character,
-    items: Option<&ItemDb>,
-    buffs: Option<&BuffDb>,
-    goal: &Goal,
-    cache: &mut EvalCache,
-) -> Result<GoalResult, String> {
-    let (raw, removed) = match items {
-        Some(db) => goal.filter_gear(raw, db),
-        None => (raw.clone(), Vec::new()),
-    };
-    let worn = wear(data, &raw, items, buffs)?;
-    let mut r = optimize_goal(data, &worn, goal, cache)?;
-    if let Some(db) = items {
-        r.constraints_ok.extend(goal.gear_checks(&raw, db));
+/// What a search may change besides talents and rotation.
+#[derive(Debug, Clone, Default)]
+pub struct IdeaOptions {
+    /// Also choose the items and enchants, from the whole item database, among what this
+    /// proficiency lets the class use. `None` takes the worn gear as given.
+    pub gear: Option<Proficiency>,
+    /// Also search with each rule dropped alone, for what each costs: one more search per rule.
+    pub rule_costs: bool,
+}
+
+/// Rounds of talents and rotation, then gear, at most.
+const GEAR_ROUNDS: usize = 2;
+
+fn adopt(c: &mut Character, b: &Build) {
+    c.talents = b.talents.clone();
+    c.rotation = b.rotation.clone();
+    c.rotation_conditions = b.rotation_conditions.clone();
+    c.ability_ranks = b.ability_ranks.clone();
+}
+
+/// The databases and options every search of one idea shares.
+struct Run<'a> {
+    data: &'a ClassData,
+    raw: &'a Character,
+    items: Option<&'a ItemDb>,
+    buffs: Option<&'a BuffDb>,
+    options: &'a IdeaOptions,
+    report: &'a mut dyn FnMut(u64, u64),
+    /// Steps done and to do, for `report`.
+    done: u64,
+    total: u64,
+}
+
+impl Run<'_> {
+    /// Steps `report` counts per search.
+    fn steps(options: &IdeaOptions) -> u64 {
+        if options.gear.is_some() {
+            2 * GEAR_ROUNDS as u64 + 1
+        } else {
+            1
+        }
     }
-    r.gear_removed = removed;
-    if let Some(bad) = r.constraints_ok.iter().find(|c| !c.ok) {
-        return Err(format!(
-            "no build keeps every rule: {} ({})",
-            bad.constraint, bad.detail
-        ));
+
+    fn step(&mut self) {
+        self.done += 1;
+        self.part(0.0);
     }
-    Ok(r)
+
+    /// Reports the steps done plus a share of the one running, in hundredths of a step.
+    fn part(&mut self, share: f64) {
+        let done = (100.0 * (self.done as f64 + share)) as u64;
+        (self.report)(done.min(100 * self.total), 100 * self.total);
+    }
+
+    fn search(&mut self, goal: &Goal, cache: &mut EvalCache) -> Result<GoalResult, String> {
+        let end = self.done + Self::steps(self.options);
+        let (mut raw, removed) = match self.items {
+            Some(db) => goal.filter_gear(self.raw, db),
+            None => (self.raw.clone(), Vec::new()),
+        };
+        let gear = self.options.gear.as_ref().zip(self.items);
+        if gear.is_some() {
+            drop_stand_in_gear(&mut raw);
+        }
+        raw = goal.sanitize(self.data, &raw)?;
+        let worn = wear(self.data, &raw, self.items, self.buffs)?;
+        let mut r = optimize_goal_with(self.data, &worn, goal, &mut |x| self.part(x), cache)?;
+        adopt(&mut raw, &r.build);
+        self.step();
+        if let Some((can, db)) = gear {
+            for _ in 0..GEAR_ROUNDS {
+                let (found, n) = search_gear(self.data, &raw, db, self.buffs, can, goal, cache)?;
+                self.step();
+                r.evaluations += n;
+                if found.gear == raw.gear && found.enchants == raw.enchants {
+                    break;
+                }
+                raw = found;
+                let worn = wear(self.data, &raw, self.items, self.buffs)?;
+                let mut next =
+                    optimize_goal_with(self.data, &worn, goal, &mut |x| self.part(x), cache)?;
+                adopt(&mut raw, &next.build);
+                self.step();
+                // The report compares with the character the player started from.
+                next.objective_before = r.objective_before;
+                next.dps_before = r.dps_before;
+                next.evaluations += r.evaluations;
+                next.seconds += r.seconds;
+                r.talent_moves.append(&mut next.talent_moves);
+                next.talent_moves = r.talent_moves;
+                r = next;
+            }
+            (r.gear, r.gear_not_simulated) = worn_list(self.data, &raw, db);
+        }
+        self.done = end;
+        if let Some(db) = self.items {
+            r.constraints_ok.extend(goal.gear_checks(&raw, db));
+        }
+        r.gear_removed = removed;
+        r.character = Some(raw);
+        if let Some(bad) = r.constraints_ok.iter().find(|c| !c.ok) {
+            return Err(format!(
+                "no build keeps every rule: {} ({})",
+                bad.constraint, bad.detail
+            ));
+        }
+        Ok(r)
+    }
 }
 
 /// Searches the best build inside the idea `goal`, the best build without its rules, and
 /// what each rule costs. `raw` is the character with its `gear`, `enchants` and `buffs`
-/// not yet applied (gear rules take items off before they are).
+/// not yet applied (gear rules take items off before they are). `report` gets the steps
+/// done and their total.
+///
+/// A build that keeps every rule also fits any looser set of rules, so a looser search never
+/// reports less than a stricter one found: its result is the better of the two.
+#[allow(clippy::too_many_arguments)]
 pub fn optimize_idea(
     data: &ClassData,
     raw: &Character,
     items: Option<&ItemDb>,
     buffs: Option<&BuffDb>,
     goal: &Goal,
+    options: &IdeaOptions,
+    report: &mut dyn FnMut(u64, u64),
     cache: &mut EvalCache,
 ) -> Result<IdeaResult, String> {
     let clock = (!cfg!(target_arch = "wasm32")).then(std::time::Instant::now);
-    let with_idea = run_idea(data, raw, items, buffs, goal, cache)?;
-    let unconstrained = run_idea(data, raw, items, buffs, &goal.without_rules(), cache)?;
-    let cost_dps = unconstrained.dps_after - with_idea.dps_after;
-    let cost_percent = if unconstrained.dps_after > 0.0 {
-        100.0 * cost_dps / unconstrained.dps_after
-    } else {
-        0.0
-    };
-    let cost_note = (cost_dps < 0.0).then(|| {
-        "the search without rules did not beat the idea's build; the search is not exhaustive"
-            .to_string()
-    });
-    let each = goal.rules_without_each();
-    let mut rule_costs = Vec::new();
-    let mut skipped = None;
-    if each.len() > MAX_COST_RUNS {
-        skipped = Some(format!(
+    let mut each = goal.rules_without_each();
+    let skipped = (each.len() > MAX_COST_RUNS).then(|| {
+        format!(
             "{} rules; the per-rule cost runs only up to {MAX_COST_RUNS}",
             each.len()
-        ));
-    } else if each.len() > 1 {
-        for (name, g) in each {
-            let r = run_idea(data, raw, items, buffs, &g, cache)?;
-            let cost = r.dps_after - with_idea.dps_after;
-            rule_costs.push(RuleCost {
-                constraint: name,
-                dps_without: r.dps_after,
-                cost_dps: cost,
-                cost_percent: if r.dps_after > 0.0 {
-                    100.0 * cost / r.dps_after
-                } else {
-                    0.0
-                },
-            });
-        }
-        rule_costs.sort_by(|a, b| b.cost_dps.total_cmp(&a.cost_dps));
+        )
+    });
+    // One rule alone costs what the whole idea costs.
+    if !options.rule_costs || skipped.is_some() || each.len() == 1 {
+        each.clear();
     }
+    let mut run = Run {
+        data,
+        raw,
+        items,
+        buffs,
+        options,
+        report,
+        done: 0,
+        total: Run::steps(options) * (2 + each.len() as u64),
+    };
+    let with_idea = run.search(goal, cache)?;
+    let free = goal.without_rules();
+    let mut unconstrained = run.search(&free, cache)?;
+    let mut rule_costs = Vec::new();
+    let mut keep_better = |r: &GoalResult| {
+        if r.objective_after > unconstrained.objective_after {
+            unconstrained = GoalResult {
+                goal: free.clone(),
+                constraints_ok: Vec::new(),
+                gear_removed: Vec::new(),
+                ..r.clone()
+            };
+        }
+    };
+    keep_better(&with_idea);
+    for (name, g) in each {
+        let r = run.search(&g, cache)?;
+        keep_better(&r);
+        let dps = if r.objective_after > with_idea.objective_after {
+            r.dps_after
+        } else {
+            with_idea.dps_after
+        };
+        let cost = dps - with_idea.dps_after;
+        rule_costs.push(RuleCost {
+            constraint: name,
+            dps_without: dps,
+            cost_dps: cost,
+            cost_percent: if dps > 0.0 { 100.0 * cost / dps } else { 0.0 },
+        });
+    }
+    rule_costs.sort_by(|a, b| b.cost_dps.total_cmp(&a.cost_dps));
+    let cost_dps = unconstrained.dps_after - with_idea.dps_after;
     Ok(IdeaResult {
         idea: goal.clone(),
+        cost_dps,
+        cost_percent: if unconstrained.dps_after > 0.0 {
+            100.0 * cost_dps / unconstrained.dps_after
+        } else {
+            0.0
+        },
         with_idea,
         unconstrained,
-        cost_dps,
-        cost_percent,
-        cost_note,
         rule_costs,
         rule_costs_skipped: skipped,
         seconds: clock.map_or(0.0, |s| s.elapsed().as_secs_f64()),

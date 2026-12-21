@@ -1,8 +1,10 @@
 //! One JSON request in, one JSON result out: the contract the WASM bridge and the desktop app share.
 
+use crate::goal::Goal;
 use crate::{
-    BuffDb, Character, ClassData, ItemDb, apply_buffs, apply_gear, derive_stats,
-    optimize_rotation_with_progress, simulate_with_progress, stat_weights_with_progress,
+    BuffDb, Character, ClassData, EvalCache, IdeaOptions, ItemDb, Proficiency, apply_buffs,
+    apply_gear, derive_stats, optimize_idea, optimize_rotation_with_progress,
+    simulate_with_progress, stat_weights_with_progress,
 };
 use serde::Deserialize;
 
@@ -17,6 +19,15 @@ struct Request {
     /// The buffs the character lists (a subset of `data/buffs.json`).
     #[serde(default)]
     buffs: Option<BuffDb>,
+    /// For `idea`: the rules, and the class's proficiency when the search also chooses gear
+    /// (`items` is then the whole database).
+    #[serde(default)]
+    idea: Option<Goal>,
+    #[serde(default)]
+    gear_search: Option<Proficiency>,
+    /// For `idea`: also what each rule costs, one more search per rule.
+    #[serde(default)]
+    rule_costs: bool,
 }
 
 /// Runs one JSON request (`{command, data, character, items?, buffs?}`) and returns the result JSON.
@@ -24,6 +35,23 @@ struct Request {
 pub fn run_request(input: &[u8], report: &mut dyn FnMut(u64, u64)) -> Result<String, String> {
     let req: Request =
         serde_json::from_slice(input).map_err(|e| format!("invalid request: {e}"))?;
+    if req.command == "idea" {
+        // The search applies gear and buffs itself: it changes what is worn.
+        let r = optimize_idea(
+            &req.data,
+            &req.character,
+            req.items.as_ref(),
+            req.buffs.as_ref(),
+            &req.idea.ok_or("the idea command needs an `idea`")?,
+            &IdeaOptions {
+                gear: req.gear_search,
+                rule_costs: req.rule_costs,
+            },
+            report,
+            &mut EvalCache::new(crate::cache::CAPACITY),
+        )?;
+        return serde_json::to_string(&r).map_err(|e| e.to_string());
+    }
     let (character, gear) = if req.character.gear.is_empty() && req.character.enchants.is_empty() {
         (req.character, None)
     } else {

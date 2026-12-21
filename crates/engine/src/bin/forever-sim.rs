@@ -9,9 +9,10 @@ const USAGE: &str = "usage:
   forever-sim sim     <character.json> [--data <class.json>] [--log] [--reaction <seconds>]
   forever-sim weights <character.json> [--data <class.json>] [--csv <out.csv>] [--reaction <seconds>]
   forever-sim rotation <character.json> [--data <class.json>] [--reaction <seconds>]
-  forever-sim goal    <character.json> (--preset <id> | --idea <id> | --goal <goal.json>) [--data <class.json>]
+  forever-sim goal    <character.json> (--preset <id> | --idea <id> | --goal <goal.json>) [--gear] [--data <class.json>]
 The goal command prints a JSON result; presets are in data/goals.json. --idea reads data/ideas.json
-and also prints the best build without the idea's rules and what the idea costs.
+and also prints the best build without the idea's rules and what the idea costs; --gear lets it
+choose the items and enchants too.
 The data file defaults to data/<class>/class.json for the character's class.
 --reaction sets the fight's reaction time (fight.reaction_seconds).
 A character with gear reads data/items.json.";
@@ -37,12 +38,14 @@ fn run(args: Vec<String>) -> Result<(), String> {
     let mut preset = None;
     let mut goal_path = None;
     let mut idea = None;
+    let mut search_gear = false;
     let mut it = rest.iter();
     while let Some(a) = it.next() {
         match a.as_str() {
             "--data" => data_path = Some(it.next().ok_or(USAGE)?.clone()),
             "--csv" => csv_path = Some(it.next().ok_or(USAGE)?.clone()),
             "--log" => show_log = true,
+            "--gear" => search_gear = true,
             "--preset" => preset = Some(it.next().ok_or(USAGE)?.clone()),
             "--idea" => idea = Some(it.next().ok_or(USAGE)?.clone()),
             "--goal" => goal_path = Some(it.next().ok_or(USAGE)?.clone()),
@@ -71,6 +74,9 @@ fn run(args: Vec<String>) -> Result<(), String> {
     if !quiet {
         println!("{} (level {} {})", c.name, c.level, data.class);
     }
+    if search_gear && idea.is_none() {
+        return Err("--gear needs --idea".into());
+    }
     if cmd == "goal" && idea.is_some() {
         let id = idea.as_deref().unwrap_or_default();
         let mut all = forever_engine::goal::Goal::presets_from_json(&read("data/ideas.json")?)?;
@@ -80,7 +86,7 @@ fn run(args: Vec<String>) -> Result<(), String> {
                 all.keys().cloned().collect::<Vec<_>>().join(", ")
             )
         })?;
-        let items = if c.gear.is_empty() && c.enchants.is_empty() {
+        let items = if c.gear.is_empty() && c.enchants.is_empty() && !search_gear {
             None
         } else {
             Some(forever_engine::ItemDb::from_json(&read(
@@ -94,6 +100,16 @@ fn run(args: Vec<String>) -> Result<(), String> {
                 "data/buffs.json",
             )?)?)
         };
+        let mut options = forever_engine::IdeaOptions {
+            rule_costs: true,
+            ..Default::default()
+        };
+        if search_gear {
+            let classes = read("data/classes.json")?;
+            options.gear = Some(forever_engine::Proficiency::from_classes_json(
+                &classes, &c.class,
+            )?);
+        }
         let mut cache = forever_engine::EvalCache::new(forever_engine::cache::CAPACITY);
         let r = forever_engine::optimize_idea(
             &data,
@@ -101,6 +117,8 @@ fn run(args: Vec<String>) -> Result<(), String> {
             items.as_ref(),
             buffs.as_ref(),
             &goal,
+            &options,
+            &mut |_, _| {},
             &mut cache,
         )?;
         println!(
