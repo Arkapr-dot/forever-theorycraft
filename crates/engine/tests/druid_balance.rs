@@ -308,6 +308,21 @@ fn damage_over_time_ticks_crit_for_the_dot_multiplier_hand_calculated() {
 }
 
 #[test]
+fn moonfire_hit_crits_for_the_spell_multiplier_and_its_tick_for_the_dot_multiplier() {
+    let (mut d, mut c) = caster();
+    set(&mut d, "base_spell_crit_percent", 100.0);
+    d.abilities.get_mut("moonfire").unwrap().value.can_crit = true;
+    d.abilities.get_mut("moonfire").unwrap().value.cooldown = 100.0;
+    c.rotation = vec!["moonfire".into()];
+    c.fight.duration_seconds = 3.05; // the hit and the tick at 3 s (60)
+    // Hit 139.5 x 1.5 (spell crit), tick 60 x 2.0 (dot_crit_damage_multiplier).
+    close(
+        source(&run(&d, &c), "moonfire").damage,
+        139.5 * 1.5 + 60.0 * 2.0,
+    );
+}
+
+#[test]
 fn moon_and_stars_raises_moonfire_hand_calculated() {
     let (mut d, mut c) = caster();
     d.abilities.get_mut("moonfire").unwrap().value.cooldown = 100.0;

@@ -464,6 +464,35 @@ fn strider_kick_holds_back_aimed_shot_and_multi_shot_hand_calculated() {
 }
 
 #[test]
+fn a_shot_holds_back_strider_kick_for_the_shots_cooldown_hand_calculated() {
+    // The other direction of the group (the kick holding back the shot is pinned above):
+    // the kick's own cooldown is cut to 0.5 s and Aimed Shot's raised to 20 s, so the kick
+    // takes the first melee window (1.28 s), Aimed Shot the first range window (cast from
+    // 2.34 s, lands at 4.34 s) and the next kick must wait out the shot's 20 s group time.
+    let (mut d, mut c) = certain();
+    weave(&mut c);
+    take(&mut d, &mut c, &[("strider_kick", 1)]);
+    d.abilities.get_mut("strider_kick").unwrap().value.cooldown = 0.5;
+    d.abilities.get_mut("aimed_shot").unwrap().value.cooldown = 20.0;
+    c.rotation = vec!["aimed_shot".into(), "strider_kick".into()];
+    c.fight.duration_seconds = 30.0;
+    let r = simulate(&d, &c).unwrap();
+    let times = |name: &str| -> Vec<f64> {
+        r.log
+            .iter()
+            .filter(|e| e.source == name && e.event != "cast start")
+            .map(|e| e.time)
+            .collect()
+    };
+    let shot = times("aimed_shot");
+    let kicks = times("strider_kick");
+    close(kicks[0], 1.277857);
+    assert!(!shot.is_empty() && shot[0] < 5.0, "{shot:?}");
+    let next = kicks.iter().find(|&&t| t > shot[0]).unwrap();
+    assert!(*next >= shot[0] + 20.0 - 1e-6, "{shot:?} {kicks:?}");
+}
+
+#[test]
 fn melee_abilities_meet_armor_dodge_and_miss_hand_calculated() {
     // Armor constant 400 + 85 x 60 = 5500: 5500 armor halves the damage. The constant is a
     // placeholder (Classic's level 60 value is 5882.5), so 5500 is only this data's half.
