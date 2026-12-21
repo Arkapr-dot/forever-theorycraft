@@ -873,6 +873,29 @@ fn venom_boosts_deadly_poison_ticks_while_it_runs_hand_calculated() {
 }
 
 #[test]
+fn instant_poison_crit_multiplies_the_base_and_the_attack_power_part_hand_calculated() {
+    let (mut d, mut c) = certain();
+    let a = &mut d.abilities.get_mut("instant_poison").unwrap().value;
+    let p = a.weapon_proc.as_mut().unwrap();
+    p.chance_percent = 100.0;
+    p.resist_percent = 0.0;
+    p.crit_multiplier = 1.5;
+    p.ap_coefficient = 0.01;
+    for r in &mut a.ranks {
+        r.proc_damage = Some([100.0, 100.0]);
+    }
+    set(&mut d, "base_crit_percent", 100.0);
+    c.weapon = Some(weapon(100.0, 100.0));
+    c.weapon_poisons[0] = Some("instant_poison".into());
+    c.fight.duration_seconds = 1.0; // the swing at 0 s only
+    let ap = derive_stats(&d, &c).unwrap().attack_power;
+    let r = simulate(&d, &c).unwrap();
+    let ip = source(&r, "instant_poison");
+    assert_eq!(ip.crits, 1.0);
+    close(ip.damage, (100.0 + 0.01 * ap) * 1.5);
+}
+
+#[test]
 fn a_poison_resist_is_the_larger_of_its_floor_and_the_special_attack_miss() {
     // Poison chance 100%, no floor, 50% miss (hit lowers it): about half the poisons that
     // come up are resisted; with the floor alone they never are.

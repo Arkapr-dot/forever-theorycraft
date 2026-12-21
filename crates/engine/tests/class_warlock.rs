@@ -420,6 +420,36 @@ fn pandemic_raises_the_crit_bonus_of_damage_over_time() {
 }
 
 #[test]
+fn pandemic_rank_one_scales_the_dot_crit_bonus_from_the_dot_base() {
+    // Open conflict: the bonus is added to the dot base 2.0 (the Classic +100% already in it),
+    // so rank 1 (+33%) gives 2.0 + 0.33 x 1.0 = 2.33 and rank 3 gives 3.0.
+    let (d, mut c) = certain(&["corruption"], 19.0);
+    c.gear_crit_percent = 100.0;
+    talents(&mut c, &FILL);
+    talents(&mut c, &[("pandemic", 1)]);
+    let r = simulate(&d, &c).unwrap();
+    close(
+        damage(&r, "corruption"),
+        5.0 * (438.0 + 1200.0) / 6.0 * 2.33,
+    );
+}
+
+#[test]
+fn siphon_life_ticks_never_crit_even_at_full_crit_and_pandemic() {
+    // Siphon Life's dot cannot crit (can_crit false), while Corruption's ticks do: 41 per
+    // 3 s tick stays 41 with 100% crit and Pandemic 3.
+    let (mut d, mut c) = certain(&["siphon_life"], 9.2);
+    free(&mut d, "siphon_life");
+    c.gear_crit_percent = 100.0;
+    talents(&mut c, &FILL);
+    talents(&mut c, &[("pandemic", 3)]);
+    let r = simulate(&d, &c).unwrap();
+    close(row(&r, "siphon_life").ticks, 3.0);
+    close(damage(&r, "siphon_life"), 3.0 * 41.0);
+    close(row(&r, "siphon_life").crits, 0.0);
+}
+
+#[test]
 fn agonizing_flames_raises_destruction_damage() {
     let (d, mut c) = certain(&["shadow_bolt"], 20.0);
     // 15 Destruction points first: Destructive Reach 2, Improved Shadow Bolt 5 (no crit, no
@@ -944,6 +974,35 @@ fn spirit_regeneration_uses_the_forever_formula() {
     close(at(5.0), 2743.0 - 380.0);
     close(at(10.0), 2363.0 + 2.0 * 45.5);
     close(at(15.0), 2363.0 + 4.0 * 45.5);
+}
+
+#[test]
+fn low_spirit_regeneration_is_half_a_mana_per_spirit_without_base_hand_calculated() {
+    // Below 50 spirit a tick of 2 s gives spirit / 2 (AskMrRobot, 15 Dec 2026); the owner's
+    // tooltip shows 28 mana per 5 s at 23 spirit (28.75) and 30 at 24.
+    let two_ticks = |gear_spirit: f64| {
+        // One bolt at 0 s empties some of a 1000 pool; regeneration resumes five seconds
+        // after it and ticks every 2 s, so 10 s to 15 s holds two ticks.
+        let (mut d, mut c) = certain(&["shadow_bolt"], 16.0);
+        d.abilities.get_mut("shadow_bolt").unwrap().value.cooldown = 60.0;
+        set(&mut d, "spirit_regen_base", 12.5);
+        set(&mut d, "spirit_regen_per_spirit", 0.25);
+        c.mana = 1000.0;
+        c.spirit = gear_spirit;
+        let s = derive_stats(&d, &c).unwrap().spirit;
+        let r = simulate(&d, &c).unwrap();
+        let at = |t: f64| r.mana.iter().find(|p| p.time == t).unwrap().mana;
+        (s, (at(15.0) - at(10.0)) / 2.0)
+    };
+    let (s0, _) = two_ticks(0.0);
+    let (s, tick) = two_ticks(23.0 - s0);
+    close(s, 23.0);
+    close(tick, 11.5);
+    close(tick * 2.5, 28.75);
+    let (s, tick) = two_ticks(24.0 - s0);
+    close(s, 24.0);
+    close(tick, 12.0);
+    close(tick * 2.5, 30.0);
 }
 
 /// Spell power per tick (19 Dec 2026 report, Q4) times the ticks in the duration.
