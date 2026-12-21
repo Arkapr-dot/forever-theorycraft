@@ -59,6 +59,12 @@ impl<'a> Progress<'a> {
         }
     }
 
+    /// Counts `n` fights taken from the cache.
+    pub(crate) fn advance(&mut self, n: u64) {
+        self.done += n;
+        (self.report)(self.done, self.total);
+    }
+
     fn fight(&mut self) {
         self.done += 1;
         if self.done % self.every == 0 || self.done == self.total {

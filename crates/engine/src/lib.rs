@@ -4,6 +4,7 @@
 //! the same way. See ROADMAP.md for the milestones that fill it in.
 
 pub mod buffs;
+pub mod cache;
 pub mod classes;
 pub mod data;
 pub mod items;
@@ -16,11 +17,12 @@ pub mod talents;
 pub mod weights;
 
 pub use buffs::{BuffDb, BuffSummary, apply_buffs};
+pub use cache::EvalCache;
 pub use classes::{ClassRules, rules_for};
 pub use data::{AutoAttack, ClassData, Gap, OnHitProc, Status, Tagged};
 pub use items::{GearSummary, ItemDb, apply_gear};
 pub use optimize::{
-    RotationChange, RotationResult, RotationStep, optimize_rotation,
+    RotationChange, RotationResult, RotationStep, optimize_rotation, optimize_rotation_cached,
     optimize_rotation_with_progress,
 };
 pub use sim::{
@@ -29,7 +31,9 @@ pub use sim::{
 };
 pub use stats::{Character, Stats, derive_stats};
 pub use talents::{TalentTree, talent_points};
-pub use weights::{WeightsResult, stat_weights, stat_weights_with_progress, weights_csv};
+pub use weights::{
+    WeightsResult, stat_weights, stat_weights_cached, stat_weights_with_progress, weights_csv,
+};
 
 /// Engine version, shared by the CLI and the web app.
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");

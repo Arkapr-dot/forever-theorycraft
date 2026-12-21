@@ -1,5 +1,6 @@
 //! Stat weights (M5): DPS gained per point of each stat.
 
+use crate::cache::{EvalCache, data_fingerprint, eval_key};
 use crate::classes::rules_for;
 use crate::data::{ClassData, Gap};
 use crate::sim::{Model, Progress, mean_sd};
@@ -38,11 +39,26 @@ pub fn stat_weights_with_progress(
     c: &Character,
     report: &mut dyn FnMut(u64, u64),
 ) -> Result<WeightsResult, String> {
+    let mut cache = crate::cache::global()
+        .lock()
+        .unwrap_or_else(|e| e.into_inner());
+    stat_weights_cached(data, c, report, &mut cache)
+}
+
+/// `stat_weights_with_progress` with an explicit cache of simulated fights.
+/// The result is the same with any cache, an empty or a disabled one included.
+pub fn stat_weights_cached(
+    data: &ClassData,
+    c: &Character,
+    report: &mut dyn FnMut(u64, u64),
+    cache: &mut EvalCache,
+) -> Result<WeightsResult, String> {
+    let fp = data_fingerprint(data);
     let stats = rules_for(&c.class)?.weight_stats();
     let total = c.fight.iterations as u64 * (stats.len() as u64 + 1);
     let mut progress = Progress::new(total, report);
     let base_model = Model::new(data, c)?;
-    let base: Vec<f64> = dps_per_run(&base_model, c, &mut progress);
+    let base = dps_per_run(data, fp, c, cache, &mut progress)?;
     let (base_dps, _) = mean_sd(&base);
     let gaps = base_model.gaps().to_vec();
 
@@ -50,7 +66,7 @@ pub fn stat_weights_with_progress(
     for &(stat, step, apply) in stats {
         let mut changed = c.clone();
         apply(&mut changed, step);
-        let runs = dps_per_run(&Model::new(data, &changed)?, &changed, &mut progress);
+        let runs = dps_per_run(data, fp, &changed, cache, &mut progress)?;
         let diffs: Vec<f64> = runs
             .iter()
             .zip(&base)
@@ -81,12 +97,26 @@ pub fn stat_weights_with_progress(
     })
 }
 
-fn dps_per_run(model: &Model, c: &Character, progress: &mut Progress) -> Vec<f64> {
-    model
+fn dps_per_run(
+    data: &ClassData,
+    fp: u64,
+    c: &Character,
+    cache: &mut EvalCache,
+    progress: &mut Progress,
+) -> Result<Vec<f64>, String> {
+    let n = c.fight.iterations as u64;
+    let key = eval_key(fp, c, false, 0..n);
+    if let Some(runs) = cache.get(key) {
+        progress.advance(n);
+        return Ok(runs);
+    }
+    let runs: Vec<f64> = Model::new(data, c)?
         .run_all(progress)
         .iter()
         .map(|r| c.fight.goal_dps(r))
-        .collect()
+        .collect();
+    cache.insert(key, runs.clone());
+    Ok(runs)
 }
 
 /// Weights as CSV with a header row.
