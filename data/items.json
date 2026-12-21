@@ -62,6 +62,8 @@
     "school": "physical",
     "dot_damage": 155,
     "dot_seconds": 15,
+    "damage_school": "physical",
+    "damage_kind": "item_proc",
     "status": "sourced",
     "source": "cmangos classic-db z2815: spell 17504 Rend (chance 101: 1.8 x weapon speed % in the main hand, 1.6 x in the off hand); fc-site tooltip: the effect; Forever's rate not checked"
    },
@@ -106,6 +108,8 @@
     "min_damage": 40,
     "max_damage": 60,
     "school": "frost",
+    "damage_school": "frost",
+    "damage_kind": "item_proc",
     "status": "sourced",
     "source": "cmangos classic-db z2815: spell 13439 Frostbolt (chance 101: 1.8 x weapon speed % in the main hand, 1.6 x in the off hand); fc-site tooltip: the effect; Forever's rate not checked"
    },
@@ -150,6 +154,8 @@
     "min_damage": 105,
     "max_damage": 147,
     "school": "nature",
+    "damage_school": "nature",
+    "damage_kind": "item_proc",
     "status": "sourced",
     "source": "cmangos classic-db z2815: spell 18104 Wrath (0.8 per minute); fc-site tooltip: the effect; Forever's rate not checked"
    },
@@ -453,6 +459,8 @@
     "min_damage": 85,
     "max_damage": 85,
     "school": "arcane",
+    "damage_school": "arcane",
+    "damage_kind": "item_proc",
     "status": "sourced",
     "source": "cmangos classic-db z2815: spell 18091 Arcane Blast (chance 101: 1.8 x weapon speed % in the main hand, 1.6 x in the off hand); fc-site tooltip: the effect; Forever's rate not checked"
    },
@@ -555,6 +563,8 @@
     "min_damage": 110,
     "max_damage": 140,
     "school": "shadow",
+    "damage_school": "shadow",
+    "damage_kind": "item_proc",
     "status": "sourced",
     "source": "cmangos classic-db z2815: spell 18138 Shadow Bolt (chance 101: 1.8 x weapon speed % in the main hand, 1.6 x in the off hand); fc-site tooltip: the effect; Forever's rate not checked"
    },
@@ -666,6 +676,8 @@
     "min_damage": 35,
     "max_damage": 35,
     "school": "nature",
+    "damage_school": "nature",
+    "damage_kind": "item_proc",
     "status": "sourced",
     "source": "cmangos classic-db z2815: spell 14119 Lightning Bolt (chance 101: 1.8 x weapon speed % in the main hand, 1.6 x in the off hand); fc-site tooltip: the effect; Forever's rate not checked"
    },
@@ -806,6 +818,8 @@
     "school": "fire",
     "dot_damage": 100,
     "dot_seconds": 8,
+    "damage_school": "fire",
+    "damage_kind": "item_proc",
     "status": "sourced",
     "source": "cmangos classic-db z2815: spell 16415 Fireball (chance 101: 1.8 x weapon speed % in the main hand, 1.6 x in the off hand); fc-site tooltip: the effect; Forever's rate not checked"
    },
@@ -909,6 +923,8 @@
     "min_damage": 42,
     "max_damage": 42,
     "school": "physical",
+    "damage_school": "physical",
+    "damage_kind": "item_proc",
     "status": "placeholder",
     "source": "fc-site tooltip: the effect; no rate known: 3 per minute on ranged hits, the rate cmangos gives the Classic ranged-weapon procs (Shadow Shot, Fire Blast, ...)"
    },
@@ -1075,6 +1091,8 @@
     "min_damage": 35,
     "max_damage": 35,
     "school": "shadow",
+    "damage_school": "shadow",
+    "damage_kind": "item_proc",
     "status": "sourced",
     "source": "cmangos classic-db z2815: spell 16409 Shadow Bolt (chance 101: 1.8 x weapon speed % in the main hand, 1.6 x in the off hand); fc-site tooltip: the effect; Forever's rate not checked"
    },
@@ -1464,6 +1482,8 @@
     "min_damage": 75,
     "max_damage": 75,
     "school": "frost",
+    "damage_school": "frost",
+    "damage_kind": "item_proc",
     "status": "sourced",
     "source": "cmangos classic-db z2815: spell 20869 Frost Blast (chance 101: 1.8 x weapon speed % in the main hand, 1.6 x in the off hand); fc-site tooltip: the effect; Forever's rate not checked"
    },
@@ -1530,6 +1550,8 @@
     "min_damage": 42,
     "max_damage": 42,
     "school": "fire",
+    "damage_school": "fire",
+    "damage_kind": "item_proc",
     "status": "sourced",
     "source": "cmangos classic-db z2815: spell 13442 Firebolt (chance 101: 1.8 x weapon speed % in the main hand, 1.6 x in the off hand); fc-site tooltip: the effect; Forever's rate not checked"
    },
@@ -1592,6 +1614,8 @@
     "min_damage": 23,
     "max_damage": 33,
     "school": "nature",
+    "damage_school": "nature",
+    "damage_kind": "item_proc",
     "status": "sourced",
     "source": "cmangos classic-db z2815: spell 29636 Venom Shot (3 per minute, ranged hits); fc-site tooltip: the effect; Forever's rate not checked"
    },
@@ -1633,6 +1657,8 @@
     "school": "nature",
     "dot_damage": 28,
     "dot_seconds": 12,
+    "damage_school": "nature",
+    "damage_kind": "item_proc",
     "status": "sourced",
     "source": "cmangos classic-db z2815: spell 18197 Poison (chance 101: 1.8 x weapon speed % in the main hand, 1.6 x in the off hand); fc-site tooltip: the effect; Forever's rate not checked"
    },
@@ -1731,6 +1757,8 @@
     "min_damage": 45,
     "max_damage": 45,
     "school": "physical",
+    "damage_school": "physical",
+    "damage_kind": "item_proc",
     "status": "placeholder",
     "source": "fc-site tooltip: the effect; no rate known: the Classic default for a chance on hit (1.8 x weapon speed % in the main hand, 1.6 x in the off hand)"
    },
@@ -1832,6 +1860,8 @@
     "school": "physical",
     "dot_damage": 85,
     "dot_seconds": 30,
+    "damage_school": "physical",
+    "damage_kind": "item_proc",
     "status": "sourced",
     "source": "cmangos classic-db z2815: spell 16403 Rend (chance 101: 1.8 x weapon speed % in the main hand, 1.6 x in the off hand); fc-site tooltip: the effect; Forever's rate not checked"
    },
@@ -2030,6 +2060,8 @@
     "min_damage": 77,
     "max_damage": 77,
     "school": "shadow",
+    "damage_school": "shadow",
+    "damage_kind": "item_proc",
     "status": "sourced",
     "source": "cmangos classic-db z2815: spell 13440 Shadow Bolt (chance 101: 1.8 x weapon speed % in the main hand, 1.6 x in the off hand); fc-site tooltip: the effect; Forever's rate not checked"
    },
@@ -2151,6 +2183,8 @@
     "school": "nature",
     "dot_damage": 42,
     "dot_seconds": 9,
+    "damage_school": "nature",
+    "damage_kind": "item_proc",
     "status": "sourced",
     "source": "cmangos classic-db z2815: spell 8313 Poison (chance 101: 1.8 x weapon speed % in the main hand, 1.6 x in the off hand); fc-site tooltip: the effect; Forever's rate not checked"
    },
@@ -2228,6 +2262,8 @@
     "min_damage": 39,
     "max_damage": 59,
     "school": "holyfire",
+    "damage_school": "holy",
+    "damage_kind": "item_proc",
     "status": "placeholder",
     "source": "fc-site tooltip: the effect; no rate known: the Classic default for a chance on hit (1.8 x weapon speed % in the main hand, 1.6 x in the off hand)"
    },
@@ -2707,6 +2743,8 @@
     "min_damage": 91,
     "max_damage": 91,
     "school": "physical",
+    "damage_school": "physical",
+    "damage_kind": "item_proc",
     "status": "placeholder",
     "source": "fc-site tooltip: the effect; no rate known: the Classic default for a chance on hit (1.8 x weapon speed % in the main hand, 1.6 x in the off hand)"
    },
@@ -3047,6 +3085,8 @@
     "min_damage": 22,
     "max_damage": 34,
     "school": "fire",
+    "damage_school": "fire",
+    "damage_kind": "item_proc",
     "status": "sourced",
     "source": "cmangos classic-db z2815: spell 29633 Fire Blast (3 per minute, ranged hits); fc-site tooltip: the effect; Forever's rate not checked"
    },
@@ -3088,6 +3128,8 @@
     "min_damage": 196,
     "max_damage": 196,
     "school": "physical",
+    "damage_school": "physical",
+    "damage_kind": "item_proc",
     "status": "sourced",
     "source": "cmangos classic-db z2815: spell 12731 Strength of Stone (chance 101: 1.8 x weapon speed % in the main hand, 1.6 x in the off hand); fc-site tooltip: the effect; Forever's rate not checked"
    },
@@ -3129,6 +3171,8 @@
     "min_damage": 19,
     "max_damage": 37,
     "school": "nature",
+    "damage_school": "nature",
+    "damage_kind": "item_proc",
     "status": "sourced",
     "source": "cmangos classic-db z2815: spell 13482 Lightning Bolt (chance 101: 1.8 x weapon speed % in the main hand, 1.6 x in the off hand); fc-site tooltip: the effect; Forever's rate not checked"
    },
@@ -3254,6 +3298,8 @@
     "min_damage": 84,
     "max_damage": 84,
     "school": "nature",
+    "damage_school": "nature",
+    "damage_kind": "item_proc",
     "status": "sourced",
     "source": "cmangos classic-db z2815: spell 3742 Static Electricity (chance 101: 1.8 x weapon speed % in the main hand, 1.6 x in the off hand); fc-site tooltip: the effect; Forever's rate not checked"
    },
@@ -3295,6 +3341,8 @@
     "min_damage": 164,
     "max_damage": 184,
     "school": "physical",
+    "damage_school": "physical",
+    "damage_kind": "item_proc",
     "status": "sourced",
     "source": "cmangos classic-db z2815: spell 18206 Fatal Wound (chance 101: 1.8 x weapon speed % in the main hand, 1.6 x in the off hand); fc-site tooltip: the effect; Forever's rate not checked"
    },
@@ -3336,6 +3384,8 @@
     "min_damage": 294,
     "max_damage": 294,
     "school": "physical",
+    "damage_school": "physical",
+    "damage_kind": "item_proc",
     "status": "sourced",
     "source": "cmangos classic-db z2815: spell 56 Stun (chance 101: 1.8 x weapon speed % in the main hand, 1.6 x in the off hand); fc-site tooltip: the effect; Forever's rate not checked"
    },
@@ -3383,6 +3433,8 @@
     "min_damage": 70,
     "max_damage": 70,
     "school": "physical",
+    "damage_school": "physical",
+    "damage_kind": "item_proc",
     "status": "sourced",
     "source": "cmangos classic-db z2815: spell 16405 Wound (chance 101: 1.8 x weapon speed % in the main hand, 1.6 x in the off hand); fc-site tooltip: the effect; Forever's rate not checked"
    },
@@ -3649,6 +3701,8 @@
     "min_damage": 42,
     "max_damage": 42,
     "school": "nature",
+    "damage_school": "nature",
+    "damage_kind": "item_proc",
     "status": "sourced",
     "source": "cmangos classic-db z2815: spell 13532 Thunder Clap (chance 101: 1.8 x weapon speed % in the main hand, 1.6 x in the off hand); fc-site tooltip: the effect; Forever's rate not checked"
    },
@@ -3694,6 +3748,8 @@
     "min_damage": 77,
     "max_damage": 105,
     "school": "nature",
+    "damage_school": "nature",
+    "damage_kind": "item_proc",
     "status": "sourced",
     "source": "cmangos classic-db z2815: spell 18081 Lightning Bolt (chance 101: 1.8 x weapon speed % in the main hand, 1.6 x in the off hand); fc-site tooltip: the effect; Forever's rate not checked"
    },
@@ -3888,6 +3944,8 @@
     "attack_power": 102,
     "haste_percent": 6,
     "duration": 15,
+    "damage_school": "physical",
+    "damage_kind": "item_proc",
     "status": "sourced",
     "source": "cmangos classic-db z2815: spell 12686 Enrage (chance 101: 1.8 x weapon speed % in the main hand, 1.6 x in the off hand); fc-site tooltip: the effect; Forever's rate not checked"
    },
@@ -4186,6 +4244,8 @@
     "min_damage": 34,
     "max_damage": 50,
     "school": "frost",
+    "damage_school": "frost",
+    "damage_kind": "item_proc",
     "status": "sourced",
     "source": "cmangos classic-db z2815: spell 13439 Frostbolt (chance 101: 1.8 x weapon speed % in the main hand, 1.6 x in the off hand); fc-site tooltip: the effect; Forever's rate not checked"
    },
@@ -4227,6 +4287,8 @@
     "school": "physical",
     "dot_damage": 70,
     "dot_seconds": 7,
+    "damage_school": "physical",
+    "damage_kind": "item_proc",
     "status": "sourced",
     "source": "cmangos classic-db z2815: spell 18075 Rend (chance 101: 1.8 x weapon speed % in the main hand, 1.6 x in the off hand); fc-site tooltip: the effect; Forever's rate not checked"
    },
@@ -4297,6 +4359,8 @@
     "school": "fire",
     "dot_damage": 14,
     "dot_seconds": 7,
+    "damage_school": "fire",
+    "damage_kind": "item_proc",
     "status": "sourced",
     "source": "cmangos classic-db z2815: spell 16413 Fireball (chance 101: 1.8 x weapon speed % in the main hand, 1.6 x in the off hand); fc-site tooltip: the effect; Forever's rate not checked"
    },
@@ -4356,6 +4420,8 @@
     "procs_per_minute": 1.7,
     "dot_damage": 90,
     "dot_seconds": 3,
+    "damage_school": "shadow",
+    "damage_kind": "item_proc",
     "status": "sourced",
     "source": "cmangos classic-db z2815: spell 18088 Corruption (1.7 per minute); fc-site tooltip: the effect; Forever's rate not checked"
    },
@@ -4926,6 +4992,8 @@
     "min_damage": 28,
     "max_damage": 28,
     "school": "shadow",
+    "damage_school": "shadow",
+    "damage_kind": "item_proc",
     "status": "sourced",
     "source": "cmangos classic-db z2815: spell 16408 Shadow Bolt (chance 101: 1.8 x weapon speed % in the main hand, 1.6 x in the off hand); fc-site tooltip: the effect; Forever's rate not checked"
    },
@@ -5397,6 +5465,8 @@
     "name": "ironfoe",
     "procs_per_minute": 0.8,
     "extra_attacks": 2,
+    "damage_school": "physical",
+    "damage_kind": "item_proc",
     "status": "sourced",
     "source": "cmangos classic-db z2815: spell 15494 Fury of Forgewright (0.8 per minute); fc-site tooltip: the effect; Forever's rate not checked"
    },
@@ -5803,6 +5873,8 @@
     "min_damage": 35,
     "max_damage": 35,
     "school": "physical",
+    "damage_school": "physical",
+    "damage_kind": "item_proc",
     "status": "sourced",
     "source": "cmangos classic-db z2815: spell 16433 Wound (chance 101: 1.8 x weapon speed % in the main hand, 1.6 x in the off hand); fc-site tooltip: the effect; Forever's rate not checked"
    },
@@ -6214,6 +6286,8 @@
     "min_damage": 182,
     "max_damage": 182,
     "school": "fire",
+    "damage_school": "fire",
+    "damage_kind": "item_proc",
     "status": "sourced",
     "source": "cmangos classic-db z2815: spell 18086 Firebolt (chance 101: 1.8 x weapon speed % in the main hand, 1.6 x in the off hand); fc-site tooltip: the effect; Forever's rate not checked"
    },
@@ -6363,6 +6437,8 @@
     "min_damage": 133,
     "max_damage": 175,
     "school": "fire",
+    "damage_school": "fire",
+    "damage_kind": "item_proc",
     "status": "sourced",
     "source": "cmangos classic-db z2815: spell 16559 Flame Wrath (chance 101: 1.8 x weapon speed % in the main hand, 1.6 x in the off hand); fc-site tooltip: the effect; Forever's rate not checked"
    },
@@ -6524,6 +6600,8 @@
     "name": "hand_of_justice",
     "chance_percent": 1,
     "extra_attacks": 1,
+    "damage_school": "physical",
+    "damage_kind": "item_proc",
     "status": "sourced",
     "source": "fc-site tooltip: 1% chance"
    },
@@ -6572,6 +6650,8 @@
     "min_damage": 109,
     "max_damage": 109,
     "school": "physical",
+    "damage_school": "physical",
+    "damage_kind": "item_proc",
     "status": "placeholder",
     "source": "fc-site tooltip: the effect; no rate known: the Classic default for a chance on hit (1.8 x weapon speed % in the main hand, 1.6 x in the off hand)"
    },
@@ -6616,6 +6696,8 @@
     "normalized": true,
     "attack_power": 84,
     "duration": 10,
+    "damage_school": "physical",
+    "damage_kind": "item_proc",
     "status": "sourced",
     "source": "cmangos classic-db z2815: spell 15602 Lord General's Sword (chance 101: 1.8 x weapon speed % in the main hand, 1.6 x in the off hand); fc-site tooltip: the effect; Forever's rate not checked"
    },
@@ -6995,6 +7077,8 @@
     "min_damage": 74,
     "max_damage": 122,
     "school": "nature",
+    "damage_school": "nature",
+    "damage_kind": "item_proc",
     "status": "sourced",
     "source": "cmangos classic-db z2815: spell 18089 Lightning Bolt (chance 101: 1.8 x weapon speed % in the main hand, 1.6 x in the off hand); fc-site tooltip: the effect; Forever's rate not checked"
    },
@@ -7977,6 +8061,8 @@
     "school": "fire",
     "dot_damage": 18,
     "dot_seconds": 6,
+    "damage_school": "fire",
+    "damage_kind": "item_proc",
     "status": "sourced",
     "source": "cmangos classic-db z2815: spell 15662 Fireball (chance 101: 1.8 x weapon speed % in the main hand, 1.6 x in the off hand); fc-site tooltip: the effect; Forever's rate not checked"
    },
@@ -8189,6 +8275,8 @@
     "school": "physical",
     "dot_damage": 161,
     "dot_seconds": 7,
+    "damage_school": "physical",
+    "damage_kind": "item_proc",
     "status": "sourced",
     "source": "cmangos classic-db z2815: spell 14118 Rend (chance 101: 1.8 x weapon speed % in the main hand, 1.6 x in the off hand); fc-site tooltip: the effect; Forever's rate not checked"
    },
@@ -8280,6 +8368,8 @@
     "min_damage": 56,
     "max_damage": 56,
     "school": "fire",
+    "damage_school": "fire",
+    "damage_kind": "item_proc",
     "status": "sourced",
     "source": "cmangos classic-db z2815: spell 16454 Searing Blast (chance 101: 1.8 x weapon speed % in the main hand, 1.6 x in the off hand); fc-site tooltip: the effect; Forever's rate not checked"
    },
@@ -8621,6 +8711,8 @@
     "min_damage": 373,
     "max_damage": 523,
     "school": "physical",
+    "damage_school": "physical",
+    "damage_kind": "item_proc",
     "status": "sourced",
     "source": "cmangos classic-db z2815: spell 16549 Wound (1 per minute); fc-site tooltip: the effect; Forever's rate not checked"
    },
@@ -8996,6 +9088,8 @@
     "min_damage": 4,
     "max_damage": 4,
     "school": "fire",
+    "damage_school": "fire",
+    "damage_kind": "item_proc",
     "status": "sourced",
     "source": "fc-site tooltip: 100% chance"
    },
@@ -9041,6 +9135,8 @@
     "min_damage": 3,
     "max_damage": 3,
     "school": "lightning",
+    "damage_school": "nature",
+    "damage_kind": "item_proc",
     "status": "sourced",
     "source": "fc-site tooltip: 100% chance"
    },
@@ -9433,6 +9529,8 @@
     "normalized": true,
     "dot_damage": 200,
     "dot_seconds": 30,
+    "damage_school": "fire",
+    "damage_kind": "item_proc",
     "status": "sourced",
     "source": "cmangos classic-db z2815: spell 16898 Blaze (chance 101: 1.8 x weapon speed % in the main hand, 1.6 x in the off hand); fc-site tooltip: the effect; Forever's rate not checked"
    },
@@ -9558,6 +9656,8 @@
     "normalized": true,
     "strength": 120,
     "duration": 30,
+    "damage_school": "physical",
+    "damage_kind": "item_proc",
     "status": "sourced",
     "source": "cmangos classic-db z2815: spell 16916 Strength of the Champion (chance 101: 1.8 x weapon speed % in the main hand, 1.6 x in the off hand); fc-site tooltip: the effect; Forever's rate not checked"
    },
@@ -9598,6 +9698,8 @@
     "school": "physical",
     "dot_damage": 98,
     "dot_seconds": 7,
+    "damage_school": "physical",
+    "damage_kind": "item_proc",
     "status": "sourced",
     "source": "cmangos classic-db z2815: spell 13318 Rend (chance 101: 1.8 x weapon speed % in the main hand, 1.6 x in the off hand); fc-site tooltip: the effect; Forever's rate not checked"
    },
@@ -9645,6 +9747,8 @@
     "school": "fire",
     "dot_damage": 36,
     "dot_seconds": 6,
+    "damage_school": "fire",
+    "damage_kind": "item_proc",
     "status": "sourced",
     "source": "cmangos classic-db z2815: spell 18082 Fireball (chance 101: 1.8 x weapon speed % in the main hand, 1.6 x in the off hand); fc-site tooltip: the effect; Forever's rate not checked"
    },
@@ -9714,6 +9818,8 @@
     "min_damage": 105,
     "max_damage": 145,
     "school": "nature",
+    "damage_school": "nature",
+    "damage_kind": "item_proc",
     "status": "sourced",
     "source": "cmangos classic-db z2815: spell 16921 Chain Lightning (chance 101: 1.8 x weapon speed % in the main hand, 1.6 x in the off hand); fc-site tooltip: the effect; Forever's rate not checked"
    },
@@ -10617,6 +10723,8 @@
     "min_damage": 32,
     "max_damage": 45,
     "school": "fire",
+    "damage_school": "fire",
+    "damage_kind": "item_proc",
     "status": "sourced",
     "source": "cmangos classic-db z2815: spell 29635 Flaming Shell (3 per minute, ranged hits); fc-site tooltip: the effect; Forever's rate not checked"
    },
@@ -10661,6 +10769,8 @@
     "min_damage": 160,
     "max_damage": 250,
     "school": "frost",
+    "damage_school": "frost",
+    "damage_kind": "item_proc",
     "status": "sourced",
     "source": "cmangos classic-db z2815: spell 19260 Frost Blast (chance 101: 1.8 x weapon speed % in the main hand, 1.6 x in the off hand); fc-site tooltip: the effect; Forever's rate not checked"
    },
@@ -11074,6 +11184,8 @@
     "school": "nature",
     "dot_damage": 105,
     "dot_seconds": 15,
+    "damage_school": "nature",
+    "damage_kind": "item_proc",
     "status": "sourced",
     "source": "cmangos classic-db z2815: spell 18203 Poison (chance 101: 1.8 x weapon speed % in the main hand, 1.6 x in the off hand); fc-site tooltip: the effect; Forever's rate not checked"
    },
@@ -11414,6 +11526,8 @@
     "creature": "undead",
     "creature_attack_power": 100,
     "duration": 10,
+    "damage_school": "physical",
+    "damage_kind": "item_proc",
     "status": "sourced",
     "source": "cmangos classic-db z2815: spell 17352 Argent Avenger (1 per minute); fc-site tooltip: the effect; Forever's rate not checked"
    },
@@ -11808,6 +11922,8 @@
     "school": "shadow",
     "dot_damage": 102,
     "dot_seconds": 6,
+    "damage_school": "shadow",
+    "damage_kind": "item_proc",
     "status": "sourced",
     "source": "cmangos classic-db z2815: spell 17483 Shadow Bolt (chance 101: 1.8 x weapon speed % in the main hand, 1.6 x in the off hand); fc-site tooltip: the effect; Forever's rate not checked"
    },
@@ -12545,6 +12661,8 @@
     "normalized": true,
     "strength": 53,
     "duration": 20,
+    "damage_school": "physical",
+    "damage_kind": "item_proc",
     "status": "sourced",
     "source": "cmangos classic-db z2815: spell 17500 Malown's Slam (chance 101: 1.8 x weapon speed % in the main hand, 1.6 x in the off hand); fc-site tooltip: the effect; Forever's rate not checked"
    },
@@ -13537,6 +13655,8 @@
     "min_damage": 40.7,
     "max_damage": 40.7,
     "school": "frost",
+    "damage_school": "frost",
+    "damage_kind": "item_proc",
     "status": "sourced",
     "source": "fc-site tooltip: 100% chance"
    },
@@ -14057,6 +14177,8 @@
     "min_damage": 22,
     "max_damage": 33,
     "school": "frost",
+    "damage_school": "frost",
+    "damage_kind": "item_proc",
     "status": "sourced",
     "source": "fc-site tooltip: 100% chance"
    },
@@ -14097,6 +14219,8 @@
     "school": "nature",
     "dot_damage": 168,
     "dot_seconds": 12,
+    "damage_school": "nature",
+    "damage_kind": "item_proc",
     "status": "sourced",
     "source": "cmangos classic-db z2815: spell 18289 Creeping Mold (chance 101: 1.8 x weapon speed % in the main hand, 1.6 x in the off hand); fc-site tooltip: the effect; Forever's rate not checked"
    },
@@ -14142,6 +14266,8 @@
     "min_damage": 105,
     "max_damage": 105,
     "school": "frost",
+    "damage_school": "frost",
+    "damage_kind": "item_proc",
     "status": "sourced",
     "source": "cmangos classic-db z2815: spell 18276 Frost Blast (1 per minute); fc-site tooltip: the effect; Forever's rate not checked"
    },
@@ -14620,6 +14746,8 @@
     "min_damage": 105,
     "max_damage": 105,
     "school": "frost",
+    "damage_school": "frost",
+    "damage_kind": "item_proc",
     "status": "sourced",
     "source": "cmangos classic-db z2815: spell 18276 Frost Blast (1 per minute); fc-site tooltip: the effect; Forever's rate not checked"
    },
@@ -14818,6 +14946,8 @@
     "school": "shadow",
     "dot_damage": 105,
     "dot_seconds": 14,
+    "damage_school": "shadow",
+    "damage_kind": "item_proc",
     "status": "sourced",
     "source": "cmangos classic-db z2815: spell 18633 Weakening Disease (chance 101: 1.8 x weapon speed % in the main hand, 1.6 x in the off hand); fc-site tooltip: the effect; Forever's rate not checked"
    },
@@ -14958,6 +15088,8 @@
     "school": "shadow",
     "dot_damage": 245,
     "dot_seconds": 5,
+    "damage_school": "shadow",
+    "damage_kind": "item_proc",
     "status": "sourced",
     "source": "cmangos classic-db z2815: spell 18652 Siphon Health (chance 101: 1.8 x weapon speed % in the main hand, 1.6 x in the off hand); fc-site tooltip: the effect; Forever's rate not checked"
    },
@@ -15119,6 +15251,8 @@
     "procs_per_minute": 1,
     "dot_damage": 84,
     "dot_seconds": 9,
+    "damage_school": "shadow",
+    "damage_kind": "item_proc",
     "status": "sourced",
     "source": "cmangos classic-db z2815: spell 18656 Corruption (1 per minute); fc-site tooltip: the effect; Forever's rate not checked"
    },
@@ -17005,6 +17139,8 @@
     "min_damage": 211,
     "max_damage": 293,
     "school": "nature",
+    "damage_school": "nature",
+    "damage_kind": "item_proc",
     "status": "sourced",
     "source": "cmangos classic-db z2815: spell 19874 Lightning Bolt (chance 101: 1.8 x weapon speed % in the main hand, 1.6 x in the off hand); fc-site tooltip: the effect; Forever's rate not checked"
    },
@@ -17292,6 +17428,8 @@
     "school": "physical",
     "dot_damage": 80,
     "dot_seconds": 30,
+    "damage_school": "physical",
+    "damage_kind": "item_proc",
     "status": "sourced",
     "source": "cmangos classic-db z2815: spell 16406 Rend (chance 101: 1.8 x weapon speed % in the main hand, 1.6 x in the off hand); fc-site tooltip: the effect; Forever's rate not checked"
    },
@@ -17332,6 +17470,8 @@
     "school": "nature",
     "dot_damage": 105,
     "dot_seconds": 10,
+    "damage_school": "nature",
+    "damage_kind": "item_proc",
     "status": "sourced",
     "source": "cmangos classic-db z2815: spell 20586 Windreaper (chance 101: 1.8 x weapon speed % in the main hand, 1.6 x in the off hand); fc-site tooltip: the effect; Forever's rate not checked"
    },
@@ -17559,6 +17699,8 @@
     "min_damage": 21,
     "max_damage": 31,
     "school": "shadow",
+    "damage_school": "shadow",
+    "damage_kind": "item_proc",
     "status": "sourced",
     "source": "cmangos classic-db z2815: spell 29632 Shadow Shot (3 per minute, ranged hits); fc-site tooltip: the effect; Forever's rate not checked"
    },
@@ -19821,6 +19963,8 @@
     "school": "nature",
     "dot_damage": 80,
     "dot_seconds": 20,
+    "damage_school": "nature",
+    "damage_kind": "item_proc",
     "status": "sourced",
     "source": "cmangos classic-db z2815: spell 17511 Poison (chance 101: 1.8 x weapon speed % in the main hand, 1.6 x in the off hand); fc-site tooltip: the effect; Forever's rate not checked"
    },
@@ -20070,6 +20214,8 @@
     "min_damage": 105,
     "max_damage": 175,
     "school": "shadow",
+    "damage_school": "shadow",
+    "damage_kind": "item_proc",
     "status": "sourced",
     "source": "cmangos classic-db z2815: spell 18138 Shadow Bolt (0.8 per minute); fc-site tooltip: the effect; Forever's rate not checked"
    },
@@ -20112,6 +20258,8 @@
     "min_damage": 197,
     "max_damage": 275,
     "school": "physical",
+    "damage_school": "physical",
+    "damage_kind": "item_proc",
     "status": "sourced",
     "source": "cmangos classic-db z2815: spell 21140 Fatal Wound (0.6 per minute); fc-site tooltip: the effect; Forever's rate not checked"
    },
@@ -20184,6 +20332,8 @@
     "school": "fire",
     "dot_damage": 16,
     "dot_seconds": 8,
+    "damage_school": "fire",
+    "damage_kind": "item_proc",
     "status": "sourced",
     "source": "cmangos classic-db z2815: spell 21159 Fireball (1 per minute); fc-site tooltip: the effect; Forever's rate not checked"
    },
@@ -20303,6 +20453,8 @@
     "name": "thrash_blade",
     "procs_per_minute": 1,
     "extra_attacks": 1,
+    "damage_school": "physical",
+    "damage_kind": "item_proc",
     "status": "sourced",
     "source": "cmangos classic-db z2815: spell 21919 Thrash (1 per minute); fc-site tooltip: the effect; Forever's rate not checked"
    },
@@ -20343,6 +20495,8 @@
     "school": "physical",
     "dot_damage": 210,
     "dot_seconds": 7,
+    "damage_school": "physical",
+    "damage_kind": "item_proc",
     "status": "sourced",
     "source": "cmangos classic-db z2815: spell 21949 Rend (chance 101: 1.8 x weapon speed % in the main hand, 1.6 x in the off hand); fc-site tooltip: the effect; Forever's rate not checked"
    },
@@ -20388,6 +20542,8 @@
     "school": "nature",
     "dot_damage": 91,
     "dot_seconds": 7,
+    "damage_school": "nature",
+    "damage_kind": "item_proc",
     "status": "sourced",
     "source": "cmangos classic-db z2815: spell 21952 Poison (chance 101: 1.8 x weapon speed % in the main hand, 1.6 x in the off hand); fc-site tooltip: the effect; Forever's rate not checked"
    },
@@ -20506,6 +20662,8 @@
     "min_damage": 55,
     "max_damage": 85,
     "school": "shadow",
+    "damage_school": "shadow",
+    "damage_kind": "item_proc",
     "status": "sourced",
     "source": "cmangos classic-db z2815: spell 18205 Shadow Bolt (chance 101: 1.8 x weapon speed % in the main hand, 1.6 x in the off hand); fc-site tooltip: the effect; Forever's rate not checked"
    },
@@ -20551,6 +20709,8 @@
     "min_damage": 23,
     "max_damage": 33,
     "school": "nature",
+    "damage_school": "nature",
+    "damage_kind": "item_proc",
     "status": "sourced",
     "source": "cmangos classic-db z2815: spell 29637 Keeper's Sting (3 per minute, ranged hits); fc-site tooltip: the effect; Forever's rate not checked"
    },
@@ -20620,6 +20780,8 @@
     "min_damage": 168,
     "max_damage": 168,
     "school": "physical",
+    "damage_school": "physical",
+    "damage_kind": "item_proc",
     "status": "sourced",
     "source": "cmangos classic-db z2815: spell 21961 Wound (chance 101: 1.8 x weapon speed % in the main hand, 1.6 x in the off hand); fc-site tooltip: the effect; Forever's rate not checked"
    },
@@ -21316,6 +21478,8 @@
     "school": "physical",
     "dot_damage": 105,
     "dot_seconds": 5,
+    "damage_school": "physical",
+    "damage_kind": "item_proc",
     "status": "sourced",
     "source": "cmangos classic-db z2815: spell 22639 Eskhandar's Rake (chance 101: 1.8 x weapon speed % in the main hand, 1.6 x in the off hand); fc-site tooltip: the effect; Forever's rate not checked"
    },
@@ -22005,6 +22169,8 @@
     "min_damage": 70,
     "max_damage": 70,
     "school": "nature",
+    "damage_school": "nature",
+    "damage_kind": "item_proc",
     "status": "placeholder",
     "source": "fc-site tooltip: the effect; no rate known: the Classic default for a chance on hit (1.8 x weapon speed % in the main hand, 1.6 x in the off hand)"
    },
@@ -22186,6 +22352,8 @@
     "creature": "dragonkin",
     "creature_attack_power": 36,
     "duration": 10,
+    "damage_school": "physical",
+    "damage_kind": "item_proc",
     "status": "sourced",
     "source": "cmangos classic-db z2815: spell 22850 Sanctuary (chance 101: 1.8 x weapon speed % in the main hand, 1.6 x in the off hand); fc-site tooltip: the effect; Forever's rate not checked"
    },
@@ -22827,6 +22995,8 @@
     "min_damage": 2,
     "max_damage": 2,
     "school": "arcane",
+    "damage_school": "arcane",
+    "damage_kind": "item_proc",
     "status": "sourced",
     "source": "fc-site tooltip: 100% chance"
    },
@@ -22952,6 +23122,8 @@
     "min_damage": 49,
     "max_damage": 49,
     "school": "physical",
+    "damage_school": "physical",
+    "damage_kind": "item_proc",
     "status": "placeholder",
     "source": "fc-site tooltip: the effect; no rate known: 3 per minute on ranged hits, the rate cmangos gives the Classic ranged-weapon procs (Shadow Shot, Fire Blast, ...)"
    },
@@ -24244,6 +24416,8 @@
     "min_damage": 33,
     "max_damage": 51,
     "school": "arcane",
+    "damage_school": "arcane",
+    "damage_kind": "item_proc",
     "status": "placeholder",
     "source": "fc-site tooltip: the effect; no rate known: the Classic default for a chance on hit (1.8 x weapon speed % in the main hand, 1.6 x in the off hand)"
    },
@@ -26423,6 +26597,8 @@
     "min_damage": 300,
     "max_damage": 300,
     "school": "nature",
+    "damage_school": "nature",
+    "damage_kind": "item_proc",
     "status": "sourced",
     "source": "cmangos classic-db z2815: spell 21992 Thunderfury (6 per minute); fc-site tooltip: the effect; Forever's rate not checked"
    },
@@ -27261,6 +27437,8 @@
     "min_damage": 161,
     "max_damage": 301,
     "school": "shadow",
+    "damage_school": "shadow",
+    "damage_kind": "item_proc",
     "status": "sourced",
     "source": "cmangos classic-db z2815: spell 18211 Shadow Bolt (0.4 per minute); fc-site tooltip: the effect; Forever's rate not checked"
    },
@@ -27345,6 +27523,8 @@
     "chance_percent": 1.6,
     "min_damage": 200,
     "max_damage": 300,
+    "damage_school": "nature",
+    "damage_kind": "item_proc",
     "status": "placeholder",
     "source": "wcl-log (Elder Tangleclaw, 11 Dec 2026): 5 procs in 308 landed weapon hits"
    },
@@ -27773,6 +27953,8 @@
     "min_damage": 200,
     "max_damage": 300,
     "school": "physical",
+    "damage_school": "physical",
+    "damage_kind": "item_proc",
     "status": "sourced",
     "source": "cmangos classic-db z2815: spell 24388 Brain Damage (1 per minute); fc-site tooltip: the effect; Forever's rate not checked"
    },
@@ -36419,6 +36601,8 @@
     "chance_percent": 1.9,
     "min_damage": 112,
     "max_damage": 168,
+    "damage_school": "fire",
+    "damage_kind": "item_proc",
     "status": "placeholder",
     "source": "wcl-log (Elder Tangleclaw, 11 Dec 2026): 6 procs in 308 landed weapon hits"
    },
@@ -42791,6 +42975,8 @@
     "min_damage": 105,
     "max_damage": 175,
     "school": "shadow",
+    "damage_school": "shadow",
+    "damage_kind": "item_proc",
     "status": "placeholder",
     "source": "fc-site tooltip: the effect; no rate known: the Classic default for a chance on hit (1.8 x weapon speed % in the main hand, 1.6 x in the off hand)"
    },
@@ -42852,6 +43038,8 @@
     "min_damage": 69,
     "max_damage": 81,
     "school": "arcane",
+    "damage_school": "arcane",
+    "damage_kind": "item_proc",
     "status": "placeholder",
     "source": "fc-site tooltip: the effect; no rate known: the Classic default for a chance on hit (1.8 x weapon speed % in the main hand, 1.6 x in the off hand)"
    },
@@ -43188,6 +43376,8 @@
     "min_damage": 39,
     "max_damage": 59,
     "school": "holystorm",
+    "damage_school": "holy",
+    "damage_kind": "item_proc",
     "status": "placeholder",
     "source": "fc-site tooltip: the effect; no rate known: the Classic default for a chance on hit (1.8 x weapon speed % in the main hand, 1.6 x in the off hand)"
    },
@@ -46117,6 +46307,8 @@
     "min_damage": 14,
     "max_damage": 14,
     "school": "physical",
+    "damage_school": "physical",
+    "damage_kind": "item_proc",
     "status": "placeholder",
     "source": "fc-site tooltip: the effect; no rate known: 3 per minute on ranged hits, the rate cmangos gives the Classic ranged-weapon procs (Shadow Shot, Fire Blast, ...)"
    },
@@ -46350,6 +46542,8 @@
     "min_damage": 70,
     "max_damage": 70,
     "school": "physical",
+    "damage_school": "physical",
+    "damage_kind": "item_proc",
     "status": "placeholder",
     "source": "fc-site tooltip: the effect; no rate known: the Classic default for a chance on hit (1.8 x weapon speed % in the main hand, 1.6 x in the off hand)"
    },
@@ -46394,6 +46588,8 @@
     "min_damage": 70,
     "max_damage": 70,
     "school": "nature",
+    "damage_school": "nature",
+    "damage_kind": "item_proc",
     "status": "placeholder",
     "source": "fc-site tooltip: the effect; no rate known: the Classic default for a chance on hit (1.8 x weapon speed % in the main hand, 1.6 x in the off hand)"
    },
@@ -48688,6 +48884,8 @@
     "min_damage": 50,
     "max_damage": 76,
     "school": "nature",
+    "damage_school": "nature",
+    "damage_kind": "item_proc",
     "status": "placeholder",
     "source": "fc-site tooltip: the effect; no rate known: the Classic default for a chance on hit (1.8 x weapon speed % in the main hand, 1.6 x in the off hand)"
    },
@@ -48729,6 +48927,8 @@
     "min_damage": 100,
     "max_damage": 152,
     "school": "nature",
+    "damage_school": "nature",
+    "damage_kind": "item_proc",
     "status": "placeholder",
     "source": "fc-site tooltip: the effect; no rate known: the Classic default for a chance on hit (1.8 x weapon speed % in the main hand, 1.6 x in the off hand)"
    },
@@ -48770,6 +48970,8 @@
     "min_damage": 50,
     "max_damage": 76,
     "school": "nature",
+    "damage_school": "nature",
+    "damage_kind": "item_proc",
     "status": "placeholder",
     "source": "fc-site tooltip: the effect; no rate known: the Classic default for a chance on hit (1.8 x weapon speed % in the main hand, 1.6 x in the off hand)"
    },
@@ -48812,6 +49014,8 @@
     "min_damage": 36,
     "max_damage": 36,
     "school": "physical",
+    "damage_school": "physical",
+    "damage_kind": "item_proc",
     "status": "placeholder",
     "source": "fc-site tooltip: the effect; no rate known: 3 per minute on ranged hits, the rate cmangos gives the Classic ranged-weapon procs (Shadow Shot, Fire Blast, ...)"
    },
@@ -49137,6 +49341,8 @@
     "min_damage": 98,
     "max_damage": 98,
     "school": "physical",
+    "damage_school": "physical",
+    "damage_kind": "item_proc",
     "status": "placeholder",
     "source": "fc-site tooltip: the effect; no rate known: the Classic default for a chance on hit (1.8 x weapon speed % in the main hand, 1.6 x in the off hand)"
    },
@@ -49201,6 +49407,8 @@
     "school": "nature",
     "dot_damage": 168,
     "dot_seconds": 7,
+    "damage_school": "nature",
+    "damage_kind": "item_proc",
     "status": "placeholder",
     "source": "fc-site tooltip: the effect; no rate known: the Classic default for a chance on hit (1.8 x weapon speed % in the main hand, 1.6 x in the off hand)"
    },
@@ -49500,6 +49708,8 @@
     "min_damage": 1,
     "max_damage": 111,
     "school": "fire",
+    "damage_school": "fire",
+    "damage_kind": "item_proc",
     "status": "placeholder",
     "source": "fc-site tooltip: the effect; no rate known: 3 per minute on ranged hits, the rate cmangos gives the Classic ranged-weapon procs (Shadow Shot, Fire Blast, ...)"
    },
@@ -49539,6 +49749,8 @@
     "min_damage": 56,
     "max_damage": 56,
     "school": "fire",
+    "damage_school": "fire",
+    "damage_kind": "item_proc",
     "status": "placeholder",
     "source": "fc-site tooltip: the effect; no rate known: 3 per minute on ranged hits, the rate cmangos gives the Classic ranged-weapon procs (Shadow Shot, Fire Blast, ...)"
    },
@@ -51842,6 +52054,8 @@
     "min_damage": 90,
     "max_damage": 134,
     "school": "nature",
+    "damage_school": "nature",
+    "damage_kind": "item_proc",
     "status": "placeholder",
     "source": "fc-site tooltip: the effect; no rate known: 3 per minute on ranged hits, the rate cmangos gives the Classic ranged-weapon procs (Shadow Shot, Fire Blast, ...)"
    },
@@ -55551,6 +55765,8 @@
     "school": "physical",
     "dot_damage": 140,
     "dot_seconds": 20,
+    "damage_school": "physical",
+    "damage_kind": "item_proc",
     "status": "placeholder",
     "source": "fc-site tooltip: the effect; no rate known: the Classic default for a chance on hit (1.8 x weapon speed % in the main hand, 1.6 x in the off hand)"
    },
@@ -56060,6 +56276,8 @@
     "school": "physical",
     "dot_damage": 70,
     "dot_seconds": 20,
+    "damage_school": "physical",
+    "damage_kind": "item_proc",
     "status": "placeholder",
     "source": "fc-site tooltip: the effect; no rate known: the Classic default for a chance on hit (1.8 x weapon speed % in the main hand, 1.6 x in the off hand)"
    },
@@ -56165,6 +56383,8 @@
     "school": "nature",
     "dot_damage": 20,
     "dot_seconds": 10,
+    "damage_school": "nature",
+    "damage_kind": "item_proc",
     "status": "placeholder",
     "source": "fc-site tooltip: the effect; no rate known: the Classic default for a chance on hit (1.8 x weapon speed % in the main hand, 1.6 x in the off hand)"
    },
@@ -56460,6 +56680,8 @@
     "min_damage": 42,
     "max_damage": 42,
     "school": "fire",
+    "damage_school": "fire",
+    "damage_kind": "item_proc",
     "status": "placeholder",
     "source": "fc-site tooltip: the effect; no rate known: the Classic default for a chance on hit (1.8 x weapon speed % in the main hand, 1.6 x in the off hand)"
    },
@@ -58052,6 +58274,8 @@
     "min_damage": 151,
     "max_damage": 185,
     "school": "holy",
+    "damage_school": "holy",
+    "damage_kind": "item_proc",
     "status": "placeholder",
     "source": "fc-site tooltip: the effect; no rate known: the Classic default for a chance on hit (1.8 x weapon speed % in the main hand, 1.6 x in the off hand)"
    },
@@ -58600,6 +58824,8 @@
     "min_damage": 70,
     "max_damage": 70,
     "school": "fire",
+    "damage_school": "fire",
+    "damage_kind": "item_proc",
     "status": "placeholder",
     "source": "fc-site tooltip: the effect; no rate known: the Classic default for a chance on hit (1.8 x weapon speed % in the main hand, 1.6 x in the off hand)"
    },
@@ -58640,6 +58866,8 @@
     "procs_per_minute": 3,
     "dot_damage": 81,
     "dot_seconds": 9,
+    "damage_school": "nature",
+    "damage_kind": "item_proc",
     "status": "placeholder",
     "source": "fc-site tooltip: the effect; no rate known: 3 per minute on ranged hits, the rate cmangos gives the Classic ranged-weapon procs (Shadow Shot, Fire Blast, ...)"
    },
@@ -58869,6 +59097,8 @@
     "min_damage": 42,
     "max_damage": 42,
     "school": "physical",
+    "damage_school": "physical",
+    "damage_kind": "item_proc",
     "status": "placeholder",
     "source": "fc-site tooltip: the effect; no rate known: the Classic default for a chance on hit (1.8 x weapon speed % in the main hand, 1.6 x in the off hand)"
    },
@@ -59394,6 +59624,8 @@
       "normalized": true,
       "haste_percent": 5,
       "duration": 10,
+      "damage_school": "physical",
+      "damage_kind": "item_proc",
       "status": "placeholder",
       "source": "fc-site set page: the effect; no rate known: the Classic default for a chance on hit (1.8 x weapon speed % in the main hand, 1.6 x in the off hand)"
      }
@@ -59582,6 +59814,8 @@
       "school": "physical",
       "dot_damage": 70,
       "dot_seconds": 10,
+      "damage_school": "physical",
+      "damage_kind": "item_proc",
       "status": "placeholder",
       "source": "fc-site set page: the effect; no rate known: the Classic default for a chance on hit (1.8 x weapon speed % in the main hand, 1.6 x in the off hand)"
      }
@@ -59664,6 +59898,8 @@
       "min_damage": 30,
       "max_damage": 50,
       "school": "fire",
+      "damage_school": "fire",
+      "damage_kind": "item_proc",
       "status": "sourced",
       "source": "fc-site set page: 5% chance"
      }
@@ -59691,6 +59927,8 @@
       "min_damage": 15,
       "max_damage": 25,
       "school": "nature",
+      "damage_school": "nature",
+      "damage_kind": "item_proc",
       "status": "sourced",
       "source": "fc-site set page: 10% chance"
      }
@@ -59709,6 +59947,8 @@
       "name": "stormshroud_armor_3",
       "chance_percent": 3,
       "energy": 18,
+      "damage_school": "physical",
+      "damage_kind": "item_proc",
       "status": "sourced",
       "source": "fc-site set page: 3% chance"
      }
@@ -59944,6 +60184,8 @@
       "procs_per_minute": 3,
       "energy": 20,
       "swings_only": true,
+      "damage_school": "physical",
+      "damage_kind": "item_proc",
       "status": "sourced",
       "source": "cmangos classic-db z2815: spell_proc_event 27787 Rogue Armor Energize (3 per minute, melee swings); fc-site set page: 20 Energy (Classic 35)"
      }
@@ -61060,6 +61302,8 @@
       "procs_per_minute": 3,
       "energy": 20,
       "swings_only": true,
+      "damage_school": "physical",
+      "damage_kind": "item_proc",
       "status": "sourced",
       "source": "cmangos classic-db z2815: spell_proc_event 27787 Rogue Armor Energize (3 per minute, melee swings); fc-site set page: 20 Energy (Classic 35)"
      }
@@ -61823,6 +62067,8 @@
       "procs_per_minute": 3,
       "energy": 20,
       "swings_only": true,
+      "damage_school": "physical",
+      "damage_kind": "item_proc",
       "status": "sourced",
       "source": "cmangos classic-db z2815: spell_proc_event 27787 Rogue Armor Energize (3 per minute, melee swings); fc-site set page: 20 Energy (Classic 35)"
      }
@@ -63993,6 +64239,8 @@
     "max_damage": 125,
     "school": "holy",
     "creature": "demon",
+    "damage_school": "holy",
+    "damage_kind": "weapon_proc",
     "status": "sourced",
     "source": "cmangos classic-db z2815: spell_proc_item_enchant 13907 (6 per minute), spell 13907 Smite Demon (75-125 Holy damage against demons, the stun is not simulated); fc-site enchanting: same text in Forever, the rate not checked"
    }
@@ -64271,6 +64519,8 @@
     "min_damage": 40,
     "max_damage": 40,
     "school": "fire",
+    "damage_school": "fire",
+    "damage_kind": "weapon_proc",
     "status": "sourced",
     "source": "cmangos classic-db z2815: spell_proc_item_enchant 13897 (6 per minute), spell 13897 Fiery Weapon (40 Fire damage); fc-site enchanting: 40 Fire damage in Forever"
    }
@@ -64893,6 +65143,8 @@
     "procs_per_minute": 1,
     "strength": 100,
     "duration": 15,
+    "damage_school": "physical",
+    "damage_kind": "weapon_proc",
     "status": "sourced",
     "source": "cmangos classic-db z2815: spell_proc_item_enchant 20007 (1 per minute), spell 20007 Holy Strength (+100 Strength for 15 s); fc-site enchanting: same in Forever"
    }
@@ -64925,6 +65177,8 @@
     "min_damage": 30,
     "max_damage": 30,
     "school": "shadow",
+    "damage_school": "shadow",
+    "damage_kind": "weapon_proc",
     "status": "sourced",
     "source": "cmangos classic-db z2815: spell_proc_item_enchant 20004 (6 per minute), spell 20004 Life Steal (30 Shadow damage, the heal is not simulated); fc-site enchanting: same text in Forever, the rate not checked"
    }

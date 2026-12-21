@@ -65,7 +65,7 @@ flowchart LR
         Fight[fight.rs windows: access, add_at, haste_at, mana_regen_at] -.-> Pick
         Fight -.-> Roll
     end
-    Loop --> Res[sim/mod.rs SimResult<br>mean, sd, sources, buffs, gaps]
+    Loop --> Res[sim/mod.rs SimResult<br>mean, sd, sources (with school and kind), by school and kind, buffs, gaps]
     Res --> W[weights.rs stat_weights<br>reruns with +1 of each stat]
     Res --> O[optimize.rs optimize_rotation<br>screens rotation candidates]
 ```
@@ -178,6 +178,10 @@ erDiagram
         TEXT class PK, FK
         TEXT ability PK, FK
         INTEGER position PK
+    }
+    "damage_source" {
+        TEXT class PK, FK
+        TEXT name PK
     }
     "proc" {
         TEXT name PK
@@ -324,6 +328,7 @@ erDiagram
     "source" ||--o{ "ability" : "source_id"
     "class" ||--o{ "ability" : "class"
     "ability" ||--o{ "ability_rank" : "class, ability"
+    "class" ||--o{ "damage_source" : "class"
     "source" ||--o{ "proc" : "source_id"
     "proc" ||--o{ "item" : "proc"
     "item_set" ||--o{ "item" : "set_id"
@@ -381,3 +386,7 @@ Measured 21 Dec 2026 on a shared cloud VM, so read them as orders of magnitude. 
 - WASM engine: `[profile.wasm]` in the root `Cargo.toml` (`opt-level z`, LTO, one codegen unit, stripped) gives 732 kB, 271 kB gzip, down from 1351 kB, 397 kB gzip with the plain release profile; `opt-level s` gave 858 kB. In the browser 1000 fights take about 0.6 s either way, with the same DPS, and the default release profile still runs the CLI and the tests.
 - Web build, gzip: engine 266 kB, `items.json` 124 kB (loaded on first use), react 66 kB, app 43 kB, icons 7 kB, fights 10 kB, one 15 to 20 kB chunk per class (data and talents), CSS 8 kB, fonts 16 to 25 kB each. The Vite chunk size warning came from one 1145 kB script holding the class data.
 - Page load, Chromium, 1280x900, cold cache: first render (Simulate button) about 120 to 160 ms, 350 to 400 ms with a 4x throttled CPU; the first result arrives about 0.65 to 0.75 s after the click on both, because the engine runs in a worker that CPU throttling does not slow.
+
+## Result cache
+
+`crates/engine/src/cache.rs` keeps the DPS of simulated fights so a search that evaluates the same request again does not simulate it again. The key is an FNV-1a 64 hash of the engine version, a hash of the class data (rules, abilities, talents, races, so a changed data value is a new key), the canonical JSON of the character (gear, talents, rotation, settings, fight, iterations, seed; keys sorted, no whitespace), whether the fights are search fights, and the fight range. The rotation search and stat weights use it. It lives in the process, holds 4096 entries (least recently used goes first), is never written to disk and starts empty on every run and page reload. Results are identical with and without it. On the rogue and hunter examples a rotation search finds about 8% of its lookups already cached (7 to 15% less time), and a repeated search is all hits (50 and 130 ms instead of 2.9 and 4.3 s).

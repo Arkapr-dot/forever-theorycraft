@@ -77,6 +77,8 @@ fn source<'a>(
 
 fn proc(name: &str) -> OnHitProc {
     OnHitProc {
+        damage_school: None,
+        damage_kind: None,
         name: name.into(),
         chance_percent: 100.0,
         min_damage: 0.0,

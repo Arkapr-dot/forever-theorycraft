@@ -1105,6 +1105,8 @@ fn auto_shot_triggers_the_ranged_weapon_proc_only_hand_calculated() {
     use forever_engine::{OnHitProc, Status};
     let mut c = plain();
     let fire = |name: &str, ranged_only: bool| OnHitProc {
+        damage_school: None,
+        damage_kind: None,
         name: name.into(),
         chance_percent: 100.0,
         procs_per_minute: None,

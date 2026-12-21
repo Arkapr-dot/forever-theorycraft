@@ -5,7 +5,9 @@
   "icon": "ability_whirlwind",
   "name": "auto_shot",
   "ranged": true,
-  "uses_ammo": true
+  "uses_ammo": true,
+  "damage_school": "physical",
+  "damage_kind": "auto_attack"
  },
  "values": {
   "rap_per_agility": {
@@ -565,6 +567,8 @@
     "mana_cost": 60.0,
     "cast_time": 0.0,
     "cooldown": 0.0,
+    "damage_school": "physical",
+    "damage_kind": "other",
     "buff": {
      "duration": 120.0,
      "rap_bonus": 90.0
@@ -581,6 +585,8 @@
     "cast_time": 0.0,
     "cooldown": 300.0,
     "on_gcd": false,
+    "damage_school": "physical",
+    "damage_kind": "other",
     "buff": {
      "duration": 15.0,
      "haste_percent": 40.0
@@ -596,6 +602,8 @@
     "mana_cost": 250.0,
     "cast_time": 0.0,
     "cooldown": 0.0,
+    "damage_school": "nature",
+    "damage_kind": "dot",
     "dot": {
      "total_damage": 675.0,
      "duration": 15.0,
@@ -673,6 +681,8 @@
     "cooldown_group": "aimed_multi",
     "can_crit": true,
     "armor_applies": true,
+    "damage_school": "physical",
+    "damage_kind": "direct",
     "weapon_damage": true,
     "normalized_speed": true,
     "flat_damage": 40.0,
@@ -728,6 +738,8 @@
     "cooldown_group": "aimed_multi",
     "can_crit": true,
     "armor_applies": true,
+    "damage_school": "physical",
+    "damage_kind": "direct",
     "weapon_damage": true,
     "normalized_speed": true,
     "flat_damage": 150.0,
@@ -745,6 +757,8 @@
     "cooldown": 6.0,
     "cooldown_group": "arcane_hawk",
     "can_crit": true,
+    "damage_school": "arcane",
+    "damage_kind": "direct",
     "flat_damage": 196.0,
     "rap_coefficient": 0.1
    },
@@ -761,6 +775,8 @@
     "cooldown": 15.0,
     "can_crit": true,
     "armor_applies": true,
+    "damage_school": "physical",
+    "damage_kind": "direct",
     "weapon_damage": true,
     "normalized_speed": true,
     "flat_damage": 320.0,
@@ -785,6 +801,8 @@
     "cooldown": 120.0,
     "cooldown_group": "potion",
     "on_gcd": false,
+    "damage_school": "physical",
+    "damage_kind": "other",
     "mana_gain": 1800
    },
    "status": "sourced",
@@ -797,6 +815,8 @@
     "cooldown": 120.0,
     "cooldown_group": "rune",
     "on_gcd": false,
+    "damage_school": "physical",
+    "damage_kind": "other",
     "mana_gain": 1200
    },
    "status": "sourced",
@@ -811,6 +831,8 @@
     "cast_time": 0.0,
     "cooldown": 120.0,
     "on_gcd": true,
+    "damage_school": "physical",
+    "damage_kind": "other",
     "buff": {
      "duration": 18.0,
      "pet_damage_percent": 50.0
@@ -829,6 +851,8 @@
     "on_gcd": false,
     "can_crit": true,
     "armor_applies": true,
+    "damage_school": "physical",
+    "damage_kind": "direct",
     "weave": true,
     "weapon_damage": true,
     "flat_damage": 70.0,
@@ -896,6 +920,8 @@
     "on_gcd": false,
     "can_crit": true,
     "armor_applies": true,
+    "damage_school": "physical",
+    "damage_kind": "direct",
     "weave": true,
     "needs_enable": true,
     "weapon_damage": true,
@@ -947,6 +973,8 @@
     "on_gcd": false,
     "can_crit": true,
     "armor_applies": true,
+    "damage_school": "physical",
+    "damage_kind": "direct",
     "weave": true,
     "weapon_damage": true,
     "weave_speed_percent": 30.0
@@ -964,6 +992,8 @@
     "cooldown": 6.0,
     "cooldown_group": "arcane_hawk",
     "can_crit": false,
+    "damage_school": "physical",
+    "damage_kind": "pet",
     "dot": {
      "total_damage": 82.0,
      "duration": 18.0,
@@ -1006,6 +1036,8 @@
     "cooldown": 30.0,
     "cooldown_group": "trap",
     "can_crit": false,
+    "damage_school": "fire",
+    "damage_kind": "trap",
     "dot": {
      "total_damage": 690.0,
      "duration": 15.0,
@@ -1058,6 +1090,8 @@
     "cooldown": 30.0,
     "cooldown_group": "trap",
     "can_crit": false,
+    "damage_school": "fire",
+    "damage_kind": "trap",
     "flat_damage": 236.0,
     "dot": {
      "total_damage": 330.0,
@@ -1093,6 +1127,24 @@
    "status": "sourced",
    "source": "fc-site spellbook (build 1.60.1.71542, read 18 Dec 2026): spells 13813, 14316, 14317 (ranks 1 to 3)",
    "note": "Rank 3 (level 54): 208 to 264 Fire damage (236 average) and 330 more over 20 s to all within 10 yards, 520 mana, instant, 30 s cooldown (15 s in Classic). Same placeholders as Immolation Trap (check in game); only the main target is hit. Tick interval 2 s (ten ticks of 33 in 20 s): the client spell page lists 'Periodic Damage Value: 24 every 2 seconds' (audit of 21 Dec 2026; the 24 does not match 330 / 10, the interval is taken). The page flags the ticks 'Can Crit'; no log confirms it and the crit rules are unknown, so they do not crit here."
+  }
+ },
+ "damage_sources": {
+  "Melee weave": {
+   "damage_school": "physical",
+   "damage_kind": "auto_attack"
+  },
+  "Pet": {
+   "damage_school": "physical",
+   "damage_kind": "pet"
+  },
+  "Pet bite": {
+   "damage_school": "physical",
+   "damage_kind": "pet"
+  },
+  "Pet claw": {
+   "damage_school": "physical",
+   "damage_kind": "pet"
   }
  },
  "races": {

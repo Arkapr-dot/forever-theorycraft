@@ -5,7 +5,9 @@
   "icon": "inv_wand_01",
   "name": "wand_shoot",
   "ranged": true,
-  "uses_ammo": false
+  "uses_ammo": false,
+  "damage_school": "physical",
+  "damage_kind": "auto_attack"
  },
  "values": {
   "spell_crit_per_intellect_divisor": {
@@ -173,6 +175,8 @@
     "cooldown": 8.0,
     "on_gcd": true,
     "can_crit": true,
+    "damage_school": "shadow",
+    "damage_kind": "direct",
     "school": "shadow",
     "min_damage": 477.0,
     "max_damage": 503.0,
@@ -271,6 +275,8 @@
     "cooldown": 0.0,
     "on_gcd": true,
     "can_crit": false,
+    "damage_school": "shadow",
+    "damage_kind": "dot",
     "school": "shadow",
     "dot": {
      "total_damage": 762.0,
@@ -348,6 +354,8 @@
     "cooldown": 24.0,
     "on_gcd": true,
     "can_crit": false,
+    "damage_school": "shadow",
+    "damage_kind": "dot",
     "school": "shadow",
     "dot": {
      "total_damage": 848.0,
@@ -415,6 +423,8 @@
     "cooldown": 0.0,
     "on_gcd": true,
     "can_crit": false,
+    "damage_school": "shadow",
+    "damage_kind": "channel",
     "school": "shadow",
     "channel": true,
     "dot": {
@@ -481,6 +491,8 @@
     "cooldown": 0.0,
     "on_gcd": true,
     "can_crit": true,
+    "damage_school": "holy",
+    "damage_kind": "direct",
     "school": "holy",
     "min_damage": 167.0,
     "max_damage": 186.0,
@@ -564,6 +576,8 @@
     "cooldown": 18.0,
     "on_gcd": true,
     "can_crit": true,
+    "damage_school": "shadow",
+    "damage_kind": "direct",
     "school": "shadow",
     "min_damage": 444.0,
     "max_damage": 472.0,
@@ -622,6 +636,8 @@
     "cooldown": 0.0,
     "on_gcd": true,
     "can_crit": true,
+    "damage_school": "holy",
+    "damage_kind": "direct",
     "school": "holy",
     "min_damage": 184.0,
     "max_damage": 232.0,
@@ -720,6 +736,8 @@
     "cooldown": 12.0,
     "on_gcd": true,
     "can_crit": true,
+    "damage_school": "holy",
+    "damage_kind": "channel",
     "school": "holy",
     "channel": true,
     "min_damage": 92.0,
@@ -784,6 +802,8 @@
     "cooldown": 180.0,
     "on_gcd": false,
     "can_crit": false,
+    "damage_school": "physical",
+    "damage_kind": "other",
     "buff": {
      "duration": 3600.0,
      "mana_cost_percent": -100.0,
@@ -804,6 +824,8 @@
     "cooldown": 180.0,
     "on_gcd": true,
     "can_crit": false,
+    "damage_school": "physical",
+    "damage_kind": "other",
     "buff": {
      "duration": 15.0,
      "damage_percent": 20.0

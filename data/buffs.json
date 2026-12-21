@@ -115,6 +115,8 @@
     "chance_percent": 20,
     "extra_attack_power": 246.0,
     "main_hand_only": true,
+    "damage_school": "physical",
+    "damage_kind": "totem",
     "status": "sourced",
     "source": "fc-site (foreverchanges.pro, build 1.60.1.71427) shaman spellbook, spell 10614"
    },
@@ -462,6 +464,8 @@
     "haste_percent": 30,
     "duration": 12,
     "auto_shot": true,
+    "damage_school": "physical",
+    "damage_kind": "other",
     "status": "sourced",
     "source": "fc-site (foreverchanges.pro, build 1.60.1.71427) /talents/hunter, Deadly Aspects: while Aspect of the Hawk is active, Auto Shot has a 2% chance per rank of increasing ranged attack speed by 30% for 12 sec"
    },

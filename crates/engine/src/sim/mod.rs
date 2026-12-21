@@ -59,6 +59,12 @@ impl<'a> Progress<'a> {
         }
     }
 
+    /// Counts `n` fights taken from the cache.
+    pub(crate) fn advance(&mut self, n: u64) {
+        self.done += n;
+        (self.report)(self.done, self.total);
+    }
+
     fn fight(&mut self) {
         self.done += 1;
         if self.done % self.every == 0 || self.done == self.total {
@@ -103,6 +109,10 @@ pub struct SimResult {
     pub stats: Stats,
     /// Damage sources, the auto attack first, then the rotation in priority order.
     pub sources: Vec<SourceResult>,
+    /// The sources' damage added up by school (physical, holy, fire, ...) and by kind
+    /// (direct, dot, bleed, ...), in label order; a source with no label counts as "unlabeled".
+    pub by_school: Vec<DamageGroup>,
+    pub by_kind: Vec<DamageGroup>,
     pub gaps: Vec<Gap>,
     /// Events of the first fight, capped at 300 entries.
     pub log: Vec<LogEntry>,
@@ -119,10 +129,85 @@ pub struct BuffUptime {
     pub uptime_percent: f64,
 }
 
+/// Damage of the sources that share a school or a kind.
+#[derive(Debug, Clone, Serialize)]
+pub struct DamageGroup {
+    pub name: String,
+    /// Damage to the boss per fight.
+    pub damage: f64,
+    pub dps: f64,
+    /// Damage to adds per fight.
+    pub add_damage: f64,
+    /// Share of all damage (boss and adds), in percent.
+    pub share_percent: f64,
+}
+
+const SCHOOL_ORDER: [&str; 7] = [
+    "physical", "holy", "fire", "frost", "shadow", "nature", "arcane",
+];
+const KIND_ORDER: [&str; 11] = [
+    "direct",
+    "dot",
+    "bleed",
+    "channel",
+    "auto_attack",
+    "weapon_proc",
+    "item_proc",
+    "pet",
+    "totem",
+    "trap",
+    "other",
+];
+
+/// Adds up `sources` by the label `key` picks, in `order` (labels outside it, and sources
+/// without one, last as "unlabeled").
+fn group_damage(
+    sources: &[SourceResult],
+    order: &[&str],
+    key: impl Fn(&SourceResult) -> Option<&str>,
+    d: f64,
+) -> Vec<DamageGroup> {
+    let total: f64 = sources.iter().map(|s| s.damage + s.add_damage).sum();
+    let mut names: Vec<&str> = order.to_vec();
+    names.push("unlabeled");
+    names
+        .into_iter()
+        .filter_map(|n| {
+            let mut found = false;
+            let (mut damage, mut add) = (0.0, 0.0);
+            for s in sources {
+                let k = key(s).filter(|k| order.contains(k)).unwrap_or("unlabeled");
+                if k == n {
+                    found = true;
+                    damage += s.damage;
+                    add += s.add_damage;
+                }
+            }
+            found.then(|| DamageGroup {
+                name: n.to_string(),
+                damage,
+                dps: damage / d,
+                add_damage: add,
+                share_percent: if total > 0.0 {
+                    100.0 * (damage + add) / total
+                } else {
+                    0.0
+                },
+            })
+        })
+        .collect()
+}
+
 /// Per-fight averages for one damage source.
 #[derive(Debug, Clone, Default, Serialize)]
 pub struct SourceResult {
     pub name: String,
+    /// What its damage is (physical, holy, ...) and what kind of source it is (direct, dot,
+    /// bleed, ...), from the data tables; absent for a source the data has no label for.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub school: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub kind: Option<String>,
     /// Damage to the boss per fight.
     pub damage: f64,
     pub dps: f64,
@@ -178,8 +263,11 @@ pub fn simulate_with_progress(
     let mut sources: Vec<SourceResult> = model
         .source_names()
         .into_iter()
-        .map(|name| SourceResult {
+        .zip(model.source_labels(data))
+        .map(|(name, (school, kind))| SourceResult {
             name,
+            school,
+            kind,
             ..Default::default()
         })
         .collect();
@@ -215,6 +303,9 @@ pub fn simulate_with_progress(
             0.0
         };
     }
+
+    let by_school = group_damage(&sources, &SCHOOL_ORDER, |s| s.school.as_deref(), d);
+    let by_kind = group_damage(&sources, &KIND_ORDER, |s| s.kind.as_deref(), d);
 
     let mut buffs: Vec<BuffUptime> = Vec::new();
     // Uptime over the time the target can be hit: a buff is no use while it cannot be.
@@ -267,6 +358,8 @@ pub fn simulate_with_progress(
             / (d / 60.0),
         stats: model.stats.clone(),
         sources,
+        by_school,
+        by_kind,
         gaps: model.gaps.clone(),
         log: first.log,
         mana: first.mana,

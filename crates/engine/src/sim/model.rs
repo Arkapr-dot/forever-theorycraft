@@ -1684,6 +1684,47 @@ impl<'a> Model<'a> {
             .collect()
     }
 
+    /// `(school, kind)` of each result row, in the order of `source_names`.
+    pub(super) fn source_labels(&self, data: &ClassData) -> Vec<(Option<String>, Option<String>)> {
+        let own = |name: &str| {
+            let l = data.damage_sources.get(name);
+            (
+                l.map(|l| l.damage_school.clone()),
+                l.map(|l| l.damage_kind.clone()),
+            )
+        };
+        std::iter::once((
+            self.auto.damage_school.clone(),
+            self.auto.damage_kind.clone(),
+        ))
+        .chain(
+            self.abilities
+                .iter()
+                .map(|(_, a)| (a.damage_school.clone(), a.damage_kind.clone())),
+        )
+        .chain(
+            self.procs
+                .iter()
+                .map(|p| (p.damage_school.clone(), p.damage_kind.clone())),
+        )
+        .chain(self.shoot.iter().map(|_| {
+            let sh = data.shoot.as_ref();
+            (
+                sh.and_then(|s| s.damage_school.clone()),
+                sh.and_then(|s| s.damage_kind.clone()),
+            )
+        }))
+        .chain(self.bleed_on_crit.map(|_| own(BLEED_ON_CRIT_NAME)))
+        .chain(self.weave.iter().map(|_| own("Melee weave")))
+        .chain(self.pet.iter().map(|_| own("Pet")))
+        .chain(
+            self.pet
+                .iter()
+                .flat_map(|p| p.abilities.iter().map(|a| own(&a.name))),
+        )
+        .collect()
+    }
+
     /// Damage multiplier at `t`: the fight's uptime windows and the buffs running now.
     /// Damage the target takes from ability `i` beyond the character's own bonuses, from
     /// a debuff the character put on it (Improved Shadow Bolt) running at `t`.

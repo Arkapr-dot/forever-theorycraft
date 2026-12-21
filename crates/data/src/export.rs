@@ -21,7 +21,7 @@ pub fn export(conn: &Connection) -> Result<Vec<File>, DataError> {
         conn,
         "SELECT name, chance_percent, procs_per_minute, normalized, min_damage, max_damage, school, dot_damage,
                 dot_seconds, extra_attacks, extra_attack_power, main_hand_only, energy, swings_only, strength,
-                attack_power, haste_percent, creature, creature_attack_power, duration, auto_shot, status, source FROM proc",
+                attack_power, haste_percent, creature, creature_attack_power, duration, auto_shot, damage_school, damage_kind, status, source FROM proc",
     )?
     .into_iter()
     .map(|p| (text(&p["name"]), Value::Object(p)))
@@ -583,14 +583,22 @@ fn class_file(conn: &Connection, class: &str) -> Result<Value, DataError> {
     for a in rows(
         conn,
         &q(
-            "SELECT kind, icon, name, ranged, dual_wield, uses_ammo FROM class_attack WHERE class = ?class ORDER BY kind",
+            "SELECT kind, icon, name, ranged, dual_wield, uses_ammo, damage_school, damage_kind FROM class_attack WHERE class = ?class ORDER BY kind",
         ),
     )? {
         out.insert(
             text(&a["kind"]),
             Value::Object(pick(
                 &a,
-                &["icon", "name", "ranged", "dual_wield", "uses_ammo"],
+                &[
+                    "icon",
+                    "name",
+                    "ranged",
+                    "dual_wield",
+                    "uses_ammo",
+                    "damage_school",
+                    "damage_kind",
+                ],
             )),
         );
     }
@@ -614,7 +622,7 @@ fn class_file(conn: &Connection, class: &str) -> Result<Value, DataError> {
     for a in rows(
         conn,
         &q("SELECT id, status, source, note, icon, talent, energy_cost, mana_cost, cast_time, cooldown, cooldown_group,
-                   on_gcd, can_crit, armor_applies, combo_points, finisher, extra
+                   on_gcd, can_crit, armor_applies, combo_points, finisher, damage_school, damage_kind, extra
             FROM ability WHERE class = ?class ORDER BY position"),
     )? {
         let id = text(&a["id"]);
@@ -625,6 +633,21 @@ fn class_file(conn: &Connection, class: &str) -> Result<Value, DataError> {
         abilities.insert(id, tagged(Value::Object(v), &a, ""));
     }
     out.insert("abilities".into(), Value::Object(abilities));
+    let mut labels = Row::new();
+    for l in rows(
+        conn,
+        &q(
+            "SELECT name, damage_school, damage_kind FROM damage_source WHERE class = ?class ORDER BY name",
+        ),
+    )? {
+        labels.insert(
+            text(&l["name"]),
+            Value::Object(pick(&l, &["damage_school", "damage_kind"])),
+        );
+    }
+    if !labels.is_empty() {
+        out.insert("damage_sources".into(), Value::Object(labels));
+    }
     let racials = racials(conn)?;
     let levels = levels(conn)?;
     let mut races = Row::new();

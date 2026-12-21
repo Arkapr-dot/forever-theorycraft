@@ -1049,6 +1049,8 @@ fn judgement_of_command_procs_a_weapon_enchant_and_swift_judgement_uses_the_mele
         let (mut d, mut c) = certain(100.0, 100.0, 5.0, rot);
         free_talents(&mut d);
         c.procs = vec![OnHitProc {
+            damage_school: None,
+            damage_kind: None,
             name: "enchant".into(),
             chance_percent: 100.0,
             min_damage: 0.0,
