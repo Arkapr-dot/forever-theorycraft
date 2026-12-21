@@ -9,6 +9,8 @@ const USAGE: &str = "usage:
   forever-sim sim     <character.json> [--data <class.json>] [--log] [--reaction <seconds>]
   forever-sim weights <character.json> [--data <class.json>] [--csv <out.csv>] [--reaction <seconds>]
   forever-sim rotation <character.json> [--data <class.json>] [--reaction <seconds>]
+  forever-sim goal    <character.json> (--preset <id> | --goal <goal.json>) [--data <class.json>]
+The goal command prints a JSON result; presets are in data/goals.json.
 The data file defaults to data/<class>/class.json for the character's class.
 --reaction sets the fight's reaction time (fight.reaction_seconds).
 A character with gear reads data/items.json.";
@@ -31,12 +33,16 @@ fn run(args: Vec<String>) -> Result<(), String> {
     let mut csv_path = None;
     let mut show_log = false;
     let mut reaction = None;
+    let mut preset = None;
+    let mut goal_path = None;
     let mut it = rest.iter();
     while let Some(a) = it.next() {
         match a.as_str() {
             "--data" => data_path = Some(it.next().ok_or(USAGE)?.clone()),
             "--csv" => csv_path = Some(it.next().ok_or(USAGE)?.clone()),
             "--log" => show_log = true,
+            "--preset" => preset = Some(it.next().ok_or(USAGE)?.clone()),
+            "--goal" => goal_path = Some(it.next().ok_or(USAGE)?.clone()),
             "--reaction" => {
                 let v = it.next().ok_or(USAGE)?;
                 reaction = Some(
@@ -58,7 +64,10 @@ fn run(args: Vec<String>) -> Result<(), String> {
     if talents_path.exists() {
         data = data.with_talents_json(&read(&talents_path.to_string_lossy())?)?;
     }
-    println!("{} (level {} {})", c.name, c.level, data.class);
+    let quiet = cmd == "goal";
+    if !quiet {
+        println!("{} (level {} {})", c.name, c.level, data.class);
+    }
     let mut gear = None;
     let c = if c.gear.is_empty() && c.enchants.is_empty() {
         c
@@ -74,17 +83,42 @@ fn run(args: Vec<String>) -> Result<(), String> {
     } else {
         let db = forever_engine::BuffDb::from_json(&read("data/buffs.json")?)?;
         let (buffed, summary) = forever_engine::apply_buffs(&data, &c, &db)?;
-        println!("  Buffs: {}", summary.applied.join(", "));
-        for e in &summary.not_simulated {
-            println!("  Not simulated: {e}");
-        }
-        for (k, v) in &summary.other {
-            println!("  Not used by this class: {k} {v}");
+        if !quiet {
+            println!("  Buffs: {}", summary.applied.join(", "));
+            for e in &summary.not_simulated {
+                println!("  Not simulated: {e}");
+            }
+            for (k, v) in &summary.other {
+                println!("  Not used by this class: {k} {v}");
+            }
         }
         buff_gaps = summary.gaps;
         buffed
     };
 
+    if cmd == "goal" {
+        let goal: forever_engine::goal::Goal = match (&preset, &goal_path) {
+            (Some(id), None) => {
+                let mut all =
+                    forever_engine::goal::Goal::presets_from_json(&read("data/goals.json")?)?;
+                all.remove(id.as_str()).ok_or_else(|| {
+                    format!(
+                        "unknown preset {id}; known: {}",
+                        all.keys().cloned().collect::<Vec<_>>().join(", ")
+                    )
+                })?
+            }
+            (None, Some(p)) => serde_json::from_str(&read(p)?).map_err(|e| format!("{p}: {e}"))?,
+            _ => return Err(USAGE.into()),
+        };
+        let mut cache = forever_engine::EvalCache::new(forever_engine::cache::CAPACITY);
+        let r = forever_engine::optimize_goal(&data, &c, &goal, &mut cache)?;
+        println!(
+            "{}",
+            serde_json::to_string_pretty(&r).map_err(|e| e.to_string())?
+        );
+        return Ok(());
+    }
     let mut gaps = match cmd.as_str() {
         "stats" => {
             let s = derive_stats(&data, &c)?;
