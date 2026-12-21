@@ -3,6 +3,7 @@
 ## Unreleased
 
 - A pull request template and class, web, data, desktop and placeholder labels.
+- Performance: the WASM engine is built with a `wasm` profile (`opt-level z`, LTO) and shrinks from 1351 kB to 732 kB (397 to 271 kB gzip) with identical results, the web bundle is split into react, icons, fights and one data chunk per class so the chunk size warning is gone, and `scripts/bench.sh` and `web/e2e/perf.mjs` repeat the measurements (numbers in ARCHITECTURE).
 
 - Mana regeneration below 50 spirit is spirit / 2 per tick with no base (a hunter example with no spirit entered drops 217.5 to 208.8 DPS), damage over time ticks of the warlock and druid crit for 2x instead of 1.5x (warlock 324.1 to 332.6, Balance 231.2 to 234.6), and Instant Poison adds 1% of attack power (rogue goldens +0.3% to +1.3%). Summon Hawk's share and Arcane Concentration's per-roll chance have no number and stay unwired.
 - Audit of 21 Dec 2026: spells have no 1% miss floor (hit cap 17%, log study) so mage, druid, warlock, priest and shaman hit more often, mana regeneration is 12.5 + spirit / 4 for every class, Immolation Trap no longer scales with attack power, Explosive Trap ticks 10 times, Moonfire and Insect Swarm ticks crit and Siphon Life's do not. Goldens moved: Balance druid 213.8 to 231.2, mage fire 205.6 to 213.9 and arcane 304.3 to 313.6, shaman 286.6 to 292.5, hunter and the rest within 2%; the open questions and in-game tests are in `data/SOURCES.md`.

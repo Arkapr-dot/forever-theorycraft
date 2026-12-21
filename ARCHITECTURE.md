@@ -372,3 +372,12 @@ erDiagram
 **Tests:** hand-calculated cases for formulas and one fixed-seed golden test per simulation feature. CI runs `cargo fmt --check`, `cargo test` and the web build.
 
 The earlier desktop app, evidence system and research toolkit were removed in the reset; they remain in Git history at `ca060c0`.
+
+## Performance
+
+Measured 21 Dec 2026 on a shared cloud VM, so read them as orders of magnitude. Repeat with `scripts/bench.sh` (CLI, release build: iterations per second, EP calculation and rotation search per example) and `cd web && npm run build && node e2e/perf.mjs` (Chromium against `vite preview`, median of N cold loads).
+
+- Simulation, CLI: 1000 iterations take 0.03 to 0.13 s, 7,500 to 31,000 iterations/s depending on the class (rogue about 8,000 to 10,000, mage and bear 30,000). EP weights take 0.15 to 0.7 s, a rotation search 0.35 to 12.7 s (rogue 3 to 8 s, hunter at Onyxia 12.7 s).
+- WASM engine: `[profile.wasm]` in the root `Cargo.toml` (`opt-level z`, LTO, one codegen unit, stripped) gives 732 kB, 271 kB gzip, down from 1351 kB, 397 kB gzip with the plain release profile; `opt-level s` gave 858 kB. In the browser 1000 fights take about 0.6 s either way, with the same DPS, and the default release profile still runs the CLI and the tests.
+- Web build, gzip: engine 266 kB, `items.json` 124 kB (loaded on first use), react 66 kB, app 43 kB, icons 7 kB, fights 10 kB, one 15 to 20 kB chunk per class (data and talents), CSS 8 kB, fonts 16 to 25 kB each. The Vite chunk size warning came from one 1145 kB script holding the class data.
+- Page load, Chromium, 1280x900, cold cache: first render (Simulate button) about 120 to 160 ms, 350 to 400 ms with a 4x throttled CPU; the first result arrives about 0.65 to 0.75 s after the click on both, because the engine runs in a worker that CPU throttling does not slow.

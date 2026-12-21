@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "wasm": "cargo build --release -p forever-wasm --target wasm32-unknown-unknown && mkdir -p src/generated && cp ../target/wasm32-unknown-unknown/release/forever_wasm.wasm src/generated/engine.wasm",
+    "wasm": "cargo build --profile wasm -p forever-wasm --target wasm32-unknown-unknown && mkdir -p src/generated && cp ../target/wasm32-unknown-unknown/wasm/forever_wasm.wasm src/generated/engine.wasm",
     "dev": "npm run wasm && vite --host 127.0.0.1",
     "typecheck": "tsc --noEmit",
     "build": "npm run wasm && npm run typecheck && vite build",
