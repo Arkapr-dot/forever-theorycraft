@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Web: each class shows its own simulation version (rogue and hunter beta 0.5, the rest alpha) with a tooltip on what the stage means. Class and race moved from the card to a New character dialog opened from a saved-characters dropdown, with a talent specialization note (`spec_note`, not simulated yet).
 - Pre-PR review fixes: haste is floored so -100% haste cannot divide by zero, the boss-attacks setting no longer follows a class switch, and leaving Moonkin for Dire Bear restores the Feral talents.
 - Judgement of Command crits for the melee multiplier, since it rolls the melee table (paladin example 235.13 DPS).
 

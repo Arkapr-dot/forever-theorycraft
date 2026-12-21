@@ -519,3 +519,12 @@ button.equiprow:hover { background: var(--soft); }
   .brand { font-size: 18px; letter-spacing: -.8px; }
   header.top nav { gap: 6px; }
 }
+
+/* Saved-characters dropdown, engine version, new-character dialog */
+.savedpick { width: 100%; margin-bottom: 6px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); color: var(--ink); font-size: 13px; }
+.specnote { display: block; color: var(--sub); margin-top: 2px; overflow-wrap: anywhere; }
+.engver { cursor: help; }
+.newchar { display: grid; gap: 12px; }
+.newchar label { display: grid; gap: 4px; font-size: 13px; color: var(--sub); }
+.newchar input, .newchar select { padding: 9px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); color: var(--ink); font-size: 15px; }
+.newchar .primary { justify-self: start; min-height: 44px; }
