@@ -217,7 +217,7 @@ fn pet_golden() {
     let a = simulate(&data(), &c).unwrap();
     assert_eq!(a.dps_mean, simulate(&data(), &c).unwrap().dps_mean);
     assert!(
-        (a.dps_mean - 146.51155926371717).abs() < 1e-6,
+        (a.dps_mean - 146.6864353635138).abs() < 1e-6,
         "dps {}",
         a.dps_mean
     );

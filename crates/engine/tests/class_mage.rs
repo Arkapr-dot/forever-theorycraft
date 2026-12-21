@@ -48,8 +48,8 @@ fn human_mage_level_60_against_plus_three() {
     close(s.mana, 1273.0 + 20.0 + 105.0 * 15.0);
     // Intellect crit loses 3; gear and racial crit (5 + 1) lose 0.6 * 3 more.
     close(s.crit_percent, 0.91 + 125.0 / 59.5 + (6.0 - 1.8) - 3.0);
-    // +3 target: 17% miss, 1% of it cannot be removed, 3% hit.
-    close(s.hit_cap_percent, 16.0);
+    // +3 target: 17% miss, none of it irreducible in Forever (log study), 3% hit.
+    close(s.hit_cap_percent, 17.0);
     close(s.miss_percent, 14.0);
     close(s.attack_interval, 1.5);
     assert_eq!(s.weapon.speed, 1.5);

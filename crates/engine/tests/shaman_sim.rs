@@ -97,13 +97,16 @@ fn mental_dexterity_turns_intellect_into_attack_power() {
 
 #[test]
 fn thundering_strikes_adds_one_crit_per_rank() {
-    // Orc level 60 against an equal-level target: 52 agility / 20 per 1% = 2.6%, plus 5%.
+    // Orc level 60 against an equal-level target: 52 agility / 19.7 per 1% = 2.6396%, plus 5%.
     let mut d = data();
     free_talents(&mut d, &["thundering_strikes"]);
     let mut c = Character::from_json(r#"{"class": "shaman", "race": "orc", "level": 60}"#).unwrap();
-    close(derive_stats(&d, &c).unwrap().crit_percent, 2.6);
+    close(derive_stats(&d, &c).unwrap().crit_percent, 52.0 / 19.7);
     c.talents.insert("thundering_strikes".into(), 5);
-    close(derive_stats(&d, &c).unwrap().crit_percent, 7.6);
+    close(
+        derive_stats(&d, &c).unwrap().crit_percent,
+        52.0 / 19.7 + 5.0,
+    );
 }
 
 #[test]
@@ -231,13 +234,13 @@ fn flame_shock_deals_its_direct_damage_then_ticks_every_three_seconds() {
 }
 
 #[test]
-fn a_shock_crits_for_one_and_a_half_and_a_hit_cap_leaves_the_spell_miss_floor() {
+fn a_shock_crits_for_one_and_a_half_and_a_hit_cap_of_17_removes_all_spell_miss() {
     let (mut d, mut c) = certain(100.0, 2.0, 1.0, &["earth_shock"]);
     c.gear_crit_percent = 200.0; // every hit crits
     let r = simulate(&d, &c).unwrap();
     close(source(&r, "earth_shock").damage, 531.0 * 1.5);
-    // Against a +3 boss 17% of shocks miss; 17% hit leaves only the 1% floor (the melee
-    // miss chance is 8% there and is covered as well).
+    // Against a +3 boss 17% of shocks miss; 17% hit removes all of it, Forever has no 1%
+    // floor (log study, 15 Dec 2026; the melee miss chance is 8% there and is covered too).
     c.gear_crit_percent = 0.0;
     c.target_level_diff = 3;
     c.fight.iterations = 2000;
@@ -253,10 +256,12 @@ fn a_shock_crits_for_one_and_a_half_and_a_hit_cap_leaves_the_spell_miss_floor() 
     c.gear_hit_percent = 17.0;
     let r = simulate(&d, &c).unwrap();
     let s = source(&r, "earth_shock");
-    assert!(s.misses > 0.0 && s.misses / s.casts < 0.03);
-    set(&mut d, "spell_miss_floor_percent", 0.0);
+    assert_eq!(s.misses, 0.0);
+    // The floor mechanism itself still works when a value sets one (Classic: 1%).
+    set(&mut d, "spell_miss_floor_percent", 1.0);
     let r = simulate(&d, &c).unwrap();
-    assert_eq!(source(&r, "earth_shock").misses, 0.0);
+    let s = source(&r, "earth_shock");
+    assert!(s.misses > 0.0 && s.misses / s.casts < 0.03);
 }
 
 #[test]
@@ -333,7 +338,7 @@ fn orc_shaman_example_is_legal_and_matches_its_golden() {
     assert!((a.dps_mean - GOLDEN_DPS).abs() < 1e-6, "dps {}", a.dps_mean);
 }
 
-const GOLDEN_DPS: f64 = 286.5702607855653;
+const GOLDEN_DPS: f64 = 292.530272986998;
 
 #[test]
 fn a_debuff_that_a_spell_uses_up_stops_counting_toward_its_uptime() {

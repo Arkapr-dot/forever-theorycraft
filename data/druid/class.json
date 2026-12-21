@@ -62,10 +62,10 @@
    "note": "Melee crit before agility and gear."
   },
   "intellect_per_spell_crit_percent": {
-   "value": 60.0,
-   "status": "placeholder",
-   "source": "classic",
-   "note": "Spell crit per intellect at level 60 (Classic druid: 60 intellect = 1%). Read by Moonkin Form. Classic formula, not confirmed for Forever."
+   "value": 59.9,
+   "status": "sourced",
+   "source": "https://foreverdb.net/stats (21 Dec 2026), client-derived table of agility per 1% melee crit and intellect per 1% spell crit at level 60; audit of 21 Dec 2026",
+   "note": "Intellect per 1% spell crit at level 60 (client-derived table). Read by Moonkin Form."
   },
   "crit_damage_multiplier": {
    "value": 2.0,
@@ -87,9 +87,9 @@
   },
   "base_miss_percent": {
    "value": 5.0,
-   "status": "placeholder",
-   "source": "fh-wiki",
-   "note": "Miss chance at equal level. Classic or rogue value standing in for Forever; not checked for a druid in Forever."
+   "status": "sourced",
+   "source": "AskMrRobot log study, 15 Dec 2026 (https://www.askmrrobot.com/forever/mechanics/hit-cap): special attacks miss 8% against a level 63 raid boss at skill 300 for melee and ranged (162 warrior, 351 hunter, 121 rogue fights); dual-wield 27% (rogues 26.9%, Fury 26.6%)",
+   "note": "Miss chance at equal level (5%). The study measured warriors, hunters and rogues; the attack table is the same for every class, so it is used here (not measured for this class)."
   },
   "miss_per_skill_gap_near": {
    "value": 0.1,
@@ -99,9 +99,9 @@
   },
   "miss_per_skill_gap_far": {
    "value": 0.2,
-   "status": "placeholder",
-   "source": "fh-wiki",
-   "note": "Same, once the gap is above 10 (the whole gap counts). Classic or rogue value standing in for Forever; not checked for a druid in Forever."
+   "status": "sourced",
+   "source": "AskMrRobot log study, 15 Dec 2026 (https://www.askmrrobot.com/forever/mechanics/hit-cap): special attacks miss 8% against a level 63 raid boss at skill 300 for melee and ranged (162 warrior, 351 hunter, 121 rogue fights); dual-wield 27% (rogues 26.9%, Fury 26.6%)",
+   "note": "Extra miss % per point of gap above 10: 8% against a +3 raid boss at skill 300 as measured for warriors, hunters and rogues; assumed the same here."
   },
   "hit_suppression_gap": {
    "value": 10.0,
@@ -117,15 +117,15 @@
   },
   "crit_suppression_per_level": {
    "value": 1.0,
-   "status": "placeholder",
-   "source": "cmangos",
-   "note": "All crit loses 1% per target level above you. Classic or rogue value standing in for Forever; not checked for a druid in Forever."
+   "status": "sourced",
+   "source": "https://www.wowforeveraddon.com/sims/forever-dps-rankings/ (16 Dec 2026): melee crit loses 3% to the level gap plus 1.8% from auras against +3, 4.8% in all; research sheet rogue_forever.md (7 Nov 2026) agrees; audit of 21 Dec 2026",
+   "note": "Melee crit loses 1% per level the target is above you (3% against +3). Not measured by a log study. Spell crit in Moonkin Form: conflict, see the mage (sources say spells lose none; no log test)."
   },
   "crit_gear_suppression_per_level": {
    "value": 0.6,
-   "status": "placeholder",
-   "source": "fh-wiki",
-   "note": "Copied from the hunter (ranged); not checked for melee."
+   "status": "sourced",
+   "source": "https://www.wowforeveraddon.com/sims/forever-dps-rankings/ (16 Dec 2026): melee crit loses 3% to the level gap plus 1.8% from auras against +3, 4.8% in all; research sheet rogue_forever.md (7 Nov 2026) agrees; audit of 21 Dec 2026",
+   "note": "Crit from gear, talents and buffs loses 0.6% more per level (1.8% against +3); 3% + 1.8% = 4.8% of melee crit in all. Not measured by a log study."
   },
   "dodge_base_percent": {
    "value": 5.0,
@@ -147,9 +147,9 @@
   },
   "dual_wield_miss_percent": {
    "value": 19.0,
-   "status": "placeholder",
-   "source": "cmangos",
-   "note": "Extra miss on auto attacks while dual wielding; a druid does not dual wield. Classic or rogue value standing in for Forever; not checked for a druid in Forever."
+   "status": "sourced",
+   "source": "AskMrRobot log study, 15 Dec 2026 (https://www.askmrrobot.com/forever/mechanics/hit-cap): special attacks miss 8% against a level 63 raid boss at skill 300 for melee and ranged (162 warrior, 351 hunter, 121 rogue fights); dual-wield 27% (rogues 26.9%, Fury 26.6%)",
+   "note": "Extra miss on auto attacks while dual wielding: 19 (27% in all against a +3 raid boss, measured for rogues and Fury warriors; assumed for this class)."
   },
   "glance_base_percent": {
    "value": 10.0,
@@ -213,19 +213,21 @@
   },
   "armor_constant_base": {
    "value": 400.0,
-   "status": "placeholder",
-   "note": "Armor damage reduction constant: 400 + 85 x level (Classic)."
+   "status": "sourced",
+   "source": "https://kami-labs.fr/en/wow-forever/fracasser-armure-donjon-wow-forever/ (20 Dec 2026): reduction = armor / (armor + 5,500) for a level 60 attacker, measured 40.1% at 3,677 armor (formula 40.06%; Classic's 5,882.5 would give 38.5%); https://forever-codex.com/character/codex: armor / (armor + 400 + 85 x attacker level), at most 75%",
+   "note": "Armor reduction = armor / (armor + base + per_level x attacker level): 5,500 at level 60, checked in game by one measurement (40.1% at 3,677 armor). foreverdb.net quotes 5,882.5 (Classic's real level 60 value): conflict, test in SOURCES.md."
   },
   "armor_constant_per_level": {
    "value": 85.0,
-   "status": "placeholder",
-   "note": "Armor damage reduction constant: 400 + 85 x level (Classic)."
+   "status": "sourced",
+   "source": "https://kami-labs.fr/en/wow-forever/fracasser-armure-donjon-wow-forever/ (20 Dec 2026): reduction = armor / (armor + 5,500) for a level 60 attacker, measured 40.1% at 3,677 armor (formula 40.06%; Classic's 5,882.5 would give 38.5%); https://forever-codex.com/character/codex: armor / (armor + 400 + 85 x attacker level), at most 75%",
+   "note": "See armor_constant_base."
   },
   "gcd_seconds": {
    "value": 1.0,
-   "status": "placeholder",
-   "source": "classic",
-   "note": "Cat Form abilities have a 1 s global cooldown in Classic; not checked in Forever. Classic formula, not confirmed for Forever."
+   "status": "sourced",
+   "source": "research sheets rogue_forever.md (7 Nov 2026) and druid_forever.md: client GCD 1000 ms for rogue abilities and Cat Form, 1.5 s for Bear Form; audit of 21 Dec 2026",
+   "note": "Cat Form: 1.0 s global cooldown (client value)."
   },
   "energy_max": {
    "value": 100.0,
@@ -346,9 +348,9 @@
   },
   "bear_gcd_seconds": {
    "value": 1.5,
-   "status": "placeholder",
-   "source": "classic",
-   "note": "Dire Bear Form abilities have a 1.5 s global cooldown in Classic; not checked in Forever. Classic formula, not confirmed for Forever."
+   "status": "sourced",
+   "source": "research sheets rogue_forever.md (7 Nov 2026) and druid_forever.md: client GCD 1000 ms for rogue abilities and Cat Form, 1.5 s for Bear Form; audit of 21 Dec 2026",
+   "note": "Bear Form: 1.5 s global cooldown."
   },
   "cat_form_attack_power": {
    "value": 12.0,
@@ -388,15 +390,15 @@
   },
   "spell_miss_percent_diff_3": {
    "value": 17.0,
-   "status": "placeholder",
-   "source": "classic",
-   "note": "Spell miss chance against a target 3 level(s) above you; larger gaps use this value. Classic formula, not confirmed for Forever."
+   "status": "sourced",
+   "source": "AskMrRobot log study, 15 Dec 2026 (https://www.askmrrobot.com/forever/mechanics/spell-hit-cap, 20,427 spells in 146 mage boss fights; no 1% spell miss that always misses); audit of 21 Dec 2026",
+   "note": "Spell miss against a +3 raid boss with no hit: 17% (the log study's hit cap is 17% and there is no floor; 0 misses in 1,751 spells at 17% hit). Rows for +0 to +2 are Classic values, not checked in Forever."
   },
   "spell_miss_floor_percent": {
-   "value": 1.0,
-   "status": "placeholder",
-   "source": "classic",
-   "note": "Spell miss that no hit removes (Classic: 1%). Classic formula, not confirmed for Forever."
+   "value": 0.0,
+   "status": "sourced",
+   "source": "AskMrRobot log study, 15 Dec 2026 (https://www.askmrrobot.com/forever/mechanics/spell-hit-cap, 20,427 spells in 146 mage boss fights; no 1% spell miss that always misses); audit of 21 Dec 2026",
+   "note": "Spell miss that no hit removes: none in Forever (Classic: 1%). The log study found no spells that always miss, so the spell hit cap against a +3 raid boss is 17%, not 16%. Spell miss for the lower level gaps is still the Classic table (placeholder)."
   },
   "spell_crit_damage_multiplier": {
    "value": 1.5,
@@ -417,16 +419,16 @@
    "note": "Mana regenerates every 2 s (Classic server rule, cmangos). Classic formula, not confirmed for Forever."
   },
   "spirit_regen_base": {
-   "value": 15.0,
-   "status": "placeholder",
-   "source": "classic",
-   "note": "Mana per 2 s tick from spirit = base + per_spirit x spirit: the mage's stand-in (hunter Classic formula) reused; the druid's own constants are not checked. Classic formula, not confirmed for Forever."
+   "value": 12.5,
+   "status": "sourced",
+   "source": "AskMrRobot, https://www.askmrrobot.com/forever/mechanics (15 Dec 2026): 2,403 GetManaRegen() readings from 893 characters; every class regenerates 12.5 + spirit / 4 mana per 2 s while not casting (spirit / 2 below 50 spirit). The project owner's level 1 Human Hunter tooltip (28 mana per 5 s at 23 spirit, 30 at 24) fits the below-50 rule",
+   "note": "Mana per 2 s tick from spirit = 12.5 + spirit / 4, the same for every class in Forever (Classic differs by class). Below 50 spirit the game uses spirit / 2; the engine does not model that range (level 60 characters have more)."
   },
   "spirit_regen_per_spirit": {
-   "value": 0.2,
-   "status": "placeholder",
-   "source": "classic",
-   "note": "See spirit_regen_base. Classic formula, not confirmed for Forever."
+   "value": 0.25,
+   "status": "sourced",
+   "source": "AskMrRobot, https://www.askmrrobot.com/forever/mechanics (15 Dec 2026): 2,403 GetManaRegen() readings from 893 characters; every class regenerates 12.5 + spirit / 4 mana per 2 s while not casting (spirit / 2 below 50 spirit). The project owner's level 1 Human Hunter tooltip (28 mana per 5 s at 23 spirit, 30 at 24) fits the below-50 rule",
+   "note": "See spirit_regen_base."
   },
   "regen_while_casting_cap_percent": {
    "value": 100.0,
@@ -1248,7 +1250,8 @@
      "total_damage": 240.0,
      "duration": 12.0,
      "tick_interval": 3.0,
-     "sp_total_coefficient": 0.13
+     "sp_total_coefficient": 0.13,
+     "can_crit": true
     },
     "ranks": [
      {
@@ -1336,7 +1339,7 @@
    },
    "status": "placeholder",
    "source": "fc-site spellbook: foreverchanges.pro/spellbook/druid, build 1.60.1.71427, read 18 Dec 2026 (spells 8924 to 8929, 9833 to 9835; ranks 2 to 10 at levels 10 to 58)",
-   "note": "Rank 10 (9835): instant, 375 mana, 129 to 150 Arcane damage and 240 over 12 s. Rank 1 (9 s) is left out. The site lists 13% and 15% spell power shares on ranks 1 to 3 and none above; which belongs to the hit and which to the damage over time is not stated: 15% on the hit and 13% on the damage over time are assumed (Classic order), and ticks every 3 s, which cannot crit (all Classic assumptions, not confirmed for Forever)."
+   "note": "Rank 10 (9835): instant, 375 mana, 129 to 150 Arcane damage and 240 over 12 s. Rank 1 (9 s) is left out. The site lists 13% and 15% spell power shares on ranks 1 to 3 and none above; which belongs to the hit and which to the damage over time is not stated: 15% on the hit and 13% on the damage over time are assumed (Classic order), and ticks every 3 s, which can crit (all Classic assumptions, not confirmed for Forever). Ticks can crit: Warcraft Logs of real kills (13 Dec 2026, via https://foreverdb.net/sim/druid/balance, audit of 21 Dec 2026) show Moonfire and Insect Swarm ticks crit for about twice their damage; the engine uses the spell crit chance and multiplier (placeholder)."
   },
   "insect_swarm": {
    "value": {
@@ -1352,7 +1355,8 @@
      "total_damage": 186.0,
      "duration": 12.0,
      "tick_interval": 2.0,
-     "sp_total_coefficient": 0.8
+     "sp_total_coefficient": 0.8,
+     "can_crit": true
     },
     "ranks": [
      {
@@ -1389,7 +1393,7 @@
    },
    "status": "placeholder",
    "source": "fc-site spellbook: foreverchanges.pro/spellbook/druid, build 1.60.1.71427, read 18 Dec 2026 (spells 5570, 24974 to 24977; ranks 1 to 5 at levels 25 to 60, talent)",
-   "note": "Rank 5 (24977): instant, 160 mana, 186 Nature damage over 12 s, and 2% less chance to hit for the target (not simulated). The site lists no spell power share: the Classic rule for a damage over time, duration / 15 = 0.8 of spell power over the whole duration, is used, ticks every 2 s (Classic Insect Swarm; the tooltip gives none, 6 ticks, 7 with Nature\\'s Splendor), no crits (all Classic assumptions, not confirmed for Forever). Nature's Splendor adds 2 s."
+   "note": "Rank 5 (24977): instant, 160 mana, 186 Nature damage over 12 s, and 2% less chance to hit for the target (not simulated). The site lists no spell power share: the Classic rule for a damage over time, duration / 15 = 0.8 of spell power over the whole duration, is used, ticks every 2 s (Classic Insect Swarm; the tooltip gives none, 6 ticks, 7 with Nature\\'s Splendor), (the 2 s tick and the duration are Classic assumptions; a client spell page quoted by the 21 Dec 2026 audit says seven full two-second ticks, which conflicts with 12 s and 6 ticks: unresolved). Nature's Splendor adds 2 s. Ticks can crit: Warcraft Logs of real kills (13 Dec 2026, via https://foreverdb.net/sim/druid/balance, audit of 21 Dec 2026) show Moonfire and Insect Swarm ticks crit for about twice their damage; the engine uses the spell crit chance and multiplier (placeholder)."
   },
   "natures_swiftness": {
    "value": {

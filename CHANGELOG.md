@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Audit of 21 Dec 2026: spells have no 1% miss floor (hit cap 17%, log study) so mage, druid, warlock, priest and shaman hit more often, mana regeneration is 12.5 + spirit / 4 for every class, Immolation Trap no longer scales with attack power, Explosive Trap ticks 10 times, Moonfire and Insect Swarm ticks crit and Siphon Life's do not. Goldens moved: Balance druid 213.8 to 231.2, mage fire 205.6 to 213.9 and arcane 304.3 to 313.6, shaman 286.6 to 292.5, hunter and the rest within 2%; the open questions and in-game tests are in `data/SOURCES.md`.
 - Web: each class shows its own simulation version (rogue and hunter beta 0.5, the rest alpha) with a tooltip on what the stage means. Class and race moved from the card to a New character dialog opened from a saved-characters dropdown, with a talent specialization note (`spec_note`, not simulated yet).
 - Pre-PR review fixes: haste is floored so -100% haste cannot divide by zero, the boss-attacks setting no longer follows a class switch, and leaving Moonkin for Dire Bear restores the Feral talents.
 - Judgement of Command crits for the melee multiplier, since it rolls the melee table (paladin example 235.13 DPS).

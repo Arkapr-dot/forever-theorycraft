@@ -1604,9 +1604,9 @@
      },
      "armor": {
       "value": 4691,
-      "status": "sourced",
+      "status": "conflict",
       "source": "cmangos: creature_template 10184 (Classic 1.12)",
-      "note": "Classic armor; Forever not checked."
+      "note": "Classic armor 4,691 (cmangos; forever-xp.com warns its stats are Classic data) against 3,731 in a client-derived sim (foreverdb.net/sim, 13 Dec 2026 logs, the same as the other raid bosses). Unresolved: read the armor on Onyxia in game (test in SOURCES.md)."
      },
      "nature_resistance": {
       "value": 100,

@@ -40,13 +40,15 @@
   },
   "crit_suppression_per_level": {
    "value": 1.0,
-   "status": "placeholder",
-   "note": "Spell crit lost per level the target is above you; copied from the hunter ranged table, not checked for spells. Classic formula, not confirmed for Forever."
+   "status": "conflict",
+   "source": "https://foreverdb.net/sim and /corrections (17 and 20 Dec 2026) say spells lose no crit to the level gap; a research sheet (3 Nov 2026) says the same but notes a computed 2.1% left out; no log comparison of spell crit at +0 against +3 exists (audit of 21 Dec 2026)",
+   "note": "Kept at the Classic hunter-table value 1%: sources say spells lose none (the engine's warlock already has none). Test in SOURCES.md."
   },
   "crit_gear_suppression_per_level": {
    "value": 0.6,
-   "status": "placeholder",
-   "note": "Extra crit lost per level on gear, talent and racial crit; copied from the hunter value, not checked for spells. Classic formula, not confirmed for Forever."
+   "status": "conflict",
+   "source": "https://foreverdb.net/sim and /corrections (17 and 20 Dec 2026) say spells lose no crit to the level gap; a research sheet (3 Nov 2026) says the same but notes a computed 2.1% left out; no log comparison of spell crit at +0 against +3 exists (audit of 21 Dec 2026)",
+   "note": "Kept at 0.6%: see crit_suppression_per_level."
   },
   "spell_miss_percent_diff_0": {
    "value": 4.0,
@@ -65,18 +67,21 @@
   },
   "spell_miss_percent_diff_3": {
    "value": 17.0,
-   "status": "placeholder",
-   "note": "Spell miss chance against a target 3 level(s) above you (Classic: 4, 5, 6, 17). Larger gaps use the +3 value. Not checked in Forever. Classic formula, not confirmed for Forever."
+   "status": "sourced",
+   "source": "AskMrRobot log study, 15 Dec 2026 (https://www.askmrrobot.com/forever/mechanics/spell-hit-cap, 20,427 spells in 146 mage boss fights; no 1% spell miss that always misses); audit of 21 Dec 2026",
+   "note": "Spell miss against a +3 raid boss with no hit: 17% (the log study's hit cap is 17% and there is no floor; 0 misses in 1,751 spells at 17% hit). Rows for +0 to +2 are Classic values, not checked in Forever."
   },
   "spell_hit_cap_percent_diff_3": {
-   "value": 16.0,
-   "status": "placeholder",
-   "note": "Spell hit that removes miss against a +3 target (Classic: 16%, the last point of the 17% is unavoidable). Display only. The floor below is the same 1%. Classic formula, not confirmed for Forever."
+   "value": 17.0,
+   "status": "sourced",
+   "source": "AskMrRobot log study, 15 Dec 2026 (https://www.askmrrobot.com/forever/mechanics/spell-hit-cap, 20,427 spells in 146 mage boss fights; no 1% spell miss that always misses); audit of 21 Dec 2026",
+   "note": "Spell hit that removes all miss against a +3 raid boss: 17% (display; it equals the +3 miss minus the floor of 0). Dissenting sources quote 16% (classicwowforever.com, wowforeverhandbook.com; no measurement); the in-game test for it is in SOURCES.md."
   },
   "spell_miss_floor_percent": {
-   "value": 1.0,
-   "status": "placeholder",
-   "note": "Spell miss that no hit removes (Classic: 1%). Not checked in Forever. Classic formula, not confirmed for Forever."
+   "value": 0.0,
+   "status": "sourced",
+   "source": "AskMrRobot log study, 15 Dec 2026 (https://www.askmrrobot.com/forever/mechanics/spell-hit-cap, 20,427 spells in 146 mage boss fights; no 1% spell miss that always misses); audit of 21 Dec 2026",
+   "note": "Spell miss that no hit removes: none in Forever (Classic: 1%). The log study found no spells that always miss, so the spell hit cap against a +3 raid boss is 17%, not 16%. Spell miss for the lower level gaps is still the Classic table (placeholder)."
   },
   "default_weapon_speed": {
    "value": 1.5,
@@ -110,14 +115,16 @@
    "note": "Mana regenerates every 2 s (Classic server). Classic server rule (cmangos); not checked in Forever. Classic formula, not confirmed for Forever."
   },
   "spirit_regen_base": {
-   "value": 15.0,
-   "status": "placeholder",
-   "note": "Mana per 2 s tick from spirit = base + per_spirit x spirit. Hunter Classic formula (15 + spirit / 5) used as a stand-in; the mage's own class constants are not checked. Classic formula, not confirmed for Forever."
+   "value": 12.5,
+   "status": "sourced",
+   "source": "AskMrRobot, https://www.askmrrobot.com/forever/mechanics (15 Dec 2026): 2,403 GetManaRegen() readings from 893 characters; every class regenerates 12.5 + spirit / 4 mana per 2 s while not casting (spirit / 2 below 50 spirit). The project owner's level 1 Human Hunter tooltip (28 mana per 5 s at 23 spirit, 30 at 24) fits the below-50 rule",
+   "note": "Mana per 2 s tick from spirit = 12.5 + spirit / 4, the same for every class in Forever (Classic differs by class). Below 50 spirit the game uses spirit / 2; the engine does not model that range (level 60 characters have more)."
   },
   "spirit_regen_per_spirit": {
-   "value": 0.2,
-   "status": "placeholder",
-   "note": "See spirit_regen_base. Classic formula, not confirmed for Forever."
+   "value": 0.25,
+   "status": "sourced",
+   "source": "AskMrRobot, https://www.askmrrobot.com/forever/mechanics (15 Dec 2026): 2,403 GetManaRegen() readings from 893 characters; every class regenerates 12.5 + spirit / 4 mana per 2 s while not casting (spirit / 2 below 50 spirit). The project owner's level 1 Human Hunter tooltip (28 mana per 5 s at 23 spirit, 30 at 24) fits the below-50 rule",
+   "note": "See spirit_regen_base."
   },
   "regen_while_casting_cap_percent": {
    "value": 100.0,

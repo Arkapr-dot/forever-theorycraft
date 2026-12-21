@@ -23,8 +23,8 @@ fn human_paladin_level_60_hand_calculated() {
     let s = derive_stats(&data(), &human(60, 3)).unwrap();
     // Base row: 105 strength, 65 agility, 100 stamina, 70 intellect, 78 spirit.
     close(s.attack_power, 3.0 * 60.0 + 2.0 * 105.0 - 20.0);
-    // 65 / 20 agility crit, human +1% gets 0.6 * 3 = 1.8 off (floored at 0), -3 level suppression.
-    close(s.crit_percent, 65.0 / 20.0 - 3.0);
+    // 65 / 19.8 agility crit, human +1% gets 0.6 * 3 = 1.8 off (floored at 0), -3 level suppression.
+    close(s.crit_percent, 65.0 / 19.8 - 3.0);
     close(s.spirit, 78.0 * 1.1);
     // 1381 base + 20 + 80 * 10; 1512 base + 20 + 50 * 15.
     close(s.health, 1381.0 + 20.0 + 800.0);
@@ -43,8 +43,8 @@ fn human_paladin_level_1_hand_calculated() {
     let s = derive_stats(&data(), &c).unwrap();
     // Base row: 22, 20, 22, 20, 22; health 28, mana 59.
     close(s.attack_power, 3.0 + 2.0 * 22.0 - 20.0);
-    // 20 / 20 agility crit plus the human +1%.
-    close(s.crit_percent, 2.0);
+    // 20 / 19.8 agility crit plus the human +1%.
+    close(s.crit_percent, 20.0 / 19.8 + 1.0);
     close(s.health, 28.0 + 20.0 + 2.0 * 10.0);
     close(s.mana, 59.0 + 20.0);
     close(s.spirit, 22.0 * 1.1);
@@ -109,15 +109,15 @@ fn talent_prerequisites_are_enforced() {
 fn spell_crit_comes_from_intellect_and_gear() {
     // Human level 60: 70 intellect and the human +1% crit; no suppression at equal level.
     let s = derive_stats(&data(), &human(60, 0)).unwrap();
-    close(s.spell_crit_percent, 70.0 / 54.0 + 1.0);
-    // 540 intellect = 10%, 5% gear crit and 2% gear spell crit lose 0.6 per level (diff 3).
+    close(s.spell_crit_percent, 70.0 / 59.9 + 1.0);
+    // 540 / 59.9 intellect crit, 5% gear crit and 2% gear spell crit lose 0.6 per level (diff 3).
     let mut c = human(60, 3);
     c.race = None;
     c.intellect = 540.0;
     c.gear_crit_percent = 5.0;
     c.gear_spell_crit_percent = 2.0;
     let s = derive_stats(&data(), &c).unwrap();
-    close(s.spell_crit_percent, 10.0 + (7.0 - 0.6 * 3.0) - 3.0);
+    close(s.spell_crit_percent, 540.0 / 59.9 + (7.0 - 0.6 * 3.0) - 3.0);
     // Melee crit ignores intellect and the spell-only gear crit.
     close(s.crit_percent, (5.0 - 0.6 * 3.0) - 3.0);
 }
@@ -185,5 +185,5 @@ fn spell_damage_gear_stats_reach_only_classes_with_spells() {
 fn example_golden() {
     let s = derive_stats(&data(), &human(60, 3)).unwrap();
     close(s.attack_power, 370.0);
-    close(s.crit_percent, 0.25);
+    close(s.crit_percent, 65.0 / 19.8 - 3.0);
 }

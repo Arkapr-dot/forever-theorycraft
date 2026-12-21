@@ -146,7 +146,7 @@ fn weaving_golden() {
     let a = simulate(&data(), &c).unwrap();
     assert_eq!(a.dps_mean, simulate(&data(), &c).unwrap().dps_mean);
     assert!(
-        (a.dps_mean - 147.66894403262543).abs() < 1e-6,
+        (a.dps_mean - 147.67607714093836).abs() < 1e-6,
         "dps {}",
         a.dps_mean
     );

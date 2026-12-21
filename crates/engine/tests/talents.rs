@@ -284,10 +284,10 @@ fn mana_at_5_and_10(c: &Character) -> (f64, f64) {
     (at(5.0), at(10.0))
 }
 
-/// No race, so spirit is the file's spirit: 75 gives 15 + 75/5 = 30 mana per 2 s tick.
+/// No race, so spirit is the file's spirit: 70 gives 12.5 + 70/4 = 30 mana per 2 s tick.
 fn regen_char(rotation: &str, talents: &[(&str, u32)]) -> Character {
     let mut c = plain();
-    c.spirit = 75.0;
+    c.spirit = 70.0;
     c.mp5 = 0.0;
     c.rotation = vec![rotation.into()];
     c.talents = build(talents);
@@ -549,7 +549,7 @@ fn aspect_of_the_hawk_with_deadly_aspects_golden() {
     let a = simulate(&data(), &g).unwrap();
     assert_eq!(a.dps_mean, simulate(&data(), &g).unwrap().dps_mean);
     assert!(
-        (a.dps_mean - 135.88582603652733).abs() < 1e-6,
+        (a.dps_mean - 135.93179959225512).abs() < 1e-6,
         "dps {}",
         a.dps_mean
     );
@@ -560,7 +560,7 @@ fn a_mana_potion_waits_until_its_whole_amount_fits_hand_calculated() {
     let mut c = plain();
     c.mana = 2400.0;
     c.mp5 = 0.0;
-    c.spirit = 0.0;
+    c.spirit = 10.0; // 12.5 + 10 / 4 = 15 mana a tick
     c.talents.clear();
     c.fight.duration_seconds = 61.0;
     c.rotation = vec!["major_mana_potion".into(), "arcane_shot".into()];
@@ -594,7 +594,7 @@ fn mana_potion_and_rune_golden() {
     let used = |n: &str| a.sources.iter().find(|s| s.name == n).unwrap().casts;
     assert!(used("major_mana_potion") > 0.0 && used("demonic_rune") > 0.0);
     assert!(
-        (a.dps_mean - 190.69567344021294).abs() < 1e-6,
+        (a.dps_mean - 190.83115122119415).abs() < 1e-6,
         "dps {}",
         a.dps_mean
     );

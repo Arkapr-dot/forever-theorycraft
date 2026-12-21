@@ -88,9 +88,9 @@
   },
   "base_miss_percent": {
    "value": 5.0,
-   "status": "placeholder",
-   "source": "fh-wiki: Ranged Attack Table; cmangos mangos-classic: Unit::CalculateEffectiveMissChance",
-   "note": "Miss chance at equal level. Taken from Forever's ranged attack table (fh-wiki) and assumed the same for melee; check in game."
+   "status": "sourced",
+   "source": "AskMrRobot log study, 15 Dec 2026 (https://www.askmrrobot.com/forever/mechanics/hit-cap): special attacks miss 8% against a level 63 raid boss at skill 300 for melee and ranged (162 warrior, 351 hunter, 121 rogue fights); dual-wield 27% (rogues 26.9%, Fury 26.6%)",
+   "note": "Miss chance at equal level (5%); with the far-gap rate the miss against a +3 raid boss at skill 300 is 5 + 15 x 0.2 = 8%, as measured."
   },
   "miss_per_skill_gap_near": {
    "value": 0.1,
@@ -100,9 +100,9 @@
   },
   "miss_per_skill_gap_far": {
    "value": 0.2,
-   "status": "placeholder",
-   "source": "fh-wiki: Ranged Attack Table; cmangos mangos-classic: Unit::CalculateEffectiveMissChance",
-   "note": "Same, once the gap is above 10 (the whole gap counts). Taken from Forever's ranged attack table (fh-wiki) and assumed the same for melee; check in game."
+   "status": "sourced",
+   "source": "AskMrRobot log study, 15 Dec 2026 (https://www.askmrrobot.com/forever/mechanics/hit-cap): special attacks miss 8% against a level 63 raid boss at skill 300 for melee and ranged (162 warrior, 351 hunter, 121 rogue fights); dual-wield 27% (rogues 26.9%, Fury 26.6%)",
+   "note": "Extra miss % per point of gap above 10 (the whole gap counts): 15 x 0.2 + 5 = 8% against a +3 raid boss at skill 300, as measured. The hit cap of 9% (suppression term) is not measured."
   },
   "hit_suppression_gap": {
    "value": 10.0,
@@ -119,14 +119,14 @@
   "crit_suppression_per_level": {
    "value": 1.0,
    "status": "sourced",
-   "source": "cmangos mangos-classic: Unit::CalculateEffectiveCritChance",
-   "note": "All crit loses 1% per target level above you."
+   "source": "https://www.wowforeveraddon.com/sims/forever-dps-rankings/ (16 Dec 2026): melee crit loses 3% to the level gap plus 1.8% from auras against +3, 4.8% in all; research sheet rogue_forever.md (7 Nov 2026) agrees; audit of 21 Dec 2026",
+   "note": "Melee crit loses 1% per level the target is above you (3% against +3). Not measured by a log study."
   },
   "crit_gear_suppression_per_level": {
    "value": 0.6,
-   "status": "placeholder",
-   "source": "fh-wiki: Stat Mechanics",
-   "note": "Copied from the hunter (ranged); not checked for melee."
+   "status": "sourced",
+   "source": "https://www.wowforeveraddon.com/sims/forever-dps-rankings/ (16 Dec 2026): melee crit loses 3% to the level gap plus 1.8% from auras against +3, 4.8% in all; research sheet rogue_forever.md (7 Nov 2026) agrees; audit of 21 Dec 2026",
+   "note": "Crit from gear, talents and buffs loses 0.6% more per level (1.8% against +3); 3% + 1.8% = 4.8% of melee crit in all. Not measured by a log study."
   },
   "dodge_base_percent": {
    "value": 5.0,
@@ -149,8 +149,8 @@
   "dual_wield_miss_percent": {
    "value": 19.0,
    "status": "sourced",
-   "source": "cmangos mangos-classic: Unit::CalculateEffectiveMissChance",
-   "note": "Extra miss on auto attacks while dual wielding; hit removes it like normal miss."
+   "source": "AskMrRobot log study, 15 Dec 2026 (https://www.askmrrobot.com/forever/mechanics/hit-cap): special attacks miss 8% against a level 63 raid boss at skill 300 for melee and ranged (162 warrior, 351 hunter, 121 rogue fights); dual-wield 27% (rogues 26.9%, Fury 26.6%)",
+   "note": "Extra miss on auto attacks while dual wielding: 19 + 8 = 27% against a +3 raid boss, as measured (rogues 26.9%, Fury warriors 26.6%)."
   },
   "off_hand_damage_multiplier": {
    "value": 0.5,
@@ -213,19 +213,21 @@
   },
   "armor_constant_base": {
    "value": 400.0,
-   "status": "placeholder",
-   "note": "Same as the hunter's armor formula."
+   "status": "sourced",
+   "source": "https://kami-labs.fr/en/wow-forever/fracasser-armure-donjon-wow-forever/ (20 Dec 2026): reduction = armor / (armor + 5,500) for a level 60 attacker, measured 40.1% at 3,677 armor (formula 40.06%; Classic's 5,882.5 would give 38.5%); https://forever-codex.com/character/codex: armor / (armor + 400 + 85 x attacker level), at most 75%",
+   "note": "Armor reduction = armor / (armor + base + per_level x attacker level): 5,500 at level 60, checked in game by one measurement (40.1% at 3,677 armor). foreverdb.net quotes 5,882.5 (Classic's real level 60 value): conflict, test in SOURCES.md."
   },
   "armor_constant_per_level": {
    "value": 85.0,
-   "status": "placeholder",
-   "note": "Same as the hunter's armor formula."
+   "status": "sourced",
+   "source": "https://kami-labs.fr/en/wow-forever/fracasser-armure-donjon-wow-forever/ (20 Dec 2026): reduction = armor / (armor + 5,500) for a level 60 attacker, measured 40.1% at 3,677 armor (formula 40.06%; Classic's 5,882.5 would give 38.5%); https://forever-codex.com/character/codex: armor / (armor + 400 + 85 x attacker level), at most 75%",
+   "note": "See armor_constant_base."
   },
   "gcd_seconds": {
    "value": 1.0,
-   "status": "placeholder",
-   "source": "Classic",
-   "note": "Rogue abilities have a 1 s global cooldown in Classic; not checked in Forever."
+   "status": "sourced",
+   "source": "research sheets rogue_forever.md (7 Nov 2026) and druid_forever.md: client GCD 1000 ms for rogue abilities and Cat Form, 1.5 s for Bear Form; audit of 21 Dec 2026",
+   "note": "Rogue abilities: 1.0 s global cooldown (client value). Haste below 1.0 s is untested (see SOURCES.md)."
   },
   "energy_max": {
    "value": 100.0,

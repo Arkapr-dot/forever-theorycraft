@@ -341,7 +341,7 @@ fn real_gear_golden() {
 }
 
 // Moved when Blackhand's Breadth's on-use crit (in the example gear) was simulated.
-const GOLDEN_DPS: f64 = 195.5547043740939;
+const GOLDEN_DPS: f64 = 195.60481731096235;
 
 #[test]
 fn weapon_enchant_and_set_bonus_procs_are_simulated_instead_of_listed() {
@@ -499,7 +499,7 @@ fn ranged_weapon_proc_golden() {
 }
 
 // Moved when Blackhand's Breadth's on-use crit (in the example gear) was simulated.
-const RANGED_PROC_DPS: f64 = 198.1392553673704;
+const RANGED_PROC_DPS: f64 = 198.2317425625988;
 
 #[test]
 fn on_use_agility_and_crit_golden() {
