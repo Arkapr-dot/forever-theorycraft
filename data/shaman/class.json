@@ -6,7 +6,9 @@
   "name": "auto_attack",
   "ranged": false,
   "dual_wield": true,
-  "uses_ammo": false
+  "uses_ammo": false,
+  "damage_school": "physical",
+  "damage_kind": "auto_attack"
  },
  "values": {
   "ap_per_strength": {
@@ -407,6 +409,8 @@
     "on_gcd": true,
     "can_crit": true,
     "armor_applies": true,
+    "damage_school": "physical",
+    "damage_kind": "direct",
     "weapon_damage": true,
     "normalized_speed": true,
     "procs_weapon_proc": true,
@@ -420,6 +424,8 @@
    "value": {
     "icon": "spell_nature_cyclone",
     "on_gcd": false,
+    "damage_school": "physical",
+    "damage_kind": "weapon_proc",
     "weapon_proc": {
      "chance_percent": 20.0,
      "resist_percent": 0.0,
@@ -462,6 +468,8 @@
     "cooldown_group": "shock",
     "on_gcd": true,
     "can_crit": true,
+    "damage_school": "nature",
+    "damage_kind": "direct",
     "ranged": true,
     "flat_damage": 531.0,
     "procs_weapon_proc": false,
@@ -525,6 +533,8 @@
     "cooldown_group": "shock",
     "on_gcd": true,
     "can_crit": true,
+    "damage_school": "fire",
+    "damage_kind": "direct",
     "ranged": true,
     "flat_damage": 292.0,
     "procs_weapon_proc": false,
@@ -593,6 +603,8 @@
     "cooldown_group": "shock",
     "on_gcd": true,
     "can_crit": true,
+    "damage_school": "frost",
+    "damage_kind": "direct",
     "ranged": true,
     "flat_damage": 509.5,
     "procs_weapon_proc": false,
@@ -636,6 +648,8 @@
     "talent": "rage_of_the_farseer",
     "cooldown": 180.0,
     "on_gcd": false,
+    "damage_school": "physical",
+    "damage_kind": "other",
     "buff": {
      "duration": 25.0,
      "haste_percent": 30.0
@@ -648,6 +662,8 @@
   "rockbiter_weapon": {
    "value": {
     "icon": "spell_nature_rockbiter",
+    "damage_school": "physical",
+    "damage_kind": "weapon_proc",
     "on_gcd": false,
     "weapon_proc": {
      "chance_percent": 0.0,
@@ -699,6 +715,8 @@
   "flametongue_weapon": {
    "value": {
     "icon": "spell_fire_flametounge",
+    "damage_school": "fire",
+    "damage_kind": "weapon_proc",
     "on_gcd": false,
     "weapon_proc": {
      "chance_percent": 100.0,
@@ -753,6 +771,8 @@
   "frostbrand_weapon": {
    "value": {
     "icon": "spell_frost_frostbrand",
+    "damage_school": "frost",
+    "damage_kind": "weapon_proc",
     "on_gcd": false,
     "weapon_proc": {
      "chance_percent": 0.0,
@@ -805,6 +825,8 @@
     "cast_time": 2.5,
     "on_gcd": true,
     "can_crit": true,
+    "damage_school": "nature",
+    "damage_kind": "direct",
     "ranged": true,
     "spell_power_coefficient": 0.714,
     "flat_damage": 361.5,
@@ -887,6 +909,8 @@
     "cooldown": 6.0,
     "on_gcd": true,
     "can_crit": true,
+    "damage_school": "nature",
+    "damage_kind": "direct",
     "ranged": true,
     "spell_power_coefficient": 0.714,
     "flat_damage": 523.5,
@@ -932,6 +956,8 @@
     "cooldown": 10.0,
     "on_gcd": true,
     "can_crit": true,
+    "damage_school": "fire",
+    "damage_kind": "direct",
     "ranged": true,
     "spell_power_coefficient": 0.214,
     "flat_damage": 245.5,
@@ -981,6 +1007,8 @@
     "mana_cost": 170.0,
     "on_gcd": true,
     "can_crit": true,
+    "damage_school": "fire",
+    "damage_kind": "totem",
     "cannot_miss": true,
     "dot": {
      "total_damage": 1175.0,
@@ -1040,6 +1068,8 @@
     "mana_cost": 650.0,
     "on_gcd": true,
     "can_crit": true,
+    "damage_school": "fire",
+    "damage_kind": "totem",
     "cannot_miss": true,
     "dot": {
      "total_damage": 730.0,
@@ -1087,6 +1117,8 @@
     "talent": "lightning_mastery",
     "cooldown": 120.0,
     "on_gcd": false,
+    "damage_school": "physical",
+    "damage_kind": "other",
     "buff": {
      "duration": 15.0,
      "cast_less": 0.5,
@@ -1104,6 +1136,8 @@
     "talent": "nature_s_swiftness",
     "cooldown": 180.0,
     "on_gcd": false,
+    "damage_school": "physical",
+    "damage_kind": "other",
     "buff": {
      "duration": 3600.0,
      "instant_for": ["lightning_bolt", "chain_lightning"]
@@ -1119,6 +1153,8 @@
     "talent": "water_shield",
     "cooldown": 1.0,
     "on_gcd": true,
+    "damage_school": "physical",
+    "damage_kind": "other",
     "buff": {
      "duration": 600.0,
      "mana_on_spell_crit_percent": 2.0,
@@ -1136,6 +1172,8 @@
     "mana_cost": 60.0,
     "cooldown": 300.0,
     "on_gcd": true,
+    "damage_school": "physical",
+    "damage_kind": "other",
     "mana_gain": 1160.0
    },
    "status": "placeholder",

@@ -335,6 +335,8 @@ fn death_wish_raises_whirlwind_extra_targets_but_not_fire_procs() {
 
 fn fire_proc(school: &str) -> forever_engine::OnHitProc {
     forever_engine::OnHitProc {
+        damage_school: None,
+        damage_kind: None,
         name: "spark".into(),
         chance_percent: 100.0,
         min_damage: 50.0,

@@ -73,6 +73,8 @@ CREATE TABLE class_attack (
   ranged BOOLEAN CHECK (ranged IN (0, 1)),
   dual_wield BOOLEAN CHECK (dual_wield IN (0, 1)),
   uses_ammo BOOLEAN CHECK (uses_ammo IN (0, 1)),
+  damage_school TEXT NOT NULL CHECK (damage_school IN ('physical', 'holy', 'fire', 'frost', 'shadow', 'nature', 'arcane')),
+  damage_kind TEXT NOT NULL CHECK (damage_kind IN ('direct', 'dot', 'bleed', 'channel', 'auto_attack', 'weapon_proc', 'item_proc', 'pet', 'totem', 'trap', 'other')),
   PRIMARY KEY (class, kind)
 );
 
@@ -206,6 +208,10 @@ CREATE TABLE ability (
   armor_applies BOOLEAN CHECK (armor_applies IN (0, 1)),
   combo_points INTEGER CHECK (combo_points BETWEEN 0 AND 5),
   finisher BOOLEAN CHECK (finisher IN (0, 1)),
+  -- What the damage is, for results by school and by kind (never read by the rules; `school` in
+  -- `extra` and the proc's `school` are the rules' own). A row that deals no damage: physical, other.
+  damage_school TEXT NOT NULL CHECK (damage_school IN ('physical', 'holy', 'fire', 'frost', 'shadow', 'nature', 'arcane')),
+  damage_kind TEXT NOT NULL CHECK (damage_kind IN ('direct', 'dot', 'bleed', 'channel', 'auto_attack', 'weapon_proc', 'item_proc', 'pet', 'totem', 'trap', 'other')),
   extra JSON CHECK (extra IS NULL OR json_type(extra) = 'object'),
   PRIMARY KEY (class, id),
   FOREIGN KEY (class, talent) REFERENCES talent (class, id)
@@ -225,6 +231,16 @@ CREATE TABLE ability_rank (
   extra JSON CHECK (extra IS NULL OR json_type(extra) = 'object'),
   PRIMARY KEY (class, ability, position),
   FOREIGN KEY (class, ability) REFERENCES ability (class, id)
+);
+
+-- Result rows the engine makes itself (the pet, the melee weave, the bleed a crit starts), named
+-- as the result names them; they get a school and a kind here like the rows of the tables above.
+CREATE TABLE damage_source (
+  class TEXT NOT NULL REFERENCES class (id),
+  name TEXT NOT NULL,
+  damage_school TEXT NOT NULL CHECK (damage_school IN ('physical', 'holy', 'fire', 'frost', 'shadow', 'nature', 'arcane')),
+  damage_kind TEXT NOT NULL CHECK (damage_kind IN ('direct', 'dot', 'bleed', 'channel', 'auto_attack', 'weapon_proc', 'item_proc', 'pet', 'totem', 'trap', 'other')),
+  PRIMARY KEY (class, name)
 );
 
 -- Procs (shared by items, set bonuses, enchants and buffs) ---------------------------------
@@ -256,6 +272,10 @@ CREATE TABLE proc (
   main_hand_only BOOLEAN CHECK (main_hand_only IN (0, 1)),
   -- Only a hunter's Auto Shot triggers it.
   auto_shot BOOLEAN CHECK (auto_shot IN (0, 1)),
+  -- What the damage is, for results by school and by kind (never read by the rules; `school` in
+  -- `extra` and the proc's `school` are the rules' own). A row that deals no damage: physical, other.
+  damage_school TEXT NOT NULL CHECK (damage_school IN ('physical', 'holy', 'fire', 'frost', 'shadow', 'nature', 'arcane')),
+  damage_kind TEXT NOT NULL CHECK (damage_kind IN ('direct', 'dot', 'bleed', 'channel', 'auto_attack', 'weapon_proc', 'item_proc', 'pet', 'totem', 'trap', 'other')),
   status TEXT NOT NULL CHECK (status IN ('verified', 'sourced', 'conflict', 'placeholder')),
   source TEXT NOT NULL,
   source_id TEXT REFERENCES source (id),
