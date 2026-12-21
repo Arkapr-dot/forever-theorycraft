@@ -1,0 +1,398 @@
+//! Fantasy goal search (phase A): the player names a goal, for example "the most Holy
+//! damage", and the program looks for the talents and the rotation that reach it.
+//!
+//! A goal is data: the damage of some schools and kinds (from the result's
+//! `by_school` / `by_kind` labels), plus a few constraints. The search alternates a
+//! talent hill-climb (move one point to another talent, keep what raises the objective,
+//! the same fights for every candidate) with the existing rotation search, which counts
+//! the same objective. Gear is taken as given.
+
+use crate::cache::{EvalCache, data_fingerprint};
+use crate::data::{ClassData, Gap, Usage};
+use crate::optimize::{goal_runs, optimize_rotation_for};
+use crate::sim::{DamageGroup, mean_sd, simulate};
+use crate::stats::{Character, RotationCondition};
+use crate::talents::{Talent, talent_bonuses};
+use serde::{Deserialize, Serialize};
+use std::collections::BTreeMap;
+
+/// Fights per candidate in the talent climb (the same seeds for every candidate).
+pub const CLIMB_FIGHTS: u64 = 60;
+/// Most candidate builds the talent climb simulates in one run.
+pub const MAX_CLIMB_EVALUATIONS: usize = 1500;
+/// Rounds of talent climb then rotation search, at most.
+const ROUNDS: usize = 2;
+
+/// What the damage counts: the sources whose school is in `schools` and whose kind is in
+/// `kinds`. An empty list means any; both empty is all damage.
+#[derive(Debug, Clone, Default, PartialEq, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct Objective {
+    #[serde(default)]
+    pub schools: Vec<String>,
+    #[serde(default)]
+    pub kinds: Vec<String>,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct Constraints {
+    /// The character's class, when the goal is for one class only.
+    #[serde(default)]
+    pub class: Option<String>,
+    /// Kinds that never count (`pet`, `trap`, ...), whatever the objective says.
+    #[serde(default)]
+    pub exclude: Vec<String>,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct Goal {
+    #[serde(default)]
+    pub name: String,
+    #[serde(default)]
+    pub objective: Objective,
+    #[serde(default)]
+    pub constraints: Constraints,
+}
+
+impl Goal {
+    /// Whether a source with these labels counts toward the objective.
+    pub fn counts(&self, school: Option<&str>, kind: Option<&str>) -> bool {
+        let any = |list: &[String], v: Option<&str>| {
+            list.is_empty() || v.is_some_and(|v| list.iter().any(|x| x == v))
+        };
+        any(&self.objective.schools, school)
+            && any(&self.objective.kinds, kind)
+            && !kind.is_some_and(|k| self.constraints.exclude.iter().any(|x| x == k))
+    }
+
+    /// Part of the cache key: results for one goal never answer another's.
+    pub(crate) fn fingerprint(&self) -> u64 {
+        let json = serde_json::to_string(&(&self.objective, &self.constraints)).unwrap_or_default();
+        json.bytes().fold(0xcbf2_9ce4_8422_2325u64, |h, b| {
+            (h ^ b as u64).wrapping_mul(0x0000_0100_0000_01b3)
+        }) | 1
+    }
+
+    /// The presets of `data/goals.json`, by id.
+    pub fn presets_from_json(json: &str) -> Result<BTreeMap<String, Goal>, String> {
+        serde_json::from_str(json).map_err(|e| format!("invalid goals: {e}"))
+    }
+}
+
+/// The build the search found.
+#[derive(Debug, Clone, Serialize)]
+pub struct Build {
+    pub talents: BTreeMap<String, u32>,
+    pub rotation: Vec<String>,
+    pub rotation_conditions: BTreeMap<String, RotationCondition>,
+    pub ability_ranks: BTreeMap<String, u32>,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct GoalResult {
+    pub goal: Goal,
+    pub build: Build,
+    /// Mean objective (damage per second of what the goal counts) of the start and the
+    /// found build, over the character's own fights.
+    pub objective_before: f64,
+    pub objective_after: f64,
+    /// Mean total DPS of the same fights.
+    pub dps_before: f64,
+    pub dps_after: f64,
+    /// Damage of the found build by school.
+    pub by_school: Vec<DamageGroup>,
+    /// The talent moves kept, in order, as "Talent A -> Talent B".
+    pub talent_moves: Vec<String>,
+    /// Candidate builds and rotations the search simulated.
+    pub evaluations: usize,
+    pub seconds: f64,
+    pub iterations: u32,
+    /// Values the found build depends on that are not verified.
+    pub not_verified: Vec<Gap>,
+}
+
+/// Whether the talents are a legal build (point total, tiers, prerequisites).
+pub fn talents_legal(data: &ClassData, c: &Character) -> bool {
+    talent_bonuses(data, c, &mut Usage::default()).is_ok()
+}
+
+/// A build one point away from `c`: `from` loses a point (or none, to add one) and `to`
+/// gains one. Only legal builds are returned.
+fn one_point(
+    data: &ClassData,
+    c: &Character,
+    from: Option<&Talent>,
+    to: &Talent,
+) -> Option<(Character, String)> {
+    let mut cand = c.clone();
+    let mut label = format!("-> {}", to.name);
+    if let Some(f) = from {
+        let r = cand.talents.get_mut(&f.id)?;
+        *r -= 1;
+        if *r == 0 {
+            cand.talents.remove(&f.id);
+        }
+        label = format!("{} {label}", f.name);
+    }
+    *cand.talents.entry(to.id.clone()).or_insert(0) += 1;
+    talents_legal(data, &cand).then_some((cand, label))
+}
+
+fn points_left(data: &ClassData, c: &Character) -> bool {
+    let spent: u32 = c.talents.values().sum();
+    spent < crate::talents::talent_points(data, c.level, &mut Usage::default()).unwrap_or(0)
+}
+
+/// Every legal build one point away: a point moves from one talent to another, or
+/// (with points left over) is added to one. Talents without effects are not targets.
+pub fn talent_moves(data: &ClassData, c: &Character) -> Vec<(Character, String)> {
+    let Some(tree) = &data.talents else {
+        return Vec::new();
+    };
+    let rank = |id: &str| c.talents.get(id).copied().unwrap_or(0);
+    let room = points_left(data, c);
+    let mut out = Vec::new();
+    for to in &tree.talents {
+        if to.effects.is_none() || rank(&to.id) >= to.max_rank {
+            continue;
+        }
+        if room {
+            out.extend(one_point(data, c, None, to));
+        }
+        for from in &tree.talents {
+            if from.id != to.id && rank(&from.id) > 0 {
+                out.extend(one_point(data, c, Some(from), to));
+            }
+        }
+    }
+    out
+}
+
+struct Ctx<'a> {
+    data: &'a ClassData,
+    fp: u64,
+    cache: &'a mut EvalCache,
+    goal: &'a Goal,
+    evaluations: usize,
+}
+
+impl Ctx<'_> {
+    fn runs(&mut self, c: &Character) -> Option<Vec<f64>> {
+        self.evaluations += 1;
+        goal_runs(
+            self.data,
+            self.fp,
+            self.cache,
+            c,
+            Some(self.goal),
+            0..CLIMB_FIGHTS,
+            true,
+        )
+    }
+
+    /// Spends every point of an empty build, one at a time, on the legal talent that
+    /// raises the objective most (a tie goes to the lower tier, so gates open). While a
+    /// legal talent of `tree` is left, only those are bought.
+    fn fill(&mut self, c: &Character, tree: &str) -> Option<Character> {
+        let talents = &self.data.talents.as_ref()?.talents;
+        let mut cur = Character {
+            talents: BTreeMap::new(),
+            ..c.clone()
+        };
+        let mut cur_mean = mean_sd(&self.runs(&cur)?).0;
+        while points_left(self.data, &cur) {
+            let rank = |c: &Character, id: &str| c.talents.get(id).copied().unwrap_or(0);
+            let adds: Vec<(&Talent, Character)> = talents
+                .iter()
+                .filter(|t| rank(&cur, &t.id) < t.max_rank)
+                .filter_map(|t| one_point(self.data, &cur, None, t).map(|(c, _)| (t, c)))
+                .collect();
+            let in_tree: Vec<_> = adds.iter().filter(|(t, _)| t.tree == tree).collect();
+            let pool: Vec<_> = if in_tree.is_empty() {
+                adds.iter().collect()
+            } else {
+                in_tree
+            };
+            let mut best: Option<(f64, u32, &Character)> = None;
+            for (t, cand) in pool {
+                let mean = mean_sd(&self.runs(cand)?).0;
+                if best.is_none_or(|b| mean > b.0 || (mean == b.0 && t.tier < b.1)) {
+                    best = Some((mean, t.tier, cand));
+                }
+            }
+            let (mean, _, next) = best?;
+            cur = next.clone();
+            cur_mean = mean;
+        }
+        let _ = cur_mean;
+        Some(cur)
+    }
+
+    /// Moves one point at a time while a move raises the objective by more than two
+    /// standard errors of the paired fights (and 0.1%), the best move first.
+    fn climb(
+        &mut self,
+        start: Character,
+        moves: &mut Vec<String>,
+    ) -> Option<(Character, Vec<f64>)> {
+        let mut cur = start;
+        let mut cur_runs = self.runs(&cur)?;
+        while self.evaluations < MAX_CLIMB_EVALUATIONS {
+            let mean = mean_sd(&cur_runs).0;
+            let mut best: Option<(f64, Character, String, Vec<f64>)> = None;
+            for (cand, label) in talent_moves(self.data, &cur) {
+                let Some(runs) = self.runs(&cand) else {
+                    continue;
+                };
+                let diffs: Vec<f64> = runs.iter().zip(&cur_runs).map(|(a, b)| a - b).collect();
+                let (gain, sd) = mean_sd(&diffs);
+                let se = sd / (diffs.len() as f64).sqrt();
+                if gain > 2.0 * se
+                    && gain > 0.001 * mean.abs()
+                    && best.as_ref().is_none_or(|b| gain > b.0)
+                {
+                    best = Some((gain, cand, label, runs));
+                }
+            }
+            let Some((_, cand, label, runs)) = best else {
+                break;
+            };
+            moves.push(label);
+            cur = cand;
+            cur_runs = runs;
+        }
+        Some((cur, cur_runs))
+    }
+}
+
+fn seconds_since(start: &Option<std::time::Instant>) -> f64 {
+    start.map_or(0.0, |s| s.elapsed().as_secs_f64())
+}
+
+/// Finds the talents and rotation for `goal`, starting from `c` (gear already applied).
+pub fn optimize_goal(
+    data: &ClassData,
+    c: &Character,
+    goal: &Goal,
+    cache: &mut EvalCache,
+) -> Result<GoalResult, String> {
+    if let Some(class) = &goal.constraints.class
+        && class != &c.class
+    {
+        return Err(format!(
+            "the goal is for {class}s, the character is a {}",
+            c.class
+        ));
+    }
+    // `Instant::now` is unavailable in the browser; the time reads 0 there.
+    let clock = (!cfg!(target_arch = "wasm32")).then(std::time::Instant::now);
+    let fp = data_fingerprint(data);
+    let full = c.fight.iterations as u64;
+    let mut ctx = Ctx {
+        data,
+        fp,
+        cache,
+        goal,
+        evaluations: 0,
+    };
+    let mut rotation_evals = 0usize;
+    let mut moves_kept: Vec<String> = Vec::new();
+    let apply_rotation =
+        |cur: &mut Character, ctx: &mut Ctx, rotation_evals: &mut usize| -> Result<(), String> {
+            let rot = optimize_rotation_for(data, cur, &mut |_, _| {}, ctx.cache, Some(goal))?;
+            *rotation_evals += rot.evaluations;
+            cur.rotation = rot.rotation;
+            cur.rotation_conditions = rot.rotation_conditions;
+            cur.ability_ranks = rot.ability_ranks;
+            Ok(())
+        };
+    let mut cur = c.clone();
+    apply_rotation(&mut cur, &mut ctx, &mut rotation_evals)?;
+
+    for round in 0..ROUNDS {
+        // Starts: the current build, and for every tree a build that buys that tree first
+        // (one point moves rarely cross into another tree, so the climb alone cannot).
+        let mut starts = vec![(cur.clone(), "kept".to_string())];
+        if round == 0
+            && let Some(tree) = &data.talents
+        {
+            let mut trees: Vec<&str> = tree.talents.iter().map(|t| t.tree.as_str()).collect();
+            trees.dedup();
+            trees.sort();
+            trees.dedup();
+            for t in trees {
+                if let Some(b) = ctx.fill(&cur, t) {
+                    starts.push((b, format!("rebuilt around {t}")));
+                }
+            }
+        }
+        let mut best: Option<(f64, Character, Vec<String>)> = None;
+        for (start, how) in starts {
+            let mut moves = Vec::new();
+            if how != "kept" {
+                moves.push(how);
+            }
+            if let Some((b, runs)) = ctx.climb(start.clone(), &mut moves).or_else(|| {
+                let runs = ctx.runs(&start)?;
+                Some((start, runs))
+            }) {
+                let mean = mean_sd(&runs).0;
+                if best.as_ref().is_none_or(|x| mean > x.0) {
+                    best = Some((mean, b, moves));
+                }
+            }
+        }
+        let (_, found, moves) = best.ok_or("the character cannot be simulated")?;
+        let changed = found.talents != cur.talents;
+        if changed {
+            moves_kept.extend(moves);
+        }
+        cur = found;
+        apply_rotation(&mut cur, &mut ctx, &mut rotation_evals)?;
+        // A second round only runs when the talents moved: the rotation may fit them better.
+        if !changed {
+            break;
+        }
+    }
+    let evaluations = ctx.evaluations + rotation_evals;
+    let cache = ctx.cache;
+
+    let before = goal_runs(data, fp, cache, c, Some(goal), 0..full, false)
+        .ok_or("the character cannot be simulated")?;
+    let mut after = goal_runs(data, fp, cache, &cur, Some(goal), 0..full, false)
+        .ok_or("the found build cannot be simulated")?;
+    // The search fights can favour a build by chance: keep the start when the found
+    // build does worse on fights the search never saw.
+    if mean_sd(&after).0 < mean_sd(&before).0 {
+        cur = c.clone();
+        after = before.clone();
+        moves_kept.clear();
+    }
+    let sim_before = simulate(data, c)?;
+    let sim_after = simulate(data, &cur)?;
+    let total = |r: &crate::sim::SimResult| match cur.fight.goal {
+        crate::Goal::AllTargets => r.total_dps_mean,
+        crate::Goal::Boss => r.dps_mean,
+    };
+    Ok(GoalResult {
+        goal: goal.clone(),
+        build: Build {
+            talents: cur.talents.clone(),
+            rotation: cur.rotation.clone(),
+            rotation_conditions: cur.rotation_conditions.clone(),
+            ability_ranks: cur.ability_ranks.clone(),
+        },
+        objective_before: mean_sd(&before).0,
+        objective_after: mean_sd(&after).0,
+        dps_before: total(&sim_before),
+        dps_after: total(&sim_after),
+        by_school: sim_after.by_school,
+        talent_moves: moves_kept,
+        evaluations,
+        seconds: seconds_since(&clock),
+        iterations: c.fight.iterations,
+        not_verified: sim_after.gaps,
+    })
+}

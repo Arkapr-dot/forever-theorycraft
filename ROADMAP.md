@@ -54,5 +54,11 @@ A deterministic search over the rotation for the chosen talents, gear and boss, 
 ### M12 · Fantasy builder and AI
 Describe a build in words ("a Paladin that does the highest possible Holy damage per second"). The AI turns it into a goal and constraints, the optimizer finds the build, and the AI explains the result. The AI never calculates numbers; it only requests runs and explains results. **Decided:** a fantasy build is an unusual but legal build within the character's own class trees (for example a petless hunter or a Holy-damage Paladin). **Open:** how the AI is paid for (visitor's own key, or a hosted proxy); decided when M12 starts. **Done:** type a goal, get a build with an explanation you can inspect.
 
+#### Fantasy goal optimizer, phases A to D
+- **A (done):** a goal as data (`Goal`: the damage of some schools and kinds, plus a class and excluded kinds; presets in `data/goals.json`) and `forever-sim goal <character.json> --preset <id>`. It alternates a talent hill-climb (move one point, same fights for every candidate, legality from the engine's talent check, plus a rebuild around each tree) with the rotation search counting the same objective, and prints the build, the objective and DPS before and after, damage by school, and the non-verified values it depends on. Gear is given. Limits: one-point moves and a few rebuilt starts, no mana or survival constraint, no Holy Nova (not modelled).
+- **B:** gear search for the goal (items, enchants, sets) with the same cache, and multi-point talent moves.
+- **C:** UI: pick a preset or build a goal in the web and desktop apps and show the result.
+- **D:** free text: the AI turns words into a `Goal`, the search runs it, and the AI explains the result; it never calculates numbers.
+
 ### Later
 Healing and tanking, saved builds shared by link. Machine learning that learns from the engine: a fast DPS estimate to shortlist changes, and rotations learned by play, turned back into a readable priority list that the engine confirms.

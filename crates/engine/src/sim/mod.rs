@@ -367,6 +367,28 @@ pub fn simulate_with_progress(
     })
 }
 
+/// Which result rows (`Model::source_names` order) a goal's objective counts.
+pub(crate) fn goal_mask(model: &Model, data: &ClassData, goal: &crate::goal::Goal) -> Vec<bool> {
+    model
+        .source_labels(data)
+        .iter()
+        .map(|(school, kind)| goal.counts(school.as_deref(), kind.as_deref()))
+        .collect()
+}
+
+/// One fight's damage per second of the rows `mask` counts, to the boss and (goal
+/// `all_targets`) to adds.
+pub(crate) fn goal_dps(model: &Model, r: &RunOut, mask: &[bool]) -> f64 {
+    let adds = model.fight.goal == Goal::AllTargets;
+    r.tally
+        .iter()
+        .zip(mask)
+        .filter(|(_, m)| **m)
+        .map(|(t, _)| t.damage + if adds { t.add_damage } else { 0.0 })
+        .sum::<f64>()
+        / model.fight.duration_seconds
+}
+
 pub(crate) fn mean_sd(xs: &[f64]) -> (f64, f64) {
     let n = xs.len() as f64;
     if n == 0.0 {
