@@ -1,0 +1,48 @@
+{
+  "holy_priest": {
+    "name": "Holy priest DPS: Holy is the main tree and the main damage, anything else may help",
+    "constraints": {"class": "priest", "main_tree": {"tree": "holy", "min_points": 20}, "dominant_school": {"school": "holy", "min_share_percent": 50}}
+  },
+  "holy_purist": {
+    "name": "Holy purist: Holy tree and no Shadow damage at all",
+    "constraints": {"class": "priest", "main_tree": {"tree": "holy", "min_points": 20}, "forbid": {"schools": ["shadow"]}}
+  },
+  "no_pet_hunter": {
+    "name": "A hunter without a pet",
+    "constraints": {"class": "hunter", "forbid": {"kinds": ["pet"]}}
+  },
+  "fire_only_mage": {
+    "name": "A mage that only deals Fire damage",
+    "constraints": {"class": "mage", "only_schools": ["fire"], "main_tree": {"tree": "fire", "min_points": 20}}
+  },
+  "no_poison_rogue": {
+    "name": "A rogue that never uses poisons",
+    "constraints": {"class": "rogue", "forbid": {"abilities": ["instant_poison", "deadly_poison"]}}
+  },
+  "bleed_rogue": {
+    "name": "A bleed rogue: at least 30% of the damage is bleeds",
+    "constraints": {"class": "rogue"},
+    "focus": {"kinds": ["bleed"], "min_share_percent": 30}
+  },
+  "melee_only_shaman": {
+    "name": "A shaman that only deals Physical damage",
+    "constraints": {"class": "shaman", "only_schools": ["physical"], "main_tree": {"tree": "enhancement", "min_points": 20}}
+  },
+  "holy_paladin": {
+    "name": "Holy paladin DPS: Holy is the main tree and the main damage",
+    "constraints": {"class": "paladin", "main_tree": {"tree": "holy", "min_points": 20}, "dominant_school": {"school": "holy", "min_share_percent": 50}}
+  },
+  "protection_warrior": {
+    "name": "Protection warrior DPS: Protection is the main tree",
+    "constraints": {"class": "warrior", "main_tree": {"tree": "protection", "min_points": 20}}
+  },
+  "fire_warlock": {
+    "name": "Fire warlock: Destruction is the main tree and Fire the main damage",
+    "constraints": {"class": "warlock", "main_tree": {"tree": "destruction", "min_points": 20}, "dominant_school": {"school": "fire", "min_share_percent": 50}}
+  },
+  "bleed_druid": {
+    "name": "A bleed druid: at least 60% of the damage is bleeds",
+    "constraints": {"class": "druid"},
+    "focus": {"kinds": ["bleed"], "min_share_percent": 60}
+  }
+}

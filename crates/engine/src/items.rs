@@ -47,6 +47,9 @@ pub struct Item {
     pub name: String,
     /// Where the item goes: `Finger`, `One-Hand`, `Two-Hand`, `Ranged`, ...
     pub slot: String,
+    /// 1 common, 2 uncommon, 3 rare, 4 epic.
+    #[serde(default)]
+    pub quality: u32,
     /// Armor or weapon type: `Leather`, `Dagger`, `Bow`, ...
     #[serde(default, rename = "type")]
     pub kind: Option<String>,

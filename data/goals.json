@@ -1,0 +1,7 @@
+{
+  "holy_damage": {"name": "Most Holy damage", "objective": {"schools": ["holy"]}},
+  "shadow_damage": {"name": "Most Shadow damage", "objective": {"schools": ["shadow"]}},
+  "dot_damage": {"name": "Most damage over time", "objective": {"kinds": ["dot"]}},
+  "physical_damage": {"name": "Most Physical damage", "objective": {"schools": ["physical"]}},
+  "total": {"name": "Most total damage, no pets or traps", "objective": {}, "constraints": {"exclude": ["pet", "trap"]}}
+}

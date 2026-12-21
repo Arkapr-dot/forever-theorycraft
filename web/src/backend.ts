@@ -44,6 +44,15 @@ function getWorker(): Worker {
   return worker;
 }
 
+/** Stops the running request: the browser's worker is ended and the next request starts a new one. The desktop engine cannot be stopped. */
+export function cancelEngine() {
+  worker?.terminate();
+  worker = undefined;
+  const open = [...waiting.values()];
+  waiting.clear();
+  for (const w of open) w.resolve({ ok: false, text: JSON.stringify({ error: "cancelled" }) });
+}
+
 function runWasm(request: string, progress?: Progress): Promise<Reply> {
   const id = nextId++;
   return new Promise((resolve) => {

@@ -1,7 +1,7 @@
 // The app: the simulator page (character card on the left, the encounter and its tabs on
 // the right) and the Characters page. The open character saves itself on every change.
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
-import { isNative } from "./backend";
+import { cancelEngine, isNative } from "./backend";
 import { CharacterCard } from "./CharacterCard";
 import { Characters } from "./Characters";
 import { add, foundKey, newId, loadRuns, loadStore, pushRun, runKey, type Runs, openEntry, saveStore, withEntry, type Store } from "./characters";
@@ -10,7 +10,9 @@ import { Assumptions, CharacterSheet, NewCharacter } from "./Dialogs";
 import { Encounter, hasDowntime, roleDps, seconds, type Basis } from "./Encounter";
 import { call, runLatest, type Character, type ClassData, type BuffValues, type SimResult, type Stats, type WeightsResult, type RotationResult } from "./engine";
 import { Header } from "./Header";
+import type { IdeaResult } from "./ideas";
 import { Equipment } from "./tabs/Equipment";
+import { Ideas, type IdeaRequest } from "./tabs/Ideas";
 import { hasGear, LEFT_SLOTS, loadItems, RIGHT_SLOTS, sampleGear, subset, type ItemDb } from "./items";
 import { Fight } from "./tabs/Fight";
 import { Overview } from "./tabs/Overview";
@@ -25,9 +27,11 @@ const BASIS_KEY = "forever-theorycraft:dps-basis";
 
 export type Tone = "night" | "day";
 /** The worker: running, and which job; `ms` is the time of the last simulation, `epMs` of the last EP run. */
-export type Status = { running: boolean; ms?: number; epMs?: number; kind?: "sim" | "ep" | "rotation" };
+export type Status = { running: boolean; ms?: number; epMs?: number; kind?: "sim" | "ep" | "rotation" | "idea" };
 /** A rotation search result, the setup it was found for, and whether it was applied. */
 export type Found = { result: RotationResult; setup: string; applied: boolean };
+/** The same for an idea search; kept until another character opens. */
+export type FoundIdea = { result: IdeaResult; setup: string; applied: boolean };
 /** Everything the best rotation depends on: the character without its rotation. */
 export const setupOf = (c: Character) => {
   const { rotation: _r, rotation_conditions: _k, min_combo_points: _m, name: _n, ...rest } = c;
@@ -43,7 +47,7 @@ export type Progress = { fraction: number; started: number };
 
 const TABS = [
   ["overview", "Overview"], ["casts", "Casts"], ["equipment", "Equipment"], ["talents", "Talents"],
-  ["fight", "Fight"], ["rotation", "Rotation"], ["weights", "EP"],
+  ["fight", "Fight"], ["rotation", "Rotation"], ["ideas", "Ideas"], ["weights", "EP"],
 ] as const;
 export type Tab = (typeof TABS)[number][0];
 export type Page = "simulator" | "characters";
@@ -73,6 +77,7 @@ export function App() {
   const [epRuns, setEpRuns] = useState(0);
   const [findRuns, setFindRuns] = useState(0);
   const [found, setFound] = useState<Found | undefined>(() => loadFound(store.open));
+  const [foundIdea, setFoundIdea] = useState<FoundIdea>();
   /** The character the shown EP belongs to. */
   const [weighed, setWeighed] = useState<string>();
   const [status, setStatus] = useState<Status>({ running: false });
@@ -102,7 +107,7 @@ export function App() {
   useEffect(() => {
     if (openId.current === store.open) return;
     openId.current = store.open;
-    setFound(loadFound(store.open));
+    setFound(loadFound(store.open)); setFoundIdea(undefined);
     setRuns2(loadRuns(store.open));
     setSim(undefined); setWeights(undefined); setBuffs(undefined); setSimulated(undefined); setWeighed(undefined);
     setError(undefined); setProgress(undefined); setStats(undefined);
@@ -130,7 +135,7 @@ export function App() {
 
   // Simulations run only when asked: the Simulate button. The engine runs in a background worker.
   /** Runs a job in the background worker: the fights and buff values, or EP. */
-  const start = (kind: "sim" | "ep" | "rotation") => {
+  const start = (kind: "sim" | "ep" | "rotation" | "idea", want?: IdeaRequest) => {
     const started = performance.now();
     const key = JSON.stringify(c);
     const id = store.open;
@@ -140,9 +145,11 @@ export function App() {
     const done = () => setStatus((s) => kind === "sim"
       ? { ...s, running: false, ms: performance.now() - started, kind }
       : kind === "ep" ? { ...s, running: false, epMs: performance.now() - started, kind } : { ...s, running: false, kind });
-    const items = wearing ? loadItems().then((d) => subset(d, c)) : Promise.resolve(undefined);
+    const items = want?.gear ? loadItems().then((d) => { setDb(d); return d; })
+      : wearing ? loadItems().then((d) => subset(d, c)) : Promise.resolve(undefined);
+    const idea = want && { idea: want.idea, rule_costs: want.ruleCosts, gear_search: want.gear ? cls.proficiency : undefined };
     void items.then((items) => runLatest({
-      kind, data, character: c, items,
+      kind, data, character: c, items, idea,
       onProgress: (fraction) => setProgress({ fraction, started }),
       onSim: (s) => {
         setStore((st) => withEntry(st, id, (e) => ({ ...e, dps: roleDps(s, c.fight.goal) })));
@@ -153,8 +160,9 @@ export function App() {
       onBuffs: (b) => { if (mine()) setBuffs(b); },
       onWeights: (w) => { if (mine()) { setWeights(w); setError(undefined); setWeighed(key); } },
       onRotation: (r) => { if (mine()) { setFound({ result: r, setup: setupOf(c), applied: false }); setError(undefined); } },
+      onIdea: (r) => { if (mine()) { setFoundIdea({ result: r, setup: setupOf(c), applied: false }); setError(undefined); } },
       onDone: done,
-      onError: (e) => { if (mine()) setError(String(e).replace(/^Error: /, "")); setStatus((s) => ({ ...s, running: false })); },
+      onError: (e) => { if (mine() && !String(e).endsWith("cancelled")) setError(String(e).replace(/^Error: /, "")); setStatus((s) => ({ ...s, running: false })); },
     }), (e) => { setError(String(e)); setStatus((s) => ({ ...s, running: false })); });
   };
   // Simulations run only when asked: the Simulate button, or Calculate EP on the EP tab.
@@ -229,6 +237,8 @@ export function App() {
               {tab === "fight" && <Fight c={c} cls={cls} sim={sim} update={update} />}
               {tab === "rotation" && <Rotation c={c} data={data} update={update} status={status} progress={progress}
                 found={found} setFound={setFound} find={() => setFindRuns((n) => n + 1)} />}
+              {tab === "ideas" && <Ideas key={`${store.open}:${c.class}`} c={c} data={data} db={db} update={update} status={status} progress={progress}
+                found={foundIdea} setFound={setFoundIdea} find={(r) => start("idea", r)} cancel={isNative() ? undefined : cancelEngine} />}
               {tab === "weights" && <Weights weights={weights} goal={c.fight.goal} status={status} progress={progress} stale={weights !== undefined && weighed !== JSON.stringify(c)}
                 calculate={() => setEpRuns((x) => x + 1)} />}
             </div>

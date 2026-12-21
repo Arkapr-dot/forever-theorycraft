@@ -7,6 +7,9 @@ pub mod buffs;
 pub mod cache;
 pub mod classes;
 pub mod data;
+pub mod gear_search;
+pub mod goal;
+pub mod idea;
 pub mod items;
 pub mod melee;
 pub mod optimize;
@@ -20,6 +23,9 @@ pub use buffs::{BuffDb, BuffSummary, apply_buffs};
 pub use cache::EvalCache;
 pub use classes::{ClassRules, rules_for};
 pub use data::{AutoAttack, ClassData, Gap, OnHitProc, Status, Tagged};
+pub use gear_search::Proficiency;
+pub use goal::{GoalResult, optimize_goal};
+pub use idea::{IdeaOptions, IdeaResult, optimize_idea};
 pub use items::{GearSummary, ItemDb, apply_gear};
 pub use optimize::{
     RotationChange, RotationResult, RotationStep, optimize_rotation, optimize_rotation_cached,

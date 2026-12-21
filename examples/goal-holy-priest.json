@@ -1,0 +1,5 @@
+{
+  "name": "Highest Holy damage priest DPS",
+  "objective": {"schools": ["holy"]},
+  "constraints": {"class": "priest"}
+}

@@ -28,7 +28,7 @@ pub const MAX_SEARCH_FIGHTS: u64 = 80_000;
 const ROUNDS: usize = 3;
 /// The search fights start this far from the character's seed, so the final
 /// comparison runs on fights the search did not tune for.
-const SEARCH_SEED_OFFSET: u64 = 1_000_003;
+pub(crate) const SEARCH_SEED_OFFSET: u64 = 1_000_003;
 
 #[derive(Debug, Clone, Serialize)]
 pub struct RotationStep {
@@ -98,6 +98,18 @@ pub fn optimize_rotation_cached(
     report: &mut dyn FnMut(u64, u64),
     cache: &mut EvalCache,
 ) -> Result<RotationResult, String> {
+    optimize_rotation_for(data, c, report, cache, None)
+}
+
+/// The rotation search for a goal's objective (the damage its schools and kinds count)
+/// instead of total DPS; `None` is the plain search.
+pub fn optimize_rotation_for(
+    data: &ClassData,
+    c: &Character,
+    report: &mut dyn FnMut(u64, u64),
+    cache: &mut EvalCache,
+    goal: Option<&crate::goal::Goal>,
+) -> Result<RotationResult, String> {
     let full = c.fight.iterations as u64;
     let total = MAX_SEARCH_FIGHTS + SEARCH_FIGHTS + 2 * full;
     let mut s = Search {
@@ -109,6 +121,7 @@ pub fn optimize_rotation_cached(
         report,
         evaluations: 0,
         fights: 0,
+        goal,
     };
     let start = c.clone();
     let mut best = start.clone();
@@ -218,6 +231,87 @@ struct Search<'a, 'r> {
     report: &'r mut dyn FnMut(u64, u64),
     evaluations: usize,
     fights: u64,
+    goal: Option<&'r crate::goal::Goal>,
+}
+
+/// Per-fight objective (total DPS without a goal) of the fights in `range`, from the cache
+/// or simulated; `None` when the character cannot be simulated. `search` fights start
+/// `SEARCH_SEED_OFFSET` after the character's seed.
+pub(crate) fn goal_runs(
+    data: &ClassData,
+    data_fp: u64,
+    cache: &mut EvalCache,
+    c: &Character,
+    goal: Option<&crate::goal::Goal>,
+    range: std::ops::Range<u64>,
+    search: bool,
+) -> Option<Vec<f64>> {
+    let fp = data_fp ^ goal.map_or(0, |g| g.fingerprint());
+    let key = eval_key(fp, c, search, range.clone());
+    if let Some(runs) = cache.get(key) {
+        return Some(runs);
+    }
+    let (mut runs, checks) = fight_runs(data, c, goal, range, search)?;
+    // A build that breaks a rule scores far below any build that keeps it, by how far it is.
+    let broken: f64 = checks
+        .iter()
+        .filter(|k| !k.ok)
+        .map(|k| 1.0 + k.shortfall)
+        .sum();
+    runs.iter_mut()
+        .for_each(|x| *x -= crate::idea::PENALTY * broken);
+    cache.insert(key, runs.clone());
+    Some(runs)
+}
+
+/// The rules of `goal` on the fights `0..iterations` of `c`, as the result reports them.
+pub(crate) fn goal_checks(
+    data: &ClassData,
+    c: &Character,
+    goal: &crate::goal::Goal,
+) -> Option<Vec<crate::idea::Check>> {
+    Some(fight_runs(data, c, Some(goal), 0..c.fight.iterations as u64, false)?.1)
+}
+
+/// The per-fight objective and the goal's rules checked on the damage of all those fights.
+fn fight_runs(
+    data: &ClassData,
+    c: &Character,
+    goal: Option<&crate::goal::Goal>,
+    range: std::ops::Range<u64>,
+    search: bool,
+) -> Option<(Vec<f64>, Vec<crate::idea::Check>)> {
+    let model = Model::new(data, c).ok()?;
+    let first = if search {
+        c.fight.seed.wrapping_add(SEARCH_SEED_OFFSET)
+    } else {
+        c.fight.seed
+    };
+    let mask = goal.map(|g| crate::sim::goal_mask(&model, data, g));
+    let labels = crate::sim::row_labels(&model, data);
+    let mut rows = vec![0.0; labels.len()];
+    let runs: Vec<f64> = range
+        .map(|i| {
+            let r = model.run(first.wrapping_add(i), false);
+            crate::sim::add_row_damage(&model, &r, &mut rows);
+            match &mask {
+                Some(m) => crate::sim::goal_dps(&model, &r, m),
+                None => c.fight.goal_dps(&r),
+            }
+        })
+        .collect();
+    let checks = match goal {
+        Some(g) if g.has_rules() => g.checks(
+            data,
+            c,
+            &crate::idea::Rows {
+                labels: &labels,
+                damage: &rows,
+            },
+        ),
+        _ => Vec::new(),
+    };
+    Some((runs, checks))
 }
 
 impl Search<'_, '_> {
@@ -233,29 +327,18 @@ impl Search<'_, '_> {
         if search {
             self.fights += n;
         }
-        let key = eval_key(self.data_fp, c, search, range.clone());
-        if let Some(runs) = self.cache.get(key) {
-            self.done += n;
-            (self.report)(self.done.min(self.total), self.total);
-            return Ok(Some(runs));
-        }
-        let Ok(model) = Model::new(self.data, c) else {
-            self.done += n;
-            (self.report)(self.done.min(self.total), self.total);
-            return Ok(None);
-        };
-        let first = if search {
-            c.fight.seed.wrapping_add(SEARCH_SEED_OFFSET)
-        } else {
-            c.fight.seed
-        };
-        let runs: Vec<f64> = range
-            .map(|i| c.fight.goal_dps(&model.run(first.wrapping_add(i), false)))
-            .collect();
-        self.cache.insert(key, runs.clone());
+        let runs = goal_runs(
+            self.data,
+            self.data_fp,
+            self.cache,
+            c,
+            self.goal,
+            range,
+            search,
+        );
         self.done += n;
         (self.report)(self.done.min(self.total), self.total);
-        Ok(Some(runs))
+        Ok(runs)
     }
 
     /// The best change of one pass on `best`, or `None` when no candidate beats it
@@ -367,6 +450,7 @@ fn ability<'a>(data: &'a ClassData, id: &str) -> Option<&'a Ability> {
 fn usable(data: &ClassData, c: &Character, id: &str) -> bool {
     ability(data, id).is_some_and(|a| {
         a.weapon_proc.is_none()
+            && data.fits_form(c, a)
             && a.talent
                 .as_ref()
                 .is_none_or(|t| c.talents.get(t).copied().unwrap_or(0) > 0)

@@ -390,3 +390,7 @@ Measured 21 Dec 2026 on a shared cloud VM, so read them as orders of magnitude. 
 ## Result cache
 
 `crates/engine/src/cache.rs` keeps the DPS of simulated fights so a search that evaluates the same request again does not simulate it again. The key is an FNV-1a 64 hash of the engine version, a hash of the class data (rules, abilities, talents, races, so a changed data value is a new key), the canonical JSON of the character (gear, talents, rotation, settings, fight, iterations, seed; keys sorted, no whitespace), whether the fights are search fights, and the fight range. The rotation search and stat weights use it. It lives in the process, holds 4096 entries (least recently used goes first), is never written to disk and starts empty on every run and page reload. Results are identical with and without it. On the rogue and hunter examples a rotation search finds about 8% of its lookups already cached (7 to 15% less time), and a repeated search is all hits (50 and 130 ms instead of 2.9 and 4.3 s).
+
+## Idea search
+
+An idea (`data/ideas.json`, `idea.rs`) is a `Goal` with rules. `optimize_idea` runs the same search with the rules, without them and, on request, without each one: `goal.rs` climbs talents and calls the rotation search, `gear_search.rs` picks items, and a broken rule only lowers the score, so the search can start from a build that breaks it. The CLI (`goal --idea`), the web app and the desktop app (request command `idea`) all call it, and it applies gear and buffs itself because it changes what is worn.

@@ -484,6 +484,9 @@ impl<'a> Model<'a> {
                     continue; // talent not taken: the rotation skips the ability
                 }
             }
+            if !data.fits_form(c, &tagged.value) {
+                continue; // another form's ability: the druid stays in its form
+            }
             if let Some(first) = tagged.value.ranks.iter().map(|r| r.level).min()
                 && tagged.value.talent.is_none()
                 && c.level < first

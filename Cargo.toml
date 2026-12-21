@@ -7,6 +7,10 @@ version = "0.3.0"
 edition = "2024"
 publish = false
 
+# The searches simulate many fights: optimised tests, with overflow checks still on.
+[profile.test]
+opt-level = 2
+
 # The WebAssembly build (`npm run wasm` in web/) trades a little speed for a much smaller download.
 [profile.wasm]
 inherits = "release"

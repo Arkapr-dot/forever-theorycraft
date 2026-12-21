@@ -1,7 +1,8 @@
 // Calls the Rust engine with JSON through backend.ts (native in the desktop app, else WebAssembly in a worker).
 import { runEngine } from "./backend";
 import { buffSubset, type BuffSummary } from "./buffs";
-import type { ItemDb } from "./items";
+import type { Idea, IdeaResult } from "./ideas";
+import type { ItemDb, Proficiency } from "./items";
 import type { TalentTree } from "./talents";
 
 export type Status = "verified" | "sourced" | "conflict" | "placeholder";
@@ -158,9 +159,12 @@ export interface RotationResult {
   evaluations: number; search_fights: number; iterations: number; gaps: Gap[];
 }
 
-export function call<T>(command: "stats" | "sim" | "weights" | "rotation", data: ClassData, character: Character,
-  progress?: (done: number, total: number) => void, items?: ItemDb): Promise<T> {
-  const request = JSON.stringify({ command, data, character, items, buffs: character.buffs?.length ? buffSubset(character.buffs) : undefined });
+/** What the `idea` command needs besides the character: the rules, and the proficiency when it chooses gear. */
+export interface IdeaJob { idea: Idea; gear_search?: Proficiency; rule_costs: boolean }
+
+export function call<T>(command: "stats" | "sim" | "weights" | "rotation" | "idea", data: ClassData, character: Character,
+  progress?: (done: number, total: number) => void, items?: ItemDb, idea?: IdeaJob): Promise<T> {
+  const request = JSON.stringify({ command, data, character, items, buffs: character.buffs?.length ? buffSubset(character.buffs) : undefined, ...idea });
   return runEngine(request, progress).then((r) => {
     const out = JSON.parse(r.text);
     if (!r.ok) throw new Error(out.error);
@@ -170,14 +174,16 @@ export function call<T>(command: "stats" | "sim" | "weights" | "rotation", data:
 
 /** One job for the worker: the result callbacks run only if no newer job arrived meanwhile.
  * "sim" runs the fights and then one run without each buff; "ep" runs the stat weights (EP);
- * "rotation" searches for the best rotation. */
+ * "rotation" searches for the best rotation; "idea" for the best build inside an idea. */
 export interface Job {
-  kind: "sim" | "ep" | "rotation";
+  kind: "sim" | "ep" | "rotation" | "idea";
+  idea?: IdeaJob;
   data: ClassData; character: Character;
-  /** The worn part of the item database, when the character has gear. */
+  /** The worn part of the item database, when the character has gear; all of it when an idea chooses gear. */
   items?: ItemDb;
   onSim?: (s: SimResult) => void; onBuffs?: (b: BuffValues) => void; onWeights?: (w: WeightsResult) => void;
   onRotation?: (r: RotationResult) => void;
+  onIdea?: (r: IdeaResult) => void;
   /** The whole job finished. */
   onDone: () => void;
   onError: (e: unknown) => void;
@@ -212,6 +218,15 @@ async function pump() {
         }, j.items);
         if (next) continue;
         j.onRotation?.(r);
+        j.onDone();
+        continue;
+      }
+      if (j.kind === "idea") {
+        const r = await call<IdeaResult>("idea", j.data, j.character, (done, total) => {
+          if (!next) j.onProgress?.(done / total);
+        }, j.items, j.idea);
+        if (next) continue;
+        j.onIdea?.(r);
         j.onDone();
         continue;
       }
