@@ -475,7 +475,7 @@ fn a_shot_holds_back_strider_kick_for_the_shots_cooldown_hand_calculated() {
     d.abilities.get_mut("strider_kick").unwrap().value.cooldown = 0.5;
     d.abilities.get_mut("aimed_shot").unwrap().value.cooldown = 20.0;
     c.rotation = vec!["aimed_shot".into(), "strider_kick".into()];
-    c.fight.duration_seconds = 30.0;
+    c.fight.duration_seconds = 45.0;
     let r = simulate(&d, &c).unwrap();
     let times = |name: &str| -> Vec<f64> {
         r.log
