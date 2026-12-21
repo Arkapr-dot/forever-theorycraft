@@ -83,7 +83,7 @@ pub struct Racials {
 /// The school and kind of a damage source in results: `damage_school` is physical, holy,
 /// fire, frost, shadow, nature or arcane; `damage_kind` is direct, dot, bleed, channel,
 /// auto_attack, weapon_proc, item_proc, pet, totem, trap or other. Labels only: no rule reads them.
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct SourceLabel {
     pub damage_school: String,
