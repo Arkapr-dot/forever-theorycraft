@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Fantasy goals (optimizer phase A): `forever-sim goal <character.json> --preset holy_damage` searches talents (a one-point hill-climb plus a rebuild around each tree) and the rotation for the most damage of chosen schools or kinds, with presets in `data/goals.json`. The example shadow priest goes from 0 to 148 Holy DPS in 3 s with Holy Fire and Smite. Gear is not searched yet.
+- Fantasy goals (optimizer phase A): `forever-sim goal <character.json> --preset holy_damage` searches talents (a one-point hill-climb plus a rebuild around each tree) and the rotation for the most damage of chosen schools or kinds, with presets in `data/goals.json`. The talent search also tries a target move that buys a talent with the talents and tier points it needs, so talents behind a gate can be reached; the example shadow priest goes from 0 to 160 Holy DPS in 3 s with Holy Fire and Smite. Gear is not searched yet.
 - A bounded in-memory cache of simulated fights, keyed by a hash of the data, character, seed range and engine version, used by the rotation search and stat weights; results are identical with and without it. A rotation search finds about 8% of its evaluations cached, and repeating one takes 50 to 130 ms instead of 3 to 4 s.
 - Every damage source has a school (physical, holy, fire, frost, shadow, nature, arcane) and a kind (direct, dot, bleed, channel, auto attack, weapon proc, item proc, pet, totem, trap, other) in the data tables (`damage_school`, `damage_kind`), and `SimResult` shows them per source plus damage by school and by kind. Labels only: no DPS number changed.
 - A pull request template and class, web, data, desktop and placeholder labels.

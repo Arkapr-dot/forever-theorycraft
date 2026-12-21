@@ -145,8 +145,71 @@ fn points_left(data: &ClassData, c: &Character) -> bool {
     spent < crate::talents::talent_points(data, c.level, &mut Usage::default()).unwrap_or(0)
 }
 
+/// A build that has one more rank of `to` and what it needs to be legal: the talents it
+/// requires (to the rank the rules want) and points in the lower tiers of its tree, bought
+/// with the points left over and then taken from other talents, the highest tier first.
+/// `None` when no legal build can be made.
+fn target_move(data: &ClassData, c: &Character, to: &Talent) -> Option<(Character, String)> {
+    let tree = &data.talents.as_ref()?.talents;
+    let find = |id: &str| tree.iter().find(|t| t.id == id);
+    let used = &mut Usage::default();
+    let full = data.value(used, "talent_prerequisite_full_rank").ok()? >= 0.5;
+    let per_tier = data.value(used, "talent_points_per_tier").ok()?;
+    let mut want = c.talents.clone();
+    let rank = |w: &BTreeMap<String, u32>, id: &str| w.get(id).copied().unwrap_or(0);
+    *want.entry(to.id.clone()).or_insert(0) += 1;
+    // The chain: the talent and everything it requires.
+    let mut chain = vec![to];
+    while let Some(req) = chain.last().and_then(|t| t.requires.as_deref()) {
+        let r = find(req)?;
+        let need = if full { r.max_rank } else { 1 };
+        let have = want.entry(r.id.clone()).or_insert(0);
+        *have = (*have).max(need);
+        chain.push(r);
+    }
+    chain.sort_by_key(|t| t.tier);
+    let mut locked: Vec<&str> = chain.iter().map(|t| t.id.as_str()).collect();
+    // Points below each chain talent's tier, lowest tier first.
+    for t in &chain {
+        loop {
+            let below: u32 = tree
+                .iter()
+                .filter(|x| x.tree == t.tree && x.tier < t.tier)
+                .map(|x| rank(&want, &x.id))
+                .sum();
+            if below as f64 >= per_tier * t.tier as f64 {
+                break;
+            }
+            let filler = tree
+                .iter()
+                .filter(|x| x.tree == t.tree && x.tier < t.tier && x.requires.is_none())
+                .filter(|x| x.effects.is_some() && rank(&want, &x.id) < x.max_rank)
+                .min_by_key(|x| x.tier)?;
+            *want.entry(filler.id.clone()).or_insert(0) += 1;
+            locked.push(&filler.id);
+        }
+    }
+    // Pay for the added points.
+    let available = crate::talents::talent_points(data, c.level, used).ok()?;
+    let mut excess = want.values().sum::<u32>().saturating_sub(available);
+    while excess > 0 {
+        let victim = tree
+            .iter()
+            .filter(|x| !locked.contains(&x.id.as_str()) && rank(&want, &x.id) > 0)
+            .max_by_key(|x| x.tier)?;
+        *want.get_mut(&victim.id)? -= 1;
+        excess -= 1;
+    }
+    want.retain(|_, r| *r > 0);
+    let mut cand = c.clone();
+    cand.talents = want;
+    (cand.talents != c.talents && talents_legal(data, &cand))
+        .then(|| (cand, format!("target {}", to.name)))
+}
+
 /// Every legal build one point away: a point moves from one talent to another, or
-/// (with points left over) is added to one. Talents without effects are not targets.
+/// (with points left over) is added to one. A talent no one-point move reaches (it needs
+/// others first) gets a `target_move`. Talents without effects are not targets.
 pub fn talent_moves(data: &ClassData, c: &Character) -> Vec<(Character, String)> {
     let Some(tree) = &data.talents else {
         return Vec::new();
@@ -158,6 +221,7 @@ pub fn talent_moves(data: &ClassData, c: &Character) -> Vec<(Character, String)>
         if to.effects.is_none() || rank(&to.id) >= to.max_rank {
             continue;
         }
+        let before = out.len();
         if room {
             out.extend(one_point(data, c, None, to));
         }
@@ -165,6 +229,9 @@ pub fn talent_moves(data: &ClassData, c: &Character) -> Vec<(Character, String)>
             if from.id != to.id && rank(&from.id) > 0 {
                 out.extend(one_point(data, c, Some(from), to));
             }
+        }
+        if out.len() == before {
+            out.extend(target_move(data, c, to));
         }
     }
     out

@@ -107,6 +107,31 @@ fn every_move_is_legal() {
     }
 }
 
+/// Penance sits in tier 4 of Discipline: 4 tiers x 5 points = 20 points below it. The
+/// shadow example has none, so no one-point move reaches it, but a target move does, with
+/// the 20 Discipline points paid from other trees and no more than 51 points in all.
+#[test]
+fn a_target_move_reaches_a_talent_behind_a_gate() {
+    let d = real_data();
+    let c =
+        Character::from_json(include_str!("../../../examples/night-elf-priest-60.json")).unwrap();
+    let moves = talent_moves(&d, &c);
+    let (m, _) = moves
+        .iter()
+        .find(|(_, label)| label == "target Penance")
+        .expect("a move to Penance");
+    assert!(talents_legal(&d, m));
+    assert_eq!(m.talents.get("penance"), Some(&1));
+    let tree = &d.talents.as_ref().unwrap().talents;
+    let disc_below: u32 = tree
+        .iter()
+        .filter(|t| t.tree == "Discipline" && t.tier < 4)
+        .map(|t| m.talents.get(&t.id).copied().unwrap_or(0))
+        .sum();
+    assert!(disc_below >= 20);
+    assert_eq!(m.talents.values().sum::<u32>(), 51);
+}
+
 #[test]
 fn same_seed_same_result_and_the_cache_changes_nothing() {
     let (d, c) = tiny();
