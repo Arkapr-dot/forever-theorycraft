@@ -261,7 +261,7 @@ export function CharacterCard({ c, cls, stats, manaOut, db, simulated, setC, ope
                   const { form: _f, rotation_conditions: _k, ...rest } = o;
                   const talents = (b: Build) => (tree ? fit(tree, data, b, o.level) : {});
                   return alt
-                    ? { ...rest, form: alt.id, rotation: [...alt.rotation], talents: alt.talents ? talents(alt.talents) : o.talents,
+                    ? { ...rest, form: alt.id, rotation: [...alt.rotation], talents: alt.talents ? talents(alt.talents) : cls.altForms!.find((x) => x.id === o.form)?.talents ? talents(cls.talents) : o.talents,
                         ...(alt.conditions && { rotation_conditions: structuredClone(alt.conditions) }) }
                     : { ...rest, rotation: [...cls.rotation], talents: talents(cls.talents) };
                 })}>{f.name}</button>

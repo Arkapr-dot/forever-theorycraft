@@ -314,6 +314,8 @@ export function newCharacter(cls: ClassInfo, race?: string, level = 60, keep?: P
     fight: { ...(keep?.fight ?? { duration_seconds: 180, target_armor: 3731, iterations: 1000, seed: 1 }), precast_percent: keep?.fight?.precast_percent ?? DEFAULT_PRECAST },
   };
   const sameClass = (keep?.class ?? "hunter") === cls.id;
+  // The boss attacking back is a warrior option: another class does not carry it along unseen.
+  if (!(sameClass && cls.id === "warrior")) delete c.fight.boss_attacks;
   // Poisons coat the weapons. Older saves list them in the rotation: the first goes on
   // the main hand, the second (else the first) on the off hand, as the engine reads them.
   const isPoison = (id: string) => cls.data?.abilities[id]?.value.weapon_proc !== undefined;

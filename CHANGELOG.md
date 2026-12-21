@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Pre-PR review fixes: haste is floored so -100% haste cannot divide by zero, the boss-attacks setting no longer follows a class switch, and leaving Moonkin for Dire Bear restores the Feral talents.
 - Judgement of Command crits for the melee multiplier, since it rolls the melee table (paladin example 235.13 DPS).
 
 - Web: phones get a sticky Simulate and DPS bar plus a menu for the character switcher and Export, talents are removed by press and hold on touch, and the headline DPS has captions and an Estimate badge. A first-run hint offers sample gear, the gear picker lists damage-raising items first, tabs take arrow keys, and touch targets are 44 px.

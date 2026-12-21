@@ -597,3 +597,13 @@ fn fight_window_haste_shortens_the_global_cooldown() {
     c.fight.uptime = vec![w];
     assert_eq!(simulate(&d, &c).unwrap().sources[1].casts, 9.0);
 }
+
+#[test]
+fn total_negative_haste_does_not_divide_by_zero() {
+    let mut d = data();
+    fixed(&mut d, "frostbolt", 500.0, 0.0);
+    let mut c = mage(&["frostbolt"], 10.0);
+    c.gear_haste_percent = -100.0;
+    let r = simulate(&d, &c).unwrap();
+    assert!(r.dps_mean.is_finite() && r.sources[1].casts >= 1.0);
+}

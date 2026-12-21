@@ -1427,7 +1427,8 @@ impl<'a> Model<'a> {
                 // Gear and racial haste, and the fight window's raid haste, speed casts and the
                 // global cooldown. Attack speed buffs of the class (Slice and Dice, Rapid Fire),
                 // procs and on-use effects speed swings only: no source shows them on casts.
-                let spell_haste = self.stats.haste * self.fight.haste_at(t);
+                // Floored so a -100% haste input cannot divide by zero.
+                let spell_haste = (self.stats.haste * self.fight.haste_at(t)).max(0.1);
                 // Nature's Grace speeds casts and shortens the global cooldown.
                 let (grace, gcd_cut) = match self.grace {
                     Some((p, _)) if extra.grace_until > t + EPS => {
