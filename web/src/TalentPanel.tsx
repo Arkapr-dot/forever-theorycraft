@@ -2,6 +2,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { ClassData } from "./engine";
 import { budget, change, fit, iconUrl, inTree, problem, rankText, requirements, resetTree, spent, treeNames, type Build, type Talent, type TalentTree } from "./talents";
+import { initials } from "./ui";
 
 interface Props {
   tree: TalentTree;
@@ -11,8 +12,6 @@ interface Props {
   onChange: (b: Build) => void;
   defaultBuild: Build;
 }
-
-const initials = (name: string) => name.replace(/'s\b/g, "").split(/[\s-]+/).map((w) => w[0]).join("").slice(0, 3);
 
 /** The talent's game icon, or its initials when there is none or it fails to load. */
 function TalentIcon({ t }: { t: Talent }) {

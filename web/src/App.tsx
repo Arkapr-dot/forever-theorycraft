@@ -237,7 +237,7 @@ export function App() {
               {tab === "fight" && <Fight c={c} cls={cls} sim={sim} update={update} />}
               {tab === "rotation" && <Rotation c={c} data={data} update={update} status={status} progress={progress}
                 found={found} setFound={setFound} find={() => setFindRuns((n) => n + 1)} />}
-              {tab === "ideas" && <Ideas key={`${store.open}:${c.class}`} c={c} data={data} db={db} update={update} status={status} progress={progress}
+              {tab === "ideas" && <Ideas key={`${store.open}:${c.class}`} c={c} data={data} proficiency={cls.proficiency} db={db} update={update} status={status} progress={progress}
                 found={foundIdea} setFound={setFoundIdea} find={(r) => start("idea", r)} cancel={isNative() ? undefined : cancelEngine} />}
               {tab === "weights" && <Weights weights={weights} goal={c.fight.goal} status={status} progress={progress} stale={weights !== undefined && weighed !== JSON.stringify(c)}
                 calculate={() => setEpRuns((x) => x + 1)} />}

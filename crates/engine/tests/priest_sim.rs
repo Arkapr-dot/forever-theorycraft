@@ -785,3 +785,56 @@ fn shadow_example_matches_its_golden() {
 }
 
 const GOLDEN_SHADOW_DPS: f64 = 468.4258310881519;
+
+/// The best potion of the level: Major from 49 (1350 to 2250 mana), Superior from 41 (900 to
+/// 1500), Mana Potion from 22 (455 to 585). Each gives the middle of its range.
+#[test]
+fn a_mana_potion_gives_the_amount_of_the_level() {
+    let d = real_data();
+    for class in [
+        "priest", "mage", "warlock", "shaman", "paladin", "druid", "hunter",
+    ] {
+        let d = ClassData::from_json(
+            &std::fs::read_to_string(format!("../../data/{class}/class.json")).unwrap(),
+        )
+        .unwrap();
+        assert_eq!(d.abilities["demonic_rune"].value.mana_gain, 1200.0);
+        assert_eq!(
+            d.abilities["major_mana_potion"]
+                .value
+                .at_level(60)
+                .mana_gain,
+            1800.0
+        );
+    }
+    let p = &d.abilities["major_mana_potion"].value;
+    assert_eq!(p.at_level(48).mana_gain, 1200.0);
+    assert_eq!(p.at_level(22).mana_gain, 520.0);
+}
+
+/// The wand fills in when no mana is left, and Wand Specialization raises it by 25%.
+#[test]
+fn a_priest_without_mana_shoots_the_wand() {
+    let d = data();
+    let mut c = priest(&["mind_blast", "shoot"], 9.5);
+    c.mana = 1.0;
+    c.strength = 500.0; // attack power does nothing for a wand
+    c.weapon =
+        Some(serde_json::from_str(r#"{"min_damage":100,"max_damage":100,"speed":2.0}"#).unwrap());
+    // A shot every 2 s: 0, 2, 4, 6 and 8 s.
+    assert!((simulate(&d, &c).unwrap().dps_mean - 500.0 / 9.5).abs() < 1e-2);
+    c.talents.insert("wand_specialization".into(), 2);
+    assert!((simulate(&d, &c).unwrap().dps_mean - 625.0 / 9.5).abs() < 1e-2);
+}
+
+/// The wand uses the global cooldown: it does not shoot while an instant spell's runs.
+#[test]
+fn the_wand_does_not_shoot_between_instant_spells() {
+    let mut d = data();
+    fixed(&mut d, "shadow_word_death", 100.0, 0.0);
+    let c = priest(&["shadow_word_death", "shoot"], 8.9);
+    let r = simulate(&d, &c).unwrap();
+    let casts = |n: &str| r.sources.iter().find(|s| s.name == n).unwrap().casts;
+    assert_eq!(casts("shadow_word_death"), 6.0); // every 1.5 s
+    assert_eq!(casts("shoot"), 0.0);
+}

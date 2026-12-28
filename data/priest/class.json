@@ -151,7 +151,7 @@
   "auto_attack_enabled": {
    "value": 0.0,
    "status": "placeholder",
-   "note": "0 = the wand is not simulated: a shadow priest casts. Wand Specialization has no effect for the same reason."
+   "note": "0 = no automatic wand: the wand is the `shoot` rotation entry, used when nothing else can be cast."
   },
   "spirit_regen_low_below": {
    "value": 50.0,
@@ -164,6 +164,11 @@
    "status": "sourced",
    "source": "AskMrRobot, https://www.askmrrobot.com/forever/mechanics (15 Dec 2026): 2,403 GetManaRegen() readings from 893 characters; spirit / 2 per 2 s below 50 spirit. The project owner's level 1 Human Hunter tooltip (28 mana per 5 s at 23 spirit, 30 at 24) fits it",
    "note": "See spirit_regen_low_below."
+  },
+  "rap_damage_divisor": {
+   "value": 1000000.0,
+   "status": "placeholder",
+   "note": "Wands add no attack power: a divisor this large leaves the wand's own damage (Classic rule, not confirmed for Forever)."
   }
  },
  "abilities": {
@@ -834,6 +839,83 @@
    "status": "placeholder",
    "source": "fc-site spellbook (build 1.60.1.71427, read 18 Dec 2026): spell 10060 (talent); patch notes (also applies to the priest)",
    "note": "+20% spell damage for 15 s, 3 min cooldown, 20% of base mana (287 at level 60 for a Night Elf: Forever lists the percent; the base mana of other races differs) on the global cooldown (placeholder). Cast on the priest itself: the patch notes say it always applies to the priest as well as the target."
+  },
+  "major_mana_potion": {
+   "value": {
+    "icon": "inv_potion_76",
+    "cooldown": 120.0,
+    "cooldown_group": "potion",
+    "on_gcd": false,
+    "damage_school": "physical",
+    "damage_kind": "other",
+    "mana_gain": 1800,
+    "ranks": [
+     {
+      "level": 5,
+      "rank": 1,
+      "mana_gain": 160.0
+     },
+     {
+      "level": 14,
+      "rank": 2,
+      "mana_gain": 320.0
+     },
+     {
+      "level": 22,
+      "rank": 3,
+      "mana_gain": 520.0
+     },
+     {
+      "level": 31,
+      "rank": 4,
+      "mana_gain": 800.0
+     },
+     {
+      "level": 41,
+      "rank": 5,
+      "mana_gain": 1200.0
+     },
+     {
+      "level": 49,
+      "rank": 6,
+      "mana_gain": 1800.0
+     }
+    ]
+   },
+   "status": "sourced",
+   "source": "fc-site items 2455, 3385, 3827, 6149, 13443 and 13444 (foreverchanges.pro, build 1.60.1.71619, read 28 Dec 2026); fh-wiki: Consumables (one active potion every 2 minutes)",
+   "note": "The best mana potion of the level: Minor (level 5), Lesser (14), Mana Potion (22), Greater (31), Superior (41), Major (49, 1350 to 2250 mana). Gives the middle of the range. Used whenever the whole amount fits in the mana pool (none is wasted), off the global cooldown; the 2 minute cooldown is shared with the other active potions. Unlimited supply is assumed."
+  },
+  "demonic_rune": {
+   "value": {
+    "icon": "inv_misc_rune_04",
+    "cooldown": 120.0,
+    "cooldown_group": "rune",
+    "on_gcd": false,
+    "damage_school": "physical",
+    "damage_kind": "other",
+    "mana_gain": 1200
+   },
+   "status": "sourced",
+   "source": "fc-site (foreverchanges.pro, build 1.60.1.71427) item 12662, read 17 Dec 2026: \"Use: Restores 900 to 1500 mana at the cost of 600 to 1000 life. (2 Min Cooldown)\"; same as Classic; fh-wiki: Consumables (Demonic and Dark Runes do not share the potion cooldown)",
+   "note": "Gives the middle of the range. Used whenever the whole amount fits in the mana pool (none is wasted), off the global cooldown. Its own cooldown, apart from potions (fh-wiki: Consumables); that Dark and Demonic Runes share one cooldown is the Classic rule, not confirmed for Forever. The 600 to 1000 life it costs is not simulated (the Dark Rune, item 20520, is the same)."
+  },
+  "shoot": {
+   "value": {
+    "icon": "inv_wand_01",
+    "mana_cost": 0.0,
+    "cast_time": 0.0,
+    "cooldown": 1.5,
+    "on_gcd": true,
+    "can_crit": true,
+    "damage_school": "physical",
+    "damage_kind": "auto_attack",
+    "weapon_damage": true,
+    "cooldown_is_weapon_speed": true
+   },
+   "status": "placeholder",
+   "source": "fc-site spellbook (build 1.60.1.71427, patch notes read 18 Dec 2026, build 1.60.1.71542 changes no mage spell): Classic wand rules; no Forever number",
+   "note": "Shoot, the wand as a rotation entry (put it last: it fires when nothing above can be cast). Weapon damage of the equipped wand on the spell hit and crit table, no attack power (`rap_damage_divisor`), no ammo. Shot every weapon speed (the equipped wand's, haste included; 1.5 s listed is the fallback when no wand is worn). It uses the global cooldown, so a wand cannot shoot between instant spells (assumed; check in game). The wand's damage school is not modelled (no resists)."
   }
  },
  "races": {

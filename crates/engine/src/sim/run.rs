@@ -1269,6 +1269,19 @@ impl<'a> Model<'a> {
                             )
                         && a.weapon_proc.is_none()
                         && !a.autocast
+                        && a.dot_group.as_ref().is_none_or(|g| {
+                            !(0..n).any(|j| {
+                                j != i
+                                    && self.abilities[j].1.dot_group.as_ref() == Some(g)
+                                    && dots[self.dot_slot(j, t)].is_some()
+                            })
+                        })
+                        && a.requires_dot_group.as_ref().is_none_or(|g| {
+                            (0..n).any(|j| {
+                                self.abilities[j].1.dot_group.as_ref() == Some(g)
+                                    && dots[self.dot_slot(j, t)].is_some()
+                            })
+                        })
                         && !a.requires_dot.as_ref().is_some_and(|r| {
                             !self
                                 .abilities

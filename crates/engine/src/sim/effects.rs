@@ -1138,7 +1138,6 @@ impl<'a> Model<'a> {
             if a.instant_next {
                 extra.pom = true;
             }
-            extra.mana_gain += a.mana_restore;
             if a.next_nature_instant {
                 extra.swift = true;
             }
@@ -1161,7 +1160,7 @@ impl<'a> Model<'a> {
                     "mana"
                 } else if self.energy_gain[i] > 0.0 {
                     "energy"
-                } else if a.mana_restore > 0.0 || a.regen_burst.is_some() {
+                } else if a.regen_burst.is_some() {
                     "mana"
                 } else if a.resets_cooldowns {
                     "reset"

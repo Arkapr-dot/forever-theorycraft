@@ -307,11 +307,13 @@ fn a_shock_only_rotation_casts_no_windfury_and_starts_no_flurry() {
 }
 
 #[test]
-fn chain_lightning_is_refused_below_its_first_rank_level() {
-    let (d, mut c) = certain(5.0, &["chain_lightning"]);
+fn a_spell_below_its_first_rank_level_is_skipped() {
+    // Chain Lightning is learned at level 32, Lightning Bolt at 1.
+    let (d, mut c) = certain(5.0, &["chain_lightning", "lightning_bolt"]);
     c.level = 20;
-    let e = simulate(&d, &c).unwrap_err();
-    assert!(e.contains("first learned at level 32"), "{e}");
+    let r = simulate(&d, &c).unwrap();
+    assert!(r.sources.iter().all(|s| s.name != "chain_lightning"));
+    assert!(source(&r, "lightning_bolt").casts > 0.0);
 }
 
 #[test]
@@ -416,7 +418,7 @@ fn maelstrom_weapon_adds_spell_hit_by_rank() {
 #[test]
 fn fire_nova_hits_for_245_5_plus_spell_power_coefficient() {
     // Rank 5, 10 s cooldown: casts at 0 and 10 s in 11 s. 100 spell power x 0.214 = 21.4.
-    let (d, mut c) = certain(11.0, &["fire_nova"]);
+    let (d, mut c) = certain(12.5, &["magma_totem", "fire_nova"]);
     let r = simulate(&d, &c).unwrap();
     assert_eq!(source(&r, "fire_nova").casts, 2.0);
     close(source(&r, "fire_nova").damage, 2.0 * 245.5);
@@ -440,6 +442,19 @@ fn searing_totem_ticks_25_times_for_47() {
     assert_eq!(s.casts, 2.0); // recast when it runs out at 55 s; its first tick is at 57.2 s
     assert_eq!(s.ticks, 25.0);
     close(s.damage, 1175.0);
+}
+
+/// One Fire totem stands at a time: Magma Totem is not used while Searing Totem runs, and
+/// Fire Nova needs one of them.
+#[test]
+fn one_fire_totem_stands_and_fire_nova_needs_it() {
+    let (d, c) = certain(50.0, &["searing_totem", "magma_totem"]);
+    let r = simulate(&d, &c).unwrap();
+    assert_eq!(source(&r, "searing_totem").casts, 1.0);
+    assert_eq!(source(&r, "magma_totem").casts, 0.0);
+    let (d, c) = certain(50.0, &["fire_nova"]);
+    let r = simulate(&d, &c).unwrap();
+    assert_eq!(source(&r, "fire_nova").casts, 0.0);
 }
 
 #[test]

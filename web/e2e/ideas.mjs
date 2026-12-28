@@ -29,6 +29,19 @@ try {
   await page.locator(".idealist .cond", { hasText: "Main damage" }).locator("select").selectOption("holy");
   assert.ok(await find.isEnabled());
 
+  // A ban is a rule of its own, and pressing it lifts it.
+  await page.locator(".idealist .cond", { hasText: "Main damage" }).locator("select").selectOption("");
+  await page.getByLabel("Never use an ability").selectOption("mind_blast");
+  assert.ok(await find.isEnabled());
+  if (shots) await page.screenshot({ path: `${shots}/ideas-own${process.env.NARROW ? "-390" : ""}.png`, fullPage: true });
+  await find.click();
+  await page.locator(".ideas .found").waitFor({ timeout: 280000 });
+  assert.match(await page.locator(".ideas .foundhead strong").innerText(), /^no mind blast$/i);
+  assert.doesNotMatch(await page.locator(".ideabuild").first().innerText(), /mind blast/i);
+  await page.getByRole("button", { name: "Allow Mind blast again" }).click();
+  assert.ok(await find.isDisabled());
+  await page.getByRole("button", { name: "Dismiss" }).click();
+
   // Cancel frees the engine for the next job.
   await page.getByRole("radio", { name: /Holy priest DPS/ }).check();
   await find.click();

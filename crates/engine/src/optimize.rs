@@ -446,10 +446,12 @@ fn ability<'a>(data: &'a ClassData, id: &str) -> Option<&'a Ability> {
     data.abilities.get(id).map(|a| &a.value)
 }
 
-/// An ability the search may add: the talent is there, and it is not a weapon proc.
+/// An ability the search may add: learned at this level, the talent is there, and it is not
+/// a weapon proc.
 fn usable(data: &ClassData, c: &Character, id: &str) -> bool {
     ability(data, id).is_some_and(|a| {
         a.weapon_proc.is_none()
+            && a.learned_at(c.level)
             && data.fits_form(c, a)
             && a.talent
                 .as_ref()

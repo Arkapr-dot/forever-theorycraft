@@ -87,8 +87,8 @@ const ui: Record<string, Pick<ClassInfo, "demon" | "subtitle" | "rotation" | "de
     },
     defaultRace: "gnome",
     subtitle: "Fire mage DPS simulator for WoW Forever",
-    // Frost mages: replace Scorch, Fire Blast and Fireball with Frostbolt. Set "Mana at most %" on the potion (25) and Evocation (20).
-    rotation: ["mage_armor", "major_mana_potion", "evocation", "combustion", "scorch", "fire_blast", "fireball"],
+    // Frost mages: replace Scorch, Fire Blast and Fireball with Frostbolt. Set "Mana at most %" on Evocation (20). The wand shoots when nothing else can be cast.
+    rotation: ["mage_armor", "major_mana_potion", "demonic_rune", "evocation", "combustion", "scorch", "fire_blast", "fireball", "shoot"],
   },
   priest: {
     family: "mobile_casters",
@@ -101,10 +101,10 @@ const ui: Record<string, Pick<ClassInfo, "demon" | "subtitle" | "rotation" | "de
     defaultRace: "night_elf",
     subtitle: "Shadow priest DPS simulator for WoW Forever",
     notice:
-      "Damage only: healing, Vampiric Embrace and the wand are left out, and Shadowform is assumed on from the pull. " +
+      "Damage only: healing and Vampiric Embrace are left out, and Shadowform is assumed on from the pull. " +
       "Spell crit, the spell miss table, Mind Flay's tick length and the Devouring Plague spell power share are Classic stand-ins until checked in game.",
-    // Smite fills in for a build without Mind Flay; Mind Flay is a 3 s channel.
-    rotation: ["shadow_word_pain", "devouring_plague", "mind_blast", "mind_flay", "smite"],
+    // Smite fills in for a build without Mind Flay; Mind Flay is a 3 s channel; the wand shoots when no mana is left.
+    rotation: ["major_mana_potion", "demonic_rune", "shadow_word_pain", "devouring_plague", "mind_blast", "mind_flay", "smite", "shoot"],
     // Also available: inner_focus, power_infusion, shadow_word_death, holy_fire, penance (talent abilities are added when learned).
   },
   rogue: {
@@ -135,11 +135,11 @@ const ui: Record<string, Pick<ClassInfo, "demon" | "subtitle" | "rotation" | "de
     defaultRace: "human",
     subtitle: "Affliction and Destruction warlock DPS simulator for WoW Forever",
     notice:
-      "Shadow Bolt, Corruption, Bane of Agony, Immolate, Life Tap and the talent spells are simulated; the Imp and Succubus spells use placeholder numbers, and the Voidwalker and Felhunter deal no damage here. " +
+      "Shadow Bolt, Corruption, Bane of Agony, Immolate, Life Tap and the talent spells are simulated; the Imp and Succubus spells use the spellbook damage with a placeholder spell damage share, and the Voidwalker and Felhunter deal no damage here. " +
       "Health is not modelled: Life Tap is used when mana runs out and is always affordable. Spell damage comes from gear only (the Equipment tab). " +
       "Spell coefficients above rank 3, tick lengths, Bane of Agony's ramp, damage over time crits and spirit regeneration are Classic stand-ins or guesses until checked in game.",
     // Damage over time first, then the filler; Life Tap only when the spells no longer fit the mana.
-    rotation: ["amplify_curse", "corruption", "bane_of_agony", "siphon_life", "immolate", "conflagrate", "incinerate", "shadowburn", "shadow_bolt", "life_tap"],
+    rotation: ["major_mana_potion", "demonic_rune", "amplify_curse", "corruption", "bane_of_agony", "siphon_life", "immolate", "conflagrate", "incinerate", "shadowburn", "shadow_bolt", "life_tap"],
     demon: "imp",
   },
   warrior: {
@@ -170,7 +170,7 @@ const ui: Record<string, Pick<ClassInfo, "demon" | "subtitle" | "rotation" | "de
     notice:
       "Enhancement and Elemental: dual wield, Stormstrike, shocks, imbues, Lightning Bolt, Chain Lightning, Maelstrom Weapon and the damage talents are simulated. Spell crit uses the melee crit chance, spell power coefficients and imbue scaling are Classic stand-ins, and mana runs dry in a long fight, so treat shaman DPS as an estimate.",
     // Windfury Weapon goes on the weapons (Weapon imbues on the Equipment tab); Earth Shock is the cheapest shock.
-    rotation: ["rage_of_the_farseer", "stormstrike", "earth_shock"],
+    rotation: ["major_mana_potion", "demonic_rune", "rage_of_the_farseer", "stormstrike", "earth_shock"],
     poisons: ["windfury_weapon", "windfury_weapon"],
   },
   paladin: {
@@ -189,7 +189,7 @@ const ui: Record<string, Pick<ClassInfo, "demon" | "subtitle" | "rotation" | "de
       "a Judgement is its own rotation entry per Seal and waits for that Seal. Judgement of the Crusader, Sanctified Judgement's mana, Vengeance and Unsealed Wrath are not. " +
       "Seal of Command's proc rate, Seal of Righteousness's weapon speed scaling, spell power shares and the spell hit table are Classic stand-ins or guesses until checked in game.",
     // The Seal first, renewed before it ends; its Judgement, then Holy Strike; Hammer of Wrath only in the last 20%.
-    rotation: ["seal_of_command", "judgement_of_command", "holy_strike", "hammer_of_wrath"],
+    rotation: ["major_mana_potion", "demonic_rune", "seal_of_command", "judgement_of_command", "holy_strike", "hammer_of_wrath"],
     conditions: { seal_of_command: { refresh_below: 2 } },
   },
   druid: {
@@ -214,7 +214,7 @@ const ui: Record<string, Pick<ClassInfo, "demon" | "subtitle" | "rotation" | "de
       { id: "bear", name: "Dire Bear", rotation: ["enrage", "maul", "swipe"], conditions: { swipe: { min_rage: 35 } } },
       // Balance: Moonkin Form needs 30 points in the tree, so choosing it swaps in a Balance build.
       {
-        id: "moonkin", name: "Moonkin", rotation: ["insect_swarm", "moonfire", "starfire", "wrath"],
+        id: "moonkin", name: "Moonkin", rotation: ["major_mana_potion", "demonic_rune", "insect_swarm", "moonfire", "starfire", "wrath"],
         talents: {
           starlight_wrath: 5, genesis: 5, moonglow: 3, moon_and_stars: 2, nature_s_majesty: 2, improved_entangling_roots: 3,
           nature_s_splendor: 1, insect_swarm: 1, vengeance: 5, improved_starfire: 2, overgrowth: 2, nature_s_grace: 1,

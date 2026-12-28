@@ -487,14 +487,8 @@ impl<'a> Model<'a> {
             if !data.fits_form(c, &tagged.value) {
                 continue; // another form's ability: the druid stays in its form
             }
-            if let Some(first) = tagged.value.ranks.iter().map(|r| r.level).min()
-                && tagged.value.talent.is_none()
-                && c.level < first
-            {
-                return Err(format!(
-                    "{name} is first learned at level {first}, a level {} character cannot use it",
-                    c.level
-                ));
+            if !tagged.value.learned_at(c.level) {
+                continue; // not learned yet: a leveling character skips it
             }
             let kinds = &tagged.value.requires_creature;
             if !kinds.is_empty() && !kinds.iter().any(|k| c.fight.is_creature(k)) {

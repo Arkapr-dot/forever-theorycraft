@@ -1031,7 +1031,12 @@
     "on_gcd": false,
     "damage_school": "physical",
     "damage_kind": "other",
-    "rage_gain": 30.0
+    "rage_gain": 30.0,
+    "ranks": [
+     {
+      "level": 12
+     }
+    ]
    },
    "status": "sourced",
    "source": "fc-site spellbook: foreverchanges.pro/spellbook/druid, build 1.60.1.71427, read 17 Dec 2026 (spell 5229: 10 rage now and another 20 over 10 s, 1 min cooldown, Bear or Dire Bear Form)",
@@ -1158,6 +1163,33 @@
     "sp_coefficient": 0.5714,
     "ranks": [
      {
+      "level": 1,
+      "rank": 1,
+      "mana_cost": 10.0,
+      "cast_time": 1.5,
+      "min_damage": 15.0,
+      "max_damage": 17.0,
+      "sp_coefficient": 0.4286
+     },
+     {
+      "level": 6,
+      "rank": 2,
+      "mana_cost": 20.0,
+      "cast_time": 1.7,
+      "min_damage": 21.0,
+      "max_damage": 24.0,
+      "sp_coefficient": 0.4857
+     },
+     {
+      "level": 14,
+      "rank": 3,
+      "mana_cost": 40.0,
+      "cast_time": 2.0,
+      "min_damage": 30.0,
+      "max_damage": 36.0,
+      "sp_coefficient": 0.5714
+     },
+     {
       "level": 22,
       "rank": 4,
       "mana_cost": 50.0,
@@ -1201,7 +1233,7 @@
    },
    "status": "placeholder",
    "source": "fc-site spellbook: foreverchanges.pro/spellbook/druid, build 1.60.1.71427, read 18 Dec 2026 (spells 5179, 5180, 6780, 8905, 9912; ranks 4 to 8 at levels 22 to 54)",
-   "note": "Rank 8 (9912): 2.0 s cast, 120 mana, 92 to 102 Nature damage. Ranks 1 to 3 (casts 1.5 to 2.0 s, other spell power share) are left out. Spell power share: Wrath rank 3 lists 42.9% to 57.1% (cast time / 3.5), higher ranks list none, so cast time / 3.5 is used for every rank; Classic formula, not confirmed for Forever."
+   "note": "Rank 8 (9912): 2.0 s cast, 120 mana, 92 to 102 Nature damage. Ranks 1 to 3 cast in 1.5, 1.7 and 2.0 s. Spell power share: Wrath rank 3 lists 42.9% to 57.1% (cast time / 3.5), higher ranks list none, so cast time / 3.5 is used for every rank; Classic formula, not confirmed for Forever."
   },
   "starfire": {
    "value": {
@@ -1303,6 +1335,16 @@
     },
     "ranks": [
      {
+      "level": 4,
+      "rank": 1,
+      "mana_cost": 25.0,
+      "dot_total_damage": 12.0,
+      "dot_duration": 9.0,
+      "min_damage": 10.0,
+      "max_damage": 12.0,
+      "sp_coefficient": 0.15
+     },
+     {
       "level": 10,
       "rank": 2,
       "mana_cost": 50.0,
@@ -1387,7 +1429,7 @@
    },
    "status": "placeholder",
    "source": "fc-site spellbook: foreverchanges.pro/spellbook/druid, build 1.60.1.71427, read 18 Dec 2026 (spells 8924 to 8929, 9833 to 9835; ranks 2 to 10 at levels 10 to 58)",
-   "note": "Rank 10 (9835): instant, 375 mana, 129 to 150 Arcane damage and 240 over 12 s. Rank 1 (9 s) is left out. The site lists 13% and 15% spell power shares on ranks 1 to 3 and none above; which belongs to the hit and which to the damage over time is not stated: 15% on the hit and 13% on the damage over time are assumed (Classic order), and ticks every 3 s, which can crit (all Classic assumptions, not confirmed for Forever). Ticks can crit: Warcraft Logs of real kills (13 Dec 2026, via https://foreverdb.net/sim/druid/balance, audit of 21 Dec 2026) show Moonfire and Insect Swarm ticks crit for about twice their damage; the engine uses the spell crit chance and multiplier (placeholder)."
+   "note": "Rank 10 (9835): instant, 375 mana, 129 to 150 Arcane damage and 240 over 12 s. Rank 1 lasts 9 s. The site lists 13% and 15% spell power shares on ranks 1 to 3 and none above; which belongs to the hit and which to the damage over time is not stated: 15% on the hit and 13% on the damage over time are assumed (Classic order), and ticks every 3 s, which can crit (all Classic assumptions, not confirmed for Forever). Ticks can crit: Warcraft Logs of real kills (13 Dec 2026, via https://foreverdb.net/sim/druid/balance, audit of 21 Dec 2026) show Moonfire and Insect Swarm ticks crit for about twice their damage; the engine uses the spell crit chance and multiplier (placeholder)."
   },
   "insect_swarm": {
    "value": {
@@ -1460,6 +1502,66 @@
    "status": "placeholder",
    "source": "fc-site spellbook: foreverchanges.pro/spellbook/druid, build 1.60.1.71427, read 18 Dec 2026 (spell 16864, talent spell)",
    "note": "Tooltip: the next Nature spell becomes instant; 180 s cooldown (the spellbook lists it). Off the global cooldown is the Classic rule, not in the tooltip (placeholder). Only Wrath is a Nature spell with a cast time, and an instant Wrath stores no Eclipse charge here. Put it before Wrath in the rotation."
+  },
+  "major_mana_potion": {
+   "value": {
+    "icon": "inv_potion_76",
+    "cooldown": 120.0,
+    "cooldown_group": "potion",
+    "on_gcd": false,
+    "damage_school": "physical",
+    "damage_kind": "other",
+    "mana_gain": 1800,
+    "ranks": [
+     {
+      "level": 5,
+      "rank": 1,
+      "mana_gain": 160.0
+     },
+     {
+      "level": 14,
+      "rank": 2,
+      "mana_gain": 320.0
+     },
+     {
+      "level": 22,
+      "rank": 3,
+      "mana_gain": 520.0
+     },
+     {
+      "level": 31,
+      "rank": 4,
+      "mana_gain": 800.0
+     },
+     {
+      "level": 41,
+      "rank": 5,
+      "mana_gain": 1200.0
+     },
+     {
+      "level": 49,
+      "rank": 6,
+      "mana_gain": 1800.0
+     }
+    ]
+   },
+   "status": "sourced",
+   "source": "fc-site items 2455, 3385, 3827, 6149, 13443 and 13444 (foreverchanges.pro, build 1.60.1.71619, read 28 Dec 2026); fh-wiki: Consumables (one active potion every 2 minutes)",
+   "note": "The best mana potion of the level: Minor (level 5), Lesser (14), Mana Potion (22), Greater (31), Superior (41), Major (49, 1350 to 2250 mana). Gives the middle of the range. Used whenever the whole amount fits in the mana pool (none is wasted), off the global cooldown; the 2 minute cooldown is shared with the other active potions. Unlimited supply is assumed."
+  },
+  "demonic_rune": {
+   "value": {
+    "icon": "inv_misc_rune_04",
+    "cooldown": 120.0,
+    "cooldown_group": "rune",
+    "on_gcd": false,
+    "damage_school": "physical",
+    "damage_kind": "other",
+    "mana_gain": 1200
+   },
+   "status": "sourced",
+   "source": "fc-site (foreverchanges.pro, build 1.60.1.71427) item 12662, read 17 Dec 2026: \"Use: Restores 900 to 1500 mana at the cost of 600 to 1000 life. (2 Min Cooldown)\"; same as Classic; fh-wiki: Consumables (Demonic and Dark Runes do not share the potion cooldown)",
+   "note": "Gives the middle of the range. Used whenever the whole amount fits in the mana pool (none is wasted), off the global cooldown. Its own cooldown, apart from potions (fh-wiki: Consumables); that Dark and Demonic Runes share one cooldown is the Classic rule, not confirmed for Forever. The 600 to 1000 life it costs is not simulated (the Dark Rune, item 20520, is the same)."
   }
  },
  "races": {

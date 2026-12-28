@@ -16,14 +16,18 @@ export const classColor: Record<string, string> = {
   shaman: "#0070de", mage: "#69ccf0", warlock: "#9482c9", druid: "#ff7d0a",
 };
 
-const initials = (name: string) => name.replace(/'s\b/g, "").split(/[\s_-]+/).map((w) => w[0]?.toUpperCase() ?? "").join("").slice(0, 2);
+/** Letters for a missing icon: "Whirlwind" Wh, "Aimed Shot" AiS, so few names share them. */
+export function initials(name: string) {
+  const [first, ...rest] = name.replace(/'s\b/g, "").split(/[\s_-]+/).filter(Boolean);
+  return first ? first[0].toUpperCase() + first.slice(1, 2) + rest.slice(-1).map((w) => w[0].toUpperCase()).join("") : "";
+}
 
 /** A game icon from Blizzard's icon server, or initials when it has none or it fails to load. */
 export function GameIcon({ icon, name, size = 32, dim = false }: { icon?: string | null; name: string; size?: number; dim?: boolean }) {
   const [failed, setFailed] = useState(false);
   useEffect(() => setFailed(false), [icon]);
   const style = { width: size, height: size };
-  if (!icon || failed) return <span className={`gicon fallback${dim ? " dim" : ""}`} style={style} aria-hidden>{initials(name)}</span>;
+  if (!icon || failed) return <span className={`gicon fallback${dim ? " dim" : ""}`} style={style} title={name} aria-hidden>{initials(name)}</span>;
   return <img className={`gicon${dim ? " dim" : ""}`} style={style} src={iconUrl(icon)} alt="" loading="lazy" referrerPolicy="no-referrer" onError={() => setFailed(true)} />;
 }
 

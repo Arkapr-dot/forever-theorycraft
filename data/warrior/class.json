@@ -426,7 +426,12 @@
     "normalized_speed": true,
     "max_targets": 4,
     "hands_roll_apart": true,
-    "stances": ["berserker"]
+    "stances": ["berserker"],
+    "ranks": [
+     {
+      "level": 36
+     }
+    ]
    },
    "status": "placeholder",
    "source": "fc-site spellbook: foreverchanges.pro/spellbook/warrior, build 1.60.1.71427, read 17 Dec 2026 (spell ids 1680)",
@@ -597,7 +602,12 @@
     "on_gcd": false,
     "damage_school": "physical",
     "damage_kind": "other",
-    "rage_gain": 20.0
+    "rage_gain": 20.0,
+    "ranks": [
+     {
+      "level": 10
+     }
+    ]
    },
    "status": "verified",
    "source": "fc-site spellbook (spell 2687: 10 rage now and 10 over 10 s, 60 s cooldown); combat-log-hyjal: 90 casts give 10 rage at once, 896 ticks of 1 rage, casts at least 60 s apart",
@@ -610,7 +620,12 @@
     "on_gcd": false,
     "damage_school": "physical",
     "damage_kind": "other",
-    "stances": ["berserker"]
+    "stances": ["berserker"],
+    "ranks": [
+     {
+      "level": 30
+     }
+    ]
    },
    "status": "verified",
    "source": "fc-site spellbook (spell 18499, 30 s cooldown, Berserker Stance); combat-log-hyjal: 155 casts at least 30 s apart, Improved Berserker Rage energizes 10 rage at once",
@@ -648,6 +663,30 @@
      "can_crit": false
     },
     "ranks": [
+     {
+      "level": 4,
+      "rank": 1,
+      "dot_total_damage": 15.0,
+      "dot_duration": 9.0
+     },
+     {
+      "level": 10,
+      "rank": 2,
+      "dot_total_damage": 28.0,
+      "dot_duration": 12.0
+     },
+     {
+      "level": 20,
+      "rank": 3,
+      "dot_total_damage": 45.0,
+      "dot_duration": 15.0
+     },
+     {
+      "level": 30,
+      "rank": 4,
+      "dot_total_damage": 66.0,
+      "dot_duration": 18.0
+     },
      {
       "level": 40,
       "rank": 5,
