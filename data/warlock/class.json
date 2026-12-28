@@ -3,7 +3,7 @@
  "game_build": "WoW Forever build 1.60.1.71427 (foreverchanges.pro, read December 2026)",
  "auto_attack": {
   "icon": "ability_shootwand",
-  "name": "shoot",
+  "name": "wand",
   "ranged": true,
   "uses_ammo": false,
   "damage_school": "physical",
@@ -91,14 +91,14 @@
    "note": "Spirit regeneration pauses 5 s after spending mana."
   },
   "default_weapon_dps_base": {
-   "value": 3.5,
+   "value": 1.5,
    "status": "placeholder",
-   "note": "Wand damage per second at level 0 (hunter bow stand-in)."
+   "note": "Stand-in wand damage per second at level 0 (as for the priest)."
   },
   "default_weapon_dps_per_level": {
-   "value": 0.55,
+   "value": 0.3,
    "status": "placeholder",
-   "note": "Wand damage per second per level (hunter bow stand-in)."
+   "note": "Stand-in wand gains 0.3 damage per second per level (about 19.5 at level 60, as for the priest)."
   },
   "default_weapon_speed": {
    "value": 1.5,
@@ -143,9 +143,9 @@
    "note": "Classic rule."
   },
   "rap_damage_divisor": {
-   "value": 14.0,
+   "value": 1000000.0,
    "status": "placeholder",
-   "note": "Melee attack power per damage per second of weapon speed (Classic). Only the wand uses it, and the wand is not in the rotation."
+   "note": "Wands add no attack power: a divisor this large leaves the wand's own damage (Classic rule)."
   },
   "rap_normalized_speed": {
    "value": 2.8,
@@ -178,7 +178,7 @@
   "auto_attack_enabled": {
    "value": 0.0,
    "status": "placeholder",
-   "note": "0 = the wand is not simulated: a raid warlock casts."
+   "note": "0 = no automatic wand: the wand is the `shoot` rotation entry, used when nothing else can be cast."
   },
   "spirit_regen_low_below": {
    "value": 50.0,
@@ -1094,12 +1094,56 @@
     "demon": "imp",
     "school": "fire",
     "sp_coefficient": 0.571,
-    "min_damage": 90.0,
-    "max_damage": 90.0
+    "min_damage": 43.0,
+    "max_damage": 48.0,
+    "ranks": [
+     {
+      "level": 1,
+      "rank": 1,
+      "min_damage": 6.0,
+      "max_damage": 8.0
+     },
+     {
+      "level": 8,
+      "rank": 2,
+      "min_damage": 12.0,
+      "max_damage": 14.0
+     },
+     {
+      "level": 18,
+      "rank": 3,
+      "min_damage": 15.0,
+      "max_damage": 19.0
+     },
+     {
+      "level": 28,
+      "rank": 4,
+      "min_damage": 18.0,
+      "max_damage": 22.0
+     },
+     {
+      "level": 38,
+      "rank": 5,
+      "min_damage": 26.0,
+      "max_damage": 28.0
+     },
+     {
+      "level": 48,
+      "rank": 6,
+      "min_damage": 36.0,
+      "max_damage": 39.0
+     },
+     {
+      "level": 58,
+      "rank": 7,
+      "min_damage": 43.0,
+      "max_damage": 48.0
+     }
+    ]
    },
    "status": "placeholder",
-   "source": "Classic stand-in",
-   "note": "The Imp's Firebolt, cast over and over by the pet: 2 s cast, 90 fire damage, 57.1% (2 / 3.5) of the pet's spell damage, no mana (the Imp never runs out: placeholder). Forever's pet spell numbers are not on the site: every number is a Classic-style stand-in (placeholder): check in game. The pet uses the warlock's hit and crit."
+   "source": "fc-site spellbook, Firebolt ranks 1 to 7 (foreverchanges.pro, build 1.60.1.71619, read 28 Dec 2026); Classic for the rest",
+   "note": "The Imp's Firebolt, cast over and over by the pet: rank 7 deals 43 to 48 Fire damage (Classic 85 to 96), 2 s cast (sourced). Placeholders: 57.1% (2 / 3.5) of the pet's spell damage, and no mana (the Imp never runs out). The pet uses the warlock's hit and crit."
   },
   "lash_of_pain": {
    "value": {
@@ -1115,12 +1159,127 @@
     "demon": "succubus",
     "school": "shadow",
     "sp_coefficient": 0.429,
-    "min_damage": 123.0,
-    "max_damage": 123.0
+    "min_damage": 50.0,
+    "max_damage": 50.0,
+    "ranks": [
+     {
+      "level": 20,
+      "rank": 1,
+      "min_damage": 16.0,
+      "max_damage": 16.0
+     },
+     {
+      "level": 28,
+      "rank": 2,
+      "min_damage": 22.0,
+      "max_damage": 22.0
+     },
+     {
+      "level": 36,
+      "rank": 3,
+      "min_damage": 30.0,
+      "max_damage": 30.0
+     },
+     {
+      "level": 44,
+      "rank": 4,
+      "min_damage": 36.0,
+      "max_damage": 36.0
+     },
+     {
+      "level": 52,
+      "rank": 5,
+      "min_damage": 43.0,
+      "max_damage": 43.0
+     },
+     {
+      "level": 60,
+      "rank": 6,
+      "min_damage": 50.0,
+      "max_damage": 50.0
+     }
+    ]
    },
    "status": "placeholder",
-   "source": "Classic stand-in",
-   "note": "The Succubus's Lash of Pain, cast whenever ready: 123 shadow damage, 12 s cooldown, 42.9% (1.5 / 3.5) of the pet's spell damage, no mana (placeholder). The Succubus's melee is not simulated. Forever's pet spell numbers are not on the site: placeholder, check in game."
+   "source": "fc-site spellbook, Lash of Pain ranks 1 to 6 (foreverchanges.pro, build 1.60.1.71619, read 28 Dec 2026); Classic for the rest",
+   "note": "The Succubus's Lash of Pain, cast whenever ready: rank 6 deals 50 Shadow damage (Classic 99), 12 s cooldown (sourced). Placeholders: 42.9% (1.5 / 3.5) of the pet's spell damage, and no mana (the Succubus never runs out). The Succubus's melee is not simulated."
+  },
+  "major_mana_potion": {
+   "value": {
+    "icon": "inv_potion_76",
+    "cooldown": 120.0,
+    "cooldown_group": "potion",
+    "on_gcd": false,
+    "damage_school": "physical",
+    "damage_kind": "other",
+    "mana_gain": 1800,
+    "ranks": [
+     {
+      "level": 5,
+      "rank": 1,
+      "mana_gain": 160.0
+     },
+     {
+      "level": 14,
+      "rank": 2,
+      "mana_gain": 320.0
+     },
+     {
+      "level": 22,
+      "rank": 3,
+      "mana_gain": 520.0
+     },
+     {
+      "level": 31,
+      "rank": 4,
+      "mana_gain": 800.0
+     },
+     {
+      "level": 41,
+      "rank": 5,
+      "mana_gain": 1200.0
+     },
+     {
+      "level": 49,
+      "rank": 6,
+      "mana_gain": 1800.0
+     }
+    ]
+   },
+   "status": "sourced",
+   "source": "fc-site items 2455, 3385, 3827, 6149, 13443 and 13444 (foreverchanges.pro, build 1.60.1.71619, read 28 Dec 2026); fh-wiki: Consumables (one active potion every 2 minutes)",
+   "note": "The best mana potion of the level: Minor (level 5), Lesser (14), Mana Potion (22), Greater (31), Superior (41), Major (49, 1350 to 2250 mana). Gives the middle of the range. Used whenever the whole amount fits in the mana pool (none is wasted), off the global cooldown; the 2 minute cooldown is shared with the other active potions. Unlimited supply is assumed."
+  },
+  "demonic_rune": {
+   "value": {
+    "icon": "inv_misc_rune_04",
+    "cooldown": 120.0,
+    "cooldown_group": "rune",
+    "on_gcd": false,
+    "damage_school": "physical",
+    "damage_kind": "other",
+    "mana_gain": 1200
+   },
+   "status": "sourced",
+   "source": "fc-site (foreverchanges.pro, build 1.60.1.71427) item 12662, read 17 Dec 2026: \"Use: Restores 900 to 1500 mana at the cost of 600 to 1000 life. (2 Min Cooldown)\"; same as Classic; fh-wiki: Consumables (Demonic and Dark Runes do not share the potion cooldown)",
+   "note": "Gives the middle of the range. Used whenever the whole amount fits in the mana pool (none is wasted), off the global cooldown. Its own cooldown, apart from potions (fh-wiki: Consumables); that Dark and Demonic Runes share one cooldown is the Classic rule, not confirmed for Forever. The 600 to 1000 life it costs is not simulated (the Dark Rune, item 20520, is the same)."
+  },
+  "shoot": {
+   "value": {
+    "icon": "inv_wand_01",
+    "mana_cost": 0.0,
+    "cast_time": 0.0,
+    "cooldown": 1.5,
+    "on_gcd": true,
+    "can_crit": true,
+    "damage_school": "physical",
+    "damage_kind": "auto_attack",
+    "weapon_damage": true,
+    "cooldown_is_weapon_speed": true
+   },
+   "status": "placeholder",
+   "source": "fc-site spellbook (build 1.60.1.71427, patch notes read 18 Dec 2026, build 1.60.1.71542 changes no mage spell): Classic wand rules; no Forever number",
+   "note": "Shoot, the wand as a rotation entry (put it last: it fires when nothing above can be cast). Weapon damage of the equipped wand on the spell hit and crit table, no attack power (`rap_damage_divisor`), no ammo. Shot every weapon speed (the equipped wand's, haste included; 1.5 s listed is the fallback when no wand is worn). It uses the global cooldown, so a wand cannot shoot between instant spells (assumed; check in game). The wand's damage school is not modelled (no resists)."
   }
  },
  "races": {

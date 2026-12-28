@@ -50,7 +50,18 @@
    },
    "status": "sourced",
    "evidence": "client_data",
-   "sim_note": "The wand is not simulated (a raid priest casts); proposed issue: wand as a rotation ability."
+   "effects": {
+    "value": [
+     {
+      "kind": "damage_percent",
+      "by_rank": [13, 25],
+      "abilities": ["shoot"]
+     }
+    ],
+    "status": "sourced",
+    "source": "fc-site: /talents/priest rank texts (build 1.60.1.71619, read 28 Dec 2026)",
+    "note": "+13% / +25% wand damage: the `shoot` rotation entry (the automatic wand stays off)."
+   }
   },
   {
    "id": "twin_disciplines",

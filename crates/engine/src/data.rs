@@ -426,9 +426,6 @@ pub struct Ability {
     /// Using it starts a streak of crit chance for one school (Combustion).
     #[serde(default)]
     pub crit_streak: Option<CritStreak>,
-    /// Mana it restores when used (a mana potion).
-    #[serde(default)]
-    pub mana_restore: f64,
     /// Arms the next Nature spell with a cast time to be instant (Nature's Swiftness).
     #[serde(default)]
     pub next_nature_instant: bool,
@@ -936,6 +933,13 @@ impl Ability {
     pub fn flat_damage_at(&self, level: u32) -> f64 {
         self.rank_at(level)
             .map_or(self.flat_damage, |r| r.flat_damage)
+    }
+
+    /// Whether a character of `level` has a rank of it; a talent teaches its first rank.
+    pub fn learned_at(&self, level: u32) -> bool {
+        self.talent.is_some()
+            || self.ranks.is_empty()
+            || self.ranks.iter().any(|r| r.level <= level)
     }
 
     /// This ability with the values of its highest trained rank at `level`.

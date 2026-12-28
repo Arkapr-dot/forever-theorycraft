@@ -189,7 +189,7 @@ fn shadow_bolt_adds_its_share_of_spell_damage() {
     // Rank 10: (253 + 283) / 2 = 268, plus 85.7% of 1000. A 3 s cast finishes at 3, 6, ... 18 s.
     close(damage(&r, "shadow_bolt"), 6.0 * (268.0 + 857.0));
     // The wand never fires.
-    close(row(&r, "shoot").casts, 0.0);
+    close(row(&r, "wand").casts, 0.0);
 }
 
 #[test]
@@ -332,7 +332,7 @@ fn warlock_golden() {
     assert!((a.dps_mean - GOLDEN_DPS).abs() < 1e-6, "dps {}", a.dps_mean);
 }
 
-const GOLDEN_DPS: f64 = 332.5807701888539;
+const GOLDEN_DPS: f64 = 312.7487774632164;
 
 #[test]
 fn gear_spell_power_is_read_for_casters_only() {
@@ -655,14 +655,14 @@ fn imp_firebolt_casts_itself_and_demon_talents_raise_it() {
     let (d, mut c) = certain(&["shadow_bolt"], 11.0);
     c.demon = Some("imp".into());
     let r = simulate(&d, &c).unwrap();
-    // The Imp's spell damage is 15% of 1000: Firebolt 90 + 57.1% of 150 = 175.65, landing
+    // The Imp's spell damage is 15% of 1000: Firebolt 45.5 (43 to 48) + 57.1% of 150 = 131.15, landing
     // at 2, 4, 6, 8 and 10 s.
     close(row(&r, "imp_firebolt").hits, 5.0);
-    close(damage(&r, "imp_firebolt"), 5.0 * 175.65);
+    close(damage(&r, "imp_firebolt"), 5.0 * 131.15);
     // Improved Imp 3 (+30%) and Unholy Power 5 (+10%).
     talents(&mut c, &[("improved_imp", 3), ("unholy_power", 5)]);
     let r = simulate(&d, &c).unwrap();
-    close(damage(&r, "imp_firebolt"), 5.0 * 175.65 * 1.3 * 1.1);
+    close(damage(&r, "imp_firebolt"), 5.0 * 131.15 * 1.3 * 1.1);
 }
 
 #[test]
@@ -797,13 +797,13 @@ fn wrack_extra_ticks_can_give_a_shadow_trance() {
 
 #[test]
 fn lash_of_pain_gets_the_demon_talents_and_soul_link() {
-    // Succubus spell damage is 15% of 1000 = 150: Lash of Pain 123 + 42.9% of 150 = 187.35.
+    // Succubus spell damage is 15% of 1000 = 150: Lash of Pain 50 + 42.9% of 150 = 114.35.
     let (d, mut c) = certain(&["shadow_bolt"], 20.0);
     c.demon = Some("succubus".into());
     let plain = simulate(&d, &c).unwrap();
     let hits = row(&plain, "lash_of_pain").hits;
     assert!(hits >= 2.0);
-    close(damage(&plain, "lash_of_pain"), hits * 187.35);
+    close(damage(&plain, "lash_of_pain"), hits * 114.35);
     // Improved Sayaad 3 (+30%), Unholy Power 5 (+10%), Master Demonologist 5 (+10% Shadow for
     // both) and Soul Link 1 (+3%).
     talents(&mut c, &DEM_FILL);
@@ -822,13 +822,13 @@ fn lash_of_pain_gets_the_demon_talents_and_soul_link() {
     close(row(&r, "lash_of_pain").hits, hits);
     close(
         damage(&r, "lash_of_pain"),
-        hits * 187.35 * 1.3 * 1.1 * 1.1 * 1.03,
+        hits * 114.35 * 1.3 * 1.1 * 1.1 * 1.03,
     );
 }
 
 #[test]
 fn master_demonologist_raises_imp_fire_and_the_sacrificed_succubus_fire() {
-    // Imp: Firebolt 175.65 (see the Imp test) x 1.1 (Unholy Power 5) x 1.1 (Master Demonologist 5).
+    // Imp: Firebolt 131.15 (see the Imp test) x 1.1 (Unholy Power 5) x 1.1 (Master Demonologist 5).
     let (d, mut c) = certain(&["searing_pain"], 11.0);
     c.demon = Some("imp".into());
     talents(&mut c, &DEM_FILL);
@@ -844,7 +844,7 @@ fn master_demonologist_raises_imp_fire_and_the_sacrificed_succubus_fire() {
     let r = simulate(&d, &c).unwrap();
     close(
         damage(&r, "imp_firebolt"),
-        row(&r, "imp_firebolt").hits * 175.65 * 1.1 * 1.1,
+        row(&r, "imp_firebolt").hits * 131.15 * 1.1 * 1.1,
     );
     // The warlock's own Searing Pain gets the Imp's +10% Fire too: 116.5 + 42.9% of 1000.
     close(
@@ -878,10 +878,10 @@ fn shadow_and_flame_fire_does_not_reach_the_imp() {
         ],
     );
     let r = simulate(&d, &c).unwrap();
-    // Immolate gets +20% Fire (the test above), Firebolt stays 175.65 per hit.
+    // Immolate gets +20% Fire (the test above), Firebolt stays 131.15 per hit.
     close(
         damage(&r, "imp_firebolt"),
-        row(&r, "imp_firebolt").hits * 175.65,
+        row(&r, "imp_firebolt").hits * 131.15,
     );
 }
 

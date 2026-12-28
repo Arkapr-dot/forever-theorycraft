@@ -1218,7 +1218,12 @@
     "on_gcd": false,
     "damage_school": "physical",
     "damage_kind": "other",
-    "enters_stealth": true
+    "enters_stealth": true,
+    "ranks": [
+     {
+      "level": 22
+     }
+    ]
    },
    "status": "placeholder",
    "source": "fc-site spellbook: foreverchanges.pro/spellbook/rogue, build 1.60.1.71427 (Vanish, spell ids 1856 and 1857: instant, 5 min cooldown, improved stealth mode for 10 sec; same as Classic)",

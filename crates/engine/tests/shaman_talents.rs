@@ -307,11 +307,13 @@ fn a_shock_only_rotation_casts_no_windfury_and_starts_no_flurry() {
 }
 
 #[test]
-fn chain_lightning_is_refused_below_its_first_rank_level() {
-    let (d, mut c) = certain(5.0, &["chain_lightning"]);
+fn a_spell_below_its_first_rank_level_is_skipped() {
+    // Chain Lightning is learned at level 32, Lightning Bolt at 1.
+    let (d, mut c) = certain(5.0, &["chain_lightning", "lightning_bolt"]);
     c.level = 20;
-    let e = simulate(&d, &c).unwrap_err();
-    assert!(e.contains("first learned at level 32"), "{e}");
+    let r = simulate(&d, &c).unwrap();
+    assert!(r.sources.iter().all(|s| s.name != "chain_lightning"));
+    assert!(source(&r, "lightning_bolt").casts > 0.0);
 }
 
 #[test]

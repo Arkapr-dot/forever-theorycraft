@@ -88,7 +88,7 @@ fn rank_values_come_from_the_spellbook_by_level() {
     let f = d.abilities["fireball"].value.at_level(60);
     assert_eq!(
         (f.min_damage, f.max_damage, f.sp_coefficient),
-        (425.0, 541.0, 1.0)
+        (480.0, 612.0, 1.0)
     );
     assert_eq!(f.dot.unwrap().total_damage, 60.0);
 }
@@ -368,7 +368,7 @@ fn fire_example_matches_its_golden() {
     );
 }
 
-const GOLDEN_FIRE_DPS: f64 = 213.94540439141517;
+const GOLDEN_FIRE_DPS: f64 = 229.6678653853917;
 
 #[test]
 fn arcane_example_matches_its_golden() {
@@ -392,7 +392,7 @@ fn arcane_example_matches_its_golden() {
     );
 }
 
-const GOLDEN_ARCANE_DPS: f64 = 313.6287555120747;
+const GOLDEN_ARCANE_DPS: f64 = 334.0657323626557;
 
 #[test]
 fn cost_changes_add_and_damage_changes_multiply() {
@@ -590,7 +590,7 @@ fn haste_caster_matches_its_golden() {
 }
 
 // 15% haste on the fire mage above (205.62 without it).
-const HASTE_FIRE_DPS: f64 = 217.11375862417935;
+const HASTE_FIRE_DPS: f64 = 233.1120928306715;
 
 #[test]
 fn fight_window_haste_shortens_the_global_cooldown() {

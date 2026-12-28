@@ -1182,6 +1182,66 @@
    "status": "placeholder",
    "source": "fc-site spellbook: foreverchanges.pro/spellbook/shaman, build 1.60.1.71427, read 15 Dec 2026 (spell ids 16190 to 1325256, rank 4 at level 58)",
    "note": "Talent. Rank 4: 60 mana, 5 min cooldown, restores 290 mana every 3 s for 12 s to the group: 1160 mana for the shaman, in one go (the ticks are not spread out; used only when it fits the mana pool)."
+  },
+  "major_mana_potion": {
+   "value": {
+    "icon": "inv_potion_76",
+    "cooldown": 120.0,
+    "cooldown_group": "potion",
+    "on_gcd": false,
+    "damage_school": "physical",
+    "damage_kind": "other",
+    "mana_gain": 1800,
+    "ranks": [
+     {
+      "level": 5,
+      "rank": 1,
+      "mana_gain": 160.0
+     },
+     {
+      "level": 14,
+      "rank": 2,
+      "mana_gain": 320.0
+     },
+     {
+      "level": 22,
+      "rank": 3,
+      "mana_gain": 520.0
+     },
+     {
+      "level": 31,
+      "rank": 4,
+      "mana_gain": 800.0
+     },
+     {
+      "level": 41,
+      "rank": 5,
+      "mana_gain": 1200.0
+     },
+     {
+      "level": 49,
+      "rank": 6,
+      "mana_gain": 1800.0
+     }
+    ]
+   },
+   "status": "sourced",
+   "source": "fc-site items 2455, 3385, 3827, 6149, 13443 and 13444 (foreverchanges.pro, build 1.60.1.71619, read 28 Dec 2026); fh-wiki: Consumables (one active potion every 2 minutes)",
+   "note": "The best mana potion of the level: Minor (level 5), Lesser (14), Mana Potion (22), Greater (31), Superior (41), Major (49, 1350 to 2250 mana). Gives the middle of the range. Used whenever the whole amount fits in the mana pool (none is wasted), off the global cooldown; the 2 minute cooldown is shared with the other active potions. Unlimited supply is assumed."
+  },
+  "demonic_rune": {
+   "value": {
+    "icon": "inv_misc_rune_04",
+    "cooldown": 120.0,
+    "cooldown_group": "rune",
+    "on_gcd": false,
+    "damage_school": "physical",
+    "damage_kind": "other",
+    "mana_gain": 1200
+   },
+   "status": "sourced",
+   "source": "fc-site (foreverchanges.pro, build 1.60.1.71427) item 12662, read 17 Dec 2026: \"Use: Restores 900 to 1500 mana at the cost of 600 to 1000 life. (2 Min Cooldown)\"; same as Classic; fh-wiki: Consumables (Demonic and Dark Runes do not share the potion cooldown)",
+   "note": "Gives the middle of the range. Used whenever the whole amount fits in the mana pool (none is wasted), off the global cooldown. Its own cooldown, apart from potions (fh-wiki: Consumables); that Dark and Demonic Runes share one cooldown is the Classic rule, not confirmed for Forever. The 600 to 1000 life it costs is not simulated (the Dark Rune, item 20520, is the same)."
   }
  },
  "races": {

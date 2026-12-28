@@ -572,11 +572,37 @@
     "buff": {
      "duration": 120.0,
      "rap_bonus": 90.0
-    }
+    },
+    "ranks": [
+     {
+      "level": 6,
+      "rank": 1,
+      "mana_cost": 15.0,
+      "rap_bonus": 15.0
+     },
+     {
+      "level": 22,
+      "rank": 2,
+      "mana_cost": 30.0,
+      "rap_bonus": 35.0
+     },
+     {
+      "level": 40,
+      "rank": 3,
+      "mana_cost": 45.0,
+      "rap_bonus": 60.0
+     },
+     {
+      "level": 58,
+      "rank": 4,
+      "mana_cost": 60.0,
+      "rap_bonus": 90.0
+     }
+    ]
    },
    "status": "sourced",
    "source": "fc-site spellbook (build 1.60.1.71427, read 15 Dec 2026): spell 14325, patch 71139",
-   "note": "Rank 4 (level 58) grants 90 ranged attack power for 2 min, 60 mana (patch 71139: 90 at max rank, was 143). Lower ranks 15/35/60 are not used."
+   "note": "Rank 4 (level 58) grants 90 ranged attack power for 2 min, 60 mana (patch 71139: 90 at max rank, was 143). Ranks 1 to 3 give 15, 35 and 60."
   },
   "rapid_fire": {
    "value": {
@@ -590,7 +616,12 @@
     "buff": {
      "duration": 15.0,
      "haste_percent": 40.0
-    }
+    },
+    "ranks": [
+     {
+      "level": 26
+     }
+    ]
    },
    "status": "sourced",
    "source": "fc-site spellbook (build 1.60.1.71427, read 15 Dec 2026); fh-wiki: Patch Notes",
@@ -743,7 +774,13 @@
     "weapon_damage": true,
     "normalized_speed": true,
     "flat_damage": 150.0,
-    "max_targets": 3
+    "max_targets": 3,
+    "ranks": [
+     {
+      "level": 18,
+      "flat_damage": 150.0
+     }
+    ]
    },
    "status": "placeholder",
    "source": "fc-site spellbook (build 1.60.1.71427, read 15 Dec 2026): spell 2643 (instant since patch 70425)",
@@ -760,7 +797,57 @@
     "damage_school": "arcane",
     "damage_kind": "direct",
     "flat_damage": 196.0,
-    "rap_coefficient": 0.1
+    "rap_coefficient": 0.1,
+    "ranks": [
+     {
+      "level": 6,
+      "rank": 1,
+      "mana_cost": 14.3,
+      "flat_damage": 18.0
+     },
+     {
+      "level": 12,
+      "rank": 2,
+      "mana_cost": 27.5,
+      "flat_damage": 25.0
+     },
+     {
+      "level": 20,
+      "rank": 3,
+      "mana_cost": 49.61,
+      "flat_damage": 35.0
+     },
+     {
+      "level": 28,
+      "rank": 4,
+      "mana_cost": 78.65,
+      "flat_damage": 60.0
+     },
+     {
+      "level": 36,
+      "rank": 5,
+      "mana_cost": 106.7,
+      "flat_damage": 84.0
+     },
+     {
+      "level": 44,
+      "rank": 6,
+      "mana_cost": 136.4,
+      "flat_damage": 122.0
+     },
+     {
+      "level": 52,
+      "rank": 7,
+      "mana_cost": 162.8,
+      "flat_damage": 154.0
+     },
+     {
+      "level": 60,
+      "rank": 8,
+      "mana_cost": 189.0,
+      "flat_damage": 196.0
+     }
+    ]
    },
    "status": "conflict",
    "source": "fc-site spellbook (build 1.60.1.71427, read 15 Dec 2026): spell 14287, patches 70753, 70888, 71139; fh-wiki: Attack Formulas",
@@ -803,11 +890,43 @@
     "on_gcd": false,
     "damage_school": "physical",
     "damage_kind": "other",
-    "mana_gain": 1800
+    "mana_gain": 1800,
+    "ranks": [
+     {
+      "level": 5,
+      "rank": 1,
+      "mana_gain": 160.0
+     },
+     {
+      "level": 14,
+      "rank": 2,
+      "mana_gain": 320.0
+     },
+     {
+      "level": 22,
+      "rank": 3,
+      "mana_gain": 520.0
+     },
+     {
+      "level": 31,
+      "rank": 4,
+      "mana_gain": 800.0
+     },
+     {
+      "level": 41,
+      "rank": 5,
+      "mana_gain": 1200.0
+     },
+     {
+      "level": 49,
+      "rank": 6,
+      "mana_gain": 1800.0
+     }
+    ]
    },
    "status": "sourced",
-   "source": "fc-site (foreverchanges.pro, build 1.60.1.71427) item 13444, read 17 Dec 2026: \"Use: Restores 1350 to 2250 mana. (2 Min Cooldown)\"; same as Classic; fh-wiki: Consumables (one active potion every 2 minutes)",
-   "note": "Gives the middle of the range. Used whenever the whole amount fits in the mana pool (none is wasted), off the global cooldown. The 2 minute cooldown is shared with the other active potions (fh-wiki: Consumables)."
+   "source": "fc-site items 2455, 3385, 3827, 6149, 13443 and 13444 (foreverchanges.pro, build 1.60.1.71619, read 28 Dec 2026); fh-wiki: Consumables (one active potion every 2 minutes)",
+   "note": "The best mana potion of the level: Minor (level 5), Lesser (14), Mana Potion (22), Greater (31), Superior (41), Major (49, 1350 to 2250 mana). Gives the middle of the range. Used whenever the whole amount fits in the mana pool (none is wasted), off the global cooldown; the 2 minute cooldown is shared with the other active potions. Unlimited supply is assumed."
   },
   "demonic_rune": {
    "value": {

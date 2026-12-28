@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Hotfix of 22 December (build 1.60.1.71619): Fireball, Pyroblast, Scorch, Fire Blast, Arcane Missiles, Arcane Blast and Arcane Wrath deal 9 to 19% more damage. The Imp's Firebolt (43 to 48) and the Succubus's Lash of Pain (50) use Forever's numbers, about half of the old guesses, so warlock DPS drops.
+- Every mana class can use mana potions, by level, and Demonic Runes; priests and warlocks can shoot the wand, which now uses the global cooldown for mages too. Builds that run out of mana, as many fantasy builds do, gain the most.
+- Leveling characters can be simulated: a spell not learned yet is skipped instead of stopping the simulation, and the low ranks of Fireball, Frostbolt, Arcane Missiles, Wrath, Moonfire, Rend, Arcane Shot and Hunter's Mark are in.
 - Ideas: your own idea can also rule out abilities, damage kinds, weapon and armor types and item quality, and 16 more presets give every class two to four. After a talent change the search also retries the starting rotation, so it no longer loses a spell the old talents had no use for.
 - Fix: a shaman has one Fire totem at a time (Magma Totem waits while Searing Totem stands) and Fire Nova needs one standing; both were assumed and not enforced.
 - Missing icons show letters that tell abilities apart (Whirlwind Wh, Windfury Wi) and the name on hover.
