@@ -1,7 +1,7 @@
 // Ideas: what a player wants the build to be. The presets and their rules are data/ideas.json;
 // the engine searches the best build inside the rules and the best one without them.
 import presets from "../../data/ideas.json";
-import type { Character, Gap } from "./engine";
+import type { Character, ClassData, Gap } from "./engine";
 
 /** The rules of an idea, as `crates/engine/src/idea.rs` reads them. */
 export interface Idea { name: string; constraints: Record<string, unknown>; focus?: Record<string, unknown> }
@@ -26,13 +26,39 @@ export interface IdeaResult {
 export const ideasFor = (cls: string): [string, Idea][] =>
   Object.entries(presets as unknown as Record<string, Idea>).filter(([, i]) => i.constraints.class === cls);
 
-/** The player's own idea: a main talent tree and a main damage school, either of them optional. */
-export function ownIdea(cls: string, tree: string, school: string, share: number): Idea {
-  const constraints: Record<string, unknown> = { class: cls };
-  if (tree) constraints.main_tree = { tree, min_points: 1 };
-  if (school) constraints.dominant_school = { school, min_share_percent: share };
-  return { name: [tree, school && `${school} damage`].filter(Boolean).join(", "), constraints };
+/** The player's own idea; every part is optional. */
+export interface OwnIdea {
+  tree: string; school: string; share: number;
+  /** Abilities and weapon poisons, damage kinds and item slots or types the build never has. */
+  abilities: string[]; kinds: string[]; items: string[];
+  /** No item above this quality (0: any). */
+  quality: number;
 }
+export const NO_IDEA: OwnIdea = { tree: "", school: "", share: 50, abilities: [], kinds: [], items: [], quality: 0 };
+
+const QUALITY: Record<number, string> = { 2: "green", 3: "blue" };
+
+export function ownIdea(cls: string, o: OwnIdea): Idea {
+  const constraints: Record<string, unknown> = { class: cls };
+  if (o.tree) constraints.main_tree = { tree: o.tree, min_points: 1 };
+  if (o.school) constraints.dominant_school = { school: o.school, min_share_percent: o.share };
+  if (o.abilities.length || o.kinds.length || o.items.length)
+    constraints.forbid = { abilities: o.abilities, kinds: o.kinds, item_types: o.items };
+  if (o.quality) constraints.max_item_quality = o.quality;
+  const never = [...o.abilities, ...o.kinds.map((k) => KIND_TEXT[k] ?? k), ...o.items].map((x) => x.replace(/_/g, " ").toLowerCase());
+  const parts = [o.tree, o.school && `${o.school} damage`, never.length ? `no ${never.join(", no ")}` : "", o.quality ? `${QUALITY[o.quality]} items at most` : ""];
+  return { name: parts.filter(Boolean).join(" · "), constraints };
+}
+/** Whether the idea has any rule at all. */
+export const hasRule = (o: OwnIdea) => Boolean(o.tree || o.school || o.abilities.length || o.kinds.length || o.items.length || o.quality);
+
+/** The damage kinds a player may rule out, in words. */
+export const KIND_TEXT: Record<string, string> = { pet: "pet", dot: "damage over time", bleed: "bleeds", trap: "traps", totem: "totems", channel: "channels" };
+/** The kinds this class has. A hunter's pet attacks on its own, not through an ability. */
+export const kindsOf = (d: ClassData) => {
+  const has = new Set(Object.values(d.abilities).map((a) => a.value.damage_kind));
+  return Object.keys(KIND_TEXT).filter((k) => has.has(k));
+};
 
 /** Puts a found build on the character: talents, rotation, gear, poisons and pet. The fight, buffs and name stay. */
 export function applyIdea(c: Character, found: Character) {

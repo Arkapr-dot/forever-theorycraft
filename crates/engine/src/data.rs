@@ -371,6 +371,13 @@ pub struct Ability {
     /// Usable only while this Seal (a rotation ability) is up: a Judgement of it.
     #[serde(default)]
     pub requires_seal: Option<String>,
+    /// Abilities of the same group leave one thing standing (a shaman's Fire totem): none is
+    /// used while another's damage over time runs.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub dot_group: Option<String>,
+    /// Used only while the damage over time of an ability of this group runs (Fire Nova).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub requires_dot_group: Option<String>,
     /// A landed hit makes the target take this much more Holy damage for
     /// `holy_damage_taken_seconds`, counted as spell damage of the caster (Judgement of the
     /// Crusader); melee hits refresh it.

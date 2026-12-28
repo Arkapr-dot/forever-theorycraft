@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Ideas: your own idea can also rule out abilities, damage kinds, weapon and armor types and item quality, and 16 more presets give every class two to four. After a talent change the search also retries the starting rotation, so it no longer loses a spell the old talents had no use for.
+- Fix: a shaman has one Fire totem at a time (Magma Totem waits while Searing Totem stands) and Fire Nova needs one standing; both were assumed and not enforced.
+- Missing icons show letters that tell abilities apart (Whirlwind Wh, Windfury Wi) and the name on hover.
 - Ideas tab (optimizer phase D): pick a preset or a main tree and damage school, see the best build with and without the idea and what it costs, and put it on the character. Every class has at least one preset.
 - Gear search (optimizer phase C): `forever-sim goal <character.json> --idea <id> --gear` also chooses items, enchants, sets and weapon pairs. The talent search screens its candidates first, and a rule no longer shows a negative cost.
 - Fix: a druid in Cat or Bear Form no longer casts Balance spells; Find best rotation used to put Starfire into a cat's rotation.

@@ -44,5 +44,80 @@
     "name": "A bleed druid: at least 60% of the damage is bleeds",
     "constraints": {"class": "druid"},
     "focus": {"kinds": ["bleed"], "min_share_percent": 60}
+  },
+  "discipline_priest": {
+    "name": "Discipline priest DPS: Discipline is the main tree",
+    "constraints": {"class": "priest", "main_tree": {"tree": "discipline", "min_points": 20}}
+  },
+  "trap_hunter": {
+    "name": "A trapper: at least 20% of the damage comes from traps",
+    "constraints": {"class": "hunter"},
+    "focus": {"kinds": ["trap"], "min_share_percent": 20}
+  },
+  "beast_hunter": {
+    "name": "Beast master: Beast Mastery is the main tree and the pet deals at least 30%",
+    "constraints": {"class": "hunter", "main_tree": {"tree": "beast_mastery", "min_points": 20}},
+    "focus": {"kinds": ["pet"], "min_share_percent": 30}
+  },
+  "frost_mage": {
+    "name": "Pure frost mage: Frost is the main tree and the only damage",
+    "constraints": {"class": "mage", "main_tree": {"tree": "frost", "min_points": 20}, "only_schools": ["frost"]}
+  },
+  "arcane_mage": {
+    "name": "Arcane mage: Arcane is the main tree and at least 60% of the damage",
+    "constraints": {"class": "mage", "main_tree": {"tree": "arcane", "min_points": 20}, "dominant_school": {"school": "arcane", "min_share_percent": 60}}
+  },
+  "poison_rogue": {
+    "name": "A poisoner: at least 40% of the damage is Nature",
+    "constraints": {"class": "rogue"},
+    "focus": {"schools": ["nature"], "min_share_percent": 40}
+  },
+  "white_rogue": {
+    "name": "An auto-attack rogue: at least 60% of the damage is white hits",
+    "constraints": {"class": "rogue"},
+    "focus": {"kinds": ["auto_attack"], "min_share_percent": 60}
+  },
+  "totem_shaman": {
+    "name": "A totem shaman: at least 20% of the damage comes from totems",
+    "constraints": {"class": "shaman"},
+    "focus": {"kinds": ["totem"], "min_share_percent": 20}
+  },
+  "fire_shaman": {
+    "name": "A fire shaman: at least 40% of the damage is Fire",
+    "constraints": {"class": "shaman"},
+    "focus": {"schools": ["fire"], "min_share_percent": 40}
+  },
+  "white_warrior": {
+    "name": "An auto-attack warrior: at least 60% of the damage is white hits",
+    "constraints": {"class": "warrior"},
+    "focus": {"kinds": ["auto_attack"], "min_share_percent": 60}
+  },
+  "bleed_warrior": {
+    "name": "A bleed warrior: at least 15% of the damage is bleeds",
+    "constraints": {"class": "warrior"},
+    "focus": {"kinds": ["bleed"], "min_share_percent": 15}
+  },
+  "protection_paladin": {
+    "name": "Protection paladin DPS: Protection is the main tree",
+    "constraints": {"class": "paladin", "main_tree": {"tree": "protection", "min_points": 20}}
+  },
+  "physical_paladin": {
+    "name": "A paladin that trusts the blade: at least 60% of the damage is Physical",
+    "constraints": {"class": "paladin"},
+    "focus": {"schools": ["physical"], "min_share_percent": 60}
+  },
+  "dot_warlock": {
+    "name": "An affliction purist: at least 70% of the damage is curses, damage over time and drains",
+    "constraints": {"class": "warlock"},
+    "focus": {"kinds": ["dot", "channel"], "min_share_percent": 70}
+  },
+  "demon_warlock": {
+    "name": "A demonologist: Demonology is the main tree and the demon deals at least 20%",
+    "constraints": {"class": "warlock", "main_tree": {"tree": "demonology", "min_points": 20}},
+    "focus": {"kinds": ["pet"], "min_share_percent": 20}
+  },
+  "restoration_druid": {
+    "name": "Restoration druid DPS: Restoration is the main tree",
+    "constraints": {"class": "druid", "main_tree": {"tree": "restoration", "min_points": 20}}
   }
 }

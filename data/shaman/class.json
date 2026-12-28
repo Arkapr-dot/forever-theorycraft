@@ -964,6 +964,7 @@
     "procs_weapon_proc": false,
     "procs_enchants": false,
     "melee_spell": true,
+    "requires_dot_group": "fire_totem",
     "ranks": [
      {
       "level": 12,
@@ -999,7 +1000,7 @@
    },
    "status": "placeholder",
    "source": "fc-site spellbook: foreverchanges.pro/spellbook/shaman, build 1.60.1.71427, read 15 Dec 2026 (spell ids 408341 to 408345, rank 5 at level 52)",
-   "note": "Rank 5: 375 mana, 10 s cooldown, 232 to 259 fire damage (average 245.5) to enemies within 10 yd of your active Fire totem. Assumes a Fire totem is out (put Searing or Magma Totem first in the rotation; not checked). Spell power bonus assumed 21.4% (Classic, unconfirmed; the Forever tooltip was rewritten). Spell hit table and crit as for the shocks."
+   "note": "Rank 5: 375 mana, 10 s cooldown, 232 to 259 fire damage (average 245.5) to enemies within 10 yd of your active Fire totem. Used only while Searing or Magma Totem stands. Spell power bonus assumed 21.4% (Classic, unconfirmed; the Forever tooltip was rewritten). Spell hit table and crit as for the shocks."
   },
   "searing_totem": {
    "value": {
@@ -1019,6 +1020,7 @@
     "procs_weapon_proc": false,
     "procs_enchants": false,
     "melee_spell": true,
+    "dot_group": "fire_totem",
     "ranks": [
      {
       "level": 10,
@@ -1060,7 +1062,7 @@
    },
    "status": "placeholder",
    "source": "fc-site spellbook: foreverchanges.pro/spellbook/shaman, build 1.60.1.71427, read 15 Dec 2026 (spell ids 3599 to 10438, rank 6 at level 60)",
-   "note": "Rank 6: 170 mana, 55 s, repeatedly attacks for 40 to 54 fire damage (average 47). Assumed: one attack every 2.2 s (Classic; 25 attacks, 1175 damage), never misses, no spell power, may crit (Elemental Fury names it). Only one Fire totem at a time is not enforced."
+   "note": "Rank 6: 170 mana, 55 s, repeatedly attacks for 40 to 54 fire damage (average 47). Assumed: one attack every 2.2 s (Classic; 25 attacks, 1175 damage), never misses, no spell power, may crit (Elemental Fury names it). Only one Fire totem stands at a time."
   },
   "magma_totem": {
    "value": {
@@ -1080,6 +1082,7 @@
     "procs_weapon_proc": false,
     "procs_enchants": false,
     "melee_spell": true,
+    "dot_group": "fire_totem",
     "ranks": [
      {
       "level": 26,

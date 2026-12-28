@@ -431,6 +431,8 @@ button.equiprow:hover { background: var(--soft); }
 .idealist { border: 1px solid var(--line); border-radius: 7px; padding: 10px 14px; margin: 12px 0; display: grid; gap: 8px; }
 .idealist label, .ideaopts label { display: flex; gap: 8px; align-items: baseline; }
 .idealist .conds { display: flex; flex-wrap: wrap; gap: 8px 14px; padding-left: 24px; }
+.never { display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: end; }
+.never .btn { font-size: 12px; padding: 4px 8px; }
 .ideaopts { display: grid; gap: 6px; margin: 0 0 14px; }
 .ideapair { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 28px; margin: 14px 0; }
 .ideabuild h3 { margin: 0 0 4px; font-size: 14px; }

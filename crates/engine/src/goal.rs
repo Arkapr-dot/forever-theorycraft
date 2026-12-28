@@ -448,8 +448,26 @@ pub(crate) fn optimize_goal_with(
     let mut moves_kept: Vec<String> = Vec::new();
     let apply_rotation =
         |cur: &mut Character, ctx: &mut Ctx, rotation_evals: &mut usize| -> Result<(), String> {
-            let rot = optimize_rotation_for(data, cur, &mut |_, _| {}, ctx.cache, Some(goal))?;
+            let mut rot = optimize_rotation_for(data, cur, &mut |_, _| {}, ctx.cache, Some(goal))?;
             *rotation_evals += rot.evaluations;
+            // An entry the old talents had no use for is hard to win back one at a time: the
+            // starting rotation gets a second chance with the new talents.
+            if cur.rotation != c.rotation {
+                let again = Character {
+                    rotation: c.rotation.clone(),
+                    rotation_conditions: c.rotation_conditions.clone(),
+                    ability_ranks: c.ability_ranks.clone(),
+                    ..cur.clone()
+                };
+                if let Ok(r) =
+                    optimize_rotation_for(data, &again, &mut |_, _| {}, ctx.cache, Some(goal))
+                {
+                    *rotation_evals += r.evaluations;
+                    if r.dps_after > rot.dps_after {
+                        rot = r;
+                    }
+                }
+            }
             cur.rotation = rot.rotation;
             cur.rotation_conditions = rot.rotation_conditions;
             cur.ability_ranks = rot.ability_ranks;

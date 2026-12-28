@@ -3,8 +3,8 @@ import { Sparkles, X } from "lucide-react";
 import { useState } from "react";
 import { setupOf, type FoundIdea, type Progress, type Status } from "../App";
 import type { Character, ClassData } from "../engine";
-import { applyIdea, ideasFor, ownIdea, type Idea, type IdeaBuild } from "../ideas";
-import type { ItemDb } from "../items";
+import { applyIdea, hasRule, ideasFor, KIND_TEXT, kindsOf, NO_IDEA, ownIdea, type Idea, type IdeaBuild, type OwnIdea } from "../ideas";
+import type { ItemDb, Proficiency } from "../items";
 import { label, Meter } from "../ui";
 
 const SCHOOLS = ["physical", "holy", "fire", "frost", "shadow", "nature", "arcane"];
@@ -32,23 +32,42 @@ function BuildCard({ title, b, data, max }: { title: string; b: IdeaBuild; data:
   );
 }
 
-export function Ideas({ c, data, db, update, status, progress, found, setFound, find, cancel }: {
-  c: Character; data: ClassData; db?: ItemDb; update: (fn: (c: Character) => void) => void;
+/** A list of things the idea rules out: pick one to add it, press it to take it off. */
+function Never({ title, picked, options, change }: { title: string; picked: string[]; options: [string, string][]; change: (ids: string[]) => void }) {
+  if (!options.length) return null;
+  return (
+    <div className="never">
+      <label className="cond"><span>{title}</span>
+        <select value="" onChange={(e) => e.target.value && change([...picked, e.target.value])}>
+          <option value="">Add…</option>
+          {options.filter(([id]) => !picked.includes(id)).map(([id, text]) => <option key={id} value={id}>{text}</option>)}
+        </select></label>
+      {picked.map((id) => {
+        const text = options.find(([o]) => o === id)?.[1] ?? id;
+        return <button type="button" className="btn" key={id} aria-label={`Allow ${text} again`} onClick={() => change(picked.filter((x) => x !== id))}>No {text.toLowerCase()} <X size={13} aria-hidden /></button>;
+      })}
+    </div>
+  );
+}
+
+export function Ideas({ c, data, proficiency, db, update, status, progress, found, setFound, find, cancel }: {
+  c: Character; data: ClassData; proficiency?: Proficiency; db?: ItemDb; update: (fn: (c: Character) => void) => void;
   status: Status; progress?: Progress; found?: FoundIdea; setFound: (f?: FoundIdea) => void;
   find: (r: IdeaRequest) => void; cancel?: () => void;
 }) {
   const presets = ideasFor(c.class);
   const [pick, setPick] = useState(presets[0]?.[0] ?? "own");
-  const [tree, setTree] = useState("");
-  const [school, setSchool] = useState("");
-  const [share, setShare] = useState(50);
+  const [mine, setMine] = useState<OwnIdea>(NO_IDEA);
+  const set = (part: Partial<OwnIdea>) => setMine((o) => ({ ...o, ...part }));
   const [gear, setGear] = useState(false);
   const [ruleCosts, setRuleCosts] = useState(false);
   const own = pick === "own";
   const trees = [...new Set((data.talents?.talents ?? []).map((t) => t.tree))];
-  const idea = own ? ownIdea(c.class, tree, school, share) : presets.find(([id]) => id === pick)?.[1];
-  const ready = idea && (!own || tree || school);
+  const idea = own ? ownIdea(c.class, mine) : presets.find(([id]) => id === pick)?.[1];
+  const ready = idea && (!own || hasRule(mine));
   const busy = status.running && status.kind === "idea";
+  const abilities = Object.keys(data.abilities).map((a): [string, string] => [a, label(a)]).sort((a, b) => a[1].localeCompare(b[1]));
+  const types = ["Two-Hand", ...Object.keys(proficiency?.armor ?? {}), ...new Set((proficiency?.weapons ?? []).map((w) => w.replace("Two-Hand ", "")))].map((t): [string, string] => [t, t]);
   const r = found?.result;
   const changed = found && found.setup !== setupOf(c);
   const max = r ? Math.max(r.with_idea.dps_after, r.unconstrained.dps_after) : 1;
@@ -66,11 +85,17 @@ export function Ideas({ c, data, db, update, status, progress, found, setFound, 
         {own && (
           <div className="conds">
             <label className="cond"><span>Main talent tree</span>
-              <select value={tree} onChange={(e) => setTree(e.target.value)}><option value="">Any</option>{trees.map((t) => <option key={t}>{t}</option>)}</select></label>
+              <select value={mine.tree} onChange={(e) => set({ tree: e.target.value })}><option value="">Any</option>{trees.map((t) => <option key={t}>{t}</option>)}</select></label>
             <label className="cond"><span>Main damage</span>
-              <select value={school} onChange={(e) => setSchool(e.target.value)}><option value="">Any</option>{SCHOOLS.map((s) => <option key={s} value={s}>{label(s)}</option>)}</select></label>
-            {school && <label className="cond"><span>At least % of all damage</span>
-              <input type="number" min={1} max={100} value={share} onChange={(e) => setShare(Math.max(1, Math.min(100, Number(e.target.value) || 1)))} /></label>}
+              <select value={mine.school} onChange={(e) => set({ school: e.target.value })}><option value="">Any</option>{SCHOOLS.map((s) => <option key={s} value={s}>{label(s)}</option>)}</select></label>
+            {mine.school && <label className="cond"><span>At least % of all damage</span>
+              <input type="number" min={1} max={100} value={mine.share} onChange={(e) => set({ share: Math.max(1, Math.min(100, Number(e.target.value) || 1)) })} /></label>}
+            <label className="cond"><span>Items</span>
+              <select value={mine.quality} onChange={(e) => set({ quality: Number(e.target.value) })}>
+                <option value={0}>Any quality</option><option value={3}>Blue at most</option><option value={2}>Green at most</option></select></label>
+            <Never title="Never use an ability" picked={mine.abilities} options={abilities} change={(abilities) => set({ abilities })} />
+            <Never title="No damage from" picked={mine.kinds} options={kindsOf(data).map((k) => [k, label(KIND_TEXT[k])])} change={(kinds) => set({ kinds })} />
+            <Never title="No weapon or armor type" picked={mine.items} options={types} change={(items) => set({ items })} />
           </div>
         )}
       </fieldset>
