@@ -152,6 +152,7 @@ pub fn optimize_rotation_for(
             Pass::Add,
             Pass::Order,
             Pass::Conditions,
+            Pass::AddHeld,
             Pass::AddTwo,
         ] {
             while let Some(step) = s.step(&best, &best_runs, pass, screen)? {
@@ -438,6 +439,9 @@ fn better(cand: &[f64], best: &[f64]) -> bool {
 enum Pass {
     Remove,
     Add,
+    /// An ability at any place, used only with 40%+ mana: one that would drain the mana may
+    /// only pay off held back. The conditions pass then finds the best limit.
+    AddHeld,
     /// Two abilities at once, each at its usual place: a costly spell and the potion that
     /// pays for it are worth nothing alone.
     AddTwo,
@@ -614,6 +618,21 @@ fn candidates(data: &ClassData, c: &Character, pass: Pass) -> Vec<(Character, St
                         id.clone(),
                         format!("{}: added at place {}", name(id), at + 1),
                     ));
+                }
+            }
+        }
+        Pass::AddHeld => {
+            for (id, a) in &data.abilities {
+                if a.value.mana_cost <= 0.0 || rot.contains(id) || !usable(data, c, id) {
+                    continue;
+                }
+                for at in 0..=rot.len() {
+                    let mut n = c.clone();
+                    add_ability(data, &mut n, id, Some(at));
+                    let k = n.rotation_conditions.entry(id.clone()).or_default();
+                    k.min_mana_percent = Some(40.0);
+                    let text = format!("added at place {}, only with 40%+ mana", at + 1);
+                    all.push((n, id.clone(), format!("{}: {text}", name(id))));
                 }
             }
         }
