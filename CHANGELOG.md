@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Idea search finds better builds: a talent that teaches an ability also puts it in the rotation, two abilities can be added at once, whole talents can be filled in one move, and every rebuild around a tree gets its own rotation. Over 18 presets the best build inside the idea gains 8% on average (poison rogue +40%, damage over time warlock +30%), though the holy priest loses 7%. The rotation search also adds pairs and times Evocation.
 - Hotfix of 22 December (build 1.60.1.71619): Fireball, Pyroblast, Scorch, Fire Blast, Arcane Missiles, Arcane Blast and Arcane Wrath deal 9 to 19% more damage. The Imp's Firebolt (43 to 48) and the Succubus's Lash of Pain (50) use Forever's numbers, about half of the old guesses, so warlock DPS drops.
 - Every mana class can use mana potions, by level, and Demonic Runes; priests and warlocks can shoot the wand, which now uses the global cooldown for mages too. Builds that run out of mana, as many fantasy builds do, gain the most.
 - Leveling characters can be simulated: a spell not learned yet is skipped instead of stopping the simulation, and the low ranks of Fireball, Frostbolt, Arcane Missiles, Wrath, Moonfire, Rend, Arcane Shot and Hunter's Mark are in.

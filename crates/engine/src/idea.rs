@@ -24,6 +24,8 @@ use std::collections::BTreeMap;
 pub const MAX_COST_RUNS: usize = 8;
 /// Score taken off a build per broken rule (and per unit of how far it is from holding).
 pub(crate) const PENALTY: f64 = 1.0e6;
+/// Percentage points above a rule's damage share that the search aims for.
+const SHARE_MARGIN: f64 = 0.5;
 
 /// A list of things, used for `forbid` and `require`.
 #[derive(Debug, Clone, Default, PartialEq, Deserialize, Serialize)]
@@ -162,6 +164,24 @@ impl Goal {
             || !k.min_points_in_tree.is_empty()
             || k.main_tree.is_some()
             || k.dominant_school.is_some()
+    }
+
+    /// The same goal with `SHARE_MARGIN` more damage share asked for.
+    pub(crate) fn with_share_margin(&self) -> Goal {
+        let mut g = self.clone();
+        let shares = [
+            g.constraints
+                .dominant_school
+                .as_mut()
+                .map(|d| &mut d.min_share_percent),
+            g.focus.as_mut().map(|f| &mut f.min_share_percent),
+        ];
+        for s in shares.into_iter().flatten() {
+            if *s > 0.0 && *s + SHARE_MARGIN < 100.0 {
+                *s += SHARE_MARGIN;
+            }
+        }
+        g
     }
 
     /// The same goal without any rule (the objective, the class and `exclude` stay).

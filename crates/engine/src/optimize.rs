@@ -22,6 +22,9 @@ pub const SEARCH_FIGHTS: u64 = 400;
 pub const SCREEN_FIGHTS: u64 = 40;
 /// Candidates per step that run all the search fights.
 const FINALISTS: usize = 4;
+/// The same for a rough search, one of many inside a talent search.
+const ROUGH_FIGHTS: u64 = 100;
+const ROUGH_SCREEN: u64 = 10;
 /// Most fights one search simulates, the start's not counted.
 pub const MAX_SEARCH_FIGHTS: u64 = 80_000;
 /// Rounds of all passes, at most.
@@ -98,7 +101,7 @@ pub fn optimize_rotation_cached(
     report: &mut dyn FnMut(u64, u64),
     cache: &mut EvalCache,
 ) -> Result<RotationResult, String> {
-    optimize_rotation_for(data, c, report, cache, None)
+    optimize_rotation_for(data, c, report, cache, None, false)
 }
 
 /// The rotation search for a goal's objective (the damage its schools and kinds count)
@@ -109,9 +112,15 @@ pub fn optimize_rotation_for(
     report: &mut dyn FnMut(u64, u64),
     cache: &mut EvalCache,
     goal: Option<&crate::goal::Goal>,
+    rough: bool,
 ) -> Result<RotationResult, String> {
-    let full = c.fight.iterations as u64;
-    let total = MAX_SEARCH_FIGHTS + SEARCH_FIGHTS + 2 * full;
+    let (search, screen, full) = if rough {
+        (ROUGH_FIGHTS, ROUGH_SCREEN as usize, ROUGH_FIGHTS)
+    } else {
+        let screen = SCREEN_FIGHTS.min(SEARCH_FIGHTS) as usize;
+        (SEARCH_FIGHTS, screen, c.fight.iterations as u64)
+    };
+    let total = MAX_SEARCH_FIGHTS + search + 2 * full;
     let mut s = Search {
         data,
         data_fp: data_fingerprint(data),
@@ -126,14 +135,13 @@ pub fn optimize_rotation_for(
     let start = c.clone();
     let mut best = start.clone();
     let mut best_runs = s
-        .score(&best, 0..SEARCH_FIGHTS, true)?
+        .score(&best, 0..search, true)?
         .ok_or("the rotation cannot run")?;
     s.fights = 0;
     let search_start_dps = mean_sd(&best_runs).0;
     let mut steps = Vec::new();
     let mut gains: BTreeMap<String, f64> = BTreeMap::new();
     let mut moved = BTreeSet::new();
-    let screen = SCREEN_FIGHTS.min(SEARCH_FIGHTS) as usize;
 
     for _ in 0..ROUNDS {
         let mut improved = false;
@@ -144,6 +152,7 @@ pub fn optimize_rotation_for(
             Pass::Add,
             Pass::Order,
             Pass::Conditions,
+            Pass::AddTwo,
         ] {
             while let Some(step) = s.step(&best, &best_runs, pass, screen)? {
                 let Step {
@@ -251,7 +260,10 @@ pub(crate) fn goal_runs(
     if let Some(runs) = cache.get(key) {
         return Some(runs);
     }
-    let (mut runs, checks) = fight_runs(data, c, goal, range, search)?;
+    // The search aims a little above the damage shares a goal asks for: a build right on the
+    // line can miss it on other fights.
+    let strict = goal.filter(|_| search).map(|g| g.with_share_margin());
+    let (mut runs, checks) = fight_runs(data, c, strict.as_ref().or(goal), range, search)?;
     // A build that breaks a rule scores far below any build that keeps it, by how far it is.
     let broken: f64 = checks
         .iter()
@@ -351,13 +363,11 @@ impl Search<'_, '_> {
         pass: Pass,
         screen: usize,
     ) -> Result<Option<Step>, String> {
-        let all = SEARCH_FIGHTS;
+        let all = best_runs.len() as u64;
         let head_dps = mean_sd(&best_runs[..screen]).0;
         // (screen gain, candidate, id, change, runs so far)
         let mut screened = Vec::new();
-        let mut k = 0;
-        while let Some((cand, id, change)) = candidate(self.data, best, pass, k) {
-            k += 1;
+        for (cand, id, change) in candidates(self.data, best, pass) {
             if self.fights >= MAX_SEARCH_FIGHTS {
                 break;
             }
@@ -428,6 +438,9 @@ fn better(cand: &[f64], best: &[f64]) -> bool {
 enum Pass {
     Remove,
     Add,
+    /// Two abilities at once, each at its usual place: a costly spell and the potion that
+    /// pays for it are worth nothing alone.
+    AddTwo,
     Order,
     /// A lower rank (less mana), or back to the highest.
     Ranks,
@@ -519,14 +532,43 @@ fn insert_at(data: &ClassData, rotation: &[String], a: &Ability) -> usize {
         .unwrap_or(rotation.len())
 }
 
-/// The `k`-th candidate of a pass on `c`, with the ability it changes and its
-/// description; `None` past the last one.
-fn candidate(
-    data: &ClassData,
-    c: &Character,
-    pass: Pass,
-    k: usize,
-) -> Option<(Character, String, String)> {
+/// Puts `id` into the rotation at `at` (`None`: its usual place), together with an ability it
+/// cannot be used without: the Seal of a Judgement, the damage over time Conflagrate burns.
+fn add_ability(data: &ClassData, c: &mut Character, id: &str, at: Option<usize>) {
+    let Some(a) = ability(data, id) else { return };
+    let at = at.unwrap_or_else(|| insert_at(data, &c.rotation, a));
+    c.rotation.insert(at, id.to_string());
+    for need in [&a.requires_seal, &a.requires_dot].into_iter().flatten() {
+        if !c.rotation.contains(need)
+            && usable(data, c, need)
+            && let Some(n) = ability(data, need)
+        {
+            let at = insert_at(data, &c.rotation, n).min(at);
+            c.rotation.insert(at, need.clone());
+        }
+    }
+}
+
+/// Adds the abilities `talent` teaches to the rotation.
+pub(crate) fn add_taught(data: &ClassData, c: &mut Character, talent: &str) {
+    for (id, a) in &data.abilities {
+        if a.value.talent.as_deref() == Some(talent)
+            && !a.value.passive
+            && !c.rotation.contains(id)
+            && usable(data, c, id)
+            // Not without the Seal it judges, which can be another talent's.
+            && [&a.value.requires_seal, &a.value.requires_dot]
+                .into_iter()
+                .flatten()
+                .all(|need| usable(data, c, need))
+        {
+            add_ability(data, c, id, None);
+        }
+    }
+}
+
+/// The candidates of a pass on `c`, each with the ability it changes and its description.
+fn candidates(data: &ClassData, c: &Character, pass: Pass) -> Vec<(Character, String, String)> {
     let mut all = Vec::new();
     let rot = &c.rotation;
     match pass {
@@ -566,11 +608,33 @@ fn candidate(
                 let places = std::iter::once(usual).chain((0..=rot.len()).filter(|&p| p != usual));
                 for at in places {
                     let mut n = c.clone();
-                    n.rotation.insert(at, id.clone());
+                    add_ability(data, &mut n, id, Some(at));
                     all.push((
                         n,
                         id.clone(),
                         format!("{}: added at place {}", name(id), at + 1),
+                    ));
+                }
+            }
+        }
+        Pass::AddTwo => {
+            let new: Vec<&String> = data
+                .abilities
+                .keys()
+                .filter(|id| !rot.contains(id) && usable(data, c, id))
+                .collect();
+            for (i, a) in new.iter().enumerate() {
+                for b in &new[i + 1..] {
+                    let mut n = c.clone();
+                    add_ability(data, &mut n, a, None);
+                    if n.rotation.contains(b) {
+                        continue; // brought along by the first
+                    }
+                    add_ability(data, &mut n, b, None);
+                    all.push((
+                        n,
+                        (*a).clone(),
+                        format!("{}: added with {}", name(a), name(b)),
                     ));
                 }
             }
@@ -673,6 +737,15 @@ fn candidate(
                         );
                     }
                 }
+                // Evocation gives the most when little mana is left.
+                if a.regen_burst.is_some() {
+                    for m in [10.0, 20.0, 40.0] {
+                        set(
+                            &|k| k.max_mana_percent = Some(m),
+                            format!("use at {m}% mana or less"),
+                        );
+                    }
+                }
                 if a.energy_cost > 0.0 {
                     for e in [40.0, 60.0, 80.0] {
                         set(&|k| k.min_energy = Some(e), format!("wait for {e} energy"));
@@ -701,7 +774,7 @@ fn candidate(
             }
         }
     }
-    all.into_iter().nth(k)
+    all
 }
 
 /// Each changed ability once, as it differs between `start` and `best`.

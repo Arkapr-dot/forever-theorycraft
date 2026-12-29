@@ -132,6 +132,27 @@ fn a_target_move_reaches_a_talent_behind_a_gate() {
     assert_eq!(m.talents.values().sum::<u32>(), 51);
 }
 
+/// Swift Judgement teaches a judgement for each Seal: the one for Seal of Command, a
+/// Retribution talent, stays out when that talent is not there.
+#[test]
+fn a_talent_move_puts_the_taught_abilities_in_the_rotation() {
+    let d = ClassData::from_json(include_str!("../../../data/paladin/class.json"))
+        .unwrap()
+        .with_talents_json(include_str!("../../../data/paladin/talents.json"))
+        .unwrap();
+    let mut c =
+        Character::from_json(include_str!("../../../examples/human-paladin-60.json")).unwrap();
+    c.talents.clear();
+    let moves = talent_moves(&d, &c);
+    let (m, _) = moves
+        .iter()
+        .find(|(m, _)| m.talents.contains_key("swift_judgement"))
+        .expect("a move to Swift Judgement");
+    let has = |id: &str| m.rotation.iter().any(|x| x == id);
+    assert!(has("swift_judgement_of_righteousness"));
+    assert!(!has("swift_judgement_of_command"));
+}
+
 #[test]
 fn same_seed_same_result_and_the_cache_changes_nothing() {
     let (d, c) = tiny();
