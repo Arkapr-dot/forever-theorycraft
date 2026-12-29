@@ -210,6 +210,18 @@ impl RunOut {
 }
 
 impl<'a> Model<'a> {
+    /// The buffs of abilities that run at `t`, in rotation order.
+    pub(super) fn live_buffs(
+        &self,
+        t: f64,
+        buff_until: &[f64],
+    ) -> impl Iterator<Item = &crate::data::Buff> {
+        self.buffs
+            .iter()
+            .filter(move |&&i| buff_until[i] > t + EPS)
+            .filter_map(|&i| self.abilities[i].1.buff.as_ref())
+    }
+
     /// Cast time of ability `i` at `t` with buffs and Maelstrom Weapon stacks, and the buff
     /// of an instant next cast (Nature's Swiftness) it uses up.
     pub(super) fn cast_time_now(
@@ -562,9 +574,7 @@ impl<'a> Model<'a> {
                 1.0
             };
             self.buff_damage.set(
-                (0..n)
-                    .filter(|&i| buff_until[i] > t + EPS)
-                    .filter_map(|i| self.abilities[i].1.buff.as_ref())
+                self.live_buffs(t, &buff_until)
                     .filter(|b| b.school.is_none())
                     .map(|b| 1.0 + b.damage_percent / 100.0)
                     .product::<f64>()
@@ -572,9 +582,7 @@ impl<'a> Model<'a> {
                     * enrage,
             );
             self.physical_buff.set(
-                (0..n)
-                    .filter(|&i| buff_until[i] > t + EPS)
-                    .filter_map(|i| self.abilities[i].1.buff.as_ref())
+                self.live_buffs(t, &buff_until)
                     .map(|b| 1.0 + b.physical_damage_percent / 100.0)
                     .product(),
             );
@@ -589,9 +597,8 @@ impl<'a> Model<'a> {
                 1.0
             });
             let rap = self.stats.attack_power
-                + (0..n)
-                    .filter(|&i| buff_until[i] > t + EPS)
-                    .filter_map(|i| self.abilities[i].1.buff.as_ref())
+                + self
+                    .live_buffs(t, &buff_until)
                     .map(|b| b.rap_bonus)
                     .sum::<f64>()
                 + (0..self.procs.len())
@@ -620,9 +627,8 @@ impl<'a> Model<'a> {
                     .map(|(e, _)| e.amount)
                     .sum(),
             );
-            let haste: f64 = (0..n)
-                .filter(|&i| buff_until[i] > t + EPS)
-                .filter_map(|i| self.abilities[i].1.buff.as_ref())
+            let haste: f64 = self
+                .live_buffs(t, &buff_until)
                 .map(|b| 1.0 + b.haste_percent / 100.0)
                 .chain(
                     (0..self.procs.len())
@@ -637,10 +643,7 @@ impl<'a> Model<'a> {
                 .chain(std::iter::once(self.fight.haste_at(t)))
                 .product();
             let interval = self.stats.attack_interval / haste;
-            out.cleaving = (0..n).any(|i| {
-                buff_until[i] > t + EPS
-                    && self.abilities[i].1.buff.as_ref().is_some_and(|b| b.cleave)
-            });
+            out.cleaving = self.live_buffs(t, &buff_until).any(|b| b.cleave);
 
             // Finish a cast.
             if let Some((cast_end, i)) = casting {
@@ -718,9 +721,8 @@ impl<'a> Model<'a> {
                     next_pet = next_pet.max(self.fight.first_time_with(t, |a| a == Access::All));
                 }
                 if next_pet <= t + EPS && self.fight.access(t) == Access::All {
-                    let wrath: f64 = (0..n)
-                        .filter(|&i| buff_until[i] > t + EPS)
-                        .filter_map(|i| self.abilities[i].1.buff.as_ref())
+                    let wrath: f64 = self
+                        .live_buffs(t, &buff_until)
                         .map(|b| b.pet_damage_percent)
                         .sum();
                     // Autocast: the first ability in order that is ready and affordable, at the
@@ -960,11 +962,11 @@ impl<'a> Model<'a> {
 
             // Damage over time ticks.
             for k in 0..2 * n {
+                if dots[k].as_ref().is_none_or(|d| d.next_tick > t + EPS) {
+                    continue;
+                }
                 let i = k % n;
-                let spell_mult = if dots[k]
-                    .as_ref()
-                    .is_some_and(|d| d.spell && d.next_tick <= t + EPS)
-                {
+                let spell_mult = if dots[k].as_ref().is_some_and(|d| d.spell) {
                     self.spell_multiplier(i, t, &extra, &dots, &buff_until)
                         * self.taken_factor(i, t, &trigger_until)
                         * self.per_dot_factor(i, &dots, t)
@@ -1014,9 +1016,9 @@ impl<'a> Model<'a> {
             }
 
             // A summoned demon's spells cast themselves, back to back.
-            for i in 0..n {
+            for &i in &self.autocast {
                 let a = &self.abilities[i].1;
-                if a.autocast && pet_next[i] <= t + EPS && t + EPS >= pull && self.reachable(i, t) {
+                if pet_next[i] <= t + EPS && t + EPS >= pull && self.reachable(i, t) {
                     out.tally[i + 1].casts += 1.0;
                     let dealt = self.resolve(
                         i,
@@ -1171,9 +1173,8 @@ impl<'a> Model<'a> {
                         .filter(|(e, _)| e.kind == EffectKind::RegenWhileCastingPercent)
                         .map(|(e, u)| e.amount * weight(e, *u))
                         .sum();
-                    let buffed: f64 = (0..n)
-                        .filter(|&i| buff_until[i] > t + EPS)
-                        .filter_map(|i| self.abilities[i].1.buff.as_ref())
+                    let buffed: f64 = self
+                        .live_buffs(t, &buff_until)
                         .map(|b| b.regen_while_casting_percent)
                         .sum();
                     (self.regen_while_casting_percent + active + buffed).min(self.regen_cap_percent)
@@ -1199,9 +1200,8 @@ impl<'a> Model<'a> {
             // Energy regeneration: a fixed gain every tick, no five-second rule.
             if next_energy_tick <= t + EPS {
                 let regen = 1.0
-                    + (0..n)
-                        .filter(|&i| buff_until[i] > t + EPS)
-                        .filter_map(|i| self.abilities[i].1.buff.as_ref())
+                    + self
+                        .live_buffs(t, &buff_until)
                         .map(|b| b.energy_regen_percent)
                         .sum::<f64>()
                         / 100.0;
@@ -1239,10 +1239,13 @@ impl<'a> Model<'a> {
                                 .is_some_and(|w| w.abilities.contains(&self.abilities[i].0))
                     })
                 };
-                let pick = (0..n).find(|&i| {
+                // The cheap checks that rule out most entries come first.
+                let pick = self.castable.iter().copied().find(|&(i, on_gcd)| {
+                    if cd_ready[i] > t + EPS || on_gcd && gcd_ready > t + EPS {
+                        return false;
+                    }
                     let a = &self.abilities[i].1;
-                    cd_ready[i] <= t + EPS
-                        && mana + EPS >= self.mana_now(i, &out, t, &buff_until, &extra)
+                    mana + EPS >= self.mana_now(i, &out, t, &buff_until, &extra)
                         && (if self.dance[i] {
                             rage.min(self.rage_retained)
                         } else {
@@ -1257,8 +1260,6 @@ impl<'a> Model<'a> {
                         })
                         && t + EPS >= self.usable_from[i]
                         && !(a.next_swing && queued.is_some())
-                        && !a.passive
-                        && !a.weave
                         && !(a.crit_streak.is_some() && extra.streak.is_some())
                         && !(a.instant_next && extra.pom)
                         && energy + EPS
@@ -1267,8 +1268,6 @@ impl<'a> Model<'a> {
                                 ooc && energy + EPS >= self.energy_max,
                                 extra.finisher_discount,
                             )
-                        && a.weapon_proc.is_none()
-                        && !a.autocast
                         && a.dot_group.as_ref().is_none_or(|g| {
                             !(0..n).any(|j| {
                                 j != i
@@ -1323,7 +1322,6 @@ impl<'a> Model<'a> {
                         && self.targets_allow(i, t)
                         // A builder at the combo point cap would waste points: wait for the finisher.
                         && !(a.combo_points > 0 && self.has_finisher && combo >= self.combo_max)
-                        && !(a.on_gcd && gcd_ready > t + EPS)
                         && self.gate_allows(i, t, energy, rage, mana, combo, &cd_ready, &buff_until, &dots, &extra)
                         && !((a.buff.is_some() || a.armor_debuff.is_some())
                             && buff_until[i] - self.gates[i].refresh_below > t + EPS)
@@ -1347,7 +1345,7 @@ impl<'a> Model<'a> {
                         }))
                         && self.reachable(i, t)
                 });
-                let Some(i) = pick else {
+                let Some((i, _)) = pick else {
                     ready_since = None;
                     break;
                 };

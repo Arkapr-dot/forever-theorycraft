@@ -631,9 +631,8 @@ impl<'a> Model<'a> {
             .map(|(v, _)| v)
             .sum();
         // A buff for one school (Ice Barrier) counts for a spell that is of that school.
-        let school_buff: f64 = (0..self.abilities.len())
-            .filter(|&j| buff_until[j] > t + EPS)
-            .filter_map(|j| self.abilities[j].1.buff.as_ref())
+        let school_buff: f64 = self
+            .live_buffs(t, buff_until)
             .filter(|b| {
                 b.school
                     .as_deref()
@@ -736,9 +735,8 @@ impl<'a> Model<'a> {
         };
         // Cost percentages add up: Arcane Power +30% and Frost Channeling -15% make +15%
         // (the Classic rule for spell cost modifiers; placeholder in Forever).
-        let buffs: f64 = (0..self.abilities.len())
-            .filter(|&j| buff_until[j] > t + EPS)
-            .filter_map(|j| self.abilities[j].1.buff.as_ref())
+        let buffs: f64 = self
+            .live_buffs(t, buff_until)
             .map(|b| b.mana_cost_percent)
             .sum();
         (self.base_cost[i] * (1.0 + (self.cost_talent[i] + buffs + stacked) / 100.0)).max(0.0)
@@ -1605,9 +1603,8 @@ impl<'a> Model<'a> {
         let any_crit = o == Outcome::Crit || off_crit;
         // Water Shield: a critical spell restores mana, one globe at a time.
         if a.melee_spell && o == Outcome::Crit && out.water_charges > 0 {
-            let percent: f64 = (0..self.abilities.len())
-                .filter(|&j| buff_until[j] > t + EPS)
-                .filter_map(|j| self.abilities[j].1.buff.as_ref())
+            let percent: f64 = self
+                .live_buffs(t, buff_until)
                 .map(|b| b.mana_on_spell_crit_percent)
                 .sum();
             if percent > 0.0 {
