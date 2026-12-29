@@ -55,6 +55,11 @@ pub(crate) struct Model<'a> {
     pub(super) gcd: f64,
     /// Global cooldown per rotation entry (talents shorten it for some abilities).
     pub(super) gcd_of: Vec<f64>,
+    /// Entries with a buff, entries that cast themselves, and entries the rotation can pick
+    /// (with whether they use the global cooldown): the fight loop looks only at these.
+    pub(super) buffs: Vec<usize>,
+    pub(super) autocast: Vec<usize>,
+    pub(super) castable: Vec<(usize, bool)>,
     /// Per rotation entry: it needs another stance than the character's own, so each use
     /// changes stance and back, keeping at most `rage_retained` rage at each change.
     pub(super) dance: Vec<bool>,
@@ -726,6 +731,17 @@ impl<'a> Model<'a> {
         } else {
             0.0
         };
+        let ids = |keep: fn(&Ability) -> bool| -> Vec<usize> {
+            (0..abilities.len())
+                .filter(|&i| keep(&abilities[i].1))
+                .collect()
+        };
+        let buffs = ids(|a| a.buff.is_some());
+        let autocast = ids(|a| a.autocast);
+        let castable = ids(|a| !a.passive && !a.weave && !a.autocast && a.weapon_proc.is_none())
+            .into_iter()
+            .map(|i| (i, abilities[i].1.on_gcd))
+            .collect();
         let gcd_of: Vec<f64> = abilities
             .iter()
             .map(|(n, _)| (gcd + talents.gcd_seconds(n)).max(0.0))
@@ -1513,6 +1529,9 @@ impl<'a> Model<'a> {
             finisher_energy: talents.finisher_energy.clone(),
             hand_extra_attack: talents.hand_extra_attack_percent,
             gcd_of,
+            buffs,
+            autocast,
+            castable,
             dance,
             rage_retained,
             shield: c.shield,

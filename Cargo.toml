@@ -11,10 +11,10 @@ publish = false
 [profile.test]
 opt-level = 2
 
-# The WebAssembly build (`npm run wasm` in web/) trades a little speed for a much smaller download.
+# The WebAssembly build (`npm run wasm` in web/): "s" is about 1.7 times as fast as "z" for 37 kB more download (gzip).
 [profile.wasm]
 inherits = "release"
-opt-level = "z"
+opt-level = "s"
 lto = true
 codegen-units = 1
 strip = true
