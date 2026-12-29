@@ -227,3 +227,16 @@ fn two_abilities_can_be_added_at_once() {
     let r = optimize_rotation(&d, &c).unwrap();
     assert!(r.steps.iter().any(|s| s.change.contains(": added with ")));
 }
+
+/// The hunter's search ends with a spell that only pays off while there is mana to spare.
+#[test]
+fn an_ability_can_be_added_held_back_for_mana() {
+    let db =
+        forever_engine::items::ItemDb::from_json(include_str!("../../../data/items.json")).unwrap();
+    let c =
+        Character::from_json(include_str!("../../../examples/night-elf-hunter-60.json")).unwrap();
+    let (c, _) = forever_engine::items::apply_gear(&hunter(), &c, &db).unwrap();
+    let r = optimize_rotation(&hunter(), &c).unwrap();
+    let held = |s: &str| s.contains(": added at place ") && s.contains("only with 40%+ mana");
+    assert!(r.steps.iter().any(|s| held(&s.change)));
+}
