@@ -24,10 +24,14 @@ const SCREEN_FIGHTS: u64 = 10;
 const SCREEN_KEEP: usize = 8;
 /// The same for each point of a build made from nothing.
 const FILL_KEEP: usize = 4;
-/// Most candidate builds the talent climb simulates in one run.
+/// Most candidate builds the talent climb simulates from one start.
 pub const MAX_CLIMB_EVALUATIONS: usize = 1500;
 /// Rounds of talent climb then rotation search, at most.
-const ROUNDS: usize = 2;
+const ROUNDS: usize = 4;
+/// Turns of rotation search and talent climb per start, at most.
+const TURNS: usize = 3;
+/// The gain that makes another round worth it.
+const MIN_GAIN: f64 = 0.002;
 
 /// What the damage counts: the sources whose school is in `schools` and whose kind is in
 /// `kinds`. An empty list means any; both empty is all damage.
@@ -160,6 +164,19 @@ pub fn talents_legal(data: &ClassData, c: &Character) -> bool {
     talent_bonuses(data, c, &mut Usage::default()).is_ok()
 }
 
+/// A talent that teaches an ability is worth nothing until the ability is in the rotation.
+fn add_new_abilities(data: &ClassData, before: &Character, after: &mut Character) {
+    let new: Vec<String> = after
+        .talents
+        .keys()
+        .filter(|t| !before.talents.contains_key(*t))
+        .cloned()
+        .collect();
+    for t in new {
+        crate::optimize::add_taught(data, after, &t);
+    }
+}
+
 /// A build one point away from `c`: `from` loses a point (or none, to add one) and `to`
 /// gains one. Only legal builds are returned.
 fn one_point(
@@ -179,7 +196,11 @@ fn one_point(
         label = format!("{} {label}", f.name);
     }
     *cand.talents.entry(to.id.clone()).or_insert(0) += 1;
-    talents_legal(data, &cand).then_some((cand, label))
+    if !talents_legal(data, &cand) {
+        return None;
+    }
+    add_new_abilities(data, c, &mut cand);
+    Some((cand, label))
 }
 
 fn points_left(data: &ClassData, c: &Character) -> bool {
@@ -225,8 +246,9 @@ fn target_move(data: &ClassData, c: &Character, to: &Talent) -> Option<(Characte
             let filler = tree
                 .iter()
                 .filter(|x| x.tree == t.tree && x.tier < t.tier && x.requires.is_none())
-                .filter(|x| x.effects.is_some() && rank(&want, &x.id) < x.max_rank)
-                .min_by_key(|x| x.tier)?;
+                .filter(|x| rank(&want, &x.id) < x.max_rank)
+                // A talent that does nothing for damage only when no other is left.
+                .min_by_key(|x| (x.effects.is_none(), x.tier))?;
             *want.entry(filler.id.clone()).or_insert(0) += 1;
             locked.push(&filler.id);
         }
@@ -245,8 +267,11 @@ fn target_move(data: &ClassData, c: &Character, to: &Talent) -> Option<(Characte
     want.retain(|_, r| *r > 0);
     let mut cand = c.clone();
     cand.talents = want;
-    (cand.talents != c.talents && talents_legal(data, &cand))
-        .then(|| (cand, format!("target {}", to.name)))
+    if cand.talents == c.talents || !talents_legal(data, &cand) {
+        return None;
+    }
+    add_new_abilities(data, c, &mut cand);
+    Some((cand, format!("target {}", to.name)))
 }
 
 /// Every legal build one point away: a point moves from one talent to another, or
@@ -305,6 +330,74 @@ impl Ctx<'_> {
         )
     }
 
+    /// Builds that fill a whole talent at once, with the points `c` misses least. One point
+    /// is often worth less than the noise of the fights; the whole talent is not.
+    fn whole_talent_moves(&mut self, c: &Character) -> Vec<(Character, String)> {
+        let data = self.data;
+        let Some(tree) = &data.talents else {
+            return Vec::new();
+        };
+        let rank = |c: &Character, id: &str| c.talents.get(id).copied().unwrap_or(0);
+        let mut from: Vec<(f64, &Talent)> = Vec::new();
+        for t in tree.talents.iter().filter(|t| rank(c, &t.id) > 0) {
+            let mut less = c.clone();
+            less.talents.insert(t.id.clone(), rank(c, &t.id) - 1);
+            less.talents.retain(|_, r| *r > 0);
+            // A build that is not legal without the point: taken last.
+            let left = self
+                .fights(&less, SCREEN_FIGHTS)
+                .map_or(f64::NEG_INFINITY, |r| mean_sd(&r).0);
+            from.push((left, t));
+        }
+        from.sort_by(|a, b| b.0.total_cmp(&a.0));
+        let mut out = Vec::new();
+        for to in tree.talents.iter().filter(|t| t.effects.is_some()) {
+            let mut cand = c.clone();
+            while rank(&cand, &to.id) < to.max_rank {
+                let next = one_point(data, &cand, None, to)
+                    .filter(|_| points_left(data, &cand))
+                    .or_else(|| {
+                        from.iter()
+                            .filter(|(_, f)| f.id != to.id && rank(&cand, &f.id) > 0)
+                            .find_map(|(_, f)| one_point(data, &cand, Some(f), to))
+                    })
+                    .or_else(|| target_move(data, &cand, to));
+                let Some((n, _)) = next else { break };
+                cand = n;
+            }
+            if rank(&cand, &to.id) > rank(c, &to.id) + 1 {
+                out.push((cand, format!("fill {}", to.name)));
+            }
+        }
+        out
+    }
+
+    /// The best of `moves` that beats the build of `cur_runs` by more than two standard
+    /// errors of the paired fights (and 0.1%).
+    fn best_move(
+        &mut self,
+        cur_runs: &[f64],
+        moves: Vec<(Character, String)>,
+    ) -> Option<(Character, String, Vec<f64>)> {
+        let mean = mean_sd(cur_runs).0;
+        let mut best: Option<(f64, Character, String, Vec<f64>)> = None;
+        for (cand, label) in self.screen(moves) {
+            let Some(runs) = self.runs(&cand) else {
+                continue;
+            };
+            let diffs: Vec<f64> = runs.iter().zip(cur_runs).map(|(a, b)| a - b).collect();
+            let (gain, sd) = mean_sd(&diffs);
+            let se = sd / (diffs.len() as f64).sqrt();
+            if gain > 2.0 * se
+                && gain > 0.001 * mean.abs()
+                && best.as_ref().is_none_or(|b| gain > b.0)
+            {
+                best = Some((gain, cand, label, runs));
+            }
+        }
+        best.map(|(_, cand, label, runs)| (cand, label, runs))
+    }
+
     /// The moves worth measuring: the best on a few fights.
     fn screen(&mut self, moves: Vec<(Character, String)>) -> Vec<(Character, String)> {
         if moves.len() <= SCREEN_KEEP {
@@ -350,7 +443,10 @@ impl Ctx<'_> {
             screened.sort_by(|a, b| b.0.total_cmp(&a.0).then(a.1.0.tier.cmp(&b.1.0.tier)));
             let mut best: Option<(f64, u32, &Character)> = None;
             for (_, (t, cand)) in screened.into_iter().take(FILL_KEEP) {
-                let mean = mean_sd(&self.runs(cand)?).0;
+                let Some(runs) = self.runs(cand) else {
+                    continue;
+                };
+                let mean = mean_sd(&runs).0;
                 if best.is_none_or(|b| mean > b.0 || (mean == b.0 && t.tier < b.1)) {
                     best = Some((mean, t.tier, cand));
                 }
@@ -363,8 +459,8 @@ impl Ctx<'_> {
         Some(cur)
     }
 
-    /// Moves one point at a time while a move raises the objective by more than two
-    /// standard errors of the paired fights (and 0.1%), the best move first.
+    /// Moves one point at a time (or fills a whole talent when no single point helps)
+    /// while a move raises the objective, the best move first.
     fn climb(
         &mut self,
         start: Character,
@@ -372,25 +468,14 @@ impl Ctx<'_> {
     ) -> Option<(Character, Vec<f64>)> {
         let mut cur = start;
         let mut cur_runs = self.runs(&cur)?;
-        while self.evaluations < MAX_CLIMB_EVALUATIONS {
-            let mean = mean_sd(&cur_runs).0;
-            let mut best: Option<(f64, Character, String, Vec<f64>)> = None;
-            let tried = self.screen(talent_moves(self.data, &cur));
-            for (cand, label) in tried {
-                let Some(runs) = self.runs(&cand) else {
-                    continue;
-                };
-                let diffs: Vec<f64> = runs.iter().zip(&cur_runs).map(|(a, b)| a - b).collect();
-                let (gain, sd) = mean_sd(&diffs);
-                let se = sd / (diffs.len() as f64).sqrt();
-                if gain > 2.0 * se
-                    && gain > 0.001 * mean.abs()
-                    && best.as_ref().is_none_or(|b| gain > b.0)
-                {
-                    best = Some((gain, cand, label, runs));
-                }
+        let first = self.evaluations;
+        while self.evaluations - first < MAX_CLIMB_EVALUATIONS {
+            let mut best = self.best_move(&cur_runs, talent_moves(self.data, &cur));
+            if best.is_none() {
+                let whole = self.whole_talent_moves(&cur);
+                best = self.best_move(&cur_runs, whole);
             }
-            let Some((_, cand, label, runs)) = best else {
+            let Some((cand, label, runs)) = best else {
                 break;
             };
             moves.push(label);
@@ -446,86 +531,100 @@ pub(crate) fn optimize_goal_with(
     };
     let mut rotation_evals = 0usize;
     let mut moves_kept: Vec<String> = Vec::new();
-    let apply_rotation =
-        |cur: &mut Character, ctx: &mut Ctx, rotation_evals: &mut usize| -> Result<(), String> {
-            let mut rot = optimize_rotation_for(data, cur, &mut |_, _| {}, ctx.cache, Some(goal))?;
-            *rotation_evals += rot.evaluations;
-            // An entry the old talents had no use for is hard to win back one at a time: the
-            // starting rotation gets a second chance with the new talents.
-            if cur.rotation != c.rotation {
-                let again = Character {
-                    rotation: c.rotation.clone(),
-                    rotation_conditions: c.rotation_conditions.clone(),
-                    ability_ranks: c.ability_ranks.clone(),
-                    ..cur.clone()
-                };
-                if let Ok(r) =
-                    optimize_rotation_for(data, &again, &mut |_, _| {}, ctx.cache, Some(goal))
-                {
-                    *rotation_evals += r.evaluations;
-                    if r.dps_after > rot.dps_after {
-                        rot = r;
-                    }
-                }
-            }
-            cur.rotation = rot.rotation;
-            cur.rotation_conditions = rot.rotation_conditions;
-            cur.ability_ranks = rot.ability_ranks;
-            Ok(())
+    let apply_rotation = |cur: &mut Character,
+                          ctx: &mut Ctx,
+                          rotation_evals: &mut usize,
+                          rough: bool,
+                          retry: bool|
+     -> Result<(), String> {
+        let search = |c: &Character, cache: &mut EvalCache| {
+            optimize_rotation_for(data, c, &mut |_, _| {}, cache, Some(goal), rough)
         };
+        let mut rot = search(cur, ctx.cache)?;
+        *rotation_evals += rot.evaluations;
+        // An entry the old talents had no use for is hard to win back one at a time: the
+        // starting rotation gets a second chance with the new talents.
+        if retry && cur.rotation != c.rotation {
+            let again = Character {
+                rotation: c.rotation.clone(),
+                rotation_conditions: c.rotation_conditions.clone(),
+                ability_ranks: c.ability_ranks.clone(),
+                ..cur.clone()
+            };
+            if let Ok(r) = search(&again, ctx.cache) {
+                *rotation_evals += r.evaluations;
+                if r.dps_after > rot.dps_after {
+                    rot = r;
+                }
+            }
+        }
+        cur.rotation = rot.rotation;
+        cur.rotation_conditions = rot.rotation_conditions;
+        cur.ability_ranks = rot.ability_ranks;
+        Ok(())
+    };
+    let trees: std::collections::BTreeSet<&str> = data
+        .talents
+        .iter()
+        .flat_map(|t| t.talents.iter().map(|t| t.tree.as_str()))
+        .collect();
     let mut cur = c.clone();
-    apply_rotation(&mut cur, &mut ctx, &mut rotation_evals)?;
-    progress(0.1);
-
+    // The rebuilds are judged with the rotation of the current build: tune it first.
+    apply_rotation(&mut cur, &mut ctx, &mut rotation_evals, true, false)?;
+    // Starts: the current build, and for every tree a build that buys that tree first
+    // (one point moves rarely cross into another tree, so the climb alone cannot).
+    let mut builds: Vec<(f64, Character, Vec<String>)> =
+        vec![(f64::NEG_INFINITY, cur.clone(), Vec::new())];
+    for t in &trees {
+        if let Some(b) = ctx.fill(&cur, t) {
+            builds.push((f64::NEG_INFINITY, b, vec![format!("rebuilt around {t}")]));
+        }
+    }
+    // The first round improves every start with short rotation searches, the later ones only
+    // the best with full searches, while that still finds something.
     for round in 0..ROUNDS {
-        // Starts: the current build, and for every tree a build that buys that tree first
-        // (one point moves rarely cross into another tree, so the climb alone cannot).
-        let mut starts = vec![(cur.clone(), "kept".to_string())];
-        if round == 0
-            && let Some(tree) = &data.talents
-        {
-            let mut trees: Vec<&str> = tree.talents.iter().map(|t| t.tree.as_str()).collect();
-            trees.dedup();
-            trees.sort();
-            trees.dedup();
-            for t in trees {
-                if let Some(b) = ctx.fill(&cur, t) {
-                    starts.push((b, format!("rebuilt around {t}")));
+        let top = builds[0].0;
+        let n = builds.len() as f64;
+        for (i, (mean, b, moves)) in builds.iter_mut().enumerate() {
+            // Talents and rotation in turn, until neither changes the other.
+            for turn in 0..TURNS {
+                let mut next = b.clone();
+                apply_rotation(
+                    &mut next,
+                    &mut ctx,
+                    &mut rotation_evals,
+                    round == 0,
+                    turn == 0,
+                )?;
+                let mut more = Vec::new();
+                let Some((next, runs)) = ctx.climb(next, &mut more) else {
+                    break;
+                };
+                let found = mean_sd(&runs).0;
+                if found <= *mean {
+                    break;
+                }
+                let done = more.is_empty();
+                (*mean, *b) = (found, next);
+                moves.append(&mut more);
+                if done {
+                    break;
                 }
             }
+            progress((round as f64 + (i + 1) as f64 / n) / (ROUNDS + 1) as f64);
         }
-        let mut best: Option<(f64, Character, Vec<String>)> = None;
-        let n = starts.len() as f64;
-        for (i, (start, how)) in starts.into_iter().enumerate() {
-            let mut moves = Vec::new();
-            if how != "kept" {
-                moves.push(how);
-            }
-            if let Some((b, runs)) = ctx.climb(start.clone(), &mut moves).or_else(|| {
-                let runs = ctx.runs(&start)?;
-                Some((start, runs))
-            }) {
-                let mean = mean_sd(&runs).0;
-                if best.as_ref().is_none_or(|x| mean > x.0) {
-                    best = Some((mean, b, moves));
-                }
-            }
-            if round == 0 {
-                progress(0.1 + 0.6 * (i + 1) as f64 / n);
-            }
-        }
-        let (_, found, moves) = best.ok_or("the character cannot be simulated")?;
-        let changed = found.talents != cur.talents;
-        if changed {
-            moves_kept.extend(moves);
-        }
-        cur = found;
-        apply_rotation(&mut cur, &mut ctx, &mut rotation_evals)?;
-        // A second round only runs when the talents moved: the rotation may fit them better.
-        if !changed {
+        builds.sort_by(|a, b| b.0.total_cmp(&a.0));
+        builds.truncate(1);
+        if round > 0 && builds[0].0 <= top + MIN_GAIN * top.abs() {
             break;
         }
     }
+    let (_, best, moves) = builds.swap_remove(0);
+    cur = best;
+    if cur.talents != c.talents {
+        moves_kept = moves;
+    }
+    apply_rotation(&mut cur, &mut ctx, &mut rotation_evals, false, true)?;
     let evaluations = ctx.evaluations + rotation_evals;
     let cache = ctx.cache;
 

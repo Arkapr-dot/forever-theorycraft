@@ -211,3 +211,19 @@ fn a_spell_too_dear_at_its_highest_rank_is_downranked() {
     );
     assert!(r.dps_after > r.dps_before);
 }
+
+/// Consecration costs more mana than the paladin has and a mana potion alone changes little:
+/// only the pair is worth adding.
+#[test]
+fn two_abilities_can_be_added_at_once() {
+    let d = ClassData::from_json(include_str!("../../../data/paladin/class.json"))
+        .unwrap()
+        .with_talents_json(include_str!("../../../data/paladin/talents.json"))
+        .unwrap();
+    let c = Character::from_json(include_str!("../../../examples/human-paladin-60.json")).unwrap();
+    let db =
+        forever_engine::items::ItemDb::from_json(include_str!("../../../data/items.json")).unwrap();
+    let (c, _) = forever_engine::items::apply_gear(&d, &c, &db).unwrap();
+    let r = optimize_rotation(&d, &c).unwrap();
+    assert!(r.steps.iter().any(|s| s.change.contains(": added with ")));
+}
