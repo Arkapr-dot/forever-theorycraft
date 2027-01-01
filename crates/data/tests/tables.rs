@@ -157,3 +157,43 @@ fn architecture_shows_the_current_table_diagram() {
         "ARCHITECTURE.md: replace the diagram with `cargo run -p forever-data -- diagram`"
     );
 }
+
+#[test]
+fn a_health_hotfix_scales_what_was_measured_before_it() {
+    let rows = [
+        ("raid", r#"{"id":"r","name":"R","players":10,"position":0}"#),
+        (
+            "boss",
+            r#"{"id":"b","raid_id":"r","name":"B","ready":true,"position":0}"#,
+        ),
+        ("source", r#"{"id":"s","name":"S","position":0}"#),
+        (
+            "boss_value",
+            concat!(
+                r#"{"boss_id":"b","key":"health","position":0,"value":1000,"status":"verified","note":"n","measured":"2026-12-16"}"#,
+                "\n",
+                r#"{"boss_id":"b","key":"kill_seconds","position":1,"value":200,"status":"sourced","note":"n","measured":"2026-12-20"}"#,
+            ),
+        ),
+        (
+            "boss_health_change",
+            concat!(
+                r#"{"boss_id":"b","date":"2026-12-16","percent":-20,"source":"s","source_id":"s"}"#,
+                "\n",
+                r#"{"boss_id":"b","date":"2026-12-21","percent":-50,"source":"s","source_id":"s"}"#,
+            ),
+        ),
+    ];
+    let conn = build(&tables("health", &rows)).unwrap();
+    let file = export(&conn)
+        .unwrap()
+        .into_iter()
+        .find(|f| f.path == "raids.json")
+        .unwrap();
+    let boss = &file.value["raids"][0]["bosses"][0];
+    // 1000 x 0.8 x 0.5; the kill time was measured after the first hotfix: 200 x 0.5.
+    assert_eq!(boss["health"]["value"], 400);
+    assert_eq!(boss["health"]["status"], "sourced");
+    assert_eq!(boss["kill_seconds"]["value"], 100);
+    assert_eq!(boss["kill_seconds"]["status"], "placeholder");
+}

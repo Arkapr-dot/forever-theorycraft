@@ -394,6 +394,26 @@ def load(path):
     return json.loads((DATA / path).read_text(encoding="utf-8"))
 
 
+ITEM_TABLES = {"item", "item_class", "item_effect", "item_set", "item_source", "item_stat", "item_use", "set_bonus",
+               "set_bonus_effect", "set_bonus_stat", "set_item", "weapon", "enchant", "enchant_slot", "enchant_stat"}
+
+
+def write_item_tables(d):
+    """Write the tables of an items.json document; of the shared tables, only add the procs and stats they lack."""
+    tables, stat_ids = {}, set()
+    split_items(d, tables, stat_ids)
+    if PROBLEMS:
+        raise SystemExit("\n".join(sorted(set(PROBLEMS))))
+    for name, new in (("proc", tables.pop("proc")), ("stat", [{"id": x} for x in sorted(stat_ids)])):
+        key = "name" if name == "proc" else "id"
+        have = {json.loads(line)[key] for line in (DB / f"{name}.jsonl").read_text(encoding="utf-8").splitlines()}
+        with open(DB / f"{name}.jsonl", "a", encoding="utf-8") as f:
+            for row in new:
+                if row[key] not in have:
+                    f.write(json.dumps(row, ensure_ascii=False, separators=(",", ":")) + "\n")
+    write(tables, stat_ids, ITEM_TABLES)
+
+
 def main():
     tables, stat_ids = {}, set()
     split_sources(tables)
@@ -406,7 +426,8 @@ def main():
         split_class(c, class_files[c], load(f"{c}/talents.json"), tables)
     if PROBLEMS:
         raise SystemExit("\n".join(sorted(set(PROBLEMS))))
-    write(tables, stat_ids)
+    # raids.json holds boss health and kill times already scaled by boss_health_change, so those stay.
+    write(tables, stat_ids, (set(tables) | {"stat"}) - {"boss_value", "boss_target"})
     print(f"{sum(len(r) for r in tables.values())} rows in {len(tables)} tables", file=sys.stderr)
 
 

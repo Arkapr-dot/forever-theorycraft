@@ -12,16 +12,16 @@
      "name": "Chillhowl",
      "ready": true,
      "health": {
-      "value": 623953,
+      "value": 536600,
       "status": "sourced",
       "source": "forever-raids research; https://pullplan.net/barrow-deeps/chillhowl.html",
-      "note": "Forever boss health from the encounter guide; may be rounded. Not used by the simulation yet."
+      "note": "Estimate: 623953 measured by 2026-12-15, then boss health -14% on 2026-12-16. Forever boss health from the encounter guide; may be rounded. Not used by the simulation yet."
      },
      "kill_seconds": {
-      "value": 148,
-      "status": "sourced",
+      "value": 127,
+      "status": "placeholder",
       "source": "PullPlan raid progress (pullplan.net/raid-progress.html), via forever-raids research",
-      "note": "Median of each group's best kill after the 10 Dec 2026 changes (994 groups, list capped at the fastest 1,000): biased fast. Older public kills, launch week and mixed builds: median 2:53 (106 kills)."
+      "note": "Estimate: 148 measured by 2026-12-15, then boss health -14% on 2026-12-16 at the same raid damage. Median of each group's best kill after the 10 Dec 2026 changes (994 groups, list capped at the fastest 1,000): biased fast. Older public kills, launch week and mixed builds: median 2:53 (106 kills)."
      },
      "level_diff": {
       "value": 3,
@@ -105,9 +105,9 @@
       "note": "Median of each group's best kill after the 10 Dec 2026 changes (999 groups, list capped at the fastest 1,000): biased fast. Older public kills, launch week and mixed builds: median 3:20 (85 kills)."
      },
      "enrage_seconds": {
-      "value": 240,
+      "value": 300,
       "status": "sourced",
-      "source": "forever-raids research; https://pullplan.net/barrow-deeps/well-of-sorrow.html",
+      "source": "fc-site (foreverchanges.pro/patch-notes), hotfix 16 Dec 2026: the enrage timer is 60 s longer; 240 s before (forever-raids research)",
       "note": "Fixed timer: a kill must end before it."
      },
      "level_diff": {
@@ -178,16 +178,16 @@
      "name": "Amethrax",
      "ready": true,
      "health": {
-      "value": 860000,
+      "value": 688000,
       "status": "sourced",
       "source": "forever-raids research; https://pullplan.net/barrow-deeps/amethrax.html",
-      "note": "Forever boss health from the encounter guide; may be rounded. Not used by the simulation yet."
+      "note": "Estimate: 860000 measured by 2026-12-15, then boss health -20% on 2026-12-16. Forever boss health from the encounter guide; may be rounded. Not used by the simulation yet."
      },
      "kill_seconds": {
-      "value": 193,
-      "status": "sourced",
+      "value": 154,
+      "status": "placeholder",
       "source": "PullPlan raid progress (pullplan.net/raid-progress.html), via forever-raids research",
-      "note": "Median of each group's best kill after the 10 Dec 2026 changes (881 groups, list capped at the fastest 1,000): biased fast. Older public kills, launch week and mixed builds: median 3:36 (99 kills)."
+      "note": "Estimate: 193 measured by 2026-12-15, then boss health -20% on 2026-12-16 at the same raid damage. Median of each group's best kill after the 10 Dec 2026 changes (881 groups, list capped at the fastest 1,000): biased fast. Older public kills, launch week and mixed builds: median 3:36 (99 kills)."
      },
      "level_diff": {
       "value": 3,
@@ -238,16 +238,16 @@
      "name": "Khalith the Dreadspinner",
      "ready": true,
      "health": {
-      "value": 857340,
+      "value": 771606,
       "status": "sourced",
       "source": "forever-raids research; https://pullplan.net/barrow-deeps/khalith.html",
-      "note": "Forever boss health from the encounter guide; may be rounded. Not used by the simulation yet."
+      "note": "Estimate: 857340 measured by 2026-12-15, then boss health -10% on 2026-12-16. Forever boss health from the encounter guide; may be rounded. Not used by the simulation yet."
      },
      "kill_seconds": {
-      "value": 189,
-      "status": "sourced",
+      "value": 170,
+      "status": "placeholder",
       "source": "PullPlan raid progress (pullplan.net/raid-progress.html), via forever-raids research",
-      "note": "Median of each group's best kill after the 10 Dec 2026 changes (961 groups, list capped at the fastest 1,000): biased fast. Older public kills, launch week and mixed builds: median 3:35 (97 kills)."
+      "note": "Estimate: 189 measured by 2026-12-15, then boss health -10% on 2026-12-16 at the same raid damage. Median of each group's best kill after the 10 Dec 2026 changes (961 groups, list capped at the fastest 1,000): biased fast. Older public kills, launch week and mixed builds: median 3:35 (97 kills)."
      },
      "level_diff": {
       "value": 3,
@@ -313,16 +313,16 @@
      "name": "Elder Tangleclaw",
      "ready": true,
      "health": {
-      "value": 572000,
+      "value": 514800,
       "status": "sourced",
       "source": "forever-raids research; https://pullplan.net/barrow-deeps/elder-tangleclaw.html",
-      "note": "Forever boss health from the encounter guide; may be rounded. Not used by the simulation yet."
+      "note": "Estimate: 572000 measured by 2026-12-15, then boss health -10% on 2026-12-16. Forever boss health from the encounter guide; may be rounded. Not used by the simulation yet."
      },
      "kill_seconds": {
-      "value": 189,
-      "status": "sourced",
+      "value": 170,
+      "status": "placeholder",
       "source": "PullPlan raid progress (pullplan.net/raid-progress.html), via forever-raids research",
-      "note": "Median of each group's best kill after the 10 Dec 2026 changes (995 groups, list capped at the fastest 1,000): biased fast. Older public kills, launch week and mixed builds: median 3:52 (92 kills)."
+      "note": "Estimate: 189 measured by 2026-12-15, then boss health -10% on 2026-12-16 at the same raid damage. Median of each group's best kill after the 10 Dec 2026 changes (995 groups, list capped at the fastest 1,000): biased fast. Older public kills, launch week and mixed builds: median 3:52 (92 kills)."
      },
      "level_diff": {
       "value": 3,
@@ -578,13 +578,13 @@
        {
         "start": 35,
         "repeat_seconds": 44,
-        "length_seconds": 22,
+        "length_seconds": 15,
         "kind": "adds",
         "affected": 0,
         "count": 1,
         "cleave": false,
-        "add_status": "verified",
-        "add_source": "combat-log-hyjal",
+        "add_status": "placeholder",
+        "add_source": "combat-log-hyjal: 22 s, shortened with the adds' 30% less health after the hotfix of 16 Dec 2026 (foreverchanges.pro/patch-notes)",
         "target": 2
        },
        {
@@ -597,7 +597,7 @@
       ],
       "status": "placeholder",
       "source": "forever-raids research (scenario model, engine.mjs and research.json)",
-      "note": "Assumed mechanic timings: start in seconds, as a share of the kill time (\"25%\") or before the end (\"end-10\"); repeat 0 means once; affected is the share of players it hits. What each mechanic allows comes from mechanic_access. Not measured. Add count and cleave (count, cleave, add_status, add_source): foreverchanges.pro gives no add counts for this boss, so 2 adds that cleave is a placeholder. Horrors checked against the log (one kill): one at a time at 35, 81, 135, 175 and 210 s, each living about 22 s; melee spent about 60% of those windows on it. Horror windows name the add attacked (level 60, 3566 armor, from the log); the boss can still be hit while it is up (affected 0)."
+      "note": "Assumed mechanic timings: start in seconds, as a share of the kill time (\"25%\") or before the end (\"end-10\"); repeat 0 means once; affected is the share of players it hits. What each mechanic allows comes from mechanic_access. Not measured. Add count and cleave (count, cleave, add_status, add_source): foreverchanges.pro gives no add counts for this boss, so 2 adds that cleave is a placeholder. Horrors checked against the log (one kill): one at a time at 35, 81, 135, 175 and 210 s, each living about 22 s; melee spent about 60% of those windows on it. Horror windows name the add attacked (level 60, 3566 armor, from the log); the boss can still be hit while it is up (affected 0). Shortened to 15 s: the hotfix of 16 Dec 2026 (foreverchanges.pro/patch-notes) cut their health by 30%."
      },
      "targets": [
       {
@@ -627,10 +627,10 @@
        "role": "add",
        "level": 60,
        "armor": 3566,
-       "health": 56308,
-       "status": "verified",
+       "health": 39416,
+       "status": "sourced",
        "source": "combat-log-hyjal: Hyjal Summit, 16 Dec 2026, build 1.60.1, one kill per boss, player names dropped",
-       "note": "Name from a spell page; no NPC record. Health: maximum health in the log (each unit)."
+       "note": "Name from a spell page; no NPC record. Health: maximum health in the log (each unit). Health 56308 in the log, 30% less after the hotfix of 16 Dec 2026 (foreverchanges.pro/patch-notes)."
       }
      ]
     },
@@ -639,16 +639,16 @@
      "name": "Time-Lost Battalion",
      "ready": true,
      "health": {
-      "value": 2405315,
-      "status": "verified",
+      "value": 1443189,
+      "status": "sourced",
       "source": "combat-log-hyjal: Hyjal Summit, 16 Dec 2026, build 1.60.1, one kill per boss, player names dropped",
-      "note": "Vaelorian 809,710 (from the pull), Basaltus 881,155 (from about 47 s) and Astraea 714,450 (from about 119 s); trash waves about every 60 s come on top. Not used by the simulation yet."
+      "note": "Estimate: 2405315 measured by 2026-12-16, then boss health -40% on 2026-12-16. Vaelorian 809,710 (from the pull), Basaltus 881,155 (from about 47 s) and Astraea 714,450 (from about 119 s); trash waves about every 60 s come on top. Not used by the simulation yet."
      },
      "kill_seconds": {
-      "value": 355,
-      "status": "sourced",
+      "value": 213,
+      "status": "placeholder",
       "source": "PullPlan raid progress (pullplan.net/raid-progress.html), via forever-raids research",
-      "note": "Median of each group's best kill after the 10 Dec 2026 changes (804 groups, list capped at the fastest 1,000): biased fast. Older public kills, launch week and mixed builds: median 6:07 (52 kills)."
+      "note": "Estimate: 355 measured by 2026-12-15, then boss health -40% on 2026-12-16 at the same raid damage. Median of each group's best kill after the 10 Dec 2026 changes (804 groups, list capped at the fastest 1,000): biased fast. Older public kills, launch week and mixed builds: median 6:07 (52 kills)."
      },
      "level_diff": {
       "value": 3,
@@ -736,16 +736,16 @@
      "name": "Sylvestris Dusksong",
      "ready": true,
      "health": {
-      "value": 2829222,
-      "status": "verified",
+      "value": 1980455,
+      "status": "sourced",
       "source": "combat-log-hyjal: Hyjal Summit, 16 Dec 2026, build 1.60.1, one kill per boss, player names dropped",
-      "note": "Maximum health in the log; Sylvestris and Stormwraith share it (Stormwraith first seen at 79%). Not used by the simulation yet."
+      "note": "Estimate: 2829222 measured by 2026-12-16, then boss health -30% on 2026-12-16. Maximum health in the log; Sylvestris and Stormwraith share it (Stormwraith first seen at 79%). Not used by the simulation yet."
      },
      "kill_seconds": {
-      "value": 296,
-      "status": "sourced",
+      "value": 207,
+      "status": "placeholder",
       "source": "PullPlan raid progress (pullplan.net/raid-progress.html), via forever-raids research",
-      "note": "Median of each group's best kill after the 10 Dec 2026 changes (839 groups, list capped at the fastest 1,000): biased fast. Older public kills, launch week and mixed builds: median 5:09 (45 kills)."
+      "note": "Estimate: 296 measured by 2026-12-15, then boss health -30% on 2026-12-16 at the same raid damage. Median of each group's best kill after the 10 Dec 2026 changes (839 groups, list capped at the fastest 1,000): biased fast. Older public kills, launch week and mixed builds: median 5:09 (45 kills)."
      },
      "level_diff": {
       "value": 3,
@@ -812,16 +812,16 @@
      "name": "Anara Chillwind",
      "ready": true,
      "health": {
-      "value": 1287725,
-      "status": "verified",
+      "value": 1158953,
+      "status": "sourced",
       "source": "combat-log-hyjal: Hyjal Summit, 16 Dec 2026, build 1.60.1, one kill per boss, player names dropped",
-      "note": "Maximum health in the log. Not used by the simulation yet."
+      "note": "Estimate: 1287725 measured by 2026-12-16, then boss health -10% on 2026-12-16. Maximum health in the log. Not used by the simulation yet."
      },
      "kill_seconds": {
-      "value": 153,
-      "status": "sourced",
+      "value": 138,
+      "status": "placeholder",
       "source": "PullPlan raid progress (pullplan.net/raid-progress.html), via forever-raids research",
-      "note": "Median of each group's best kill after the 10 Dec 2026 changes (931 groups, list capped at the fastest 1,000): biased fast. Older public kills, launch week and mixed builds: median 2:25 (40 kills)."
+      "note": "Estimate: 153 measured by 2026-12-15, then boss health -10% on 2026-12-16 at the same raid damage. Median of each group's best kill after the 10 Dec 2026 changes (931 groups, list capped at the fastest 1,000): biased fast. Older public kills, launch week and mixed builds: median 2:25 (40 kills)."
      },
      "level_diff": {
       "value": 3,
@@ -900,16 +900,16 @@
      "name": "Elder Minderel",
      "ready": true,
      "health": {
-      "value": 1428900,
-      "status": "verified",
+      "value": 1143120,
+      "status": "sourced",
       "source": "combat-log-hyjal: Hyjal Summit, 16 Dec 2026, build 1.60.1, one kill per boss, player names dropped",
-      "note": "Maximum health in the log. Not used by the simulation yet."
+      "note": "Estimate: 1428900 measured by 2026-12-16, then boss health -20% on 2026-12-16. Maximum health in the log. Not used by the simulation yet."
      },
      "kill_seconds": {
-      "value": 390,
-      "status": "sourced",
+      "value": 312,
+      "status": "placeholder",
       "source": "PullPlan raid progress (pullplan.net/raid-progress.html), via forever-raids research",
-      "note": "Median of each group's best kill after the 10 Dec 2026 changes (629 groups): biased fast. Older public kills, launch week and mixed builds: median 6:03 (31 kills)."
+      "note": "Estimate: 390 measured by 2026-12-15, then boss health -20% on 2026-12-16 at the same raid damage. Median of each group's best kill after the 10 Dec 2026 changes (629 groups): biased fast. Older public kills, launch week and mixed builds: median 6:03 (31 kills)."
      },
      "level_diff": {
       "value": 3,
@@ -928,17 +928,17 @@
        {
         "start": 0,
         "repeat_seconds": 0,
-        "length_seconds": 135,
+        "length_seconds": 108,
         "kind": "adds",
         "affected": 1,
         "count": 2,
         "cleave": false,
-        "add_status": "verified",
-        "add_source": "combat-log-hyjal",
+        "add_status": "placeholder",
+        "add_source": "combat-log-hyjal: 135 s, shortened with the adds' 20% less health after the hotfix of 16 Dec 2026 (foreverchanges.pro/patch-notes)",
         "target": 1
        },
        {
-        "start": 143,
+        "start": 116,
         "repeat_seconds": 23,
         "length_seconds": 3,
         "kind": "move",
@@ -947,7 +947,7 @@
       ],
       "status": "placeholder",
       "source": "forever-raids research (scenario model, engine.mjs and research.json)",
-      "note": "Assumed mechanic timings: start in seconds, as a share of the kill time (\"25%\") or before the end (\"end-10\"); repeat 0 means once; affected is the share of players it hits. What each mechanic allows comes from mechanic_access. Not measured. Add count and cleave (count, cleave, add_status, add_source): foreverchanges.pro gives no add counts for this boss, so 2 adds that cleave is a placeholder. Opening: the raid kills the two huntresses (level 63, 2517 armor, from the log) and Minderel is not hit; in the log the first hit on her came 180 s into a 520 s kill, so 135 s at this kill time."
+      "note": "Assumed mechanic timings: start in seconds, as a share of the kill time (\"25%\") or before the end (\"end-10\"); repeat 0 means once; affected is the share of players it hits. What each mechanic allows comes from mechanic_access. Not measured. Add count and cleave (count, cleave, add_status, add_source): foreverchanges.pro gives no add counts for this boss, so 2 adds that cleave is a placeholder. Opening: the raid kills the two huntresses (level 63, 2517 armor, from the log) and Minderel is not hit; in the log the first hit on her came 180 s into a 520 s kill, so 135 s of a 390 s kill; 108 s after the hotfix of 16 Dec 2026 (foreverchanges.pro/patch-notes) cut the huntresses' health by 20%."
      },
      "targets": [
       {
@@ -965,10 +965,10 @@
        "role": "add",
        "level": 63,
        "armor": 2517,
-       "health": 314358,
-       "status": "verified",
+       "health": 251486,
+       "status": "sourced",
        "source": "combat-log-hyjal: Hyjal Summit, 16 Dec 2026, build 1.60.1, one kill per boss, player names dropped",
-       "note": "Huntress Sylandris (254161) and Huntress Aelandra (254160), about 314k health each. Armor as first seen in the log, possibly after a 505 armor debuff (then 3022 base). Health: maximum health in the log (each unit)."
+       "note": "Huntress Sylandris (254161) and Huntress Aelandra (254160), about 314k health each. Armor as first seen in the log, possibly after a 505 armor debuff (then 3022 base). Health: maximum health in the log (each unit). Health 314358 in the log, 20% less after the hotfix of 16 Dec 2026 (foreverchanges.pro/patch-notes)."
       }
      ]
     },
@@ -977,16 +977,16 @@
      "name": "Tracker Stillwind",
      "ready": false,
      "health": {
-      "value": 2310000,
+      "value": 1617000,
       "status": "sourced",
       "source": "forever-raids research; https://pullplan.net/hyjal-summit/tracker-stillwind.html",
-      "note": "Forever boss health from the encounter guide; may be rounded. Not used by the simulation yet."
+      "note": "Estimate: 2310000 measured by 2026-12-15, then boss health -30% on 2026-12-16. Forever boss health from the encounter guide; may be rounded. Not used by the simulation yet."
      },
      "kill_seconds": {
-      "value": 258,
-      "status": "sourced",
+      "value": 181,
+      "status": "placeholder",
       "source": "PullPlan raid progress (pullplan.net/raid-progress.html), via forever-raids research",
-      "note": "Median of each group's best kill after the 10 Dec 2026 changes (311 groups): biased fast. Older public kills, launch week and mixed builds: median 4:10 (17 kills)."
+      "note": "Estimate: 258 measured by 2026-12-15, then boss health -30% on 2026-12-16 at the same raid damage. Median of each group's best kill after the 10 Dec 2026 changes (311 groups): biased fast. Older public kills, launch week and mixed builds: median 4:10 (17 kills)."
      },
      "enrage_seconds": {
       "value": 270,
@@ -1064,16 +1064,16 @@
      "name": "Ancient of Decay",
      "ready": true,
      "health": {
-      "value": 1581270,
-      "status": "verified",
+      "value": 1027826,
+      "status": "sourced",
       "source": "combat-log-hyjal: Hyjal Summit, 16 Dec 2026, build 1.60.1, one kill per boss, player names dropped",
-      "note": "Maximum health in the log. Not used by the simulation yet."
+      "note": "Estimate: 1581270 measured by 2026-12-16, then boss health -35% on 2026-12-16. Maximum health in the log. Not used by the simulation yet."
      },
      "kill_seconds": {
-      "value": 211,
-      "status": "sourced",
+      "value": 137,
+      "status": "placeholder",
       "source": "PullPlan raid progress (pullplan.net/raid-progress.html), via forever-raids research",
-      "note": "Median of each group's best kill after the 10 Dec 2026 changes (928 groups, list capped at the fastest 1,000): biased fast. Older public kills, launch week and mixed builds: median 3:54 (65 kills)."
+      "note": "Estimate: 211 measured by 2026-12-15, then boss health -35% on 2026-12-16 at the same raid damage. Median of each group's best kill after the 10 Dec 2026 changes (928 groups, list capped at the fastest 1,000): biased fast. Older public kills, launch week and mixed builds: median 3:54 (65 kills)."
      },
      "level_diff": {
       "value": 3,
@@ -1098,7 +1098,7 @@
        },
        {
         "start": 8,
-        "repeat_seconds": 12,
+        "repeat_seconds": 24,
         "length_seconds": 3,
         "kind": "move",
         "affected": 0.15
@@ -1106,7 +1106,7 @@
       ],
       "status": "placeholder",
       "source": "forever-raids research (scenario model, engine.mjs and research.json)",
-      "note": "Assumed mechanic timings: start in seconds, as a share of the kill time (\"25%\") or before the end (\"end-10\"); repeat 0 means once; affected is the share of players it hits. What each mechanic allows comes from mechanic_access. Not measured. Add count and cleave (count, cleave, add_status, add_source): foreverchanges.pro gives no add counts for this boss, so 2 adds that cleave is a placeholder. The first move window is checked against the log (one kill): at least half of melee stopped swinging at 28, 80, 132 and 183 s, for 13-15 s each."
+      "note": "Assumed mechanic timings: start in seconds, as a share of the kill time (\"25%\") or before the end (\"end-10\"); repeat 0 means once; affected is the share of players it hits. What each mechanic allows comes from mechanic_access. Not measured. Add count and cleave (count, cleave, add_status, add_source): foreverchanges.pro gives no add counts for this boss, so 2 adds that cleave is a placeholder. The first move window is checked against the log (one kill): at least half of melee stopped swinging at 28, 80, 132 and 183 s, for 13-15 s each. Mushrooms come half as often since the hotfix of 16 Dec 2026 (foreverchanges.pro/patch-notes): every 24 s, 12 s before."
      },
      "targets": [
       {
@@ -1193,16 +1193,16 @@
      "name": "Kathris the Haunted",
      "ready": true,
      "health": {
-      "value": 1795500,
-      "status": "verified",
+      "value": 1436400,
+      "status": "sourced",
       "source": "combat-log-hyjal: Hyjal Summit, 16 Dec 2026, build 1.60.1, one kill per boss, player names dropped",
-      "note": "The encounter starts at 40% of 4,488,750 maximum health, so 1,795,500 is taken. Not used by the simulation yet."
+      "note": "Estimate: 1795500 measured by 2026-12-16, then boss health -20% on 2026-12-16. The encounter starts at 40% of 4,488,750 maximum health, so 1,795,500 is taken. Not used by the simulation yet."
      },
      "kill_seconds": {
-      "value": 231,
-      "status": "sourced",
+      "value": 151,
+      "status": "placeholder",
       "source": "PullPlan raid progress (pullplan.net/raid-progress.html), via forever-raids research",
-      "note": "Median of each group's best kill after the 10 Dec 2026 changes (768 groups, list capped at the fastest 1,000): biased fast. Older public kills, launch week and mixed builds: median 4:02 (35 kills)."
+      "note": "Estimate after the 16 Dec 2026 hotfix at the same raid damage: 231 s before it, of which 56 s in soul phases (now 11 s) and 175 s on the boss (20% less health): 175 x 0.8 + 11. Before it: Median of each group's best kill after the 10 Dec 2026 changes (768 groups, list capped at the fastest 1,000): biased fast. Older public kills, launch week and mixed builds: median 4:02 (35 kills)."
      },
      "level_diff": {
       "value": 3,
@@ -1221,43 +1221,43 @@
        {
         "start": "19%",
         "repeat_seconds": 0,
-        "length_seconds": 15,
+        "length_seconds": 3,
         "kind": "adds",
         "affected": 1,
         "count": 5,
         "cleave": false,
-        "add_status": "verified",
-        "add_source": "combat-log-hyjal",
+        "add_status": "placeholder",
+        "add_source": "combat-log-hyjal: 15 s, shortened with the adds' 80% less health after the hotfix of 16 Dec 2026 (foreverchanges.pro/patch-notes)",
         "target": 1
        },
        {
         "start": "44%",
         "repeat_seconds": 0,
-        "length_seconds": 21,
+        "length_seconds": 4,
         "kind": "adds",
         "affected": 1,
         "count": 8,
         "cleave": false,
-        "add_status": "verified",
-        "add_source": "combat-log-hyjal",
+        "add_status": "placeholder",
+        "add_source": "combat-log-hyjal: 21 s, shortened with the adds' 80% less health after the hotfix of 16 Dec 2026 (foreverchanges.pro/patch-notes)",
         "target": 1
        },
        {
         "start": "72%",
         "repeat_seconds": 0,
-        "length_seconds": 20,
+        "length_seconds": 4,
         "kind": "adds",
         "affected": 1,
         "count": 10,
         "cleave": false,
-        "add_status": "verified",
-        "add_source": "combat-log-hyjal",
+        "add_status": "placeholder",
+        "add_source": "combat-log-hyjal: 20 s, shortened with the adds' 80% less health after the hotfix of 16 Dec 2026 (foreverchanges.pro/patch-notes)",
         "target": 1
        }
       ],
       "status": "placeholder",
       "source": "forever-raids research (scenario model, engine.mjs and research.json)",
-      "note": "Assumed mechanic timings: start in seconds, as a share of the kill time (\"25%\") or before the end (\"end-10\"); repeat 0 means once; affected is the share of players it hits. What each mechanic allows comes from mechanic_access. Not measured. Add count and cleave (count, cleave, add_status, add_source): foreverchanges.pro gives no add counts for this boss, so 2 adds that cleave is a placeholder. Soul phases checked against the log (one kill): 5, 8 and 10 souls at 75%, 50% and 25% health (19%, 44% and 72% of the kill), the boss not hit for 15, 21 and 20 s while the raid kills them. Soul windows name the add attacked (level 62, 3677 armor, from the log); Kathris is not hit while they are up (affected 1)."
+      "note": "Assumed mechanic timings: start in seconds, as a share of the kill time (\"25%\") or before the end (\"end-10\"); repeat 0 means once; affected is the share of players it hits. What each mechanic allows comes from mechanic_access. Not measured. Add count and cleave (count, cleave, add_status, add_source): foreverchanges.pro gives no add counts for this boss, so 2 adds that cleave is a placeholder. Soul phases checked against the log (one kill): 5, 8 and 10 souls at 75%, 50% and 25% health (19%, 44% and 72% of the kill), the boss not hit for 15, 21 and 20 s while the raid kills them. Soul windows name the add attacked (level 62, 3677 armor, from the log); Kathris is not hit while they are up (affected 1). Shortened to 3, 4 and 4 s: the hotfix of 16 Dec 2026 (foreverchanges.pro/patch-notes) cut the souls' health by 80%."
      },
      "targets": [
       {
@@ -1275,10 +1275,10 @@
        "role": "add",
        "level": 62,
        "armor": 3677,
-       "health": 27219,
-       "status": "verified",
+       "health": 5444,
+       "status": "sourced",
        "source": "combat-log-hyjal: Hyjal Summit, 16 Dec 2026, build 1.60.1, one kill per boss, player names dropped",
-       "note": "NPC on Wowhead (npc=256819); level and armor from the log (about 27k health each). Health: maximum health in the log (each unit)."
+       "note": "NPC on Wowhead (npc=256819); level and armor from the log (about 27k health each). Health: maximum health in the log (each unit). Health 27219 in the log, 80% less after the hotfix of 16 Dec 2026 (foreverchanges.pro/patch-notes)."
       }
      ]
     },
@@ -1287,16 +1287,16 @@
      "name": "Council of Thorns",
      "ready": true,
      "health": {
-      "value": 2500000,
+      "value": 2125000,
       "status": "sourced",
       "source": "forever-raids research; https://pullplan.net/hyjal-summit/council-of-thorns.html",
-      "note": "Forever boss health from the encounter guide; may be rounded. Not used by the simulation yet."
+      "note": "Estimate: 2500000 measured by 2026-12-15, then boss health -15% on 2026-12-16. Forever boss health from the encounter guide; may be rounded. Not used by the simulation yet."
      },
      "kill_seconds": {
-      "value": 294,
-      "status": "sourced",
+      "value": 250,
+      "status": "placeholder",
       "source": "PullPlan raid progress (pullplan.net/raid-progress.html), via forever-raids research",
-      "note": "Median of each group's best kill after the 10 Dec 2026 changes (140 groups): biased fast. Older public kills, launch week and mixed builds: median 5:03 (8 kills)."
+      "note": "Estimate: 294 measured by 2026-12-15, then boss health -15% on 2026-12-16 at the same raid damage. Median of each group's best kill after the 10 Dec 2026 changes (140 groups): biased fast. Older public kills, launch week and mixed builds: median 5:03 (8 kills)."
      },
      "level_diff": {
       "value": 3,
@@ -1389,16 +1389,16 @@
      "name": "Nythus the Dreambound",
      "ready": true,
      "health": {
-      "value": 3000000,
+      "value": 2400000,
       "status": "sourced",
       "source": "forever-raids research; https://pullplan.net/hyjal-summit/nythus.html",
-      "note": "Forever boss health from the encounter guide; may be rounded. Not used by the simulation yet."
+      "note": "Estimate: 3000000 measured by 2026-12-15, then boss health -20% on 2026-12-16. Forever boss health from the encounter guide; may be rounded. Not used by the simulation yet."
      },
      "kill_seconds": {
-      "value": 300,
-      "status": "sourced",
+      "value": 240,
+      "status": "placeholder",
       "source": "PullPlan raid progress (pullplan.net/raid-progress.html), via forever-raids research",
-      "note": "Median of each group's best kill after the 10 Dec 2026 changes (129 groups): biased fast. Older public kills, launch week and mixed builds: median 4:59 (7 kills)."
+      "note": "Estimate: 300 measured by 2026-12-15, then boss health -20% on 2026-12-16 at the same raid damage. Median of each group's best kill after the 10 Dec 2026 changes (129 groups): biased fast. Older public kills, launch week and mixed builds: median 4:59 (7 kills)."
      },
      "level_diff": {
       "value": 3,
@@ -1480,16 +1480,16 @@
      "name": "The Wild King",
      "ready": true,
      "health": {
-      "value": 4000000,
+      "value": 2400000,
       "status": "sourced",
       "source": "forever-raids research; https://pullplan.net/hyjal-summit/the-wild-king.html",
-      "note": "Forever boss health from the encounter guide; may be rounded. Not used by the simulation yet."
+      "note": "Estimate: 4000000 measured by 2026-12-15, then boss health -40% on 2026-12-16. Forever boss health from the encounter guide; may be rounded. Not used by the simulation yet."
      },
      "kill_seconds": {
-      "value": 475,
+      "value": 285,
       "status": "placeholder",
       "source": "PullPlan raid progress (pullplan.net/raid-progress.html), via forever-raids research",
-      "note": "Median of each group's best kill after the 10 Dec 2026 changes (28 groups): biased fast. Older public kills, launch week and mixed builds: median 8:14 (3 kills). Small sample."
+      "note": "Estimate: 475 measured by 2026-12-15, then boss health -40% on 2026-12-16 at the same raid damage. Median of each group's best kill after the 10 Dec 2026 changes (28 groups): biased fast. Older public kills, launch week and mixed builds: median 8:14 (3 kills). Small sample."
      },
      "level_diff": {
       "value": 3,
@@ -1615,10 +1615,10 @@
       "note": "Not used yet: the hunter deals no nature damage."
      },
      "kill_seconds": {
-      "value": 607,
-      "status": "sourced",
+      "value": 407,
+      "status": "placeholder",
       "source": "onyxia-model (data/raw/onyxia-model.md)",
-      "note": "Median of 29 kills by 25 guilds that ended before the 720 s timer (mean 597 s, middle half 546-643 s). Biased low: 18 older kills above 720 s were dropped under a timer that did not exist then."
+      "note": "Estimate: 607 measured by 2026-12-15, then boss health -33% on 2026-12-16 at the same raid damage. Median of 29 kills by 25 guilds that ended before the 720 s timer (mean 597 s, middle half 546-643 s). Biased low: 18 older kills above 720 s were dropped under a timer that did not exist then."
      },
      "enrage_seconds": {
       "value": 720,
@@ -1683,7 +1683,7 @@
       ],
       "status": "sourced",
       "source": "cmangos-onyxia",
-      "note": "Classic script, Forever not checked. Phase 2 only; start is seconds after phase 2 begins, on the phase_seconds basis (661 s filmed kill, scaled to kill_seconds like phase_seconds). Wave 1: 20 whelps (2 per 1-2.5 s tick from two side points, first 3 s after liftoff). Later waves: 4-10 whelps (7 = mean), about every 90 s; the wave counts are not killed-off tracked, so count is the wave size. Whelps attack the top-threat target, so they come to the raid (cleave true while ground melee/Multi-Shot is on them; Onyxia herself is airborne). Whelp lifetime is not in the script, so no length_seconds. The script disables whelp spawns at the phase 3 landing (40%): no phase 3 whelps in Classic. Whether Forever adds phase 3 whelps is unchecked. Whelp lifetime 15 s is a placeholder (the script gives none): the window in which they are in reach."
+      "note": "Classic script, Forever not checked. Phase 2 only; start is seconds after phase 2 begins, a fixed timer, not scaled with the kill time. Wave 1: 20 whelps (2 per 1-2.5 s tick from two side points, first 3 s after liftoff). Later waves: 4-10 whelps (7 = mean), about every 90 s; the wave counts are not killed-off tracked, so count is the wave size. Whelps attack the top-threat target, so they come to the raid (cleave true while ground melee/Multi-Shot is on them; Onyxia herself is airborne). Whelp lifetime is not in the script, so no length_seconds. The script disables whelp spawns at the phase 3 landing (40%): no phase 3 whelps in Classic. Whether Forever adds phase 3 whelps is unchecked. Whelp lifetime 15 s is a placeholder (the script gives none): the window in which they are in reach."
      },
      "targets": [
       {

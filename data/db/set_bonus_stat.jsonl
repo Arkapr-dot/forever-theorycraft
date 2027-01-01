@@ -67,6 +67,8 @@
 {"set_id":2099,"bonus":0,"stat":"hit_percent","value":1,"position":0}
 {"set_id":2099,"bonus":2,"stat":"attack_power_vs_humanoid","value":36,"position":0}
 {"set_id":2099,"bonus":3,"stat":"attack_power","value":24,"position":0}
+{"set_id":2099,"bonus":4,"stat":"energy_cost_eviscerate","value":-5,"position":0}
+{"set_id":2099,"bonus":4,"stat":"energy_cost_death_mark","value":-5,"position":1}
 {"set_id":2100,"bonus":0,"stat":"hit_percent","value":1,"position":0}
 {"set_id":2100,"bonus":3,"stat":"spell_damage","value":14,"position":0}
 {"set_id":2100,"bonus":3,"stat":"healing","value":14,"position":1}
@@ -137,6 +139,8 @@
 {"set_id":476,"bonus":0,"stat":"mp5","value":4,"position":0}
 {"set_id":477,"bonus":0,"stat":"attack_power","value":20,"position":0}
 {"set_id":478,"bonus":0,"stat":"attack_power","value":20,"position":0}
+{"set_id":478,"bonus":2,"stat":"energy_cost_eviscerate","value":-5,"position":0}
+{"set_id":478,"bonus":2,"stat":"energy_cost_rupture","value":-5,"position":1}
 {"set_id":479,"bonus":0,"stat":"mp5","value":4,"position":0}
 {"set_id":480,"bonus":0,"stat":"healing","value":22,"position":0}
 {"set_id":481,"bonus":0,"stat":"spell_damage","value":12,"position":0}
@@ -176,14 +180,10 @@
 {"set_id":519,"bonus":2,"stat":"healing","value":23,"position":1}
 {"set_id":520,"bonus":3,"stat":"spell_damage","value":23,"position":0}
 {"set_id":520,"bonus":3,"stat":"healing","value":23,"position":1}
-{"set_id":81,"bonus":1,"stat":"spell_damage","value":23,"position":0}
-{"set_id":81,"bonus":1,"stat":"healing","value":23,"position":1}
-{"set_id":81,"bonus":3,"stat":"hit_percent","value":1,"position":0}
-{"set_id":478,"bonus":2,"stat":"energy_cost_eviscerate","value":-5,"position":0}
-{"set_id":478,"bonus":2,"stat":"energy_cost_rupture","value":-5,"position":1}
-{"set_id":2099,"bonus":4,"stat":"energy_cost_eviscerate","value":-5,"position":0}
-{"set_id":2099,"bonus":4,"stat":"energy_cost_death_mark","value":-5,"position":1}
 {"set_id":533,"bonus":0,"stat":"damage_percent_vs_undead","value":2,"position":0}
 {"set_id":534,"bonus":0,"stat":"damage_percent_vs_undead","value":2,"position":0}
 {"set_id":535,"bonus":0,"stat":"damage_percent_vs_undead","value":2,"position":0}
 {"set_id":536,"bonus":0,"stat":"damage_percent_vs_undead","value":2,"position":0}
+{"set_id":81,"bonus":1,"stat":"spell_damage","value":23,"position":0}
+{"set_id":81,"bonus":1,"stat":"healing","value":23,"position":1}
+{"set_id":81,"bonus":3,"stat":"hit_percent","value":1,"position":0}

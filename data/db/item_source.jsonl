@@ -875,6 +875,7 @@
 {"item_id":18104,"position":0,"type":"dungeon","boss":"Warchief Rend Blackhand","dungeon":"Upper Blackrock Spire"}
 {"item_id":18168,"position":0,"type":"crafted","profession":"engineering"}
 {"item_id":18202,"position":0,"type":"raid","boss":"Bandalar","raid":"Hyjal Summit"}
+{"item_id":18203,"position":0,"type":"raid","raid":"Hyjal Summit","boss":"Sylvestris Dusksong"}
 {"item_id":18204,"position":0,"type":"raid","boss":"Chillhowl","raid":"The Barrow Deeps"}
 {"item_id":18205,"position":0,"type":"raid","boss":"Onyxia","raid":"Onyxia's Lair"}
 {"item_id":18263,"position":0,"type":"crafted","profession":"tailoring"}
@@ -1758,6 +1759,7 @@
 {"item_id":22753,"position":0,"type":"vendor","zone":"Ashenvale","vendor":"Vendor"}
 {"item_id":228162,"position":0,"type":"raid","boss":"Onyxia","raid":"Onyxia's Lair"}
 {"item_id":228165,"position":0,"type":"raid","boss":"Onyxia","raid":"Onyxia's Lair"}
+{"item_id":228166,"position":0,"type":"raid","raid":"Onyxia's Lair","boss":"Onyxia"}
 {"item_id":228175,"position":0,"type":"crafted","profession":"enchanting"}
 {"item_id":228176,"position":0,"type":"crafted","profession":"enchanting"}
 {"item_id":23078,"position":0,"type":"quest","quest":"Argent Dawn Gloves"}
@@ -1871,6 +1873,7 @@
 {"item_id":263412,"position":0,"type":"quest","quest":"Call of Fire"}
 {"item_id":267369,"position":0,"type":"quest","quest":"Old Fire-Eye"}
 {"item_id":268484,"position":0,"type":"quest","quest":"The Moonsilver Blade"}
+{"item_id":269027,"position":0,"type":"raid","raid":"The Barrow Deeps","boss":"Boss not known yet"}
 {"item_id":269716,"position":0,"type":"quest","quest":"Unwelcome Guests"}
 {"item_id":270018,"position":0,"type":"quest","quest":"Leaders of the Fang"}
 {"item_id":270031,"position":0,"type":"quest","quest":"Blackfathom Villainy"}
@@ -2225,121 +2228,275 @@
 {"item_id":278203,"position":0,"type":"raid","boss":"Bandalar","raid":"Hyjal Summit"}
 {"item_id":278204,"position":0,"type":"raid","boss":"Bandalar","raid":"Hyjal Summit"}
 {"item_id":278205,"position":0,"type":"raid","boss":"Bandalar","raid":"Hyjal Summit"}
+{"item_id":278206,"position":0,"type":"raid","raid":"Hyjal Summit","boss":"Bandalar"}
 {"item_id":278207,"position":0,"type":"raid","boss":"Bandalar","raid":"Hyjal Summit"}
 {"item_id":278208,"position":0,"type":"raid","boss":"Bandalar","raid":"Hyjal Summit"}
 {"item_id":278209,"position":0,"type":"raid","boss":"Bandalar","raid":"Hyjal Summit"}
 {"item_id":278210,"position":0,"type":"raid","boss":"Bandalar","raid":"Hyjal Summit"}
+{"item_id":278211,"position":0,"type":"raid","raid":"Hyjal Summit","boss":"Bandalar"}
 {"item_id":278212,"position":0,"type":"raid","boss":"Bandalar","raid":"Hyjal Summit"}
 {"item_id":278213,"position":0,"type":"raid","boss":"Bandalar","raid":"Hyjal Summit"}
+{"item_id":278214,"position":0,"type":"raid","raid":"Hyjal Summit","boss":"Bandalar"}
 {"item_id":278215,"position":0,"type":"raid","boss":"Bandalar","raid":"Hyjal Summit"}
 {"item_id":278216,"position":0,"type":"raid","boss":"Ancient of Decay","raid":"Hyjal Summit"}
+{"item_id":278217,"position":0,"type":"raid","raid":"Hyjal Summit","boss":"Ancient of Decay"}
 {"item_id":278218,"position":0,"type":"raid","boss":"Time-Lost Battalion","raid":"Hyjal Summit"}
 {"item_id":278219,"position":0,"type":"raid","boss":"Sylvestris Dusksong","raid":"Hyjal Summit"}
+{"item_id":278220,"position":0,"type":"raid","raid":"Hyjal Summit","boss":"Sylvestris Dusksong"}
 {"item_id":278221,"position":0,"type":"raid","boss":"Anara Chillwind","raid":"Hyjal Summit"}
+{"item_id":278222,"position":0,"type":"raid","raid":"Hyjal Summit","boss":"Elder Minderel"}
+{"item_id":278223,"position":0,"type":"raid","raid":"Hyjal Summit","boss":"Elder Minderel"}
+{"item_id":278224,"position":0,"type":"raid","raid":"Hyjal Summit","boss":"Tracker Stillwind"}
 {"item_id":278226,"position":0,"type":"raid","boss":"Old Gloomlurker","raid":"Hyjal Summit"}
 {"item_id":278227,"position":0,"type":"raid","boss":"Old Gloomlurker","raid":"Hyjal Summit"}
 {"item_id":278228,"position":0,"type":"raid","boss":"Gharalis the Abyssal","raid":"Hyjal Summit"}
 {"item_id":278229,"position":0,"type":"raid","boss":"Kathris the Haunted","raid":"Hyjal Summit"}
+{"item_id":278236,"position":0,"type":"raid","raid":"Hyjal Summit","boss":"Ancient of Decay"}
+{"item_id":278237,"position":0,"type":"raid","raid":"Hyjal Summit","boss":"Ancient of Decay"}
 {"item_id":278238,"position":0,"type":"raid","boss":"Ancient of Decay","raid":"Hyjal Summit"}
 {"item_id":278240,"position":0,"type":"raid","boss":"Ancient of Decay","raid":"Hyjal Summit"}
 {"item_id":278247,"position":0,"type":"raid","boss":"Ancient of Decay","raid":"Hyjal Summit"}
+{"item_id":278248,"position":0,"type":"raid","raid":"Hyjal Summit","boss":"Ancient of Decay"}
+{"item_id":278250,"position":0,"type":"raid","raid":"Hyjal Summit","boss":"Ancient of Decay"}
 {"item_id":278251,"position":0,"type":"raid","boss":"Ancient of Decay","raid":"Hyjal Summit"}
 {"item_id":278253,"position":0,"type":"raid","boss":"Ancient of Decay","raid":"Hyjal Summit"}
 {"item_id":278254,"position":0,"type":"raid","boss":"Time-Lost Battalion","raid":"Hyjal Summit"}
+{"item_id":278255,"position":0,"type":"raid","raid":"Hyjal Summit","boss":"Time-Lost Battalion"}
+{"item_id":278256,"position":0,"type":"raid","raid":"Hyjal Summit","boss":"Time-Lost Battalion"}
+{"item_id":278257,"position":0,"type":"raid","raid":"Hyjal Summit","boss":"Time-Lost Battalion"}
+{"item_id":278258,"position":0,"type":"raid","raid":"Hyjal Summit","boss":"Time-Lost Battalion"}
 {"item_id":278259,"position":0,"type":"raid","boss":"Time-Lost Battalion","raid":"Hyjal Summit"}
 {"item_id":278259,"position":1,"type":"raid","boss":"Council of Thorns","raid":"Hyjal Summit"}
 {"item_id":278260,"position":0,"type":"raid","boss":"Time-Lost Battalion","raid":"Hyjal Summit"}
+{"item_id":278263,"position":0,"type":"raid","raid":"Hyjal Summit","boss":"Time-Lost Battalion"}
 {"item_id":278264,"position":0,"type":"raid","boss":"Time-Lost Battalion","raid":"Hyjal Summit"}
 {"item_id":278266,"position":0,"type":"raid","boss":"Time-Lost Battalion","raid":"Hyjal Summit"}
 {"item_id":278267,"position":0,"type":"raid","boss":"Time-Lost Battalion","raid":"Hyjal Summit"}
+{"item_id":278268,"position":0,"type":"raid","raid":"Hyjal Summit","boss":"Time-Lost Battalion"}
 {"item_id":278269,"position":0,"type":"raid","boss":"Council of Thorns","raid":"Hyjal Summit"}
+{"item_id":278269,"position":1,"type":"raid","raid":"Hyjal Summit","boss":"Time-Lost Battalion"}
 {"item_id":278270,"position":0,"type":"raid","boss":"Ancient of Decay","raid":"Hyjal Summit"}
 {"item_id":278271,"position":0,"type":"raid","boss":"Ancient of Decay","raid":"Hyjal Summit"}
+{"item_id":278272,"position":0,"type":"raid","raid":"Hyjal Summit","boss":"Sylvestris Dusksong"}
+{"item_id":278273,"position":0,"type":"raid","raid":"Hyjal Summit","boss":"Sylvestris Dusksong"}
+{"item_id":278274,"position":0,"type":"raid","raid":"Hyjal Summit","boss":"Sylvestris Dusksong"}
+{"item_id":278275,"position":0,"type":"raid","raid":"Hyjal Summit","boss":"Sylvestris Dusksong"}
+{"item_id":278277,"position":0,"type":"raid","raid":"Hyjal Summit","boss":"Sylvestris Dusksong"}
+{"item_id":278278,"position":0,"type":"raid","raid":"Hyjal Summit","boss":"Sylvestris Dusksong"}
 {"item_id":278280,"position":0,"type":"raid","boss":"Sylvestris Dusksong","raid":"Hyjal Summit"}
+{"item_id":278294,"position":0,"type":"raid","raid":"Hyjal Summit","boss":"Sylvestris Dusksong"}
+{"item_id":278295,"position":0,"type":"raid","raid":"Hyjal Summit","boss":"Sylvestris Dusksong"}
+{"item_id":278296,"position":0,"type":"raid","raid":"Hyjal Summit","boss":"Sylvestris Dusksong"}
+{"item_id":278297,"position":0,"type":"raid","raid":"Hyjal Summit","boss":"Sylvestris Dusksong"}
+{"item_id":278298,"position":0,"type":"raid","raid":"Hyjal Summit","boss":"Sylvestris Dusksong"}
 {"item_id":278299,"position":0,"type":"raid","boss":"Anara Chillwind","raid":"Hyjal Summit"}
 {"item_id":278300,"position":0,"type":"raid","boss":"Anara Chillwind","raid":"Hyjal Summit"}
+{"item_id":278301,"position":0,"type":"raid","raid":"Hyjal Summit","boss":"Anara Chillwind"}
 {"item_id":278302,"position":0,"type":"raid","boss":"Anara Chillwind","raid":"Hyjal Summit"}
+{"item_id":278303,"position":0,"type":"raid","raid":"Hyjal Summit","boss":"Anara Chillwind"}
+{"item_id":278304,"position":0,"type":"raid","raid":"Hyjal Summit","boss":"Anara Chillwind"}
 {"item_id":278305,"position":0,"type":"raid","boss":"Anara Chillwind","raid":"Hyjal Summit"}
 {"item_id":278306,"position":0,"type":"raid","boss":"Anara Chillwind","raid":"Hyjal Summit"}
+{"item_id":278307,"position":0,"type":"raid","raid":"Hyjal Summit","boss":"Anara Chillwind"}
+{"item_id":278308,"position":0,"type":"raid","raid":"Hyjal Summit","boss":"Anara Chillwind"}
+{"item_id":278309,"position":0,"type":"raid","raid":"Hyjal Summit","boss":"Anara Chillwind"}
+{"item_id":278310,"position":0,"type":"raid","raid":"Hyjal Summit","boss":"Anara Chillwind"}
+{"item_id":278311,"position":0,"type":"raid","raid":"Hyjal Summit","boss":"Anara Chillwind"}
 {"item_id":278312,"position":0,"type":"raid","boss":"Elder Minderel","raid":"Hyjal Summit"}
 {"item_id":278313,"position":0,"type":"raid","boss":"Elder Minderel","raid":"Hyjal Summit"}
+{"item_id":278314,"position":0,"type":"raid","raid":"Hyjal Summit","boss":"Elder Minderel"}
+{"item_id":278315,"position":0,"type":"raid","raid":"Hyjal Summit","boss":"Elder Minderel"}
+{"item_id":278316,"position":0,"type":"raid","raid":"Hyjal Summit","boss":"Elder Minderel"}
 {"item_id":278317,"position":0,"type":"raid","boss":"Elder Minderel","raid":"Hyjal Summit"}
+{"item_id":278318,"position":0,"type":"raid","raid":"Hyjal Summit","boss":"Elder Minderel"}
 {"item_id":278319,"position":0,"type":"raid","boss":"Elder Minderel","raid":"Hyjal Summit"}
+{"item_id":278320,"position":0,"type":"raid","raid":"Hyjal Summit","boss":"Elder Minderel"}
+{"item_id":278321,"position":0,"type":"raid","raid":"Hyjal Summit","boss":"Elder Minderel"}
+{"item_id":278322,"position":0,"type":"raid","raid":"Hyjal Summit","boss":"Elder Minderel"}
+{"item_id":278389,"position":0,"type":"raid","raid":"Hyjal Summit","boss":"Tracker Stillwind"}
 {"item_id":278390,"position":0,"type":"raid","boss":"Tracker Stillwind","raid":"Hyjal Summit"}
+{"item_id":278392,"position":0,"type":"raid","raid":"Hyjal Summit","boss":"Trash mobs"}
 {"item_id":278405,"position":0,"type":"raid","boss":"Nythus the Dreambound","raid":"Hyjal Summit"}
+{"item_id":278407,"position":0,"type":"raid","raid":"Hyjal Summit","boss":"Trash mobs"}
+{"item_id":278409,"position":0,"type":"raid","raid":"Hyjal Summit","boss":"Trash mobs"}
 {"item_id":278410,"position":0,"type":"raid","boss":"Tracker Stillwind","raid":"Hyjal Summit"}
+{"item_id":278411,"position":0,"type":"raid","raid":"Hyjal Summit","boss":"Trash mobs"}
 {"item_id":278412,"position":0,"type":"raid","boss":"Tracker Stillwind","raid":"Hyjal Summit"}
+{"item_id":278413,"position":0,"type":"raid","raid":"Hyjal Summit","boss":"Old Gloomlurker"}
 {"item_id":278414,"position":0,"type":"raid","boss":"Old Gloomlurker","raid":"Hyjal Summit"}
 {"item_id":278416,"position":0,"type":"raid","boss":"Old Gloomlurker","raid":"Hyjal Summit"}
 {"item_id":278417,"position":0,"type":"raid","boss":"Old Gloomlurker","raid":"Hyjal Summit"}
+{"item_id":278418,"position":0,"type":"raid","raid":"Hyjal Summit","boss":"Old Gloomlurker"}
 {"item_id":278420,"position":0,"type":"raid","boss":"Old Gloomlurker","raid":"Hyjal Summit"}
 {"item_id":278421,"position":0,"type":"raid","boss":"Old Gloomlurker","raid":"Hyjal Summit"}
+{"item_id":278422,"position":0,"type":"raid","raid":"Hyjal Summit","boss":"Old Gloomlurker"}
+{"item_id":278424,"position":0,"type":"raid","raid":"Hyjal Summit","boss":"Old Gloomlurker"}
 {"item_id":278425,"position":0,"type":"raid","boss":"Old Gloomlurker","raid":"Hyjal Summit"}
 {"item_id":278426,"position":0,"type":"raid","boss":"Old Gloomlurker","raid":"Hyjal Summit"}
+{"item_id":278427,"position":0,"type":"raid","raid":"Hyjal Summit","boss":"Trash mobs"}
+{"item_id":278428,"position":0,"type":"raid","raid":"Hyjal Summit","boss":"Gharalis the Abyssal"}
 {"item_id":278429,"position":0,"type":"raid","boss":"Nythus the Dreambound","raid":"Hyjal Summit"}
+{"item_id":278430,"position":0,"type":"raid","raid":"Hyjal Summit","boss":"Gharalis the Abyssal"}
 {"item_id":278431,"position":0,"type":"raid","boss":"Gharalis the Abyssal","raid":"Hyjal Summit"}
 {"item_id":278432,"position":0,"type":"raid","boss":"Gharalis the Abyssal","raid":"Hyjal Summit"}
+{"item_id":278433,"position":0,"type":"raid","raid":"Hyjal Summit","boss":"Gharalis the Abyssal"}
 {"item_id":278434,"position":0,"type":"raid","boss":"Gharalis the Abyssal","raid":"Hyjal Summit"}
 {"item_id":278435,"position":0,"type":"raid","boss":"Gharalis the Abyssal","raid":"Hyjal Summit"}
+{"item_id":278436,"position":0,"type":"raid","raid":"Hyjal Summit","boss":"Gharalis the Abyssal"}
 {"item_id":278438,"position":0,"type":"raid","boss":"Gharalis the Abyssal","raid":"Hyjal Summit"}
+{"item_id":278439,"position":0,"type":"raid","raid":"Hyjal Summit","boss":"Gharalis the Abyssal"}
 {"item_id":278440,"position":0,"type":"raid","boss":"Gharalis the Abyssal","raid":"Hyjal Summit"}
 {"item_id":278442,"position":0,"type":"raid","boss":"Gharalis the Abyssal","raid":"Hyjal Summit"}
 {"item_id":278443,"position":0,"type":"raid","boss":"Council of Thorns","raid":"Hyjal Summit"}
 {"item_id":278445,"position":0,"type":"raid","boss":"Kathris the Haunted","raid":"Hyjal Summit"}
+{"item_id":278446,"position":0,"type":"raid","raid":"Hyjal Summit","boss":"Trash mobs"}
 {"item_id":278449,"position":0,"type":"raid","boss":"Kathris the Haunted","raid":"Hyjal Summit"}
 {"item_id":278450,"position":0,"type":"raid","boss":"Kathris the Haunted","raid":"Hyjal Summit"}
+{"item_id":278451,"position":0,"type":"raid","raid":"Hyjal Summit","boss":"Tracker Stillwind"}
+{"item_id":278453,"position":0,"type":"raid","raid":"Hyjal Summit","boss":"Kathris the Haunted"}
+{"item_id":278454,"position":0,"type":"raid","raid":"Hyjal Summit","boss":"Trash mobs"}
+{"item_id":278455,"position":0,"type":"raid","raid":"Hyjal Summit","boss":"Trash mobs"}
 {"item_id":278456,"position":0,"type":"raid","boss":"Council of Thorns","raid":"Hyjal Summit"}
+{"item_id":278457,"position":0,"type":"raid","raid":"Hyjal Summit","boss":"Trash mobs"}
+{"item_id":278458,"position":0,"type":"raid","raid":"Hyjal Summit","boss":"Trash mobs"}
+{"item_id":278459,"position":0,"type":"raid","raid":"Hyjal Summit","boss":"Trash mobs"}
+{"item_id":278460,"position":0,"type":"raid","raid":"Hyjal Summit","boss":"Trash mobs"}
 {"item_id":278463,"position":0,"type":"raid","boss":"Kathris the Haunted","raid":"Hyjal Summit"}
 {"item_id":278473,"position":0,"type":"raid","boss":"Nythus the Dreambound","raid":"Hyjal Summit"}
 {"item_id":278474,"position":0,"type":"raid","boss":"Kathris the Haunted","raid":"Hyjal Summit"}
 {"item_id":278475,"position":0,"type":"raid","boss":"Nythus the Dreambound","raid":"Hyjal Summit"}
 {"item_id":278477,"position":0,"type":"raid","boss":"The Wild King","raid":"Hyjal Summit"}
+{"item_id":278478,"position":0,"type":"raid","raid":"Hyjal Summit","boss":"Trash mobs"}
 {"item_id":278480,"position":0,"type":"raid","boss":"Elder Minderel","raid":"Hyjal Summit"}
+{"item_id":278481,"position":0,"type":"raid","raid":"Hyjal Summit","boss":"Trash mobs"}
+{"item_id":278486,"position":0,"type":"raid","raid":"Hyjal Summit","boss":"Trash mobs"}
+{"item_id":278487,"position":0,"type":"raid","raid":"Hyjal Summit","boss":"Trash mobs"}
 {"item_id":278496,"position":0,"type":"raid","boss":"Bandalar","raid":"Hyjal Summit"}
+{"item_id":278498,"position":0,"type":"raid","raid":"Hyjal Summit","boss":"Time-Lost Battalion"}
 {"item_id":278500,"position":0,"type":"raid","boss":"Anara Chillwind","raid":"Hyjal Summit"}
+{"item_id":278501,"position":0,"type":"raid","raid":"Hyjal Summit","boss":"Elder Minderel"}
+{"item_id":278502,"position":0,"type":"raid","raid":"Hyjal Summit","boss":"Tracker Stillwind"}
 {"item_id":278503,"position":0,"type":"raid","boss":"Old Gloomlurker","raid":"Hyjal Summit"}
 {"item_id":278504,"position":0,"type":"raid","boss":"Gharalis the Abyssal","raid":"Hyjal Summit"}
+{"item_id":278506,"position":0,"type":"raid","raid":"Hyjal Summit","boss":"Trash mobs"}
 {"item_id":278508,"position":0,"type":"raid","boss":"Old Gloomlurker","raid":"Hyjal Summit"}
 {"item_id":278509,"position":0,"type":"raid","boss":"Bandalar","raid":"Hyjal Summit"}
+{"item_id":278510,"position":0,"type":"raid","raid":"Hyjal Summit","boss":"Old Gloomlurker"}
 {"item_id":278511,"position":0,"type":"raid","boss":"Ancient of Decay","raid":"Hyjal Summit"}
 {"item_id":278513,"position":0,"type":"raid","boss":"Bandalar","raid":"Hyjal Summit"}
+{"item_id":278514,"position":0,"type":"raid","raid":"Hyjal Summit","boss":"Old Gloomlurker"}
 {"item_id":278519,"position":0,"type":"raid","boss":"Bandalar","raid":"Hyjal Summit"}
+{"item_id":278520,"position":0,"type":"raid","raid":"Hyjal Summit","boss":"Time-Lost Battalion"}
+{"item_id":278522,"position":0,"type":"raid","raid":"Hyjal Summit","boss":"Trash mobs"}
+{"item_id":278524,"position":0,"type":"raid","raid":"Hyjal Summit","boss":"Anara Chillwind"}
+{"item_id":278526,"position":0,"type":"raid","raid":"Hyjal Summit","boss":"Time-Lost Battalion"}
+{"item_id":278537,"position":0,"type":"raid","raid":"Hyjal Summit","boss":"Sylvestris Dusksong"}
 {"item_id":278538,"position":0,"type":"raid","boss":"Anara Chillwind","raid":"Hyjal Summit"}
 {"item_id":278539,"position":0,"type":"raid","boss":"Time-Lost Battalion","raid":"Hyjal Summit"}
+{"item_id":278540,"position":0,"type":"raid","raid":"Hyjal Summit","boss":"Anara Chillwind"}
 {"item_id":278541,"position":0,"type":"raid","boss":"Elder Minderel","raid":"Hyjal Summit"}
+{"item_id":278542,"position":0,"type":"raid","raid":"Hyjal Summit","boss":"Elder Minderel"}
+{"item_id":278544,"position":0,"type":"raid","raid":"Hyjal Summit","boss":"Elder Minderel"}
 {"item_id":278545,"position":0,"type":"raid","boss":"Gharalis the Abyssal","raid":"Hyjal Summit"}
+{"item_id":278546,"position":0,"type":"raid","raid":"Hyjal Summit","boss":"Sylvestris Dusksong"}
+{"item_id":278547,"position":0,"type":"raid","raid":"Hyjal Summit","boss":"Sylvestris Dusksong"}
 {"item_id":278548,"position":0,"type":"raid","boss":"Onyxia","raid":"Onyxia's Lair"}
 {"item_id":278549,"position":0,"type":"raid","boss":"Onyxia","raid":"Onyxia's Lair"}
 {"item_id":278550,"position":0,"type":"raid","boss":"Onyxia","raid":"Onyxia's Lair"}
 {"item_id":278551,"position":0,"type":"raid","boss":"Onyxia","raid":"Onyxia's Lair"}
 {"item_id":278552,"position":0,"type":"raid","boss":"Onyxia","raid":"Onyxia's Lair"}
 {"item_id":278553,"position":0,"type":"raid","boss":"Onyxia","raid":"Onyxia's Lair"}
+{"item_id":278555,"position":0,"type":"raid","raid":"The Barrow Deeps","boss":"Chillhowl"}
+{"item_id":278556,"position":0,"type":"raid","raid":"The Barrow Deeps","boss":"Trash mobs"}
 {"item_id":278570,"position":0,"type":"world","zone":"Western Plaguelands"}
 {"item_id":278607,"position":0,"type":"raid","boss":"Chillhowl","raid":"The Barrow Deeps"}
 {"item_id":278611,"position":0,"type":"raid","boss":"Chillhowl","raid":"The Barrow Deeps"}
+{"item_id":278613,"position":0,"type":"raid","raid":"The Barrow Deeps","boss":"Boss not known yet"}
+{"item_id":278614,"position":0,"type":"raid","raid":"The Barrow Deeps","boss":"Amethrax"}
 {"item_id":278615,"position":0,"type":"raid","boss":"Chillhowl","raid":"The Barrow Deeps"}
 {"item_id":278616,"position":0,"type":"raid","boss":"Chillhowl","raid":"The Barrow Deeps"}
+{"item_id":278655,"position":0,"type":"raid","raid":"The Barrow Deeps","boss":"Boss not known yet"}
 {"item_id":278656,"position":0,"type":"raid","boss":"Chillhowl","raid":"The Barrow Deeps"}
 {"item_id":278657,"position":0,"type":"raid","boss":"Chillhowl","raid":"The Barrow Deeps"}
+{"item_id":278658,"position":0,"type":"raid","raid":"The Barrow Deeps","boss":"Amethrax"}
 {"item_id":278659,"position":0,"type":"raid","boss":"Khalith the Dreadspinner","raid":"The Barrow Deeps"}
 {"item_id":278660,"position":0,"type":"raid","boss":"Khalith the Dreadspinner","raid":"The Barrow Deeps"}
+{"item_id":278661,"position":0,"type":"raid","raid":"The Barrow Deeps","boss":"Well of Sorrow"}
+{"item_id":278662,"position":0,"type":"raid","raid":"The Barrow Deeps","boss":"Amethrax"}
+{"item_id":278663,"position":0,"type":"raid","raid":"The Barrow Deeps","boss":"Amethrax"}
 {"item_id":278664,"position":0,"type":"raid","boss":"Khalith the Dreadspinner","raid":"The Barrow Deeps"}
+{"item_id":278665,"position":0,"type":"raid","raid":"The Barrow Deeps","boss":"Boss not known yet"}
 {"item_id":278666,"position":0,"type":"raid","boss":"Chillhowl","raid":"The Barrow Deeps"}
+{"item_id":278667,"position":0,"type":"raid","raid":"The Barrow Deeps","boss":"Well of Sorrow"}
 {"item_id":278668,"position":0,"type":"raid","boss":"Elder Tangleclaw","raid":"The Barrow Deeps"}
 {"item_id":278669,"position":0,"type":"raid","boss":"Elder Tangleclaw","raid":"The Barrow Deeps"}
+{"item_id":278670,"position":0,"type":"raid","raid":"The Barrow Deeps","boss":"Trash mobs"}
+{"item_id":278671,"position":0,"type":"raid","raid":"The Barrow Deeps","boss":"Boss not known yet"}
+{"item_id":278678,"position":0,"type":"raid","raid":"The Barrow Deeps","boss":"Boss not known yet"}
+{"item_id":278685,"position":0,"type":"raid","raid":"The Barrow Deeps","boss":"Boss not known yet"}
+{"item_id":278914,"position":0,"type":"raid","raid":"The Barrow Deeps","boss":"Amethrax"}
+{"item_id":278915,"position":0,"type":"raid","raid":"The Barrow Deeps","boss":"Boss not known yet"}
+{"item_id":278916,"position":0,"type":"raid","raid":"The Barrow Deeps","boss":"Trash mobs"}
+{"item_id":278917,"position":0,"type":"raid","raid":"The Barrow Deeps","boss":"Boss not known yet"}
 {"item_id":278918,"position":0,"type":"raid","boss":"Amethrax","raid":"The Barrow Deeps"}
 {"item_id":278919,"position":0,"type":"raid","boss":"Amethrax","raid":"The Barrow Deeps"}
 {"item_id":278920,"position":0,"type":"raid","boss":"Amethrax","raid":"The Barrow Deeps"}
+{"item_id":278921,"position":0,"type":"raid","raid":"The Barrow Deeps","boss":"Amethrax"}
+{"item_id":278922,"position":0,"type":"raid","raid":"The Barrow Deeps","boss":"Boss not known yet"}
+{"item_id":278923,"position":0,"type":"raid","raid":"The Barrow Deeps","boss":"Boss not known yet"}
+{"item_id":278924,"position":0,"type":"raid","raid":"The Barrow Deeps","boss":"Boss not known yet"}
+{"item_id":278925,"position":0,"type":"raid","raid":"The Barrow Deeps","boss":"Boss not known yet"}
+{"item_id":278926,"position":0,"type":"raid","raid":"The Barrow Deeps","boss":"Boss not known yet"}
+{"item_id":278927,"position":0,"type":"raid","raid":"The Barrow Deeps","boss":"Well of Sorrow"}
 {"item_id":278928,"position":0,"type":"raid","boss":"Well of Sorrow","raid":"The Barrow Deeps"}
+{"item_id":278929,"position":0,"type":"raid","raid":"The Barrow Deeps","boss":"Well of Sorrow"}
+{"item_id":278930,"position":0,"type":"raid","raid":"The Barrow Deeps","boss":"Well of Sorrow"}
 {"item_id":278931,"position":0,"type":"raid","boss":"Well of Sorrow","raid":"The Barrow Deeps"}
 {"item_id":278932,"position":0,"type":"raid","boss":"Well of Sorrow","raid":"The Barrow Deeps"}
 {"item_id":278933,"position":0,"type":"raid","boss":"Well of Sorrow","raid":"The Barrow Deeps"}
 {"item_id":278934,"position":0,"type":"raid","boss":"Khalith the Dreadspinner","raid":"The Barrow Deeps"}
+{"item_id":278935,"position":0,"type":"raid","raid":"The Barrow Deeps","boss":"Khalith the Dreadspinner"}
+{"item_id":278936,"position":0,"type":"raid","raid":"The Barrow Deeps","boss":"Khalith the Dreadspinner"}
+{"item_id":278937,"position":0,"type":"raid","raid":"The Barrow Deeps","boss":"Boss not known yet"}
 {"item_id":278938,"position":0,"type":"raid","boss":"Khalith the Dreadspinner","raid":"The Barrow Deeps"}
+{"item_id":278939,"position":0,"type":"raid","raid":"The Barrow Deeps","boss":"Khalith the Dreadspinner"}
+{"item_id":278941,"position":0,"type":"raid","raid":"The Barrow Deeps","boss":"Boss not known yet"}
+{"item_id":278942,"position":0,"type":"raid","raid":"The Barrow Deeps","boss":"Khalith the Dreadspinner"}
+{"item_id":278943,"position":0,"type":"raid","raid":"The Barrow Deeps","boss":"Boss not known yet"}
+{"item_id":278945,"position":0,"type":"raid","raid":"The Barrow Deeps","boss":"Boss not known yet"}
 {"item_id":278947,"position":0,"type":"raid","boss":"Elder Tangleclaw","raid":"The Barrow Deeps"}
+{"item_id":278948,"position":0,"type":"raid","raid":"The Barrow Deeps","boss":"Boss not known yet"}
+{"item_id":278951,"position":0,"type":"raid","raid":"The Barrow Deeps","boss":"Boss not known yet"}
+{"item_id":278956,"position":0,"type":"raid","raid":"The Barrow Deeps","boss":"Boss not known yet"}
+{"item_id":278957,"position":0,"type":"raid","raid":"The Barrow Deeps","boss":"Boss not known yet"}
+{"item_id":278958,"position":0,"type":"raid","raid":"The Barrow Deeps","boss":"Elder Tangleclaw"}
+{"item_id":278959,"position":0,"type":"raid","raid":"The Barrow Deeps","boss":"Elder Tangleclaw"}
+{"item_id":278960,"position":0,"type":"raid","raid":"The Barrow Deeps","boss":"Elder Tangleclaw"}
 {"item_id":278961,"position":0,"type":"raid","boss":"Elder Tangleclaw","raid":"The Barrow Deeps"}
 {"item_id":278962,"position":0,"type":"raid","boss":"Elder Tangleclaw","raid":"The Barrow Deeps"}
 {"item_id":278963,"position":0,"type":"raid","boss":"Elder Tangleclaw","raid":"The Barrow Deeps"}
+{"item_id":278964,"position":0,"type":"raid","raid":"The Barrow Deeps","boss":"Trash mobs"}
+{"item_id":278965,"position":0,"type":"raid","raid":"The Barrow Deeps","boss":"Trash mobs"}
+{"item_id":278966,"position":0,"type":"raid","raid":"The Barrow Deeps","boss":"Trash mobs"}
+{"item_id":278967,"position":0,"type":"raid","raid":"The Barrow Deeps","boss":"Trash mobs"}
+{"item_id":278968,"position":0,"type":"raid","raid":"The Barrow Deeps","boss":"Trash mobs"}
+{"item_id":278969,"position":0,"type":"raid","raid":"The Barrow Deeps","boss":"Trash mobs"}
+{"item_id":278970,"position":0,"type":"raid","raid":"The Barrow Deeps","boss":"Boss not known yet"}
+{"item_id":278971,"position":0,"type":"raid","raid":"The Barrow Deeps","boss":"Boss not known yet"}
+{"item_id":278973,"position":0,"type":"raid","raid":"The Barrow Deeps","boss":"Boss not known yet"}
+{"item_id":278974,"position":0,"type":"raid","raid":"The Barrow Deeps","boss":"Boss not known yet"}
+{"item_id":278975,"position":0,"type":"raid","raid":"The Barrow Deeps","boss":"Boss not known yet"}
+{"item_id":278978,"position":0,"type":"raid","raid":"The Barrow Deeps","boss":"Boss not known yet"}
+{"item_id":278980,"position":0,"type":"raid","raid":"The Barrow Deeps","boss":"Boss not known yet"}
+{"item_id":278981,"position":0,"type":"raid","raid":"The Barrow Deeps","boss":"Boss not known yet"}
+{"item_id":278985,"position":0,"type":"raid","raid":"The Barrow Deeps","boss":"Boss not known yet"}
+{"item_id":278986,"position":0,"type":"raid","raid":"The Barrow Deeps","boss":"Boss not known yet"}
+{"item_id":278987,"position":0,"type":"raid","raid":"The Barrow Deeps","boss":"Boss not known yet"}
+{"item_id":278989,"position":0,"type":"raid","raid":"The Barrow Deeps","boss":"Boss not known yet"}
+{"item_id":278990,"position":0,"type":"raid","raid":"The Barrow Deeps","boss":"Boss not known yet"}
+{"item_id":278991,"position":0,"type":"raid","raid":"The Barrow Deeps","boss":"Trash mobs"}
+{"item_id":278992,"position":0,"type":"raid","raid":"The Barrow Deeps","boss":"Trash mobs"}
+{"item_id":279047,"position":0,"type":"raid","raid":"Onyxia's Lair","boss":"Onyxia"}
 {"item_id":279246,"position":0,"type":"crafted","profession":"enchanting"}
 {"item_id":279247,"position":0,"type":"crafted","profession":"enchanting"}
 {"item_id":279248,"position":0,"type":"crafted","profession":"enchanting"}
@@ -2368,12 +2525,31 @@
 {"item_id":279474,"position":0,"type":"quest","quest":"Thrall Needs to Know"}
 {"item_id":279474,"position":1,"type":"quest","quest":"Shaw Needs To Know"}
 {"item_id":279480,"position":0,"type":"quest","quest":"Eye of Mugg"}
+{"item_id":279482,"position":0,"type":"raid","raid":"Hyjal Summit","boss":"Trash mobs"}
 {"item_id":279484,"position":0,"type":"raid","boss":"Ancient of Decay","raid":"Hyjal Summit"}
 {"item_id":279485,"position":0,"type":"raid","boss":"Ancient of Decay","raid":"Hyjal Summit"}
 {"item_id":279486,"position":0,"type":"raid","boss":"Ancient of Decay","raid":"Hyjal Summit"}
+{"item_id":279487,"position":0,"type":"raid","raid":"Hyjal Summit","boss":"Anara Chillwind"}
+{"item_id":279488,"position":0,"type":"raid","raid":"Hyjal Summit","boss":"Trash mobs"}
+{"item_id":279489,"position":0,"type":"raid","raid":"Hyjal Summit","boss":"Time-Lost Battalion"}
+{"item_id":279490,"position":0,"type":"raid","raid":"Hyjal Summit","boss":"Trash mobs"}
 {"item_id":279491,"position":0,"type":"raid","boss":"Gharalis the Abyssal","raid":"Hyjal Summit"}
 {"item_id":279492,"position":0,"type":"raid","boss":"Gharalis the Abyssal","raid":"Hyjal Summit"}
+{"item_id":279493,"position":0,"type":"raid","raid":"The Barrow Deeps","boss":"Chillhowl"}
+{"item_id":279494,"position":0,"type":"raid","raid":"The Barrow Deeps","boss":"Amethrax"}
 {"item_id":279496,"position":0,"type":"raid","boss":"Khalith the Dreadspinner","raid":"The Barrow Deeps"}
+{"item_id":279497,"position":0,"type":"raid","raid":"The Barrow Deeps","boss":"Elder Tangleclaw"}
+{"item_id":279498,"position":0,"type":"raid","raid":"The Barrow Deeps","boss":"Trash mobs"}
+{"item_id":279499,"position":0,"type":"raid","raid":"The Barrow Deeps","boss":"Boss not known yet"}
+{"item_id":279503,"position":0,"type":"raid","raid":"The Barrow Deeps","boss":"Boss not known yet"}
+{"item_id":279511,"position":0,"type":"raid","raid":"The Barrow Deeps","boss":"Trash mobs"}
+{"item_id":279512,"position":0,"type":"raid","raid":"The Barrow Deeps","boss":"Trash mobs"}
+{"item_id":279513,"position":0,"type":"raid","raid":"Hyjal Summit","boss":"Trash mobs"}
+{"item_id":279514,"position":0,"type":"raid","raid":"Hyjal Summit","boss":"Trash mobs"}
+{"item_id":279515,"position":0,"type":"raid","raid":"Hyjal Summit","boss":"Trash mobs"}
+{"item_id":279516,"position":0,"type":"raid","raid":"Hyjal Summit","boss":"Trash mobs"}
+{"item_id":279517,"position":0,"type":"raid","raid":"Hyjal Summit","boss":"Trash mobs"}
+{"item_id":279518,"position":0,"type":"raid","raid":"Hyjal Summit","boss":"Trash mobs"}
 {"item_id":279831,"position":0,"type":"quest","quest":"Thrall Needs to Know"}
 {"item_id":279831,"position":1,"type":"quest","quest":"Shaw Needs To Know"}
 {"item_id":279833,"position":0,"type":"quest","quest":"Thrall Needs to Know"}
@@ -2489,14 +2665,130 @@
 {"item_id":2802,"position":1,"type":"world","zone":"Krol'dok Stronghold"}
 {"item_id":2802,"position":2,"type":"world","zone":"Feralas"}
 {"item_id":2802,"position":3,"type":"world","zone":"Stranglethorn Vale"}
+{"item_id":280205,"position":0,"type":"raid","raid":"Hyjal Summit","boss":"Trash mobs"}
 {"item_id":280206,"position":0,"type":"raid","boss":"Gharalis the Abyssal","raid":"Hyjal Summit"}
+{"item_id":280207,"position":0,"type":"raid","raid":"Hyjal Summit","boss":"Trash mobs"}
+{"item_id":280208,"position":0,"type":"raid","raid":"Hyjal Summit","boss":"Trash mobs"}
+{"item_id":280209,"position":0,"type":"raid","raid":"Hyjal Summit","boss":"Trash mobs"}
+{"item_id":280210,"position":0,"type":"raid","raid":"Hyjal Summit","boss":"Trash mobs"}
+{"item_id":280211,"position":0,"type":"raid","raid":"Hyjal Summit","boss":"Trash mobs"}
+{"item_id":280212,"position":0,"type":"raid","raid":"Hyjal Summit","boss":"Trash mobs"}
 {"item_id":280213,"position":0,"type":"raid","boss":"The Wild King","raid":"Hyjal Summit"}
+{"item_id":280450,"position":0,"type":"raid","raid":"Hyjal Summit","boss":"The Wild King","note":"Corrupted Chestguard of the Warden"}
+{"item_id":280451,"position":0,"type":"raid","raid":"The Barrow Deeps","boss":"Ravus and Darlissa","note":"Corrupted Gloves of the Warden"}
+{"item_id":280452,"position":0,"type":"raid","raid":"Hyjal Summit","boss":"Tracker Stillwind","note":"Corrupted Boots of the Warden"}
+{"item_id":280453,"position":0,"type":"observed","note":"Tier 1, traded for a raid token; its boss is not known yet"}
+{"item_id":280454,"position":0,"type":"raid","raid":"Hyjal Summit","boss":"Kathris the Haunted","note":"Corrupted Pauldrons of the Warden"}
+{"item_id":280455,"position":0,"type":"raid","raid":"Onyxia's Lair","boss":"Onyxia","note":"Corrupted Helm of the Warden"}
+{"item_id":280573,"position":0,"type":"raid","raid":"The Barrow Deeps","boss":"Boss not known yet"}
 {"item_id":280604,"position":0,"type":"quest","quest":"The Tempest's Weapons"}
 {"item_id":280605,"position":0,"type":"quest","quest":"The Tempest's Weapons"}
 {"item_id":280607,"position":0,"type":"quest","quest":"The Tempest's Weapons"}
 {"item_id":280696,"position":0,"type":"quest","quest":"The Tempest's Weapons"}
 {"item_id":280766,"position":0,"type":"quest","quest":"Changing Tastes"}
 {"item_id":280766,"position":1,"type":"quest","quest":"Heartwoven"}
+{"item_id":280872,"position":0,"type":"observed","note":"Tier 1, traded for a raid token; its boss is not known yet"}
+{"item_id":280875,"position":0,"type":"raid","raid":"The Barrow Deeps","boss":"Ravus and Darlissa","note":"Corrupted Gloves of the Sentinel"}
+{"item_id":280876,"position":0,"type":"raid","raid":"Hyjal Summit","boss":"Kathris the Haunted","note":"Corrupted Pauldrons of the Sentinel"}
+{"item_id":280877,"position":0,"type":"raid","raid":"Onyxia's Lair","boss":"Onyxia","note":"Corrupted Helm of the Sentinel"}
+{"item_id":280878,"position":0,"type":"raid","raid":"Hyjal Summit","boss":"Tracker Stillwind","note":"Corrupted Boots of the Sentinel"}
+{"item_id":280879,"position":0,"type":"raid","raid":"Hyjal Summit","boss":"The Wild King","note":"Corrupted Chestguard of the Sentinel"}
+{"item_id":280882,"position":0,"type":"raid","raid":"Hyjal Summit","boss":"Kathris the Haunted","note":"Corrupted Pauldrons of the Harbinger"}
+{"item_id":280883,"position":0,"type":"raid","raid":"Hyjal Summit","boss":"The Wild King","note":"Corrupted Chestguard of the Harbinger"}
+{"item_id":280886,"position":0,"type":"observed","note":"Tier 1, traded for a raid token; its boss is not known yet"}
+{"item_id":280887,"position":0,"type":"raid","raid":"Onyxia's Lair","boss":"Onyxia","note":"Corrupted Helm of the Harbinger"}
+{"item_id":280888,"position":0,"type":"raid","raid":"The Barrow Deeps","boss":"Ravus and Darlissa","note":"Corrupted Gloves of the Harbinger"}
+{"item_id":280889,"position":0,"type":"raid","raid":"Hyjal Summit","boss":"Tracker Stillwind","note":"Corrupted Boots of the Harbinger"}
+{"item_id":280893,"position":0,"type":"raid","raid":"The Barrow Deeps","boss":"Ravus and Darlissa","note":"Corrupted Gloves of the Warden"}
+{"item_id":280894,"position":0,"type":"raid","raid":"Hyjal Summit","boss":"Tracker Stillwind","note":"Corrupted Boots of the Warden"}
+{"item_id":280895,"position":0,"type":"observed","note":"Tier 1, traded for a raid token; its boss is not known yet"}
+{"item_id":280896,"position":0,"type":"raid","raid":"Hyjal Summit","boss":"The Wild King","note":"Corrupted Chestguard of the Warden"}
+{"item_id":280897,"position":0,"type":"raid","raid":"Hyjal Summit","boss":"Kathris the Haunted","note":"Corrupted Pauldrons of the Warden"}
+{"item_id":280898,"position":0,"type":"raid","raid":"Onyxia's Lair","boss":"Onyxia","note":"Corrupted Helm of the Warden"}
+{"item_id":280899,"position":0,"type":"raid","raid":"The Barrow Deeps","boss":"Ravus and Darlissa","note":"Corrupted Gloves of the Harbinger"}
+{"item_id":280900,"position":0,"type":"raid","raid":"Hyjal Summit","boss":"Tracker Stillwind","note":"Corrupted Boots of the Harbinger"}
+{"item_id":280901,"position":0,"type":"observed","note":"Tier 1, traded for a raid token; its boss is not known yet"}
+{"item_id":280902,"position":0,"type":"raid","raid":"Hyjal Summit","boss":"The Wild King","note":"Corrupted Chestguard of the Harbinger"}
+{"item_id":280903,"position":0,"type":"raid","raid":"Hyjal Summit","boss":"Kathris the Haunted","note":"Corrupted Pauldrons of the Harbinger"}
+{"item_id":280904,"position":0,"type":"raid","raid":"Onyxia's Lair","boss":"Onyxia","note":"Corrupted Helm of the Harbinger"}
+{"item_id":280905,"position":0,"type":"raid","raid":"The Barrow Deeps","boss":"Ravus and Darlissa","note":"Corrupted Gloves of the Harbinger"}
+{"item_id":280906,"position":0,"type":"raid","raid":"Hyjal Summit","boss":"Tracker Stillwind","note":"Corrupted Boots of the Harbinger"}
+{"item_id":280907,"position":0,"type":"observed","note":"Tier 1, traded for a raid token; its boss is not known yet"}
+{"item_id":280908,"position":0,"type":"raid","raid":"Hyjal Summit","boss":"The Wild King","note":"Corrupted Chestguard of the Harbinger"}
+{"item_id":280909,"position":0,"type":"raid","raid":"Hyjal Summit","boss":"Kathris the Haunted","note":"Corrupted Pauldrons of the Harbinger"}
+{"item_id":280910,"position":0,"type":"raid","raid":"Onyxia's Lair","boss":"Onyxia","note":"Corrupted Helm of the Harbinger"}
+{"item_id":280912,"position":0,"type":"raid","raid":"Hyjal Summit","boss":"The Wild King","note":"Corrupted Chestguard of the Sentinel"}
+{"item_id":280913,"position":0,"type":"raid","raid":"The Barrow Deeps","boss":"Ravus and Darlissa","note":"Corrupted Gloves of the Sentinel"}
+{"item_id":280914,"position":0,"type":"raid","raid":"Hyjal Summit","boss":"Tracker Stillwind","note":"Corrupted Boots of the Sentinel"}
+{"item_id":280915,"position":0,"type":"observed","note":"Tier 1, traded for a raid token; its boss is not known yet"}
+{"item_id":280917,"position":0,"type":"raid","raid":"Hyjal Summit","boss":"Kathris the Haunted","note":"Corrupted Pauldrons of the Sentinel"}
+{"item_id":280918,"position":0,"type":"raid","raid":"Onyxia's Lair","boss":"Onyxia","note":"Corrupted Helm of the Sentinel"}
+{"item_id":280919,"position":0,"type":"raid","raid":"Hyjal Summit","boss":"The Wild King","note":"Corrupted Chestguard of the Sentinel"}
+{"item_id":280920,"position":0,"type":"raid","raid":"The Barrow Deeps","boss":"Ravus and Darlissa","note":"Corrupted Gloves of the Sentinel"}
+{"item_id":280921,"position":0,"type":"raid","raid":"Hyjal Summit","boss":"Tracker Stillwind","note":"Corrupted Boots of the Sentinel"}
+{"item_id":280922,"position":0,"type":"observed","note":"Tier 1, traded for a raid token; its boss is not known yet"}
+{"item_id":280923,"position":0,"type":"raid","raid":"Hyjal Summit","boss":"Kathris the Haunted","note":"Corrupted Pauldrons of the Sentinel"}
+{"item_id":280924,"position":0,"type":"raid","raid":"Onyxia's Lair","boss":"Onyxia","note":"Corrupted Helm of the Sentinel"}
+{"item_id":280925,"position":0,"type":"raid","raid":"The Barrow Deeps","boss":"Ravus and Darlissa","note":"Corrupted Gloves of the Sentinel"}
+{"item_id":280926,"position":0,"type":"raid","raid":"Hyjal Summit","boss":"Tracker Stillwind","note":"Corrupted Boots of the Sentinel"}
+{"item_id":280927,"position":0,"type":"observed","note":"Tier 1, traded for a raid token; its boss is not known yet"}
+{"item_id":280928,"position":0,"type":"raid","raid":"Hyjal Summit","boss":"The Wild King","note":"Corrupted Chestguard of the Sentinel"}
+{"item_id":280929,"position":0,"type":"raid","raid":"Hyjal Summit","boss":"Kathris the Haunted","note":"Corrupted Pauldrons of the Sentinel"}
+{"item_id":280930,"position":0,"type":"raid","raid":"Onyxia's Lair","boss":"Onyxia","note":"Corrupted Helm of the Sentinel"}
+{"item_id":280931,"position":0,"type":"raid","raid":"The Barrow Deeps","boss":"Ravus and Darlissa","note":"Corrupted Gloves of the Sentinel"}
+{"item_id":280932,"position":0,"type":"raid","raid":"Hyjal Summit","boss":"Tracker Stillwind","note":"Corrupted Boots of the Sentinel"}
+{"item_id":280933,"position":0,"type":"observed","note":"Tier 1, traded for a raid token; its boss is not known yet"}
+{"item_id":280934,"position":0,"type":"raid","raid":"Hyjal Summit","boss":"The Wild King","note":"Corrupted Chestguard of the Sentinel"}
+{"item_id":280935,"position":0,"type":"raid","raid":"Hyjal Summit","boss":"Kathris the Haunted","note":"Corrupted Pauldrons of the Sentinel"}
+{"item_id":280936,"position":0,"type":"raid","raid":"Onyxia's Lair","boss":"Onyxia","note":"Corrupted Helm of the Sentinel"}
+{"item_id":280937,"position":0,"type":"raid","raid":"Onyxia's Lair","boss":"Onyxia","note":"Corrupted Helm of the Sentinel"}
+{"item_id":280938,"position":0,"type":"raid","raid":"The Barrow Deeps","boss":"Ravus and Darlissa","note":"Corrupted Gloves of the Sentinel"}
+{"item_id":280939,"position":0,"type":"raid","raid":"Hyjal Summit","boss":"Tracker Stillwind","note":"Corrupted Boots of the Sentinel"}
+{"item_id":280940,"position":0,"type":"observed","note":"Tier 1, traded for a raid token; its boss is not known yet"}
+{"item_id":280941,"position":0,"type":"raid","raid":"Hyjal Summit","boss":"The Wild King","note":"Corrupted Chestguard of the Sentinel"}
+{"item_id":280942,"position":0,"type":"raid","raid":"Hyjal Summit","boss":"Kathris the Haunted","note":"Corrupted Pauldrons of the Sentinel"}
+{"item_id":280944,"position":0,"type":"raid","raid":"Hyjal Summit","boss":"Kathris the Haunted","note":"Corrupted Pauldrons of the Harbinger"}
+{"item_id":280945,"position":0,"type":"raid","raid":"Hyjal Summit","boss":"Tracker Stillwind","note":"Corrupted Boots of the Harbinger"}
+{"item_id":280947,"position":0,"type":"observed","note":"Tier 1, traded for a raid token; its boss is not known yet"}
+{"item_id":280949,"position":0,"type":"raid","raid":"The Barrow Deeps","boss":"Ravus and Darlissa","note":"Corrupted Gloves of the Harbinger"}
+{"item_id":280950,"position":0,"type":"raid","raid":"Hyjal Summit","boss":"The Wild King","note":"Corrupted Chestguard of the Harbinger"}
+{"item_id":280951,"position":0,"type":"raid","raid":"Onyxia's Lair","boss":"Onyxia","note":"Corrupted Helm of the Harbinger"}
+{"item_id":280952,"position":0,"type":"raid","raid":"The Barrow Deeps","boss":"Ravus and Darlissa","note":"Corrupted Gloves of the Harbinger"}
+{"item_id":280953,"position":0,"type":"raid","raid":"Hyjal Summit","boss":"Tracker Stillwind","note":"Corrupted Boots of the Harbinger"}
+{"item_id":280954,"position":0,"type":"observed","note":"Tier 1, traded for a raid token; its boss is not known yet"}
+{"item_id":280955,"position":0,"type":"raid","raid":"Hyjal Summit","boss":"The Wild King","note":"Corrupted Chestguard of the Harbinger"}
+{"item_id":280956,"position":0,"type":"raid","raid":"Hyjal Summit","boss":"Kathris the Haunted","note":"Corrupted Pauldrons of the Harbinger"}
+{"item_id":280957,"position":0,"type":"raid","raid":"Onyxia's Lair","boss":"Onyxia","note":"Corrupted Helm of the Harbinger"}
+{"item_id":280958,"position":0,"type":"raid","raid":"The Barrow Deeps","boss":"Ravus and Darlissa","note":"Corrupted Gloves of the Harbinger"}
+{"item_id":280959,"position":0,"type":"raid","raid":"Hyjal Summit","boss":"Tracker Stillwind","note":"Corrupted Boots of the Harbinger"}
+{"item_id":280960,"position":0,"type":"observed","note":"Tier 1, traded for a raid token; its boss is not known yet"}
+{"item_id":280961,"position":0,"type":"raid","raid":"Hyjal Summit","boss":"The Wild King","note":"Corrupted Chestguard of the Harbinger"}
+{"item_id":280962,"position":0,"type":"raid","raid":"Hyjal Summit","boss":"Kathris the Haunted","note":"Corrupted Pauldrons of the Harbinger"}
+{"item_id":280963,"position":0,"type":"raid","raid":"Onyxia's Lair","boss":"Onyxia","note":"Corrupted Helm of the Harbinger"}
+{"item_id":280965,"position":0,"type":"raid","raid":"The Barrow Deeps","boss":"Ravus and Darlissa","note":"Corrupted Gloves of the Warden"}
+{"item_id":280967,"position":0,"type":"raid","raid":"Hyjal Summit","boss":"Tracker Stillwind","note":"Corrupted Boots of the Warden"}
+{"item_id":280971,"position":0,"type":"observed","note":"Tier 1, traded for a raid token; its boss is not known yet"}
+{"item_id":280974,"position":0,"type":"raid","raid":"Hyjal Summit","boss":"The Wild King","note":"Corrupted Chestguard of the Warden"}
+{"item_id":280976,"position":0,"type":"raid","raid":"Hyjal Summit","boss":"Kathris the Haunted","note":"Corrupted Pauldrons of the Warden"}
+{"item_id":280977,"position":0,"type":"raid","raid":"Onyxia's Lair","boss":"Onyxia","note":"Corrupted Helm of the Warden"}
+{"item_id":280986,"position":0,"type":"raid","raid":"Onyxia's Lair","boss":"Onyxia","note":"Corrupted Helm of the Warden"}
+{"item_id":280987,"position":0,"type":"raid","raid":"Hyjal Summit","boss":"Kathris the Haunted","note":"Corrupted Pauldrons of the Warden"}
+{"item_id":280988,"position":0,"type":"raid","raid":"Hyjal Summit","boss":"The Wild King","note":"Corrupted Chestguard of the Warden"}
+{"item_id":280989,"position":0,"type":"observed","note":"Tier 1, traded for a raid token; its boss is not known yet"}
+{"item_id":280990,"position":0,"type":"raid","raid":"Hyjal Summit","boss":"Tracker Stillwind","note":"Corrupted Boots of the Warden"}
+{"item_id":280991,"position":0,"type":"raid","raid":"The Barrow Deeps","boss":"Ravus and Darlissa","note":"Corrupted Gloves of the Warden"}
+{"item_id":280992,"position":0,"type":"raid","raid":"Onyxia's Lair","boss":"Onyxia","note":"Corrupted Helm of the Warden"}
+{"item_id":280993,"position":0,"type":"raid","raid":"Hyjal Summit","boss":"Kathris the Haunted","note":"Corrupted Pauldrons of the Warden"}
+{"item_id":280994,"position":0,"type":"raid","raid":"Hyjal Summit","boss":"The Wild King","note":"Corrupted Chestguard of the Warden"}
+{"item_id":280995,"position":0,"type":"observed","note":"Tier 1, traded for a raid token; its boss is not known yet"}
+{"item_id":280996,"position":0,"type":"raid","raid":"Hyjal Summit","boss":"Tracker Stillwind","note":"Corrupted Boots of the Warden"}
+{"item_id":280997,"position":0,"type":"raid","raid":"The Barrow Deeps","boss":"Ravus and Darlissa","note":"Corrupted Gloves of the Warden"}
+{"item_id":280998,"position":0,"type":"raid","raid":"Onyxia's Lair","boss":"Onyxia","note":"Corrupted Helm of the Warden"}
+{"item_id":280999,"position":0,"type":"raid","raid":"Hyjal Summit","boss":"Kathris the Haunted","note":"Corrupted Pauldrons of the Warden"}
+{"item_id":281000,"position":0,"type":"raid","raid":"Hyjal Summit","boss":"The Wild King","note":"Corrupted Chestguard of the Warden"}
+{"item_id":281001,"position":0,"type":"observed","note":"Tier 1, traded for a raid token; its boss is not known yet"}
+{"item_id":281002,"position":0,"type":"raid","raid":"Hyjal Summit","boss":"Tracker Stillwind","note":"Corrupted Boots of the Warden"}
+{"item_id":281003,"position":0,"type":"raid","raid":"The Barrow Deeps","boss":"Ravus and Darlissa","note":"Corrupted Gloves of the Warden"}
 {"item_id":281291,"position":0,"type":"quest","quest":"Baron Marinous"}
 {"item_id":281292,"position":0,"type":"quest","quest":"Baron Marinous"}
 {"item_id":281312,"position":0,"type":"quest","quest":"Stopping the Cycle"}
@@ -2548,6 +2840,7 @@
 {"item_id":2907,"position":0,"type":"quest","quest":"A Dark Threat Looms"}
 {"item_id":2915,"position":0,"type":"world","zone":"Blackrock Depths"}
 {"item_id":2915,"position":1,"type":"world","zone":"Burning Steppes"}
+{"item_id":291869,"position":0,"type":"raid","raid":"Hyjal Summit","boss":"Trash mobs"}
 {"item_id":2933,"position":0,"type":"quest","quest":"An Audience with the King"}
 {"item_id":2950,"position":0,"type":"quest","quest":"Return the Statuette"}
 {"item_id":3078,"position":0,"type":"dungeon","boss":"Lady Sarevess","dungeon":"Blackfathom Deeps"}

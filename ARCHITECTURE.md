@@ -291,6 +291,11 @@ erDiagram
         TEXT key PK
         TEXT source_id FK
     }
+    "boss_health_change" {
+        TEXT boss_id PK, FK
+        TEXT date PK
+        TEXT source_id FK
+    }
     "mechanic_kind" {
         TEXT id PK
     }
@@ -365,12 +370,16 @@ erDiagram
     "boss" ||--o{ "boss_target" : "boss_id"
     "source" ||--o{ "boss_value" : "source_id"
     "boss" ||--o{ "boss_value" : "boss_id"
+    "source" ||--o{ "boss_health_change" : "source_id"
+    "boss" ||--o{ "boss_health_change" : "boss_id"
     "mechanic_kind" ||--o{ "mechanic_access" : "kind"
     "mechanic_kind" ||--o{ "boss_window" : "kind"
     "boss" ||--o{ "boss_window" : "boss_id"
     "boss" ||--o{ "boss_add" : "boss_id"
 ```
 <!-- er-diagram:end -->
+
+**Boss kill times:** `boss_value.kill_seconds` keeps the measured median and the day it was measured. `boss_health_change` lists each health hotfix, and the export scales the health and kill time by every change from that day on (a `placeholder`, because it assumes the same raid damage). A new hotfix is one row; a new measurement replaces the value and its day.
 
 **Results** carry DPS, a per-ability breakdown and the list of placeholders used.
 

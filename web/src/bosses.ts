@@ -22,7 +22,7 @@ export interface Boss {
   fear_seconds?: Tagged<number>;
   /** Assumed mechanics: when they start, how often and how long, what they do and the share of players they hit. */
   mechanics?: Tagged<Mechanic[]>;
-  /** Onyxia's whelp waves: start in seconds after phase 2 begins, on the `phase_seconds` basis. */
+  /** Onyxia's whelp waves: start in seconds after phase 2 begins. */
   adds?: Tagged<{ phase: number; count: number; cleave: boolean; start: number; repeat_seconds: number; length_seconds: number }[]>;
   /** Boss health; not used by the simulation yet. */
   health?: Tagged<number>;
@@ -61,12 +61,10 @@ export function targetWindows(b: Boss): TargetWindow[] {
   for (const m of b.mechanics?.value ?? []) if (inReach(m)) for (const [x, y] of spansOf(m, kill)) spans.push({ a: x, b: y, n: m.count! });
   if (b.adds && b.phase_seconds) {
     const [air, land] = phaseTimes(b);
-    const [p1, p2, p3] = b.phase_seconds.value;
-    const scale = kill / (p1 + p2 + p3);
     for (const w of b.adds.value) {
       if (!w.cleave || w.phase !== 2) continue;
       // Waves spawn while she flies; whelps already up stay in reach for their lifetime.
-      for (let t = air + w.start * scale; t < land; t += (w.repeat_seconds || Infinity) * scale) spans.push({ a: t, b: Math.min(t + w.length_seconds, kill), n: w.count });
+      for (let t = air + w.start; t < land; t += w.repeat_seconds || Infinity) spans.push({ a: t, b: Math.min(t + w.length_seconds, kill), n: w.count });
     }
   }
   if (!spans.length) return [];

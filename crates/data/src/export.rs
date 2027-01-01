@@ -334,6 +334,48 @@ fn buffs(conn: &Connection, procs: &HashMap<String, Value>) -> Result<Value, Dat
     Ok(Value::Object(out))
 }
 
+/// A measured health or kill time after the boss's later health changes: both scale with the
+/// health, the kill time under the assumption that the raid's damage stays the same.
+fn after_health_changes(mut tagged: Value, row: &Row, changes: &[Row]) -> Value {
+    let Some(measured) = row.get("measured").map(text) else {
+        return tagged;
+    };
+    // A value measured on a change's day was measured before it.
+    let later: Vec<&Row> = changes
+        .iter()
+        .filter(|c| text(&c["date"]) >= measured)
+        .collect();
+    let (Some(value), false) = (row["value"].as_f64(), later.is_empty()) else {
+        return tagged;
+    };
+    let factor: f64 = later
+        .iter()
+        .map(|c| 1.0 + c["percent"].as_f64().unwrap_or(0.0) / 100.0)
+        .product();
+    let list: Vec<String> = later
+        .iter()
+        .map(|c| format!("{}% on {}", c["percent"], text(&c["date"])))
+        .collect();
+    let how = if text(&row["key"]) == "health" {
+        if tagged["status"] == "verified" {
+            tagged["status"] = "sourced".into();
+        }
+        ""
+    } else {
+        tagged["status"] = "placeholder".into();
+        " at the same raid damage"
+    };
+    let note = row.get("note").map(text).unwrap_or_default();
+    tagged["value"] = Value::from((value * factor).round() as i64);
+    tagged["note"] = format!(
+        "Estimate: {} measured by {measured}, then boss health {}{how}. {note}",
+        row["value"],
+        list.join(", ")
+    )
+    .into();
+    tagged
+}
+
 fn raids(conn: &Connection) -> Result<Value, DataError> {
     let targets = grouped(
         conn,
@@ -342,7 +384,12 @@ fn raids(conn: &Connection) -> Result<Value, DataError> {
     )?;
     let values = grouped(
         conn,
-        "SELECT boss_id, key, value, status, source, note FROM boss_value ORDER BY boss_id, position",
+        "SELECT boss_id, key, value, status, source, note, measured FROM boss_value ORDER BY boss_id, position",
+        1,
+    )?;
+    let changes = grouped(
+        conn,
+        "SELECT boss_id, date, percent FROM boss_health_change ORDER BY boss_id, date",
         1,
     )?;
     let windows = grouped(
@@ -390,7 +437,8 @@ fn raids(conn: &Connection) -> Result<Value, DataError> {
                     ),
                     _ => v["value"].clone(),
                 };
-                bo.insert(k, tagged(value, v, ""));
+                let after = changes.get(&id).map_or(&[][..], Vec::as_slice);
+                bo.insert(k, after_health_changes(tagged(value, v, ""), v, after));
             }
             // A target with no known NPC keeps its id and creature type as null.
             let ts = targets.get(&id).into_iter().flatten().map(|t| {
