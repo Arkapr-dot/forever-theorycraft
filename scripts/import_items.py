@@ -22,7 +22,7 @@ import urllib.error
 import urllib.request
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from item_effects import PROC_KINDS, classify  # noqa: E402
+from item_effects import CREATURES, PROC_KINDS, classify  # noqa: E402
 
 BASE = "https://foreverchanges.pro"
 UA = "forever-theorycraft item importer"
@@ -480,9 +480,17 @@ EQUIP_PATTERNS = [
     (r"Equip: Improves your chance to get a critical strike with spells by (\d+(?:\.\d+)?)%\.?", ("spell_crit_percent",)),
     (r"Equip: Improves your chance to hit with spells by (\d+(?:\.\d+)?)%\.?", ("spell_hit_percent",)),
     (r"Equip: Increases damage done by magical spells and effects by up to (\d+)\.?", ("spell_damage",)),
+    *((rf"Equip: Increases damage done by {s} spells and effects by up to (\d+)\.?", (s.lower() + "_spell_damage",))
+      for s in SCHOOLS),
+    *((rf"Equip: Increases damage done to {kinds} by magical spells and effects by up to (\d+)\.?", ("spell_damage_vs_" + c,))
+      for kinds, c in CREATURES.items()),
+    *((rf"Equip: Increases damage done by your spells and effects by up to (\d+) when fighting {kinds}\.?", ("spell_damage_vs_" + c,))
+      for kinds, c in CREATURES.items()),
     (r"Equip: Increases healing done by magical spells and effects by up to (\d+)\.?", ("healing",)),
     (r"Equip: Increases damage and healing done by magical spells and effects by up to (\d+)\.?",
      ("spell_damage", "healing")),
+    (r"Equip: Increases spell damage and healing by up to (\d+)\. Grants an additional (\d+) spell damage against Demons\.?",
+     ("spell_damage", "spell_damage_vs_demon")),
     (r"Equip: Increases healing done by spells and effects by up to (\d+)\.?", ("healing",)),
     (r"Equip: Increases healing done by up to (\d+) and damage done by up to (\d+) for all magical spells and effects\.?",
      ("healing", "spell_damage")),
@@ -501,6 +509,8 @@ EQUIP_PATTERNS = [
 EQUIP_PATTERNS = [(re.compile(p + "$", re.I), k) for p, k in EQUIP_PATTERNS]
 WEAPON_SKILLS = {"dagger", "sword", "two_handed_sword", "mace", "two_handed_mace", "axe", "two_handed_axe", "bow",
                  "crossbow", "gun", "staff", "polearm", "fist_weapon", "thrown", "wand"}
+CONDITIONAL_RE = (r"(Equip: .+?\.) (?:This effect is (?:doubled|tripled) |When you have not moved |In \w+ areas, gain |"
+                  r"Allows the acquisition of Scourgestones)")
 SKILL_RE = re.compile(r"^Equip: Increased ([A-Za-z' -]+?) \+(\d+)\.?$")
 PLAIN_RE = re.compile(r"^\+(\d+) (.+?)\.?$")
 PLAIN_NAMES = {"ranged attack power": "ranged_attack_power", "attack power": "attack_power",
@@ -585,11 +595,13 @@ def parse_tooltip(lines):
                               "Held In", "Soulbound", "Conjured", "Quest")) or line.endswith("\tQuest"):
             continue
         elif line.startswith("Equip:"):
+            # "+1% crit. This effect is doubled in Water.": the first sentence always counts.
+            always = re.match(CONDITIONAL_RE, line)
             for pat, keys in EQUIP_PATTERNS:
-                if m := pat.match(line):
+                if m := pat.match(always.group(1) if always else line):
                     for k, g in zip(keys, m.groups() if len(m.groups()) > 1 else [m.group(1)] * len(keys)):
                         add(k, float(g))
-                    if re.search(r"\.\s+\S", line):
+                    if re.search(r"\.\s+\S", line) and "Grants an additional" not in line:
                         effects.append(line)  # a further sentence (a zone bonus) stays as text
                     break
             else:

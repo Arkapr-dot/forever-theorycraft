@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Gear with damage for one school (Shadow, Fire, Frost, Nature, Arcane, Holy) or against one creature type now counts, on over 120 items and set bonuses that were ignored before. Only spells of that school get it; Frostfire Bolt takes the higher of its two schools (an assumption), and a warlock's demon gets its usual share. Gear with a zone bonus keeps its base stat.
 - Boss kill times follow the health hotfix of 16 December: 14 fights get 10 to 40% shorter (Onyxia 607 to 407 s, The Wild King 475 to 285 s), as estimates until kills after the hotfix are measured. Health hotfixes are rows of a new table, `boss_health_change`, so the next one is one row per boss.
 - 292 more items: raid drops known since 15 December, raid trash loot, the Barrow Deeps epics without a known boss and the raid-token pieces of every Tier 1 set; 81 raid items get their new item level.
 - Simulations and searches in the browser are about twice as fast with identical results: the fight loop looks only at running buffs and castable abilities, and the WASM engine is built for speed as well as size (37 kB more download, gzip).

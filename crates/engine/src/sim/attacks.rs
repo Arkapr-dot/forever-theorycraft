@@ -766,7 +766,7 @@ impl<'a> Model<'a> {
         let holy = a
             .holy_damage
             .map_or(0.0, |[lo, hi]| lo + rng.unit() * (hi - lo))
-            + a.spell_power_coefficient * self.spell_damage_now();
+            + a.spell_power_coefficient * (self.spell_damage_now() + self.sp_adjust[i]);
         // Consecrated Ground raises Holy spells, not a weapon strike's Holy part.
         let holy = if a.spell {
             holy * self.ground_factor.get()

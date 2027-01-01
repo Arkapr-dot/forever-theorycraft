@@ -511,7 +511,16 @@ pub fn apply_gear(
             "intellect" => out.intellect += v,
             "spirit" => out.spirit += v,
             "mp5" => out.mp5 += v,
-            "spell_damage" | "holy_spell_damage" if spells => out.gear_spell_power += v,
+            s if s.ends_with("_spell_damage") && (spells || casts) => {
+                add_school_spell_damage(&mut out, data, s, v)
+            }
+            "spell_damage" if spells => out.gear_spell_power += v,
+            // Spell damage against one creature type counts only against that boss.
+            s if s.starts_with("spell_damage_vs_") && (spells || casts) => {
+                if c.fight.is_creature(&s["spell_damage_vs_".len()..]) {
+                    out.gear_spell_power += v;
+                }
+            }
             "spell_crit_percent" if spells => out.gear_spell_crit_percent += v,
             "attack_power" => out.gear_attack_power += v,
             "ranged_attack_power" if ranged => out.gear_attack_power += v,
@@ -585,4 +594,17 @@ fn stack(stats: &mut BTreeMap<String, f64>, k: &str, v: f64) {
 /// Two attack speed bonuses in percent, combined: 1% and 1% give 2.01%.
 fn haste_sum(a: f64, b: f64) -> f64 {
     ((1.0 + a / 100.0) * (1.0 + b / 100.0) - 1.0) * 100.0
+}
+
+/// `<school>_spell_damage`: spell damage for the spells of one school. All of a paladin's spells
+/// are Holy and its strikes read the one number, so its Holy damage joins the general one.
+pub(crate) fn add_school_spell_damage(out: &mut Character, data: &ClassData, stat: &str, v: f64) {
+    let school = stat.trim_end_matches("_spell_damage");
+    if data.class == "paladin" && school == "holy" {
+        out.gear_spell_power += v;
+    } else {
+        *out.gear_school_spell_power
+            .entry(school.to_string())
+            .or_default() += v;
+    }
 }

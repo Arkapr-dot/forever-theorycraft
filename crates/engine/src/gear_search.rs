@@ -130,6 +130,7 @@ pub fn drop_stand_in_gear(c: &mut Character) {
     c.gear_haste_percent = 0.0;
     c.gear_hit_percent = 0.0;
     c.gear_spell_power = 0.0;
+    c.gear_school_spell_power.clear();
     c.gear_spell_crit_percent = 0.0;
     c.gear_dodge_reduction_percent = 0.0;
     c.gear_damage_percent = 0.0;

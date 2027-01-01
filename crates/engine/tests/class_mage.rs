@@ -95,3 +95,47 @@ fn picking_a_talent_without_effects_loads() {
     c.talents.insert("wand_specialization".into(), 2);
     derive_stats(&data(), &c).unwrap();
 }
+
+/// Spell damage of one school raises that school's spells only, and there by as much as
+/// general spell damage does.
+#[test]
+fn school_spell_damage_counts_for_its_school() {
+    let d = data();
+    let dps = |rotation: &str, general: f64, school: &[(&str, f64)]| {
+        let mut c =
+            Character::from_json(include_str!("../../../examples/human-mage-60.json")).unwrap();
+        c.rotation = vec![rotation.into()];
+        c.gear_spell_power += general;
+        for (s, v) in school {
+            c.gear_school_spell_power.insert(s.to_string(), *v);
+        }
+        c.fight.iterations = 50;
+        forever_engine::simulate(&d, &c).unwrap().dps_mean
+    };
+    for (spell, school, other) in [
+        ("fireball", "fire", "frost"),
+        ("frostbolt", "frost", "fire"),
+    ] {
+        let base = dps(spell, 0.0, &[]);
+        close(dps(spell, 0.0, &[(school, 100.0)]), dps(spell, 100.0, &[]));
+        close(dps(spell, 0.0, &[(other, 100.0)]), base);
+        assert!(dps(spell, 100.0, &[]) > base);
+    }
+}
+
+/// Frostfire Bolt is both Fire and Frost; the higher school bonus counts.
+#[test]
+fn frostfire_bolt_takes_the_higher_school() {
+    let d = data();
+    let dps = |fire: f64, frost: f64| {
+        let mut c =
+            Character::from_json(include_str!("../../../examples/human-mage-60.json")).unwrap();
+        c.rotation = vec!["frostfire_bolt".into()];
+        c.gear_school_spell_power.insert("fire".into(), fire);
+        c.gear_school_spell_power.insert("frost".into(), frost);
+        c.fight.iterations = 50;
+        forever_engine::simulate(&d, &c).unwrap().dps_mean
+    };
+    assert!(dps(0.0, 100.0) > dps(0.0, 0.0));
+    close(dps(100.0, 60.0), dps(0.0, 100.0));
+}

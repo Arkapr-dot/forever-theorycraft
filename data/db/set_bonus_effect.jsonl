@@ -69,17 +69,14 @@
 {"set_id":189,"bonus":0,"position":0,"text":"+8 All Resistances.","kind":"utility"}
 {"set_id":189,"bonus":2,"position":0,"text":"When struck in combat, has a 10% chance to remove a Disarm effect from yourself. Can only occur once every 60 sec.","kind":"utility"}
 {"set_id":189,"bonus":4,"position":0,"text":"Restores 15 health per 5 sec.","kind":"utility"}
-{"set_id":1968,"bonus":4,"position":0,"text":"Increases damage done by Holy spells and effects by up to 29.","kind":"spell"}
 {"set_id":1968,"bonus":0,"position":0,"text":"+10 Shadow Resistance.","kind":"utility"}
 {"set_id":1968,"bonus":2,"position":0,"text":"All party members within 30 yds are blessed, restoring 20 health every 5 sec.","kind":"utility"}
 {"set_id":2071,"bonus":0,"position":0,"text":"Your attacks have a chance to increase your Attack Power by 40 and your healing spells have a chance to increase your Intellect by 20 for 15 sec.","kind":"unknown"}
 {"set_id":2098,"bonus":1,"position":0,"text":"Reduces the cooldown of your Counterspell by 5 sec.","kind":"spell"}
-{"set_id":2098,"bonus":2,"position":0,"text":"Increases damage done by your spells and effects by up to 21 when fighting Elementals.","kind":"spell"}
 {"set_id":2098,"bonus":4,"position":0,"text":"Reduces the cooldown on Arcane Power by 60 sec, causes Combustion to last until you have dealt 4 critical strikes, and increases your chance to trigger Fingers of Frost by 5%.","kind":"unknown"}
 {"set_id":2099,"bonus":4,"position":0,"text":"Reduces the cost of your Eviscerate and Death Mark abilities by 5 Energy.","kind":"unknown","simulated":true}
 {"set_id":2099,"bonus":1,"position":0,"text":"Reduces the cooldown of your Kidney Shot ability by 3 sec.","kind":"utility"}
 {"set_id":2100,"bonus":1,"position":0,"text":"Reduces the cast time of your Banish spell by 1.5 sec.","kind":"spell"}
-{"set_id":2100,"bonus":2,"position":0,"text":"Increases damage done by your spells and effects by up to 21 when fighting Demons.","kind":"spell"}
 {"set_id":2100,"bonus":4,"position":0,"text":"Your Life Tap generates 20% more Mana at no additional Health cost.","kind":"spell"}
 {"set_id":2101,"bonus":1,"position":0,"text":"Reduces the cooldown of your Trap abilities by 3 sec.","kind":"utility"}
 {"set_id":2101,"bonus":4,"position":0,"text":"Reduces the cooldown of your Aimed Shot, Multi-Shot, and Strider Kick abilities by 1 sec.","kind":"utility"}
@@ -92,7 +89,6 @@
 {"set_id":2104,"bonus":3,"position":0,"text":"Reduces the cooldown of your Penance and Prayer of Mending spells by 1 sec.","kind":"spell"}
 {"set_id":2104,"bonus":0,"position":0,"text":"Increases Spirit by 10.","kind":"utility"}
 {"set_id":2105,"bonus":1,"position":0,"text":"Increases the duration of your Shackle Undead spell by 10 sec.","kind":"spell"}
-{"set_id":2105,"bonus":2,"position":0,"text":"Increases damage done by your spells and effects by up to 21 when fighting Undead.","kind":"spell"}
 {"set_id":2105,"bonus":4,"position":0,"text":"Reduces the cooldown of your Shadow Word: Death spell by 3 sec.","kind":"spell"}
 {"set_id":2106,"bonus":1,"position":0,"text":"Reduces the cooldown of your Hammer of Justice spell by 5 sec.","kind":"spell"}
 {"set_id":2106,"bonus":4,"position":0,"text":"Reduces the cooldown of your Judgement spell by 0.5 sec.","kind":"spell"}
@@ -108,7 +104,6 @@
 {"set_id":2110,"bonus":1,"position":0,"text":"Increases the radius of effect of your beneficial Air and Earth totems by 10 yds.","kind":"utility"}
 {"set_id":2110,"bonus":4,"position":0,"text":"Reduces the cooldown of your Stormstrike ability by 0.5 sec.","kind":"utility"}
 {"set_id":2111,"bonus":1,"position":0,"text":"Reduces the cooldown of your Earthbind Totem spell by 2 sec.","kind":"spell"}
-{"set_id":2111,"bonus":2,"position":0,"text":"Increases damage done by your spells and effects by up to 21 when fighting Elementals.","kind":"spell"}
 {"set_id":2111,"bonus":4,"position":0,"text":"Reduces the cooldown of your Lightning Mastery spell by 30 sec.","kind":"spell"}
 {"set_id":2112,"bonus":1,"position":0,"text":"Increases the range of your Rebirth spell by 15 yards and reduces its Mana cost by 50%.","kind":"spell"}
 {"set_id":2112,"bonus":3,"position":0,"text":"Reduces the cooldown of your Swiftmend spell by 3.0 sec.","kind":"spell"}
@@ -117,13 +112,11 @@
 {"set_id":2113,"bonus":1,"position":0,"text":"Reduces the cooldown on your Challenging Roar ability by 300 sec.","kind":"utility"}
 {"set_id":2113,"bonus":3,"position":0,"text":"Reduces the cooldown of your Barkskin ability by 20 sec.","kind":"utility"}
 {"set_id":2114,"bonus":1,"position":0,"text":"Reduces the cooldown of your Nature's Grasp spell by 15 sec.","kind":"spell"}
-{"set_id":2114,"bonus":2,"position":0,"text":"Increases damage done by your spells and effects by up to 21 when fighting Demons.","kind":"spell"}
 {"set_id":2114,"bonus":4,"position":0,"text":"Increases the duration of your Insect Swarm spell by 4 sec.","kind":"spell"}
 {"set_id":2115,"bonus":1,"position":0,"text":"Your Hibernate spell is now castable in Cat Form and its cast time is reduced by 1.5 sec while you are in Cat Form, but Hibernate gains a cooldown of 15 sec.","kind":"spell"}
 {"set_id":2115,"bonus":4,"position":0,"text":"Reduces the cooldown of your Shifting Power ability by 1.0 sec.","kind":"utility"}
 {"set_id":2136,"bonus":3,"position":0,"text":"Melee attacks have a chance to increase your Critical Strike chance by 2% for 20 sec. This effect is doubled in swamps.","kind":"unknown"}
 {"set_id":2136,"bonus":0,"position":0,"text":"+10 Fire Resistance.","kind":"utility"}
-{"set_id":241,"bonus":1,"position":0,"text":"Increases damage done to Dragonkin by magical spells and effects by up to 53.","kind":"spell"}
 {"set_id":241,"bonus":0,"position":0,"text":"+10 All Resistances.","kind":"utility"}
 {"set_id":261,"bonus":1,"position":0,"text":"Improves your chance to get a critical strike by 1.0%. This effect is doubled at Night.","kind":"unknown"}
 {"set_id":261,"bonus":2,"position":0,"text":"1% chance on a melee hit to call forth the spirit of Eskhandar to protect you in battle for 2 min.","kind":"utility"}

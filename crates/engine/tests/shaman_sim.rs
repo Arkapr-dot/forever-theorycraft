@@ -338,7 +338,7 @@ fn orc_shaman_example_is_legal_and_matches_its_golden() {
     assert!((a.dps_mean - GOLDEN_DPS).abs() < 1e-6, "dps {}", a.dps_mean);
 }
 
-const GOLDEN_DPS: f64 = 292.530272986998;
+const GOLDEN_DPS: f64 = 293.4594137799988;
 
 #[test]
 fn a_debuff_that_a_spell_uses_up_stops_counting_toward_its_uptime() {
@@ -352,4 +352,23 @@ fn a_debuff_that_a_spell_uses_up_stops_counting_toward_its_uptime() {
     assert_eq!(source(&r, "earth_shock").casts, 1.0);
     let up = r.buffs.iter().find(|b| b.name == "Stormstrike").unwrap();
     close(up.uptime_percent, 37.5);
+}
+
+/// Lightning Bolt is Nature: Nature spell damage raises it as general spell damage does.
+#[test]
+fn nature_spell_damage_raises_lightning_bolt() {
+    let dps = |general: f64, school: &str| {
+        let mut c =
+            Character::from_json(include_str!("../../../examples/orc-shaman-60.json")).unwrap();
+        c.gear.clear();
+        c.enchants.clear();
+        c.buffs.clear();
+        c.rotation = vec!["lightning_bolt".into()];
+        c.gear_spell_power += general;
+        c.gear_school_spell_power.insert(school.into(), 200.0);
+        c.fight.iterations = 50;
+        simulate(&data(), &c).unwrap().dps_mean
+    };
+    assert!(dps(0.0, "nature") > dps(0.0, "fire"));
+    close(dps(0.0, "nature"), dps(200.0, "fire"));
 }

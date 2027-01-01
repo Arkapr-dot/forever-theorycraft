@@ -56,3 +56,9 @@
 {"id":"weapon_damage_vs_elemental"}
 {"id":"attack_power_vs_giant"}
 {"id":"skill_mace"}
+{"id":"spell_damage_vs_beast"}
+{"id":"spell_damage_vs_demon"}
+{"id":"spell_damage_vs_dragonkin"}
+{"id":"spell_damage_vs_elemental"}
+{"id":"spell_damage_vs_humanoid"}
+{"id":"spell_damage_vs_undead"}
