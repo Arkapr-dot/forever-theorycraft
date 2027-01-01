@@ -19,8 +19,8 @@
 {"boss_id":"council_of_thorns","position":0,"start":33,"repeat_seconds":34,"length_seconds":4,"kind":"move","affected":0.55}
 {"boss_id":"council_of_thorns","position":1,"start":20,"repeat_seconds":21,"length_seconds":1,"kind":"pause","affected":0.1}
 {"boss_id":"council_of_thorns","position":2,"start":70,"repeat_seconds":70,"length_seconds":2,"kind":"swap","affected":0.4}
-{"boss_id":"elder_minderel","position":0,"start":0,"repeat_seconds":0,"length_seconds":108,"kind":"adds","affected":1,"count":2,"cleave":false,"add_status":"placeholder","add_source":"combat-log-hyjal: 135 s, shortened with the adds' 20% less health after the hotfix of 16 Dec 2026 (foreverchanges.pro/patch-notes)","target":1}
-{"boss_id":"elder_minderel","position":1,"start":116,"repeat_seconds":23,"length_seconds":3,"kind":"move","affected":0.35}
+{"boss_id":"elder_minderel","position":0,"start":0,"repeat_seconds":0,"length_seconds":82,"kind":"adds","affected":1,"count":2,"cleave":false,"add_status":"placeholder","add_source":"combat-log-hyjal: 180 s of a 520 s kill, the same share of the 238 s kill","target":1}
+{"boss_id":"elder_minderel","position":1,"start":90,"repeat_seconds":23,"length_seconds":3,"kind":"move","affected":0.35}
 {"boss_id":"elder_tangleclaw","position":0,"start":14,"repeat_seconds":46,"length_seconds":6,"kind":"adds","affected":0.6,"count":2,"cleave":true,"add_status":"placeholder","add_source":"fc-raids-adds"}
 {"boss_id":"elder_tangleclaw","position":1,"start":"70%","repeat_seconds":0,"length_seconds":10,"kind":"adds","affected":0.8,"count":2,"cleave":true,"add_status":"placeholder","add_source":"fc-raids-adds"}
 {"boss_id":"elder_tangleclaw","position":2,"start":36,"repeat_seconds":46,"length_seconds":4,"kind":"pause","affected":0.1}

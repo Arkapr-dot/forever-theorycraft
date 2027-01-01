@@ -18,10 +18,10 @@
       "note": "Estimate: 623953 measured by 2026-12-15, then boss health -14% on 2026-12-16. Forever boss health from the encounter guide; may be rounded. Not used by the simulation yet."
      },
      "kill_seconds": {
-      "value": 127,
-      "status": "placeholder",
-      "source": "PullPlan raid progress (pullplan.net/raid-progress.html), via forever-raids research",
-      "note": "Estimate: 148 measured by 2026-12-15, then boss health -14% on 2026-12-16 at the same raid damage. Median of each group's best kill after the 10 Dec 2026 changes (994 groups, list capped at the fastest 1,000): biased fast. Older public kills, launch week and mixed builds: median 2:53 (106 kills)."
+      "value": 97,
+      "status": "sourced",
+      "source": "PullPlan raid progress (https://pullplan.net/raid-progress.html), Warcraft Logs data of 23 Dec 2026",
+      "note": "Median of each group's fastest kill since 10 Dec 2026 (1000 kills). The list holds only the fastest 1,000 groups and some kills from before the 16 Dec hotfix, so a normal raid night takes longer."
      },
      "level_diff": {
       "value": 3,
@@ -99,10 +99,10 @@
       "note": "Forever boss health from the encounter guide; may be rounded. Not used by the simulation yet."
      },
      "kill_seconds": {
-      "value": 171,
+      "value": 129,
       "status": "sourced",
-      "source": "PullPlan raid progress (pullplan.net/raid-progress.html), via forever-raids research",
-      "note": "Median of each group's best kill after the 10 Dec 2026 changes (999 groups, list capped at the fastest 1,000): biased fast. Older public kills, launch week and mixed builds: median 3:20 (85 kills)."
+      "source": "PullPlan raid progress (https://pullplan.net/raid-progress.html), Warcraft Logs data of 23 Dec 2026",
+      "note": "Median of each group's fastest kill since 10 Dec 2026 (1000 kills). The list holds only the fastest 1,000 groups and some kills from before the 16 Dec hotfix, so a normal raid night takes longer."
      },
      "enrage_seconds": {
       "value": 300,
@@ -184,10 +184,10 @@
       "note": "Estimate: 860000 measured by 2026-12-15, then boss health -20% on 2026-12-16. Forever boss health from the encounter guide; may be rounded. Not used by the simulation yet."
      },
      "kill_seconds": {
-      "value": 154,
-      "status": "placeholder",
-      "source": "PullPlan raid progress (pullplan.net/raid-progress.html), via forever-raids research",
-      "note": "Estimate: 193 measured by 2026-12-15, then boss health -20% on 2026-12-16 at the same raid damage. Median of each group's best kill after the 10 Dec 2026 changes (881 groups, list capped at the fastest 1,000): biased fast. Older public kills, launch week and mixed builds: median 3:36 (99 kills)."
+      "value": 129,
+      "status": "sourced",
+      "source": "PullPlan raid progress (https://pullplan.net/raid-progress.html), Warcraft Logs data of 23 Dec 2026",
+      "note": "Median of each group's fastest kill since 10 Dec 2026 (1000 kills). The list holds only the fastest 1,000 groups and some kills from before the 16 Dec hotfix, so a normal raid night takes longer."
      },
      "level_diff": {
       "value": 3,
@@ -244,10 +244,10 @@
       "note": "Estimate: 857340 measured by 2026-12-15, then boss health -10% on 2026-12-16. Forever boss health from the encounter guide; may be rounded. Not used by the simulation yet."
      },
      "kill_seconds": {
-      "value": 170,
-      "status": "placeholder",
-      "source": "PullPlan raid progress (pullplan.net/raid-progress.html), via forever-raids research",
-      "note": "Estimate: 189 measured by 2026-12-15, then boss health -10% on 2026-12-16 at the same raid damage. Median of each group's best kill after the 10 Dec 2026 changes (961 groups, list capped at the fastest 1,000): biased fast. Older public kills, launch week and mixed builds: median 3:35 (97 kills)."
+      "value": 141,
+      "status": "sourced",
+      "source": "PullPlan raid progress (https://pullplan.net/raid-progress.html), Warcraft Logs data of 23 Dec 2026",
+      "note": "Median of each group's fastest kill since 10 Dec 2026 (1000 kills). The list holds only the fastest 1,000 groups and some kills from before the 16 Dec hotfix, so a normal raid night takes longer."
      },
      "level_diff": {
       "value": 3,
@@ -319,10 +319,10 @@
       "note": "Estimate: 572000 measured by 2026-12-15, then boss health -10% on 2026-12-16. Forever boss health from the encounter guide; may be rounded. Not used by the simulation yet."
      },
      "kill_seconds": {
-      "value": 170,
-      "status": "placeholder",
-      "source": "PullPlan raid progress (pullplan.net/raid-progress.html), via forever-raids research",
-      "note": "Estimate: 189 measured by 2026-12-15, then boss health -10% on 2026-12-16 at the same raid damage. Median of each group's best kill after the 10 Dec 2026 changes (995 groups, list capped at the fastest 1,000): biased fast. Older public kills, launch week and mixed builds: median 3:52 (92 kills)."
+      "value": 134,
+      "status": "sourced",
+      "source": "PullPlan raid progress (https://pullplan.net/raid-progress.html), Warcraft Logs data of 23 Dec 2026",
+      "note": "Median of each group's fastest kill since 10 Dec 2026 (1000 kills). The list holds only the fastest 1,000 groups and some kills from before the 16 Dec hotfix, so a normal raid night takes longer."
      },
      "level_diff": {
       "value": 3,
@@ -472,10 +472,10 @@
       "note": "Maximum health in the log. Not used by the simulation yet."
      },
      "kill_seconds": {
-      "value": 162,
+      "value": 135,
       "status": "sourced",
-      "source": "PullPlan raid progress (pullplan.net/raid-progress.html), via forever-raids research",
-      "note": "Median of each group's best kill after the 10 Dec 2026 changes (941 groups, list capped at the fastest 1,000): biased fast. Older public kills, launch week and mixed builds: median 3:32 (74 kills)."
+      "source": "PullPlan raid progress (https://pullplan.net/raid-progress.html), Warcraft Logs data of 23 Dec 2026",
+      "note": "Median of each group's fastest kill since 10 Dec 2026 (1000 kills). The list holds only the fastest 1,000 groups and some kills from before the 16 Dec hotfix, so a normal raid night takes longer."
      },
      "level_diff": {
       "value": 3,
@@ -556,10 +556,10 @@
       "note": "Maximum health in the log. Not used by the simulation yet."
      },
      "kill_seconds": {
-      "value": 193,
+      "value": 143,
       "status": "sourced",
-      "source": "PullPlan raid progress (pullplan.net/raid-progress.html), via forever-raids research",
-      "note": "Median of each group's best kill after the 10 Dec 2026 changes (641 groups, list capped at the fastest 1,000): biased fast. Older public kills, launch week and mixed builds: median 3:45 (70 kills)."
+      "source": "PullPlan raid progress (https://pullplan.net/raid-progress.html), Warcraft Logs data of 23 Dec 2026",
+      "note": "Median of each group's fastest kill since 10 Dec 2026 (992 kills). The list holds only the fastest 1,000 groups and some kills from before the 16 Dec hotfix, so a normal raid night takes longer."
      },
      "level_diff": {
       "value": 3,
@@ -645,10 +645,10 @@
       "note": "Estimate: 2405315 measured by 2026-12-16, then boss health -40% on 2026-12-16. Vaelorian 809,710 (from the pull), Basaltus 881,155 (from about 47 s) and Astraea 714,450 (from about 119 s); trash waves about every 60 s come on top. Not used by the simulation yet."
      },
      "kill_seconds": {
-      "value": 213,
-      "status": "placeholder",
-      "source": "PullPlan raid progress (pullplan.net/raid-progress.html), via forever-raids research",
-      "note": "Estimate: 355 measured by 2026-12-15, then boss health -40% on 2026-12-16 at the same raid damage. Median of each group's best kill after the 10 Dec 2026 changes (804 groups, list capped at the fastest 1,000): biased fast. Older public kills, launch week and mixed builds: median 6:07 (52 kills)."
+      "value": 173,
+      "status": "sourced",
+      "source": "PullPlan raid progress (https://pullplan.net/raid-progress.html), Warcraft Logs data of 23 Dec 2026",
+      "note": "Median of each group's fastest kill since 10 Dec 2026 (1000 kills). The list holds only the fastest 1,000 groups and some kills from before the 16 Dec hotfix, so a normal raid night takes longer."
      },
      "level_diff": {
       "value": 3,
@@ -742,10 +742,10 @@
       "note": "Estimate: 2829222 measured by 2026-12-16, then boss health -30% on 2026-12-16. Maximum health in the log; Sylvestris and Stormwraith share it (Stormwraith first seen at 79%). Not used by the simulation yet."
      },
      "kill_seconds": {
-      "value": 207,
-      "status": "placeholder",
-      "source": "PullPlan raid progress (pullplan.net/raid-progress.html), via forever-raids research",
-      "note": "Estimate: 296 measured by 2026-12-15, then boss health -30% on 2026-12-16 at the same raid damage. Median of each group's best kill after the 10 Dec 2026 changes (839 groups, list capped at the fastest 1,000): biased fast. Older public kills, launch week and mixed builds: median 5:09 (45 kills)."
+      "value": 166,
+      "status": "sourced",
+      "source": "PullPlan raid progress (https://pullplan.net/raid-progress.html), Warcraft Logs data of 23 Dec 2026",
+      "note": "Median of each group's fastest kill since 10 Dec 2026 (1000 kills). The list holds only the fastest 1,000 groups and some kills from before the 16 Dec hotfix, so a normal raid night takes longer."
      },
      "level_diff": {
       "value": 3,
@@ -818,10 +818,10 @@
       "note": "Estimate: 1287725 measured by 2026-12-16, then boss health -10% on 2026-12-16. Maximum health in the log. Not used by the simulation yet."
      },
      "kill_seconds": {
-      "value": 138,
-      "status": "placeholder",
-      "source": "PullPlan raid progress (pullplan.net/raid-progress.html), via forever-raids research",
-      "note": "Estimate: 153 measured by 2026-12-15, then boss health -10% on 2026-12-16 at the same raid damage. Median of each group's best kill after the 10 Dec 2026 changes (931 groups, list capped at the fastest 1,000): biased fast. Older public kills, launch week and mixed builds: median 2:25 (40 kills)."
+      "value": 110,
+      "status": "sourced",
+      "source": "PullPlan raid progress (https://pullplan.net/raid-progress.html), Warcraft Logs data of 23 Dec 2026",
+      "note": "Median of each group's fastest kill since 10 Dec 2026 (1000 kills). The list holds only the fastest 1,000 groups and some kills from before the 16 Dec hotfix, so a normal raid night takes longer."
      },
      "level_diff": {
       "value": 3,
@@ -906,10 +906,10 @@
       "note": "Estimate: 1428900 measured by 2026-12-16, then boss health -20% on 2026-12-16. Maximum health in the log. Not used by the simulation yet."
      },
      "kill_seconds": {
-      "value": 312,
-      "status": "placeholder",
-      "source": "PullPlan raid progress (pullplan.net/raid-progress.html), via forever-raids research",
-      "note": "Estimate: 390 measured by 2026-12-15, then boss health -20% on 2026-12-16 at the same raid damage. Median of each group's best kill after the 10 Dec 2026 changes (629 groups): biased fast. Older public kills, launch week and mixed builds: median 6:03 (31 kills)."
+      "value": 238,
+      "status": "sourced",
+      "source": "PullPlan raid progress (https://pullplan.net/raid-progress.html), Warcraft Logs data of 23 Dec 2026",
+      "note": "Median of each group's fastest kill since 10 Dec 2026 (1000 kills). The list holds only the fastest 1,000 groups and some kills from before the 16 Dec hotfix, so a normal raid night takes longer."
      },
      "level_diff": {
       "value": 3,
@@ -928,17 +928,17 @@
        {
         "start": 0,
         "repeat_seconds": 0,
-        "length_seconds": 108,
+        "length_seconds": 82,
         "kind": "adds",
         "affected": 1,
         "count": 2,
         "cleave": false,
         "add_status": "placeholder",
-        "add_source": "combat-log-hyjal: 135 s, shortened with the adds' 20% less health after the hotfix of 16 Dec 2026 (foreverchanges.pro/patch-notes)",
+        "add_source": "combat-log-hyjal: 180 s of a 520 s kill, the same share of the 238 s kill",
         "target": 1
        },
        {
-        "start": 116,
+        "start": 90,
         "repeat_seconds": 23,
         "length_seconds": 3,
         "kind": "move",
@@ -947,7 +947,7 @@
       ],
       "status": "placeholder",
       "source": "forever-raids research (scenario model, engine.mjs and research.json)",
-      "note": "Assumed mechanic timings: start in seconds, as a share of the kill time (\"25%\") or before the end (\"end-10\"); repeat 0 means once; affected is the share of players it hits. What each mechanic allows comes from mechanic_access. Not measured. Add count and cleave (count, cleave, add_status, add_source): foreverchanges.pro gives no add counts for this boss, so 2 adds that cleave is a placeholder. Opening: the raid kills the two huntresses (level 63, 2517 armor, from the log) and Minderel is not hit; in the log the first hit on her came 180 s into a 520 s kill, so 135 s of a 390 s kill; 108 s after the hotfix of 16 Dec 2026 (foreverchanges.pro/patch-notes) cut the huntresses' health by 20%."
+      "note": "Assumed mechanic timings: start in seconds, as a share of the kill time (\"25%\") or before the end (\"end-10\"); repeat 0 means once; affected is the share of players it hits. What each mechanic allows comes from mechanic_access. Not measured. Add count and cleave (count, cleave, add_status, add_source): foreverchanges.pro gives no add counts for this boss, so 2 adds that cleave is a placeholder. Opening: the raid kills the two huntresses (level 63, 2517 armor, from the log) and Minderel is not hit; in the log the first hit on her came 180 s into a 520 s kill, so 82 s of a 238 s kill (both after the 16 Dec 2026 health cut of 20%)."
      },
      "targets": [
       {
@@ -983,10 +983,10 @@
       "note": "Estimate: 2310000 measured by 2026-12-15, then boss health -30% on 2026-12-16. Forever boss health from the encounter guide; may be rounded. Not used by the simulation yet."
      },
      "kill_seconds": {
-      "value": 181,
-      "status": "placeholder",
-      "source": "PullPlan raid progress (pullplan.net/raid-progress.html), via forever-raids research",
-      "note": "Estimate: 258 measured by 2026-12-15, then boss health -30% on 2026-12-16 at the same raid damage. Median of each group's best kill after the 10 Dec 2026 changes (311 groups): biased fast. Older public kills, launch week and mixed builds: median 4:10 (17 kills)."
+      "value": 145,
+      "status": "sourced",
+      "source": "PullPlan raid progress (https://pullplan.net/raid-progress.html), Warcraft Logs data of 23 Dec 2026",
+      "note": "Median of each group's fastest kill since 10 Dec 2026 (1000 kills). The list holds only the fastest 1,000 groups and some kills from before the 16 Dec hotfix, so a normal raid night takes longer."
      },
      "enrage_seconds": {
       "value": 270,
@@ -1070,10 +1070,10 @@
       "note": "Estimate: 1581270 measured by 2026-12-16, then boss health -35% on 2026-12-16. Maximum health in the log. Not used by the simulation yet."
      },
      "kill_seconds": {
-      "value": 137,
-      "status": "placeholder",
-      "source": "PullPlan raid progress (pullplan.net/raid-progress.html), via forever-raids research",
-      "note": "Estimate: 211 measured by 2026-12-15, then boss health -35% on 2026-12-16 at the same raid damage. Median of each group's best kill after the 10 Dec 2026 changes (928 groups, list capped at the fastest 1,000): biased fast. Older public kills, launch week and mixed builds: median 3:54 (65 kills)."
+      "value": 103,
+      "status": "sourced",
+      "source": "PullPlan raid progress (https://pullplan.net/raid-progress.html), Warcraft Logs data of 23 Dec 2026",
+      "note": "Median of each group's fastest kill since 10 Dec 2026 (1000 kills). The list holds only the fastest 1,000 groups and some kills from before the 16 Dec hotfix, so a normal raid night takes longer."
      },
      "level_diff": {
       "value": 3,
@@ -1130,10 +1130,10 @@
       "note": "Gharalis has two lives of 600,138 (back to full about 35 s after the first death) and Kathris (619,190) joins at about 69 s. Not used by the simulation yet."
      },
      "kill_seconds": {
-      "value": 182,
+      "value": 153,
       "status": "sourced",
-      "source": "PullPlan raid progress (pullplan.net/raid-progress.html), via forever-raids research",
-      "note": "Median of each group's best kill after the 10 Dec 2026 changes (696 groups, list capped at the fastest 1,000): biased fast. Older public kills, launch week and mixed builds: median 3:19 (58 kills)."
+      "source": "PullPlan raid progress (https://pullplan.net/raid-progress.html), Warcraft Logs data of 23 Dec 2026",
+      "note": "Median of each group's fastest kill since 10 Dec 2026 (995 kills). The list holds only the fastest 1,000 groups and some kills from before the 16 Dec hotfix, so a normal raid night takes longer."
      },
      "level_diff": {
       "value": 3,
@@ -1199,10 +1199,10 @@
       "note": "Estimate: 1795500 measured by 2026-12-16, then boss health -20% on 2026-12-16. The encounter starts at 40% of 4,488,750 maximum health, so 1,795,500 is taken. Not used by the simulation yet."
      },
      "kill_seconds": {
-      "value": 151,
-      "status": "placeholder",
-      "source": "PullPlan raid progress (pullplan.net/raid-progress.html), via forever-raids research",
-      "note": "Estimate after the 16 Dec 2026 hotfix at the same raid damage: 231 s before it, of which 56 s in soul phases (now 11 s) and 175 s on the boss (20% less health): 175 x 0.8 + 11. Before it: Median of each group's best kill after the 10 Dec 2026 changes (768 groups, list capped at the fastest 1,000): biased fast. Older public kills, launch week and mixed builds: median 4:02 (35 kills)."
+      "value": 143,
+      "status": "sourced",
+      "source": "PullPlan raid progress (https://pullplan.net/raid-progress.html), Warcraft Logs data of 23 Dec 2026",
+      "note": "Median of each group's fastest kill since 10 Dec 2026 (1000 kills). The list holds only the fastest 1,000 groups and some kills from before the 16 Dec hotfix, so a normal raid night takes longer."
      },
      "level_diff": {
       "value": 3,
@@ -1293,10 +1293,10 @@
       "note": "Estimate: 2500000 measured by 2026-12-15, then boss health -15% on 2026-12-16. Forever boss health from the encounter guide; may be rounded. Not used by the simulation yet."
      },
      "kill_seconds": {
-      "value": 250,
-      "status": "placeholder",
-      "source": "PullPlan raid progress (pullplan.net/raid-progress.html), via forever-raids research",
-      "note": "Estimate: 294 measured by 2026-12-15, then boss health -15% on 2026-12-16 at the same raid damage. Median of each group's best kill after the 10 Dec 2026 changes (140 groups): biased fast. Older public kills, launch week and mixed builds: median 5:03 (8 kills)."
+      "value": 228,
+      "status": "sourced",
+      "source": "PullPlan raid progress (https://pullplan.net/raid-progress.html), Warcraft Logs data of 23 Dec 2026",
+      "note": "Median of each group's fastest kill since 10 Dec 2026 (1000 kills). The list holds only the fastest 1,000 groups and some kills from before the 16 Dec hotfix, so a normal raid night takes longer."
      },
      "level_diff": {
       "value": 3,
@@ -1395,10 +1395,10 @@
       "note": "Estimate: 3000000 measured by 2026-12-15, then boss health -20% on 2026-12-16. Forever boss health from the encounter guide; may be rounded. Not used by the simulation yet."
      },
      "kill_seconds": {
-      "value": 240,
-      "status": "placeholder",
-      "source": "PullPlan raid progress (pullplan.net/raid-progress.html), via forever-raids research",
-      "note": "Estimate: 300 measured by 2026-12-15, then boss health -20% on 2026-12-16 at the same raid damage. Median of each group's best kill after the 10 Dec 2026 changes (129 groups): biased fast. Older public kills, launch week and mixed builds: median 4:59 (7 kills)."
+      "value": 203,
+      "status": "sourced",
+      "source": "PullPlan raid progress (https://pullplan.net/raid-progress.html), Warcraft Logs data of 23 Dec 2026",
+      "note": "Median of each group's fastest kill since 10 Dec 2026 (1000 kills). The list holds only the fastest 1,000 groups and some kills from before the 16 Dec hotfix, so a normal raid night takes longer."
      },
      "level_diff": {
       "value": 3,
@@ -1486,10 +1486,10 @@
       "note": "Estimate: 4000000 measured by 2026-12-15, then boss health -40% on 2026-12-16. Forever boss health from the encounter guide; may be rounded. Not used by the simulation yet."
      },
      "kill_seconds": {
-      "value": 285,
-      "status": "placeholder",
-      "source": "PullPlan raid progress (pullplan.net/raid-progress.html), via forever-raids research",
-      "note": "Estimate: 475 measured by 2026-12-15, then boss health -40% on 2026-12-16 at the same raid damage. Median of each group's best kill after the 10 Dec 2026 changes (28 groups): biased fast. Older public kills, launch week and mixed builds: median 8:14 (3 kills). Small sample."
+      "value": 251,
+      "status": "sourced",
+      "source": "PullPlan raid progress (https://pullplan.net/raid-progress.html), Warcraft Logs data of 23 Dec 2026",
+      "note": "Median of each group's fastest kill since 10 Dec 2026 (1000 kills). The list holds only the fastest 1,000 groups and some kills from before the 16 Dec hotfix, so a normal raid night takes longer."
      },
      "level_diff": {
       "value": 3,
@@ -1615,10 +1615,10 @@
       "note": "Not used yet: the hunter deals no nature damage."
      },
      "kill_seconds": {
-      "value": 407,
-      "status": "placeholder",
-      "source": "onyxia-model (data/raw/onyxia-model.md)",
-      "note": "Estimate: 607 measured by 2026-12-15, then boss health -33% on 2026-12-16 at the same raid damage. Median of 29 kills by 25 guilds that ended before the 720 s timer (mean 597 s, middle half 546-643 s). Biased low: 18 older kills above 720 s were dropped under a timer that did not exist then."
+      "value": 369,
+      "status": "sourced",
+      "source": "PullPlan raid progress (https://pullplan.net/raid-progress.html), Warcraft Logs data of 23 Dec 2026",
+      "note": "Median of each group's fastest kill since 10 Dec 2026 (996 kills). The list holds only the fastest 1,000 groups and some kills from before the 16 Dec hotfix, so a normal raid night takes longer."
      },
      "enrage_seconds": {
       "value": 720,
