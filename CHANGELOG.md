@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Boss kill times follow the health hotfix of 16 December: 14 fights get 10 to 40% shorter (Onyxia 607 to 407 s, The Wild King 475 to 285 s), as estimates until kills after the hotfix are measured. Health hotfixes are rows of a new table, `boss_health_change`, so the next one is one row per boss.
+- 292 more items: raid drops known since 15 December, raid trash loot, the Barrow Deeps epics without a known boss and the raid-token pieces of every Tier 1 set; 81 raid items get their new item level.
 - Simulations and searches in the browser are about twice as fast with identical results: the fight loop looks only at running buffs and castable abilities, and the WASM engine is built for speed as well as size (37 kB more download, gzip).
 - Idea search finds better builds: a talent that teaches an ability also puts it in the rotation, two abilities can be added at once, whole talents can be filled in one move, and every rebuild around a tree gets its own rotation. Over 18 presets the best build inside the idea gains 9% on average (poison rogue +40%, damage over time warlock +30%), and most searches take longer, some two to four times. The rotation search also adds pairs, adds costly spells held back for spare mana, and times Evocation.
 - Hotfix of 22 December (build 1.60.1.71619): Fireball, Pyroblast, Scorch, Fire Blast, Arcane Missiles, Arcane Blast and Arcane Wrath deal 9 to 19% more damage. The Imp's Firebolt (43 to 48) and the Succubus's Lash of Pain (50) use Forever's numbers, about half of the old guesses, so warlock DPS drops.

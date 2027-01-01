@@ -171,9 +171,12 @@
 {"enchant":"Enchant Weapon - Agility","stat":"agility","value":15,"position":0}
 {"enchant":"Enchant Weapon - Greater Striking","stat":"weapon_damage","value":4,"position":0}
 {"enchant":"Enchant Weapon - Healing Power","stat":"healing","value":55,"position":0}
+{"enchant":"Enchant Weapon - Lesser Beastslayer","stat":"weapon_damage_vs_beast","value":6,"position":0}
+{"enchant":"Enchant Weapon - Lesser Elemental Slayer","stat":"weapon_damage_vs_elemental","value":6,"position":0}
 {"enchant":"Enchant Weapon - Lesser Striking","stat":"weapon_damage","value":2,"position":0}
 {"enchant":"Enchant Weapon - Mighty Intellect","stat":"intellect","value":22,"position":0}
 {"enchant":"Enchant Weapon - Mighty Spirit","stat":"spirit","value":22,"position":0}
+{"enchant":"Enchant Weapon - Minor Beastslayer","stat":"weapon_damage_vs_beast","value":2,"position":0}
 {"enchant":"Enchant Weapon - Minor Striking","stat":"weapon_damage","value":1,"position":0}
 {"enchant":"Enchant Weapon - Spell Power","stat":"spell_damage","value":30,"position":0}
 {"enchant":"Enchant Weapon - Spell Power","stat":"healing","value":30,"position":1}
@@ -184,6 +187,3 @@
 {"enchant":"SAF-T Ultra Precision Scope","stat":"crit_percent","value":2,"position":0}
 {"enchant":"Sniper Scope","stat":"weapon_damage","value":7,"position":0}
 {"enchant":"Standard Scope","stat":"weapon_damage","value":2,"position":0}
-{"enchant":"Enchant Weapon - Minor Beastslayer","stat":"weapon_damage_vs_beast","value":2,"position":0}
-{"enchant":"Enchant Weapon - Lesser Beastslayer","stat":"weapon_damage_vs_beast","value":6,"position":0}
-{"enchant":"Enchant Weapon - Lesser Elemental Slayer","stat":"weapon_damage_vs_elemental","value":6,"position":0}

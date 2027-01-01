@@ -559,8 +559,24 @@ CREATE TABLE boss_value (
   source TEXT,
   source_id TEXT REFERENCES source (id),
   note TEXT,
+  -- The day a health or kill time was measured: the export applies the health changes from that day on.
+  measured TEXT CHECK (measured GLOB '20[0-9][0-9]-[01][0-9]-[0-3][0-9]'),
   PRIMARY KEY (boss_id, key),
-  CHECK ((value IS NULL) = (key IN ('mechanics', 'adds')))
+  CHECK ((value IS NULL) = (key IN ('mechanics', 'adds'))),
+  CHECK (measured IS NULL OR key IN ('health', 'kill_seconds')),
+  CHECK (measured IS NOT NULL OR key NOT IN ('health', 'kill_seconds'))
+);
+
+-- A hotfix to a boss's health, in percent (-20: a fifth less). The export scales the boss's health and,
+-- at the same raid damage, its kill time when they were measured before it or on its day. The next
+-- hotfix is one more row; a kill time measured after it needs only its new value and day.
+CREATE TABLE boss_health_change (
+  boss_id TEXT NOT NULL REFERENCES boss (id),
+  date TEXT NOT NULL CHECK (date GLOB '20[0-9][0-9]-[01][0-9]-[0-3][0-9]'),
+  percent NUMBER NOT NULL CHECK (percent > -100 AND percent <> 0),
+  source TEXT NOT NULL,
+  source_id TEXT NOT NULL REFERENCES source (id),
+  PRIMARY KEY (boss_id, date)
 );
 
 CREATE TABLE mechanic_kind (

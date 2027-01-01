@@ -532,10 +532,10 @@
 {"id":17016,"name":"Dark Iron Destroyer","quality":3,"item_level":65,"required_level":60,"slot":"One-Hand","type":"Axe","icon":"inv_axe_12","forever":"changed","status":"sourced"}
 {"id":17044,"name":"Will of the Martyr","quality":3,"item_level":61,"required_level":0,"slot":"Neck","icon":"inv_jewelry_talisman_07","forever":"changed","status":"sourced"}
 {"id":17045,"name":"Blood of the Martyr","quality":3,"item_level":61,"required_level":0,"slot":"Finger","icon":"inv_jewelry_ring_25","forever":"changed","status":"sourced"}
-{"id":17067,"name":"Ancient Cornerstone Grimoire","quality":4,"item_level":65,"required_level":60,"slot":"Held In Off-hand","icon":"inv_misc_book_07","forever":"changed","status":"sourced"}
-{"id":17068,"name":"Deathbringer","quality":4,"item_level":65,"required_level":60,"slot":"One-Hand","type":"Axe","icon":"inv_axe_09","forever":"changed","status":"sourced","proc":"deathbringer"}
-{"id":17075,"name":"Vis'kag the Bloodletter","quality":4,"item_level":65,"required_level":60,"slot":"One-Hand","type":"Sword","icon":"inv_sword_18","forever":"changed","status":"sourced","unique":true,"proc":"vis_kag_the_bloodletter"}
-{"id":17078,"name":"Sapphiron Drape","quality":4,"item_level":65,"required_level":60,"slot":"Back","type":"Cloth","icon":"inv_misc_cape_16","forever":"changed","status":"sourced"}
+{"id":17067,"name":"Ancient Cornerstone Grimoire","quality":4,"item_level":70,"required_level":60,"slot":"Held In Off-hand","icon":"inv_misc_book_07","forever":"changed","status":"sourced"}
+{"id":17068,"name":"Deathbringer","quality":4,"item_level":70,"required_level":60,"slot":"One-Hand","type":"Axe","icon":"inv_axe_09","forever":"changed","status":"sourced","proc":"deathbringer"}
+{"id":17075,"name":"Vis'kag the Bloodletter","quality":4,"item_level":70,"required_level":60,"slot":"One-Hand","type":"Sword","icon":"inv_sword_18","forever":"changed","status":"sourced","unique":true,"proc":"vis_kag_the_bloodletter"}
+{"id":17078,"name":"Sapphiron Drape","quality":4,"item_level":68,"required_level":60,"slot":"Back","type":"Cloth","icon":"inv_misc_cape_16","forever":"changed","status":"sourced"}
 {"id":17193,"name":"Sulfuron Hammer","quality":4,"item_level":67,"required_level":60,"slot":"Two-Hand","type":"Mace","icon":"inv_hammer_unique_sulfuras","forever":"changed","status":"sourced","proc":"sulfuron_hammer"}
 {"id":17508,"name":"Forcestone Buckler","quality":3,"item_level":40,"required_level":0,"slot":"Off Hand","type":"Shield","icon":"inv_shield_02","forever":"changed","status":"sourced"}
 {"id":17690,"name":"Frostwolf Insignia Rank 1","quality":2,"item_level":60,"required_level":0,"slot":"Trinket","icon":"inv_jewelry_frostwolftrinket_01","forever":"same","status":"sourced","unique":true}
@@ -741,7 +741,7 @@
 {"id":18761,"name":"Oblivion's Touch","quality":3,"item_level":62,"required_level":57,"slot":"Ranged","type":"Wand","icon":"inv_wand_12","forever":"changed","status":"sourced"}
 {"id":18762,"name":"Shard of the Green Flame","quality":3,"item_level":54,"required_level":0,"slot":"Held In Off-hand","icon":"inv_misc_shadowegg","forever":"same","status":"sourced"}
 {"id":18807,"name":"Helm of Latent Power","quality":3,"item_level":62,"required_level":0,"slot":"Head","type":"Mail","icon":"inv_helmet_24","forever":"changed","status":"sourced"}
-{"id":18813,"name":"Ring of Binding","quality":4,"item_level":65,"required_level":60,"slot":"Finger","icon":"inv_jewelry_ring_13","forever":"changed","status":"sourced","unique":true}
+{"id":18813,"name":"Ring of Binding","quality":4,"item_level":68,"required_level":60,"slot":"Finger","icon":"inv_jewelry_ring_13","forever":"changed","status":"sourced","unique":true}
 {"id":18951,"name":"Evonice's Landin' Pilla","quality":2,"item_level":50,"required_level":0,"slot":"Trinket","icon":"inv_misc_armorkit_18","forever":"changed","status":"sourced","unique":true}
 {"id":19019,"name":"Thunderfury, Blessed Blade of the Windseeker","quality":5,"item_level":80,"required_level":60,"slot":"One-Hand","type":"Sword","icon":"inv_sword_39","forever":"changed","status":"sourced","unique":true,"proc":"thunderfury_blessed_blade_of_the_windseeker"}
 {"id":19022,"name":"Nat Pagle's Extreme Angler FC-5000","quality":2,"item_level":50,"required_level":0,"slot":"Two-Hand","type":"Fishing Pole","icon":"inv_fishingpole_01","forever":"same","status":"sourced","unique":true}
@@ -992,8 +992,9 @@
 {"id":23200,"name":"Totem of Sustaining","quality":3,"item_level":65,"required_level":60,"slot":"Relic","type":"Totem","icon":"inv_relics_totemoflife","forever":"changed","status":"sourced"}
 {"id":23201,"name":"Libram of Divinity","quality":3,"item_level":65,"required_level":60,"slot":"Relic","type":"Libram","icon":"inv_relics_libramofhope","forever":"changed","status":"sourced"}
 {"id":220606,"name":"Idol of the Dream","quality":3,"item_level":60,"required_level":55,"slot":"Relic","type":"Idol","forever":"new","status":"sourced"}
-{"id":228162,"name":"Deceit","quality":4,"item_level":65,"required_level":60,"slot":"Main Hand","type":"Dagger","icon":"inv_sword_13","forever":"new","status":"sourced"}
-{"id":228165,"name":"Dragonslayer's Javelin","quality":4,"item_level":65,"required_level":60,"slot":"Thrown","icon":"inv_spear_07","forever":"new","status":"sourced"}
+{"id":228162,"name":"Deceit","quality":4,"item_level":70,"required_level":60,"slot":"Main Hand","type":"Dagger","icon":"inv_sword_13","forever":"new","status":"sourced"}
+{"id":228165,"name":"Dragonslayer's Javelin","quality":4,"item_level":70,"required_level":60,"slot":"Thrown","icon":"inv_spear_07","forever":"new","status":"sourced"}
+{"id":228166,"name":"Key to the Kingdom","quality":4,"item_level":70,"required_level":60,"slot":"Two-Hand","type":"Staff","icon":"inv_misc_key_15","forever":"new","status":"sourced"}
 {"id":228175,"name":"Libram of Holy Alacrity","quality":3,"item_level":60,"required_level":55,"slot":"Relic","type":"Libram","forever":"new","status":"sourced"}
 {"id":228176,"name":"Totem of Thunder","quality":3,"item_level":65,"required_level":60,"slot":"Relic","type":"Totem","forever":"new","status":"sourced"}
 {"id":249385,"name":"Brilliant Wand","quality":3,"item_level":60,"required_level":55,"slot":"Ranged","type":"Wand","forever":"new","status":"sourced"}
@@ -1081,6 +1082,7 @@
 {"id":263412,"name":"Totem of Charged Flames","quality":2,"item_level":10,"required_level":0,"slot":"Relic","type":"Totem","forever":"new","status":"sourced"}
 {"id":267369,"name":"Wolfsbane","quality":3,"item_level":31,"required_level":0,"slot":"Two-Hand","type":"Sword","forever":"new","status":"sourced","proc":"wolfsbane"}
 {"id":268484,"name":"Moonsilver Blade","quality":2,"item_level":31,"required_level":0,"slot":"Two-Hand","type":"Sword","forever":"new","status":"sourced"}
+{"id":269027,"name":"Sonya's Darkened Glaive","quality":4,"item_level":70,"required_level":60,"slot":"One-Hand","type":"Sword","icon":"inv_sword_1h_raidbarrowc60_d_01","forever":"new","status":"sourced"}
 {"id":269716,"name":"Keen Skinning Knife","quality":2,"item_level":18,"required_level":0,"slot":"Main Hand","type":"Dagger","forever":"new","status":"sourced"}
 {"id":270018,"name":"Hammerbone","quality":3,"item_level":24,"required_level":0,"slot":"Two-Hand","type":"Mace","forever":"new","status":"sourced"}
 {"id":270031,"name":"Dark Ritual Leggings","quality":3,"item_level":29,"required_level":0,"slot":"Legs","type":"Leather","forever":"new","status":"sourced"}
@@ -1296,124 +1298,277 @@
 {"id":277210,"name":"Pyrewood Signet Ring","quality":3,"item_level":25,"required_level":0,"slot":"Finger","forever":"new","status":"sourced"}
 {"id":277246,"name":"Ruby-Adorned Blade","quality":3,"item_level":36,"required_level":0,"slot":"One-Hand","type":"Sword","forever":"new","status":"sourced"}
 {"id":277844,"name":"Mirage Mirror","quality":2,"item_level":40,"required_level":35,"slot":"Trinket","forever":"new","status":"sourced","unique":true}
-{"id":278202,"name":"Dreampiercer","quality":4,"item_level":65,"required_level":60,"slot":"Two-Hand","type":"Polearm","icon":"inv_polearm_2h_emeralddreamoutdoor_d_01","forever":"new","status":"sourced"}
+{"id":278202,"name":"Dreampiercer","quality":4,"item_level":70,"required_level":60,"slot":"Two-Hand","type":"Polearm","icon":"inv_polearm_2h_emeralddreamoutdoor_d_01","forever":"new","status":"sourced"}
 {"id":278203,"name":"Moonwoven Leggings","quality":4,"item_level":65,"required_level":60,"slot":"Legs","type":"Cloth","icon":"inv_pants_cloth_02","forever":"new","status":"sourced"}
 {"id":278204,"name":"Wildkeeper's Cord","quality":4,"item_level":65,"required_level":60,"slot":"Waist","type":"Leather","icon":"inv_belt_22","forever":"new","status":"sourced"}
 {"id":278205,"name":"Longwatch Handguards","quality":4,"item_level":65,"required_level":60,"slot":"Hands","type":"Mail","icon":"inv_gauntlets_26","forever":"new","status":"sourced"}
+{"id":278206,"name":"Dreamcaller's Visage","quality":4,"item_level":65,"required_level":60,"slot":"Head","type":"Mail","icon":"ability_creature_disease_04","forever":"new","status":"sourced"}
 {"id":278207,"name":"Ironoak Breastplate","quality":4,"item_level":65,"required_level":60,"slot":"Chest","type":"Plate","icon":"inv_chest_plate11","forever":"new","status":"sourced"}
 {"id":278208,"name":"Seed of Eternity","quality":4,"item_level":65,"required_level":60,"slot":"Trinket","icon":"spell_lifegivingseed","forever":"new","status":"sourced","unique":true}
-{"id":278209,"name":"Bandalar's Grasp","quality":4,"item_level":65,"required_level":60,"slot":"One-Hand","type":"Fist Weapon","icon":"inv_hand_1h_raidhyjalc60_d_01","forever":"new","status":"sourced"}
+{"id":278209,"name":"Bandalar's Grasp","quality":4,"item_level":70,"required_level":60,"slot":"One-Hand","type":"Fist Weapon","icon":"inv_hand_1h_raidhyjalc60_d_01","forever":"new","status":"sourced"}
 {"id":278210,"name":"Moonwake Bands","quality":4,"item_level":65,"required_level":60,"slot":"Wrist","type":"Cloth","icon":"inv_bracer_07","forever":"new","status":"sourced"}
+{"id":278211,"name":"Grovewalker Treads","quality":4,"item_level":65,"required_level":60,"slot":"Feet","type":"Leather","icon":"inv_boots_05","forever":"new","status":"sourced"}
 {"id":278212,"name":"Mantle of the Greatstag","quality":4,"item_level":65,"required_level":60,"slot":"Shoulder","type":"Leather","icon":"inv_shoulder_19","forever":"new","status":"sourced"}
 {"id":278213,"name":"Stormroot Bindings","quality":4,"item_level":65,"required_level":60,"slot":"Wrist","type":"Mail","icon":"inv_bracer_02","forever":"new","status":"sourced"}
+{"id":278214,"name":"Rootbreaker Boots","quality":4,"item_level":65,"required_level":60,"slot":"Feet","type":"Plate","icon":"inv_boots_plate_02","forever":"new","status":"sourced"}
 {"id":278215,"name":"Drape of the Black Thorn","quality":4,"item_level":65,"required_level":60,"slot":"Back","type":"Cloth","icon":"inv_misc_cape_01","forever":"new","status":"sourced"}
-{"id":278216,"name":"Bulwark of Lost Seasons","quality":4,"item_level":65,"required_level":60,"slot":"Off Hand","type":"Shield","icon":"inv_shield_1h_raidhyjalc60_d_01","forever":"new","status":"sourced"}
-{"id":278218,"name":"Rumination","quality":4,"item_level":65,"required_level":60,"slot":"One-Hand","type":"Sword","icon":"inv_sword_1h_raidhyjalc60_d_01","forever":"new","status":"sourced"}
-{"id":278219,"name":"Featherstorm Longbow","quality":4,"item_level":65,"required_level":60,"slot":"Ranged","type":"Bow","icon":"inv_bow_1h_raidhyjalc60_d_01","forever":"new","status":"sourced","proc":"featherstorm_longbow"}
-{"id":278221,"name":"Eventide Blade","quality":4,"item_level":65,"required_level":60,"slot":"Main Hand","type":"Sword","icon":"inv_sword_1h_raidhyjalc60_d_01","forever":"new","status":"sourced"}
-{"id":278226,"name":"Wand of Forgotten Wails","quality":4,"item_level":65,"required_level":60,"slot":"Ranged","type":"Wand","icon":"inv_wand_1h_raidhyjalc60_d_01","forever":"new","status":"sourced"}
-{"id":278227,"name":"Dreadmire Hatchet","quality":4,"item_level":65,"required_level":60,"slot":"One-Hand","type":"Axe","icon":"inv_axe_1h_raidhyjalc60_d_01","forever":"new","status":"sourced"}
-{"id":278228,"name":"Halberd of Regret","quality":4,"item_level":65,"required_level":60,"slot":"Two-Hand","type":"Polearm","icon":"inv_polearm_2h_raidhyjalc60_d_01","forever":"new","status":"sourced"}
-{"id":278229,"name":"Soulrip Staff","quality":4,"item_level":65,"required_level":60,"slot":"Two-Hand","type":"Staff","icon":"inv_staff_2h_raidhyjalc60_d_01","forever":"new","status":"sourced"}
+{"id":278216,"name":"Bulwark of Lost Seasons","quality":4,"item_level":70,"required_level":60,"slot":"Off Hand","type":"Shield","icon":"inv_shield_1h_raidhyjalc60_d_01","forever":"new","status":"sourced"}
+{"id":278217,"name":"Wyr'raendor, the Rotcleaver","quality":4,"item_level":70,"required_level":60,"slot":"Two-Hand","type":"Axe","icon":"inv_axe_2h_raidhyjalc60_d_01","forever":"new","status":"sourced","proc":"wyr_raendor_the_rotcleaver"}
+{"id":278218,"name":"Rumination","quality":4,"item_level":70,"required_level":60,"slot":"One-Hand","type":"Sword","icon":"inv_sword_1h_raidhyjalc60_d_01","forever":"new","status":"sourced"}
+{"id":278219,"name":"Featherstorm Longbow","quality":4,"item_level":70,"required_level":60,"slot":"Ranged","type":"Bow","icon":"inv_bow_1h_raidhyjalc60_d_01","forever":"new","status":"sourced","proc":"featherstorm_longbow"}
+{"id":278220,"name":"Stormwraith's Talon","quality":4,"item_level":70,"required_level":60,"slot":"One-Hand","type":"Fist Weapon","icon":"inv_hand_1h_raidbarrowc60_d_01","forever":"new","status":"sourced"}
+{"id":278221,"name":"Eventide Blade","quality":4,"item_level":70,"required_level":60,"slot":"Main Hand","type":"Sword","icon":"inv_sword_1h_raidhyjalc60_d_01","forever":"new","status":"sourced"}
+{"id":278222,"name":"Beastbreaker","quality":4,"item_level":70,"required_level":60,"slot":"One-Hand","type":"Mace","icon":"inv_mace_1h_raidhyjalc60_d_01","forever":"new","status":"sourced"}
+{"id":278223,"name":"Fang of the Forlorn","quality":4,"item_level":70,"required_level":60,"slot":"Main Hand","type":"Dagger","icon":"inv_weapon_shortblade_54","forever":"new","status":"sourced"}
+{"id":278224,"name":"Yjn'raathma, Sword of the Still Wind","quality":4,"item_level":70,"required_level":60,"slot":"One-Hand","type":"Sword","icon":"inv_sword_1h_raidhyjalc60_d_01","forever":"new","status":"sourced","proc":"yjn_raathma_sword_of_the_still_wind"}
+{"id":278226,"name":"Wand of Forgotten Wails","quality":4,"item_level":70,"required_level":60,"slot":"Ranged","type":"Wand","icon":"inv_wand_1h_raidhyjalc60_d_01","forever":"new","status":"sourced"}
+{"id":278227,"name":"Dreadmire Hatchet","quality":4,"item_level":70,"required_level":60,"slot":"One-Hand","type":"Axe","icon":"inv_axe_1h_raidhyjalc60_d_01","forever":"new","status":"sourced"}
+{"id":278228,"name":"Halberd of Regret","quality":4,"item_level":70,"required_level":60,"slot":"Two-Hand","type":"Polearm","icon":"inv_polearm_2h_raidhyjalc60_d_01","forever":"new","status":"sourced"}
+{"id":278229,"name":"Soulrip Staff","quality":4,"item_level":70,"required_level":60,"slot":"Two-Hand","type":"Staff","icon":"inv_staff_2h_raidhyjalc60_d_01","forever":"new","status":"sourced"}
+{"id":278236,"name":"Robe of Withered Boughs","quality":4,"item_level":65,"required_level":60,"slot":"Chest","type":"Cloth","icon":"inv_chest_cloth_42","forever":"new","status":"sourced"}
+{"id":278237,"name":"Mask of Festering Madness","quality":4,"item_level":65,"required_level":60,"slot":"Head","type":"Leather","icon":"inv_misc_bandana_01","forever":"new","status":"sourced"}
 {"id":278238,"name":"Thornrot Treads","quality":4,"item_level":65,"required_level":60,"slot":"Feet","type":"Mail","icon":"inv_boots_04","forever":"new","status":"sourced"}
 {"id":278240,"name":"Rootbound Girdle","quality":4,"item_level":65,"required_level":60,"slot":"Waist","type":"Plate","icon":"inv_belt_35","forever":"new","status":"sourced"}
 {"id":278247,"name":"Hood of Twisted Renewal","quality":4,"item_level":65,"required_level":60,"slot":"Head","type":"Cloth","icon":"inv_helmet_06","forever":"new","status":"sourced"}
+{"id":278248,"name":"Leggings of Forgotten Duty","quality":4,"item_level":65,"required_level":60,"slot":"Legs","type":"Leather","icon":"inv_pants_09","forever":"new","status":"sourced"}
+{"id":278250,"name":"Sporebloom Bracers","quality":4,"item_level":65,"required_level":60,"slot":"Wrist","type":"Leather","icon":"inv_bracer_12","forever":"new","status":"sourced"}
 {"id":278251,"name":"Blightbark Hauberk","quality":4,"item_level":65,"required_level":60,"slot":"Chest","type":"Mail","icon":"inv_chest_chain_04","forever":"new","status":"sourced"}
 {"id":278253,"name":"Fallen Grove Sabatons","quality":4,"item_level":65,"required_level":60,"slot":"Feet","type":"Plate","icon":"inv_boots_plate_05","forever":"new","status":"sourced"}
-{"id":278254,"name":"Footwraps of the Fallen Watch","quality":4,"item_level":65,"required_level":60,"slot":"Feet","type":"Cloth","icon":"inv_boots_cloth_19","forever":"new","status":"sourced"}
-{"id":278259,"name":"Phantom Commander Cloak","quality":4,"item_level":65,"required_level":60,"slot":"Back","type":"Cloth","icon":"inv_cape_leather_raidroguehyjalc60_d_01","forever":"new","status":"sourced"}
-{"id":278260,"name":"Wraithfang Knives","quality":4,"item_level":65,"required_level":60,"slot":"Thrown","icon":"inv_throwingknife_04","forever":"new","status":"sourced"}
-{"id":278264,"name":"Vaelorian's Clutches","quality":4,"item_level":65,"required_level":60,"slot":"Hands","type":"Leather","icon":"inv_gauntlets_22","forever":"new","status":"sourced"}
-{"id":278266,"name":"Legionstriders","quality":4,"item_level":65,"required_level":60,"slot":"Feet","type":"Mail","icon":"inv_boots_chain_06","forever":"new","status":"sourced"}
-{"id":278267,"name":"Legguards of the Last Stand","quality":4,"item_level":65,"required_level":60,"slot":"Legs","type":"Plate","icon":"inv_pants_plate_15","forever":"new","status":"sourced"}
-{"id":278269,"name":"Basaltus' Seal","quality":4,"item_level":65,"required_level":60,"slot":"Finger","icon":"inv_jewelry_ring_37","forever":"new","status":"sourced","unique":true}
+{"id":278254,"name":"Footwraps of the Fallen Watch","quality":4,"item_level":68,"required_level":60,"slot":"Feet","type":"Cloth","icon":"inv_boots_cloth_19","forever":"new","status":"sourced"}
+{"id":278255,"name":"Echoesworn Brigandine","quality":4,"item_level":68,"required_level":60,"slot":"Chest","type":"Leather","icon":"inv_chest_plate06","forever":"new","status":"sourced"}
+{"id":278256,"name":"Belt of Endless Marches","quality":4,"item_level":68,"required_level":60,"slot":"Waist","type":"Mail","icon":"inv_belt_mail_raidhunterhyjalc60_d_01","forever":"new","status":"sourced"}
+{"id":278257,"name":"Spiritbound Wristguards","quality":4,"item_level":68,"required_level":60,"slot":"Wrist","type":"Mail","icon":"inv_bracer_06","forever":"new","status":"sourced"}
+{"id":278258,"name":"Greathelm of the Colossus","quality":4,"item_level":68,"required_level":60,"slot":"Head","type":"Plate","icon":"inv_helmet_01","forever":"new","status":"sourced"}
+{"id":278259,"name":"Phantom Commander Cloak","quality":4,"item_level":68,"required_level":60,"slot":"Back","type":"Cloth","icon":"inv_cape_leather_raidroguehyjalc60_d_01","forever":"new","status":"sourced"}
+{"id":278260,"name":"Wraithfang Knives","quality":4,"item_level":70,"required_level":60,"slot":"Thrown","icon":"inv_throwingknife_04","forever":"new","status":"sourced"}
+{"id":278263,"name":"Spritewing Mantle","quality":4,"item_level":68,"required_level":60,"slot":"Shoulder","type":"Cloth","icon":"inv_shoulder_05","forever":"new","status":"sourced"}
+{"id":278264,"name":"Vaelorian's Clutches","quality":4,"item_level":68,"required_level":60,"slot":"Hands","type":"Leather","icon":"inv_gauntlets_22","forever":"new","status":"sourced"}
+{"id":278266,"name":"Legionstriders","quality":4,"item_level":68,"required_level":60,"slot":"Feet","type":"Mail","icon":"inv_boots_chain_06","forever":"new","status":"sourced"}
+{"id":278267,"name":"Legguards of the Last Stand","quality":4,"item_level":68,"required_level":60,"slot":"Legs","type":"Plate","icon":"inv_pants_plate_15","forever":"new","status":"sourced"}
+{"id":278268,"name":"Girdle of Living Granite","quality":4,"item_level":68,"required_level":60,"slot":"Waist","type":"Plate","icon":"inv_belt_plate_raidpaladinhyjalc60_d_01","forever":"new","status":"sourced"}
+{"id":278269,"name":"Basaltus' Seal","quality":4,"item_level":68,"required_level":60,"slot":"Finger","icon":"inv_jewelry_ring_37","forever":"new","status":"sourced","unique":true}
 {"id":278270,"name":"Decayer's Drape","quality":4,"item_level":65,"required_level":60,"slot":"Back","type":"Cloth","icon":"inv_cape_cloth_raidwarlockhyjalc60_d_01","forever":"new","status":"sourced"}
 {"id":278271,"name":"Seed of Unreason","quality":4,"item_level":65,"required_level":60,"slot":"Neck","icon":"inv_jewelry_necklace_01","forever":"new","status":"sourced"}
-{"id":278280,"name":"Tempestwing Circlet","quality":4,"item_level":65,"required_level":60,"slot":"Head","type":"Cloth","icon":"inv_helmet_32","forever":"new","status":"sourced"}
+{"id":278272,"name":"Belt of Restorative Gales","quality":4,"item_level":70,"required_level":60,"slot":"Waist","type":"Cloth","icon":"inv_belt_cloth_raidpriesthyjalc60_d_01","forever":"new","status":"sourced"}
+{"id":278273,"name":"Roostkeeper's Visage","quality":4,"item_level":70,"required_level":60,"slot":"Head","type":"Leather","icon":"inv_helmet_17","forever":"new","status":"sourced"}
+{"id":278274,"name":"Summitrider Footpads","quality":4,"item_level":70,"required_level":60,"slot":"Feet","type":"Leather","icon":"inv_boots_cloth_07","forever":"new","status":"sourced"}
+{"id":278275,"name":"Cuirass of the Broken Oath","quality":4,"item_level":70,"required_level":60,"slot":"Chest","type":"Mail","icon":"inv_chest_chain_05","forever":"new","status":"sourced"}
+{"id":278277,"name":"Huntmaster's Gauntlets","quality":4,"item_level":70,"required_level":60,"slot":"Hands","type":"Plate","icon":"inv_gauntlets_28","forever":"new","status":"sourced"}
+{"id":278278,"name":"Libram of the Wild Sky","quality":4,"item_level":70,"required_level":60,"slot":"Relic","type":"Libram","icon":"inv_misc_book_02","forever":"new","status":"sourced"}
+{"id":278280,"name":"Tempestwing Circlet","quality":4,"item_level":70,"required_level":60,"slot":"Head","type":"Cloth","icon":"inv_helmet_32","forever":"new","status":"sourced"}
+{"id":278294,"name":"Dusksong Dungarees","quality":4,"item_level":70,"required_level":60,"slot":"Legs","type":"Leather","icon":"inv_pants_08","forever":"new","status":"sourced"}
+{"id":278295,"name":"Girdle of Soothing Winds","quality":4,"item_level":70,"required_level":60,"slot":"Waist","type":"Mail","icon":"inv_belt_17","forever":"new","status":"sourced"}
+{"id":278296,"name":"Aerieguard Breastplate","quality":4,"item_level":70,"required_level":60,"slot":"Chest","type":"Plate","icon":"inv_chest_plate14","forever":"new","status":"sourced"}
+{"id":278297,"name":"Thundercrest Pauldrons","quality":4,"item_level":70,"required_level":60,"slot":"Shoulder","type":"Plate","icon":"inv_shoulder_26","forever":"new","status":"sourced"}
+{"id":278298,"name":"Skywarden Pendant","quality":4,"item_level":70,"required_level":60,"slot":"Neck","icon":"inv_jewelry_necklace_22","forever":"new","status":"sourced"}
 {"id":278299,"name":"Robe of Veiled Stars","quality":4,"item_level":65,"required_level":60,"slot":"Chest","type":"Cloth","icon":"inv_shirt_17","forever":"new","status":"sourced"}
 {"id":278300,"name":"Astral Bindings","quality":4,"item_level":65,"required_level":60,"slot":"Wrist","type":"Leather","icon":"inv_bracer_08","forever":"new","status":"sourced"}
+{"id":278301,"name":"Phasewalkers","quality":4,"item_level":65,"required_level":60,"slot":"Feet","type":"Mail","icon":"inv_boots_cloth_14","forever":"new","status":"sourced"}
 {"id":278302,"name":"Crown of the Crescent Hunt","quality":4,"item_level":65,"required_level":60,"slot":"Head","type":"Mail","icon":"inv_helmet_04","forever":"new","status":"sourced"}
-{"id":278305,"name":"Wand of Pale Light","quality":4,"item_level":65,"required_level":60,"slot":"Ranged","type":"Wand","icon":"inv_wand_1h_raidhyjalc60_d_01","forever":"new","status":"sourced"}
+{"id":278303,"name":"Shattering Star Girdle","quality":4,"item_level":65,"required_level":60,"slot":"Waist","type":"Plate","icon":"inv_belt_plate_raidwarriorhyjalc60_d_01","forever":"new","status":"sourced"}
+{"id":278304,"name":"Prism of Duality","quality":4,"item_level":65,"required_level":60,"slot":"Trinket","icon":"ability_druid_eclipse","forever":"new","status":"sourced","unique":true}
+{"id":278305,"name":"Wand of Pale Light","quality":4,"item_level":70,"required_level":60,"slot":"Ranged","type":"Wand","icon":"inv_wand_1h_raidhyjalc60_d_01","forever":"new","status":"sourced"}
 {"id":278306,"name":"Moonstep Slippers","quality":4,"item_level":65,"required_level":60,"slot":"Feet","type":"Cloth","icon":"inv_boots_cloth_03","forever":"new","status":"sourced"}
-{"id":278312,"name":"Frozen Shoulderpads","quality":4,"item_level":65,"required_level":60,"slot":"Shoulder","type":"Cloth","icon":"inv_shoulder_25","forever":"new","status":"sourced"}
-{"id":278313,"name":"Cowl of Winter's Grace","quality":4,"item_level":65,"required_level":60,"slot":"Head","type":"Leather","icon":"inv_helmet_21","forever":"new","status":"sourced"}
-{"id":278317,"name":"Shroud of Vitality","quality":4,"item_level":65,"required_level":60,"slot":"Back","type":"Cloth","icon":"inv_cape_leather_raiddruidhyjalc60_d_01","forever":"new","status":"sourced"}
-{"id":278319,"name":"Leggings of the White Summit","quality":4,"item_level":65,"required_level":60,"slot":"Legs","type":"Leather","icon":"inv_pants_10","forever":"new","status":"sourced"}
-{"id":278390,"name":"Godhunter Grips","quality":4,"item_level":65,"required_level":60,"slot":"Hands","type":"Leather","icon":"inv_gauntlets_19","forever":"new","status":"sourced"}
-{"id":278405,"name":"Despair's End","quality":4,"item_level":65,"required_level":60,"slot":"Held In Off-hand","icon":"spell_nature_crystalball","forever":"new","status":"sourced"}
-{"id":278410,"name":"Spaulders of the King's Hunt","quality":4,"item_level":65,"required_level":60,"slot":"Shoulder","type":"Mail","icon":"inv_shoulder_10","forever":"new","status":"sourced"}
-{"id":278412,"name":"Cloak of the Unerring","quality":4,"item_level":65,"required_level":60,"slot":"Back","type":"Cloth","icon":"inv_cape_plate_raidwarriorhyjalc60_d_01","forever":"new","status":"sourced"}
+{"id":278307,"name":"Starshaper Vestments","quality":4,"item_level":65,"required_level":60,"slot":"Chest","type":"Leather","icon":"inv_chest_cloth_14","forever":"new","status":"sourced"}
+{"id":278308,"name":"Moonsplitter Cord","quality":4,"item_level":65,"required_level":60,"slot":"Waist","type":"Leather","icon":"inv_belt_leather_raidroguehyjalc60_d_01","forever":"new","status":"sourced"}
+{"id":278309,"name":"Starfall Leggings","quality":4,"item_level":65,"required_level":60,"slot":"Legs","type":"Mail","icon":"inv_pants_leather_01","forever":"new","status":"sourced"}
+{"id":278310,"name":"Gauntlets of Lunar Resolve","quality":4,"item_level":65,"required_level":60,"slot":"Hands","type":"Plate","icon":"inv_gauntlets_30","forever":"new","status":"sourced"}
+{"id":278311,"name":"Ring of Last Light","quality":4,"item_level":65,"required_level":60,"slot":"Finger","icon":"inv_jewelry_ring_34","forever":"new","status":"sourced","unique":true}
+{"id":278312,"name":"Frozen Shoulderpads","quality":4,"item_level":68,"required_level":60,"slot":"Shoulder","type":"Cloth","icon":"inv_shoulder_25","forever":"new","status":"sourced"}
+{"id":278313,"name":"Cowl of Winter's Grace","quality":4,"item_level":68,"required_level":60,"slot":"Head","type":"Leather","icon":"inv_helmet_21","forever":"new","status":"sourced"}
+{"id":278314,"name":"Chain of the Dark Elder","quality":4,"item_level":68,"required_level":60,"slot":"Chest","type":"Mail","icon":"inv_chest_chain_07","forever":"new","status":"sourced"}
+{"id":278315,"name":"Helm of the Unbreakable","quality":4,"item_level":68,"required_level":60,"slot":"Head","type":"Plate","icon":"inv_helmet_25","forever":"new","status":"sourced"}
+{"id":278316,"name":"Froststride Sabatons","quality":4,"item_level":68,"required_level":60,"slot":"Feet","type":"Plate","icon":"inv_boots_plate_07","forever":"new","status":"sourced"}
+{"id":278317,"name":"Shroud of Vitality","quality":4,"item_level":68,"required_level":60,"slot":"Back","type":"Cloth","icon":"inv_cape_leather_raiddruidhyjalc60_d_01","forever":"new","status":"sourced"}
+{"id":278318,"name":"Headdress of Enduring Faith","quality":4,"item_level":68,"required_level":60,"slot":"Head","type":"Cloth","icon":"inv_helmet_23","forever":"new","status":"sourced"}
+{"id":278319,"name":"Leggings of the White Summit","quality":4,"item_level":68,"required_level":60,"slot":"Legs","type":"Leather","icon":"inv_pants_10","forever":"new","status":"sourced"}
+{"id":278320,"name":"Waistband of Ala'ro","quality":4,"item_level":68,"required_level":60,"slot":"Waist","type":"Mail","icon":"inv_belt_31","forever":"new","status":"sourced"}
+{"id":278321,"name":"Snowdrift Bindings","quality":4,"item_level":68,"required_level":60,"slot":"Wrist","type":"Mail","icon":"inv_bracer_18","forever":"new","status":"sourced"}
+{"id":278322,"name":"Bearclaw Bracers","quality":4,"item_level":68,"required_level":60,"slot":"Wrist","type":"Plate","icon":"inv_bracer_plate_raidwarriorhyjalc60_d_01","forever":"new","status":"sourced"}
+{"id":278389,"name":"Wildweave Pants","quality":4,"item_level":70,"required_level":60,"slot":"Legs","type":"Cloth","icon":"inv_pants_07","forever":"new","status":"sourced"}
+{"id":278390,"name":"Godhunter Grips","quality":4,"item_level":70,"required_level":60,"slot":"Hands","type":"Leather","icon":"inv_gauntlets_19","forever":"new","status":"sourced"}
+{"id":278392,"name":"Grovemender's Cinch","quality":4,"item_level":70,"required_level":60,"slot":"Waist","type":"Mail","icon":"inv_belt_23","forever":"new","status":"sourced"}
+{"id":278405,"name":"Despair's End","quality":4,"item_level":70,"required_level":60,"slot":"Held In Off-hand","icon":"spell_nature_crystalball","forever":"new","status":"sourced"}
+{"id":278407,"name":"Gloves of Flourishing Grace","quality":4,"item_level":70,"required_level":60,"slot":"Hands","type":"Cloth","icon":"inv_gauntlets_06","forever":"new","status":"sourced"}
+{"id":278409,"name":"Ashleaf Treads","quality":4,"item_level":70,"required_level":60,"slot":"Feet","type":"Leather","icon":"inv_boots_07","forever":"new","status":"sourced"}
+{"id":278410,"name":"Spaulders of the King's Hunt","quality":4,"item_level":70,"required_level":60,"slot":"Shoulder","type":"Mail","icon":"inv_shoulder_10","forever":"new","status":"sourced"}
+{"id":278411,"name":"Legplates of Predatory Instinct","quality":4,"item_level":70,"required_level":60,"slot":"Legs","type":"Plate","icon":"inv_pants_mail_21","forever":"new","status":"sourced"}
+{"id":278412,"name":"Cloak of the Unerring","quality":4,"item_level":70,"required_level":60,"slot":"Back","type":"Cloth","icon":"inv_cape_plate_raidwarriorhyjalc60_d_01","forever":"new","status":"sourced"}
+{"id":278413,"name":"Mirewoven Mitts","quality":4,"item_level":65,"required_level":60,"slot":"Hands","type":"Cloth","icon":"inv_gauntlets_16","forever":"new","status":"sourced"}
 {"id":278414,"name":"Miststalker Leggings","quality":4,"item_level":65,"required_level":60,"slot":"Legs","type":"Leather","icon":"inv_pants_05","forever":"new","status":"sourced"}
 {"id":278416,"name":"Belt of Faded Steps","quality":4,"item_level":65,"required_level":60,"slot":"Waist","type":"Mail","icon":"inv_belt_mail_raidshamanhyjalc60_d_01","forever":"new","status":"sourced"}
 {"id":278417,"name":"Helm of the Murkwatch","quality":4,"item_level":65,"required_level":60,"slot":"Head","type":"Mail","icon":"ability_mount_whitedirewolf","forever":"new","status":"sourced"}
+{"id":278418,"name":"Suffocating Gauntlets","quality":4,"item_level":65,"required_level":60,"slot":"Hands","type":"Plate","icon":"inv_gauntlets_29","forever":"new","status":"sourced"}
 {"id":278420,"name":"Robe of Unseen Whispers","quality":4,"item_level":65,"required_level":55,"slot":"Chest","type":"Cloth","icon":"inv_chest_cloth_39","forever":"new","status":"sourced"}
 {"id":278421,"name":"Spaulders of Lost Paths","quality":4,"item_level":65,"required_level":60,"slot":"Shoulder","type":"Leather","icon":"inv_shoulder_12","forever":"new","status":"sourced"}
+{"id":278422,"name":"Gloomhide Chestguard","quality":4,"item_level":65,"required_level":60,"slot":"Chest","type":"Mail","icon":"inv_chest_plate07","forever":"new","status":"sourced"}
+{"id":278424,"name":"Girdle of the Drowned","quality":4,"item_level":65,"required_level":60,"slot":"Waist","type":"Plate","icon":"inv_belt_27","forever":"new","status":"sourced"}
 {"id":278425,"name":"Patient Terror Pauldrons","quality":4,"item_level":65,"required_level":60,"slot":"Shoulder","type":"Plate","icon":"inv_shoulder_22","forever":"new","status":"sourced"}
 {"id":278426,"name":"Gloomrunner's Ring","quality":4,"item_level":65,"required_level":60,"slot":"Finger","icon":"inv_jewelry_ring_08","forever":"new","status":"sourced","unique":true}
-{"id":278429,"name":"Dreambound Husk","quality":4,"item_level":65,"required_level":60,"slot":"Chest","type":"Leather","icon":"inv_chest_leather_06","forever":"new","status":"sourced"}
-{"id":278431,"name":"Pauldrons of the Hollow God","quality":4,"item_level":65,"required_level":60,"slot":"Shoulder","type":"Mail","icon":"inv_shoulder_14","forever":"new","status":"sourced"}
-{"id":278432,"name":"Helm of the Empty Vessel","quality":4,"item_level":65,"required_level":60,"slot":"Head","type":"Plate","icon":"inv_helmet_13","forever":"new","status":"sourced"}
-{"id":278434,"name":"Specterskin Bracers","quality":4,"item_level":65,"required_level":60,"slot":"Wrist","type":"Cloth","icon":"inv_bracer_cloth_raidpriesthyjalc60_d_01","forever":"new","status":"sourced"}
-{"id":278435,"name":"Bands of the Abyss","quality":4,"item_level":65,"required_level":60,"slot":"Wrist","type":"Leather","icon":"inv_bracer_leather_raidroguehyjalc60_d_01","forever":"new","status":"sourced"}
-{"id":278438,"name":"Soulwake Gauntlets","quality":4,"item_level":65,"required_level":60,"slot":"Hands","type":"Mail","icon":"inv_misc_desecrated_mailglove","forever":"new","status":"sourced"}
-{"id":278440,"name":"Totem of The Undergrove","quality":4,"item_level":65,"required_level":60,"slot":"Relic","type":"Totem","icon":"spell_nature_diseasecleansingtotem","forever":"new","status":"sourced"}
-{"id":278442,"name":"Sunken Spaulders","quality":4,"item_level":65,"required_level":60,"slot":"Shoulder","type":"Leather","icon":"inv_shoulder_01","forever":"new","status":"sourced"}
-{"id":278443,"name":"Leggings of Ancient Council","quality":4,"item_level":65,"required_level":60,"slot":"Legs","type":"Mail","icon":"inv_pants_mail_06","forever":"new","status":"sourced"}
-{"id":278445,"name":"Vambraces of Bound Spirit","quality":4,"item_level":65,"required_level":60,"slot":"Wrist","type":"Plate","icon":"inv_bracer_19","forever":"new","status":"sourced"}
-{"id":278449,"name":"Tunic of the Restless","quality":4,"item_level":65,"required_level":60,"slot":"Chest","type":"Leather","icon":"inv_chest_leather_03","forever":"new","status":"sourced"}
-{"id":278450,"name":"Phantomspeaker Mask","quality":4,"item_level":65,"required_level":60,"slot":"Head","type":"Mail","icon":"inv_helmet_56","forever":"new","status":"sourced"}
-{"id":278456,"name":"Rootbinder's Boots","quality":4,"item_level":65,"required_level":60,"slot":"Feet","type":"Leather","icon":"inv_boots_cloth_04","forever":"new","status":"sourced"}
-{"id":278463,"name":"Shriekstep Slippers","quality":4,"item_level":65,"required_level":60,"slot":"Feet","type":"Cloth","icon":"inv_boots_cloth_10","forever":"new","status":"sourced"}
-{"id":278473,"name":"Sky-Shorn Bracers","quality":4,"item_level":65,"required_level":60,"slot":"Wrist","type":"Mail","icon":"inv_bracer_mail_raidhunterhyjalc60_d_01","forever":"new","status":"sourced"}
-{"id":278474,"name":"Legplates of Mourning","quality":4,"item_level":65,"required_level":60,"slot":"Legs","type":"Plate","icon":"inv_pants_plate_03","forever":"new","status":"sourced"}
-{"id":278475,"name":"Gorget of Remorse","quality":4,"item_level":65,"required_level":60,"slot":"Neck","icon":"inv_jewelry_necklace_12","forever":"new","status":"sourced"}
-{"id":278477,"name":"Sorlandris, Branch of a Thousand Shapes","quality":4,"item_level":65,"required_level":60,"slot":"Two-Hand","type":"Staff","icon":"inv_staff_2h_raidhyjalc60_d_01","forever":"new","status":"sourced"}
-{"id":278480,"name":"Foreststalker Treads","quality":4,"item_level":65,"required_level":60,"slot":"Feet","type":"Leather","icon":"inv_boots_cloth_02","forever":"new","status":"sourced"}
+{"id":278427,"name":"Worldspine Maul","quality":4,"item_level":70,"required_level":60,"slot":"Two-Hand","type":"Mace","icon":"inv_mace_2h_raidhyjalc60_d_01","forever":"new","status":"sourced"}
+{"id":278428,"name":"Cincture of Possession","quality":4,"item_level":68,"required_level":60,"slot":"Waist","type":"Cloth","icon":"inv_belt_cloth_raidmagehyjalc60_d_01","forever":"new","status":"sourced"}
+{"id":278429,"name":"Dreambound Husk","quality":4,"item_level":72,"required_level":60,"slot":"Chest","type":"Leather","icon":"inv_chest_leather_06","forever":"new","status":"sourced"}
+{"id":278430,"name":"Rothide Handguards","quality":4,"item_level":68,"required_level":60,"slot":"Hands","type":"Leather","icon":"inv_gauntlets_15","forever":"new","status":"sourced"}
+{"id":278431,"name":"Pauldrons of the Hollow God","quality":4,"item_level":68,"required_level":60,"slot":"Shoulder","type":"Mail","icon":"inv_shoulder_14","forever":"new","status":"sourced"}
+{"id":278432,"name":"Helm of the Empty Vessel","quality":4,"item_level":68,"required_level":60,"slot":"Head","type":"Plate","icon":"inv_helmet_13","forever":"new","status":"sourced"}
+{"id":278433,"name":"Loop of Lingering Echoes","quality":4,"item_level":68,"required_level":60,"slot":"Finger","icon":"inv_jewelry_ring_39","forever":"new","status":"sourced","unique":true}
+{"id":278434,"name":"Specterskin Bracers","quality":4,"item_level":68,"required_level":60,"slot":"Wrist","type":"Cloth","icon":"inv_bracer_cloth_raidpriesthyjalc60_d_01","forever":"new","status":"sourced"}
+{"id":278435,"name":"Bands of the Abyss","quality":4,"item_level":68,"required_level":60,"slot":"Wrist","type":"Leather","icon":"inv_bracer_leather_raidroguehyjalc60_d_01","forever":"new","status":"sourced"}
+{"id":278436,"name":"Leggings of Borrowed Flesh","quality":4,"item_level":68,"required_level":60,"slot":"Legs","type":"Mail","icon":"inv_pants_03","forever":"new","status":"sourced"}
+{"id":278438,"name":"Soulwake Gauntlets","quality":4,"item_level":68,"required_level":60,"slot":"Hands","type":"Mail","icon":"inv_misc_desecrated_mailglove","forever":"new","status":"sourced"}
+{"id":278439,"name":"Monolith Sabatons","quality":4,"item_level":68,"required_level":60,"slot":"Feet","type":"Plate","icon":"inv_boots_plate_09","forever":"new","status":"sourced"}
+{"id":278440,"name":"Totem of The Undergrove","quality":4,"item_level":68,"required_level":60,"slot":"Relic","type":"Totem","icon":"spell_nature_diseasecleansingtotem","forever":"new","status":"sourced"}
+{"id":278442,"name":"Sunken Spaulders","quality":4,"item_level":68,"required_level":60,"slot":"Shoulder","type":"Leather","icon":"inv_shoulder_01","forever":"new","status":"sourced"}
+{"id":278443,"name":"Leggings of Ancient Council","quality":4,"item_level":70,"required_level":60,"slot":"Legs","type":"Mail","icon":"inv_pants_mail_06","forever":"new","status":"sourced"}
+{"id":278445,"name":"Vambraces of Bound Spirit","quality":4,"item_level":70,"required_level":60,"slot":"Wrist","type":"Plate","icon":"inv_bracer_19","forever":"new","status":"sourced"}
+{"id":278446,"name":"Cloak of the Verdant Conclave","quality":4,"item_level":70,"required_level":60,"slot":"Back","type":"Cloth","icon":"inv_misc_cape_09","forever":"new","status":"sourced"}
+{"id":278449,"name":"Tunic of the Restless","quality":4,"item_level":70,"required_level":60,"slot":"Chest","type":"Leather","icon":"inv_chest_leather_03","forever":"new","status":"sourced"}
+{"id":278450,"name":"Phantomspeaker Mask","quality":4,"item_level":70,"required_level":60,"slot":"Head","type":"Mail","icon":"inv_helmet_56","forever":"new","status":"sourced"}
+{"id":278451,"name":"Crown of Vigilance","quality":4,"item_level":70,"required_level":60,"slot":"Head","type":"Plate","icon":"inv_helmet_19","forever":"new","status":"sourced"}
+{"id":278453,"name":"Whisperchain Amulet","quality":4,"item_level":70,"required_level":60,"slot":"Neck","icon":"inv_jewelry_necklace_04","forever":"new","status":"sourced"}
+{"id":278454,"name":"Astralthorn Dagger","quality":4,"item_level":70,"required_level":60,"slot":"Main Hand","type":"Dagger","icon":"inv_knife_1h_raidhyjalc60_d_01","forever":"new","status":"sourced"}
+{"id":278455,"name":"Footwraps of Serenity","quality":4,"item_level":70,"required_level":60,"slot":"Feet","type":"Cloth","icon":"inv_boots_cloth_05","forever":"new","status":"sourced"}
+{"id":278456,"name":"Rootbinder's Boots","quality":4,"item_level":70,"required_level":60,"slot":"Feet","type":"Leather","icon":"inv_boots_cloth_04","forever":"new","status":"sourced"}
+{"id":278457,"name":"Starsong Circlet","quality":4,"item_level":70,"required_level":60,"slot":"Head","type":"Leather","icon":"inv_helmet_55","forever":"new","status":"sourced"}
+{"id":278458,"name":"Bracers of Natural Order","quality":4,"item_level":70,"required_level":60,"slot":"Wrist","type":"Mail","icon":"inv_bracer_16","forever":"new","status":"sourced"}
+{"id":278459,"name":"Direclaw Greaves","quality":4,"item_level":70,"required_level":60,"slot":"Feet","type":"Plate","icon":"inv_boots_plate_06","forever":"new","status":"sourced"}
+{"id":278460,"name":"Idol of the Wild Court","quality":4,"item_level":70,"required_level":60,"slot":"Relic","type":"Idol","icon":"inv_relics_idolofrejuvenation","forever":"new","status":"sourced"}
+{"id":278463,"name":"Shriekstep Slippers","quality":4,"item_level":70,"required_level":60,"slot":"Feet","type":"Cloth","icon":"inv_boots_cloth_10","forever":"new","status":"sourced"}
+{"id":278473,"name":"Sky-Shorn Bracers","quality":4,"item_level":72,"required_level":60,"slot":"Wrist","type":"Mail","icon":"inv_bracer_mail_raidhunterhyjalc60_d_01","forever":"new","status":"sourced"}
+{"id":278474,"name":"Legplates of Mourning","quality":4,"item_level":70,"required_level":60,"slot":"Legs","type":"Plate","icon":"inv_pants_plate_03","forever":"new","status":"sourced"}
+{"id":278475,"name":"Gorget of Remorse","quality":4,"item_level":72,"required_level":60,"slot":"Neck","icon":"inv_jewelry_necklace_12","forever":"new","status":"sourced"}
+{"id":278477,"name":"Sorlandris, Branch of a Thousand Shapes","quality":4,"item_level":70,"required_level":60,"slot":"Two-Hand","type":"Staff","icon":"inv_staff_2h_raidhyjalc60_d_01","forever":"new","status":"sourced"}
+{"id":278478,"name":"Temerabor, Greatsword of Reckoning","quality":4,"item_level":70,"required_level":60,"slot":"Two-Hand","type":"Sword","icon":"inv_sword_2h_raidhyjalc60_d_01","forever":"new","status":"sourced"}
+{"id":278480,"name":"Foreststalker Treads","quality":4,"item_level":68,"required_level":60,"slot":"Feet","type":"Leather","icon":"inv_boots_cloth_02","forever":"new","status":"sourced"}
+{"id":278481,"name":"Final Bloom Spaulders","quality":4,"item_level":72,"required_level":60,"slot":"Shoulder","type":"Mail","icon":"inv_misc_desecrated_mailshoulder","forever":"new","status":"sourced"}
+{"id":278486,"name":"Mortal King Legguards","quality":4,"item_level":72,"required_level":60,"slot":"Legs","type":"Plate","icon":"inv_pants_plate_05","forever":"new","status":"sourced"}
+{"id":278487,"name":"Wild God's Favor","quality":4,"item_level":72,"required_level":60,"slot":"Trinket","icon":"icon_upgradestone_beast_legendary","forever":"new","status":"sourced","unique":true,"unique_count":1,"unique_category":"Gift of the Wild Gods"}
 {"id":278496,"name":"Starbreaker Gauntlets","quality":4,"item_level":75,"required_level":60,"slot":"Hands","type":"Mail","icon":"inv_gauntlets_30","forever":"new","status":"sourced"}
+{"id":278498,"name":"Astraea's Promise","quality":4,"item_level":75,"required_level":60,"slot":"Finger","icon":"inv_jewelry_ring_31","forever":"new","status":"sourced","unique":true}
 {"id":278500,"name":"Convergence Plate","quality":4,"item_level":75,"required_level":60,"slot":"Chest","type":"Plate","icon":"inv_chest_plate10","forever":"new","status":"sourced"}
+{"id":278501,"name":"Blackthorne Boots","quality":4,"item_level":75,"required_level":60,"slot":"Feet","type":"Cloth","icon":"inv_boots_cloth_11","forever":"new","status":"sourced"}
+{"id":278502,"name":"Stillwind's Bindings","quality":4,"item_level":75,"required_level":60,"slot":"Wrist","type":"Leather","icon":"inv_bracer_13","forever":"new","status":"sourced"}
 {"id":278503,"name":"Boots of Hidden Tracks","quality":4,"item_level":75,"required_level":60,"slot":"Feet","type":"Leather","icon":"inv_boots_cloth_15","forever":"new","status":"sourced"}
 {"id":278504,"name":"Gharalis' Nightmare","quality":4,"item_level":75,"required_level":60,"slot":"Neck","icon":"spell_shadow_evileye","forever":"new","status":"sourced"}
+{"id":278506,"name":"Ring of Root and Star","quality":4,"item_level":75,"required_level":60,"slot":"Finger","icon":"inv_misc_root_02","forever":"new","status":"sourced","unique":true}
 {"id":278508,"name":"Last Seer's Handwraps","quality":4,"item_level":65,"required_level":60,"slot":"Hands","type":"Cloth","icon":"inv_gauntlets_23","forever":"new","status":"sourced"}
 {"id":278509,"name":"Vest of the Lightless Sky","quality":4,"item_level":65,"required_level":60,"slot":"Chest","type":"Leather","icon":"inv_chest_leather_02","forever":"new","status":"sourced"}
+{"id":278510,"name":"Thunderwake Handguards","quality":4,"item_level":65,"required_level":60,"slot":"Hands","type":"Mail","icon":"inv_gauntlets_09","forever":"new","status":"sourced"}
 {"id":278511,"name":"Kaldorei Resistance Leggings","quality":4,"item_level":65,"required_level":60,"slot":"Legs","type":"Mail","icon":"inv_pants_06","forever":"new","status":"sourced"}
 {"id":278513,"name":"Belt of Fallen Kingdoms","quality":4,"item_level":65,"required_level":60,"slot":"Waist","type":"Plate","icon":"inv_belt_33","forever":"new","status":"sourced"}
+{"id":278514,"name":"Shroud of Bygone Thrones","quality":4,"item_level":65,"required_level":60,"slot":"Back","type":"Cloth","icon":"inv_cape_mail_raidshamanhyjalc60_d_01","forever":"new","status":"sourced"}
 {"id":278519,"name":"Votive Ring","quality":4,"item_level":65,"required_level":60,"slot":"Finger","icon":"inv_jewelry_ring_56","forever":"new","status":"sourced","unique":true}
+{"id":278520,"name":"Moonscribe Trousers","quality":4,"item_level":68,"required_level":60,"slot":"Legs","type":"Cloth","icon":"inv_pants_cloth_12","forever":"new","status":"sourced"}
+{"id":278522,"name":"Footpads of the Sisterhood","quality":4,"item_level":70,"required_level":60,"slot":"Feet","type":"Leather","icon":"inv_boots_08","forever":"new","status":"sourced"}
+{"id":278524,"name":"Moon Guard Warhelm","quality":4,"item_level":65,"required_level":60,"slot":"Head","type":"Mail","icon":"inv_helmet_43","forever":"new","status":"sourced"}
+{"id":278526,"name":"Pauldrons of Zin-Azshari","quality":4,"item_level":68,"required_level":60,"slot":"Shoulder","type":"Plate","icon":"inv_shoulder_21","forever":"new","status":"sourced"}
+{"id":278537,"name":"Great-Horn Gauntlets","quality":4,"item_level":70,"required_level":60,"slot":"Hands","type":"Plate","icon":"inv_gauntlets_31","forever":"new","status":"sourced"}
 {"id":278538,"name":"Oath of Elune","quality":4,"item_level":65,"required_level":60,"slot":"Neck","icon":"inv_jewelry_necklace_11","forever":"new","status":"sourced"}
-{"id":278539,"name":"Astral Veil","quality":4,"item_level":65,"required_level":60,"slot":"Back","type":"Cloth","icon":"inv_cape_cloth_raidmagehyjalc60_d_01","forever":"new","status":"sourced"}
-{"id":278541,"name":"Vest of Unshackled Beasts","quality":4,"item_level":65,"required_level":60,"slot":"Chest","type":"Cloth","icon":"inv_chest_cloth_01","forever":"new","status":"sourced"}
-{"id":278545,"name":"Dawnbloom Bracers","quality":4,"item_level":65,"required_level":60,"slot":"Wrist","type":"Plate","icon":"inv_bracer_03","forever":"new","status":"sourced"}
-{"id":278548,"name":"Sash of the Broodmother","quality":4,"item_level":65,"required_level":60,"slot":"Waist","type":"Cloth","icon":"inv_belt_30","forever":"new","status":"sourced"}
-{"id":278549,"name":"Bracers of Royal Authority","quality":4,"item_level":65,"required_level":60,"slot":"Wrist","type":"Plate","icon":"inv_bracer_14","forever":"new","status":"sourced"}
-{"id":278550,"name":"Regent's Veil","quality":4,"item_level":65,"required_level":60,"slot":"Back","type":"Cloth","icon":"inv_cape_plate_raidpaladinhyjalc60_d_01","forever":"new","status":"sourced"}
-{"id":278551,"name":"Matron's Call","quality":4,"item_level":65,"required_level":60,"slot":"Main Hand","type":"Mace","icon":"inv_mace_08","forever":"new","status":"sourced"}
-{"id":278552,"name":"Grips of Influence","quality":4,"item_level":65,"required_level":60,"slot":"Hands","type":"Leather","icon":"inv_glove_leather_skybornec60_b_02","forever":"new","status":"sourced"}
-{"id":278553,"name":"Prestor's Stride","quality":4,"item_level":65,"required_level":60,"slot":"Legs","type":"Mail","icon":"inv_pant_mail_raidshamanhyjalc60_d_01","forever":"new","status":"sourced"}
+{"id":278539,"name":"Astral Veil","quality":4,"item_level":68,"required_level":60,"slot":"Back","type":"Cloth","icon":"inv_cape_cloth_raidmagehyjalc60_d_01","forever":"new","status":"sourced"}
+{"id":278540,"name":"Starlight Throwing Knives","quality":4,"item_level":70,"required_level":60,"slot":"Thrown","icon":"inv_throwingknife_05","forever":"new","status":"sourced"}
+{"id":278541,"name":"Vest of Unshackled Beasts","quality":4,"item_level":68,"required_level":60,"slot":"Chest","type":"Cloth","icon":"inv_chest_cloth_01","forever":"new","status":"sourced"}
+{"id":278542,"name":"Dreamsap Wristguards","quality":4,"item_level":68,"required_level":60,"slot":"Wrist","type":"Leather","icon":"inv_bracer_09","forever":"new","status":"sourced"}
+{"id":278544,"name":"Wildfang Chainmail","quality":4,"item_level":68,"required_level":60,"slot":"Chest","type":"Mail","icon":"inv_chest_chain_05","forever":"new","status":"sourced"}
+{"id":278545,"name":"Dawnbloom Bracers","quality":4,"item_level":68,"required_level":60,"slot":"Wrist","type":"Plate","icon":"inv_bracer_03","forever":"new","status":"sourced"}
+{"id":278546,"name":"Shockseed Amulet","quality":4,"item_level":70,"required_level":60,"slot":"Neck","icon":"inv_jewelry_necklace_16","forever":"new","status":"sourced"}
+{"id":278547,"name":"Nighthunt Signet","quality":4,"item_level":70,"required_level":60,"slot":"Finger","icon":"inv_jewelry_ring_28","forever":"new","status":"sourced","unique":true}
+{"id":278548,"name":"Sash of the Broodmother","quality":4,"item_level":68,"required_level":60,"slot":"Waist","type":"Cloth","icon":"inv_belt_30","forever":"new","status":"sourced"}
+{"id":278549,"name":"Bracers of Royal Authority","quality":4,"item_level":68,"required_level":60,"slot":"Wrist","type":"Plate","icon":"inv_bracer_14","forever":"new","status":"sourced"}
+{"id":278550,"name":"Regent's Veil","quality":4,"item_level":68,"required_level":60,"slot":"Back","type":"Cloth","icon":"inv_cape_plate_raidpaladinhyjalc60_d_01","forever":"new","status":"sourced"}
+{"id":278551,"name":"Matron's Call","quality":4,"item_level":70,"required_level":60,"slot":"Main Hand","type":"Mace","icon":"inv_mace_08","forever":"new","status":"sourced"}
+{"id":278552,"name":"Grips of Influence","quality":4,"item_level":68,"required_level":60,"slot":"Hands","type":"Leather","icon":"inv_glove_leather_skybornec60_b_02","forever":"new","status":"sourced"}
+{"id":278553,"name":"Prestor's Stride","quality":4,"item_level":68,"required_level":60,"slot":"Legs","type":"Mail","icon":"inv_pant_mail_raidshamanhyjalc60_d_01","forever":"new","status":"sourced"}
+{"id":278555,"name":"Deepscar Knucklebreaker","quality":4,"item_level":70,"required_level":60,"slot":"One-Hand","type":"Mace","icon":"unknown_8095489","forever":"new","status":"sourced","unique":true}
+{"id":278556,"name":"Sayaadstep Sandals","quality":4,"item_level":70,"required_level":60,"slot":"Feet","type":"Cloth","icon":"inv_boots_cloth_13","forever":"new","status":"sourced"}
 {"id":278570,"name":"Mardenholde Armbands","quality":3,"item_level":63,"required_level":58,"slot":"Wrist","type":"Cloth","forever":"new","status":"sourced"}
 {"id":278607,"name":"Auroral Epaulets","quality":4,"item_level":65,"required_level":60,"slot":"Shoulder","type":"Leather","icon":"inv_shoulder_05","forever":"new","status":"sourced"}
 {"id":278611,"name":"Legguards of Bitter Cold","quality":4,"item_level":65,"required_level":60,"slot":"Legs","type":"Mail","icon":"inv_pants_mail_15","forever":"new","status":"sourced"}
+{"id":278613,"name":"Pit Lord Pauldrons","quality":4,"item_level":72,"required_level":60,"slot":"Shoulder","type":"Plate","icon":"inv_shoulder_20","forever":"new","status":"sourced"}
+{"id":278614,"name":"Strataspike","quality":4,"item_level":70,"required_level":60,"slot":"Two-Hand","type":"Polearm","icon":"inv_polearm_2h_raidbarrowc60_d_01","forever":"new","status":"sourced"}
 {"id":278615,"name":"Crown of the Hollow Queen","quality":4,"item_level":65,"required_level":60,"slot":"Head","type":"Cloth","icon":"inv_helmet_27","forever":"new","status":"sourced"}
 {"id":278616,"name":"Winterhide Cinch","quality":4,"item_level":65,"required_level":60,"slot":"Waist","type":"Leather","icon":"inv_belt_03","forever":"new","status":"sourced"}
+{"id":278655,"name":"Felclaw Gauntlets","quality":4,"item_level":72,"required_level":60,"slot":"Hands","type":"Mail","icon":"inv_gauntlets_12","forever":"new","status":"sourced"}
 {"id":278656,"name":"Snowrunners","quality":4,"item_level":65,"required_level":60,"slot":"Feet","type":"Mail","icon":"inv_boots_cloth_16","forever":"new","status":"sourced"}
 {"id":278657,"name":"Deepwell Armguards","quality":4,"item_level":65,"required_level":60,"slot":"Wrist","type":"Plate","icon":"inv_misc_desecrated_platebracer","forever":"new","status":"sourced"}
-{"id":278659,"name":"Webwoven Sash","quality":4,"item_level":65,"required_level":60,"slot":"Waist","type":"Cloth","icon":"inv_belt_07","forever":"new","status":"sourced"}
-{"id":278660,"name":"Twin Fang Mantle","quality":4,"item_level":65,"required_level":60,"slot":"Shoulder","type":"Leather","icon":"inv_shoulder_07","forever":"new","status":"sourced"}
-{"id":278664,"name":"Gallowsbough","quality":4,"item_level":65,"required_level":60,"slot":"Two-Hand","type":"Staff","icon":"inv_staff_2h_raidbarrowc60_d_01","forever":"new","status":"sourced"}
-{"id":278666,"name":"Crystalstring Hornbow","quality":4,"item_level":65,"required_level":60,"slot":"Ranged","type":"Bow","icon":"inv_bow_1h_raidbarrowc60_d_01","forever":"new","status":"sourced"}
-{"id":278668,"name":"The Tangleclaw","quality":4,"item_level":65,"required_level":60,"slot":"Main Hand","type":"Fist Weapon","icon":"inv_misc_monsterclaw_03","forever":"new","status":"sourced"}
-{"id":278669,"name":"Blackmaw Chopper","quality":4,"item_level":65,"required_level":60,"slot":"Two-Hand","type":"Axe","icon":"inv_axe_2h_raidbarrowc60_d_01","forever":"new","status":"sourced"}
+{"id":278658,"name":"Crystalline Rampart","quality":4,"item_level":70,"required_level":60,"slot":"Off Hand","type":"Shield","icon":"inv_shield_1h_raidbarrowc60_d_01","forever":"new","status":"sourced"}
+{"id":278659,"name":"Webwoven Sash","quality":4,"item_level":68,"required_level":60,"slot":"Waist","type":"Cloth","icon":"inv_belt_07","forever":"new","status":"sourced"}
+{"id":278660,"name":"Twin Fang Mantle","quality":4,"item_level":68,"required_level":60,"slot":"Shoulder","type":"Leather","icon":"inv_shoulder_07","forever":"new","status":"sourced"}
+{"id":278661,"name":"Hexcalibur","quality":4,"item_level":70,"required_level":60,"slot":"Two-Hand","type":"Sword","icon":"inv_sword_2h_raidbarrowc60_d_01","forever":"new","status":"sourced"}
+{"id":278662,"name":"Garb of Endless Gleam","quality":4,"item_level":65,"required_level":60,"slot":"Chest","type":"Cloth","icon":"inv_chest_cloth_12","forever":"new","status":"sourced"}
+{"id":278663,"name":"Cabochon-Stitched Leggings","quality":4,"item_level":65,"required_level":60,"slot":"Legs","type":"Leather","icon":"inv_pants_leather_21","forever":"new","status":"sourced"}
+{"id":278664,"name":"Gallowsbough","quality":4,"item_level":70,"required_level":60,"slot":"Two-Hand","type":"Staff","icon":"inv_staff_2h_raidbarrowc60_d_01","forever":"new","status":"sourced"}
+{"id":278665,"name":"Riftbite","quality":4,"item_level":70,"required_level":60,"slot":"One-Hand","type":"Axe","icon":"inv_axe_1h_raidbarrowc60_d_01","forever":"new","status":"sourced","proc":"riftbite"}
+{"id":278666,"name":"Crystalstring Hornbow","quality":4,"item_level":70,"required_level":60,"slot":"Ranged","type":"Bow","icon":"inv_bow_1h_raidbarrowc60_d_01","forever":"new","status":"sourced"}
+{"id":278667,"name":"Sorrow's Reflection","quality":4,"item_level":70,"required_level":60,"slot":"Ranged","type":"Wand","icon":"inv_wand_1h_raidbarrowc60_d_01","forever":"new","status":"sourced"}
+{"id":278668,"name":"The Tangleclaw","quality":4,"item_level":70,"required_level":60,"slot":"Main Hand","type":"Fist Weapon","icon":"inv_misc_monsterclaw_03","forever":"new","status":"sourced"}
+{"id":278669,"name":"Blackmaw Chopper","quality":4,"item_level":70,"required_level":60,"slot":"Two-Hand","type":"Axe","icon":"inv_axe_2h_raidbarrowc60_d_01","forever":"new","status":"sourced"}
+{"id":278670,"name":"Edge of Obsession","quality":4,"item_level":70,"required_level":60,"slot":"One-Hand","type":"Dagger","icon":"inv_knife_1h_raidbarrowc60_d_01","forever":"new","status":"sourced"}
+{"id":278671,"name":"Parallax","quality":4,"item_level":70,"required_level":60,"slot":"Two-Hand","type":"Staff","icon":"inv_staff_04","forever":"new","status":"sourced"}
+{"id":278678,"name":"Drazhuul, Harvester of Empires","quality":4,"item_level":70,"required_level":60,"slot":"Two-Hand","type":"Polearm","icon":"inv_spear_03","forever":"new","status":"sourced"}
+{"id":278685,"name":"Armplates of Dominion","quality":4,"item_level":75,"required_level":60,"slot":"Wrist","type":"Plate","icon":"inv_bracer_17","forever":"new","status":"sourced"}
+{"id":278914,"name":"Crystalheart Skullcap","quality":4,"item_level":65,"required_level":60,"slot":"Head","type":"Mail","icon":"inv_helmet_14","forever":"new","status":"sourced"}
+{"id":278915,"name":"Pauldrons of Shattered Summits","quality":4,"item_level":72,"required_level":60,"slot":"Shoulder","type":"Plate","icon":"inv_shoulder_27","forever":"new","status":"sourced"}
+{"id":278916,"name":"Waistguard of Hidden Splendor","quality":4,"item_level":70,"required_level":60,"slot":"Waist","type":"Plate","icon":"inv_belt_28","forever":"new","status":"sourced"}
+{"id":278917,"name":"Drape of the Black March","quality":4,"item_level":72,"required_level":60,"slot":"Back","type":"Cloth","icon":"inv_cape_cloth_raidpriesthyjalc60_d_01","forever":"new","status":"sourced"}
 {"id":278918,"name":"Gemcutter's Grips","quality":4,"item_level":65,"required_level":60,"slot":"Hands","type":"Mail","icon":"inv_gauntlets_17","forever":"new","status":"sourced"}
 {"id":278919,"name":"Pulsewalker Boots","quality":4,"item_level":65,"required_level":60,"slot":"Feet","type":"Mail","icon":"inv_boots_chain_05","forever":"new","status":"sourced"}
 {"id":278920,"name":"Talusguard Legplates","quality":4,"item_level":65,"required_level":60,"slot":"Legs","type":"Plate","icon":"inv_pants_04","forever":"new","status":"sourced"}
-{"id":278928,"name":"Manaflow Bracers","quality":4,"item_level":65,"required_level":60,"slot":"Wrist","type":"Cloth","icon":"inv_bracer_12","forever":"new","status":"sourced"}
-{"id":278931,"name":"Breastplate of the Drowned Moon","quality":4,"item_level":65,"required_level":60,"slot":"Chest","type":"Mail","icon":"inv_chest_chain_11","forever":"new","status":"sourced"}
-{"id":278932,"name":"Undertow Legplates","quality":4,"item_level":65,"required_level":60,"slot":"Legs","type":"Plate","icon":"inv_pants_plate_10","forever":"new","status":"sourced"}
-{"id":278933,"name":"Riptide Pendant","quality":4,"item_level":65,"required_level":60,"slot":"Neck","icon":"inv_jewelry_necklace_29","forever":"new","status":"sourced"}
-{"id":278934,"name":"Dreadspun Legwraps","quality":4,"item_level":65,"required_level":60,"slot":"Legs","type":"Cloth","icon":"inv_pants_13","forever":"new","status":"sourced"}
-{"id":278938,"name":"Venomclasp Gauntlets","quality":4,"item_level":65,"required_level":60,"slot":"Hands","type":"Plate","icon":"inv_gauntlets_10","forever":"new","status":"sourced"}
+{"id":278921,"name":"Ring of Violet Diamonds","quality":4,"item_level":65,"required_level":60,"slot":"Finger","icon":"inv_jewelry_ring_09","forever":"new","status":"sourced","unique":true}
+{"id":278922,"name":"Legion Commander Mantle","quality":4,"item_level":72,"required_level":60,"slot":"Shoulder","type":"Cloth","icon":"inv_shoulder_09","forever":"new","status":"sourced"}
+{"id":278923,"name":"Grips of Tortured Worlds","quality":4,"item_level":72,"required_level":60,"slot":"Hands","type":"Cloth","icon":"inv_gauntlets_24","forever":"new","status":"sourced"}
+{"id":278924,"name":"Mooncrusher Handguards","quality":4,"item_level":72,"required_level":60,"slot":"Hands","type":"Leather","icon":"inv_gauntlets_08","forever":"new","status":"sourced"}
+{"id":278925,"name":"Skullforged Pauldrons","quality":4,"item_level":72,"required_level":60,"slot":"Shoulder","type":"Mail","icon":"inv_shoulder_71","forever":"new","status":"sourced"}
+{"id":278926,"name":"Fallen World Girdle","quality":4,"item_level":72,"required_level":60,"slot":"Waist","type":"Plate","icon":"inv_belt_01","forever":"new","status":"sourced"}
+{"id":278927,"name":"Purified Loop","quality":4,"item_level":68,"required_level":60,"slot":"Finger","icon":"inv_jewelry_ring_29","forever":"new","status":"sourced","unique":true}
+{"id":278928,"name":"Manaflow Bracers","quality":4,"item_level":68,"required_level":60,"slot":"Wrist","type":"Cloth","icon":"inv_bracer_12","forever":"new","status":"sourced"}
+{"id":278929,"name":"Moonmist Mask","quality":4,"item_level":68,"required_level":60,"slot":"Head","type":"Leather","icon":"inv_helm_leather_skybornec60_b_01","forever":"new","status":"sourced"}
+{"id":278930,"name":"Stillwater Striders","quality":4,"item_level":68,"required_level":60,"slot":"Feet","type":"Leather","icon":"inv_boots_cloth_12","forever":"new","status":"sourced"}
+{"id":278931,"name":"Breastplate of the Drowned Moon","quality":4,"item_level":68,"required_level":60,"slot":"Chest","type":"Mail","icon":"inv_chest_chain_11","forever":"new","status":"sourced"}
+{"id":278932,"name":"Undertow Legplates","quality":4,"item_level":68,"required_level":60,"slot":"Legs","type":"Plate","icon":"inv_pants_plate_10","forever":"new","status":"sourced"}
+{"id":278933,"name":"Riptide Pendant","quality":4,"item_level":68,"required_level":60,"slot":"Neck","icon":"inv_jewelry_necklace_29","forever":"new","status":"sourced"}
+{"id":278934,"name":"Dreadspun Legwraps","quality":4,"item_level":68,"required_level":60,"slot":"Legs","type":"Cloth","icon":"inv_pants_13","forever":"new","status":"sourced"}
+{"id":278935,"name":"Scarletfang Vest","quality":4,"item_level":68,"required_level":60,"slot":"Chest","type":"Leather","icon":"inv_chest_fur","forever":"new","status":"sourced"}
+{"id":278936,"name":"Mask of the Dreadmother","quality":4,"item_level":68,"required_level":60,"slot":"Head","type":"Leather","icon":"inv_misc_bandana_03","forever":"new","status":"sourced"}
+{"id":278937,"name":"Flickerstep Treads","quality":4,"item_level":70,"required_level":60,"slot":"Feet","type":"Mail","icon":"inv_boots_chain_10","forever":"new","status":"sourced"}
+{"id":278938,"name":"Venomclasp Gauntlets","quality":4,"item_level":68,"required_level":60,"slot":"Hands","type":"Plate","icon":"inv_gauntlets_10","forever":"new","status":"sourced"}
+{"id":278939,"name":"The Hanging Thread","quality":4,"item_level":68,"required_level":60,"slot":"Trinket","icon":"spell_nature_web","forever":"new","status":"sourced","unique":true}
+{"id":278941,"name":"Songwood Grasps","quality":4,"item_level":70,"required_level":60,"slot":"Hands","type":"Leather","icon":"inv_gauntlets_14","forever":"new","status":"sourced"}
+{"id":278942,"name":"Gravesilk Mantle","quality":4,"item_level":68,"required_level":60,"slot":"Shoulder","type":"Mail","icon":"inv_misc_bone_taurenskull_01","forever":"new","status":"sourced"}
+{"id":278943,"name":"Bracers of Elsewhere","quality":4,"item_level":70,"required_level":60,"slot":"Wrist","type":"Mail","icon":"inv_bracer_05","forever":"new","status":"sourced"}
+{"id":278945,"name":"The Uncertain Circle","quality":4,"item_level":70,"required_level":60,"slot":"Finger","icon":"inv_jewelry_ring_21","forever":"new","status":"sourced","unique":true}
 {"id":278947,"name":"Hands of the Ancestors","quality":4,"item_level":65,"required_level":60,"slot":"Hands","type":"Leather","icon":"inv_gauntlets_07","forever":"new","status":"sourced"}
+{"id":278948,"name":"Destructive Bindings","quality":4,"item_level":72,"required_level":60,"slot":"Wrist","type":"Leather","icon":"inv_bracer_01","forever":"new","status":"sourced"}
+{"id":278951,"name":"Darklash Girdle","quality":4,"item_level":72,"required_level":60,"slot":"Waist","type":"Mail","icon":"inv_belt_16","forever":"new","status":"sourced"}
+{"id":278956,"name":"Doomseer Breastplate","quality":4,"item_level":72,"required_level":60,"slot":"Chest","type":"Plate","icon":"inv_chest_plate08","forever":"new","status":"sourced"}
+{"id":278957,"name":"Buriza-Do Kyanon","quality":4,"item_level":70,"required_level":60,"slot":"Ranged","type":"Crossbow","icon":"inv_bow_2h_skybornec60_b_01","forever":"new","status":"sourced","proc":"buriza_do_kyanon"}
+{"id":278958,"name":"Greatbear Legguards","quality":4,"item_level":65,"required_level":60,"slot":"Legs","type":"Leather","icon":"inv_pants_14","forever":"new","status":"sourced"}
+{"id":278959,"name":"Skyhowl Spaulder","quality":4,"item_level":65,"required_level":60,"slot":"Shoulder","type":"Mail","icon":"inv_shoulder_11","forever":"new","status":"sourced"}
+{"id":278960,"name":"Crown of the Blackmaw","quality":4,"item_level":65,"required_level":60,"slot":"Head","type":"Plate","icon":"inv_helmet_20","forever":"new","status":"sourced"}
 {"id":278961,"name":"Earthshaker Sabatons","quality":4,"item_level":65,"required_level":60,"slot":"Feet","type":"Plate","icon":"inv_boots_plate_04","forever":"new","status":"sourced"}
 {"id":278962,"name":"Omenfur Pelt","quality":4,"item_level":65,"required_level":60,"slot":"Back","type":"Cloth","icon":"inv_cape_mail_raidhunterhyjalc60_d_01","forever":"new","status":"sourced"}
 {"id":278963,"name":"Totem of Elders","quality":4,"item_level":65,"required_level":60,"slot":"Relic","type":"Totem","icon":"inv_relics_totemofrebirth","forever":"new","status":"sourced"}
+{"id":278964,"name":"Darlissa's Embrace","quality":4,"item_level":70,"required_level":60,"slot":"Chest","type":"Cloth","icon":"inv_chest_cloth_17","forever":"new","status":"sourced"}
+{"id":278965,"name":"Lover's Guile","quality":4,"item_level":70,"required_level":60,"slot":"Waist","type":"Leather","icon":"inv_belt_25","forever":"new","status":"sourced"}
+{"id":278966,"name":"Footpads of Secret Trysts","quality":4,"item_level":70,"required_level":60,"slot":"Feet","type":"Leather","icon":"inv_boots_03","forever":"new","status":"sourced"}
+{"id":278967,"name":"Kilt of Eternal Devotion","quality":4,"item_level":70,"required_level":60,"slot":"Legs","type":"Mail","icon":"inv_pants_mail_08","forever":"new","status":"sourced"}
+{"id":278968,"name":"Mantle of Desire","quality":4,"item_level":70,"required_level":60,"slot":"Shoulder","type":"Plate","icon":"inv_shoulder_31","forever":"new","status":"sourced"}
+{"id":278969,"name":"Idol of Primal Attraction","quality":4,"item_level":70,"required_level":60,"slot":"Relic","type":"Idol","icon":"inv_relics_idolofferocity","forever":"new","status":"sourced"}
+{"id":278970,"name":"Legwraps of Gathering Flame","quality":4,"item_level":72,"required_level":60,"slot":"Legs","type":"Cloth","icon":"inv_pants_11","forever":"new","status":"sourced"}
+{"id":278971,"name":"Gloves of Distant Self","quality":4,"item_level":70,"required_level":60,"slot":"Hands","type":"Cloth","icon":"inv_gauntlets_20","forever":"new","status":"sourced"}
+{"id":278973,"name":"Warhide Vest","quality":4,"item_level":72,"required_level":60,"slot":"Chest","type":"Mail","icon":"inv_chest_chain_17","forever":"new","status":"sourced"}
+{"id":278974,"name":"Dreadbound Sabatons","quality":4,"item_level":72,"required_level":60,"slot":"Feet","type":"Plate","icon":"inv_boots_plate_01","forever":"new","status":"sourced"}
+{"id":278975,"name":"Inverted Stopwatch","quality":4,"item_level":70,"required_level":60,"slot":"Trinket","icon":"inv_misc_pocketwatch_02","forever":"new","status":"sourced","unique":true}
+{"id":278978,"name":"Bracers of Unending Watch","quality":4,"item_level":72,"required_level":60,"slot":"Wrist","type":"Mail","icon":"inv_bracer_10","forever":"new","status":"sourced"}
+{"id":278980,"name":"Hunter's Trophy","quality":4,"item_level":72,"required_level":60,"slot":"Neck","icon":"inv_jewelry_necklace_06","forever":"new","status":"sourced"}
+{"id":278981,"name":"Signet of Darkhallow","quality":4,"item_level":72,"required_level":60,"slot":"Finger","icon":"inv_jewelry_ring_16","forever":"new","status":"sourced","unique":true}
+{"id":278985,"name":"Felbrand","quality":4,"item_level":70,"required_level":60,"slot":"Main Hand","type":"Sword","icon":"inv_sword_31","forever":"new","status":"sourced"}
+{"id":278986,"name":"Defiance Waistcord","quality":4,"item_level":72,"required_level":60,"slot":"Waist","type":"Cloth","icon":"inv_belt_29","forever":"new","status":"sourced"}
+{"id":278987,"name":"Doomwarden Spaulders","quality":4,"item_level":72,"required_level":60,"slot":"Shoulder","type":"Leather","icon":"inv_shoulder_16","forever":"new","status":"sourced"}
+{"id":278989,"name":"Worldbreaker Belt","quality":4,"item_level":72,"required_level":60,"slot":"Waist","type":"Plate","icon":"inv_belt_39","forever":"new","status":"sourced"}
+{"id":278990,"name":"Left Tusk of Umbrinoth","quality":4,"item_level":72,"required_level":60,"slot":"Trinket","icon":"inv_misc_horn_05","forever":"new","status":"sourced","unique":true,"unique_count":1,"unique_category":"Tusk of Umbrinoth"}
+{"id":278991,"name":"Ancient Verdict","quality":4,"item_level":62,"required_level":60,"slot":"Two-Hand","type":"Mace","icon":"inv_hammer_10","forever":"new","status":"sourced"}
+{"id":278992,"name":"Barrow Bastion","quality":4,"item_level":65,"required_level":60,"slot":"Off Hand","type":"Shield","icon":"inv_shield_1h_raidbarrowc60_d_01","forever":"new","status":"sourced"}
+{"id":279047,"name":"Black Court Bindings","quality":4,"item_level":75,"required_level":60,"slot":"Wrist","type":"Cloth","icon":"inv_bracer_cloth_raidwarlockhyjalc60_d_01","forever":"new","status":"sourced"}
 {"id":279246,"name":"Torch of Light","quality":4,"item_level":65,"required_level":60,"slot":"Ranged","type":"Wand","forever":"new","status":"sourced"}
 {"id":279247,"name":"Steadfast Libram","quality":4,"item_level":65,"required_level":60,"slot":"Relic","type":"Libram","forever":"new","status":"sourced"}
 {"id":279248,"name":"Libram of Infusion","quality":4,"item_level":65,"required_level":60,"slot":"Relic","type":"Libram","forever":"new","status":"sourced"}
@@ -1441,12 +1596,31 @@
 {"id":279273,"name":"Hyper Deluxe Sniper Rifle Mk XVII","quality":4,"item_level":65,"required_level":60,"slot":"Ranged","type":"Gun","forever":"new","status":"sourced"}
 {"id":279474,"name":"Dustwallow Dirk","quality":3,"item_level":55,"required_level":0,"slot":"One-Hand","type":"Dagger","forever":"new","status":"sourced"}
 {"id":279480,"name":"Bigger Rock on Bigger Stick","quality":3,"item_level":47,"required_level":0,"slot":"Two-Hand","type":"Mace","forever":"new","status":"sourced","proc":"bigger_rock_on_bigger_stick"}
+{"id":279482,"name":"Mantle of Malignant Ascension","quality":4,"item_level":72,"required_level":60,"slot":"Shoulder","type":"Leather","icon":"inv_shoulder_04","forever":"new","status":"sourced"}
 {"id":279484,"name":"Shawl of the Seventh Vision","quality":4,"item_level":65,"required_level":60,"slot":"Head","type":"Cloth","icon":"inv_helmet_38","forever":"new","status":"sourced"}
 {"id":279485,"name":"Gloves of Unbound Thought","quality":4,"item_level":65,"required_level":60,"slot":"Hands","type":"Leather","icon":"inv_gauntlets_70","forever":"new","status":"sourced"}
 {"id":279486,"name":"Dynastic Breastplate","quality":4,"item_level":65,"required_level":60,"slot":"Chest","type":"Plate","icon":"inv_chest_plate13","forever":"new","status":"sourced"}
-{"id":279491,"name":"Stagspeaker Sash","quality":4,"item_level":65,"required_level":60,"slot":"Waist","type":"Cloth","icon":"inv_belt_10","forever":"new","status":"sourced"}
-{"id":279492,"name":"Boots of Gentle Rain","quality":4,"item_level":65,"required_level":60,"slot":"Feet","type":"Mail","icon":"inv_boots_01","forever":"new","status":"sourced"}
+{"id":279487,"name":"Shoulders of the First Priestess","quality":4,"item_level":65,"required_level":60,"slot":"Shoulder","type":"Cloth","icon":"inv_shoulder_02","forever":"new","status":"sourced"}
+{"id":279488,"name":"Nightsaber Leggings","quality":4,"item_level":70,"required_level":60,"slot":"Legs","type":"Leather","icon":"inv_pants_cloth_08","forever":"new","status":"sourced"}
+{"id":279489,"name":"Starcaller Cord","quality":4,"item_level":68,"required_level":60,"slot":"Waist","type":"Mail","icon":"inv_belt_15","forever":"new","status":"sourced"}
+{"id":279490,"name":"Vanguard Greathelm","quality":4,"item_level":70,"required_level":60,"slot":"Head","type":"Plate","icon":"inv_helmet_03","forever":"new","status":"sourced"}
+{"id":279491,"name":"Stagspeaker Sash","quality":4,"item_level":68,"required_level":60,"slot":"Waist","type":"Cloth","icon":"inv_belt_10","forever":"new","status":"sourced"}
+{"id":279492,"name":"Boots of Gentle Rain","quality":4,"item_level":68,"required_level":60,"slot":"Feet","type":"Mail","icon":"inv_boots_01","forever":"new","status":"sourced"}
+{"id":279493,"name":"Chillhowl's Dominion","quality":4,"item_level":75,"required_level":60,"slot":"Hands","type":"Plate","icon":"inv_gauntlets_32","forever":"new","status":"sourced"}
+{"id":279494,"name":"Vambraces of Echoing Stone","quality":4,"item_level":75,"required_level":60,"slot":"Wrist","type":"Mail","icon":"inv_bracer_04","forever":"new","status":"sourced"}
 {"id":279496,"name":"Broodweaver's Sabatons","quality":4,"item_level":75,"required_level":60,"slot":"Feet","type":"Plate","icon":"inv_boots_plate_02","forever":"new","status":"sourced"}
+{"id":279497,"name":"Warbelt of the Wildlord","quality":4,"item_level":75,"required_level":60,"slot":"Waist","type":"Mail","icon":"inv_belt_24","forever":"new","status":"sourced"}
+{"id":279498,"name":"Locket of Forbidden Love","quality":4,"item_level":75,"required_level":60,"slot":"Neck","icon":"inv_jewelry_necklace_05","forever":"new","status":"sourced"}
+{"id":279499,"name":"Paradox Band","quality":4,"item_level":75,"required_level":60,"slot":"Finger","icon":"inv_jewelry_ring_10","forever":"new","status":"sourced","unique":true}
+{"id":279503,"name":"Talons of the Iron Raven","quality":4,"item_level":75,"required_level":60,"slot":"Hands","type":"Leather","icon":"inv_gauntlets_13","forever":"new","status":"sourced"}
+{"id":279511,"name":"Rootsilk Cuffs","quality":4,"item_level":65,"required_level":60,"slot":"Wrist","type":"Cloth","icon":"inv_bracer_13","forever":"new","status":"sourced"}
+{"id":279512,"name":"Ring of Feral Hunger","quality":4,"item_level":65,"required_level":60,"slot":"Finger","icon":"inv_jewelry_ring_24","forever":"new","status":"sourced","unique":true}
+{"id":279513,"name":"Dream's Divide","quality":4,"item_level":62,"required_level":57,"slot":"Main Hand","type":"Dagger","icon":"inv_throwingknife_06","forever":"new","status":"sourced"}
+{"id":279514,"name":"Springtide Sash","quality":4,"item_level":65,"required_level":60,"slot":"Waist","type":"Leather","icon":"inv_belt_21","forever":"new","status":"sourced"}
+{"id":279515,"name":"Howling Peak Helm","quality":4,"item_level":65,"required_level":60,"slot":"Head","type":"Mail","icon":"inv_helm_mail_skybornec60_b_01","forever":"new","status":"sourced"}
+{"id":279516,"name":"Overgrowth Leggings","quality":4,"item_level":65,"required_level":60,"slot":"Legs","type":"Mail","icon":"inv_pants_leather_12","forever":"new","status":"sourced"}
+{"id":279517,"name":"Frost Giant Belt","quality":4,"item_level":65,"required_level":60,"slot":"Waist","type":"Plate","icon":"inv_belt_14","forever":"new","status":"sourced"}
+{"id":279518,"name":"Nordrassil's Ward","quality":4,"item_level":65,"required_level":60,"slot":"Finger","icon":"inv_jewelry_ring_64","forever":"new","status":"sourced","unique":true}
 {"id":279831,"name":"Fatebound Buckler","quality":3,"item_level":55,"required_level":0,"slot":"Off Hand","type":"Shield","forever":"new","status":"sourced"}
 {"id":279833,"name":"Courier's Clasp","quality":3,"item_level":55,"required_level":0,"slot":"Neck","forever":"new","status":"sourced"}
 {"id":279835,"name":"Vine Pruner's Cloak","quality":2,"item_level":36,"required_level":0,"slot":"Back","type":"Cloth","forever":"new","status":"sourced"}
@@ -1528,8 +1702,16 @@
 {"id":280084,"name":"Furbolg Rib Protector","quality":3,"item_level":57,"required_level":52,"slot":"Chest","type":"Mail","icon":"inv_chest_leather_06","forever":"new","status":"sourced"}
 {"id":280085,"name":"Tunnelweb Pincer","quality":3,"item_level":57,"required_level":52,"slot":"One-Hand","type":"Dagger","icon":"inv_sword_13","forever":"new","status":"sourced"}
 {"id":280086,"name":"Octofinger Gauntlets","quality":3,"item_level":57,"required_level":52,"slot":"Hands","type":"Plate","icon":"inv_gauntlets_21","forever":"new","status":"sourced"}
-{"id":280206,"name":"Abysswalker Greathammer","quality":4,"item_level":65,"required_level":60,"slot":"Two-Hand","type":"Mace","icon":"inv_mace_2h_raidbarrowc60_d_01","forever":"new","status":"sourced","proc":"abysswalker_greathammer"}
-{"id":280213,"name":"Darkened Apotheosis Signet","quality":4,"item_level":65,"required_level":60,"slot":"Finger","icon":"inv_jewelry_ring_45","forever":"new","status":"sourced","unique":true}
+{"id":280205,"name":"Cloak of Wild Majesty","quality":4,"item_level":72,"required_level":60,"slot":"Back","type":"Cloth","icon":"inv_misc_cape_03","forever":"new","status":"sourced"}
+{"id":280206,"name":"Abysswalker Greathammer","quality":4,"item_level":70,"required_level":60,"slot":"Two-Hand","type":"Mace","icon":"inv_mace_2h_raidbarrowc60_d_01","forever":"new","status":"sourced","proc":"abysswalker_greathammer"}
+{"id":280207,"name":"Amalgamation Splitter","quality":4,"item_level":70,"required_level":60,"slot":"One-Hand","type":"Axe","icon":"spell_fire_enchantweapon","forever":"new","status":"sourced","proc":"amalgamation_splitter"}
+{"id":280208,"name":"Bracers of the Unmade King","quality":4,"item_level":72,"required_level":60,"slot":"Wrist","type":"Cloth","icon":"inv_bracer_cloth_raidmagehyjalc60_d_01","forever":"new","status":"sourced"}
+{"id":280209,"name":"Gloves of Stolen Divinity","quality":4,"item_level":72,"required_level":60,"slot":"Hands","type":"Leather","icon":"inv_gauntlets_25","forever":"new","status":"sourced"}
+{"id":280210,"name":"Ritualforged Breastplate","quality":4,"item_level":72,"required_level":60,"slot":"Chest","type":"Mail","icon":"inv_chest_leather_08","forever":"new","status":"sourced"}
+{"id":280211,"name":"Bracers of Borrowed Power","quality":4,"item_level":72,"required_level":60,"slot":"Wrist","type":"Plate","icon":"inv_bracer_plate_raidpaladinhyjalc60_d_01","forever":"new","status":"sourced"}
+{"id":280212,"name":"Band of Fallen Ambition","quality":4,"item_level":72,"required_level":60,"slot":"Finger","icon":"inv_jewelry_ring_ahnqiraj_05","forever":"new","status":"sourced","unique":true}
+{"id":280213,"name":"Darkened Apotheosis Signet","quality":4,"item_level":72,"required_level":60,"slot":"Finger","icon":"inv_jewelry_ring_45","forever":"new","status":"sourced","unique":true}
+{"id":280573,"name":"Right Tusk of Umbrinoth","quality":4,"item_level":72,"required_level":60,"slot":"Trinket","icon":"inv_misc_horn_03","forever":"new","status":"sourced","unique":true,"unique_count":1,"unique_category":"Tusk of Umbrinoth"}
 {"id":280604,"name":"Rage of the Storm","quality":3,"item_level":40,"required_level":0,"slot":"Two-Hand","type":"Mace","forever":"new","status":"sourced"}
 {"id":280605,"name":"Tidebringer's Claw","quality":3,"item_level":40,"required_level":0,"slot":"Main Hand","type":"Fist Weapon","forever":"new","status":"sourced"}
 {"id":280607,"name":"Lightning's Grasp","quality":3,"item_level":40,"required_level":0,"slot":"Main Hand","type":"Fist Weapon","forever":"new","status":"sourced"}
@@ -1576,6 +1758,7 @@
 {"id":287072,"name":"Bladewhisper's Namesake","quality":2,"item_level":42,"required_level":0,"slot":"Thrown","forever":"new","status":"sourced"}
 {"id":287074,"name":"Lard's Lunch Slicer","quality":2,"item_level":49,"required_level":0,"slot":"Thrown","forever":"new","status":"sourced"}
 {"id":287077,"name":"Demonbane Knife","quality":2,"item_level":59,"required_level":0,"slot":"Thrown","forever":"new","status":"sourced"}
+{"id":291869,"name":"Wild God's Blessing","quality":4,"item_level":72,"required_level":60,"slot":"Trinket","icon":"icon_upgradestone_beast_epic","forever":"new","status":"sourced","unique":true,"unique_count":1,"unique_category":"Gift of the Wild Gods"}
 {"id":11726,"name":"Savage Gladiator Chain","quality":4,"item_level":57,"required_level":52,"slot":"Chest","type":"Mail","icon":"inv_chest_chain_15","forever":"changed","status":"sourced","set_id":1}
 {"id":11728,"name":"Savage Gladiator Leggings","quality":3,"item_level":57,"required_level":52,"slot":"Legs","type":"Mail","icon":"inv_pants_03","forever":"changed","status":"sourced","set_id":1}
 {"id":11729,"name":"Savage Gladiator Helm","quality":3,"item_level":57,"required_level":52,"slot":"Head","type":"Mail","icon":"inv_helmet_01","forever":"changed","status":"sourced","set_id":1}
@@ -1757,79 +1940,188 @@
 {"id":273905,"name":"Manaflare Gloves","quality":4,"item_level":60,"required_level":60,"slot":"Hands","type":"Cloth","forever":"new","status":"sourced","set_id":2098,"unique":true,"unique_count":1,"unique_category":"Artisan's Tier"}
 {"id":273906,"name":"Manaflare Mantle","quality":4,"item_level":60,"required_level":60,"slot":"Shoulder","type":"Cloth","forever":"new","status":"sourced","set_id":2098,"unique":true,"unique_count":1,"unique_category":"Artisan's Tier"}
 {"id":273907,"name":"Manaflare Boots","quality":4,"item_level":60,"required_level":60,"slot":"Feet","type":"Cloth","forever":"new","status":"sourced","set_id":2098,"unique":true,"unique_count":1,"unique_category":"Artisan's Tier"}
+{"id":280450,"name":"Manaflare Robes","quality":4,"item_level":72,"required_level":60,"slot":"Chest","type":"Cloth","forever":"new","status":"sourced","set_id":2098}
+{"id":280451,"name":"Manaflare Gloves","quality":4,"item_level":70,"required_level":60,"slot":"Hands","type":"Cloth","forever":"new","status":"sourced","set_id":2098}
+{"id":280452,"name":"Manaflare Boots","quality":4,"item_level":70,"required_level":60,"slot":"Feet","type":"Cloth","forever":"new","status":"sourced","set_id":2098}
+{"id":280453,"name":"Manaflare Pants","quality":4,"item_level":72,"required_level":60,"slot":"Legs","type":"Cloth","forever":"new","status":"sourced","set_id":2098}
+{"id":280454,"name":"Manaflare Mantle","quality":4,"item_level":70,"required_level":60,"slot":"Shoulder","type":"Cloth","forever":"new","status":"sourced","set_id":2098}
+{"id":280455,"name":"Manaflare Crown","quality":4,"item_level":70,"required_level":60,"slot":"Head","type":"Cloth","forever":"new","status":"sourced","set_id":2098}
 {"id":273928,"name":"Grimstitch Pants","quality":4,"item_level":60,"required_level":60,"slot":"Legs","type":"Leather","forever":"new","status":"sourced","set_id":2099,"unique":true,"unique_count":1,"unique_category":"Artisan's Tier"}
 {"id":273929,"name":"Grimstitch Gloves","quality":4,"item_level":60,"required_level":60,"slot":"Hands","type":"Leather","forever":"new","status":"sourced","set_id":2099,"unique":true,"unique_count":1,"unique_category":"Artisan's Tier"}
 {"id":273930,"name":"Grimstitch Spaulders","quality":4,"item_level":60,"required_level":60,"slot":"Shoulder","type":"Leather","forever":"new","status":"sourced","set_id":2099,"unique":true,"unique_count":1,"unique_category":"Artisan's Tier"}
 {"id":273931,"name":"Grimstitch Boots","quality":4,"item_level":60,"required_level":60,"slot":"Feet","type":"Leather","forever":"new","status":"sourced","set_id":2099,"unique":true,"unique_count":1,"unique_category":"Artisan's Tier"}
+{"id":280872,"name":"Grimstitch Pants","quality":4,"item_level":72,"required_level":60,"slot":"Legs","type":"Leather","forever":"new","status":"sourced","set_id":2099}
+{"id":280875,"name":"Grimstitch Gloves","quality":4,"item_level":70,"required_level":60,"slot":"Hands","type":"Leather","forever":"new","status":"sourced","set_id":2099}
+{"id":280876,"name":"Grimstitch Spaulders","quality":4,"item_level":70,"required_level":60,"slot":"Shoulder","type":"Leather","forever":"new","status":"sourced","set_id":2099}
+{"id":280877,"name":"Grimstitch Mask","quality":4,"item_level":70,"required_level":60,"slot":"Head","type":"Leather","forever":"new","status":"sourced","set_id":2099}
+{"id":280878,"name":"Grimstitch Boots","quality":4,"item_level":70,"required_level":60,"slot":"Feet","type":"Leather","forever":"new","status":"sourced","set_id":2099}
+{"id":280879,"name":"Grimstitch Chestpiece","quality":4,"item_level":72,"required_level":60,"slot":"Chest","type":"Leather","forever":"new","status":"sourced","set_id":2099}
 {"id":273940,"name":"Demonheart Leggings","quality":4,"item_level":60,"required_level":60,"slot":"Legs","type":"Cloth","forever":"new","status":"sourced","set_id":2100,"unique":true,"unique_count":1,"unique_category":"Artisan's Tier"}
 {"id":273941,"name":"Demonheart Gloves","quality":4,"item_level":60,"required_level":60,"slot":"Hands","type":"Cloth","forever":"new","status":"sourced","set_id":2100,"unique":true,"unique_count":1,"unique_category":"Artisan's Tier"}
 {"id":273942,"name":"Demonheart Spaulders","quality":4,"item_level":60,"required_level":60,"slot":"Shoulder","type":"Cloth","forever":"new","status":"sourced","set_id":2100,"unique":true,"unique_count":1,"unique_category":"Artisan's Tier"}
 {"id":273943,"name":"Demonheart Boots","quality":4,"item_level":60,"required_level":60,"slot":"Feet","type":"Cloth","forever":"new","status":"sourced","set_id":2100,"unique":true,"unique_count":1,"unique_category":"Artisan's Tier"}
+{"id":280882,"name":"Demonheart Spaulders","quality":4,"item_level":70,"required_level":60,"slot":"Shoulder","type":"Cloth","forever":"new","status":"sourced","set_id":2100}
+{"id":280883,"name":"Demonheart Robes","quality":4,"item_level":72,"required_level":60,"slot":"Chest","type":"Cloth","forever":"new","status":"sourced","set_id":2100}
+{"id":280886,"name":"Demonheart Leggings","quality":4,"item_level":72,"required_level":60,"slot":"Legs","type":"Cloth","forever":"new","status":"sourced","set_id":2100}
+{"id":280887,"name":"Demonheart Skullcap","quality":4,"item_level":70,"required_level":60,"slot":"Head","type":"Cloth","forever":"new","status":"sourced","set_id":2100}
+{"id":280888,"name":"Demonheart Gloves","quality":4,"item_level":70,"required_level":60,"slot":"Hands","type":"Cloth","forever":"new","status":"sourced","set_id":2100}
+{"id":280889,"name":"Demonheart Boots","quality":4,"item_level":70,"required_level":60,"slot":"Feet","type":"Cloth","forever":"new","status":"sourced","set_id":2100}
 {"id":273900,"name":"Wildstalker's Legguards","quality":4,"item_level":60,"required_level":60,"slot":"Legs","type":"Mail","forever":"new","status":"sourced","set_id":2101,"unique":true,"unique_count":1,"unique_category":"Artisan's Tier"}
 {"id":273901,"name":"Wildstalker's Gauntlets","quality":4,"item_level":60,"required_level":60,"slot":"Hands","type":"Mail","forever":"new","status":"sourced","set_id":2101,"unique":true,"unique_count":1,"unique_category":"Artisan's Tier"}
 {"id":273902,"name":"Wildstalker's Spaulders","quality":4,"item_level":60,"required_level":60,"slot":"Shoulder","type":"Mail","forever":"new","status":"sourced","set_id":2101,"unique":true,"unique_count":1,"unique_category":"Artisan's Tier"}
 {"id":273903,"name":"Wildstalker's Greaves","quality":4,"item_level":60,"required_level":60,"slot":"Feet","type":"Mail","forever":"new","status":"sourced","set_id":2101,"unique":true,"unique_count":1,"unique_category":"Artisan's Tier"}
+{"id":280893,"name":"Wildstalker's Gauntlets","quality":4,"item_level":70,"required_level":60,"slot":"Hands","type":"Mail","forever":"new","status":"sourced","set_id":2101}
+{"id":280894,"name":"Wildstalker's Greaves","quality":4,"item_level":70,"required_level":60,"slot":"Feet","type":"Mail","forever":"new","status":"sourced","set_id":2101}
+{"id":280895,"name":"Wildstalker's Legguards","quality":4,"item_level":72,"required_level":60,"slot":"Legs","type":"Mail","forever":"new","status":"sourced","set_id":2101}
+{"id":280896,"name":"Wildstalker's Breastplate","quality":4,"item_level":72,"required_level":60,"slot":"Chest","type":"Mail","forever":"new","status":"sourced","set_id":2101}
+{"id":280897,"name":"Wildstalker's Spaulders","quality":4,"item_level":70,"required_level":60,"slot":"Shoulder","type":"Mail","forever":"new","status":"sourced","set_id":2101}
+{"id":280898,"name":"Wildstalker's Helm","quality":4,"item_level":70,"required_level":60,"slot":"Head","type":"Mail","forever":"new","status":"sourced","set_id":2101}
 {"id":273944,"name":"Legplates of Glory","quality":4,"item_level":60,"required_level":60,"slot":"Legs","type":"Plate","forever":"new","status":"sourced","set_id":2102,"unique":true,"unique_count":1,"unique_category":"Artisan's Tier"}
 {"id":273945,"name":"Gauntlets of Glory","quality":4,"item_level":60,"required_level":60,"slot":"Hands","type":"Plate","forever":"new","status":"sourced","set_id":2102,"unique":true,"unique_count":1,"unique_category":"Artisan's Tier"}
 {"id":273946,"name":"Shoulders of Glory","quality":4,"item_level":60,"required_level":60,"slot":"Shoulder","type":"Plate","forever":"new","status":"sourced","set_id":2102,"unique":true,"unique_count":1,"unique_category":"Artisan's Tier"}
 {"id":273947,"name":"Greaves of Glory","quality":4,"item_level":60,"required_level":60,"slot":"Feet","type":"Plate","forever":"new","status":"sourced","set_id":2102,"unique":true,"unique_count":1,"unique_category":"Artisan's Tier"}
+{"id":280899,"name":"Gauntlets of Glory","quality":4,"item_level":70,"required_level":60,"slot":"Hands","type":"Plate","forever":"new","status":"sourced","set_id":2102}
+{"id":280900,"name":"Greaves of Glory","quality":4,"item_level":70,"required_level":60,"slot":"Feet","type":"Plate","forever":"new","status":"sourced","set_id":2102}
+{"id":280901,"name":"Legplates of Glory","quality":4,"item_level":72,"required_level":60,"slot":"Legs","type":"Plate","forever":"new","status":"sourced","set_id":2102}
+{"id":280902,"name":"Breastplate of Glory","quality":4,"item_level":72,"required_level":60,"slot":"Chest","type":"Plate","forever":"new","status":"sourced","set_id":2102}
+{"id":280903,"name":"Shoulders of Glory","quality":4,"item_level":70,"required_level":60,"slot":"Shoulder","type":"Plate","forever":"new","status":"sourced","set_id":2102}
+{"id":280904,"name":"Helm of Glory","quality":4,"item_level":70,"required_level":60,"slot":"Head","type":"Plate","forever":"new","status":"sourced","set_id":2102}
 {"id":273948,"name":"Legguards of Glory","quality":4,"item_level":60,"required_level":60,"slot":"Legs","type":"Plate","forever":"new","status":"sourced","set_id":2103,"unique":true,"unique_count":1,"unique_category":"Artisan's Tier"}
 {"id":273949,"name":"Handguards of Glory","quality":4,"item_level":60,"required_level":60,"slot":"Hands","type":"Plate","forever":"new","status":"sourced","set_id":2103,"unique":true,"unique_count":1,"unique_category":"Artisan's Tier"}
 {"id":273950,"name":"Pauldrons of Glory","quality":4,"item_level":60,"required_level":60,"slot":"Shoulder","type":"Plate","forever":"new","status":"sourced","set_id":2103,"unique":true,"unique_count":1,"unique_category":"Artisan's Tier"}
 {"id":273951,"name":"Sabatons of Glory","quality":4,"item_level":60,"required_level":60,"slot":"Feet","type":"Plate","forever":"new","status":"sourced","set_id":2103,"unique":true,"unique_count":1,"unique_category":"Artisan's Tier"}
+{"id":280905,"name":"Handguards of Glory","quality":4,"item_level":70,"required_level":60,"slot":"Hands","type":"Plate","forever":"new","status":"sourced","set_id":2103}
+{"id":280906,"name":"Sabatons of Glory","quality":4,"item_level":70,"required_level":60,"slot":"Feet","type":"Plate","forever":"new","status":"sourced","set_id":2103}
+{"id":280907,"name":"Legguards of Glory","quality":4,"item_level":72,"required_level":60,"slot":"Legs","type":"Plate","forever":"new","status":"sourced","set_id":2103}
+{"id":280908,"name":"Chestguard of Glory","quality":4,"item_level":72,"required_level":60,"slot":"Chest","type":"Plate","forever":"new","status":"sourced","set_id":2103}
+{"id":280909,"name":"Pauldrons of Glory","quality":4,"item_level":70,"required_level":60,"slot":"Shoulder","type":"Plate","forever":"new","status":"sourced","set_id":2103}
+{"id":280910,"name":"Greathelm of Glory","quality":4,"item_level":70,"required_level":60,"slot":"Head","type":"Plate","forever":"new","status":"sourced","set_id":2103}
 {"id":273924,"name":"Leggings of Conviction","quality":4,"item_level":60,"required_level":60,"slot":"Legs","type":"Cloth","forever":"new","status":"sourced","set_id":2104,"unique":true,"unique_count":1,"unique_category":"Artisan's Tier"}
 {"id":273925,"name":"Handguards of Conviction","quality":4,"item_level":60,"required_level":60,"slot":"Hands","type":"Cloth","forever":"new","status":"sourced","set_id":2104,"unique":true,"unique_count":1,"unique_category":"Artisan's Tier"}
 {"id":273926,"name":"Pauldrons of Conviction","quality":4,"item_level":60,"required_level":60,"slot":"Shoulder","type":"Cloth","forever":"new","status":"sourced","set_id":2104,"unique":true,"unique_count":1,"unique_category":"Artisan's Tier"}
 {"id":273927,"name":"Boots of Conviction","quality":4,"item_level":60,"required_level":60,"slot":"Feet","type":"Cloth","forever":"new","status":"sourced","set_id":2104,"unique":true,"unique_count":1,"unique_category":"Artisan's Tier"}
+{"id":280912,"name":"Robes of Conviction","quality":4,"item_level":72,"required_level":60,"slot":"Chest","type":"Cloth","forever":"new","status":"sourced","set_id":2104}
+{"id":280913,"name":"Handguards of Conviction","quality":4,"item_level":70,"required_level":60,"slot":"Hands","type":"Cloth","forever":"new","status":"sourced","set_id":2104}
+{"id":280914,"name":"Boots of Conviction","quality":4,"item_level":70,"required_level":60,"slot":"Feet","type":"Cloth","forever":"new","status":"sourced","set_id":2104}
+{"id":280915,"name":"Leggings of Conviction","quality":4,"item_level":72,"required_level":60,"slot":"Legs","type":"Cloth","forever":"new","status":"sourced","set_id":2104}
+{"id":280917,"name":"Pauldrons of Conviction","quality":4,"item_level":70,"required_level":60,"slot":"Shoulder","type":"Cloth","forever":"new","status":"sourced","set_id":2104}
+{"id":280918,"name":"Halo of Conviction","quality":4,"item_level":70,"required_level":60,"slot":"Head","type":"Cloth","forever":"new","status":"sourced","set_id":2104}
 {"id":273920,"name":"Pants of Conviction","quality":4,"item_level":60,"required_level":60,"slot":"Legs","type":"Cloth","forever":"new","status":"sourced","set_id":2105,"unique":true,"unique_count":1,"unique_category":"Artisan's Tier"}
 {"id":273921,"name":"Gloves of Conviction","quality":4,"item_level":60,"required_level":60,"slot":"Hands","type":"Cloth","forever":"new","status":"sourced","set_id":2105,"unique":true,"unique_count":1,"unique_category":"Artisan's Tier"}
 {"id":273922,"name":"Mantle of Conviction","quality":4,"item_level":60,"required_level":60,"slot":"Shoulder","type":"Cloth","forever":"new","status":"sourced","set_id":2105,"unique":true,"unique_count":1,"unique_category":"Artisan's Tier"}
 {"id":273923,"name":"Treads of Conviction","quality":4,"item_level":60,"required_level":60,"slot":"Feet","type":"Cloth","forever":"new","status":"sourced","set_id":2105,"unique":true,"unique_count":1,"unique_category":"Artisan's Tier"}
+{"id":280919,"name":"Garb of Conviction","quality":4,"item_level":72,"required_level":60,"slot":"Chest","type":"Cloth","forever":"new","status":"sourced","set_id":2105}
+{"id":280920,"name":"Gloves of Conviction","quality":4,"item_level":70,"required_level":60,"slot":"Hands","type":"Cloth","forever":"new","status":"sourced","set_id":2105}
+{"id":280921,"name":"Treads of Conviction","quality":4,"item_level":70,"required_level":60,"slot":"Feet","type":"Cloth","forever":"new","status":"sourced","set_id":2105}
+{"id":280922,"name":"Pants of Conviction","quality":4,"item_level":72,"required_level":60,"slot":"Legs","type":"Cloth","forever":"new","status":"sourced","set_id":2105}
+{"id":280923,"name":"Mantle of Conviction","quality":4,"item_level":70,"required_level":60,"slot":"Shoulder","type":"Cloth","forever":"new","status":"sourced","set_id":2105}
+{"id":280924,"name":"Crown of Conviction","quality":4,"item_level":70,"required_level":60,"slot":"Head","type":"Cloth","forever":"new","status":"sourced","set_id":2105}
 {"id":273908,"name":"Justice Leggings","quality":4,"item_level":60,"required_level":60,"slot":"Legs","type":"Plate","forever":"new","status":"sourced","set_id":2106,"unique":true,"unique_count":1,"unique_category":"Artisan's Tier"}
 {"id":273909,"name":"Justice Gauntlets","quality":4,"item_level":60,"required_level":60,"slot":"Hands","type":"Plate","forever":"new","status":"sourced","set_id":2106,"unique":true,"unique_count":1,"unique_category":"Artisan's Tier"}
 {"id":273910,"name":"Justice Spaulders","quality":4,"item_level":60,"required_level":60,"slot":"Shoulder","type":"Plate","forever":"new","status":"sourced","set_id":2106,"unique":true,"unique_count":1,"unique_category":"Artisan's Tier"}
 {"id":273911,"name":"Justice Greaves","quality":4,"item_level":60,"required_level":60,"slot":"Feet","type":"Plate","forever":"new","status":"sourced","set_id":2106,"unique":true,"unique_count":1,"unique_category":"Artisan's Tier"}
+{"id":280925,"name":"Justice Gauntlets","quality":4,"item_level":70,"required_level":60,"slot":"Hands","type":"Plate","forever":"new","status":"sourced","set_id":2106}
+{"id":280926,"name":"Justice Greaves","quality":4,"item_level":70,"required_level":60,"slot":"Feet","type":"Plate","forever":"new","status":"sourced","set_id":2106}
+{"id":280927,"name":"Justice Leggings","quality":4,"item_level":72,"required_level":60,"slot":"Legs","type":"Plate","forever":"new","status":"sourced","set_id":2106}
+{"id":280928,"name":"Justice Breastplate","quality":4,"item_level":72,"required_level":60,"slot":"Chest","type":"Plate","forever":"new","status":"sourced","set_id":2106}
+{"id":280929,"name":"Justice Spaulders","quality":4,"item_level":70,"required_level":60,"slot":"Shoulder","type":"Plate","forever":"new","status":"sourced","set_id":2106}
+{"id":280930,"name":"Justice Crown","quality":4,"item_level":70,"required_level":60,"slot":"Head","type":"Plate","forever":"new","status":"sourced","set_id":2106}
 {"id":273912,"name":"Justice Legplates","quality":4,"item_level":60,"required_level":60,"slot":"Legs","type":"Plate","forever":"new","status":"sourced","set_id":2107,"unique":true,"unique_count":1,"unique_category":"Artisan's Tier"}
 {"id":273913,"name":"Justice Gloves","quality":4,"item_level":60,"required_level":60,"slot":"Hands","type":"Plate","forever":"new","status":"sourced","set_id":2107,"unique":true,"unique_count":1,"unique_category":"Artisan's Tier"}
 {"id":273914,"name":"Justice Epaulets","quality":4,"item_level":60,"required_level":60,"slot":"Shoulder","type":"Plate","forever":"new","status":"sourced","set_id":2107,"unique":true,"unique_count":1,"unique_category":"Artisan's Tier"}
 {"id":273915,"name":"Justice Treads","quality":4,"item_level":60,"required_level":60,"slot":"Feet","type":"Plate","forever":"new","status":"sourced","set_id":2107,"unique":true,"unique_count":1,"unique_category":"Artisan's Tier"}
+{"id":280931,"name":"Justice Gloves","quality":4,"item_level":70,"required_level":60,"slot":"Hands","type":"Plate","forever":"new","status":"sourced","set_id":2107}
+{"id":280932,"name":"Justice Treads","quality":4,"item_level":70,"required_level":60,"slot":"Feet","type":"Plate","forever":"new","status":"sourced","set_id":2107}
+{"id":280933,"name":"Justice Legplates","quality":4,"item_level":72,"required_level":60,"slot":"Legs","type":"Plate","forever":"new","status":"sourced","set_id":2107}
+{"id":280934,"name":"Justice Tunic","quality":4,"item_level":72,"required_level":60,"slot":"Chest","type":"Plate","forever":"new","status":"sourced","set_id":2107}
+{"id":280935,"name":"Justice Epaulets","quality":4,"item_level":70,"required_level":60,"slot":"Shoulder","type":"Plate","forever":"new","status":"sourced","set_id":2107}
+{"id":280936,"name":"Justice Headpiece","quality":4,"item_level":70,"required_level":60,"slot":"Head","type":"Plate","forever":"new","status":"sourced","set_id":2107}
 {"id":273916,"name":"Justice Legguards","quality":4,"item_level":60,"required_level":60,"slot":"Legs","type":"Plate","forever":"new","status":"sourced","set_id":2108,"unique":true,"unique_count":1,"unique_category":"Artisan's Tier"}
 {"id":273917,"name":"Justice Handguards","quality":4,"item_level":60,"required_level":60,"slot":"Hands","type":"Plate","forever":"new","status":"sourced","set_id":2108,"unique":true,"unique_count":1,"unique_category":"Artisan's Tier"}
 {"id":273918,"name":"Justice Pauldrons","quality":4,"item_level":60,"required_level":60,"slot":"Shoulder","type":"Plate","forever":"new","status":"sourced","set_id":2108,"unique":true,"unique_count":1,"unique_category":"Artisan's Tier"}
 {"id":273919,"name":"Justice Sabatons","quality":4,"item_level":60,"required_level":60,"slot":"Feet","type":"Plate","forever":"new","status":"sourced","set_id":2108,"unique":true,"unique_count":1,"unique_category":"Artisan's Tier"}
+{"id":280937,"name":"Justice Greathelm","quality":4,"item_level":70,"required_level":60,"slot":"Head","type":"Plate","forever":"new","status":"sourced","set_id":2108}
+{"id":280938,"name":"Justice Handguards","quality":4,"item_level":70,"required_level":60,"slot":"Hands","type":"Plate","forever":"new","status":"sourced","set_id":2108}
+{"id":280939,"name":"Justice Sabatons","quality":4,"item_level":70,"required_level":60,"slot":"Feet","type":"Plate","forever":"new","status":"sourced","set_id":2108}
+{"id":280940,"name":"Justice Legguards","quality":4,"item_level":72,"required_level":60,"slot":"Legs","type":"Plate","forever":"new","status":"sourced","set_id":2108}
+{"id":280941,"name":"Justice Chestguard","quality":4,"item_level":72,"required_level":60,"slot":"Chest","type":"Plate","forever":"new","status":"sourced","set_id":2108}
+{"id":280942,"name":"Justice Pauldrons","quality":4,"item_level":70,"required_level":60,"slot":"Shoulder","type":"Plate","forever":"new","status":"sourced","set_id":2108}
 {"id":273936,"name":"Spiritcaller Pants","quality":4,"item_level":60,"required_level":60,"slot":"Legs","type":"Mail","forever":"new","status":"sourced","set_id":2109,"unique":true,"unique_count":1,"unique_category":"Artisan's Tier"}
 {"id":273937,"name":"Spiritcaller Gauntlets","quality":4,"item_level":60,"required_level":60,"slot":"Hands","type":"Mail","forever":"new","status":"sourced","set_id":2109,"unique":true,"unique_count":1,"unique_category":"Artisan's Tier"}
 {"id":273938,"name":"Spiritcaller Epaulets","quality":4,"item_level":60,"required_level":60,"slot":"Shoulder","type":"Mail","forever":"new","status":"sourced","set_id":2109,"unique":true,"unique_count":1,"unique_category":"Artisan's Tier"}
 {"id":273939,"name":"Spiritcaller Greaves","quality":4,"item_level":60,"required_level":60,"slot":"Feet","type":"Mail","forever":"new","status":"sourced","set_id":2109,"unique":true,"unique_count":1,"unique_category":"Artisan's Tier"}
+{"id":280944,"name":"Spiritcaller Epaulets","quality":4,"item_level":70,"required_level":60,"slot":"Shoulder","type":"Mail","forever":"new","status":"sourced","set_id":2109}
+{"id":280945,"name":"Spiritcaller Greaves","quality":4,"item_level":70,"required_level":60,"slot":"Feet","type":"Mail","forever":"new","status":"sourced","set_id":2109}
+{"id":280947,"name":"Spiritcaller Pants","quality":4,"item_level":72,"required_level":60,"slot":"Legs","type":"Mail","forever":"new","status":"sourced","set_id":2109}
+{"id":280949,"name":"Spiritcaller Gauntlets","quality":4,"item_level":70,"required_level":60,"slot":"Hands","type":"Mail","forever":"new","status":"sourced","set_id":2109}
+{"id":280950,"name":"Spiritcaller Breastplate","quality":4,"item_level":72,"required_level":60,"slot":"Chest","type":"Mail","forever":"new","status":"sourced","set_id":2109}
+{"id":280951,"name":"Spiritcaller Helmet","quality":4,"item_level":70,"required_level":60,"slot":"Head","type":"Mail","forever":"new","status":"sourced","set_id":2109}
 {"id":273932,"name":"Spiritcaller Leggings","quality":4,"item_level":60,"required_level":60,"slot":"Legs","type":"Mail","forever":"new","status":"sourced","set_id":2110,"unique":true,"unique_count":1,"unique_category":"Artisan's Tier"}
 {"id":273933,"name":"Spiritcaller Grips","quality":4,"item_level":60,"required_level":60,"slot":"Hands","type":"Mail","forever":"new","status":"sourced","set_id":2110,"unique":true,"unique_count":1,"unique_category":"Artisan's Tier"}
 {"id":273934,"name":"Spiritcaller Spaulders","quality":4,"item_level":60,"required_level":60,"slot":"Shoulder","type":"Mail","forever":"new","status":"sourced","set_id":2110,"unique":true,"unique_count":1,"unique_category":"Artisan's Tier"}
 {"id":273935,"name":"Spiritcaller Treads","quality":4,"item_level":60,"required_level":60,"slot":"Feet","type":"Mail","forever":"new","status":"sourced","set_id":2110,"unique":true,"unique_count":1,"unique_category":"Artisan's Tier"}
+{"id":280952,"name":"Spiritcaller Grips","quality":4,"item_level":70,"required_level":60,"slot":"Hands","type":"Mail","forever":"new","status":"sourced","set_id":2110}
+{"id":280953,"name":"Spiritcaller Treads","quality":4,"item_level":70,"required_level":60,"slot":"Feet","type":"Mail","forever":"new","status":"sourced","set_id":2110}
+{"id":280954,"name":"Spiritcaller Leggings","quality":4,"item_level":72,"required_level":60,"slot":"Legs","type":"Mail","forever":"new","status":"sourced","set_id":2110}
+{"id":280955,"name":"Spiritcaller Armor","quality":4,"item_level":72,"required_level":60,"slot":"Chest","type":"Mail","forever":"new","status":"sourced","set_id":2110}
+{"id":280956,"name":"Spiritcaller Spaulders","quality":4,"item_level":70,"required_level":60,"slot":"Shoulder","type":"Mail","forever":"new","status":"sourced","set_id":2110}
+{"id":280957,"name":"Spiritcaller Crown","quality":4,"item_level":70,"required_level":60,"slot":"Head","type":"Mail","forever":"new","status":"sourced","set_id":2110}
 {"id":276538,"name":"Spiritcaller Kilt","quality":4,"item_level":60,"required_level":60,"slot":"Legs","type":"Mail","forever":"new","status":"sourced","set_id":2111,"unique":true,"unique_count":1,"unique_category":"Artisan's Tier"}
 {"id":276539,"name":"Spiritcaller Gloves","quality":4,"item_level":60,"required_level":60,"slot":"Hands","type":"Mail","forever":"new","status":"sourced","set_id":2111,"unique":true,"unique_count":1,"unique_category":"Artisan's Tier"}
 {"id":276540,"name":"Spiritcaller Mantle","quality":4,"item_level":60,"required_level":60,"slot":"Shoulder","type":"Mail","forever":"new","status":"sourced","set_id":2111,"unique":true,"unique_count":1,"unique_category":"Artisan's Tier"}
 {"id":276541,"name":"Spiritcaller Boots","quality":4,"item_level":60,"required_level":60,"slot":"Feet","type":"Mail","forever":"new","status":"sourced","set_id":2111,"unique":true,"unique_count":1,"unique_category":"Artisan's Tier"}
+{"id":280958,"name":"Spiritcaller Gloves","quality":4,"item_level":70,"required_level":60,"slot":"Hands","type":"Mail","forever":"new","status":"sourced","set_id":2111}
+{"id":280959,"name":"Spiritcaller Boots","quality":4,"item_level":70,"required_level":60,"slot":"Feet","type":"Mail","forever":"new","status":"sourced","set_id":2111}
+{"id":280960,"name":"Spiritcaller Kilt","quality":4,"item_level":72,"required_level":60,"slot":"Legs","type":"Mail","forever":"new","status":"sourced","set_id":2111}
+{"id":280961,"name":"Spiritcaller Embrace","quality":4,"item_level":72,"required_level":60,"slot":"Chest","type":"Mail","forever":"new","status":"sourced","set_id":2111}
+{"id":280962,"name":"Spiritcaller Mantle","quality":4,"item_level":70,"required_level":60,"slot":"Shoulder","type":"Mail","forever":"new","status":"sourced","set_id":2111}
+{"id":280963,"name":"Spiritcaller Headdress","quality":4,"item_level":70,"required_level":60,"slot":"Head","type":"Mail","forever":"new","status":"sourced","set_id":2111}
 {"id":273892,"name":"Grovekeeper Legguards","quality":4,"item_level":60,"required_level":60,"slot":"Legs","type":"Leather","forever":"new","status":"sourced","set_id":2112,"unique":true,"unique_count":1,"unique_category":"Artisan's Tier"}
 {"id":273893,"name":"Grovekeeper Handguards","quality":4,"item_level":60,"required_level":60,"slot":"Hands","type":"Leather","forever":"new","status":"sourced","set_id":2112,"unique":true,"unique_count":1,"unique_category":"Artisan's Tier"}
 {"id":273894,"name":"Grovekeeper Pauldrons","quality":4,"item_level":60,"required_level":60,"slot":"Shoulder","type":"Leather","forever":"new","status":"sourced","set_id":2112,"unique":true,"unique_count":1,"unique_category":"Artisan's Tier"}
 {"id":273895,"name":"Grovekeeper Boots","quality":4,"item_level":60,"required_level":60,"slot":"Feet","type":"Leather","forever":"new","status":"sourced","set_id":2112,"unique":true,"unique_count":1,"unique_category":"Artisan's Tier"}
+{"id":280965,"name":"Grovekeeper Handguards","quality":4,"item_level":70,"required_level":60,"slot":"Hands","type":"Leather","forever":"new","status":"sourced","set_id":2112}
+{"id":280967,"name":"Grovekeeper Boots","quality":4,"item_level":70,"required_level":60,"slot":"Feet","type":"Leather","forever":"new","status":"sourced","set_id":2112}
+{"id":280971,"name":"Grovekeeper Legguards","quality":4,"item_level":72,"required_level":60,"slot":"Legs","type":"Leather","forever":"new","status":"sourced","set_id":2112}
+{"id":280974,"name":"Grovekeeper Chestguard","quality":4,"item_level":72,"required_level":60,"slot":"Chest","type":"Leather","forever":"new","status":"sourced","set_id":2112}
+{"id":280976,"name":"Grovekeeper Pauldrons","quality":4,"item_level":70,"required_level":60,"slot":"Shoulder","type":"Leather","forever":"new","status":"sourced","set_id":2112}
+{"id":280977,"name":"Grovekeeper Cover","quality":4,"item_level":70,"required_level":60,"slot":"Head","type":"Leather","forever":"new","status":"sourced","set_id":2112}
 {"id":273896,"name":"Grovekeeper Leggings","quality":4,"item_level":60,"required_level":60,"slot":"Legs","type":"Leather","forever":"new","status":"sourced","set_id":2113,"unique":true,"unique_count":1,"unique_category":"Artisan's Tier"}
 {"id":273897,"name":"Grovekeeper Gauntlets","quality":4,"item_level":60,"required_level":60,"slot":"Hands","type":"Leather","forever":"new","status":"sourced","set_id":2113,"unique":true,"unique_count":1,"unique_category":"Artisan's Tier"}
 {"id":273898,"name":"Grovekeeper Spaulders","quality":4,"item_level":60,"required_level":60,"slot":"Shoulder","type":"Leather","forever":"new","status":"sourced","set_id":2113,"unique":true,"unique_count":1,"unique_category":"Artisan's Tier"}
 {"id":273899,"name":"Grovekeeper Treads","quality":4,"item_level":60,"required_level":60,"slot":"Feet","type":"Leather","forever":"new","status":"sourced","set_id":2113,"unique":true,"unique_count":1,"unique_category":"Artisan's Tier"}
+{"id":280986,"name":"Grovekeeper Headdress","quality":4,"item_level":70,"required_level":60,"slot":"Head","type":"Leather","forever":"new","status":"sourced","set_id":2113}
+{"id":280987,"name":"Grovekeeper Spaulders","quality":4,"item_level":70,"required_level":60,"slot":"Shoulder","type":"Leather","forever":"new","status":"sourced","set_id":2113}
+{"id":280988,"name":"Grovekeeper Armor","quality":4,"item_level":72,"required_level":60,"slot":"Chest","type":"Leather","forever":"new","status":"sourced","set_id":2113}
+{"id":280989,"name":"Grovekeeper Leggings","quality":4,"item_level":72,"required_level":60,"slot":"Legs","type":"Leather","forever":"new","status":"sourced","set_id":2113}
+{"id":280990,"name":"Grovekeeper Treads","quality":4,"item_level":70,"required_level":60,"slot":"Feet","type":"Leather","forever":"new","status":"sourced","set_id":2113}
+{"id":280991,"name":"Grovekeeper Gauntlets","quality":4,"item_level":70,"required_level":60,"slot":"Hands","type":"Leather","forever":"new","status":"sourced","set_id":2113}
 {"id":273884,"name":"Grovekeeper Trousers","quality":4,"item_level":60,"required_level":60,"slot":"Legs","type":"Leather","forever":"new","status":"sourced","set_id":2114,"unique":true,"unique_count":1,"unique_category":"Artisan's Tier"}
 {"id":273885,"name":"Grovekeeper Grips","quality":4,"item_level":60,"required_level":60,"slot":"Hands","type":"Leather","forever":"new","status":"sourced","set_id":2114,"unique":true,"unique_count":1,"unique_category":"Artisan's Tier"}
 {"id":273886,"name":"Grovekeeper Shoulderpads","quality":4,"item_level":60,"required_level":60,"slot":"Shoulder","type":"Leather","forever":"new","status":"sourced","set_id":2114,"unique":true,"unique_count":1,"unique_category":"Artisan's Tier"}
 {"id":273887,"name":"Grovekeeper Stompers","quality":4,"item_level":60,"required_level":60,"slot":"Feet","type":"Leather","forever":"new","status":"sourced","set_id":2114,"unique":true,"unique_count":1,"unique_category":"Artisan's Tier"}
+{"id":280998,"name":"Grovekeeper Cowl","quality":4,"item_level":70,"required_level":60,"slot":"Head","type":"Leather","forever":"new","status":"sourced","set_id":2114}
+{"id":280999,"name":"Grovekeeper Shoulderpads","quality":4,"item_level":70,"required_level":60,"slot":"Shoulder","type":"Leather","forever":"new","status":"sourced","set_id":2114}
+{"id":281000,"name":"Grovekeeper Vest","quality":4,"item_level":72,"required_level":60,"slot":"Chest","type":"Leather","forever":"new","status":"sourced","set_id":2114}
+{"id":281001,"name":"Grovekeeper Trousers","quality":4,"item_level":72,"required_level":60,"slot":"Legs","type":"Leather","forever":"new","status":"sourced","set_id":2114}
+{"id":281002,"name":"Grovekeeper Stompers","quality":4,"item_level":70,"required_level":60,"slot":"Feet","type":"Leather","forever":"new","status":"sourced","set_id":2114}
+{"id":281003,"name":"Grovekeeper Grips","quality":4,"item_level":70,"required_level":60,"slot":"Hands","type":"Leather","forever":"new","status":"sourced","set_id":2114}
 {"id":273888,"name":"Grovekeeper Kilt","quality":4,"item_level":60,"required_level":60,"slot":"Legs","type":"Leather","forever":"new","status":"sourced","set_id":2115,"unique":true,"unique_count":1,"unique_category":"Artisan's Tier"}
 {"id":273889,"name":"Grovekeeper Mitts","quality":4,"item_level":60,"required_level":60,"slot":"Hands","type":"Leather","forever":"new","status":"sourced","set_id":2115,"unique":true,"unique_count":1,"unique_category":"Artisan's Tier"}
 {"id":273890,"name":"Grovekeeper Mantle","quality":4,"item_level":60,"required_level":60,"slot":"Shoulder","type":"Leather","forever":"new","status":"sourced","set_id":2115,"unique":true,"unique_count":1,"unique_category":"Artisan's Tier"}
 {"id":273891,"name":"Grovekeeper Sandals","quality":4,"item_level":60,"required_level":60,"slot":"Feet","type":"Leather","forever":"new","status":"sourced","set_id":2115,"unique":true,"unique_count":1,"unique_category":"Artisan's Tier"}
+{"id":280992,"name":"Grovekeeper Antlers","quality":4,"item_level":70,"required_level":60,"slot":"Head","type":"Leather","forever":"new","status":"sourced","set_id":2115}
+{"id":280993,"name":"Grovekeeper Mantle","quality":4,"item_level":70,"required_level":60,"slot":"Shoulder","type":"Leather","forever":"new","status":"sourced","set_id":2115}
+{"id":280994,"name":"Grovekeeper Leathers","quality":4,"item_level":72,"required_level":60,"slot":"Chest","type":"Leather","forever":"new","status":"sourced","set_id":2115}
+{"id":280995,"name":"Grovekeeper Kilt","quality":4,"item_level":72,"required_level":60,"slot":"Legs","type":"Leather","forever":"new","status":"sourced","set_id":2115}
+{"id":280996,"name":"Grovekeeper Sandals","quality":4,"item_level":70,"required_level":60,"slot":"Feet","type":"Leather","forever":"new","status":"sourced","set_id":2115}
+{"id":280997,"name":"Grovekeeper Mitts","quality":4,"item_level":70,"required_level":60,"slot":"Hands","type":"Leather","forever":"new","status":"sourced","set_id":2115}
 {"id":276746,"name":"Defias Enforcer's Legguards","quality":3,"item_level":55,"required_level":50,"slot":"Legs","type":"Leather","icon":"inv_pants_06","forever":"new","status":"sourced","set_id":2136}
-{"id":17064,"name":"Shard of the Scale","quality":4,"item_level":65,"required_level":60,"slot":"Trinket","icon":"inv_misc_monsterscales_15","forever":"changed","status":"sourced","set_id":241,"unique":true}
-{"id":18202,"name":"Eskhandar's Left Claw","quality":4,"item_level":65,"required_level":60,"slot":"Off Hand","type":"Fist Weapon","icon":"inv_misc_monsterclaw_04","forever":"changed","status":"sourced","set_id":261,"proc":"eskhandar_s_left_claw"}
+{"id":17064,"name":"Shard of the Scale","quality":4,"item_level":68,"required_level":60,"slot":"Trinket","icon":"inv_misc_monsterscales_15","forever":"changed","status":"sourced","set_id":241,"unique":true}
+{"id":18202,"name":"Eskhandar's Left Claw","quality":4,"item_level":70,"required_level":60,"slot":"Off Hand","type":"Fist Weapon","icon":"inv_misc_monsterclaw_04","forever":"changed","status":"sourced","set_id":261,"proc":"eskhandar_s_left_claw"}
+{"id":18203,"name":"Eskhandar's Right Claw","quality":4,"item_level":70,"required_level":60,"slot":"Main Hand","type":"Fist Weapon","icon":"inv_misc_monsterclaw_04","forever":"changed","status":"sourced","set_id":261,"proc":"eskhandar_s_right_claw"}
 {"id":18204,"name":"Eskhandar's Pelt","quality":4,"item_level":65,"required_level":60,"slot":"Back","type":"Cloth","icon":"inv_misc_cape_07","forever":"changed","status":"sourced","set_id":261}
-{"id":18205,"name":"Eskhandar's Collar","quality":4,"item_level":65,"required_level":60,"slot":"Neck","icon":"inv_belt_12","forever":"changed","status":"sourced","set_id":261}
+{"id":18205,"name":"Eskhandar's Collar","quality":4,"item_level":68,"required_level":60,"slot":"Neck","icon":"inv_belt_12","forever":"changed","status":"sourced","set_id":261}
 {"id":12422,"name":"Imperial Plate Chest","quality":2,"item_level":60,"required_level":55,"slot":"Chest","type":"Plate","icon":"inv_chest_plate10","forever":"changed","status":"sourced","set_id":321}
 {"id":12426,"name":"Imperial Plate Boots","quality":2,"item_level":59,"required_level":54,"slot":"Feet","type":"Plate","icon":"inv_boots_plate_01","forever":"changed","status":"sourced","set_id":321}
 {"id":12427,"name":"Imperial Plate Helm","quality":2,"item_level":59,"required_level":54,"slot":"Head","type":"Plate","icon":"inv_helmet_22","forever":"changed","status":"sourced","set_id":321}

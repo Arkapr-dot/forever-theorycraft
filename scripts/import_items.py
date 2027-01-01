@@ -4,8 +4,7 @@ Usage (run with `python3 -I`):
   scripts/import_items.py fetch <cache_dir> [--only dungeons,raids,quests,lists,items,sets,enchants] [--limit N]
       (--limit caps the new item pages fetched in this run)
   scripts/import_items.py build <cache_dir> data/items.json
-      (then splits the data files into the tables of data/db; run `cargo run -p forever-data -- export` after,
-       then `scripts/db_tables.py` and the export once more, so the rows keep the export's key order)
+      (then splits it into the item tables of data/db; run `cargo run -p forever-data -- export` after)
   scripts/cmangos_procs.py <classic-db dump>
       (writes data/raw/cmangos-item-procs.json, the Classic proc rates `build` reads)
 
@@ -31,7 +30,7 @@ DELAY = 1.1
 DISALLOWED = ("/api/", "/search", "/spell/", "/admin")
 GROUPS = ("dungeons", "raids", "quests", "lists", "items", "sets", "enchants")
 ENCHANT_PAGES = ("/professions/enchanting", "/professions/engineering")
-BUILD = "1.60.1.71427"
+BUILD = "1.60.1.71619"
 # Gear optimisation matters from about level 50. Below it only items with a special effect
 # (on-use trinkets, procs) are kept; their pages are fetched only for trinkets.
 LEVEL_FLOOR = 50
@@ -123,6 +122,13 @@ VENDOR_ITEMS = {
     },
 }
 CLOSED_FACTIONS = {"Brood of Nozdormu"}
+# Tier 1 is traded for raid tokens ("Corrupted Boots of the Warden", by class group), so its pages name
+# no source: a piece gets the source of the token of its slot and class.
+TOKEN = re.compile(r"Corrupted (Helm|Pauldrons|Chestguard|Gloves|Boots) of the (?:Sentinel|Harbinger|Warden)")
+TOKEN_SLOT = {"Helm": "Head", "Pauldrons": "Shoulder", "Chestguard": "Chest", "Gloves": "Hands", "Boots": "Feet"}
+TIER_1_SETS = range(2098, 2116)
+TIER_1_ITEM_LEVEL = 70  # the sets' level 60 to 66 pieces are not tokens' rewards
+NO_TOKEN = {"type": "observed", "note": "Tier 1, traded for a raid token; its boss is not known yet"}
 
 
 def load_rates(path=RAW_PROCS):
@@ -163,6 +169,7 @@ def make_proc(name, effect, rate, where, ranged=False):
         status, source = "placeholder", (f"{where}: the effect; no rate known: the Classic default for a chance on hit "
                                          "(1.8 x weapon speed % in the main hand, 1.6 x in the off hand)")
     p.update({k: effect[k] for k in PROC_FIELDS if k in effect})
+    p["damage_school"], p["damage_kind"] = effect.get("school", "physical"), "item_proc"
     p["status"], p["source"] = status, source
     return p
 
@@ -718,7 +725,7 @@ def parse_engineering_page(page):
 def build(cache_dir, out_path):
     drops = {}      # item id -> list of source dicts
     payload_items = {}  # item id -> payload record
-    reg = {}
+    tokens = {}     # (slot, class) -> the sources of its Tier 1 token
     for group, kind, key in (("dungeons", "dungeon", "dungeon"), ("raids", "raid", "raid")):
         index = read_cached(cache_dir, "/" + group)
         if index is None:
@@ -731,9 +738,14 @@ def build(cache_dir, out_path):
             for b in bosses:
                 for it in b.get("items", []):
                     payload_items.setdefault(it["i"], it)
-                    if b.get("kind") != "boss":
+                    # A raid page also lists its trash loot and the drops whose boss is not known yet.
+                    if b.get("kind") != "boss" and kind != "raid":
                         continue
                     s = {"type": kind, key: name, "boss": b["name"]}
+                    if m := TOKEN.fullmatch(it["n"]):
+                        classes = next(x for x in it["x"] if x.startswith("Classes: "))[9:].split(", ")
+                        for c in classes:
+                            tokens.setdefault((TOKEN_SLOT[m.group(1)], c), []).append({**s, "note": it["n"]})
                     if s not in drops.setdefault(it["i"], []):
                         drops[it["i"]].append(s)
     quest_src = {}
@@ -763,6 +775,11 @@ def build(cache_dir, out_path):
         if m := re.match(r"item__(\d+)__", fn):
             with open(os.path.join(cache_dir, fn), encoding="utf-8") as f:
                 pages[int(m.group(1))] = parse_item_page(f.read())
+
+    tier_1 = set()
+    for path in links(read_cached(cache_dir, "/sets") or "", "/sets/"):
+        if int(path.split("/")[2]) in TIER_1_SETS and (page := read_cached(cache_dir, path)):
+            tier_1 |= set((parse_set_page(page) or {}).get("items", []))
 
     rates, proc_names = load_rates(), {}
     items, skipped = [], {"no_tooltip": 0, "not_equippable": 0, "junk": 0, "plain_white_or_green": 0,
@@ -874,6 +891,8 @@ def build(cache_dir, out_path):
             # A creature drop without a zone says nothing; a faction that is closed is skipped as above.
             if f not in src and not (f["type"] == "world" and not f["zone"]) and f.get("faction") not in CLOSED_FACTIONS:
                 src.append(f)
+        if not src and iid in tier_1 and (rec["item_level"] or 0) >= TIER_1_ITEM_LEVEL:
+            src = tokens.get((slot, (rec.get("classes") or [None])[0])) or [NO_TOKEN]
         # Only gear obtainable in Forever now: a drop in a Forever dungeon or raid, a quest
         # reward, a reputation reward or a recipe. Classic raid, world and PvP loot have none.
         if not src and slot not in ALWAYS_KEPT_SLOTS:
@@ -924,11 +943,11 @@ def build(cache_dir, out_path):
 
 
 def update_tables():
-    """Split the data files into data/db, so the tables hold this import; then run
+    """Split the item file into data/db, so the tables hold this import; then run
     `cargo run -p forever-data -- export` to rewrite the files from the tables."""
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     import db_tables
-    db_tables.main()
+    db_tables.write_item_tables(db_tables.load("items.json"))
 
 
 # ---------------------------------------------------------------- fetch driver

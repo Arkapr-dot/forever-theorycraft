@@ -11,7 +11,7 @@
 {"file":"hunter/talents.json","key":"build","position":1,"value":"1.60.1.71427"}
 {"file":"hunter/talents.json","key":"note","position":2,"value":"client_data = read from the game client by the site; not yet checked in game. effects: hand-written from the rank texts (per rank), kept by scripts/import_talents.py; sim_note says why a talent has no effect in the simulation."}
 {"file":"items.json","key":"source","position":0,"value":"foreverchanges.pro"}
-{"file":"items.json","key":"build","position":1,"value":"1.60.1.71427"}
+{"file":"items.json","key":"build","position":1,"value":"1.60.1.71619"}
 {"file":"items.json","key":"note","position":2,"value":"sourced = the Forever tooltip as listed by the site; placeholder = hidden item, Classic stats stand in. Built by scripts/import_items.py; sources come from the site's dungeon, raid and quest pages, reputation lines and recipes. Items with none of these are left out as not obtainable in Forever."}
 {"file":"mage/talents.json","key":"source","position":0,"value":"foreverchanges.pro/talents/mage"}
 {"file":"mage/talents.json","key":"build","position":1,"value":"1.60.1.71427"}
