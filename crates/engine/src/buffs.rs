@@ -176,9 +176,10 @@ pub fn apply_buffs(
                 "intellect" => out.intellect += v,
                 "spirit" => out.spirit += v,
                 "mp5" => out.mp5 += v,
-                "spell_damage" | "holy_spell_damage" if data.reads_spell_damage() => {
-                    out.gear_spell_power += v
+                s if s.ends_with("_spell_damage") && (casts || data.reads_spell_damage()) => {
+                    crate::items::add_school_spell_damage(&mut out, data, s, v)
                 }
+                "spell_damage" if data.reads_spell_damage() => out.gear_spell_power += v,
                 "spell_crit_percent" if data.reads_spell_damage() => {
                     out.gear_spell_crit_percent += v
                 }

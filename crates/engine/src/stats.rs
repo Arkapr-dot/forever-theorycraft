@@ -4,6 +4,7 @@ use crate::classes::rules_for;
 use crate::data::{ClassData, Gap, Racials, Usage};
 use crate::sim::Fight;
 use serde::{Deserialize, Serialize};
+use std::collections::BTreeMap;
 
 /// A character: class, race and level, plus bonuses from gear.
 ///
@@ -59,6 +60,9 @@ pub struct Character {
     /// Spell damage from gear and buffs.
     #[serde(default, skip_serializing_if = "is_zero")]
     pub gear_spell_power: f64,
+    /// Spell damage from gear and buffs for the spells of one school.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub gear_school_spell_power: BTreeMap<String, f64>,
     /// Magic damage the target takes more from every spell, in percent (Curse of the Elements);
     /// `apply_buffs` fills it.
     #[serde(default, skip_serializing_if = "is_zero")]

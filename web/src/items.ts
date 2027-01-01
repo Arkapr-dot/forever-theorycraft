@@ -163,7 +163,7 @@ const MELEE_STATS = ["attack_power", "ranged_attack_power", "crit_percent", "hit
 export function relevant(item: Item, family: string): boolean {
   const caster = family === "casters" || family === "mobile_casters";
   const keys = Object.keys(item.stats);
-  if (keys.some((k) => (caster ? CASTER_STATS : MELEE_STATS).includes(k) || (!caster && (k.startsWith("skill_") || k.startsWith("attack_power_vs_"))))) return true;
+  if (keys.some((k) => (caster ? CASTER_STATS : MELEE_STATS).includes(k) || (caster && (k.endsWith("_spell_damage") || k.startsWith("spell_damage_vs_"))) || (!caster && (k.startsWith("skill_") || k.startsWith("attack_power_vs_"))))) return true;
   return !caster && (!!item.weapon || !!item.ammo_dps);
 }
 

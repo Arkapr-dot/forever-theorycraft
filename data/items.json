@@ -222,7 +222,9 @@
    "status": "sourced",
    "stats": {
     "fire_resistance": 10,
+    "fire_spell_damage": 100,
     "frost_resistance": 10,
+    "frost_spell_damage": 100,
     "intellect": 26
    },
    "weapon": {
@@ -233,14 +235,6 @@
    "effects": [
     {
      "text": "Equip: Your spells pierce 8 Magical Resistance.",
-     "kind": "spell"
-    },
-    {
-     "text": "Equip: Increases damage done by Fire spells and effects by up to 100.",
-     "kind": "spell"
-    },
-    {
-     "text": "Equip: Increases damage done by Frost spells and effects by up to 100.",
      "kind": "spell"
     }
    ],
@@ -595,14 +589,9 @@
    "forever": "same",
    "status": "sourced",
    "stats": {
-    "armor": 53
+    "armor": 53,
+    "fire_spell_damage": 23
    },
-   "effects": [
-    {
-     "text": "Equip: Increases damage done by Fire spells and effects by up to 23.",
-     "kind": "spell"
-    }
-   ],
    "sources": [
     {
      "type": "quest",
@@ -871,6 +860,7 @@
    "forever": "changed",
    "status": "sourced",
    "stats": {
+    "frost_spell_damage": 10,
     "healing": 18,
     "intellect": 4,
     "spell_damage": 18
@@ -880,12 +870,6 @@
     "max_damage": 57,
     "speed": 3.8
    },
-   "effects": [
-    {
-     "text": "Equip: Increases damage done by Frost spells and effects by up to 10.",
-     "kind": "spell"
-    }
-   ],
    "sources": [
     {
      "type": "quest",
@@ -1116,14 +1100,9 @@
    "status": "sourced",
    "stats": {
     "armor": 33,
+    "fire_spell_damage": 13,
     "spirit": 9
    },
-   "effects": [
-    {
-     "text": "Equip: Increases damage done by Fire spells and effects by up to 13.",
-     "kind": "spell"
-    }
-   ],
    "sources": [
     {
      "type": "quest",
@@ -2104,16 +2083,11 @@
    "icon": "inv_misc_orb_03",
    "forever": "changed",
    "status": "sourced",
-   "stats": {},
+   "stats": {
+    "fire_spell_damage": 9,
+    "shadow_spell_damage": 9
+   },
    "effects": [
-    {
-     "text": "Equip: Increases damage done by Fire spells and effects by up to 9.",
-     "kind": "spell"
-    },
-    {
-     "text": "Equip: Increases damage done by Shadow spells and effects by up to 9.",
-     "kind": "spell"
-    },
     {
      "text": "Use: Restores 48 health every 3 sec for 30 sec. (10 Min Cooldown)",
      "kind": "utility"
@@ -2400,6 +2374,7 @@
    "forever": "changed",
    "status": "sourced",
    "stats": {
+    "shadow_spell_damage": 6,
     "spirit": 3
    },
    "weapon": {
@@ -2408,12 +2383,6 @@
     "speed": 1.5,
     "school": "Shadow"
    },
-   "effects": [
-    {
-     "text": "Equip: Increases damage done by Shadow spells and effects by up to 6.",
-     "kind": "spell"
-    }
-   ],
    "sources": [
     {
      "type": "quest",
@@ -2603,6 +2572,7 @@
    "forever": "same",
    "status": "sourced",
    "stats": {
+    "fire_spell_damage": 9,
     "intellect": 3
    },
    "weapon": {
@@ -2611,12 +2581,6 @@
     "speed": 1.4,
     "school": "Fire"
    },
-   "effects": [
-    {
-     "text": "Equip: Increases damage done by Fire spells and effects by up to 9.",
-     "kind": "spell"
-    }
-   ],
    "classes": ["Mage"],
    "sources": [
     {
@@ -2637,6 +2601,7 @@
    "forever": "same",
    "status": "sourced",
    "stats": {
+    "frost_spell_damage": 9,
     "intellect": 3
    },
    "weapon": {
@@ -2645,12 +2610,6 @@
     "speed": 1.6,
     "school": "Frost"
    },
-   "effects": [
-    {
-     "text": "Equip: Increases damage done by Frost spells and effects by up to 9.",
-     "kind": "spell"
-    }
-   ],
    "classes": ["Mage"],
    "sources": [
     {
@@ -3826,14 +3785,9 @@
    "stats": {
     "armor": 26,
     "intellect": 8,
+    "shadow_spell_damage": 4,
     "spirit": 4
    },
-   "effects": [
-    {
-     "text": "Equip: Increases damage done by Shadow spells and effects by up to 4.",
-     "kind": "spell"
-    }
-   ],
    "sources": [
     {
      "type": "quest",
@@ -5118,6 +5072,7 @@
    "forever": "same",
    "status": "sourced",
    "stats": {
+    "arcane_spell_damage": 9,
     "intellect": 3
    },
    "weapon": {
@@ -5126,12 +5081,6 @@
     "speed": 1.5,
     "school": "Arcane"
    },
-   "effects": [
-    {
-     "text": "Equip: Increases damage done by Arcane spells and effects by up to 9.",
-     "kind": "spell"
-    }
-   ],
    "classes": ["Mage"],
    "sources": [
     {
@@ -6098,15 +6047,10 @@
    "status": "sourced",
    "stats": {
     "armor": 61,
+    "frost_spell_damage": 27,
     "intellect": 8,
     "stamina": 5
    },
-   "effects": [
-    {
-     "text": "Equip: Increases damage done by Frost spells and effects by up to 27.",
-     "kind": "spell"
-    }
-   ],
    "sources": [
     {
      "type": "dungeon",
@@ -6348,16 +6292,11 @@
    "status": "sourced",
    "stats": {
     "armor": 46,
+    "fire_spell_damage": 14,
     "intellect": 10,
     "spirit": 10,
     "stamina": 10
    },
-   "effects": [
-    {
-     "text": "Equip: Increases damage done by Fire spells and effects by up to 14.",
-     "kind": "spell"
-    }
-   ],
    "sources": [
     {
      "type": "dungeon",
@@ -7494,14 +7433,9 @@
    "stats": {
     "armor": 71,
     "intellect": 12,
+    "shadow_spell_damage": 11,
     "spirit": 26
    },
-   "effects": [
-    {
-     "text": "Equip: Increases damage done by Shadow spells and effects by up to 11.",
-     "kind": "spell"
-    }
-   ],
    "sources": [
     {
      "type": "dungeon",
@@ -7952,15 +7886,10 @@
    "status": "sourced",
    "stats": {
     "armor": 36,
+    "fire_spell_damage": 13,
     "mp5": 3,
     "spirit": 5
    },
-   "effects": [
-    {
-     "text": "Equip: Increases damage done by Fire spells and effects by up to 13.",
-     "kind": "spell"
-    }
-   ],
    "sources": [
     {
      "type": "quest",
@@ -9983,13 +9912,9 @@
    "icon": "spell_holy_innerfire",
    "forever": "changed",
    "status": "sourced",
-   "stats": {},
-   "effects": [
-    {
-     "text": "Equip: Increases damage done by Fire spells and effects by up to 24.",
-     "kind": "spell"
-    }
-   ],
+   "stats": {
+    "fire_spell_damage": 24
+   },
    "sources": [
     {
      "type": "dungeon",
@@ -10407,14 +10332,9 @@
    "stats": {
     "armor": 45,
     "frost_resistance": 10,
+    "frost_spell_damage": 13,
     "intellect": 13
    },
-   "effects": [
-    {
-     "text": "Equip: Increases damage done by Frost spells and effects by up to 13.",
-     "kind": "spell"
-    }
-   ],
    "sources": [
     {
      "type": "dungeon",
@@ -11553,6 +11473,7 @@
     "healing": 132,
     "intellect": 30,
     "spell_damage": 44,
+    "spell_damage_vs_undead": 11,
     "spirit": 10,
     "stamina": 6
    },
@@ -11561,12 +11482,6 @@
     "max_damage": 142,
     "speed": 3.0
    },
-   "effects": [
-    {
-     "text": "Equip: Increases damage done to Undead by magical spells and effects by up to 11.",
-     "kind": "spell"
-    }
-   ],
    "sources": [
     {
      "type": "quest",
@@ -11948,6 +11863,7 @@
    "status": "sourced",
    "stats": {
     "shadow_resistance": 13,
+    "shadow_spell_damage": 88,
     "stamina": 5
    },
    "weapon": {
@@ -11955,12 +11871,6 @@
     "max_damage": 86,
     "speed": 2.4
    },
-   "effects": [
-    {
-     "text": "Equip: Increases damage done by Shadow spells and effects by up to 88.",
-     "kind": "spell"
-    }
-   ],
    "sources": [
     {
      "type": "dungeon",
@@ -11981,14 +11891,11 @@
    "status": "sourced",
    "stats": {
     "intellect": 15,
+    "shadow_spell_damage": 16,
     "spirit": 10,
     "stamina": 8
    },
    "effects": [
-    {
-     "text": "Equip: Increases damage done by Shadow spells and effects by up to 16.",
-     "kind": "spell"
-    },
     {
      "text": "Use: Summons a Skeleton that will protect you for 1 min. (15 Min Cooldown)",
      "kind": "utility"
@@ -12155,14 +12062,9 @@
    "stats": {
     "armor": 61,
     "fire_resistance": 13,
+    "fire_spell_damage": 29,
     "spirit": 5
    },
-   "effects": [
-    {
-     "text": "Equip: Increases damage done by Fire spells and effects by up to 29.",
-     "kind": "spell"
-    }
-   ],
    "sources": [
     {
      "type": "dungeon",
@@ -13145,14 +13047,9 @@
    "stats": {
     "armor": 160,
     "intellect": 7,
+    "nature_spell_damage": 11,
     "shadow_resistance": 15
    },
-   "effects": [
-    {
-     "text": "Equip: Increases damage done by Nature spells and effects by up to 11.",
-     "kind": "spell"
-    }
-   ],
    "sources": [
     {
      "type": "dungeon",
@@ -13200,15 +13097,12 @@
    "status": "sourced",
    "stats": {
     "armor": 60,
-    "nature_resistance": 20
+    "nature_resistance": 20,
+    "nature_spell_damage": 13
    },
    "effects": [
     {
      "text": "Equip: Your spells pierce 3 Magical Resistance.",
-     "kind": "spell"
-    },
-    {
-     "text": "Equip: Increases damage done by Nature spells and effects by up to 13.",
      "kind": "spell"
     }
    ],
@@ -13347,14 +13241,9 @@
     "arcane_resistance": 13,
     "armor": 85,
     "frost_resistance": 20,
+    "frost_spell_damage": 20,
     "hit_percent": 1
    },
-   "effects": [
-    {
-     "text": "Equip: Increases damage done by Frost spells and effects by up to 20.",
-     "kind": "spell"
-    }
-   ],
    "sources": [
     {
      "type": "dungeon",
@@ -14429,13 +14318,10 @@
    "status": "sourced",
    "stats": {
     "armor": 39,
-    "fire_resistance": 6
+    "fire_resistance": 6,
+    "fire_spell_damage": 14
    },
    "effects": [
-    {
-     "text": "Equip: Increases damage done by Fire spells and effects by up to 14.",
-     "kind": "spell"
-    },
     {
      "text": "Use: Deals 25 Fire damage every 5 sec to all nearby enemies for 15 sec. (2 Min Cooldown)",
      "kind": "unknown"
@@ -14461,18 +14347,10 @@
    "status": "sourced",
    "stats": {
     "armor": 81,
-    "intellect": 12
+    "frost_spell_damage": 40,
+    "intellect": 12,
+    "shadow_spell_damage": 40
    },
-   "effects": [
-    {
-     "text": "Equip: Increases damage done by Frost spells and effects by up to 40.",
-     "kind": "spell"
-    },
-    {
-     "text": "Equip: Increases damage done by Shadow spells and effects by up to 40.",
-     "kind": "spell"
-    }
-   ],
    "sources": [
     {
      "type": "crafted",
@@ -14696,14 +14574,9 @@
    "stats": {
     "armor": 88,
     "frost_resistance": 15,
+    "frost_spell_damage": 30,
     "stamina": 19
    },
-   "effects": [
-    {
-     "text": "Equip: Increases damage done by Frost spells and effects by up to 30.",
-     "kind": "spell"
-    }
-   ],
    "sources": [
     {
      "type": "dungeon",
@@ -15007,14 +14880,9 @@
    "stats": {
     "armor": 66,
     "intellect": 11,
+    "shadow_spell_damage": 17,
     "stamina": 19
    },
-   "effects": [
-    {
-     "text": "Equip: Increases damage done by Shadow spells and effects by up to 17.",
-     "kind": "spell"
-    }
-   ],
    "sources": [
     {
      "type": "dungeon",
@@ -16908,6 +16776,7 @@
    "status": "sourced",
    "stats": {
     "crit_percent": 1,
+    "fire_spell_damage": 39,
     "intellect": 4,
     "stamina": 3
    },
@@ -16916,12 +16785,6 @@
     "max_damage": 70,
     "speed": 2.7
    },
-   "effects": [
-    {
-     "text": "Equip: Increases damage done by Fire spells and effects by up to 39.",
-     "kind": "spell"
-    }
-   ],
    "classes": ["Warlock"],
    "sources": [
     {
@@ -16944,6 +16807,7 @@
    "stats": {
     "hit_percent": 1,
     "intellect": 11,
+    "shadow_spell_damage": 39,
     "stamina": 3
    },
    "weapon": {
@@ -16951,12 +16815,6 @@
     "max_damage": 70,
     "speed": 2.7
    },
-   "effects": [
-    {
-     "text": "Equip: Increases damage done by Shadow spells and effects by up to 39.",
-     "kind": "spell"
-    }
-   ],
    "classes": ["Warlock"],
    "sources": [
     {
@@ -16976,13 +16834,10 @@
    "forever": "changed",
    "status": "sourced",
    "stats": {
+    "fire_spell_damage": 14,
     "intellect": 5
    },
    "effects": [
-    {
-     "text": "Equip: Increases damage done by Fire spells and effects by up to 14.",
-     "kind": "spell"
-    },
     {
      "text": "Use: Restores 50 health every 3 sec for 30 sec. (30 Min Cooldown)",
      "kind": "utility"
@@ -17007,13 +16862,10 @@
    "forever": "changed",
    "status": "sourced",
    "stats": {
-    "intellect": 5
+    "intellect": 5,
+    "shadow_spell_damage": 14
    },
    "effects": [
-    {
-     "text": "Equip: Increases damage done by Shadow spells and effects by up to 14.",
-     "kind": "spell"
-    },
     {
      "text": "Use: Restores 50 health every 3 sec for 30 sec. (30 Min Cooldown)",
      "kind": "utility"
@@ -17039,6 +16891,8 @@
    "forever": "changed",
    "status": "sourced",
    "stats": {
+    "fire_spell_damage": 34,
+    "shadow_spell_damage": 34,
     "stamina": 14
    },
    "weapon": {
@@ -17046,16 +16900,6 @@
     "max_damage": 55,
     "speed": 2.9
    },
-   "effects": [
-    {
-     "text": "Equip: Increases damage done by Fire spells and effects by up to 34.",
-     "kind": "spell"
-    },
-    {
-     "text": "Equip: Increases damage done by Shadow spells and effects by up to 34.",
-     "kind": "spell"
-    }
-   ],
    "classes": ["Warlock"],
    "sources": [
     {
@@ -20130,13 +19974,10 @@
    "forever": "changed",
    "status": "sourced",
    "stats": {
-    "mp5": 8
+    "mp5": 8,
+    "spell_damage_vs_dragonkin": 33
    },
    "effects": [
-    {
-     "text": "Equip: Increases damage done to Dragonkin by magical spells and effects by up to 33.",
-     "kind": "spell"
-    },
     {
      "text": "Equip: Restores 235 Mana when you kill a Dragonkin that gives experience. This effect cannot occur more than once every 10 sec.",
      "kind": "spell"
@@ -21737,14 +21578,9 @@
    "stats": {
     "armor": 52,
     "mp5": 4,
+    "shadow_spell_damage": 19,
     "stamina": 16
    },
-   "effects": [
-    {
-     "text": "Equip: Increases damage done by Shadow spells and effects by up to 19.",
-     "kind": "spell"
-    }
-   ],
    "sources": [
     {
      "type": "dungeon",
@@ -21767,14 +21603,9 @@
    "stats": {
     "armor": 57,
     "frost_resistance": 10,
+    "frost_spell_damage": 24,
     "intellect": 9
    },
-   "effects": [
-    {
-     "text": "Equip: Increases damage done by Frost spells and effects by up to 24.",
-     "kind": "spell"
-    }
-   ],
    "sources": [
     {
      "type": "dungeon",
@@ -22718,6 +22549,7 @@
    "forever": "changed",
    "status": "sourced",
    "stats": {
+    "shadow_spell_damage": 88,
     "stamina": 15
    },
    "weapon": {
@@ -22725,12 +22557,6 @@
     "max_damage": 50,
     "speed": 1.4
    },
-   "effects": [
-    {
-     "text": "Equip: Increases damage done by Shadow spells and effects by up to 88.",
-     "kind": "spell"
-    }
-   ],
    "sources": [
     {
      "type": "dungeon",
@@ -23815,14 +23641,9 @@
    "status": "sourced",
    "stats": {
     "armor": 77,
+    "fire_spell_damage": 26,
     "intellect": 17
    },
-   "effects": [
-    {
-     "text": "Equip: Increases damage done by Fire spells and effects by up to 26.",
-     "kind": "spell"
-    }
-   ],
    "sources": [
     {
      "type": "dungeon",
@@ -23943,14 +23764,10 @@
    "forever": "changed",
    "status": "sourced",
    "stats": {
-    "nature_resistance": 15
+    "nature_resistance": 15,
+    "spell_damage": 18,
+    "spell_damage_vs_demon": 18
    },
-   "effects": [
-    {
-     "text": "Equip: Increases spell damage and healing by up to 18. Grants an additional 18 spell damage against Demons.",
-     "kind": "spell"
-    }
-   ],
    "unique": true,
    "classes": ["Warlock"],
    "sources": [
@@ -23971,15 +23788,10 @@
    "forever": "changed",
    "status": "sourced",
    "stats": {
+    "arcane_spell_damage": 21,
     "mp5": 4,
     "nature_resistance": 15
    },
-   "effects": [
-    {
-     "text": "Equip: Increases damage done by Arcane spells and effects by up to 21.",
-     "kind": "spell"
-    }
-   ],
    "unique": true,
    "classes": ["Mage"],
    "sources": [
@@ -24060,14 +23872,10 @@
    "forever": "changed",
    "status": "sourced",
    "stats": {
-    "nature_resistance": 15
+    "nature_resistance": 15,
+    "spell_damage": 18,
+    "spell_damage_vs_demon": 18
    },
-   "effects": [
-    {
-     "text": "Equip: Increases spell damage and healing by up to 18. Grants an additional 18 spell damage against Demons.",
-     "kind": "spell"
-    }
-   ],
    "unique": true,
    "classes": ["Shaman"],
    "sources": [
@@ -25026,16 +24834,13 @@
    "forever": "changed",
    "status": "sourced",
    "stats": {
+    "shadow_spell_damage": 13,
     "stamina": 12
    },
    "effects": [
     {
      "text": "Equip: Restores 12 Health per 5 sec.",
      "kind": "utility"
-    },
-    {
-     "text": "Equip: Increases damage done by Shadow spells and effects by up to 13.",
-     "kind": "spell"
     }
    ],
    "unique": true,
@@ -25525,14 +25330,9 @@
    "status": "sourced",
    "stats": {
     "intellect": 8,
+    "shadow_spell_damage": 20,
     "stamina": 9
    },
-   "effects": [
-    {
-     "text": "Equip: Increases damage done by Shadow spells and effects by up to 20.",
-     "kind": "spell"
-    }
-   ],
    "sources": [
     {
      "type": "dungeon",
@@ -25589,16 +25389,11 @@
    "status": "sourced",
    "stats": {
     "armor": 55,
+    "frost_spell_damage": 17,
     "intellect": 12,
     "spirit": 9,
     "stamina": 12
    },
-   "effects": [
-    {
-     "text": "Equip: Increases damage done by Frost spells and effects by up to 17.",
-     "kind": "spell"
-    }
-   ],
    "sources": [
     {
      "type": "dungeon",
@@ -25716,16 +25511,11 @@
    "status": "sourced",
    "stats": {
     "armor": 54,
+    "frost_spell_damage": 11,
     "intellect": 14,
     "mp5": 4,
     "stamina": 9
    },
-   "effects": [
-    {
-     "text": "Equip: Increases damage done by Frost spells and effects by up to 11.",
-     "kind": "spell"
-    }
-   ],
    "sources": [
     {
      "type": "world",
@@ -25904,17 +25694,12 @@
    "status": "sourced",
    "stats": {
     "armor": 534,
+    "holy_spell_damage": 17,
     "shadow_resistance": 10,
     "spirit": 10,
     "stamina": 16,
     "strength": 16
    },
-   "effects": [
-    {
-     "text": "Equip: Increases damage done by Holy spells and effects by up to 17.",
-     "kind": "spell"
-    }
-   ],
    "sources": [
     {
      "type": "dungeon",
@@ -26121,15 +25906,12 @@
    "forever": "changed",
    "status": "sourced",
    "stats": {
+    "shadow_spell_damage": 11,
     "stamina": 15
    },
    "effects": [
     {
      "text": "Equip: Your spells pierce 2 Magical Resistance.",
-     "kind": "spell"
-    },
-    {
-     "text": "Equip: Increases damage done by Shadow spells and effects by up to 11.",
      "kind": "spell"
     }
    ],
@@ -26234,14 +26016,9 @@
    "stats": {
     "armor": 60,
     "intellect": 11,
+    "shadow_spell_damage": 17,
     "stamina": 19
    },
-   "effects": [
-    {
-     "text": "Equip: Increases damage done by Shadow spells and effects by up to 17.",
-     "kind": "spell"
-    }
-   ],
    "sources": [
     {
      "type": "dungeon",
@@ -26320,16 +26097,11 @@
    "status": "sourced",
    "stats": {
     "armor": 557,
+    "holy_spell_damage": 7,
     "intellect": 20,
     "mp5": 5,
     "stamina": 20
    },
-   "effects": [
-    {
-     "text": "Equip: Increases damage done by Holy spells and effects by up to 7.",
-     "kind": "spell"
-    }
-   ],
    "sources": [
     {
      "type": "dungeon",
@@ -26506,14 +26278,9 @@
    "forever": "same",
    "status": "sourced",
    "stats": {
+    "fire_spell_damage": 16,
     "stamina": 12
    },
-   "effects": [
-    {
-     "text": "Equip: Increases damage done by Fire spells and effects by up to 16.",
-     "kind": "spell"
-    }
-   ],
    "sources": [
     {
      "type": "quest",
@@ -27157,19 +26924,15 @@
    "icon": "inv_wand_01",
    "forever": "same",
    "status": "sourced",
-   "stats": {},
+   "stats": {
+    "frost_spell_damage": 16
+   },
    "weapon": {
     "min_damage": 67,
     "max_damage": 125,
     "speed": 1.5,
     "school": "Frost"
    },
-   "effects": [
-    {
-     "text": "Equip: Increases damage done by Frost spells and effects by up to 16.",
-     "kind": "spell"
-    }
-   ],
    "sources": [
     {
      "type": "quest",
@@ -27200,7 +26963,7 @@
    "forever": "changed",
    "status": "sourced",
    "stats": {
-    "attack_power": 14,
+    "attack_power": 28,
     "hit_percent": 0.7
    },
    "effects": [
@@ -27664,14 +27427,9 @@
    "forever": "changed",
    "status": "sourced",
    "stats": {
+    "arcane_spell_damage": 31,
     "mp5": 3
    },
-   "effects": [
-    {
-     "text": "Equip: Increases damage done by Arcane spells and effects by up to 31.",
-     "kind": "spell"
-    }
-   ],
    "unique": true,
    "sources": [
     {
@@ -27697,14 +27455,9 @@
    "forever": "changed",
    "status": "sourced",
    "stats": {
+    "shadow_spell_damage": 31,
     "stamina": 7
    },
-   "effects": [
-    {
-     "text": "Equip: Increases damage done by Shadow spells and effects by up to 31.",
-     "kind": "spell"
-    }
-   ],
    "unique": true,
    "sources": [
     {
@@ -27730,14 +27483,9 @@
    "forever": "changed",
    "status": "sourced",
    "stats": {
+    "frost_spell_damage": 31,
     "intellect": 8
    },
-   "effects": [
-    {
-     "text": "Equip: Increases damage done by Frost spells and effects by up to 31.",
-     "kind": "spell"
-    }
-   ],
    "unique": true,
    "sources": [
     {
@@ -27762,13 +27510,9 @@
    "icon": "inv_misc_book_09",
    "forever": "changed",
    "status": "sourced",
-   "stats": {},
-   "effects": [
-    {
-     "text": "Equip: Increases damage done by Fire spells and effects by up to 37.",
-     "kind": "spell"
-    }
-   ],
+   "stats": {
+    "fire_spell_damage": 37
+   },
    "unique": true,
    "sources": [
     {
@@ -28673,7 +28417,9 @@
    "icon": "inv_misc_rune_06",
    "forever": "changed",
    "status": "sourced",
-   "stats": {},
+   "stats": {
+    "spell_damage_vs_undead": 46
+   },
    "effects": [
     {
      "text": "Equip: Increases damage done to Undead by magical spells and effects by up to 46. Allows the acquisition of Scourgestones on behalf of the Argent Dawn.",
@@ -29784,14 +29530,9 @@
    "forever": "changed",
    "status": "sourced",
    "stats": {
+    "holy_spell_damage": 21,
     "shadow_resistance": 6
    },
-   "effects": [
-    {
-     "text": "Equip: Increases damage done by Holy spells and effects by up to 21.",
-     "kind": "spell"
-    }
-   ],
    "unique": true,
    "sources": [
     {
@@ -29901,12 +29642,10 @@
    "icon": "inv_misc_gem_bloodstone_02",
    "forever": "changed",
    "status": "sourced",
-   "stats": {},
+   "stats": {
+    "fire_spell_damage": 14
+   },
    "effects": [
-    {
-     "text": "Equip: Increases damage done by Fire spells and effects by up to 14.",
-     "kind": "spell"
-    },
     {
      "text": "Use: Refreshes the cooldown of Fire Ward and causes Fire damage absorbed by it to increase the damage of your next Fire Blast cast within 1 min by 50% of the damage absorbed. (5 Min Cooldown)",
      "kind": "utility"
@@ -30827,6 +30566,7 @@
    "forever": "changed",
    "status": "sourced",
    "stats": {
+    "shadow_spell_damage": 11,
     "stamina": 3
    },
    "weapon": {
@@ -30835,12 +30575,6 @@
     "speed": 1.9,
     "school": "Shadow"
    },
-   "effects": [
-    {
-     "text": "Equip: Increases damage done by Shadow spells and effects by up to 11.",
-     "kind": "spell"
-    }
-   ],
    "sources": [
     {
      "type": "quest",
@@ -32073,19 +31807,11 @@
    "status": "sourced",
    "stats": {
     "armor": 75,
+    "fire_spell_damage": 23,
     "intellect": 10,
+    "shadow_spell_damage": 23,
     "stamina": 15
    },
-   "effects": [
-    {
-     "text": "Equip: Increases damage done by Fire spells and effects by up to 23.",
-     "kind": "spell"
-    },
-    {
-     "text": "Equip: Increases damage done by Shadow spells and effects by up to 23.",
-     "kind": "spell"
-    }
-   ],
    "sources": [
     {
      "type": "quest",
@@ -32137,6 +31863,7 @@
    "stats": {
     "hit_percent": 1,
     "intellect": 16,
+    "shadow_spell_damage": 73,
     "stamina": 19
    },
    "weapon": {
@@ -32144,12 +31871,6 @@
     "max_damage": 133,
     "speed": 3.3
    },
-   "effects": [
-    {
-     "text": "Equip: Increases damage done by Shadow spells and effects by up to 73.",
-     "kind": "spell"
-    }
-   ],
    "sources": [
     {
      "type": "quest",
@@ -32171,14 +31892,9 @@
    "stats": {
     "armor": 61,
     "shadow_resistance": 20,
+    "shadow_spell_damage": 14,
     "stamina": 8
    },
-   "effects": [
-    {
-     "text": "Equip: Increases damage done by Shadow spells and effects by up to 14.",
-     "kind": "spell"
-    }
-   ],
    "sources": [
     {
      "type": "crafted",
@@ -32200,14 +31916,9 @@
    "stats": {
     "armor": 78,
     "shadow_resistance": 25,
+    "shadow_spell_damage": 20,
     "stamina": 13
    },
-   "effects": [
-    {
-     "text": "Equip: Increases damage done by Shadow spells and effects by up to 20.",
-     "kind": "spell"
-    }
-   ],
    "sources": [
     {
      "type": "crafted",
@@ -32229,14 +31940,9 @@
    "stats": {
     "armor": 50,
     "shadow_resistance": 20,
+    "shadow_spell_damage": 11,
     "stamina": 10
    },
-   "effects": [
-    {
-     "text": "Equip: Increases damage done by Shadow spells and effects by up to 11.",
-     "kind": "spell"
-    }
-   ],
    "sources": [
     {
      "type": "crafted",
@@ -33454,15 +33160,10 @@
    "stats": {
     "armor": 117,
     "fire_resistance": 30,
+    "frost_spell_damage": 39,
     "intellect": 17,
     "stamina": 17
    },
-   "effects": [
-    {
-     "text": "Equip: Increases damage done by Frost spells and effects by up to 39.",
-     "kind": "spell"
-    }
-   ],
    "sources": [
     {
      "type": "quest",
@@ -36290,6 +35991,7 @@
    "status": "sourced",
    "stats": {
     "fire_resistance": 12,
+    "fire_spell_damage": 81,
     "intellect": 5
    },
    "weapon": {
@@ -36297,12 +35999,6 @@
     "max_damage": 59,
     "speed": 1.8
    },
-   "effects": [
-    {
-     "text": "Equip: Increases damage done by Fire spells and effects by up to 81.",
-     "kind": "spell"
-    }
-   ],
    "sources": [
     {
      "type": "dungeon",
@@ -38322,14 +38018,9 @@
     "healing": 18,
     "intellect": 10,
     "spell_damage": 18,
+    "spell_damage_vs_undead": 18,
     "stamina": 10
    },
-   "effects": [
-    {
-     "text": "Equip: Increases damage done to Undead by magical spells and effects by up to 18.",
-     "kind": "spell"
-    }
-   ],
    "set": "Regalia of Undead Cleansing",
    "set_id": 536,
    "sources": [
@@ -42707,16 +42398,11 @@
    "status": "sourced",
    "stats": {
     "armor": 49,
+    "frost_spell_damage": 19,
     "intellect": 10,
     "spirit": 8,
     "stamina": 9
    },
-   "effects": [
-    {
-     "text": "Equip: Increases damage done by Frost spells and effects by up to 19.",
-     "kind": "spell"
-    }
-   ],
    "sources": [
     {
      "type": "crafted",
@@ -42736,16 +42422,11 @@
    "status": "sourced",
    "stats": {
     "armor": 49,
+    "fire_spell_damage": 19,
     "intellect": 10,
     "spirit": 8,
     "stamina": 9
    },
-   "effects": [
-    {
-     "text": "Equip: Increases damage done by Fire spells and effects by up to 19.",
-     "kind": "spell"
-    }
-   ],
    "sources": [
     {
      "type": "crafted",
@@ -42766,15 +42447,10 @@
    "stats": {
     "armor": 49,
     "intellect": 10,
+    "shadow_spell_damage": 19,
     "spirit": 8,
     "stamina": 9
    },
-   "effects": [
-    {
-     "text": "Equip: Increases damage done by Shadow spells and effects by up to 19.",
-     "kind": "spell"
-    }
-   ],
    "sources": [
     {
      "type": "crafted",
@@ -42793,17 +42469,12 @@
    "forever": "new",
    "status": "sourced",
    "stats": {
+    "arcane_spell_damage": 19,
     "armor": 49,
     "intellect": 10,
     "spirit": 8,
     "stamina": 9
    },
-   "effects": [
-    {
-     "text": "Equip: Increases damage done by Arcane spells and effects by up to 19.",
-     "kind": "spell"
-    }
-   ],
    "sources": [
     {
      "type": "crafted",
@@ -42823,16 +42494,11 @@
    "status": "sourced",
    "stats": {
     "armor": 49,
+    "holy_spell_damage": 19,
     "intellect": 10,
     "spirit": 8,
     "stamina": 9
    },
-   "effects": [
-    {
-     "text": "Equip: Increases damage done by Holy spells and effects by up to 19.",
-     "kind": "spell"
-    }
-   ],
    "sources": [
     {
      "type": "crafted",
@@ -42876,15 +42542,10 @@
    "status": "sourced",
    "stats": {
     "armor": 54,
+    "frost_spell_damage": 20,
     "intellect": 9,
     "stamina": 13
    },
-   "effects": [
-    {
-     "text": "Equip: Increases damage done by Frost spells and effects by up to 20.",
-     "kind": "spell"
-    }
-   ],
    "sources": [
     {
      "type": "crafted",
@@ -42904,15 +42565,10 @@
    "status": "sourced",
    "stats": {
     "armor": 54,
+    "fire_spell_damage": 20,
     "intellect": 9,
     "stamina": 13
    },
-   "effects": [
-    {
-     "text": "Equip: Increases damage done by Fire spells and effects by up to 20.",
-     "kind": "spell"
-    }
-   ],
    "sources": [
     {
      "type": "crafted",
@@ -42933,14 +42589,9 @@
    "stats": {
     "armor": 54,
     "intellect": 9,
+    "shadow_spell_damage": 20,
     "stamina": 13
    },
-   "effects": [
-    {
-     "text": "Equip: Increases damage done by Shadow spells and effects by up to 20.",
-     "kind": "spell"
-    }
-   ],
    "sources": [
     {
      "type": "crafted",
@@ -42959,16 +42610,11 @@
    "forever": "new",
    "status": "sourced",
    "stats": {
+    "arcane_spell_damage": 20,
     "armor": 54,
     "intellect": 9,
     "stamina": 13
    },
-   "effects": [
-    {
-     "text": "Equip: Increases damage done by Arcane spells and effects by up to 20.",
-     "kind": "spell"
-    }
-   ],
    "sources": [
     {
      "type": "crafted",
@@ -42988,15 +42634,10 @@
    "status": "sourced",
    "stats": {
     "armor": 54,
+    "holy_spell_damage": 20,
     "intellect": 9,
     "stamina": 13
    },
-   "effects": [
-    {
-     "text": "Equip: Increases damage done by Holy spells and effects by up to 20.",
-     "kind": "spell"
-    }
-   ],
    "sources": [
     {
      "type": "crafted",
@@ -43085,14 +42726,9 @@
    "status": "sourced",
    "stats": {
     "armor": 58,
+    "shadow_spell_damage": 23,
     "stamina": 16
    },
-   "effects": [
-    {
-     "text": "Equip: Increases damage done by Shadow spells and effects by up to 23.",
-     "kind": "spell"
-    }
-   ],
    "sources": [
     {
      "type": "quest",
@@ -43929,7 +43565,9 @@
    "forever": "new",
    "status": "sourced",
    "stats": {
-    "crit_percent": 0.5
+    "crit_percent": 0.5,
+    "healing": 8,
+    "spell_damage": 8
    },
    "effects": [
     {
@@ -43979,7 +43617,7 @@
    "forever": "new",
    "status": "sourced",
    "stats": {
-    "attack_power": 14,
+    "attack_power": 28,
     "hit_percent": 0.7
    },
    "effects": [
@@ -44006,7 +43644,9 @@
    "forever": "new",
    "status": "sourced",
    "stats": {
-    "crit_percent": 0.5
+    "crit_percent": 0.5,
+    "healing": 8,
+    "spell_damage": 8
    },
    "effects": [
     {
@@ -44063,18 +43703,14 @@
    "type": "Mace",
    "forever": "new",
    "status": "sourced",
-   "stats": {},
+   "stats": {
+    "nature_spell_damage": 19
+   },
    "weapon": {
     "min_damage": 60,
     "max_damage": 91,
     "speed": 3.4
    },
-   "effects": [
-    {
-     "text": "Equip: Increases damage done by Nature spells and effects by up to 19.",
-     "kind": "spell"
-    }
-   ],
    "sources": [
     {
      "type": "quest",
@@ -49374,19 +49010,15 @@
    "type": "Wand",
    "forever": "new",
    "status": "sourced",
-   "stats": {},
+   "stats": {
+    "shadow_spell_damage": 7
+   },
    "weapon": {
     "min_damage": 46,
     "max_damage": 85,
     "speed": 2.0,
     "school": "Shadow"
    },
-   "effects": [
-    {
-     "text": "Equip: Increases damage done by Shadow spells and effects by up to 7.",
-     "kind": "spell"
-    }
-   ],
    "sources": [
     {
      "type": "quest",
@@ -50640,14 +50272,9 @@
    "status": "sourced",
    "stats": {
     "armor": 46,
+    "fire_spell_damage": 18,
     "spirit": 11
    },
-   "effects": [
-    {
-     "text": "Equip: Increases damage done by Fire spells and effects by up to 18.",
-     "kind": "spell"
-    }
-   ],
    "sources": [
     {
      "type": "quest",
@@ -51521,13 +51148,10 @@
    "stats": {
     "armor": 64,
     "intellect": 8,
+    "shadow_spell_damage": 29,
     "stamina": 12
    },
    "effects": [
-    {
-     "text": "Equip: Increases damage done by Shadow spells and effects by up to 29.",
-     "kind": "spell"
-    },
     {
      "text": "Equip: Increases your effective stealth detection level by 2.",
      "kind": "utility"
@@ -51806,8 +51430,10 @@
    "status": "sourced",
    "stats": {
     "armor": 88,
+    "healing": 22,
     "intellect": 15,
     "mp5": 12,
+    "spell_damage": 7,
     "stamina": 22
    },
    "effects": [
@@ -51973,6 +51599,7 @@
     "healing": 98,
     "hit_percent": 1.1,
     "spell_damage": 98,
+    "spell_damage_vs_demon": 26,
     "stamina": 6
    },
    "weapon": {
@@ -51980,12 +51607,6 @@
     "max_damage": 116,
     "speed": 2.6
    },
-   "effects": [
-    {
-     "text": "Equip: Increases damage done to Demons by magical spells and effects by up to 26.",
-     "kind": "spell"
-    }
-   ],
    "sources": [
     {
      "type": "raid",
@@ -52356,19 +51977,14 @@
    "stats": {
     "crit_percent": 1,
     "healing": 98,
-    "spell_damage": 98
+    "spell_damage": 98,
+    "spell_damage_vs_undead": 26
    },
    "weapon": {
     "min_damage": 53,
     "max_damage": 98,
     "speed": 2.2
    },
-   "effects": [
-    {
-     "text": "Equip: Increases damage done to Undead by magical spells and effects by up to 26.",
-     "kind": "spell"
-    }
-   ],
    "sources": [
     {
      "type": "raid",
@@ -52846,15 +52462,10 @@
     "hit_percent": 1.6,
     "intellect": 14,
     "spell_damage": 27,
+    "spell_damage_vs_elemental": 16,
     "spirit": 14,
     "stamina": 16
    },
-   "effects": [
-    {
-     "text": "Equip: Increases damage done to Elementals by magical spells and effects by up to 16.",
-     "kind": "spell"
-    }
-   ],
    "sources": [
     {
      "type": "raid",
@@ -52912,15 +52523,10 @@
     "healing": 19,
     "intellect": 14,
     "spell_damage": 19,
+    "spell_damage_vs_undead": 19,
     "spirit": 12,
     "stamina": 14
    },
-   "effects": [
-    {
-     "text": "Equip: Increases damage done to Undead by magical spells and effects by up to 19.",
-     "kind": "spell"
-    }
-   ],
    "sources": [
     {
      "type": "raid",
@@ -54035,15 +53641,10 @@
    "stats": {
     "armor": 78,
     "frost_resistance": 10,
+    "frost_spell_damage": 27,
     "intellect": 22,
     "stamina": 17
    },
-   "effects": [
-    {
-     "text": "Equip: Increases damage done by Frost spells and effects by up to 27.",
-     "kind": "spell"
-    }
-   ],
    "sources": [
     {
      "type": "raid",
@@ -54581,15 +54182,10 @@
     "armor": 63,
     "hit_percent": 1.2,
     "intellect": 12,
+    "shadow_spell_damage": 26,
     "spirit": 12,
     "stamina": 12
    },
-   "effects": [
-    {
-     "text": "Equip: Increases damage done by Shadow spells and effects by up to 26.",
-     "kind": "spell"
-    }
-   ],
    "sources": [
     {
      "type": "raid",
@@ -55046,6 +54642,7 @@
    "forever": "new",
    "status": "sourced",
    "stats": {
+    "attack_power": 38,
     "crit_percent": 1,
     "intellect": 9
    },
@@ -55464,6 +55061,7 @@
    "stats": {
     "healing": 98,
     "spell_damage": 98,
+    "spell_damage_vs_elemental": 28,
     "stamina": 6
    },
    "weapon": {
@@ -55474,10 +55072,6 @@
    "effects": [
     {
      "text": "Equip: Your spells pierce 3 Magical Resistance.",
-     "kind": "spell"
-    },
-    {
-     "text": "Equip: Increases damage done to Elementals by magical spells and effects by up to 28.",
      "kind": "spell"
     }
    ],
@@ -55623,15 +55217,10 @@
    "stats": {
     "armor": 544,
     "crit_percent": 1,
+    "holy_spell_damage": 23,
     "intellect": 8,
     "strength": 25
    },
-   "effects": [
-    {
-     "text": "Equip: Increases damage done by Holy spells and effects by up to 23.",
-     "kind": "spell"
-    }
-   ],
    "sources": [
     {
      "type": "raid",
@@ -55680,14 +55269,9 @@
    "stats": {
     "armor": 74,
     "hit_percent": 1.3,
-    "intellect": 19
+    "intellect": 19,
+    "shadow_spell_damage": 36
    },
-   "effects": [
-    {
-     "text": "Equip: Increases damage done by Shadow spells and effects by up to 36.",
-     "kind": "spell"
-    }
-   ],
    "sources": [
     {
      "type": "raid",
@@ -55964,15 +55548,10 @@
     "armor": 298,
     "crit_percent": 1,
     "intellect": 15,
+    "nature_spell_damage": 19,
     "stamina": 10,
     "strength": 23
    },
-   "effects": [
-    {
-     "text": "Equip: Increases damage done by Nature spells and effects by up to 19.",
-     "kind": "spell"
-    }
-   ],
    "sources": [
     {
      "type": "raid",
@@ -56021,16 +55600,11 @@
    "stats": {
     "armor": 846,
     "dodge_reduction_percent": 1.2,
+    "holy_spell_damage": 24,
     "intellect": 16,
     "stamina": 23,
     "strength": 26
    },
-   "effects": [
-    {
-     "text": "Equip: Increases damage done by Holy spells and effects by up to 24.",
-     "kind": "spell"
-    }
-   ],
    "sources": [
     {
      "type": "raid",
@@ -56139,13 +55713,10 @@
    "forever": "new",
    "status": "sourced",
    "stats": {
-    "attack_power_vs_undead": 51
+    "attack_power_vs_undead": 51,
+    "spell_damage_vs_undead": 30
    },
    "effects": [
-    {
-     "text": "Equip: Increases damage done to Undead by magical spells and effects by up to 30.",
-     "kind": "spell"
-    },
     {
      "text": "Equip: Reduces the hit chance of Charm effects against you by 10%.",
      "kind": "utility"
@@ -56611,15 +56182,12 @@
     "healing": 30,
     "intellect": 23,
     "spell_damage": 30,
+    "spell_damage_vs_humanoid": 21,
     "stamina": 13
    },
    "effects": [
     {
      "text": "Equip: Your spells pierce 5 Magical Resistance.",
-     "kind": "spell"
-    },
-    {
-     "text": "Equip: Increases damage done to Humanoids by magical spells and effects by up to 21.",
      "kind": "spell"
     }
    ],
@@ -56699,7 +56267,9 @@
    "status": "sourced",
    "stats": {
     "armor": 337,
+    "healing": 18,
     "intellect": 17,
+    "spell_damage": 6,
     "stamina": 12
    },
    "effects": [
@@ -57020,15 +56590,10 @@
    "status": "sourced",
    "stats": {
     "armor": 39,
+    "holy_spell_damage": 15,
     "intellect": 10,
     "stamina": 10
    },
-   "effects": [
-    {
-     "text": "Equip: Increases damage done by Holy spells and effects by up to 15.",
-     "kind": "spell"
-    }
-   ],
    "sources": [
     {
      "type": "world",
@@ -57075,6 +56640,7 @@
    "status": "sourced",
    "stats": {
     "armor": 364,
+    "crit_percent": 1,
     "intellect": 17,
     "stamina": 18,
     "strength": 26
@@ -57338,14 +56904,9 @@
     "hit_percent": 1,
     "intellect": 16,
     "spell_damage": 13,
+    "spell_damage_vs_beast": 28,
     "stamina": 16
    },
-   "effects": [
-    {
-     "text": "Equip: Increases damage done to Beasts by magical spells and effects by up to 28.",
-     "kind": "spell"
-    }
-   ],
    "sources": [
     {
      "type": "raid",
@@ -57393,6 +56954,7 @@
    "forever": "new",
    "status": "sourced",
    "stats": {
+    "holy_spell_damage": 13,
     "intellect": 16,
     "stamina": 20,
     "strength": 28
@@ -57403,10 +56965,6 @@
     "speed": 3.4
    },
    "effects": [
-    {
-     "text": "Equip: Increases damage done by Holy spells and effects by up to 13.",
-     "kind": "spell"
-    },
     {
      "text": "Chance on hit: Increases damage and healing done by magical spells and effects by up to 50 for 10 sec.",
      "kind": "spell"
@@ -57625,6 +57183,7 @@
     "healing": 98,
     "intellect": 8,
     "spell_damage": 98,
+    "spell_damage_vs_beast": 19,
     "stamina": 8
    },
    "weapon": {
@@ -57635,10 +57194,6 @@
    "effects": [
     {
      "text": "Equip: Your spells pierce 3 Magical Resistance.",
-     "kind": "spell"
-    },
-    {
-     "text": "Equip: Increases damage done to Beasts by magical spells and effects by up to 19.",
      "kind": "spell"
     }
    ],
@@ -57973,6 +57528,7 @@
    "status": "sourced",
    "stats": {
     "armor": 646,
+    "block_percent": 1,
     "block_value": 30,
     "defense": 9,
     "stamina": 20,
@@ -58163,15 +57719,10 @@
    "status": "sourced",
    "stats": {
     "defense": 6,
+    "holy_spell_damage": 23,
     "intellect": 8,
     "stamina": 13
    },
-   "effects": [
-    {
-     "text": "Equip: Increases damage done by Holy spells and effects by up to 23.",
-     "kind": "spell"
-    }
-   ],
    "unique": true,
    "sources": [
     {
@@ -58194,16 +57745,11 @@
    "status": "sourced",
    "stats": {
     "armor": 46,
+    "frost_spell_damage": 21,
     "intellect": 9,
     "mp5": 4,
     "stamina": 8
    },
-   "effects": [
-    {
-     "text": "Equip: Increases damage done by Frost spells and effects by up to 21.",
-     "kind": "spell"
-    }
-   ],
    "sources": [
     {
      "type": "raid",
@@ -58259,6 +57805,7 @@
    "stats": {
     "agility": 26,
     "armor": 141,
+    "crit_percent": 1,
     "stamina": 16
    },
    "effects": [
@@ -58316,15 +57863,10 @@
    "stats": {
     "armor": 674,
     "crit_percent": 1.5,
+    "holy_spell_damage": 26,
     "intellect": 12,
     "strength": 28
    },
-   "effects": [
-    {
-     "text": "Equip: Increases damage done by Holy spells and effects by up to 26.",
-     "kind": "spell"
-    }
-   ],
    "sources": [
     {
      "type": "raid",
@@ -58970,15 +58512,12 @@
     "armor": 107,
     "healing": 30,
     "spell_damage": 30,
+    "spell_damage_vs_demon": 35,
     "stamina": 19
    },
    "effects": [
     {
      "text": "Equip: Your spells pierce 6 Magical Resistance.",
-     "kind": "spell"
-    },
-    {
-     "text": "Equip: Increases damage done to Demons by magical spells and effects by up to 35.",
      "kind": "spell"
     }
    ],
@@ -59145,7 +58684,9 @@
    "stats": {
     "armor": 97,
     "crit_percent": 1,
+    "healing": 44,
     "intellect": 17,
+    "spell_damage": 15,
     "stamina": 25
    },
    "effects": [
@@ -59564,15 +59105,10 @@
    "status": "sourced",
    "stats": {
     "armor": 50,
+    "fire_spell_damage": 33,
     "hit_percent": 1,
     "stamina": 10
    },
-   "effects": [
-    {
-     "text": "Equip: Increases damage done by Fire spells and effects by up to 33.",
-     "kind": "spell"
-    }
-   ],
    "sources": [
     {
      "type": "raid",
@@ -60060,15 +59596,10 @@
    "status": "sourced",
    "stats": {
     "armor": 100,
+    "fire_spell_damage": 26,
     "intellect": 24,
     "stamina": 27
    },
-   "effects": [
-    {
-     "text": "Equip: Increases damage done by Fire spells and effects by up to 26.",
-     "kind": "spell"
-    }
-   ],
    "sources": [
     {
      "type": "crafted",
@@ -60087,16 +59618,11 @@
    "forever": "new",
    "status": "sourced",
    "stats": {
+    "arcane_spell_damage": 20,
     "armor": 56,
     "spirit": 18,
     "stamina": 21
    },
-   "effects": [
-    {
-     "text": "Equip: Increases damage done by Arcane spells and effects by up to 20.",
-     "kind": "spell"
-    }
-   ],
    "sources": [
     {
      "type": "crafted",
@@ -60116,15 +59642,10 @@
    "status": "sourced",
    "stats": {
     "armor": 69,
+    "frost_spell_damage": 20,
     "spirit": 18,
     "stamina": 21
    },
-   "effects": [
-    {
-     "text": "Equip: Increases damage done by Frost spells and effects by up to 20.",
-     "kind": "spell"
-    }
-   ],
    "sources": [
     {
      "type": "crafted",
@@ -60145,14 +59666,9 @@
    "stats": {
     "armor": 50,
     "crit_percent": 1,
+    "shadow_spell_damage": 15,
     "stamina": 16
    },
-   "effects": [
-    {
-     "text": "Equip: Increases damage done by Shadow spells and effects by up to 15.",
-     "kind": "spell"
-    }
-   ],
    "sources": [
     {
      "type": "crafted",
@@ -60171,24 +59687,13 @@
    "forever": "new",
    "status": "sourced",
    "stats": {
+    "arcane_spell_damage": 15,
     "armor": 50,
+    "fire_spell_damage": 15,
+    "nature_spell_damage": 15,
     "spirit": 14,
     "stamina": 16
    },
-   "effects": [
-    {
-     "text": "Equip: Increases damage done by Fire spells and effects by up to 15.",
-     "kind": "spell"
-    },
-    {
-     "text": "Equip: Increases damage done by Nature spells and effects by up to 15.",
-     "kind": "spell"
-    },
-    {
-     "text": "Equip: Increases damage done by Arcane spells and effects by up to 15.",
-     "kind": "spell"
-    }
-   ],
    "classes": ["Shaman", "Druid"],
    "sources": [
     {
@@ -60338,15 +59843,10 @@
    "stats": {
     "armor": 81,
     "hit_percent": 1,
+    "shadow_spell_damage": 37,
     "spirit": 15,
     "stamina": 26
    },
-   "effects": [
-    {
-     "text": "Equip: Increases damage done by Shadow spells and effects by up to 37.",
-     "kind": "spell"
-    }
-   ],
    "sources": [
     {
      "type": "raid",
@@ -60726,14 +60226,9 @@
    "forever": "new",
    "status": "sourced",
    "stats": {
+    "arcane_spell_damage": 37,
     "stamina": 10
    },
-   "effects": [
-    {
-     "text": "Equip: Increases damage done by Arcane spells and effects by up to 37.",
-     "kind": "spell"
-    }
-   ],
    "unique": true,
    "sources": [
     {
@@ -61025,14 +60520,9 @@
     "healing": 8,
     "intellect": 10,
     "spell_damage": 8,
+    "spell_damage_vs_humanoid": 10,
     "spirit": 7
    },
-   "effects": [
-    {
-     "text": "Equip: Increases damage done to Humanoids by magical spells and effects by up to 10.",
-     "kind": "spell"
-    }
-   ],
    "sources": [
     {
      "type": "quest",
@@ -61058,14 +60548,9 @@
     "armor": 24,
     "healing": 5,
     "spell_damage": 5,
+    "spell_damage_vs_elemental": 5,
     "stamina": 6
    },
-   "effects": [
-    {
-     "text": "Equip: Increases damage done to Elementals by magical spells and effects by up to 5.",
-     "kind": "spell"
-    }
-   ],
    "sources": [
     {
      "type": "quest",
@@ -61105,13 +60590,9 @@
    "slot": "Held In Off-hand",
    "forever": "new",
    "status": "sourced",
-   "stats": {},
-   "effects": [
-    {
-     "text": "Equip: Increases damage done by Arcane spells and effects by up to 11.",
-     "kind": "spell"
-    }
-   ],
+   "stats": {
+    "arcane_spell_damage": 11
+   },
    "sources": [
     {
      "type": "quest",
@@ -61495,14 +60976,9 @@
    "status": "sourced",
    "stats": {
     "intellect": 9,
-    "spell_damage": 5
+    "spell_damage": 5,
+    "spell_damage_vs_undead": 12
    },
-   "effects": [
-    {
-     "text": "Equip: Increases damage done to Undead by magical spells and effects by up to 12.",
-     "kind": "spell"
-    }
-   ],
    "sources": [
     {
      "type": "quest",
@@ -63510,16 +62986,11 @@
    "stats": {
     "agility": 9,
     "armor": 356,
+    "holy_spell_damage": 13,
     "intellect": 9,
     "stamina": 12,
     "strength": 16
    },
-   "effects": [
-    {
-     "text": "Equip: Increases damage done by Holy spells and effects by up to 13.",
-     "kind": "spell"
-    }
-   ],
    "sources": [
     {
      "type": "raid",
@@ -67530,14 +67001,9 @@
    "status": "sourced",
    "stats": {
     "armor": 61,
+    "shadow_spell_damage": 24,
     "stamina": 17
    },
-   "effects": [
-    {
-     "text": "Equip: Increases damage done by Shadow spells and effects by up to 24.",
-     "kind": "spell"
-    }
-   ],
    "sources": [
     {
      "type": "world",
@@ -67996,14 +67462,9 @@
    "stats": {
     "healing": 11,
     "intellect": 13,
-    "spell_damage": 11
+    "spell_damage": 11,
+    "spell_damage_vs_demon": 11
    },
-   "effects": [
-    {
-     "text": "Equip: Increases damage done to Demons by magical spells and effects by up to 11.",
-     "kind": "spell"
-    }
-   ],
    "sources": [
     {
      "type": "world",
@@ -68237,14 +67698,9 @@
    "forever": "new",
    "status": "sourced",
    "stats": {
-    "nature_resistance": 20
+    "nature_resistance": 20,
+    "spell_damage_vs_beast": 53
    },
-   "effects": [
-    {
-     "text": "Equip: Increases damage done to Beasts by magical spells and effects by up to 53.",
-     "kind": "spell"
-    }
-   ],
    "unique": true,
    "unique_count": 1,
    "unique_category": "Gift of the Wild Gods",
@@ -69147,13 +68603,9 @@
     },
     {
      "pieces": 2,
-     "stats": {},
-     "effects": [
-      {
-       "text": "Increases damage done to Dragonkin by magical spells and effects by up to 53.",
-       "kind": "spell"
-      }
-     ]
+     "stats": {
+      "spell_damage_vs_dragonkin": 53
+     }
     }
    ]
   },
@@ -70953,13 +70405,9 @@
     },
     {
      "pieces": 6,
-     "stats": {},
-     "effects": [
-      {
-       "text": "Increases damage done by Holy spells and effects by up to 29.",
-       "kind": "spell"
-      }
-     ]
+     "stats": {
+      "holy_spell_damage": 29
+     }
     }
    ]
   },
@@ -71003,13 +70451,9 @@
     },
     {
      "pieces": 4,
-     "stats": {},
-     "effects": [
-      {
-       "text": "Increases damage done by your spells and effects by up to 21 when fighting Elementals.",
-       "kind": "spell"
-      }
-     ]
+     "stats": {
+      "spell_damage_vs_elemental": 21
+     }
     },
     {
      "pieces": 4,
@@ -71102,13 +70546,9 @@
     },
     {
      "pieces": 4,
-     "stats": {},
-     "effects": [
-      {
-       "text": "Increases damage done by your spells and effects by up to 21 when fighting Demons.",
-       "kind": "spell"
-      }
-     ]
+     "stats": {
+      "spell_damage_vs_demon": 21
+     }
     },
     {
      "pieces": 4,
@@ -71329,13 +70769,9 @@
     },
     {
      "pieces": 4,
-     "stats": {},
-     "effects": [
-      {
-       "text": "Increases damage done by your spells and effects by up to 21 when fighting Undead.",
-       "kind": "spell"
-      }
-     ]
+     "stats": {
+      "spell_damage_vs_undead": 21
+     }
     },
     {
      "pieces": 4,
@@ -71600,13 +71036,9 @@
     },
     {
      "pieces": 4,
-     "stats": {},
-     "effects": [
-      {
-       "text": "Increases damage done by your spells and effects by up to 21 when fighting Elementals.",
-       "kind": "spell"
-      }
-     ]
+     "stats": {
+      "spell_damage_vs_elemental": 21
+     }
     },
     {
      "pieces": 4,
@@ -71737,13 +71169,9 @@
     },
     {
      "pieces": 4,
-     "stats": {},
-     "effects": [
-      {
-       "text": "Increases damage done by your spells and effects by up to 21 when fighting Demons.",
-       "kind": "spell"
-      }
-     ]
+     "stats": {
+      "spell_damage_vs_demon": 21
+     }
     },
     {
      "pieces": 4,

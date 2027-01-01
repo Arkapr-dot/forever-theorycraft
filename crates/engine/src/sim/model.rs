@@ -967,12 +967,23 @@ impl<'a> Model<'a> {
         let sp_adjust: Vec<f64> = abilities
             .iter()
             .map(|(_, a)| {
+                // A spell of two schools (Frostfire Bolt) takes the higher one (an assumption).
+                // A shaman's spells name only their damage school.
+                let school = [
+                    a.school.as_ref().or(a.damage_school.as_ref()),
+                    a.also_school.as_ref(),
+                ]
+                .into_iter()
+                .flatten()
+                .filter_map(|s| c.gear_school_spell_power.get(s).copied())
+                .fold(0.0, f64::max);
                 // A demon's spells use a share of the warlock's gear spell power; the
                 // talents' spell damage (Demonic Knowledge) is whole.
                 if a.autocast {
-                    -(stats.spell_power - talents.spell_damage) * (1.0 - demon_share)
+                    school * demon_share
+                        - (stats.spell_power - talents.spell_damage) * (1.0 - demon_share)
                 } else {
-                    0.0
+                    school
                 }
             })
             .collect();

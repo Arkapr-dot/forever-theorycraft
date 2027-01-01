@@ -644,3 +644,37 @@ fn set_bonus_energy_cost_and_damage_against_undead_hand_calculated() {
             .is_empty()
     );
 }
+
+/// Spell damage against one creature type counts only on that boss; a paladin's Holy spell
+/// damage is its general spell damage, a mage's is not.
+#[test]
+fn spell_damage_against_creatures_and_by_school() {
+    let item = r#"{"items":[{"id":1,"name":"Ring","quality":4,"item_level":70,"required_level":60,"slot":"Finger",
+        "forever":"new","status":"sourced","stats":{"spell_damage_vs_undead":48,"holy_spell_damage":20},"sources":[]}],"sets":[],"enchants":[]}"#;
+    let items = forever_engine::items::ItemDb::from_json(item).unwrap();
+    for (class, file, undead, other) in [
+        (
+            "paladin",
+            include_str!("../../../data/paladin/class.json"),
+            68.0,
+            20.0,
+        ),
+        (
+            "mage",
+            include_str!("../../../data/mage/class.json"),
+            48.0,
+            0.0,
+        ),
+    ] {
+        let data = ClassData::from_json(file).unwrap();
+        for (creature, want) in [("Undead", undead), ("Beast", other)] {
+            let c = Character::from_json(&format!(
+                r#"{{"class":"{class}","race":"human","level":60,"gear":{{"Finger 1":1}}}}"#
+            ));
+            let mut c = c.unwrap();
+            c.fight.creature_type = Some(creature.into());
+            let (out, _) = forever_engine::items::apply_gear(&data, &c, &items).unwrap();
+            assert_eq!(out.gear_spell_power, want, "{class} {creature}");
+        }
+    }
+}
